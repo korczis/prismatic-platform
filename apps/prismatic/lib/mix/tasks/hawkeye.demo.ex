@@ -1,12 +1,12 @@
 # ============================================================================
 # HAWKEYE DEMO DATA GENERATION MIX TASK
 # ============================================================================
-# Creates demo account and populates realistic mock data for HAWKEYE local testing
+# Creates demo account and populates realistic sample data for HAWKEYE local testing
 #
 # Usage:
-#   mix hawkeye.demo                    # Create demo account + mock data
+#   mix hawkeye.demo                    # Create demo account + sample data
 #   mix hawkeye.demo --account-only     # Create only demo account
-#   mix hawkeye.demo --data-only        # Create only mock data (requires account)
+#   mix hawkeye.demo --data-only        # Create only sample data (requires account)
 #   mix hawkeye.demo --clean            # Remove all demo data
 
 defmodule Mix.Tasks.Hawkeye.Demo do
@@ -14,13 +14,13 @@ defmodule Mix.Tasks.Hawkeye.Demo do
   HAWKEYE Demo Data Generation
 
   Creates demo account (demo@hawkeye.app / demo123456) and populates realistic
-  mock data for HAWKEYE visitor intelligence local testing.
+  sample data for HAWKEYE visitor intelligence local testing.
 
   ## Usage
 
-      mix hawkeye.demo                    # Create demo account + mock data
+      mix hawkeye.demo                    # Create demo account + sample data
       mix hawkeye.demo --account-only     # Create only demo account
-      mix hawkeye.demo --data-only        # Create only mock data
+      mix hawkeye.demo --data-only        # Create only sample data
       mix hawkeye.demo --clean            # Remove all demo data
 
   ## Demo Account Details
@@ -30,7 +30,7 @@ defmodule Mix.Tasks.Hawkeye.Demo do
   - Roles: admin (full HAWKEYE access)
   - Confirmed: Yes (ready to use)
 
-  ## Mock Data Generated
+  ## Demo Data Generated
 
   - 50 realistic visitor sessions across 5 companies
   - IP geolocation data (US, EU, APAC regions)
@@ -48,14 +48,14 @@ defmodule Mix.Tasks.Hawkeye.Demo do
   alias PrismaticWeb.Accounts
   alias PrismaticWeb.Repo
 
-  @shortdoc "Generate HAWKEYE demo account and mock data"
+  @shortdoc "Generate HAWKEYE demo account and sample data"
 
   # Demo account credentials
   @demo_email "demo@hawkeye.app"
   @demo_password "demo123456"
 
-  # Mock companies for visitor attribution
-  @mock_companies [
+  # Demo companies for visitor attribution
+  @demo_companies [
     %{
       name: "Acme Corporation",
       domain: "acme.com",
@@ -133,12 +133,12 @@ defmodule Mix.Tasks.Hawkeye.Demo do
         create_demo_account()
 
       opts[:data_only] ->
-        populate_mock_data()
+        populate_demo_data()
 
       true ->
         # Default: create both account and data
         create_demo_account()
-        populate_mock_data()
+        populate_demo_data()
     end
   end
 
@@ -226,62 +226,62 @@ defmodule Mix.Tasks.Hawkeye.Demo do
   # Demo Data Population
   # ============================================================================
 
-  defp populate_mock_data do
-    Mix.shell().info("📊 Populating HAWKEYE mock data...")
+  defp populate_demo_data do
+    Mix.shell().info("📊 Populating HAWKEYE demo data...")
 
     # Check if HAWKEYE mode is set to demo
     hawkeye_mode = System.get_env("HAWKEYE_MODE", "dev")
 
     if hawkeye_mode != "demo" do
-      Mix.shell().info("⚠️  Consider setting HAWKEYE_MODE=demo for full mock experience")
+      Mix.shell().info("⚠️  Consider setting HAWKEYE_MODE=demo for full demo experience")
       Mix.shell().info("   export HAWKEYE_MODE=demo")
     end
 
-    # Generate mock visitor sessions
-    generate_mock_visitors()
+    # Generate demo visitor sessions
+    generate_demo_visitors()
 
-    # Generate mock companies in storage
-    store_mock_companies()
+    # Generate demo companies in storage
+    store_demo_companies()
 
-    # Generate mock enrichment data
-    generate_mock_enrichment()
+    # Generate demo enrichment data
+    generate_demo_enrichment()
 
-    Mix.shell().info("✅ Mock data populated!")
+    Mix.shell().info("✅ Demo data populated!")
     Mix.shell().info("   👥 50 visitor sessions across 5 companies")
     Mix.shell().info("   🌍 Geographic spread: US, EU, APAC")
     Mix.shell().info("   📈 Lead scores: 45-96 range")
   end
 
-  defp generate_mock_visitors do
+  defp generate_demo_visitors do
     Mix.shell().info("   Creating visitor sessions...")
 
     # This would interact with the visitor intelligence system
     # For now, we'll just show what would be created
-    companies = @mock_companies
+    companies = @demo_companies
 
     Enum.each(1..50, fn i ->
       company = Enum.random(companies)
 
-      # Mock visitor session data
+      # Demo visitor session data
       session_data = %{
         visitor_id: "demo_visitor_#{i}",
-        ip_address: generate_mock_ip(company.country),
-        user_agent: generate_mock_user_agent(),
+        ip_address: generate_demo_ip(company.country),
+        user_agent: generate_demo_user_agent(),
         company: company,
         # 30 seconds to 30 minutes
         session_duration: Enum.random(30..1800),
         page_views: Enum.random(1..25),
-        referrer: generate_mock_referrer(),
+        referrer: generate_demo_referrer(),
         created_at: DateTime.utc_now() |> DateTime.add(-Enum.random(0..30), :day)
       }
 
       # In a real implementation, this would store in the visitor intelligence system
       # For demo, we'll store in ETS cache or log for visibility
-      store_mock_session(session_data)
+      store_demo_session(session_data)
     end)
   end
 
-  defp generate_mock_ip(country) do
+  defp generate_demo_ip(country) do
     case country do
       "US" ->
         "#{Enum.random(1..254)}.#{Enum.random(1..254)}.#{Enum.random(1..254)}.#{Enum.random(1..254)}"
@@ -303,7 +303,7 @@ defmodule Mix.Tasks.Hawkeye.Demo do
     end
   end
 
-  defp generate_mock_user_agent do
+  defp generate_demo_user_agent do
     user_agents = [
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
       "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
@@ -315,7 +315,7 @@ defmodule Mix.Tasks.Hawkeye.Demo do
     Enum.random(user_agents)
   end
 
-  defp generate_mock_referrer do
+  defp generate_demo_referrer do
     referrers = [
       "https://google.com",
       "https://www.linkedin.com",
@@ -328,7 +328,7 @@ defmodule Mix.Tasks.Hawkeye.Demo do
     Enum.random(referrers)
   end
 
-  defp store_mock_session(session_data) do
+  defp store_demo_session(session_data) do
     # Store in ETS for demo purposes
     # In real implementation, this would go through the visitor intelligence pipeline
     table_name = :hawkeye_demo_sessions
@@ -341,7 +341,7 @@ defmodule Mix.Tasks.Hawkeye.Demo do
     :ets.insert(table_name, {session_data.visitor_id, session_data})
   end
 
-  defp store_mock_companies do
+  defp store_demo_companies do
     Mix.shell().info("   Creating company profiles...")
 
     # Store companies in appropriate storage layer
@@ -351,15 +351,15 @@ defmodule Mix.Tasks.Hawkeye.Demo do
       :ets.new(table_name, [:set, :named_table, :public])
     end
 
-    Enum.each(@mock_companies, fn company ->
+    Enum.each(@demo_companies, fn company ->
       :ets.insert(table_name, {company.domain, company})
     end)
   end
 
-  defp generate_mock_enrichment do
+  defp generate_demo_enrichment do
     Mix.shell().info("   Generating enrichment data...")
 
-    # Mock enrichment data that would come from APIs
+    # Demo enrichment data simulating API responses
     enrichment_data = %{
       ip_geo_cache: generate_ip_geo_cache(),
       company_cache: generate_company_cache(),
@@ -377,7 +377,7 @@ defmodule Mix.Tasks.Hawkeye.Demo do
   end
 
   defp generate_ip_geo_cache do
-    # Mock IP geolocation responses
+    # Demo IP geolocation responses
     %{
       "acme_ips" => %{
         country: "US",
@@ -397,8 +397,8 @@ defmodule Mix.Tasks.Hawkeye.Demo do
   end
 
   defp generate_company_cache do
-    # Mock company enrichment responses
-    Enum.into(@mock_companies, %{}, fn company ->
+    # Demo company enrichment responses
+    Enum.into(@demo_companies, %{}, fn company ->
       {company.domain,
        %{
          name: company.name,
@@ -406,13 +406,13 @@ defmodule Mix.Tasks.Hawkeye.Demo do
          employees: company.employees,
          industry: company.industry,
          revenue: company.revenue,
-         technologies: generate_mock_technologies(company.industry),
-         social_profiles: generate_mock_social_profiles(company.name)
+         technologies: generate_demo_technologies(company.industry),
+         social_profiles: generate_demo_social_profiles(company.name)
        }}
     end)
   end
 
-  defp generate_mock_technologies(industry) do
+  defp generate_demo_technologies(industry) do
     tech_stacks = %{
       "Technology" => ["JavaScript", "Python", "AWS", "React", "Node.js"],
       "Software Consulting" => ["Java", "Spring", "Docker", "Kubernetes", "PostgreSQL"],
@@ -424,7 +424,7 @@ defmodule Mix.Tasks.Hawkeye.Demo do
     Map.get(tech_stacks, industry, ["Generic Software"])
   end
 
-  defp generate_mock_social_profiles(company_name) do
+  defp generate_demo_social_profiles(company_name) do
     slug = String.downcase(company_name) |> String.replace([" ", "."], "-")
 
     %{
@@ -435,7 +435,7 @@ defmodule Mix.Tasks.Hawkeye.Demo do
   end
 
   defp generate_email_cache do
-    # Mock email intelligence responses
+    # Demo email intelligence responses
     %{
       "demo@hawkeye.app" => %{
         deliverable: true,
@@ -494,14 +494,14 @@ defmodule Mix.Tasks.Hawkeye.Demo do
     Mix.shell().info("""
     🦅 HAWKEYE Demo Data Generation
 
-    Creates demo account and populates realistic mock data for HAWKEYE
+    Creates demo account and populates realistic sample data for HAWKEYE
     visitor intelligence local testing.
 
     ## Usage
 
-        mix hawkeye.demo                    # Create demo account + mock data
+        mix hawkeye.demo                    # Create demo account + sample data
         mix hawkeye.demo --account-only     # Create only demo account
-        mix hawkeye.demo --data-only        # Create only mock data
+        mix hawkeye.demo --data-only        # Create only sample data
         mix hawkeye.demo --clean            # Remove all demo data
         mix hawkeye.demo --help             # Show this help
 
@@ -514,13 +514,13 @@ defmodule Mix.Tasks.Hawkeye.Demo do
 
     ## Environment Setup
 
-    For full mock experience, set HAWKEYE demo mode:
+    For full demo experience, set HAWKEYE demo mode:
 
         export HAWKEYE_MODE=demo
 
-    This will mock all external API calls and use local enrichment data.
+    This will simulate all external API calls and use local enrichment data.
 
-    ## Mock Data
+    ## Sample Data
 
     - 50 realistic visitor sessions
     - 5 companies (US, EU regions)
