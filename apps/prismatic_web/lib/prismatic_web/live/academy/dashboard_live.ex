@@ -18,15 +18,27 @@ defmodule PrismaticWeb.Academy.DashboardLive do
   def mount(_params, _session, socket) do
     # Load all data with graceful fallback if GenServers aren't ready
     all_cases =
-      case PrismaticAcademy.list_cases() do
-        {:ok, cases} -> cases
-        _ -> []
+      try do
+        case PrismaticAcademy.list_cases() do
+          {:ok, cases} -> cases
+          _ -> []
+        end
+      rescue
+        _error -> []
+      catch
+        :exit, _reason -> []
       end
 
     filter_options =
-      case PrismaticAcademy.get_filter_options() do
-        {:ok, opts} -> opts
-        _ -> %{difficulties: [], lab_types: [], tags: [], duration_ranges: []}
+      try do
+        case PrismaticAcademy.get_filter_options() do
+          {:ok, opts} -> opts
+          _ -> %{difficulties: [], lab_types: [], tags: [], duration_ranges: []}
+        end
+      rescue
+        _error -> %{difficulties: [], lab_types: [], tags: [], duration_ranges: []}
+      catch
+        :exit, _reason -> %{difficulties: [], lab_types: [], tags: [], duration_ranges: []}
       end
 
     socket =
@@ -708,23 +720,37 @@ defmodule PrismaticWeb.Academy.DashboardLive do
       per_page: socket.assigns.per_page
     }
 
-    case PrismaticAcademy.list_cases_filtered(filter_options) do
-      {:ok, result} ->
-        socket
-        |> assign(:filtered_cases, result.cases)
-        |> assign(:pagination, result.pagination)
+    empty_pagination = %{
+      page: 1,
+      per_page: 12,
+      total_count: 0,
+      total_pages: 1,
+      has_next: false,
+      has_prev: false
+    }
 
-      {:error, _reason} ->
+    try do
+      case PrismaticAcademy.list_cases_filtered(filter_options) do
+        {:ok, result} ->
+          socket
+          |> assign(:filtered_cases, result.cases)
+          |> assign(:pagination, result.pagination)
+
+        {:error, _reason} ->
+          socket
+          |> assign(:filtered_cases, [])
+          |> assign(:pagination, empty_pagination)
+      end
+    rescue
+      _error ->
         socket
         |> assign(:filtered_cases, [])
-        |> assign(:pagination, %{
-          page: 1,
-          per_page: 12,
-          total_count: 0,
-          total_pages: 1,
-          has_next: false,
-          has_prev: false
-        })
+        |> assign(:pagination, empty_pagination)
+    catch
+      :exit, _reason ->
+        socket
+        |> assign(:filtered_cases, [])
+        |> assign(:pagination, empty_pagination)
     end
   end
 
@@ -753,25 +779,43 @@ defmodule PrismaticWeb.Academy.DashboardLive do
 
   @spec load_cases() :: [map()]
   defp load_cases do
-    case PrismaticAcademy.list_cases() do
-      {:ok, cases} -> cases
-      {:error, _reason} -> []
+    try do
+      case PrismaticAcademy.list_cases() do
+        {:ok, cases} -> cases
+        {:error, _reason} -> []
+      end
+    rescue
+      _error -> []
+    catch
+      :exit, _reason -> []
     end
   end
 
   @spec load_analytics() :: map() | nil
   defp load_analytics do
-    case PrismaticAcademy.get_analytics() do
-      {:ok, analytics} -> analytics
-      {:error, _reason} -> nil
+    try do
+      case PrismaticAcademy.get_analytics() do
+        {:ok, analytics} -> analytics
+        {:error, _reason} -> nil
+      end
+    rescue
+      _error -> nil
+    catch
+      :exit, _reason -> nil
     end
   end
 
   @spec load_health() :: map() | nil
   defp load_health do
-    case PrismaticAcademy.health_check() do
-      {:ok, health} -> health
-      {:error, _reason} -> nil
+    try do
+      case PrismaticAcademy.health_check() do
+        {:ok, health} -> health
+        {:error, _reason} -> nil
+      end
+    rescue
+      _error -> nil
+    catch
+      :exit, _reason -> nil
     end
   end
 
@@ -884,21 +928,26 @@ defmodule PrismaticWeb.Academy.DashboardLive do
   # New helper functions for Academy Components integration
 
   defp load_interconnections(socket) do
-    # Load interconnections from InterconnectionEngine
-    case PrismaticAcademy.InterconnectionEngine.get_recommendations(nil, %{}) do
-      {:ok, recommendations} ->
-        interconnections = %{
-          total_count: length(recommendations),
-          recommendations: recommendations,
-          related_topics: [],
-          labs: [],
-          glossary: []
-        }
+    try do
+      case PrismaticAcademy.InterconnectionEngine.get_recommendations(nil, %{}) do
+        {:ok, recommendations} ->
+          interconnections = %{
+            total_count: length(recommendations),
+            recommendations: recommendations,
+            related_topics: [],
+            labs: [],
+            glossary: []
+          }
 
-        assign(socket, :interconnections, interconnections)
+          assign(socket, :interconnections, interconnections)
 
-      {:error, _reason} ->
-        assign(socket, :interconnections, %{})
+        {:error, _reason} ->
+          assign(socket, :interconnections, %{})
+      end
+    rescue
+      _error -> assign(socket, :interconnections, %{})
+    catch
+      :exit, _reason -> assign(socket, :interconnections, %{})
     end
   end
 
