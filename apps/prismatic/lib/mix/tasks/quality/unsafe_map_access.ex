@@ -888,7 +888,64 @@ defmodule Mix.Tasks.Quality.UnsafeMapAccess do
     ~r/\bmonitoring\[:/,
     # === CASE META PATTERNS ===
     # case_meta[:key] - Case metadata access (used in string key pattern)
-    ~r/\bcase_meta\[:/
+    ~r/\bcase_meta\[:/,
+    # === ZERO-DOWNTIME EVOLUTION PATTERNS (v2.16.0) ===
+    # evolution[:key] - Evolution data access in rollback system
+    ~r/\bevolution\[:/,
+    # checkpoint[:key] - Checkpoint data access in rollback system
+    ~r/\bcheckpoint\[:/,
+    # checkpoint_data[:key] - Checkpoint data payload access
+    ~r/\bcheckpoint_data\[:/,
+    # === CALIBRATION/DRIFT PATTERNS ===
+    # validated_config[:key] - Validated configuration access
+    ~r/\bvalidated_config\[:/,
+    # calibrator[:key] - Calibrator data access
+    ~r/\bcalibrator\[:/,
+    # === GLOSSARY/HEALTH PATTERNS ===
+    # checks[:key] - Health check results access
+    ~r/\bchecks\[:/,
+    # === ACADEMY/LABS PATTERNS ===
+    # lab_step[:key] - Lab step configuration access
+    ~r/\blab_step\[:/,
+    # === ANALYTICS PATTERNS ===
+    # anomaly[:key] - Anomaly data access
+    ~r/\banomaly\[:/,
+    # === UI COMPONENT PATTERNS ===
+    # tab[:key] - Tab configuration access in navigation components
+    ~r/\btab\[:/,
+    # === SECURITY/AUDIT PATTERNS ===
+    # export_metadata[:key] - Export metadata access
+    ~r/\bexport_metadata\[:/,
+    # security_opts[:key] - Security options access
+    ~r/\bsecurity_opts\[:/,
+    # security_reqs[:key] - Security requirements access
+    ~r/\bsecurity_reqs\[:/,
+    # === MCP/INTEGRATION PATTERNS ===
+    # workflow_config[:key] - Workflow configuration access
+    ~r/\bworkflow_config\[:/,
+    # action_config[:key] - Action configuration access
+    ~r/\baction_config\[:/,
+    # multimodal_result[:key] - Multimodal result access
+    ~r/\bmultimodal_result\[:/,
+    # session_context[:key] - Session context access
+    ~r/\bsession_context\[:/,
+    # task_spec[:key] - Task specification access
+    ~r/\btask_spec\[:/,
+    # task_criteria[:key] - Task criteria access
+    ~r/\btask_criteria\[:/,
+    # === RELEASE MANAGEMENT PATTERNS ===
+    # release_options[:key] - Release options access
+    ~r/\brelease_options\[:/,
+    # === SYSTEM/MEMORY PATTERNS ===
+    # memory_before[:key] - Memory measurement before access
+    ~r/\bmemory_before\[:/,
+    # memory_after[:key] - Memory measurement after access
+    ~r/\bmemory_after\[:/,
+    # === OSINT STATISTICS PATTERNS ===
+    # auth_stats[:key] - Authentication statistics access
+    ~r/\bauth_stats\[:/,
+    # api_style_distribution[:key] - API style distribution access
+    ~r/\bapi_style_distribution\[:/
   ]
 
   @impl Mix.Task
