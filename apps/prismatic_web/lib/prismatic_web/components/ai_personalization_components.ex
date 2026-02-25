@@ -47,7 +47,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
           <!-- Navigation with usage tracking -->
           <nav class="space-y-2" data-track-usage="navigation">
             <a
-              href="/dashboard"
+              href="/hub/dashboard"
               class="nav-item block px-3 py-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700"
               data-feature="dashboard"
               phx-click={track_usage("navigation_click", %{feature: "dashboard", user_id: @user_id})}

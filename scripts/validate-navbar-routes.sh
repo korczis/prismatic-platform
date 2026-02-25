@@ -94,9 +94,12 @@ if command -v mix >/dev/null 2>&1 && [[ -d "$PROJECT_ROOT/apps/prismatic_web" ]]
 fi
 
 # Manual comprehensive route list (includes key routes we know exist)
+# Note: Scoped routes (e.g. /hub/dashboard) must be listed explicitly
+# because grep only finds the inner path (e.g. /dashboard) from the router
 MANUAL_ROUTES=$(cat << 'EOF'
 /
 /dashboard
+/hub/dashboard
 /hub/health-dashboard
 /hub/perimeter
 /mcp
@@ -113,8 +116,29 @@ EOF
 # Also extract actual routes from router file as backup
 ROUTER_ROUTES=$(grep -o 'live "[^"]*"' "$ROUTER_FILE" | sed 's/live "//g' | sed 's/"//g' | sort -u)
 
-# Combine Phoenix routes, manual routes, and router routes
-ALL_ROUTES=$(echo -e "$PHOENIX_ROUTES\n$MANUAL_ROUTES\n$ROUTER_ROUTES" | grep -v '^$' | sort -u)
+# Extract scoped routes (e.g. scope "/hub" -> live "/dashboard" = /hub/dashboard)
+SCOPED_ROUTES=""
+CURRENT_SCOPE=""
+while IFS= read -r line; do
+    # Detect scope declarations
+    scope_match=$(echo "$line" | grep -o 'scope "/[^"]*"' | head -1 | sed 's/scope "//g' | sed 's/"//g' || true)
+    if [[ -n "$scope_match" ]]; then
+        CURRENT_SCOPE="$scope_match"
+    fi
+    # Detect live routes within a scope
+    live_match=$(echo "$line" | grep -o 'live "[^"]*"' | head -1 | sed 's/live "//g' | sed 's/"//g' || true)
+    if [[ -n "$live_match" && -n "$CURRENT_SCOPE" ]]; then
+        SCOPED_ROUTES="$SCOPED_ROUTES
+${CURRENT_SCOPE}${live_match}"
+    fi
+    # Reset scope on end block (simplified heuristic)
+    if echo "$line" | grep -q "^  end$"; then
+        CURRENT_SCOPE=""
+    fi
+done < "$ROUTER_FILE"
+
+# Combine Phoenix routes, manual routes, router routes, and scoped routes
+ALL_ROUTES=$(echo -e "$PHOENIX_ROUTES\n$MANUAL_ROUTES\n$ROUTER_ROUTES\n$SCOPED_ROUTES" | grep -v '^$' | sort -u)
 LIVE_ROUTES="$ALL_ROUTES"
 
 if [[ -z "$LIVE_ROUTES" ]]; then

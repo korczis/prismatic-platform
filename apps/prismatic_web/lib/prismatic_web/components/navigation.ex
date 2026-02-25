@@ -255,7 +255,7 @@ defmodule PrismaticWeb.Components.Navigation do
                 <div class="px-3 py-1.5 text-xs font-semibold text-indigo-400 uppercase tracking-wider">
                   Ecosystem
                 </div>
-                <.link navigate="/dashboard" class={@dropdown_item_classes}>
+                <.link navigate="/hub/dashboard" class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-sky-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -365,7 +365,7 @@ defmodule PrismaticWeb.Components.Navigation do
                 class="absolute left-0 mt-2 w-52 bg-gray-900 rounded-xl shadow-2xl border border-white/10 py-2 z-50"
                 x-cloak
               >
-                <.link navigate="/dashboard" class={@dropdown_item_classes}>
+                <.link navigate="/hub/dashboard" class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -987,7 +987,7 @@ defmodule PrismaticWeb.Components.Navigation do
 
       <.fixed_sidebar id="main-nav" drawer_target="main-nav">
         <ul class="space-y-2 font-medium">
-          <li><a href="/dashboard">Dashboard</a></li>
+          <li><a href="/hub/dashboard">Dashboard</a></li>
         </ul>
       </.fixed_sidebar>
 
