@@ -74,6 +74,47 @@ defmodule AiDrift.PolicyTest do
     end
   end
 
+  describe "new/1 with optional config fields" do
+    test "uses defaults for uncertainty/monitoring config" do
+      {:ok, policy} = Policy.new(@valid_attrs)
+      assert policy.confidence_level == 0.95
+      assert policy.bootstrap_samples == 200
+      assert policy.stability_scale == 0.1
+      assert policy.recalibration_psi_threshold == 0.1
+      assert policy.min_batch_for_gates == 50
+    end
+
+    test "accepts custom confidence_level" do
+      attrs = Map.put(@valid_attrs, :confidence_level, 0.99)
+      {:ok, policy} = Policy.new(attrs)
+      assert policy.confidence_level == 0.99
+    end
+
+    test "accepts custom bootstrap_samples" do
+      attrs = Map.put(@valid_attrs, :bootstrap_samples, 500)
+      {:ok, policy} = Policy.new(attrs)
+      assert policy.bootstrap_samples == 500
+    end
+
+    test "accepts custom stability_scale" do
+      attrs = Map.put(@valid_attrs, :stability_scale, 0.05)
+      {:ok, policy} = Policy.new(attrs)
+      assert_in_delta policy.stability_scale, 0.05, 0.001
+    end
+
+    test "falls back to default on invalid confidence_level" do
+      attrs = Map.put(@valid_attrs, :confidence_level, 2.0)
+      {:ok, policy} = Policy.new(attrs)
+      assert policy.confidence_level == 0.95
+    end
+
+    test "falls back to default on invalid bootstrap_samples" do
+      attrs = Map.put(@valid_attrs, :bootstrap_samples, -1)
+      {:ok, policy} = Policy.new(attrs)
+      assert policy.bootstrap_samples == 200
+    end
+  end
+
   describe "profile_floor/1" do
     test "conservative" do
       assert Policy.profile_floor(:conservative) == 0.8

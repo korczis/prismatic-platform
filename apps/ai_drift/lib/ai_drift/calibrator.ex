@@ -236,23 +236,8 @@ defmodule AiDrift.Calibrator do
     {:error, :calibrator_not_trained}
   end
 
-  def make_enterprise_decisions(%{cost_model_engine: nil} = calibrator, scores, _options) do
-    # Fallback to simple calibration without cost model
-    with {:ok, probabilities} <- calibrate_batch(calibrator, scores) do
-      decisions = Enum.zip_with([scores, probabilities], fn [score, probability] ->
-        %{
-          score: score,
-          probability: probability,
-          decision: probability >= 0.5,  # Default threshold without cost model
-          confidence: abs(probability - 0.5),
-          threshold_used: 0.5,
-          expected_cost: nil,
-          regulatory_compliant: false,
-          timestamp: DateTime.utc_now()
-        }
-      end)
-      {:ok, decisions}
-    end
+  def make_enterprise_decisions(%{cost_model_engine: nil}, _scores, _options) do
+    {:error, :cost_model_required}
   end
 
   def make_enterprise_decisions(%{} = calibrator, scores, options) do

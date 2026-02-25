@@ -34,7 +34,12 @@ defmodule AiDrift.Policy do
     :tests,
     :calibration_method,
     :derived_threshold,
-    :created_at
+    :created_at,
+    confidence_level: 0.95,
+    bootstrap_samples: 200,
+    stability_scale: 0.1,
+    recalibration_psi_threshold: 0.1,
+    min_batch_for_gates: 50
   ]
 
   @type t :: %__MODULE__{
@@ -45,7 +50,12 @@ defmodule AiDrift.Policy do
           tests: [AiDrift.Types.test_id()],
           calibration_method: AiDrift.Types.calibration_method(),
           derived_threshold: float() | nil,
-          created_at: DateTime.t() | nil
+          created_at: DateTime.t() | nil,
+          confidence_level: float(),
+          bootstrap_samples: pos_integer(),
+          stability_scale: float(),
+          recalibration_psi_threshold: float(),
+          min_batch_for_gates: pos_integer()
         }
 
   @profile_floors %{
@@ -100,7 +110,12 @@ defmodule AiDrift.Policy do
          tests: tests,
          calibration_method: cal_method,
          derived_threshold: final_threshold,
-         created_at: DateTime.utc_now()
+         created_at: DateTime.utc_now(),
+         confidence_level: validated_float(attrs, :confidence_level, 0.95, 0.0, 1.0),
+         bootstrap_samples: validated_pos_int(attrs, :bootstrap_samples, 200),
+         stability_scale: validated_float(attrs, :stability_scale, 0.1, 0.0, 10.0),
+         recalibration_psi_threshold: validated_float(attrs, :recalibration_psi_threshold, 0.1, 0.0, 1.0),
+         min_batch_for_gates: validated_pos_int(attrs, :min_batch_for_gates, 50)
        }}
     end
   end
@@ -185,6 +200,24 @@ defmodule AiDrift.Policy do
 
       :error ->
         {:error, "missing required field: calibration_method"}
+    end
+  end
+
+  @spec validated_float(map(), atom(), float(), float(), float()) :: float()
+  defp validated_float(attrs, key, default, min, max) do
+    case Map.get(attrs, key) do
+      nil -> default
+      val when is_number(val) and val >= min and val <= max -> val / 1.0
+      _ -> default
+    end
+  end
+
+  @spec validated_pos_int(map(), atom(), pos_integer()) :: pos_integer()
+  defp validated_pos_int(attrs, key, default) do
+    case Map.get(attrs, key) do
+      nil -> default
+      val when is_integer(val) and val > 0 -> val
+      _ -> default
     end
   end
 end

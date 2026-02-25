@@ -110,11 +110,17 @@ defmodule AiDrift.Pipeline do
   defp layer3_uncertainty(calibrated, policy, ensemble_result, opts) do
     raw_magnitudes = Enum.map(ensemble_result.scores, & &1.magnitude)
 
+    uncertainty_opts =
+      opts
+      |> Keyword.put_new(:confidence_level, policy.confidence_level)
+      |> Keyword.put_new(:n_bootstrap, policy.bootstrap_samples)
+      |> Keyword.put_new(:stability_scale, policy.stability_scale)
+
     Uncertainty.quantify(
       calibrated.probability,
       policy.derived_threshold,
       raw_magnitudes,
-      opts
+      uncertainty_opts
     )
   end
 
