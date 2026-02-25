@@ -274,7 +274,7 @@ defmodule Mix.Tasks.AiOptimization do
         try do
           case module do
             PrismaticOllama.PerformanceOptimizer ->
-              status = PrismaticOllama.PerformanceOptimizer.get_performance_status()
+              status = apply(PrismaticOllama.PerformanceOptimizer, :get_performance_status, [])
               Mix.shell().info("    Cache: #{status.cache_size} entries, GPU: #{status.gpu_enabled}")
 
             PrismaticOllama.FailoverManager ->
@@ -362,7 +362,7 @@ defmodule Mix.Tasks.AiOptimization do
     }
   end
 
-  defp display_iteration_results(iteration, results) do
+  defp display_iteration_results(_iteration, results) do
     successful = Enum.count(results, fn r -> r.result == :success end)
     within_threshold = Enum.count(results, fn r -> r.within_threshold end)
     avg_latency = results

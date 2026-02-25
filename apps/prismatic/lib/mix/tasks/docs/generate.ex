@@ -217,8 +217,10 @@ defmodule Mix.Tasks.Docs.Generate do
     file_count = file_count + generate_endpoint_docs(config)
 
     # Generate SDK examples if requested
-    if config.include_examples do
-      file_count = file_count + generate_sdk_examples(config)
+    file_count = if config.include_examples do
+      file_count + generate_sdk_examples(config)
+    else
+      file_count
     end
 
     file_count
@@ -480,7 +482,7 @@ defmodule Mix.Tasks.Docs.Generate do
     end)
   end
 
-  defp generate_sdk_example_for_language("python", config) do
+  defp generate_sdk_example_for_language("python", _config) do
     """
     # Python SDK Examples
 
@@ -550,7 +552,7 @@ defmodule Mix.Tasks.Docs.Generate do
     """
   end
 
-  defp generate_sdk_example_for_language("javascript", config) do
+  defp generate_sdk_example_for_language("javascript", _config) do
     """
     # JavaScript SDK Examples
 
@@ -631,7 +633,7 @@ defmodule Mix.Tasks.Docs.Generate do
     """
   end
 
-  defp generate_sdk_example_for_language("go", config) do
+  defp generate_sdk_example_for_language("go", _config) do
     """
     # Go SDK Examples
 
@@ -1333,7 +1335,7 @@ defmodule Mix.Tasks.Docs.Generate do
     end)
   end
 
-  defp generate_user_guide("getting-started", title, config) do
+  defp generate_user_guide("getting-started", title, _config) do
     """
     # #{title}
 

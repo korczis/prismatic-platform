@@ -53,7 +53,6 @@ defmodule Mix.Tasks.Performance.Hardening do
   use Mix.Task
   require Logger
 
-  alias PrismaticQualityIntelligence.PerformanceGuardian
   alias PrismaticQualityIntelligence.PerformanceTelemetry
   alias PrismaticQualityIntelligence.PerformanceOptimizer
 
@@ -505,29 +504,42 @@ defmodule Mix.Tasks.Performance.Hardening do
   end
 
   defp detect_performance_violations(metrics) do
-    violations = []
-
-    if metrics.page_load_ms > @performance_thresholds.page_load_ms do
-      violations = ["Page loads exceed #{@performance_thresholds.page_load_ms}ms threshold (#{metrics.page_load_ms}ms)" | violations]
-    end
-
-    if metrics.liveview_mount_ms > @performance_thresholds.liveview_mount_ms do
-      violations = ["LiveView mounts exceed #{@performance_thresholds.liveview_mount_ms}ms threshold (#{metrics.liveview_mount_ms}ms)" | violations]
-    end
-
-    if metrics.api_response_ms > @performance_thresholds.api_response_ms do
-      violations = ["API responses exceed #{@performance_thresholds.api_response_ms}ms threshold (#{metrics.api_response_ms}ms)" | violations]
-    end
-
-    if metrics.osint_execution_ms > @performance_thresholds.osint_execution_ms do
-      violations = ["OSINT execution exceeds #{@performance_thresholds.osint_execution_ms}ms threshold (#{metrics.osint_execution_ms}ms)" | violations]
-    end
-
-    if metrics.database_query_ms > @performance_thresholds.database_query_ms do
-      violations = ["Database queries exceed #{@performance_thresholds.database_query_ms}ms threshold (#{metrics.database_query_ms}ms)" | violations]
-    end
-
-    violations
+    []
+    |> then(fn violations ->
+      if metrics.page_load_ms > @performance_thresholds.page_load_ms do
+        ["Page loads exceed #{@performance_thresholds.page_load_ms}ms threshold (#{metrics.page_load_ms}ms)" | violations]
+      else
+        violations
+      end
+    end)
+    |> then(fn violations ->
+      if metrics.liveview_mount_ms > @performance_thresholds.liveview_mount_ms do
+        ["LiveView mounts exceed #{@performance_thresholds.liveview_mount_ms}ms threshold (#{metrics.liveview_mount_ms}ms)" | violations]
+      else
+        violations
+      end
+    end)
+    |> then(fn violations ->
+      if metrics.api_response_ms > @performance_thresholds.api_response_ms do
+        ["API responses exceed #{@performance_thresholds.api_response_ms}ms threshold (#{metrics.api_response_ms}ms)" | violations]
+      else
+        violations
+      end
+    end)
+    |> then(fn violations ->
+      if metrics.osint_execution_ms > @performance_thresholds.osint_execution_ms do
+        ["OSINT execution exceeds #{@performance_thresholds.osint_execution_ms}ms threshold (#{metrics.osint_execution_ms}ms)" | violations]
+      else
+        violations
+      end
+    end)
+    |> then(fn violations ->
+      if metrics.database_query_ms > @performance_thresholds.database_query_ms do
+        ["Database queries exceed #{@performance_thresholds.database_query_ms}ms threshold (#{metrics.database_query_ms}ms)" | violations]
+      else
+        violations
+      end
+    end)
   end
 
   defp generate_performance_recommendations(violations) do
@@ -572,7 +584,7 @@ defmodule Mix.Tasks.Performance.Hardening do
 
   ## Benchmark Implementation
 
-  defp benchmark_page_loads(opts) do
+  defp benchmark_page_loads(_opts) do
     Mix.shell().info("  🔄 Benchmarking page loads...")
 
     # Simulate page load benchmarks
@@ -594,7 +606,7 @@ defmodule Mix.Tasks.Performance.Hardening do
     }
   end
 
-  defp benchmark_liveview_mounts(opts) do
+  defp benchmark_liveview_mounts(_opts) do
     Mix.shell().info("  🔄 Benchmarking LiveView mounts...")
 
     # Simulate LiveView mount benchmarks
@@ -616,7 +628,7 @@ defmodule Mix.Tasks.Performance.Hardening do
     }
   end
 
-  defp benchmark_api_responses(opts) do
+  defp benchmark_api_responses(_opts) do
     Mix.shell().info("  🔄 Benchmarking API responses...")
 
     # Simulate API response benchmarks
@@ -638,7 +650,7 @@ defmodule Mix.Tasks.Performance.Hardening do
     }
   end
 
-  defp benchmark_osint_tools(opts) do
+  defp benchmark_osint_tools(_opts) do
     Mix.shell().info("  🔄 Benchmarking OSINT tools...")
 
     # Simulate OSINT tool benchmarks
@@ -660,7 +672,7 @@ defmodule Mix.Tasks.Performance.Hardening do
     }
   end
 
-  defp benchmark_database_queries(opts) do
+  defp benchmark_database_queries(_opts) do
     Mix.shell().info("  🔄 Benchmarking database queries...")
 
     # Simulate database query benchmarks
@@ -682,7 +694,7 @@ defmodule Mix.Tasks.Performance.Hardening do
     }
   end
 
-  defp benchmark_ets_access(opts) do
+  defp benchmark_ets_access(_opts) do
     Mix.shell().info("  🔄 Benchmarking ETS access...")
 
     # Simulate ETS access benchmarks
@@ -704,7 +716,7 @@ defmodule Mix.Tasks.Performance.Hardening do
     }
   end
 
-  defp benchmark_memory_operations(opts) do
+  defp benchmark_memory_operations(_opts) do
     Mix.shell().info("  🔄 Benchmarking memory operations...")
 
     initial_memory = :erlang.memory(:total)
@@ -757,15 +769,13 @@ defmodule Mix.Tasks.Performance.Hardening do
   end
 
   defp analyze_benchmark_violations(results) do
-    violations = []
-
-    for {component, result} <- results do
-      unless result.passed do
-        violations = ["#{component} benchmark failed performance thresholds" | violations]
+    Enum.reduce(results, [], fn {component, result}, violations ->
+      if result.passed do
+        violations
+      else
+        ["#{component} benchmark failed performance thresholds" | violations]
       end
-    end
-
-    violations
+    end)
   end
 
   defp display_emergency_results(results, duration, opts) do
@@ -947,7 +957,7 @@ defmodule Mix.Tasks.Performance.Hardening do
     end
   end
 
-  defp display_hardening_summary(baseline, final, duration, opts) do
+  defp display_hardening_summary(baseline, final, duration, _opts) do
     Mix.shell().info("")
     Mix.shell().info("🎯 Performance Hardening Summary")
     Mix.shell().info("=" <> String.duplicate("=", 35))
