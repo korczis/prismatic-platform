@@ -1,0 +1,13 @@
+{
+  "timestamp": "2026-02-25T19:35:05.568574Z",
+  "summary": {
+    "total_passed": 0,
+    "total_failed": 0,
+    "performance_violations_count": 0,
+    "total_skipped": 0
+  },
+  "total_links": 0,
+  "execution_time_ms": 25001,
+  "overall_status": "pass",
+  "violations": []
+}

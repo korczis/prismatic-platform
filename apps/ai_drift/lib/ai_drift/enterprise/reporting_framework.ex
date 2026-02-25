@@ -658,7 +658,18 @@ defmodule AiDrift.Enterprise.ReportingFramework do
   end
 
   defp extract_framework(marker) when is_atom(marker) do
-    marker |> Atom.to_string() |> String.replace("_compliance", "") |> String.to_atom()
+    # Safe framework extraction using predefined atom mapping
+    case marker do
+      :nis2_compliance -> :nis2
+      :gdpr_compliance -> :gdpr
+      :sox_compliance -> :sox
+      :iso27001_compliance -> :iso27001
+      :basel3_compliance -> :basel3
+      :custom_compliance -> :custom
+      _ ->
+        # For unknown frameworks, return string to avoid creating new atoms
+        marker |> Atom.to_string() |> String.replace("_compliance", "")
+    end
   end
 
   defp extract_framework(_), do: :unknown

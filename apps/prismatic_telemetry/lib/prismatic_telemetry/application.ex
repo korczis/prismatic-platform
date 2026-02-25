@@ -179,7 +179,6 @@ defmodule PrismaticTelemetry.Application do
 
     health_value = case health_status do
       :healthy -> 1
-      :degraded -> 0.5
       :unhealthy -> 0
     end
 
