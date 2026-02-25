@@ -20,6 +20,7 @@ defmodule Mix.Tasks.Lean4.IntegrationTest do
   @shortdoc "Tests Lean4 verification system integration"
 
   @doc false
+  @impl Mix.Task
   def run(args) do
     Mix.Task.run("compile", [])
 

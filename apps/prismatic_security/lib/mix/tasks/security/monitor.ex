@@ -77,6 +77,7 @@ defmodule Mix.Tasks.Security.Monitor do
     h: :help
   ]
 
+  @impl Mix.Task
   def run(args) do
     {opts, remaining_args} = OptionParser.parse!(args, switches: @switches, aliases: @aliases)
 

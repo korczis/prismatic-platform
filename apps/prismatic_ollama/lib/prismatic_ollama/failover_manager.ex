@@ -109,6 +109,7 @@ defmodule PrismaticOllama.FailoverManager do
 
   # GenServer Implementation
 
+  @impl GenServer
   def init(opts) do
     state = %{
       circuit_breaker: %{
@@ -150,6 +151,7 @@ defmodule PrismaticOllama.FailoverManager do
     {:ok, state}
   end
 
+  @impl GenServer
   def handle_call({:execute_with_failover, prompt, opts}, _from, state) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -189,6 +191,7 @@ defmodule PrismaticOllama.FailoverManager do
     {:reply, response, updated_state}
   end
 
+  @impl GenServer
   def handle_call(:get_failover_status, _from, state) do
     status = %{
       circuit_breaker: state.circuit_breaker,
@@ -200,6 +203,7 @@ defmodule PrismaticOllama.FailoverManager do
     {:reply, status, state}
   end
 
+  @impl GenServer
   def handle_cast({:set_circuit_breaker, new_state}, state) do
     updated_circuit = %{state.circuit_breaker | state: new_state}
     Logger.info("Circuit breaker manually set to #{new_state}")
@@ -207,6 +211,7 @@ defmodule PrismaticOllama.FailoverManager do
     {:noreply, %{state | circuit_breaker: updated_circuit}}
   end
 
+  @impl GenServer
   def handle_cast({:configure_failover, config}, state) do
     updated_config = Map.merge(state.config, Enum.into(config, %{}))
     Logger.info("Failover configuration updated", config: updated_config)
@@ -214,6 +219,7 @@ defmodule PrismaticOllama.FailoverManager do
     {:noreply, %{state | config: updated_config}}
   end
 
+  @impl GenServer
   def handle_info(:health_check, state) do
     # Check health of all providers
     new_health = %{
@@ -231,6 +237,7 @@ defmodule PrismaticOllama.FailoverManager do
     {:noreply, %{state | provider_health: new_health}}
   end
 
+  @impl GenServer
   def handle_info(:log_stats, state) do
     if state.failover_stats.total_requests > 0 do
       success_rate = Float.round(
@@ -459,8 +466,11 @@ defmodule PrismaticOllama.FailoverManager do
 
     start_time = System.monotonic_time(:millisecond)
 
-    # Simulate cloud execution
-    Process.sleep(1500)  # Simulate cloud latency
+    # Simulate cloud execution latency
+    receive do
+    after
+      1500 -> :ok
+    end
 
     end_time = System.monotonic_time(:millisecond)
     latency = end_time - start_time

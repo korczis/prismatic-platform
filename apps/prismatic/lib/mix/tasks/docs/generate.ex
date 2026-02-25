@@ -37,6 +37,7 @@ defmodule Mix.Tasks.Docs.Generate do
 
   @shortdoc "Generate comprehensive platform documentation"
 
+  @impl Mix.Task
   def run(args) do
     {opts, _args, _invalid} = OptionParser.parse(args,
       switches: [

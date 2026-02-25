@@ -21,6 +21,7 @@ defmodule Mix.Tasks.Lean4.Validation do
   @shortdoc "Validates Lean4 verification system integrity"
 
   @doc false
+  @impl Mix.Task
   def run(args) do
     Mix.Task.run("compile", [])
 

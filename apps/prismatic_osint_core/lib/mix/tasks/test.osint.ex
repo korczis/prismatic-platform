@@ -63,6 +63,7 @@ defmodule Mix.Tasks.Test.Osint do
     cover: :boolean
   ]
 
+  @impl Mix.Task
   def run(args) do
     {opts, _} = OptionParser.parse!(args, switches: @switches)
 
@@ -70,7 +71,10 @@ defmodule Mix.Tasks.Test.Osint do
     Mix.Task.run("app.start", [])
 
     # Give tools time to self-register
-    Process.sleep(200)
+    receive do
+    after
+      200 -> :ok
+    end
 
     case opts do
       [tools_list: true] -> list_tools(opts)

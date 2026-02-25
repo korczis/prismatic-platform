@@ -70,6 +70,7 @@ defmodule Mix.Tasks.Release.Create do
     h: :help
   ]
 
+  @impl Mix.Task
   def run(args) do
     {options, argv, _} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
 

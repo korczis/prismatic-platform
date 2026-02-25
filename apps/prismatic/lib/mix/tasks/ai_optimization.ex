@@ -33,6 +33,7 @@ defmodule Mix.Tasks.AiOptimization do
 
   @requirements ["app.start"]
 
+  @impl Mix.Task
   def run(args) do
     {opts, parsed_args, _} = OptionParser.parse(args,
       switches: [
@@ -479,7 +480,7 @@ defmodule Mix.Tasks.AiOptimization do
       display_monitoring_summary(stats)
     else
       # Simulate a monitoring check
-      Process.sleep(5000)  # Check every 5 seconds
+      receive do after 5000 -> :ok end  # Check every 5 seconds
 
       # In a real implementation, this would collect actual metrics
       updated_stats = %{

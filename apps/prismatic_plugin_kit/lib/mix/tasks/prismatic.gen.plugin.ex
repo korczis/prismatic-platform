@@ -69,6 +69,7 @@ defmodule Mix.Tasks.Prismatic.Gen.Plugin do
     f: :force
   ]
 
+  @impl Mix.Task
   def run(args) do
     {opts, [plugin_name | _], _} =
       OptionParser.parse(args, switches: @switches, aliases: @aliases)

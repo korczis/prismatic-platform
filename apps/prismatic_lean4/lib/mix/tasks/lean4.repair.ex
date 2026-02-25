@@ -22,6 +22,7 @@ defmodule Mix.Tasks.Lean4.Repair do
   @shortdoc "Repairs structural issues in Lean4 verification files"
 
   @doc false
+  @impl Mix.Task
   def run(args) do
     Mix.Task.run("compile", [])
 

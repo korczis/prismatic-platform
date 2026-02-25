@@ -81,6 +81,7 @@ defmodule Mix.Tasks.Quality.Osint do
     verbose: :boolean
   ]
 
+  @impl Mix.Task
   def run(args) do
     {opts, _} = OptionParser.parse!(args, switches: @switches)
 

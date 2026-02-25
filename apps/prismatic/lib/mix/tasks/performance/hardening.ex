@@ -96,6 +96,7 @@ defmodule Mix.Tasks.Performance.Hardening do
     :connection_pools
   ]
 
+  @impl Mix.Task
   def run(args) do
     {opts, [], []} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
 
@@ -723,10 +724,10 @@ defmodule Mix.Tasks.Performance.Hardening do
 
     # Perform some memory operations
     for _i <- 1..1000 do
-      spawn(fn -> :timer.sleep(1) end)
+      spawn(fn -> receive do after 1 -> :ok end end)
     end
 
-    :timer.sleep(100)
+    receive do after 100 -> :ok end
     :erlang.garbage_collect()
 
     final_memory = :erlang.memory(:total)

@@ -116,6 +116,7 @@ defmodule Mix.Tasks.Livebook do
     p: :port
   ]
 
+  @impl Mix.Task
   def run(argv) do
     {opts, _args, _invalid} = OptionParser.parse(argv, switches: @switches, aliases: @aliases)
 

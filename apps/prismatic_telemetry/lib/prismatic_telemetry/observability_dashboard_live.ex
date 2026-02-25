@@ -86,12 +86,12 @@ defmodule PrismaticTelemetry.ObservabilityDashboardLive do
   end
 
   def handle_event("change_view_mode", %{"mode" => mode}, socket) do
-    view_mode = String.to_atom(mode)
+    view_mode = String.to_existing_atom(mode)
     {:noreply, assign(socket, :view_mode, view_mode)}
   end
 
   def handle_event("change_time_range", %{"range" => range}, socket) do
-    time_range = String.to_atom(range)
+    time_range = String.to_existing_atom(range)
 
     # Reload data for new time range
     updated_data = load_dashboard_data(time_range)
@@ -105,7 +105,7 @@ defmodule PrismaticTelemetry.ObservabilityDashboardLive do
   end
 
   def handle_event("select_component", %{"component" => component}, socket) do
-    component_atom = String.to_atom(component)
+    component_atom = String.to_existing_atom(component)
 
     # Load detailed component data
     component_details = load_component_details(component_atom)

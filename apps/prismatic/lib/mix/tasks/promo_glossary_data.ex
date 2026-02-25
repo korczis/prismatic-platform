@@ -28,6 +28,7 @@ defmodule Mix.Tasks.Promo.GlossaryData do
   @default_output "sites/promo/static/js/glossary-data.js"
   @max_description_length 200
 
+  @impl Mix.Task
   @spec run(list(String.t())) :: :ok
   def run(args) do
     {opts, _, _} =

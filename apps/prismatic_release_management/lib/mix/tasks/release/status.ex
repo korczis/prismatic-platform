@@ -51,6 +51,7 @@ defmodule Mix.Tasks.Release.Status do
     h: :help
   ]
 
+  @impl Mix.Task
   def run(args) do
     {options, _argv, _} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
 
