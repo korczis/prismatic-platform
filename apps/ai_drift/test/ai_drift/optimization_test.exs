@@ -1,4 +1,4 @@
-defmodule AiDrift.OptimizationTest do
+defmodule AiDrift.OptimizationUnitTest do
   use ExUnit.Case, async: false
   doctest AiDrift.Optimization
 
