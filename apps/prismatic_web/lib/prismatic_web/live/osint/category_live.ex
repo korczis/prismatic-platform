@@ -37,9 +37,13 @@ defmodule PrismaticWeb.Osint.CategoryLive do
 
   @impl true
   def mount(%{"category" => category_str}, _session, socket) do
-    category = String.to_existing_atom(category_str)
+    category =
+      try do
+        String.to_existing_atom(category_str)
+      rescue
+        ArgumentError -> nil
+      end
 
-    # Validate category exists
     unless category in @valid_categories do
       {:ok,
        socket
@@ -163,10 +167,13 @@ defmodule PrismaticWeb.Osint.CategoryLive do
         auth_env_var: Map.get(config, :auth_env_var),
         tags: Map.get(config, :tags, []),
         input_fields: Map.get(config, :input_fields, []),
-        # TODO: Add real health check
-        available: true
+        available: tool_available?(module)
       }
     end)
+  end
+
+  defp tool_available?(module) do
+    Code.ensure_loaded?(module) and function_exported?(module, :__info__, 1)
   end
 
   defp filter_tools(socket) do

@@ -165,8 +165,7 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
         auth_env_var: Map.get(config, :auth_env_var),
         tags: Map.get(config, :tags, []),
         input_fields: Map.get(config, :input_fields, []),
-        # TODO: Add health check
-        available: true
+        available: tool_available?(module)
       }
     end)
   end
@@ -280,6 +279,10 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
     }
 
     assign(socket, :seo_data, seo_data)
+  end
+
+  defp tool_available?(module) do
+    Code.ensure_loaded?(module) and function_exported?(module, :__info__, 1)
   end
 
   defp build_tools_structured_data(categories, statistics) do
