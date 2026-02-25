@@ -78,7 +78,7 @@ defmodule PrismaticOllama do
     # Use intelligent optimization if available
     case Process.whereis(PrismaticOllama.PerformanceOptimizer) do
       pid when is_pid(pid) ->
-        PrismaticOllama.PerformanceOptimizer.optimized_chat(prompt, opts)
+        apply(PrismaticOllama.PerformanceOptimizer, :optimized_chat, [prompt, opts])
       nil ->
         # Fallback to direct chat if optimizer not available
         PrismaticOllama.Chat.chat(prompt, opts)
@@ -407,7 +407,7 @@ defmodule PrismaticOllama do
   def select_optimal_model(prompt, opts \\ []) do
     case Process.whereis(PrismaticOllama.IntelligentSelector) do
       pid when is_pid(pid) ->
-        PrismaticOllama.IntelligentSelector.select_optimal_model(prompt, opts)
+        apply(PrismaticOllama.IntelligentSelector, :select_optimal_model, [prompt, opts])
       nil ->
         # Fallback to default model if selector not available
         {:ok, %{name: default_model(), type: :general, accuracy_score: 85}}
@@ -437,7 +437,7 @@ defmodule PrismaticOllama do
     case Process.whereis(PrismaticOllama.PerformanceOptimizer) do
       pid when is_pid(pid) ->
         Enum.reduce_while(model_names, :ok, fn model_name, _acc ->
-          case PrismaticOllama.PerformanceOptimizer.warm_up_model(model_name) do
+          case apply(PrismaticOllama.PerformanceOptimizer, :warm_up_model, [model_name]) do
             :ok -> {:cont, :ok}
             error -> {:halt, error}
           end
@@ -482,7 +482,7 @@ defmodule PrismaticOllama do
   defp get_performance_status do
     case Process.whereis(PrismaticOllama.PerformanceOptimizer) do
       pid when is_pid(pid) ->
-        PrismaticOllama.PerformanceOptimizer.get_performance_status()
+        apply(PrismaticOllama.PerformanceOptimizer, :get_performance_status, [])
       nil ->
         %{status: :not_available}
     end
@@ -500,7 +500,7 @@ defmodule PrismaticOllama do
   defp get_selection_stats do
     case Process.whereis(PrismaticOllama.IntelligentSelector) do
       pid when is_pid(pid) ->
-        PrismaticOllama.IntelligentSelector.get_selection_stats()
+        apply(PrismaticOllama.IntelligentSelector, :get_selection_stats, [])
       nil ->
         %{status: :not_available}
     end

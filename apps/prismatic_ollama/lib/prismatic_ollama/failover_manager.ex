@@ -158,9 +158,6 @@ defmodule PrismaticOllama.FailoverManager do
 
     # Determine execution strategy
     execution_result = case determine_execution_strategy(prompt, opts, state) do
-      :local_only ->
-        execute_local_with_monitoring(prompt, opts, state)
-
       :cloud_preferred ->
         execute_cloud_first(prompt, opts, state)
 
@@ -380,7 +377,7 @@ defmodule PrismaticOllama.FailoverManager do
     end
   end
 
-  defp select_cloud_provider(prompt, opts, state) do
+  defp select_cloud_provider(_prompt, opts, state) do
     budget_tier = Keyword.get(opts, :budget_tier, :balanced)
     quality_req = Keyword.get(opts, :quality_requirement, :good)
 
@@ -410,7 +407,7 @@ defmodule PrismaticOllama.FailoverManager do
     end
   end
 
-  defp score_cloud_option(provider, model, model_config, budget_tier, quality_req, state) do
+  defp score_cloud_option(provider, _model, model_config, budget_tier, quality_req, state) do
     base_score = 50.0
 
     # Budget alignment
@@ -456,7 +453,7 @@ defmodule PrismaticOllama.FailoverManager do
     base_score + budget_score + quality_score + speed_score + provider_score + budget_penalty
   end
 
-  defp execute_cloud_request(prompt, provider, model, opts) do
+  defp execute_cloud_request(prompt, provider, model, _opts) do
     # This would implement actual cloud API calls
     # For now, simulate the execution
 
@@ -494,7 +491,7 @@ defmodule PrismaticOllama.FailoverManager do
     (total_tokens / 1000) * cost_per_1k
   end
 
-  defp update_success_stats(stats, execution_path, latency, _response) do
+  defp update_success_stats(stats, execution_path, latency, response) do
     case execution_path do
       :local ->
         new_avg_local = calculate_moving_average(stats.avg_local_latency, latency, stats.local_successes)
@@ -505,7 +502,7 @@ defmodule PrismaticOllama.FailoverManager do
 
       path when path in [:cloud_primary, :cloud_failover] ->
         new_avg_cloud = calculate_moving_average(stats.avg_cloud_latency, latency, stats.cloud_failovers)
-        cost = Map.get(_response, :cost_usd, 0.0)
+        cost = Map.get(response, :cost_usd, 0.0)
 
         %{stats |
           cloud_failovers: stats.cloud_failovers + 1,
@@ -562,7 +559,7 @@ defmodule PrismaticOllama.FailoverManager do
     end
   end
 
-  defp check_cloud_provider_health(provider) do
+  defp check_cloud_provider_health(_provider) do
     # This would implement actual health checks for cloud providers
     # For now, assume they're healthy
     :healthy
