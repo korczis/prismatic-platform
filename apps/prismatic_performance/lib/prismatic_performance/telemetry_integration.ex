@@ -14,6 +14,8 @@ defmodule PrismaticPerformance.TelemetryIntegration do
   use GenServer
   require Logger
 
+  @compile {:no_warn_undefined, :telemetry}
+
   @performance_thresholds %{
     page_load_ms: 250,
     liveview_mount_ms: 150,

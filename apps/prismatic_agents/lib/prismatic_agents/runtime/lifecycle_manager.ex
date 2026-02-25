@@ -693,12 +693,12 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
   # Additional private functions would continue here...
   # (Implementation details for all the helper functions)
 
-  defp update_managed_agents(current_managed, spawn_results) do
+  defp update_managed_agents(current_managed, _spawn_results) do
     # Update managed agents with spawn results
     current_managed  # Placeholder implementation
   end
 
-  defp update_agent_pools(pools, spawn_results) do
+  defp update_agent_pools(pools, _spawn_results) do
     # Update agent pools with spawn results
     pools  # Placeholder implementation
   end
@@ -708,12 +708,12 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
     |> Enum.count(&match?({:ok, _}, &1))
   end
 
-  defp scale_up_pool(agent_type, count, pool_info) do
+  defp scale_up_pool(_agent_type, _count, _pool_info) do
     # Implementation for scaling up agent pool
     {:ok, []}  # Placeholder
   end
 
-  defp scale_down_pool(agent_type, count, pool_info) do
+  defp scale_down_pool(_agent_type, _count, _pool_info) do
     # Implementation for scaling down agent pool
     {:ok, []}  # Placeholder
   end
@@ -726,7 +726,7 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
     %{pool_info | active_count: pool_info.active_count - length(terminated_agents)}
   end
 
-  defp hot_update_agent_config(agent_info, config) do
+  defp hot_update_agent_config(agent_info, _config) do
     # Implementation for hot configuration update
     {:ok, agent_info}  # Placeholder
   end
@@ -757,7 +757,7 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
     }
   end
 
-  defp get_performance_summary(performance_tracker) do
+  defp get_performance_summary(_performance_tracker) do
     # Placeholder implementation
     %{
       average_cpu_usage: 0.0,
@@ -774,69 +774,69 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
     }
   end
 
-  defp perform_comprehensive_health_check(managed_agents) do
+  defp perform_comprehensive_health_check(_managed_agents) do
     # Perform health check on all agents
     %{}  # Placeholder implementation
   end
 
-  defp update_agent_health_statuses(managed_agents, health_results) do
+  defp update_agent_health_statuses(managed_agents, _health_results) do
     # Update agent health statuses based on health check results
     managed_agents  # Placeholder implementation
   end
 
-  defp count_healthy_agents(health_results), do: 0
-  defp count_unhealthy_agents(health_results), do: 0
-  defp count_failed_health_checks(health_results), do: 0
+  defp count_healthy_agents(_health_results), do: 0
+  defp count_unhealthy_agents(_health_results), do: 0
+  defp count_failed_health_checks(_health_results), do: 0
 
-  defp perform_graceful_shutdown(managed_agents, timeout) do
+  defp perform_graceful_shutdown(_managed_agents, _timeout) do
     # Graceful shutdown implementation
     %{}  # Placeholder
   end
 
-  defp perform_auto_scaling(agent_pools, scaling_policies) do
+  defp perform_auto_scaling(_agent_pools, _scaling_policies) do
     # Auto-scaling implementation
     %{}  # Placeholder
   end
 
-  defp apply_scaling_results(agent_pools, scaling_results) do
+  defp apply_scaling_results(agent_pools, _scaling_results) do
     # Apply scaling results to pools
     agent_pools  # Placeholder
   end
 
-  defp perform_resource_optimization(agent_pools, resource_allocator) do
+  defp perform_resource_optimization(_agent_pools, _resource_allocator) do
     # Resource optimization implementation
     %{}  # Placeholder
   end
 
-  defp apply_resource_optimizations(agent_pools, optimization_results) do
+  defp apply_resource_optimizations(agent_pools, _optimization_results) do
     agent_pools  # Placeholder
   end
 
-  defp update_resource_allocator(resource_allocator, optimization_results) do
+  defp update_resource_allocator(resource_allocator, _optimization_results) do
     resource_allocator  # Placeholder
   end
 
-  defp calculate_resource_savings(optimization_results) do
+  defp calculate_resource_savings(_optimization_results) do
     # Calculate resource savings
     %{cpu_saved: 0.0, memory_saved: 0.0}
   end
 
-  defp perform_lightweight_health_check(managed_agents) do
+  defp perform_lightweight_health_check(_managed_agents) do
     # Lightweight health check
     %{}  # Placeholder
   end
 
-  defp identify_intervention_needed(health_results) do
+  defp identify_intervention_needed(_health_results) do
     # Identify agents needing intervention
     []  # Placeholder
   end
 
-  defp analyze_scaling_needs(agent_pools, performance_tracker) do
+  defp analyze_scaling_needs(_agent_pools, _performance_tracker) do
     # Analyze scaling needs
     []  # Placeholder
   end
 
-  defp apply_scaling_recommendations(agent_pools, recommendations) do
+  defp apply_scaling_recommendations(agent_pools, _recommendations) do
     agent_pools  # Placeholder
   end
 
@@ -849,7 +849,7 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
     }
   end
 
-  defp perform_agent_intervention(agent_id, managed_agents) do
+  defp perform_agent_intervention(_agent_id, _managed_agents) do
     # Agent intervention implementation
     {:ok, "no_action_needed"}  # Placeholder
   end

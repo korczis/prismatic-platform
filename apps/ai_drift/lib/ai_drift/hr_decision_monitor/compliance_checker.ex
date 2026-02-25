@@ -550,57 +550,57 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
     violations
   end
 
-  defp check_ada_disability_discrimination(_decision_data, fairness_analysis, violations) do
+  defp check_ada_disability_discrimination(_decision_data, _fairness_analysis, violations) do
     # Check for disability-based discrimination
     violations
   end
 
-  defp check_adea_age_discrimination(decision_data, fairness_analysis, violations) do
+  defp check_adea_age_discrimination(_decision_data, _fairness_analysis, violations) do
     # Check for age discrimination
     violations
   end
 
-  defp check_adea_bfoq(decision_type, decision_data, violations) do
+  defp check_adea_bfoq(_decision_type, _decision_data, violations) do
     # Check Bona Fide Occupational Qualification
     violations
   end
 
-  defp check_title_vii_race_discrimination(decision_data, fairness_analysis, violations) do
+  defp check_title_vii_race_discrimination(_decision_data, _fairness_analysis, violations) do
     # Check for race discrimination
     violations
   end
 
-  defp check_title_vii_gender_discrimination(decision_data, fairness_analysis, violations) do
+  defp check_title_vii_gender_discrimination(_decision_data, _fairness_analysis, violations) do
     # Check for gender discrimination
     violations
   end
 
-  defp check_title_vii_religious_discrimination(decision_data, violations) do
+  defp check_title_vii_religious_discrimination(_decision_data, violations) do
     # Check for religious discrimination
     violations
   end
 
-  defp check_title_vii_national_origin_discrimination(decision_data, fairness_analysis, violations) do
+  defp check_title_vii_national_origin_discrimination(_decision_data, _fairness_analysis, violations) do
     # Check for national origin discrimination
     violations
   end
 
-  defp check_eu_ai_high_risk_requirements(decision_type, decision_data, violations) do
+  defp check_eu_ai_high_risk_requirements(_decision_type, _decision_data, violations) do
     # Check EU AI Act high-risk system requirements
     violations
   end
 
-  defp check_eu_ai_human_oversight(decision_data, violations) do
+  defp check_eu_ai_human_oversight(_decision_data, violations) do
     # Check human oversight requirements
     violations
   end
 
-  defp check_eu_ai_transparency(decision_data, violations) do
+  defp check_eu_ai_transparency(_decision_data, violations) do
     # Check transparency obligations
     violations
   end
 
-  defp check_eu_ai_risk_assessment(decision_data, fairness_analysis, violations) do
+  defp check_eu_ai_risk_assessment(_decision_data, _fairness_analysis, violations) do
     # Check risk assessment requirements
     violations
   end
@@ -650,7 +650,7 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
     end)
   end
 
-  defp generate_compliance_recommendations(framework_results, violations) do
+  defp generate_compliance_recommendations(_framework_results, violations) do
     # Generate specific recommendations based on violations
     recommendations = violations
     |> Enum.map(& &1.remediation)
@@ -667,7 +667,7 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
     recommendations ++ general_recommendations
   end
 
-  defp assess_legal_risk_level(violations, framework_results) do
+  defp assess_legal_risk_level(violations, _framework_results) do
     critical_count = Enum.count(violations, &(&1.severity == :critical))
     high_count = Enum.count(violations, &(&1.severity == :high))
 

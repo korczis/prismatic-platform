@@ -11,6 +11,8 @@ defmodule PrismaticPerformance.DatabaseOptimizer do
 
   require Logger
 
+  @compile {:no_warn_undefined, :telemetry}
+
   @target_threshold_ms 50
 
   ## Public API
