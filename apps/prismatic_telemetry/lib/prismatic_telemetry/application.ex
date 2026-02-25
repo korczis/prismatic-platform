@@ -26,12 +26,6 @@ defmodule PrismaticTelemetry.Application do
       # Performance prediction system
       {PrismaticTelemetry.PerformancePredictor, []},
 
-      # Anomaly detection system
-      {PrismaticTelemetry.AnomalyDetector, []},
-
-      # Automated response system
-      {PrismaticTelemetry.AutoResponse, []},
-
       # Telemetry supervisor for metrics collection
       {PrismaticTelemetry.MetricsSupervisor, []},
 
