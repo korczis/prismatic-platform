@@ -95,17 +95,6 @@ defmodule Prismatic.Umbrella.MixProject do
       # Required to run "mix format" on ~H/.heex files from the umbrella root
       {:phoenix_live_view, "~> 1.1.0"},
 
-      # Heroicons git override: child apps use {:heroicons, "~> 0.5.7"} (hex format),
-      # but Tailwind CSS plugin requires SVG files from the git repo's optimized/ directory.
-      # The hex package doesn't include these SVGs, so we must override to git.
-      {:heroicons,
-       git: "https://github.com/tailwindlabs/heroicons.git",
-       tag: "v2.2.0",
-       sparse: "optimized",
-       app: false,
-       depth: 1,
-       override: true},
-
       # HTTP client for LLM provider integrations
       {:req, "~> 0.5"},
 

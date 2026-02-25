@@ -64,10 +64,19 @@ RUN --mount=type=cache,id=mix-cache,sharing=locked,target=/root/.mix \
 # =============================================================================
 FROM node:20-bookworm-slim AS assets
 
+RUN apt-get update -y && apt-get install -y git && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 # Copy Elixir deps for Phoenix JS via esbuild aliases
 COPY --from=deps /app/deps deps
+
+# Fetch heroicons SVGs for Tailwind CSS plugin (hex package lacks optimized/ SVGs)
+RUN git clone --depth 1 --filter=blob:none --sparse \
+  https://github.com/tailwindlabs/heroicons.git /tmp/heroicons && \
+  cd /tmp/heroicons && git sparse-checkout set optimized && \
+  cp -r /tmp/heroicons/optimized deps/heroicons/optimized && \
+  rm -rf /tmp/heroicons
 
 # Install npm deps with cache (subsequent runs: ~1s)
 COPY apps/prismatic_web/assets/package.json apps/prismatic_web/assets/package-lock.json* ./apps/prismatic_web/assets/
