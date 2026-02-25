@@ -46,12 +46,7 @@ config :prismatic, Prismatic.Repo,
     application_name: "prismatic_optimized",
     tcp_keepalives_idle: "300",
     tcp_keepalives_interval: "60",
-    tcp_keepalives_count: "3",
-    # Memory-efficient connection settings
-    shared_preload_libraries: "",
-    max_connections: "20",
-    shared_buffers: "32MB",
-    effective_cache_size: "128MB"
+    tcp_keepalives_count: "3"
   ]
 
 # ============================================================================
