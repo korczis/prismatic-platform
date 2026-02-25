@@ -26,6 +26,21 @@
 
 `ai_drift` provides a 5-layer calibrated decision pipeline for statistically rigorous drift detection with comprehensive enterprise compliance integration and **production-ready deployment architecture**. Every threshold is derived from a cost model — no hardcoded magic constants.
 
+### NEW: HR Decision Monitoring MVP
+
+**Status**: Production Ready (Mission Juliet Complete)
+**Target**: HR Decision Monitoring for Human Resources compliance
+**Milestone**: MS-6284157 (Due: 2026-03-11)
+
+The AI Drift platform now includes specialized HR decision monitoring capabilities:
+
+- **Bias Detection**: Multi-algorithm bias detection for hiring, promotion, and performance decisions
+- **Fairness Analysis**: Comprehensive fairness metrics (equal opportunity, demographic parity, etc.)
+- **Compliance Checking**: EEOC, GDPR, ADA, Title VII, EU AI Act compliance validation
+- **Audit Trail**: Cryptographically signed, tamper-evident audit records
+- **Real-time Dashboard**: LiveView HR monitoring dashboard at `/ai-drift/hr`
+- **Automated Alerts**: Real-time violation detection and compliance notifications
+
 ## Production Integration Architecture ✅ COMPLETE
 
 **COSMIC CLEARANCE** - Enterprise-grade production deployment with:
@@ -145,6 +160,17 @@ L5: Monitoring  -> rolling PSI on own calibration distribution
 | `AiDrift.Enterprise.GovernanceWorkflow` | RBAC, approvals, emergency procedures |
 | `AiDrift.Enterprise.ReportingFramework` | Automated compliance documentation |
 | `AiDrift.Enterprise.PrivacyIntegration` | GDPR-compliant data handling |
+
+### HR Decision Monitoring Modules
+
+| Module | Purpose |
+|--------|---------|
+| `AiDrift.HrDecisionMonitor` | Main HR decision analysis coordinator |
+| `AiDrift.HrDecisionMonitor.BiasDetector` | Multi-algorithm bias detection system |
+| `AiDrift.HrDecisionMonitor.FairnessAnalyzer` | Comprehensive fairness metrics calculator |
+| `AiDrift.HrDecisionMonitor.ComplianceChecker` | Multi-framework compliance validator |
+| `AiDrift.HrDecisionMonitor.AuditTrail` | HR-specific audit trail with cryptographic signatures |
+| `PrismaticWeb.AiDrift.HrDashboardLive` | Real-time HR monitoring LiveView dashboard |
 
 ---
 

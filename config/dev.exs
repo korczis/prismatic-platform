@@ -1,30 +1,32 @@
 import Config
 
-# AI Drift database configuration - DISABLED until apps implemented
-# config :app_ai_drift, AppAiDrift.Repo,
-#   username: "postgres",
-#   password: "postgres",
-#   hostname: "localhost",
-#   database: "ai_drift_dev",
-#   stacktrace: true,
-#   show_sensitive_data_on_connection_error: true,
-#   log: false,
-#   pool_size: 10,
-#   queue_target: 500,
-#   queue_interval: 5000,
-#   timeout: 30_000,
-#   ownership_timeout: 60_000,
-#   prepare: :named,
-#   parameters: [
-#     application_name: "ai_drift_dev",
-#     tcp_keepalives_idle: "600",
-#     tcp_keepalives_interval: "30",
-#     tcp_keepalives_count: "3"
-#   ]
+# AI Drift database configuration - ENABLED for HR Decision Monitoring MVP
+config :ai_drift, AiDrift.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: "localhost",
+  database: "ai_drift_dev",
+  stacktrace: true,
+  show_sensitive_data_on_connection_error: true,
+  log: false,
+  pool_size: 10,
+  queue_target: 500,
+  queue_interval: 5000,
+  timeout: 30_000,
+  ownership_timeout: 60_000,
+  prepare: :named,
+  parameters: [
+    application_name: "ai_drift_dev",
+    tcp_keepalives_idle: "600",
+    tcp_keepalives_interval: "30",
+    tcp_keepalives_count: "3"
+  ]
 
-# Configure AI Drift with ecto_repos for migrations
-# config :app_ai_drift,
-#   ecto_repos: [AppAiDrift.Repo]
+# Configure AI Drift with ecto_repos for migrations and HR monitoring features
+config :ai_drift,
+  ecto_repos: [AiDrift.Repo],
+  enable_hr_monitoring: true,
+  enable_production: false
 
 # ✨ Console backend configuration with rich metadata
 config :logger, :console,

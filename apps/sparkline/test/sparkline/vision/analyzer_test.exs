@@ -189,7 +189,7 @@ defmodule Sparkline.Vision.AnalyzerTest do
 
       # System must mark unclear content appropriately
       assert expected_output.visible_text.partial.marked_unreadable == true
-      assert "[UNREADABLE]" in expected_output.visible_text.partial.text
+      assert String.contains?(expected_output.visible_text.partial.text, "[UNREADABLE]")
     end
   end
 

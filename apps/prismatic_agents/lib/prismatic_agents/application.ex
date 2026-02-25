@@ -98,6 +98,16 @@ defmodule PrismaticAgents.Application do
       # MCP-Agent Coordinator (ARCHER SUPREME Full Integration)
       PrismaticAgents.McpCoordinator,
 
+      # MISSION LIMA: Agent Runtime Components (P0 CRITICAL)
+      # Agent Factory for spawning 531+ AIAD agents
+      PrismaticAgents.Runtime.Factory,
+
+      # Execution Engine for high-performance task dispatch
+      PrismaticAgents.Runtime.ExecutionEngine,
+
+      # Lifecycle Manager for comprehensive agent management
+      PrismaticAgents.Runtime.LifecycleManager,
+
       # Telemetry handlers setup (after MetricsCollector is running)
       {Task, fn -> setup_telemetry() end},
 

@@ -111,7 +111,7 @@ defmodule Sparkline.MixProject do
 
       # Code Quality
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
-      {:dialyxir, "~> 1.4", only: [:dev], runtime: false},
+      {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
       {:sobelow, "~> 0.13", only: [:dev, :test]},
       {:doctor, "~> 0.21", only: :dev},
 

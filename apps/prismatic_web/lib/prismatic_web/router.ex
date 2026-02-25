@@ -1198,6 +1198,8 @@ defmodule PrismaticWeb.Router do
 
       # AI DRIFT CALIBRATION LABORATORY - Enterprise-grade drift detection and monitoring
       live "/ai-drift/dashboard", AiDrift.DashboardLive, :index
+      live "/ai-drift/production", AiDrift.ProductionLive, :index
+      live "/ai-drift/hr", AiDrift.HrDashboardLive, :index
 
       # SOCIETIES DASHBOARD - Comprehensive society management and task orchestration
       live "/societies", SocietiesDashboardLive, :index

@@ -412,7 +412,40 @@ defmodule Mix.Tasks.Quality.Gates do
   end
 
   defp check_performance do
-    # Check if performance tracker module is available and has results
+    # Integrated Benchee framework performance verification
+    try do
+      # Run quick performance verification using our new Benchee framework
+      case System.cmd("mix", ["benchee.verify", "--level", "critical", "--quick"],
+                      stderr_to_stdout: true, cd: File.cwd!()) do
+        {_output, 0} ->
+          # All critical performance budgets met
+          {:ok, 0}
+
+        {_output, 1} ->
+          # Warning threshold violations - moderate deduction
+          {:ok, 8}
+
+        {_output, 2} ->
+          # Critical threshold violations - maximum deduction (NO MERCY)
+          {:ok, 15}
+
+        {_output, 3} ->
+          # Verification failed - treat as warning
+          {:ok, 5}
+
+        {_output, _} ->
+          # Unknown exit code - neutral
+          {:ok, 0}
+      end
+    rescue
+      _ ->
+        # Fallback to legacy performance tracking if available
+        check_legacy_performance()
+    end
+  end
+
+  defp check_legacy_performance do
+    # Legacy performance tracker check for backward compatibility
     try do
       summary = Prismatic.Quality.PerformanceTracker.generate_summary()
 

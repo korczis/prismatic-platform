@@ -660,4 +660,179 @@ defmodule PrismaticAgents do
   def load_agent_specs do
     Runtime.Loader.load_all_agents()
   end
+
+  ## MISSION LIMA: Agent Runtime API (P0 CRITICAL)
+
+  @doc """
+  Spawns all 531+ AIAD agents from specifications.
+
+  Uses the Agent Factory to spawn all agents in optimized batches with
+  comprehensive lifecycle management.
+
+  ## Examples
+
+      iex> {:ok, count} = PrismaticAgents.spawn_all_agents()
+      iex> count >= 531
+      true
+
+  """
+  @spec spawn_all_agents(keyword()) :: {:ok, non_neg_integer()} | {:error, term()}
+  def spawn_all_agents(opts \\ []) do
+    Runtime.Factory.spawn_all_agents(opts)
+  end
+
+  @doc """
+  Initializes the complete agent runtime system.
+
+  Performs full initialization of the 531+ agent runtime including:
+  - Agent discovery and specification loading
+  - Controlled agent spawning in optimized batches
+  - Lifecycle management setup
+  - Performance monitoring activation
+
+  ## Examples
+
+      iex> {:ok, status} = PrismaticAgents.initialize_runtime()
+      iex> status.agents_spawned >= 531
+      true
+
+  """
+  @spec initialize_runtime(keyword()) :: {:ok, map()} | {:error, term()}
+  def initialize_runtime(opts \\ []) do
+    with {:ok, count} <- Runtime.LifecycleManager.initialize_agents(opts),
+         {:ok, execution_status} <- Runtime.ExecutionEngine.get_engine_status() do
+      {:ok, %{
+        agents_spawned: count,
+        execution_engine_status: execution_status.engine_status,
+        runtime_initialized: true
+      }}
+    else
+      {:error, reason} -> {:error, {:runtime_initialization_failed, reason}}
+    end
+  end
+
+  @doc """
+  Executes a task using the high-performance execution engine.
+
+  Routes task to optimal agent using intelligent selection algorithms
+  with enterprise-grade performance monitoring.
+
+  ## Examples
+
+      iex> task = %{type: "analysis", requirements: ["osint"], data: %{target: "example.com"}}
+      iex> {:ok, result} = PrismaticAgents.execute_task_runtime(task)
+      iex> result.status
+      :success
+
+  """
+  @spec execute_task_runtime(map(), keyword()) :: {:ok, map()} | {:error, term()}
+  def execute_task_runtime(task, opts \\ []) do
+    Runtime.ExecutionEngine.execute_task(task, opts)
+  end
+
+  @doc """
+  Executes multiple tasks in parallel using batch execution.
+
+  ## Examples
+
+      iex> tasks = [task1, task2, task3]
+      iex> {:ok, results} = PrismaticAgents.execute_batch_runtime(tasks)
+      iex> length(results) == length(tasks)
+      true
+
+  """
+  @spec execute_batch_runtime(list(map()), keyword()) :: {:ok, list(map())} | {:error, term()}
+  def execute_batch_runtime(tasks, opts \\ []) do
+    Runtime.ExecutionEngine.execute_batch(tasks, opts)
+  end
+
+  @doc """
+  Gets comprehensive runtime performance metrics.
+
+  Returns detailed metrics for the entire agent runtime including
+  execution engine performance, agent health, and resource utilization.
+
+  ## Examples
+
+      iex> {:ok, metrics} = PrismaticAgents.get_runtime_metrics()
+      iex> metrics.execution_engine.total_executions >= 0
+      true
+
+  """
+  @spec get_runtime_metrics() :: {:ok, map()}
+  def get_runtime_metrics do
+    with {:ok, execution_metrics} <- Runtime.ExecutionEngine.get_performance_metrics(),
+         {:ok, lifecycle_status} <- Runtime.LifecycleManager.get_lifecycle_status(),
+         {:ok, factory_status} <- Runtime.Factory.get_spawn_status() do
+      {:ok, %{
+        execution_engine: execution_metrics,
+        lifecycle_manager: lifecycle_status,
+        agent_factory: factory_status,
+        timestamp: DateTime.utc_now()
+      }}
+    else
+      {:error, reason} -> {:error, {:metrics_collection_failed, reason}}
+    end
+  end
+
+  @doc """
+  Gets overall runtime system status.
+
+  ## Examples
+
+      iex> {:ok, status} = PrismaticAgents.get_runtime_status()
+      iex> status.runtime_healthy
+      true
+
+  """
+  @spec get_runtime_status() :: {:ok, map()}
+  def get_runtime_status do
+    with {:ok, engine_status} <- Runtime.ExecutionEngine.get_engine_status(),
+         {:ok, lifecycle_status} <- Runtime.LifecycleManager.get_lifecycle_status(),
+         {:ok, factory_status} <- Runtime.Factory.get_spawn_status() do
+
+      runtime_healthy =
+        engine_status.engine_status == :running and
+        lifecycle_status.health_status.overall_health_score >= 0.8 and
+        factory_status.active_agents > 500
+
+      {:ok, %{
+        runtime_healthy: runtime_healthy,
+        engine_status: engine_status.engine_status,
+        total_active_agents: lifecycle_status.total_managed_agents,
+        execution_backpressure: engine_status.backpressure_active,
+        overall_health_score: lifecycle_status.health_status.overall_health_score,
+        last_updated: DateTime.utc_now()
+      }}
+    else
+      {:error, reason} -> {:error, {:status_collection_failed, reason}}
+    end
+  end
+
+  @doc """
+  Scales agent pool for specific type dynamically.
+
+  ## Examples
+
+      iex> {:ok, :scaled} = PrismaticAgents.scale_agent_pool("intelligence", 25)
+
+  """
+  @spec scale_agent_pool(String.t(), pos_integer()) :: {:ok, :scaled} | {:error, term()}
+  def scale_agent_pool(agent_type, target_size) do
+    Runtime.LifecycleManager.scale_pool(agent_type, target_size)
+  end
+
+  @doc """
+  Performs graceful shutdown of the entire agent runtime.
+
+  ## Examples
+
+      iex> PrismaticAgents.shutdown_runtime()
+      :ok
+
+  """
+  @spec shutdown_runtime(keyword()) :: :ok
+  def shutdown_runtime(opts \\ []) do
+    Runtime.LifecycleManager.graceful_shutdown(opts)
+  end
 end

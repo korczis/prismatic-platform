@@ -48,7 +48,7 @@ defmodule PrismaticPropertyIntelligence.MixProject do
 
       # Machine Learning
       {:nx, "~> 0.7"},
-      {:exla, "~> 0.7"},
+      {:exla, "~> 0.7", optional: true},
       {:axon, "~> 0.6"},
       {:scholar, "~> 0.3"},
       {:explorer, "~> 0.10 or ~> 0.11"},

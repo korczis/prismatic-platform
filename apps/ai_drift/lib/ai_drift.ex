@@ -134,4 +134,56 @@ defmodule AiDrift do
   def golden_dataset do
     GoldenDataset.load()
   end
+
+  # HR Decision Monitoring Functions
+
+  @doc """
+  Analyze a hiring decision for bias and compliance violations.
+
+  Delegates to `AiDrift.HrDecisionMonitor.analyze_hiring_decision/1`.
+  """
+  @spec analyze_hiring_decision(map()) :: {:ok, map()} | {:error, String.t()}
+  def analyze_hiring_decision(decision_data) do
+    AiDrift.HrDecisionMonitor.analyze_hiring_decision(decision_data)
+  end
+
+  @doc """
+  Analyze a performance review for fairness and bias issues.
+
+  Delegates to `AiDrift.HrDecisionMonitor.analyze_performance_review/1`.
+  """
+  @spec analyze_performance_review(map()) :: {:ok, map()} | {:error, String.t()}
+  def analyze_performance_review(decision_data) do
+    AiDrift.HrDecisionMonitor.analyze_performance_review(decision_data)
+  end
+
+  @doc """
+  Analyze a promotion decision for compliance and fairness.
+
+  Delegates to `AiDrift.HrDecisionMonitor.analyze_promotion_decision/1`.
+  """
+  @spec analyze_promotion_decision(map()) :: {:ok, map()} | {:error, String.t()}
+  def analyze_promotion_decision(decision_data) do
+    AiDrift.HrDecisionMonitor.analyze_promotion_decision(decision_data)
+  end
+
+  @doc """
+  Get HR analytics and compliance statistics.
+
+  Delegates to `AiDrift.HrDecisionMonitor.get_hr_analytics/1`.
+  """
+  @spec get_hr_analytics(keyword()) :: {:ok, map()}
+  def get_hr_analytics(opts \\ []) do
+    AiDrift.HrDecisionMonitor.get_hr_analytics(opts)
+  end
+
+  @doc """
+  Generate compliance report for regulatory audit purposes.
+
+  Delegates to `AiDrift.HrDecisionMonitor.generate_compliance_report/3`.
+  """
+  @spec generate_compliance_report(Date.t(), Date.t(), list()) :: {:ok, map()}
+  def generate_compliance_report(start_date, end_date, frameworks \\ [:eeoc, :gdpr, :ada]) do
+    AiDrift.HrDecisionMonitor.generate_compliance_report(start_date, end_date, frameworks)
+  end
 end

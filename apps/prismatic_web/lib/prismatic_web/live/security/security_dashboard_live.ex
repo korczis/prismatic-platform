@@ -65,8 +65,40 @@ defmodule PrismaticWeb.Security.SecurityDashboardLive do
 
   # Helper functions
   defp get_security_metrics do
-    %{
-      security_score: 85
-    }
+    # Integration with SecurityMonitoring and ComplianceAutomation
+    try do
+      monitoring_data = PrismaticWeb.Security.SecurityMonitoring.get_dashboard_data()
+      compliance_status = PrismaticWeb.Security.ComplianceAutomation.get_compliance_status()
+
+      %{
+        security_score: monitoring_data[:security_score] || 85,
+        compliance_score: compliance_status.overall_compliance,
+        active_threats: length(monitoring_data[:active_threats] || []),
+        blocked_ips: monitoring_data[:blocked_ips_count] || 0,
+        recent_incidents: monitoring_data[:total_events_last_hour] || 0,
+        owasp_compliance: get_framework_score(compliance_status, :owasp_asvs),
+        gdpr_compliance: get_framework_score(compliance_status, :gdpr),
+        last_assessment: compliance_status.last_assessment
+      }
+    rescue
+      _ ->
+        %{
+          security_score: 85,
+          compliance_score: :unknown,
+          active_threats: 0,
+          blocked_ips: 0,
+          recent_incidents: 0,
+          owasp_compliance: :unknown,
+          gdpr_compliance: :unknown,
+          last_assessment: nil
+        }
+    end
+  end
+
+  defp get_framework_score(compliance_status, framework) do
+    case Map.get(compliance_status.framework_status, framework) do
+      %{score: score} -> score
+      _ -> :unknown
+    end
   end
 end

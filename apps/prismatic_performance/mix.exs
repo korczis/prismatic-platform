@@ -17,19 +17,16 @@ defmodule PrismaticPerformance.MixProject do
       # Quality and documentation
       docs: docs(),
       test_coverage: [tool: ExCoveralls],
-      preferred_cli_env: [
-        coveralls: :test,
-        "coveralls.detail": :test,
-        "coveralls.post": :test,
-        "coveralls.html": :test
-      ],
 
       # Compilation settings
       elixirc_paths: elixirc_paths(Mix.env()),
       compilers: Mix.compilers(),
 
       # Warnings as errors in all environments for zero-warning policy
-      elixirc_options: [warnings_as_errors: true]
+      elixirc_options: [warnings_as_errors: true],
+
+      # CLI configuration
+      cli: cli()
     ]
   end
 
@@ -47,12 +44,24 @@ defmodule PrismaticPerformance.MixProject do
     [
       # Core dependencies
       {:jason, "~> 1.4"},
+      {:telemetry, "~> 1.2"},
 
       # Test dependencies
       {:ex_doc, "~> 0.34", only: :dev, runtime: false},
       {:excoveralls, "~> 0.18", only: :test},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false}
+    ]
+  end
+
+  defp cli do
+    [
+      preferred_envs: [
+        coveralls: :test,
+        "coveralls.detail": :test,
+        "coveralls.post": :test,
+        "coveralls.html": :test
+      ]
     ]
   end
 

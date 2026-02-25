@@ -281,13 +281,40 @@ defmodule PrismaticSystem.PersistentStore do
   end
 
   defp initialize_backend(:mnesia) do
-    # TODO: Implement Mnesia backend for distributed deployments
-    initialize_backend(:ets)
+    # Mnesia backend for distributed deployments
+    with :ok <- ensure_mnesia_schema(),
+         :ok <- start_mnesia(),
+         :ok <- create_events_table() do
+      Logger.info("Mnesia backend initialized successfully")
+      {:ok, :mnesia_events}
+    else
+      {:error, reason} = error ->
+        Logger.warning("Mnesia initialization failed: #{inspect(reason)}, falling back to ETS")
+        initialize_backend(:ets)
+      _ ->
+        Logger.warning("Mnesia initialization failed, falling back to ETS")
+        initialize_backend(:ets)
+    end
   end
 
   defp initialize_backend(:external) do
-    # TODO: Implement external database backend
-    initialize_backend(:ets)
+    # External database backend with connection pooling
+    case Application.get_env(:prismatic_system, :external_db_config) do
+      nil ->
+        Logger.warning("No external database configuration found, falling back to ETS")
+        initialize_backend(:ets)
+      config ->
+        with :ok <- validate_external_config(config),
+             {:ok, pool} <- setup_connection_pool(config),
+             :ok <- ensure_external_schema(pool) do
+          Logger.info("External database backend initialized successfully")
+          {:ok, {:external_pool, pool}}
+        else
+          {:error, reason} ->
+            Logger.warning("External database initialization failed: #{inspect(reason)}, falling back to ETS")
+            initialize_backend(:ets)
+        end
+    end
   end
 
   defp do_store_event(event, state) do
@@ -311,16 +338,22 @@ defmodule PrismaticSystem.PersistentStore do
       stored_at: System.system_time(:millisecond)
     }
 
-    # Store in backend
-    :ets.insert(state.ets_table, {storage_key, stored_event})
+    # Store in appropriate backend
+    case store_in_backend(storage_key, stored_event, state) do
+      :ok ->
+        # Update statistics
+        new_stats =
+          state.stats
+          |> increment_stat(:events_stored)
+          |> Map.put(:storage_size, get_storage_size(state) + 1)
 
-    # Update statistics
-    new_stats =
-      state.stats
-      |> increment_stat(:events_stored)
-      |> Map.put(:storage_size, get_storage_size(state) + 1)
+        %{state | stats: new_stats}
 
-    %{state | stats: new_stats}
+      {:error, reason} ->
+        Logger.error("Failed to store event: #{inspect(reason)}")
+        new_stats = increment_stat(state.stats, :storage_errors)
+        %{state | stats: new_stats}
+    end
   end
 
   defp do_query_events(opts, state) do
@@ -422,5 +455,123 @@ defmodule PrismaticSystem.PersistentStore do
 
   defp increment_stat(stats, key, amount \\ 1) do
     Map.update!(stats, key, &(&1 + amount))
+  end
+
+  # Mnesia backend implementation functions
+  defp ensure_mnesia_schema do
+    case :mnesia.system_info(:db_nodes) do
+      [_|_] -> :ok
+      [] ->
+        case :mnesia.create_schema([Node.self()]) do
+          :ok -> :ok
+          {:error, {_, {:already_exists, _}}} -> :ok
+          {:error, reason} -> {:error, {:schema_creation_failed, reason}}
+        end
+    end
+  end
+
+  defp start_mnesia do
+    case :mnesia.start() do
+      :ok -> :ok
+      {:error, {_, {:already_started, :mnesia}}} -> :ok
+      {:error, reason} -> {:error, {:mnesia_start_failed, reason}}
+    end
+  end
+
+  defp create_events_table do
+    table_def = [
+      attributes: [:key, :event_data, :timestamp],
+      type: :ordered_set,
+      disc_copies: [Node.self()],
+      record_name: :persistent_event
+    ]
+
+    case :mnesia.create_table(:persistent_events, table_def) do
+      {:atomic, :ok} -> :ok
+      {:aborted, {:already_exists, :persistent_events}} -> :ok
+      {:aborted, reason} -> {:error, {:table_creation_failed, reason}}
+    end
+  end
+
+  # External database backend implementation functions
+  defp validate_external_config(config) do
+    required_keys = [:database, :username, :hostname]
+    case Enum.find(required_keys, &(not Map.has_key?(config, &1))) do
+      nil -> :ok
+      missing_key -> {:error, {:missing_config_key, missing_key}}
+    end
+  end
+
+  defp setup_connection_pool(config) do
+    pool_config = [
+      name: {:local, :external_events_pool},
+      worker_module: DBConnection,
+      size: Map.get(config, :pool_size, 10),
+      max_overflow: Map.get(config, :max_overflow, 20)
+    ]
+
+    case :poolboy.start_link(pool_config, build_db_config(config)) do
+      {:ok, pid} -> {:ok, pid}
+      {:error, reason} -> {:error, {:pool_creation_failed, reason}}
+    end
+  end
+
+  defp build_db_config(config) do
+    [
+      hostname: config.hostname,
+      username: config.username,
+      password: Map.get(config, :password, ""),
+      database: config.database,
+      port: Map.get(config, :port, 5432)
+    ]
+  end
+
+  defp ensure_external_schema(_pool) do
+    # For MVP, assume schema exists
+    # In production, would verify/create table schema
+    :ok
+  end
+
+  # Backend-specific storage functions
+  defp store_in_backend(storage_key, stored_event, %{ets_table: ets_table}) when is_reference(ets_table) do
+    # ETS backend
+    :ets.insert(ets_table, {storage_key, stored_event})
+    :ok
+  end
+
+  defp store_in_backend(storage_key, stored_event, %{ets_table: :mnesia_events}) do
+    # Mnesia backend
+    record = {:persistent_event, storage_key, stored_event, elem(storage_key, 0)}
+    case :mnesia.dirty_write(:persistent_events, record) do
+      :ok -> :ok
+      {:aborted, reason} -> {:error, {:mnesia_write_failed, reason}}
+    end
+  end
+
+  defp store_in_backend(storage_key, stored_event, %{ets_table: {:external_pool, pool}}) do
+    # External database backend
+    case :poolboy.transaction(pool, fn worker ->
+      # Simplified SQL insert - in production would use proper prepared statements
+      query = """
+      INSERT INTO persistent_events (storage_key, event_data, timestamp)
+      VALUES ($1, $2, $3)
+      ON CONFLICT (storage_key) DO UPDATE SET
+        event_data = EXCLUDED.event_data,
+        timestamp = EXCLUDED.timestamp
+      """
+
+      GenServer.call(worker, {:query, query, [
+        inspect(storage_key),
+        Jason.encode!(stored_event),
+        elem(storage_key, 0)
+      ]})
+    end) do
+      {:ok, _result} -> :ok
+      {:error, reason} -> {:error, {:external_db_error, reason}}
+    end
+  end
+
+  defp store_in_backend(_storage_key, _stored_event, _state) do
+    {:error, :unsupported_backend}
   end
 end

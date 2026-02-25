@@ -9,8 +9,9 @@ defmodule PrismaticPerimeter.MixProject do
       config_path: "config/config.exs",
       deps_path: "../../deps",
       lockfile: "../../mix.lock",
-      elixir: "~> 1.17",
+      elixir: "~> 1.19",
       elixirc_paths: elixirc_paths(Mix.env()),
+      compilers: Mix.compilers(),
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
       deps: deps(),
@@ -18,7 +19,12 @@ defmodule PrismaticPerimeter.MixProject do
       docs: [
         main: "PrismaticPerimeter",
         extras: ["README.md", "CLAUDE.md"]
-      ]
+      ],
+      dialyzer: [
+        plt_file: {:no_warn, "../../priv/plts/dialyzer.plt"},
+        plt_add_apps: [:mix]
+      ],
+      test_coverage: [tool: ExCoveralls]
     ]
   end
 
@@ -67,6 +73,11 @@ defmodule PrismaticPerimeter.MixProject do
       # Testing
       {:stream_data, "~> 1.0", only: [:test, :dev]},
       {:mox, "~> 1.0", only: :test},
+      {:excoveralls, "~> 0.18", only: :test},
+
+      # Code quality
+      {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
+      {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
 
       # Benchmarking
       {:benchee, "~> 1.0", only: [:dev, :test]},
@@ -77,7 +88,24 @@ defmodule PrismaticPerimeter.MixProject do
   defp aliases do
     [
       setup: ["deps.get"],
-      test: ["test"]
+      test: ["test"],
+      quality: [
+        "compile --warnings-as-errors",
+        "format --check-formatted",
+        "credo --strict",
+        "dialyzer"
+      ]
+    ]
+  end
+
+  def cli do
+    [
+      preferred_envs: [
+        coveralls: :test,
+        "coveralls.detail": :test,
+        "coveralls.post": :test,
+        "coveralls.html": :test
+      ]
     ]
   end
 end

@@ -1,20 +1,20 @@
 import Config
 
-# For development, we disable any cache and enable
-# debugging and code reloading.
+# Configure endpoint for development
 config :prismatic_perimeter, PerimeterWeb.Endpoint,
-  # Binding to loopback ipv4 address prevents access from other machines.
-  http: [ip: {127, 0, 0, 1}, port: 4001],
-  check_origin: false,
-  code_reloader: true,
+  http: [port: 4001],
+  server: true,
   debug_errors: true,
-  secret_key_base: "perimeter_dev_secret_key_base_not_used_in_production",
-  watchers: []
+  code_reloader: true,
+  check_origin: false
 
-# Do not include metadata nor timestamps in development logs
+# Enable dev routes for dashboard and mailbox
+config :prismatic_perimeter, dev_routes: true
+
+# Configure logger for development
 config :logger, :console, format: "[$level] $message\n"
 
-# Set a higher stacktrace during development.
+# Set a higher stacktrace during development
 config :phoenix, :stacktrace_depth, 20
 
 # Initialize plugs at runtime for faster development compilation

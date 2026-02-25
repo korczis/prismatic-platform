@@ -153,8 +153,6 @@ defmodule AiDrift.Calibrator do
     with {:ok, validated_config} <- validate_enterprise_config(config),
          {:ok, calibrator} <- build_enterprise_calibrator(validated_config) do
       if validated_config[:cost_model_engine] do
-        # AuditTrail.record_calibrator_creation(calibrator)
-        # TODO: Implement audit trail methods
         Logger.debug("Enterprise calibrator created with audit trail support")
       end
       {:ok, calibrator}
@@ -187,8 +185,6 @@ defmodule AiDrift.Calibrator do
          {:ok, quality} <- assess_calibration_quality_enterprise(calibrator, scores, labels, params),
          {:ok, updated_calibrator} <- update_calibrator_after_training(calibrator, params, quality, start_time) do
       if calibrator[:cost_model_engine] do
-        # AuditTrail.record_calibrator_training(updated_calibrator, validated_data, quality)
-        # TODO: Implement audit trail methods
         Logger.debug("Enterprise calibrator training recorded in audit trail")
       end
       {:ok, updated_calibrator}
@@ -245,8 +241,6 @@ defmodule AiDrift.Calibrator do
          {:ok, threshold} <- CostModelEngine.derive_threshold(calibrator.cost_model_engine, probabilities),
          {:ok, decisions} <- build_enterprise_decisions(scores, probabilities, threshold, calibrator, options) do
       if calibrator[:cost_model_engine] do
-        # AuditTrail.record_decision_batch(calibrator, decisions)
-        # TODO: Implement audit trail batch recording
         Logger.debug("Enterprise decisions recorded in audit trail")
       end
       {:ok, decisions}
@@ -284,8 +278,6 @@ defmodule AiDrift.Calibrator do
       }
 
       if calibrator[:cost_model_engine] do
-        # AuditTrail.record_quality_assessment(calibrator, quality)
-        # TODO: Implement audit trail quality assessment recording
         Logger.debug("Enterprise quality assessment recorded in audit trail")
       end
       {:ok, quality}

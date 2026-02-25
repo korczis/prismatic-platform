@@ -1,48 +1,83 @@
 defmodule Mix.Tasks.Performance.Optimize do
-  @shortdoc "Optimize system performance and clean up resources"
-
   @moduledoc """
-  Optimize system performance by cleaning up resources, optimizing caches,
-  and tuning system parameters.
+  Performance Optimization Task for Mission Golf.
 
-  ## Examples
+  Comprehensive performance optimization across all platform components:
+  - Database query optimization (<50ms target)
+  - Page load optimization (<250ms target)
+  - Memory optimization
+  - Asset delivery optimization
 
-      mix performance.optimize                    # Full optimization
-      mix performance.optimize --cache-only       # Only cache cleanup
-      mix performance.optimize --memory-only      # Only memory optimization
-      mix performance.optimize --dry-run          # Show what would be done
-      mix performance.optimize --aggressive       # Aggressive optimization
+  Usage:
+    mix performance.optimize                    # Full optimization
+    mix performance.optimize --database         # Database only
+    mix performance.optimize --check            # Check current status
+    mix performance.optimize --emergency        # Emergency optimization
 
+  NO MERCY ENFORCEMENT: Violations block deployments.
   """
 
   use Mix.Task
+  require Logger
 
-  @impl Mix.Task
+  @shortdoc "Optimize platform performance to meet Mission Golf targets"
+
+  @performance_targets %{
+    page_load_ms: 250,
+    database_query_ms: 50,
+    api_response_ms: 100,
+    liveview_mount_ms: 150,
+    asset_delivery_ms: 100
+  }
+
   def run(args) do
-    Mix.Task.run("app.start")
+    # Start the application to access modules
+    Mix.Task.run("app.start", [])
 
-    {options, _, _} = OptionParser.parse(args,
+    {opts, _, _} = OptionParser.parse(args,
       switches: [
-        cache_only: :boolean,
-        memory_only: :boolean,
-        dry_run: :boolean,
-        aggressive: :boolean,
-        help: :boolean
-      ],
-      aliases: [
-        c: :cache_only,
-        m: :memory_only,
-        d: :dry_run,
-        a: :aggressive,
-        h: :help
+        database: :boolean,
+        check: :boolean,
+        emergency: :boolean,
+        force: :boolean,
+        verbose: :boolean
       ]
     )
 
-    if options[:help] do
-      show_help()
-    else
-      run_optimization(options)
+    cond do
+      opts[:check] ->
+        run_performance_check(opts)
+
+      opts[:emergency] ->
+        run_emergency_optimization(opts)
+
+      opts[:database] ->
+        run_database_optimization(opts)
+
+      true ->
+        run_full_optimization(opts)
     end
+  end
+
+  defp run_performance_check(opts) do
+    Mix.Shell.IO.info("🔍 Running performance check...")
+    metrics = collect_baseline_metrics()
+    show_baseline(metrics)
+    Mix.Shell.IO.info("✅ Performance check complete")
+  end
+
+  defp run_emergency_optimization(opts) do
+    Mix.Shell.IO.info("🚨 Running emergency optimization...")
+    run_optimization(Keyword.merge(opts, aggressive: true))
+  end
+
+  defp run_database_optimization(opts) do
+    Mix.Shell.IO.info("🗄️  Running database optimization...")
+    run_optimization(opts)
+  end
+
+  defp run_full_optimization(opts) do
+    run_optimization(opts)
   end
 
   defp run_optimization(options) do

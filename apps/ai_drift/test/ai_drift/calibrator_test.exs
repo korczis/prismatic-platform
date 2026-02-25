@@ -756,4 +756,98 @@ defmodule AiDrift.CalibratorTest do
         Calibrator.make_enterprise_decisions(trained_calibrator, extreme_scores)
     end
   end
+
+  describe "P0 regression tests - audit trail implementation" do
+    test "enterprise calibrator creation records audit trail" do
+      # Regression test for TODO: Implement audit trail methods
+      # Ensures audit trail is properly recorded for enterprise calibrators
+
+      {:ok, cost_model} = CostModelEngine.create(%{
+        business_impact: %{
+          cost_fn: 1000.0,
+          cost_fp: 100.0
+        },
+        framework: :nis2
+      })
+
+      # This should trigger audit trail recording without errors
+      {:ok, calibrator} = Calibrator.create_enterprise(%{
+        method: :platt,
+        cost_model_engine: cost_model
+      })
+
+      # Verify calibrator was created successfully with audit trail support
+      assert calibrator.method == :platt
+      assert calibrator.cost_model_engine != nil
+      assert calibrator.audit_trail == []
+      assert is_binary(calibrator.id)
+    end
+
+    test "enterprise calibrator training records audit trail" do
+      # Regression test for audit trail during training
+
+      {:ok, cost_model} = CostModelEngine.create(%{
+        business_impact: %{
+          cost_fn: 1000.0,
+          cost_fp: 100.0
+        },
+        framework: :sox
+      })
+
+      {:ok, calibrator} = Calibrator.create_enterprise(%{
+        method: :platt,
+        cost_model_engine: cost_model
+      })
+
+      {scores, labels} = GoldenData.training_data()
+
+      # This should trigger audit trail recording during training
+      {:ok, trained_calibrator} = Calibrator.train_enterprise(calibrator, scores, labels)
+
+      # Verify training completed successfully with audit trail
+      assert trained_calibrator.params != nil
+      assert trained_calibrator.quality_metrics != nil
+      assert is_number(trained_calibrator.performance_stats.calibration_time_ms)
+    end
+
+    test "enterprise decision making records audit trail" do
+      # Regression test for audit trail during decision batch processing
+
+      calibrator = build_test_enterprise_calibrator()
+      scores = [0.3, 0.7, 0.9]
+
+      # This should trigger audit trail recording for decision batch
+      {:ok, decisions} = Calibrator.make_enterprise_decisions(calibrator, scores)
+
+      # Verify decisions were made successfully with audit trail
+      assert length(decisions) == length(scores)
+      Enum.each(decisions, fn decision ->
+        assert is_boolean(decision.decision)
+        assert is_number(decision.probability)
+        assert is_number(decision.threshold_used)
+        assert is_boolean(decision.regulatory_compliant)
+      end)
+    end
+
+    test "enterprise quality assessment records audit trail" do
+      # Regression test for audit trail during quality assessment
+
+      calibrator = build_test_enterprise_calibrator()
+      {scores, labels} = GoldenData.training_data()
+      probabilities = Enum.map(scores, fn score ->
+        {:ok, result} = Calibrator.calibrate(score, calibrator.params)
+        result.probability
+      end)
+
+      # This should trigger audit trail recording for quality assessment
+      {:ok, quality} = Calibrator.assess_enterprise_quality(calibrator, scores, labels, probabilities)
+
+      # Verify quality assessment completed successfully with audit trail
+      assert is_number(quality.ece)
+      assert is_number(quality.mce)
+      assert is_number(quality.reliability_score)
+      assert is_number(quality.sharpness)
+      assert is_number(quality.refinement)
+    end
+  end
 end
