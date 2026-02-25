@@ -453,8 +453,9 @@ defmodule AiDrift.Calibrator do
   defp calculate_expected_calibration_error(probabilities, labels, bins) do
     case Code.ensure_loaded(PrismaticAlgorithms.Calibration) do
       {:module, _} ->
-        case apply(PrismaticAlgorithms.Calibration, :expected_calibration_error, [probabilities, labels]) do
-          {:ok, ece} -> {:ok, ece}
+        case apply(PrismaticAlgorithms.Calibration, :expected_calibration_error, [labels, probabilities, bins]) do
+          {:ok, %{ece: ece_value}} -> {:ok, ece_value}
+          {:ok, ece_value} when is_number(ece_value) -> {:ok, ece_value}
           _ -> calculate_ece_fallback(probabilities, labels, bins)
         end
       {:error, _} ->
