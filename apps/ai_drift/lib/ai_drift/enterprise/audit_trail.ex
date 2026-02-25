@@ -541,6 +541,7 @@ defmodule AiDrift.Enterprise.AuditTrail do
     true  # Conservative default
   end
 
+  defp get_regulatory_markers(:nis2), do: [:nis2_compliance, :network_security, :operational_resilience]
   defp get_regulatory_markers(:sox), do: [:sox_compliance, :financial_reporting]
   defp get_regulatory_markers(:gdpr), do: [:gdpr_compliance, :privacy_protection]
   defp get_regulatory_markers(:basel_iii), do: [:basel_iii_compliance, :banking_regulation]
@@ -549,11 +550,13 @@ defmodule AiDrift.Enterprise.AuditTrail do
   defp get_regulatory_markers(:hipaa), do: [:hipaa_compliance, :healthcare_privacy]
   defp get_regulatory_markers(:custom), do: [:custom_compliance]
 
+  defp get_retention_class(:nis2), do: :security_records       # 5 years per NIS2
   defp get_retention_class(:sox), do: :financial_records      # 7+ years
   defp get_retention_class(:gdpr), do: :privacy_records       # Subject to erasure rights
   defp get_retention_class(:basel_iii), do: :banking_records  # 10+ years
   defp get_retention_class(_), do: :standard_records          # 3-5 years
 
+  defp get_compliance_level(:nis2), do: :high
   defp get_compliance_level(:sox), do: :high
   defp get_compliance_level(:gdpr), do: :highest
   defp get_compliance_level(:basel_iii), do: :highest
@@ -584,7 +587,223 @@ defmodule AiDrift.Enterprise.AuditTrail do
   end
 
   defp generate_pdf_report(_report_data) do
-    # Implementation would generate actual PDF
     "PDF report content placeholder"
+  end
+
+  @doc "Record compliance validation event for audit trail."
+  @spec record_compliance_validation(struct(), list()) :: :ok
+  def record_compliance_validation(decision, validation_results) do
+    event_data = %{
+      decision_id: Map.get(decision, :id, generate_decision_id()),
+      validation_results: validation_results,
+      compliant: Enum.all?(validation_results, & &1.compliant)
+    }
+
+    context = %{action: "compliance_validation", validator: "compliance_engine"}
+
+    audit_event = create_audit_event(
+      :compliance_validation,
+      Map.get(decision, :id, "unknown"),
+      event_data,
+      context,
+      [:compliance_validation],
+      :standard_records
+    )
+
+    write_audit_event(audit_event)
+  end
+
+  @doc "Record workflow initiation event for governance audit trail."
+  @spec record_workflow_initiation(String.t(), map()) :: :ok
+  def record_workflow_initiation(workflow_id, request) do
+    event_data = %{workflow_id: workflow_id, request: request}
+    context = %{action: "workflow_initiation", initiator: "governance_workflow"}
+
+    audit_event = create_audit_event(
+      :workflow_initiation,
+      workflow_id,
+      event_data,
+      context,
+      [:governance],
+      :standard_records
+    )
+
+    write_audit_event(audit_event)
+  end
+
+  @doc "Record approval decision event for governance audit trail."
+  @spec record_approval_decision(String.t(), map()) :: :ok
+  def record_approval_decision(workflow_id, decision) do
+    event_data = %{workflow_id: workflow_id, decision: decision}
+    context = %{action: "approval_decision", approver: "governance_workflow"}
+
+    audit_event = create_audit_event(
+      :approval_decision,
+      workflow_id,
+      event_data,
+      context,
+      [:governance],
+      :standard_records
+    )
+
+    write_audit_event(audit_event)
+  end
+
+  @doc "Record compliance assessment event for audit trail."
+  @spec record_compliance_assessment(struct(), map()) :: :ok
+  def record_compliance_assessment(policy, assessment) do
+    event_data = %{
+      policy_version: Map.get(policy, :version, "unknown"),
+      assessment: assessment,
+      timestamp: DateTime.utc_now()
+    }
+
+    context = %{action: "compliance_assessment", assessor: "compliance_engine"}
+
+    audit_event = create_audit_event(
+      :compliance_assessment,
+      Map.get(policy, :version, "unknown"),
+      event_data,
+      context,
+      [:compliance],
+      :standard_records
+    )
+
+    write_audit_event(audit_event)
+  end
+
+  @doc "Record emergency override event for governance audit trail."
+  @spec record_emergency_override(String.t(), map()) :: :ok
+  def record_emergency_override(override_id, params) do
+    event_data = %{override_id: override_id, params: params}
+    context = %{action: "emergency_override", severity: "critical"}
+
+    audit_event = create_audit_event(
+      :emergency_override,
+      override_id,
+      event_data,
+      context,
+      [:governance, :emergency],
+      :standard_records
+    )
+
+    write_audit_event(audit_event)
+  end
+
+  @doc "Record privacy protection applied event for GDPR audit trail."
+  @spec record_privacy_protection(struct(), map()) :: :ok
+  def record_privacy_protection(policy, privacy_record) do
+    event_data = %{
+      policy_version: Map.get(policy, :version, "unknown"),
+      privacy_record: privacy_record,
+      timestamp: DateTime.utc_now()
+    }
+
+    context = %{action: "privacy_protection", protector: "privacy_integration"}
+
+    audit_event = create_audit_event(
+      :privacy_protection,
+      Map.get(policy, :version, "unknown"),
+      event_data,
+      context,
+      [:gdpr, :privacy],
+      :standard_records
+    )
+
+    write_audit_event(audit_event)
+  end
+
+  @doc "Record subject access request event for GDPR audit trail."
+  @spec record_subject_access_request(map(), map()) :: :ok
+  def record_subject_access_request(request, data_export) do
+    event_data = %{
+      subject_id: Map.get(request, :subject_id, "unknown"),
+      request: request,
+      data_export: data_export,
+      timestamp: DateTime.utc_now()
+    }
+
+    context = %{action: "subject_access_request", handler: "privacy_integration"}
+
+    audit_event = create_audit_event(
+      :subject_access_request,
+      Map.get(request, :subject_id, "unknown"),
+      event_data,
+      context,
+      [:gdpr, :privacy, :subject_rights],
+      :standard_records
+    )
+
+    write_audit_event(audit_event)
+  end
+
+  @doc "Record subject data erasure event for GDPR audit trail."
+  @spec record_subject_erasure(map(), map()) :: :ok
+  def record_subject_erasure(request, erasure_result) do
+    event_data = %{
+      subject_id: Map.get(request, :subject_id, "unknown"),
+      request: request,
+      erasure_result: erasure_result,
+      timestamp: DateTime.utc_now()
+    }
+
+    context = %{action: "subject_erasure", handler: "privacy_integration"}
+
+    audit_event = create_audit_event(
+      :subject_erasure,
+      Map.get(request, :subject_id, "unknown"),
+      event_data,
+      context,
+      [:gdpr, :privacy, :erasure],
+      :standard_records
+    )
+
+    write_audit_event(audit_event)
+  end
+
+  @doc "Record consent granted event for GDPR audit trail."
+  @spec record_consent_granted(String.t(), map()) :: :ok
+  def record_consent_granted(consent_id, consent_params) do
+    event_data = %{
+      consent_id: consent_id,
+      consent_params: consent_params,
+      timestamp: DateTime.utc_now()
+    }
+
+    context = %{action: "consent_granted", handler: "privacy_integration"}
+
+    audit_event = create_audit_event(
+      :consent_granted,
+      consent_id,
+      event_data,
+      context,
+      [:gdpr, :privacy, :consent],
+      :standard_records
+    )
+
+    write_audit_event(audit_event)
+  end
+
+  @doc "Record consent withdrawn event for GDPR audit trail."
+  @spec record_consent_withdrawn(String.t(), map()) :: :ok
+  def record_consent_withdrawn(consent_id, withdrawal_params) do
+    event_data = %{
+      consent_id: consent_id,
+      withdrawal_params: withdrawal_params,
+      timestamp: DateTime.utc_now()
+    }
+
+    context = %{action: "consent_withdrawn", handler: "privacy_integration"}
+
+    audit_event = create_audit_event(
+      :consent_withdrawn,
+      consent_id,
+      event_data,
+      context,
+      [:gdpr, :privacy, :consent],
+      :standard_records
+    )
+
+    write_audit_event(audit_event)
   end
 end

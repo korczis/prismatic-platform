@@ -14,6 +14,12 @@ defmodule AiDrift.Enterprise.RegulatoryConstraints do
 
   ## Supported Frameworks
 
+  ### NIS2 Directive (EU 2022/2555 - Network and Information Security)
+  - Minimum threshold: 0.95
+  - Uncertainty tolerance: 0.02
+  - Documentation: Operational resilience assessment required
+  - Audit: Incident detection and response compliance trail
+
   ### SOX (Sarbanes-Oxley Act)
   - Minimum threshold: 0.95
   - Uncertainty tolerance: 0.02
@@ -52,6 +58,13 @@ defmodule AiDrift.Enterprise.RegulatoryConstraints do
 
   ## Usage
 
+      # Create NIS2 constraints
+      {:ok, constraints} = RegulatoryConstraints.for_framework(:nis2, %{
+        minimum_threshold: 0.95,
+        uncertainty_tolerance: 0.02,
+        confidence_level: 0.99
+      })
+
       # Create SOX constraints
       {:ok, constraints} = RegulatoryConstraints.for_framework(:sox, %{
         minimum_threshold: 0.95,
@@ -67,7 +80,7 @@ defmodule AiDrift.Enterprise.RegulatoryConstraints do
       })
   """
 
-  @type framework :: :sox | :gdpr | :basel_iii | :iso_27001 | :pci_dss | :hipaa | :custom
+  @type framework :: :nis2 | :sox | :gdpr | :basel_iii | :iso_27001 | :pci_dss | :hipaa | :custom
 
   @type confidence_requirements :: %{
     minimum_threshold: float(),
@@ -285,6 +298,40 @@ defmodule AiDrift.Enterprise.RegulatoryConstraints do
   end
 
   # Private implementation functions
+
+  defp get_framework_config(:nis2) do
+    config = %{
+      minimum_threshold: 0.95,
+      uncertainty_tolerance: 0.02,
+      confidence_level: 0.99,
+      documentation_requirements: %{
+        impact_assessment: true,
+        risk_evaluation: true,
+        compliance_statement: true,
+        executive_attestation: false,
+        audit_trail: true
+      },
+      audit_requirements: %{
+        decision_logging: true,
+        evidence_preservation: true,
+        periodic_review: true,
+        external_audit: false,
+        regulatory_reporting: true
+      },
+      risk_constraints: %{
+        operational_resilience_threshold: :high,
+        incident_detection_time: 72, # hours
+        service_continuity_required: true,
+        supply_chain_monitoring: true
+      },
+      metadata: %{
+        regulation: "Directive (EU) 2022/2555 - NIS2 Directive",
+        article: "Articles 20-23 - Cybersecurity Risk Management",
+        authority: "European Union Agency for Cybersecurity (ENISA)"
+      }
+    }
+    {:ok, config}
+  end
 
   defp get_framework_config(:sox) do
     config = %{

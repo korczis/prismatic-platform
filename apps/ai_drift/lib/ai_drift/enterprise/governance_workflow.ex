@@ -67,8 +67,7 @@ defmodule AiDrift.Enterprise.GovernanceWorkflow do
 
   require Logger
 
-  alias AiDrift.Enterprise.{ComplianceEngine, AuditTrail, RegulatoryConstraints}
-  alias AiDrift.{Policy, Decision}
+  alias AiDrift.Enterprise.AuditTrail
 
   # Role hierarchy (higher number = more permissions)
   @role_hierarchy %{
