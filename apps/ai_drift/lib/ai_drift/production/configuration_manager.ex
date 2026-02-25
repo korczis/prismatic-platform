@@ -334,6 +334,14 @@ defmodule AiDrift.Production.ConfigurationManager do
     {:noreply, state}
   end
 
+  @impl true
+  def handle_info({:continue_rollout, {config, version, remaining_steps, step_index}}, state) do
+    # Continue with remaining rollout steps
+    execute_rollout_steps(config, version, remaining_steps, step_index)
+
+    {:noreply, state}
+  end
+
   # Private Functions
 
   defp create_default_config do
@@ -423,25 +431,31 @@ defmodule AiDrift.Production.ConfigurationManager do
     # For configuration updates, gradual rollout means staged feature enabling
     # This is a simplified implementation - in practice would involve feature flags
 
-    Enum.each(steps, fn step_percent ->
-      # Create partial configuration for this step
-      partial_config = apply_rollout_step(config, step_percent)
+    execute_rollout_steps(config, version, steps, 0)
+  end
 
-      # Update ETS with partial configuration
-      :ets.insert(@config_table, {:active, partial_config})
-
-      Logger.info("Gradual rollout step: #{step_percent}% configuration active")
-
-      # Wait between steps for monitoring
-      Process.sleep(2_000)
-    end)
-
+  defp execute_rollout_steps(config, version, [], _step_index) do
     # Final update with complete configuration
     :ets.insert(@config_table, {:active, config})
     :ets.insert(@version_table, {version, config})
 
     Logger.info("Gradual rollout complete for version #{version}")
+    :ok
+  end
 
+  defp execute_rollout_steps(config, version, [step_percent | remaining_steps], step_index) do
+    # Create partial configuration for this step
+    partial_config = apply_rollout_step(config, step_percent)
+
+    # Update ETS with partial configuration
+    :ets.insert(@config_table, {:active, partial_config})
+
+    Logger.info("Gradual rollout step: #{step_percent}% configuration active")
+
+    # Schedule next step after 2 seconds without blocking
+    Process.send_after(self(), {:continue_rollout, {config, version, remaining_steps, step_index + 1}}, 2_000)
+
+    # Return immediately - the continuation will be handled by handle_info
     :ok
   end
 

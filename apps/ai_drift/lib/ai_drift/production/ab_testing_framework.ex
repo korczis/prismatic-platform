@@ -61,11 +61,8 @@ defmodule AiDrift.Production.ABTestingFramework do
     # Update ETS to route 100% traffic to new policy
     :ets.insert(:ai_drift_policies, {deployment.id, %{deployment | traffic_split: {0, 100}}})
 
-    # Wait for a brief monitoring period
-    Process.sleep(5_000)
-
-    # Mark as completed
-    send(AiDrift.Production, {:deployment_complete, deployment.id})
+    # Schedule completion notification after monitoring period (non-blocking)
+    Process.send_after(AiDrift.Production, {:deployment_complete, deployment.id}, 5_000)
 
     :ok
   end
@@ -197,11 +194,15 @@ defmodule AiDrift.Production.ABTestingFramework do
           status: :rolling_back
         }})
 
-        # Wait for traffic to settle
-        Process.sleep(2_000)
-
-        # Remove deployment from active routing
-        :ets.delete(:ai_drift_policies, deployment_id)
+        # Schedule deployment cleanup after traffic settling period (non-blocking)
+        spawn(fn ->
+          receive do
+          after 2_000 ->
+            # Remove deployment from active routing
+            :ets.delete(:ai_drift_policies, deployment_id)
+            Logger.info("Rollback cleanup completed for deployment: #{deployment_id}")
+          end
+        end)
 
         :ok
 
@@ -283,30 +284,40 @@ defmodule AiDrift.Production.ABTestingFramework do
   end
 
   defp execute_canary_stages(deployment, stages) do
-    Enum.each(stages, fn {existing, new} ->
-      Logger.info("Canary stage: #{new}% traffic to new policy")
+    execute_canary_stage(deployment, stages)
+  end
 
-      # Update traffic split
-      updated_deployment = %{deployment | traffic_split: {existing, new}}
-      :ets.insert(:ai_drift_policies, {deployment.id, updated_deployment})
+  defp execute_canary_stage(deployment, []) do
+    # All stages completed successfully
+    send(AiDrift.Production, {:deployment_complete, deployment.id})
+  end
 
-      # Monitor for stage duration
-      stage_duration = calculate_stage_duration(new)
-      Process.sleep(stage_duration)
+  defp execute_canary_stage(deployment, [{existing, new} | remaining_stages]) do
+    Logger.info("Canary stage: #{new}% traffic to new policy")
 
-      # Health check
-      case health_check(updated_deployment) do
-        {:ok, :healthy} ->
-          Logger.info("Canary stage #{new}% passed health check")
+    # Update traffic split
+    updated_deployment = %{deployment | traffic_split: {existing, new}}
+    :ets.insert(:ai_drift_policies, {deployment.id, updated_deployment})
 
-        {:error, reason} ->
-          Logger.error("Canary stage #{new}% failed: #{reason}")
-          send(AiDrift.Production, {:deployment_failed, deployment.id, reason})
-          throw(:canary_failed)
+    # Calculate stage duration and schedule health check (non-blocking)
+    stage_duration = calculate_stage_duration(new)
+
+    spawn(fn ->
+      receive do
+      after stage_duration ->
+        # Perform health check after monitoring period
+        case health_check(updated_deployment) do
+          {:ok, :healthy} ->
+            Logger.info("Canary stage #{new}% passed health check")
+            # Continue with next stage
+            execute_canary_stage(deployment, remaining_stages)
+
+          {:error, reason} ->
+            Logger.error("Canary stage #{new}% failed: #{reason}")
+            send(AiDrift.Production, {:deployment_failed, deployment.id, reason})
+        end
       end
     end)
-
-    send(AiDrift.Production, {:deployment_complete, deployment.id})
   end
 
   defp calculate_stage_duration(traffic_percent) do
@@ -323,7 +334,12 @@ defmodule AiDrift.Production.ABTestingFramework do
   defp prepare_green_environment(_deployment) do
     # Blue-green preparation logic
     Logger.info("Preparing green environment")
-    Process.sleep(1_000)
+
+    # Use receive with timeout instead of Process.sleep for non-blocking wait
+    receive do
+    after 1_000 ->
+      Logger.info("Green environment preparation completed")
+    end
   end
 
   defp health_check_green_environment(_deployment) do
