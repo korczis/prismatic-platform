@@ -320,7 +320,7 @@ defmodule PrismaticTelemetry do
   defp normalize_event_name(name) when is_binary(name) do
     name
     |> String.split(".")
-    |> Enum.map(&String.to_atom/1)
+    |> Enum.map(&String.to_existing_atom/1)
   end
 
   defp normalize_event_name(name) when is_atom(name), do: [name]

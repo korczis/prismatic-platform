@@ -94,7 +94,7 @@ defmodule PrismaticTelemetry.StructuredLogger do
   """
   def format(level, message, timestamp, metadata) do
     %{
-      "@timestamp" => timestamp |> elem(0) |> DateTime.to_iso8601(),
+      "@timestamp" => format_timestamp(timestamp),
       "@version" => "1",
       level: level,
       message: IO.chardata_to_string(message),
@@ -103,6 +103,21 @@ defmodule PrismaticTelemetry.StructuredLogger do
     }
     |> Jason.encode!()
     |> Kernel.<>("\n")
+  rescue
+    _ ->
+      "#{inspect(level)} #{IO.chardata_to_string(message)}\n"
+  end
+
+  @spec format_timestamp(term()) :: String.t()
+  defp format_timestamp({{year, month, day}, {hour, minute, second, microsecond}}) do
+    {:ok, naive} = NaiveDateTime.new(year, month, day, hour, minute, second, {microsecond, 6})
+
+    naive
+    |> NaiveDateTime.to_iso8601()
+  end
+
+  defp format_timestamp(timestamp) when is_tuple(timestamp) do
+    inspect(timestamp)
   end
 
   # ============================================================================

@@ -44,6 +44,7 @@ defmodule PrismaticTelemetry.MixProject do
       {:jason, "~> 1.4"},
       {:telemetry, "~> 1.0"},
       {:telemetry_metrics, "~> 1.0"},
+      {:telemetry_poller, "~> 1.0"},
       {:phoenix_live_view, "~> 1.0"},
 
       # Development and testing

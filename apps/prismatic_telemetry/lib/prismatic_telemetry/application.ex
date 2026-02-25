@@ -10,8 +10,8 @@ defmodule PrismaticTelemetry.Application do
 
   @impl true
   def start(_type, _args) do
-    # Configure structured logging
-    PrismaticTelemetry.StructuredLogger.configure()
+    # Configure structured logging (non-fatal if console backend is unavailable)
+    safe_configure_logger()
 
     children = [
       # Enterprise monitoring system
@@ -67,6 +67,20 @@ defmodule PrismaticTelemetry.Application do
     :telemetry.detach(:enterprise_monitoring)
     :telemetry.detach(:alert_management)
     :ok
+  end
+
+  # ============================================================================
+  # Logger Configuration
+  # ============================================================================
+
+  @spec safe_configure_logger() :: :ok
+  defp safe_configure_logger do
+    PrismaticTelemetry.StructuredLogger.configure()
+  rescue
+    error ->
+      require Logger
+      Logger.warning("Failed to configure structured logger: #{inspect(error)}")
+      :ok
   end
 
   # ============================================================================
@@ -165,6 +179,7 @@ defmodule PrismaticTelemetry.Application do
 
     health_value = case health_status do
       :healthy -> 1
+      :degraded -> 0.5
       :unhealthy -> 0
     end
 

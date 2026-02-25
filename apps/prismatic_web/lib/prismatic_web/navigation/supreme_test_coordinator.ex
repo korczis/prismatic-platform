@@ -227,62 +227,44 @@ defmodule PrismaticWeb.Navigation.SupremeTestCoordinator do
   # Test Individual Zola Static Link
   defp test_zola_link(link) do
     start_time = System.monotonic_time(:millisecond)
+    url = build_static_url(link.href)
 
-    try do
-      # For static site testing, we'll use a simple HTTP request
-      # In production, this could integrate with Playwright for full browser testing
-      url = build_static_url(link.href)
+    case Req.get(url, connect_options: [timeout: 5_000], receive_timeout: 5_000) do
+      {:ok, %Req.Response{status: status_code}} when status_code in 200..299 ->
+        end_time = System.monotonic_time(:millisecond)
+        response_time = end_time - start_time
 
-      case HTTPoison.get(url, [], timeout: 5000, recv_timeout: 5000) do
-        {:ok, %HTTPoison.Response{status_code: status_code}} when status_code in 200..299 ->
-          end_time = System.monotonic_time(:millisecond)
-          response_time = end_time - start_time
+        performance_violated = response_time > link.performance_limit_ms
+        status = if performance_violated, do: :fail, else: :pass
 
-          status = if response_time <= link.performance_limit_ms do
-            :pass
-          else
-            # Performance violation but link works
-            :fail
-          end
-
-          %{
-            link: link,
-            status: status,
-            response_time_ms: response_time,
-            error: nil,
-            details: %{
-              status_code: status_code,
-              url: url,
-              performance_violation: response_time > link.performance_limit_ms
-            }
+        %{
+          link: link,
+          status: status,
+          response_time_ms: response_time,
+          error: nil,
+          details: %{
+            status_code: status_code,
+            url: url,
+            performance_violation: performance_violated
           }
+        }
 
-        {:ok, %HTTPoison.Response{status_code: status_code}} ->
-          %{
-            link: link,
-            status: :fail,
-            response_time_ms: System.monotonic_time(:millisecond) - start_time,
-            error: "HTTP #{status_code}",
-            details: %{status_code: status_code, url: build_static_url(link.href)}
-          }
-
-        {:error, %HTTPoison.Error{reason: reason}} ->
-          %{
-            link: link,
-            status: :fail,
-            response_time_ms: System.monotonic_time(:millisecond) - start_time,
-            error: "HTTP Error: #{inspect(reason)}",
-            details: %{url: build_static_url(link.href)}
-          }
-      end
-    rescue
-      e ->
+      {:ok, %Req.Response{status: status_code}} ->
         %{
           link: link,
           status: :fail,
-          response_time_ms: nil,
-          error: "Exception: #{inspect(e)}",
-          details: %{}
+          response_time_ms: System.monotonic_time(:millisecond) - start_time,
+          error: "HTTP #{status_code}",
+          details: %{status_code: status_code, url: url}
+        }
+
+      {:error, exception} ->
+        %{
+          link: link,
+          status: :fail,
+          response_time_ms: System.monotonic_time(:millisecond) - start_time,
+          error: "HTTP Error: #{Exception.message(exception)}",
+          details: %{url: url}
         }
     end
   end
@@ -305,17 +287,13 @@ defmodule PrismaticWeb.Navigation.SupremeTestCoordinator do
           details: %{reason: :auth_required}
         }
       else
-        # Simulate LiveView route testing
         case validate_liveview_route(link.href) do
-          {:ok, _route_info} ->
+          {:ok, route_info} ->
             end_time = System.monotonic_time(:millisecond)
             response_time = end_time - start_time
 
-            status = if response_time <= link.performance_limit_ms do
-              :pass
-            else
-              :fail
-            end
+            performance_violated = response_time > link.performance_limit_ms
+            status = if performance_violated, do: :fail, else: :pass
 
             %{
               link: link,
@@ -324,8 +302,18 @@ defmodule PrismaticWeb.Navigation.SupremeTestCoordinator do
               error: nil,
               details: %{
                 route_exists: true,
-                performance_violation: response_time > link.performance_limit_ms
+                plug: route_info[:plug],
+                performance_violation: performance_violated
               }
+            }
+
+          {:error, reason} ->
+            %{
+              link: link,
+              status: :fail,
+              response_time_ms: System.monotonic_time(:millisecond) - start_time,
+              error: "Route validation failed: #{inspect(reason)}",
+              details: %{route_exists: false}
             }
         end
       end
@@ -345,54 +333,40 @@ defmodule PrismaticWeb.Navigation.SupremeTestCoordinator do
   defp test_external_link(link) do
     start_time = System.monotonic_time(:millisecond)
 
-    try do
-      case HTTPoison.get(link.href, [], timeout: 10000, recv_timeout: 10000) do
-        {:ok, %HTTPoison.Response{status_code: status_code}} when status_code in 200..299 ->
-          end_time = System.monotonic_time(:millisecond)
-          response_time = end_time - start_time
+    case Req.get(link.href, connect_options: [timeout: 10_000], receive_timeout: 10_000) do
+      {:ok, %Req.Response{status: status_code}} when status_code in 200..299 ->
+        end_time = System.monotonic_time(:millisecond)
+        response_time = end_time - start_time
 
-          status = if response_time <= link.performance_limit_ms do
-            :pass
-          else
-            :fail
-          end
+        performance_violated = response_time > link.performance_limit_ms
+        status = if performance_violated, do: :fail, else: :pass
 
-          %{
-            link: link,
-            status: status,
-            response_time_ms: response_time,
-            error: nil,
-            details: %{
-              status_code: status_code,
-              performance_violation: response_time > link.performance_limit_ms
-            }
+        %{
+          link: link,
+          status: status,
+          response_time_ms: response_time,
+          error: nil,
+          details: %{
+            status_code: status_code,
+            performance_violation: performance_violated
           }
+        }
 
-        {:ok, %HTTPoison.Response{status_code: status_code}} ->
-          %{
-            link: link,
-            status: :fail,
-            response_time_ms: System.monotonic_time(:millisecond) - start_time,
-            error: "HTTP #{status_code}",
-            details: %{status_code: status_code}
-          }
-
-        {:error, %HTTPoison.Error{reason: reason}} ->
-          %{
-            link: link,
-            status: :fail,
-            response_time_ms: System.monotonic_time(:millisecond) - start_time,
-            error: "HTTP Error: #{inspect(reason)}",
-            details: %{}
-          }
-      end
-    rescue
-      e ->
+      {:ok, %Req.Response{status: status_code}} ->
         %{
           link: link,
           status: :fail,
-          response_time_ms: nil,
-          error: "Exception: #{inspect(e)}",
+          response_time_ms: System.monotonic_time(:millisecond) - start_time,
+          error: "HTTP #{status_code}",
+          details: %{status_code: status_code}
+        }
+
+      {:error, exception} ->
+        %{
+          link: link,
+          status: :fail,
+          response_time_ms: System.monotonic_time(:millisecond) - start_time,
+          error: "HTTP Error: #{Exception.message(exception)}",
           details: %{}
         }
     end
@@ -405,10 +379,40 @@ defmodule PrismaticWeb.Navigation.SupremeTestCoordinator do
     "http://localhost:8080#{path}"
   end
 
-  defp validate_liveview_route(_path) do
-    # Route validation using Phoenix router introspection
-    # All routes are validated at compile-time via the navbar routing integrity check
-    {:ok, %{route_exists: true}}
+  @compile {:no_warn_undefined, PrismaticWeb.Router}
+
+  defp validate_liveview_route(path) do
+    if Code.ensure_loaded?(PrismaticWeb.Router) do
+      route_match =
+        PrismaticWeb.Router.__routes__()
+        |> Enum.find(fn route ->
+          match_route_path?(route.path, path)
+        end)
+
+      case route_match do
+        nil -> {:error, :route_not_found}
+        route -> {:ok, %{route_exists: true, plug: route.plug, path: route.path}}
+      end
+    else
+      {:error, :router_not_loaded}
+    end
+  end
+
+  defp match_route_path?(route_path, request_path) do
+    route_segments = String.split(route_path, "/", trim: true)
+    request_segments = String.split(request_path, "/", trim: true)
+
+    if length(route_segments) != length(request_segments) do
+      false
+    else
+      Enum.zip(route_segments, request_segments)
+      |> Enum.all?(fn
+        {":" <> _param, _value} -> true
+        {"*" <> _rest, _value} -> true
+        {segment, segment} -> true
+        _mismatch -> false
+      end)
+    end
   end
 
   defp count_by_status(results, status) do

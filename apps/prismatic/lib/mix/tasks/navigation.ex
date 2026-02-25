@@ -155,12 +155,22 @@ defmodule Mix.Tasks.Navigation do
     end
   end
 
+  @valid_systems %{
+    "zola" => :zola,
+    "liveview" => :liveview,
+    "external" => :external
+  }
+
   defp parse_systems(systems_string) do
     systems_string
     |> String.split(",")
     |> Enum.map(&String.trim/1)
-    |> Enum.map(&String.to_atom/1)
-    |> Enum.filter(&(&1 in [:zola, :liveview, :external]))
+    |> Enum.flat_map(fn name ->
+      case Map.fetch(@valid_systems, name) do
+        {:ok, system} -> [system]
+        :error -> []
+      end
+    end)
   end
 
   defp export_ci_results(result) do
