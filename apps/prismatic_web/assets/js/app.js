@@ -87,12 +87,12 @@ liveSocket.on('phx:disconnect', () => {
 // connect if there are any LiveViews on the page
 liveSocket.connect();
 
+// Expose Alpine globally FIRST for debugging and custom integrations
+window.Alpine = Alpine;
+
 // Initialize Alpine.js for enhanced client-side interactivity
 // This works alongside LiveView for progressive enhancement
 Alpine.start();
-
-// Expose Alpine globally for debugging and custom integrations
-window.Alpine = Alpine;
 
 // Handle download events from LiveView (e.g., JSON export)
 window.addEventListener('phx:download', (event) => {

@@ -59,7 +59,7 @@ defmodule PrismaticWeb.Plugs.SecurityHeaders do
 
   defp maybe_add_hsts(conn, config) do
     env = System.get_env("MIX_ENV") || "dev"
-    force_ssl = Keyword.get(config, :force_ssl, env == "prod")
+    force_ssl = Keyword.get(config, :force_ssl, env != "dev")
 
     if force_ssl do
       max_age = Keyword.get(config, :hsts_max_age, 31_536_000)
@@ -70,15 +70,15 @@ defmodule PrismaticWeb.Plugs.SecurityHeaders do
   end
 
   defp csp_header do
-    # Use protocol-relative URLs and configurable domains
+    # Use HTTPS URLs - CSP doesn't support protocol-relative URLs
     host = System.get_env("PHX_HOST", "prismatic-reality.com")
 
     """
     default-src 'self';
-    script-src 'self' 'unsafe-inline' 'unsafe-eval' //#{host} https://cdn.jsdelivr.net https://d3js.org;
-    style-src 'self' 'unsafe-inline' //#{host} https://cdn.jsdelivr.net;
-    img-src 'self' data: https: //#{host};
-    font-src 'self' data: //#{host} https://cdn.jsdelivr.net;
+    script-src 'self' 'unsafe-inline' 'unsafe-eval' https://#{host} https://cdn.jsdelivr.net https://d3js.org;
+    style-src 'self' 'unsafe-inline' https://#{host} https://cdn.jsdelivr.net;
+    img-src 'self' data: https: https://#{host};
+    font-src 'self' data: https://#{host} https://cdn.jsdelivr.net;
     connect-src 'self' ws: wss:;
     frame-ancestors 'self';
     form-action 'self';
