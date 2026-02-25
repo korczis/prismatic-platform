@@ -24,14 +24,6 @@ defmodule AiDrift.HrDecisionMonitor.BiasDetector do
     :intersectional_analysis
   ]
 
-  @_protected_groups [
-    :gender,
-    :age_group,
-    :ethnicity,
-    :race,
-    :disability_status,
-    :veteran_status
-  ]
 
   @doc """
   Analyze an HR decision for potential bias.

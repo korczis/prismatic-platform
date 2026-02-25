@@ -550,7 +550,7 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
     violations
   end
 
-  defp check_ada_disability_discrimination(decision_data, fairness_analysis, violations) do
+  defp check_ada_disability_discrimination(_decision_data, fairness_analysis, violations) do
     # Check for disability-based discrimination
     violations
   end
