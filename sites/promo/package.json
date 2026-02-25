@@ -20,6 +20,13 @@
     "test:e2e:navbar": "npx playwright test navbar",
     "test:e2e:perf": "npx playwright test performance",
     "test:e2e:report": "npx playwright show-report",
+    "test:navigation:smoke": "npx playwright test tests/navigation/navigation-smoke.spec.ts --project=chromium",
+    "test:navigation:comprehensive": "npx playwright test tests/navigation/navigation-comprehensive.spec.ts",
+    "test:navigation:mobile": "npx playwright test tests/navigation/navigation-comprehensive.spec.ts --project=mobile-chrome",
+    "test:navigation:performance": "npx playwright test tests/navigation/navigation-comprehensive.spec.ts --grep='Performance'",
+    "test:navigation:accessibility": "npx playwright test tests/navigation/navigation-comprehensive.spec.ts --grep='Accessibility'",
+    "test:navigation:visual": "npx playwright test tests/navigation/navigation-comprehensive.spec.ts --grep='Visual'",
+    "test:navigation:all": "npm run test:navigation:smoke && npm run test:navigation:comprehensive",
     "test:full": "bash scripts/test-template-regression.sh --all && npx playwright test --project=chromium",
     "build": "bash scripts/build.sh"
   },

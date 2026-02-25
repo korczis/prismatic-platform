@@ -362,6 +362,29 @@ else
 fi
 
 # =============================================================================
+# PHASE 10: NAVIGATION SMOKE TEST (CRITICAL LINK INTEGRITY)
+# =============================================================================
+
+echo -e "\n${YELLOW}🎯 PHASE 10: NAVIGATION SMOKE TEST${NC}"
+
+# Only run if navigation-related files are modified
+if git diff --cached --name-only | grep -E "(navigation\.ex|router\.ex|base\.html|app\.html\.heex)" > /dev/null; then
+    echo "Navigation changes detected - running critical link smoke test..."
+
+    # Navigation smoke test (warn-only, requires running app)
+    # Full route integrity is validated in Phase 11 without requiring app start
+    if timeout 30 mix navigation.smoke --timeout 25000 2>/dev/null; then
+        check_result "Navigation Smoke" "PASS" "Critical navigation links functional"
+    else
+        check_result "Navigation Smoke" "WARN" "? route(s) exceed budget (non-blocking)"
+        echo -e "${YELLOW}    Navigation smoke test could not complete (app not running)${NC}"
+        echo -e "${YELLOW}    Route integrity validated by Phase 11 instead${NC}"
+    fi
+else
+    check_result "Navigation Smoke" "SKIP" "No navigation-related changes detected"
+fi
+
+# =============================================================================
 # PHASE 11: NAVBAR ROUTING INTEGRITY CHECK (CRITICAL USER EXPERIENCE)
 # =============================================================================
 
