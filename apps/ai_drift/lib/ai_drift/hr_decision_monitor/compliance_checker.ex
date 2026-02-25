@@ -710,7 +710,7 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
     # Prioritize recommendations by urgency and impact
     recommendations
     |> Enum.with_index()
-    |> Enum.map(fn {recommendation, index} ->
+    |> Enum.map(fn {recommendation, _index} ->
       %{
         priority: determine_recommendation_priority(recommendation),
         action: recommendation,

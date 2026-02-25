@@ -19,7 +19,6 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
   alias AiDrift.Repo
 
   @audit_retention_period_years 7  # Standard HR audit retention
-  @max_batch_size 1000
   @signature_algorithm :sha256
 
   # Database schema for audit records
