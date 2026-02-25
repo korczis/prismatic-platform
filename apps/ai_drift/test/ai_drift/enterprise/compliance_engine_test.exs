@@ -169,11 +169,19 @@ defmodule AiDrift.Enterprise.ComplianceEngineTest do
     end
 
     test "validates decision with context metadata" do
-      decision = create_compliant_decision()
+      # GDPR requires minimum_threshold 0.99, so use a high-threshold decision
+      {:ok, decision} = Decision.from_pipeline(%{
+        probability: 0.995,
+        threshold: 0.99,
+        policy_version: "gdpr_compliant_v1.0",
+        gates_passed: true,
+        uncertainty: %{margin: 0.005, stability: 0.99}
+      })
+
       context = %{
         data_subject_consent: true,
         lawful_basis: :legitimate_interests,
-        incident_severity: :medium
+        purpose_limitation: true
       }
 
       {:ok, valid} = ComplianceEngine.validate_decision(decision, [:gdpr], context)
@@ -352,11 +360,15 @@ defmodule AiDrift.Enterprise.ComplianceEngineTest do
   # Helper functions
 
   defp create_test_policy do
+    # Use conservative profile with costs that derive threshold >= 0.99
+    # to satisfy all regulatory frameworks (GDPR = 0.99, Basel III = 0.975)
+    # Bayes rule: threshold = cost_fp / (cost_fp + cost_fn) = 990/1000 = 0.99
+    # Conservative floor = 0.8, so final = max(0.99, 0.8) = 0.99
     Policy.new(%{
       version: "test_v1.0",
-      cost_fp: 10.0,
-      cost_fn: 100.0,
-      profile: :balanced,
+      cost_fp: 990.0,
+      cost_fn: 10.0,
+      profile: :conservative,
       tests: [:ks, :psi],
       calibration_method: :platt,
       confidence_level: 0.99

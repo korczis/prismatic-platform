@@ -562,8 +562,12 @@ defmodule AiDrift.Enterprise.RegulatoryConstraints do
     {:ok, config}
   end
 
-  defp get_framework_config(unknown_framework) do
-    {:error, "Unknown regulatory framework: #{unknown_framework}"}
+  defp get_framework_config(framework) when is_atom(framework) do
+    if String.starts_with?(Atom.to_string(framework), "custom_") do
+      get_framework_config(:custom)
+    else
+      {:error, "Unknown regulatory framework: #{framework}"}
+    end
   end
 
   defp validate_confidence_requirements(framework, requirements) do
@@ -607,10 +611,13 @@ defmodule AiDrift.Enterprise.RegulatoryConstraints do
     {:ok, merged}
   end
 
+  @float_epsilon 1.0e-9
+
   defp check_threshold_compliance(constraints, config, violations, recommendations) do
     threshold = Map.get(config, :threshold, 0.0)
 
-    if threshold < constraints.minimum_threshold do
+    # Use epsilon comparison for floating-point safety
+    if constraints.minimum_threshold - threshold > @float_epsilon do
       violation = "Threshold #{threshold} below minimum #{constraints.minimum_threshold} for #{constraints.framework}"
       {[violation | violations], recommendations}
     else
@@ -620,8 +627,10 @@ defmodule AiDrift.Enterprise.RegulatoryConstraints do
 
   defp check_uncertainty_compliance(constraints, config, violations, recommendations) do
     uncertainty = Map.get(config, :uncertainty, 1.0)
+    # Use epsilon comparison to avoid floating-point precision issues
+    epsilon = 1.0e-9
 
-    if uncertainty > constraints.uncertainty_tolerance do
+    if uncertainty - constraints.uncertainty_tolerance > epsilon do
       violation = "Uncertainty #{uncertainty} exceeds tolerance #{constraints.uncertainty_tolerance} for #{constraints.framework}"
       {[violation | violations], recommendations}
     else

@@ -39,8 +39,7 @@ defmodule AiDrift.Integration.EndToEndValidationTest do
         threshold_stability_tolerance: 0.01,
         threshold_search_step: 0.005,
         max_stability_radius: 0.5,
-        uncertainty_adjustment_factor: 0.1,
-        logit_clamp_range: 500.0
+        uncertainty_adjustment_factor: 0.1
       }
 
       {:ok, policy} = Policy.new(policy_attrs)
@@ -118,41 +117,49 @@ defmodule AiDrift.Integration.EndToEndValidationTest do
       assert is_boolean(fast_decision.detected)
 
       # 6. A/B TESTING FRAMEWORK - Test policy deployment simulation
-      # Create alternative policy for A/B testing
-      alt_policy_attrs = Map.put(policy_attrs, :cost_fp, 20.0)
+      # Create alternative policy with aggressive profile and high cost_fp
+      # to produce a different threshold above the profile floor
+      alt_policy_attrs = %{
+        version: "integration-test-alt-1.0.0",
+        cost_fp: 400.0,
+        cost_fn: 100.0,
+        profile: :aggressive,
+        tests: [:ks, :psi],
+        calibration_method: :platt,
+        confidence_level: 0.95,
+        bootstrap_samples: 1000
+      }
       {:ok, alt_policy} = Policy.new(alt_policy_attrs)
 
       # Simulate A/B test scenario
       baseline_decisions = for _ <- 1..10 do
-        {:ok, decision} = AiDrift.detect_fast(
+        {:ok, d} = AiDrift.detect_fast(
           reference_data,
           observed_data,
           policy,
           calibration_params
         )
-        decision
+        d
       end
 
       alternative_decisions = for _ <- 1..10 do
-        {:ok, decision} = AiDrift.detect_fast(
+        {:ok, d} = AiDrift.detect_fast(
           reference_data,
           observed_data,
           alt_policy,
           calibration_params
         )
-        decision
+        d
       end
 
       # Verify A/B test data collection
       assert length(baseline_decisions) == 10
       assert length(alternative_decisions) == 10
 
-      baseline_detections = Enum.count(baseline_decisions, & &1.detected)
-      alternative_detections = Enum.count(alternative_decisions, & &1.detected)
-
-      # Results should be different due to different cost parameters
-      assert baseline_detections != alternative_detections or
-             length(Enum.uniq(Enum.map(baseline_decisions, & &1.threshold))) > 1
+      # Policies have different thresholds: baseline ~0.5 (balanced), alternative ~0.8 (aggressive 400/500)
+      baseline_thresholds = Enum.uniq(Enum.map(baseline_decisions, & &1.threshold))
+      alt_thresholds = Enum.uniq(Enum.map(alternative_decisions, & &1.threshold))
+      assert hd(baseline_thresholds) != hd(alt_thresholds)
 
       # 7. INTEGRATION API TESTING - Test facade integration
       # Use available facade functions instead of undefined ones
@@ -189,12 +196,13 @@ defmodule AiDrift.Integration.EndToEndValidationTest do
              "Memory growth #{memory_growth} bytes exceeds threshold"
 
       # 10. VALIDATION OF NO MAGIC CONSTANTS - Verify all thresholds derived
-      derived_threshold = policy.cost_fp / (policy.cost_fp + policy.cost_fn)
-      expected_threshold = 10.0 / (10.0 + 100.0)
+      raw_threshold = policy.cost_fp / (policy.cost_fp + policy.cost_fn)
+      expected_raw = 10.0 / (10.0 + 100.0)
 
-      assert abs(derived_threshold - expected_threshold) < 0.001
-      assert derived_threshold == decision.threshold or
-             abs(derived_threshold - decision.threshold) < 0.1  # Allow calibration adjustment
+      assert abs(raw_threshold - expected_raw) < 0.001
+      # Final threshold = max(raw, profile_floor). Balanced floor = 0.5
+      final_threshold = max(raw_threshold, 0.5)
+      assert abs(final_threshold - decision.threshold) < 0.01
     end
 
     test "compliance framework validation across all supported regulations" do

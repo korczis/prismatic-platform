@@ -10,8 +10,7 @@ defmodule AiDrift.Integration.LivebookValidationTest do
   describe "Livebook Calibration Laboratory Integration" do
     test "livebook file structure and content validation" do
       livebook_path = Path.join([
-        :code.priv_dir(:ai_drift),
-        "..",
+        File.cwd!(),
         "livebooks",
         "domains",
         "ai_drift_calibration",

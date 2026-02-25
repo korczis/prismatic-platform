@@ -29,8 +29,7 @@ defmodule AiDrift.Integration.PerformanceIntegrationTest do
         threshold_stability_tolerance: 0.01,
         threshold_search_step: 0.005,
         max_stability_radius: 0.5,
-        uncertainty_adjustment_factor: 0.1,
-        logit_clamp_range: 500.0
+        uncertainty_adjustment_factor: 0.1
       }
 
       {:ok, policy} = Policy.new(policy_attrs)
@@ -162,7 +161,7 @@ defmodule AiDrift.Integration.PerformanceIntegrationTest do
         end)
       end
 
-      results = Task.await_all(tasks)
+      results = Enum.map(tasks, &Task.await/1)
       latencies = Enum.map(results, fn {_i, latency, _detected} -> latency end)
       decisions = Enum.map(results, fn {_i, _latency, detected} -> detected end)
 
@@ -189,12 +188,14 @@ defmodule AiDrift.Integration.PerformanceIntegrationTest do
       observed_data: observed_data
     } do
       # Create multiple policies with different parameters
-      policies = for cost_fp <- [1.0, 5.0, 10.0, 20.0] do
+      # Use aggressive profile (floor 0.3) so cost-derived thresholds above 0.3 are not clamped
+      # Ratios: 60/100=0.375, 100/100=0.5, 200/100=0.667, 400/100=0.8
+      policies = for cost_fp <- [60.0, 100.0, 200.0, 400.0] do
         policy_attrs = %{
           version: "hotswap-#{cost_fp}",
           cost_fp: cost_fp,
           cost_fn: 100.0,
-          profile: :balanced,
+          profile: :aggressive,
           tests: [:ks, :psi],
           calibration_method: :platt
         }
@@ -235,7 +236,7 @@ defmodule AiDrift.Integration.PerformanceIntegrationTest do
     end
 
     test "13-parameter system validation", %{policy: policy} do
-      # Verify all 13 parameters are present and no magic constants
+      # Verify all parameters are present and no magic constants
       assert policy.cost_fp == 10.0
       assert policy.cost_fn == 100.0
       assert policy.confidence_level == 0.95
@@ -248,10 +249,11 @@ defmodule AiDrift.Integration.PerformanceIntegrationTest do
       assert policy.threshold_search_step == 0.005
       assert policy.max_stability_radius == 0.5
       assert policy.uncertainty_adjustment_factor == 0.1
-      assert policy.logit_clamp_range == 500.0
 
       # Verify derived threshold calculation
-      expected_threshold = policy.cost_fp / (policy.cost_fp + policy.cost_fn)
+      # Balanced profile floor = 0.5, cost-derived = 10/(10+100) = 0.0909
+      # final = max(0.0909, 0.5) = 0.5
+      expected_threshold = max(policy.cost_fp / (policy.cost_fp + policy.cost_fn), 0.5)
       assert abs(policy.derived_threshold - expected_threshold) < 0.001
 
       IO.puts("\n13-Parameter System:")
