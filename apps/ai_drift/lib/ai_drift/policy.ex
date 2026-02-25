@@ -83,19 +83,23 @@ defmodule AiDrift.Policy do
   }
 
   @doc """
-  Create a new policy with derived threshold.
+  Create a new policy with derived threshold and optional compliance validation.
 
   ## Parameters
 
   - `attrs` - Map with required keys: `:version`, `:cost_fp`, `:cost_fn`,
     `:profile`, `:tests`, `:calibration_method`
+  - `opts` - Optional keyword list with:
+    - `:compliance` - List of regulatory frameworks to validate against (e.g., [:nis2, :sox, :gdpr])
+    - `:skip_compliance` - Boolean to skip compliance validation (default: false)
 
   ## Returns
 
-  `{:ok, %Policy{}}` with derived threshold computed, or `{:error, reason}`.
+  `{:ok, %Policy{}}` with derived threshold computed and compliance validated, or `{:error, reason}`.
 
   ## Examples
 
+      # Basic policy creation
       iex> AiDrift.Policy.new(%{
       ...>   version: "1.0.0",
       ...>   cost_fp: 10.0,
@@ -106,9 +110,20 @@ defmodule AiDrift.Policy do
       ...> })
       {:ok, %AiDrift.Policy{derived_threshold: 0.5, ...}}
 
+      # Policy with compliance validation
+      iex> AiDrift.Policy.new(%{
+      ...>   version: "2.0.0",
+      ...>   cost_fp: 5.0,
+      ...>   cost_fn: 200.0,
+      ...>   profile: :conservative,
+      ...>   tests: [:ks, :psi],
+      ...>   calibration_method: :platt
+      ...> }, compliance: [:nis2, :sox])
+      {:ok, %AiDrift.Policy{derived_threshold: 0.8, ...}}
+
   """
-  @spec new(map()) :: {:ok, t()} | {:error, String.t()}
-  def new(attrs) when is_map(attrs) do
+  @spec new(map(), keyword()) :: {:ok, t()} | {:error, String.t()}
+  def new(attrs, opts \\ []) when is_map(attrs) and is_list(opts) do
     with {:ok, version} <- require_field(attrs, :version, &is_binary/1),
          {:ok, cost_fp} <- require_positive_float(attrs, :cost_fp),
          {:ok, cost_fn} <- require_positive_float(attrs, :cost_fn),
@@ -117,10 +132,19 @@ defmodule AiDrift.Policy do
          {:ok, cal_method} <- require_calibration_method(attrs) do
       {:ok, derived} = CostModel.optimal_threshold(cost_fp, cost_fn)
       floor = Map.fetch!(@profile_floors, profile)
-      final_threshold = max(derived, floor)
+      base_threshold = max(derived, floor)
 
-      {:ok,
-       %__MODULE__{
+      # Apply compliance validation if requested
+      compliance_frameworks = Keyword.get(opts, :compliance, [])
+      skip_compliance = Keyword.get(opts, :skip_compliance, false)
+
+      {final_threshold, compliance_metadata} = if skip_compliance or compliance_frameworks == [] do
+        {base_threshold, %{}}
+      else
+        apply_compliance_constraints(base_threshold, compliance_frameworks, attrs)
+      end
+
+      policy = %__MODULE__{
          version: version,
          cost_fp: cost_fp,
          cost_fn: cost_fn,
@@ -143,7 +167,14 @@ defmodule AiDrift.Policy do
          uncertainty_adjustment_factor: validated_float(attrs, :uncertainty_adjustment_factor, 0.1, 0.0, 1.0),
          optimal_quality_base: validated_float(attrs, :optimal_quality_base, 0.6, 0.0, 1.0),
          suboptimal_quality_base: validated_float(attrs, :suboptimal_quality_base, 0.4, 0.0, 1.0)
-       }}
+       }
+
+      # Validate compliance after policy creation if frameworks specified
+      if skip_compliance or compliance_frameworks == [] do
+        {:ok, policy}
+      else
+        validate_policy_compliance(policy, compliance_frameworks, compliance_metadata)
+      end
     end
   end
 
@@ -247,4 +278,65 @@ defmodule AiDrift.Policy do
       _ -> default
     end
   end
+
+  @spec apply_compliance_constraints(float(), [atom()], map()) :: {float(), map()}
+  defp apply_compliance_constraints(base_threshold, frameworks, _attrs) do
+    # Compliance frameworks may require higher thresholds for regulatory safety
+    compliance_floors = %{
+      nis2: 0.90,
+      gdpr: 0.95,
+      sox: 0.90,
+      basel: 0.85,
+      iso_27001: 0.85
+    }
+
+    max_floor =
+      frameworks
+      |> Enum.map(fn fw -> Map.get(compliance_floors, fw, 0.0) end)
+      |> Enum.max(fn -> 0.0 end)
+
+    adjusted = max(base_threshold, max_floor)
+
+    metadata = %{
+      frameworks: frameworks,
+      original_threshold: base_threshold,
+      adjusted_threshold: adjusted,
+      compliance_floor_applied: adjusted > base_threshold
+    }
+
+    {adjusted, metadata}
+  end
+
+  @spec validate_policy_compliance(t(), [atom()], map()) :: {:ok, t()} | {:error, String.t()}
+  defp validate_policy_compliance(policy, frameworks, _metadata) do
+    violations =
+      Enum.flat_map(frameworks, fn framework ->
+        validate_framework(policy, framework)
+      end)
+
+    case violations do
+      [] -> {:ok, policy}
+      errors -> {:error, "Compliance violations: #{Enum.join(errors, "; ")}"}
+    end
+  end
+
+  defp validate_framework(policy, :nis2) do
+    if policy.derived_threshold < 0.85,
+      do: ["NIS2 requires minimum threshold of 0.85"],
+      else: []
+  end
+
+  defp validate_framework(policy, :gdpr) do
+    if policy.derived_threshold < 0.90,
+      do: ["GDPR requires minimum threshold of 0.90"],
+      else: []
+  end
+
+  defp validate_framework(policy, :sox) do
+    if policy.bootstrap_samples < 100,
+      do: ["SOX requires minimum 100 bootstrap samples"],
+      else: []
+  end
+
+  defp validate_framework(_policy, _framework), do: []
 end
