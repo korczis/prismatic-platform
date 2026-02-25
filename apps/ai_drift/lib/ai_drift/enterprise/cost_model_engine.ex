@@ -236,7 +236,8 @@ defmodule AiDrift.Enterprise.CostModelEngine do
   """
   @spec evaluate_decision(t(), map()) :: {:ok, map()} | {:error, term()}
   def evaluate_decision(%__MODULE__{} = engine, %{probability: probability, threshold: threshold} = decision_input) do
-    with {:ok, decision_binary} <- make_binary_decision(probability, threshold),
+    with {:ok, _} <- validate_probability_input(probability),
+         {:ok, decision_binary} <- make_binary_decision(probability, threshold),
          {:ok, cost_assessment} <- assess_decision_cost(engine, probability, decision_binary),
          {:ok, confidence_assessment} <- assess_confidence_level(engine, probability),
          {:ok, regulatory_notes} <- generate_regulatory_notes(engine, probability, threshold, decision_binary) do
@@ -342,22 +343,27 @@ defmodule AiDrift.Enterprise.CostModelEngine do
   end
 
   defp assess_decision_cost(engine, probability, decision_binary) do
-    # Assess the cost implications of the decision
     cost_model = engine.cost_model
 
-    expected_cost = if decision_binary do
-      # Risk of false positive
-      (1 - probability) * cost_model.cost_fp
+    # Calculate exposures for both error types
+    false_positive_exposure = (1 - probability) * cost_model.cost_fp
+    false_negative_exposure = probability * cost_model.cost_fn
+
+    {expected_cost, risk_type} = if decision_binary do
+      {false_positive_exposure, :false_positive_risk}
     else
-      # Risk of false negative
-      probability * cost_model.cost_fn
+      {false_negative_exposure, :false_negative_risk}
     end
 
     cost_assessment = %{
       expected_cost: expected_cost,
       decision_confidence: if(decision_binary, do: probability, else: 1 - probability),
       cost_efficiency: calculate_cost_efficiency(expected_cost, engine.business_impact),
-      risk_type: determine_risk_type(engine.framework, decision_binary, probability)
+      risk_type: risk_type,
+      cost_breakdown: %{
+        false_positive_exposure: false_positive_exposure,
+        false_negative_exposure: false_negative_exposure
+      }
     }
 
     {:ok, cost_assessment}
@@ -439,18 +445,9 @@ defmodule AiDrift.Enterprise.CostModelEngine do
     end
   end
 
-  defp determine_risk_type(framework, decision_binary, probability) do
-    case {framework, decision_binary} do
-      {:sox, true} -> if probability > 0.95, do: :high_confidence_positive, else: :medium_confidence_positive
-      {:sox, false} -> if probability < 0.3, do: :high_confidence_negative, else: :medium_confidence_negative
-      {:gdpr, true} -> if probability > 0.99, do: :privacy_compliant_positive, else: :privacy_risk_positive
-      {:gdpr, false} -> :privacy_safe_negative
-      {:basel_iii, true} -> :financial_risk_detected
-      {:basel_iii, false} -> :financial_risk_acceptable
-      {_, true} -> :drift_detected
-      {_, false} -> :no_drift_detected
-    end
-  end
+  defp validate_probability_input(p) when is_float(p) and p >= 0.0 and p <= 1.0, do: {:ok, true}
+  defp validate_probability_input(p) when is_float(p), do: {:error, "Probability must be between 0.0 and 1.0, got: #{p}"}
+  defp validate_probability_input(p), do: {:error, "Probability must be a float between 0.0 and 1.0, got: #{inspect(p)}"}
 
   defp generate_engine_id do
     :crypto.strong_rand_bytes(16) |> Base.encode64(padding: false)

@@ -2,7 +2,7 @@ defmodule AiDrift.Enterprise.CostModelEngineTest do
   use ExUnit.Case, async: true
 
   alias AiDrift.Enterprise.CostModelEngine
-  alias AiDrift.Enterprise.{CostModel, RegulatoryConstraints, AuditTrail}
+  alias AiDrift.Enterprise.{CostModel, RegulatoryConstraints}
 
   describe "create/1" do
     test "creates SOX compliance engine with valid configuration" do

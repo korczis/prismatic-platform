@@ -228,6 +228,10 @@ defmodule AiDrift.Enterprise.CostModel do
     end
   end
 
+  def evaluate_decision(%__MODULE__{}, probability, _decision) do
+    {:error, "Probability must be a float between 0.0 and 1.0, got: #{inspect(probability)}"}
+  end
+
   @doc """
   Calculates cost sensitivity to threshold changes.
 
@@ -308,15 +312,18 @@ defmodule AiDrift.Enterprise.CostModel do
   # Private helper functions
 
   defp aggregate_costs(cost_map) when is_map(cost_map) do
-    total = cost_map
-    |> Map.values()
-    |> Enum.filter(&is_number/1)
-    |> Enum.sum()
+    numeric_values = cost_map |> Map.values() |> Enum.filter(&is_number/1)
 
-    if total >= 0 do
-      {:ok, total * 1.0}  # Ensure float
-    else
+    if Enum.any?(numeric_values, &(&1 < 0)) do
       {:error, "Costs cannot be negative"}
+    else
+      total = Enum.sum(numeric_values)
+
+      if total >= 0 do
+        {:ok, total * 1.0}
+      else
+        {:error, "Costs cannot be negative"}
+      end
     end
   end
 
@@ -340,14 +347,15 @@ defmodule AiDrift.Enterprise.CostModel do
     optimal_decision = probability >= optimal_threshold
 
     if decision == optimal_decision do
-      # Decision aligns with optimal threshold
+      # Decision aligns with optimal threshold — base quality 0.6 (correct by definition),
+      # increases with distance from boundary (higher confidence margin = higher quality)
       confidence_margin = abs(probability - optimal_threshold)
-      quality = min(1.0, confidence_margin * 2.0)  # Scale to [0,1]
+      quality = min(1.0, 0.6 + confidence_margin)
       %{quality: quality, alignment: :optimal, margin: confidence_margin}
     else
-      # Suboptimal decision
+      # Suboptimal decision — quality decreases with distance from optimal threshold
       distance_from_optimal = abs(probability - optimal_threshold)
-      quality = max(0.0, 1.0 - distance_from_optimal * 2.0)
+      quality = max(0.0, 0.4 - distance_from_optimal)
       %{quality: quality, alignment: :suboptimal, distance: distance_from_optimal}
     end
   end

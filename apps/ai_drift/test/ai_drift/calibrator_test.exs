@@ -3,7 +3,7 @@ defmodule AiDrift.CalibratorTest do
 
   alias AiDrift.Calibrator
   alias AiDrift.Calibrator.Params
-  alias AiDrift.Enterprise.{CostModelEngine, AuditTrail}
+  alias AiDrift.Enterprise.CostModelEngine
   alias AiDrift.Test.GoldenData
 
   describe "train/4 with platt" do

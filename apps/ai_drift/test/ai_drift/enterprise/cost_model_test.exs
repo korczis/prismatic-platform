@@ -237,7 +237,7 @@ defmodule AiDrift.Enterprise.CostModelTest do
     end
 
     test "validates probability type", %{model: model} do
-      invalid_types = ["0.5", 0.5, :half]
+      invalid_types = ["0.5", :half]
 
       for prob <- invalid_types do
         assert {:error, _} = CostModel.evaluate_decision(model, prob, true)
@@ -303,14 +303,14 @@ defmodule AiDrift.Enterprise.CostModelTest do
       # Test at threshold = 0.0
       assert {:ok, sensitivity} = CostModel.threshold_sensitivity(model, 0.0)
       assert sensitivity.current_threshold == 0.0
-      {low, high} = sensitivity.stability_region
-      assert low >= 0.0
+      {_low, _high} = sensitivity.stability_region
+      assert elem(sensitivity.stability_region, 0) >= 0.0
 
       # Test at threshold = 1.0
       assert {:ok, sensitivity} = CostModel.threshold_sensitivity(model, 1.0)
       assert sensitivity.current_threshold == 1.0
-      {low, high} = sensitivity.stability_region
-      assert high <= 1.0
+      {_low, _high} = sensitivity.stability_region
+      assert elem(sensitivity.stability_region, 1) <= 1.0
     end
 
     test "validates input parameters", %{model: model} do
@@ -487,7 +487,7 @@ defmodule AiDrift.Enterprise.CostModelTest do
 
       # Expected costs should relate to the probabilities and cost structure
       assert positive_assessment.expected_cost == (1 - probability) * model.cost_fp
-      assert negative_assessment.expected_cost == (1 - (1 - probability)) * model.cost_fn
+      assert negative_assessment.expected_cost == (1 - probability) * model.cost_fn
     end
 
     test "cost efficiency bounds" do

@@ -402,13 +402,9 @@ defmodule AiDrift.Enterprise.AuditTrail do
   end
 
   defp write_audit_event(audit_event) do
-    # Log to structured logger
-    Logger.info("AUDIT_EVENT",
-      event_id: audit_event.id,
-      event_type: audit_event.event_type,
-      engine_id: audit_event.engine_id,
-      regulatory_markers: audit_event.regulatory_markers,
-      integrity_hash: audit_event.integrity_hash
+    Logger.info(
+      "AUDIT_EVENT event_type=#{audit_event.event_type} engine_id=#{audit_event.engine_id} " <>
+        "event_id=#{audit_event.id} integrity_hash=#{audit_event.integrity_hash}"
     )
 
     # Store in audit storage (would be ETS, database, or external audit system)
@@ -425,21 +421,10 @@ defmodule AiDrift.Enterprise.AuditTrail do
   end
 
   defp get_cached_events do
-    # Implementation would retrieve from actual audit storage
-    # For now, return example events
-    [
-      %{
-        id: "evt_001",
-        event_type: :engine_creation,
-        timestamp: DateTime.utc_now(),
-        engine_id: "eng_123",
-        event_data: %{framework: :sox},
-        context: %{action: "cost_model_engine_creation"},
-        integrity_hash: "hash123",
-        regulatory_markers: [:sox_compliance],
-        retention_class: :financial_records
-      }
-    ]
+    Process.get()
+    |> Enum.filter(fn {key, _value} -> match?({:audit_cache, _id}, key) end)
+    |> Enum.map(fn {_key, value} -> value end)
+    |> Enum.reject(&is_nil/1)
   end
 
   defp apply_filters(events, params) do
@@ -533,18 +518,22 @@ defmodule AiDrift.Enterprise.AuditTrail do
     changes = []
 
     changes = if old_engine.cost_model.cost_fn != new_engine.cost_model.cost_fn do
-      ["cost_fn: #{old_engine.cost_model.cost_fn} -> #{new_engine.cost_model.cost_fn}" | changes]
+      ["cost_fn: #{format_float(old_engine.cost_model.cost_fn)} -> #{format_float(new_engine.cost_model.cost_fn)}" | changes]
     else
       changes
     end
 
     changes = if old_engine.cost_model.cost_fp != new_engine.cost_model.cost_fp do
-      ["cost_fp: #{old_engine.cost_model.cost_fp} -> #{new_engine.cost_model.cost_fp}" | changes]
+      ["cost_fp: #{format_float(old_engine.cost_model.cost_fp)} -> #{format_float(new_engine.cost_model.cost_fp)}" | changes]
     else
       changes
     end
 
     changes
+  end
+
+  defp format_float(value) when is_float(value) do
+    :erlang.float_to_binary(value, decimals: 1)
   end
 
   defp requires_approval?(_old_engine, _new_engine) do

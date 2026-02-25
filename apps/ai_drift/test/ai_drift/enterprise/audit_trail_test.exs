@@ -3,7 +3,7 @@ defmodule AiDrift.Enterprise.AuditTrailTest do
 
   import ExUnit.CaptureLog
 
-  alias AiDrift.Enterprise.{AuditTrail, CostModelEngine, CostModel, RegulatoryConstraints}
+  alias AiDrift.Enterprise.{AuditTrail, CostModel, RegulatoryConstraints}
 
   describe "record_engine_creation/1" do
     setup do
@@ -445,7 +445,7 @@ defmodule AiDrift.Enterprise.AuditTrailTest do
       assert parsed["framework"] == "sox"
       assert is_integer(parsed["event_count"])
       assert is_list(parsed["events"])
-      assert %DateTime{} = DateTime.from_iso8601(parsed["generated_at"])
+      assert {:ok, %DateTime{}, _offset} = DateTime.from_iso8601(parsed["generated_at"])
     end
 
     test "exports PDF compliance report", %{engine: engine} do

@@ -521,21 +521,22 @@ defmodule AiDrift.Enterprise.RegulatoryConstraints do
 
   defp validate_confidence_requirements(framework, requirements) do
     with {:ok, framework_config} <- get_framework_config(framework) do
-      # Ensure requirements meet framework minimums
-      final_threshold = max(
-        requirements.minimum_threshold,
-        framework_config.minimum_threshold
-      )
-
-      final_tolerance = min(
-        requirements.uncertainty_tolerance,
-        framework_config.uncertainty_tolerance
-      )
-
-      final_confidence = max(
-        requirements.confidence_level,
-        framework_config.confidence_level
-      )
+      # For custom frameworks, respect user-defined thresholds directly.
+      # For regulated frameworks, enforce framework minimums.
+      {final_threshold, final_tolerance, final_confidence} =
+        if framework == :custom do
+          {
+            requirements.minimum_threshold,
+            requirements.uncertainty_tolerance,
+            requirements.confidence_level
+          }
+        else
+          {
+            max(requirements.minimum_threshold, framework_config.minimum_threshold),
+            min(requirements.uncertainty_tolerance, framework_config.uncertainty_tolerance),
+            max(requirements.confidence_level, framework_config.confidence_level)
+          }
+        end
 
       validated = %{
         minimum_threshold: final_threshold,
