@@ -14,7 +14,6 @@ defmodule PrismaticTelemetry.EnterpriseMonitoring do
   require Logger
 
   alias PrismaticTelemetry.AnomalyDetector
-  alias PrismaticTelemetry.PerformancePredictor
 
   @monitoring_interval 10_000  # 10 seconds
   @health_check_timeout 5_000  # 5 seconds
@@ -130,7 +129,7 @@ defmodule PrismaticTelemetry.EnterpriseMonitoring do
       alerts: %{},
       performance_metrics: %{},
       anomaly_detector: AnomalyDetector.new(),
-      performance_predictor: PerformancePredictor.new(),
+      performance_predictor: nil,
       last_health_check: System.monotonic_time(:millisecond),
       monitoring_stats: %{
         total_checks: 0,

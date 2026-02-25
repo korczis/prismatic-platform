@@ -290,11 +290,13 @@ defmodule PrismaticTelemetry.PerformancePredictor do
 
       numerator =
         Enum.zip(x_values, y_values)
-        |> Enum.sum(fn {x, y} -> (x - x_mean) * (y - y_mean) end)
+        |> Enum.map(fn {x, y} -> (x - x_mean) * (y - y_mean) end)
+        |> Enum.sum()
 
       denominator =
         x_values
-        |> Enum.sum(fn x -> (x - x_mean) * (x - x_mean) end)
+        |> Enum.map(fn x -> (x - x_mean) * (x - x_mean) end)
+        |> Enum.sum()
 
       trend_coefficient = if denominator != 0, do: numerator / denominator, else: 0.0
 
@@ -305,7 +307,7 @@ defmodule PrismaticTelemetry.PerformancePredictor do
   end
 
   @spec detect_seasonal_patterns(model_state(), map()) :: model_state()
-  defp detect_seasonal_patterns(model, config) do
+  defp detect_seasonal_patterns(model, _config) do
     # Detect hourly patterns
     hourly_patterns =
       model.data_points

@@ -82,30 +82,6 @@ defmodule PrismaticTelemetry.Application do
   # Telemetry Handler Configuration
   # ============================================================================
 
-  @spec configure_telemetry_handlers() :: :ok
-  defp configure_telemetry_handlers do
-    # Configure structured logging handler
-    :telemetry.attach(
-      :structured_logger,
-      [:prismatic],
-      &PrismaticTelemetry.StructuredLogger.handle_event/4,
-      %{}
-    )
-
-    # Configure error tracking handler
-    :telemetry.attach(
-      :error_tracker,
-      [:prismatic, :error, :tracked],
-      &PrismaticTelemetry.ErrorTracker.handle_event/4,
-      %{}
-    )
-
-    PrismaticTelemetry.info("Telemetry handlers configured", %{
-      handlers: [:structured_logger, :error_tracker]
-    })
-
-    :ok
-  end
 
   # ============================================================================
   # Periodic Measurements

@@ -16,12 +16,7 @@ defmodule PrismaticTelemetry.ObservabilityDashboardLive do
 
   alias PrismaticTelemetry.EnterpriseMonitoring
   alias PrismaticTelemetry.AlertManager
-  alias PrismaticTelemetry.PerformancePredictor
-  alias PrismaticTelemetry.Metrics
-
   @refresh_interval 5_000
-  @chart_data_points 50
-  @prediction_horizons [300, 3600, 86400]  # 5min, 1h, 24h
 
   # ============================================================================
   # LiveView Callbacks

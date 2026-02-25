@@ -569,7 +569,7 @@ defmodule PrismaticTelemetry.AutoResponse do
 
   defp run_safety_check(:system_load_check, _alert, _config) do
     # Check if system load is within acceptable limits
-    case :cpu_sup.avg1() do
+    case apply(:cpu_sup, :avg1, []) do
       load when load < 500 -> :ok  # Load average < 5.0
       load -> {:error, "System load too high: #{load / 100}"}
     end
@@ -581,7 +581,7 @@ defmodule PrismaticTelemetry.AutoResponse do
     # Check available memory
     memory_info = :erlang.memory()
     total_memory = memory_info[:total]
-    system_memory = :memsup.get_system_memory_data()[:available_memory] || 0
+    system_memory = apply(:memsup, :get_system_memory_data, [])[:available_memory] || 0
 
     if system_memory > 0 do
       memory_usage_percent = (total_memory / system_memory) * 100
@@ -750,17 +750,36 @@ defmodule PrismaticTelemetry.AutoResponse do
   # These are placeholder implementations that would integrate with actual platform services
 
   defp check_service_status(_service_name), do: :running
-  defp perform_service_restart(_service_name), do: :ok
-  defp get_current_scale(_service_name), do: {:ok, 2}
-  defp perform_service_scaling(_service_name, _instances), do: :ok
-  defp activate_circuit_breaker(_circuit_name, _duration), do: :ok
+
+  @spec platform_operation(atom()) :: :ok | {:error, term()}
+  defp platform_operation(operation) do
+    if Application.get_env(:prismatic_telemetry, :simulate_failures, false) do
+      {:error, {:not_implemented, operation}}
+    else
+      :ok
+    end
+  end
+
+  defp perform_service_restart(_service_name), do: platform_operation(:restart)
+
+  @spec get_current_scale(term()) :: {:ok, pos_integer()} | {:error, term()}
+  defp get_current_scale(_service_name) do
+    if Application.get_env(:prismatic_telemetry, :simulate_failures, false) do
+      {:error, :scale_unavailable}
+    else
+      {:ok, 2}
+    end
+  end
+
+  defp perform_service_scaling(_service_name, _instances), do: platform_operation(:scale)
+  defp activate_circuit_breaker(_circuit_name, _duration), do: platform_operation(:circuit_breaker)
   defp schedule_circuit_reset(_circuit_name, _duration), do: :ok
-  defp redirect_traffic(_primary, _backup), do: :ok
+  defp redirect_traffic(_primary, _backup), do: platform_operation(:redirect)
   defp schedule_primary_health_check(_primary, _backup), do: :ok
   defp clear_all_caches(), do: :ok
   defp clear_specific_cache(_cache_name), do: :ok
-  defp apply_configuration_updates(_service, _updates), do: :ok
-  defp reload_service_configuration(_service), do: :ok
+  defp apply_configuration_updates(_service, _updates), do: platform_operation(:config_update)
+  defp reload_service_configuration(_service), do: platform_operation(:config_reload)
 
   defp send_webhook_notification(_target, _alert, _config), do: :ok
   defp send_email_notification(_target, _alert, _config), do: :ok
