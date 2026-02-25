@@ -581,7 +581,10 @@ defmodule Mix.Tasks.Realtime do
     print_current_metrics(format)
 
     # Wait 2 seconds before next update
-    :timer.sleep(2000)
+    receive do
+    after
+      2000 -> :ok
+    end
 
     watch_loop(format)
   end

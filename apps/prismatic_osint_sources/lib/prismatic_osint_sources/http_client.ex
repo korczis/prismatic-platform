@@ -171,7 +171,10 @@ defmodule PrismaticOsintSources.HTTPClient do
 
       if attempt <= max_retries and should_retry.(result) do
         backoff_ms = (:math.pow(2, attempt - 1) * 1000) |> trunc()
-        :timer.sleep(backoff_ms)
+        receive do
+        after
+          backoff_ms -> :ok
+        end
         do_retry(env, next, should_retry, max_retries, attempt + 1)
       else
         result

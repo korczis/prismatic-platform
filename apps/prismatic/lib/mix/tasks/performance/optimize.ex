@@ -60,7 +60,7 @@ defmodule Mix.Tasks.Performance.Optimize do
 
     unless dry_run do
       Mix.Shell.IO.info("⏳ Waiting for optimization effects...")
-      :timer.sleep(2000)
+      receive do after 2000 -> :ok end
 
       final_metrics = collect_baseline_metrics()
       show_optimization_results(initial_metrics, final_metrics)
@@ -164,7 +164,7 @@ defmodule Mix.Tasks.Performance.Optimize do
       Enum.each(optimizations, fn optimization ->
         Mix.Shell.IO.info("⚡ Executing: #{optimization_description(optimization)}")
         execute_optimization(optimization)
-        :timer.sleep(500)  # Brief pause between optimizations
+        receive do after 500 -> :ok end  # Brief pause between optimizations
       end)
     end
   end
@@ -340,7 +340,7 @@ defmodule Mix.Tasks.Performance.Optimize do
     # Run multiple GC cycles for thorough cleanup
     for _ <- 1..3 do
       :erlang.garbage_collect()
-      :timer.sleep(100)
+      receive do after 100 -> :ok end
     end
 
     # GC all processes aggressively

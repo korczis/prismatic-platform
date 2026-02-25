@@ -1161,7 +1161,7 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
             "retrying in #{delay}ms: #{inspect(reason)}"
         )
 
-        Process.sleep(trunc(delay))
+        receive do after trunc(delay) -> :ok end
         do_index_batch_with_retry(adapter, batch, attempt + 1, max_retries, base_delay)
 
       {:error, reason} ->

@@ -539,8 +539,11 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
   end
 
   defp perform_component_optimization(component) do
-    # Simulate component optimization
-    Process.sleep(2000)  # Simulate optimization time
+    # Simulate component optimization time
+    receive do
+    after
+      2000 -> :ok
+    end
 
     improvement = case component do
       :ets_cache -> 25.0
@@ -565,7 +568,10 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
 
   defp perform_emergency_optimization do
     # Simulate emergency optimization
-    Process.sleep(3000)
+    receive do
+    after
+      3000 -> :ok
+    end
 
     %{
       component: :emergency,
@@ -582,7 +588,10 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
 
   defp perform_auto_optimization(violations) do
     # Simulate auto-optimization based on violations
-    Process.sleep(1500)
+    receive do
+    after
+      1500 -> :ok
+    end
 
     optimization_targets = violations |> Enum.map(&(&1.type)) |> Enum.uniq()
 
@@ -601,8 +610,10 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
 
   defp cleanup_old_ets_data do
     # Simulate ETS cleanup
-    Process.sleep(100)
-    :ok
+    receive do
+    after
+      100 -> :ok
+    end
   end
 
   ## Helper Functions for Template

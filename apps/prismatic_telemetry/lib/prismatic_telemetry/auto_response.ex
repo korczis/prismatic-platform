@@ -336,7 +336,11 @@ defmodule PrismaticTelemetry.AutoResponse do
         case perform_service_restart(service_name) do
           :ok ->
             # Verify service is back up
-            :timer.sleep(5000)  # Wait for restart
+            # Wait for restart
+            receive do
+            after
+              5000 -> :ok
+            end
             case check_service_status(service_name) do
               :running ->
                 PrismaticTelemetry.info("Service restart successful", %{

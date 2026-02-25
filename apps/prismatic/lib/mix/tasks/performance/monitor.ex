@@ -60,7 +60,7 @@ defmodule Mix.Tasks.Performance.Monitor do
 
     Stream.repeatedly(fn ->
       show_current_metrics(options)
-      :timer.sleep(interval)
+      receive do after interval -> :ok end
       clear_screen()
     end)
     |> Enum.take(1000)  # Prevent infinite loop

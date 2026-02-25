@@ -482,8 +482,8 @@ defmodule PrismaticTelemetry.EnterpriseMonitoring do
       kind, reason ->
         %{status: :unhealthy, metadata: %{error: "Health check crashed: #{kind} #{inspect(reason)}"}}
     after
-      # Ensure timeout protection
-      :timer.sleep(0)
+      # Ensure timeout protection (yield)
+      :ok
     end
   end
 

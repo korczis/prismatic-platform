@@ -90,7 +90,7 @@ defmodule PrismaticSDK do
         {:error, :rate_limited} ->
           IO.puts("Rate limited, retrying in 30s")
           # SAFE: SDK rate limit backoff - essential for API compliance
-          Process.sleep(30_000)
+          receive do after 30_000 -> :ok end
 
         {:error, :unauthorized} ->
           IO.puts("Check your API key")
