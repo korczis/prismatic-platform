@@ -64,6 +64,8 @@ RUN --mount=type=cache,id=mix-cache,sharing=locked,target=/root/.mix \
 # =============================================================================
 FROM node:20-bookworm-slim AS assets
 
+RUN apt-get update -y && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 # Copy Elixir deps for Phoenix JS via esbuild aliases
