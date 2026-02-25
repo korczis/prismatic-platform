@@ -115,6 +115,147 @@ defmodule AiDrift.PolicyTest do
     end
   end
 
+  describe "new/1 with P1 calibration/stability fields" do
+    test "uses defaults for all P1 fields" do
+      {:ok, policy} = Policy.new(@valid_attrs)
+      assert policy.calibration_histogram_bins == 10
+      assert policy.logit_clamp_min == -500.0
+      assert policy.logit_clamp_max == 500.0
+      assert policy.threshold_stability_tolerance == 0.05
+      assert policy.threshold_search_step == 0.01
+      assert policy.max_stability_radius == 0.5
+      assert policy.uncertainty_adjustment_factor == 0.1
+      assert policy.optimal_quality_base == 0.6
+      assert policy.suboptimal_quality_base == 0.4
+    end
+
+    test "accepts custom calibration_histogram_bins" do
+      attrs = Map.put(@valid_attrs, :calibration_histogram_bins, 20)
+      {:ok, policy} = Policy.new(attrs)
+      assert policy.calibration_histogram_bins == 20
+    end
+
+    test "accepts custom logit_clamp_min and logit_clamp_max" do
+      attrs = @valid_attrs |> Map.put(:logit_clamp_min, -300.0) |> Map.put(:logit_clamp_max, 300.0)
+      {:ok, policy} = Policy.new(attrs)
+      assert_in_delta policy.logit_clamp_min, -300.0, 0.001
+      assert_in_delta policy.logit_clamp_max, 300.0, 0.001
+    end
+
+    test "accepts custom threshold stability params" do
+      attrs =
+        @valid_attrs
+        |> Map.put(:threshold_stability_tolerance, 0.02)
+        |> Map.put(:threshold_search_step, 0.005)
+        |> Map.put(:max_stability_radius, 0.8)
+
+      {:ok, policy} = Policy.new(attrs)
+      assert_in_delta policy.threshold_stability_tolerance, 0.02, 0.001
+      assert_in_delta policy.threshold_search_step, 0.005, 0.001
+      assert_in_delta policy.max_stability_radius, 0.8, 0.001
+    end
+
+    test "accepts custom uncertainty_adjustment_factor" do
+      attrs = Map.put(@valid_attrs, :uncertainty_adjustment_factor, 0.25)
+      {:ok, policy} = Policy.new(attrs)
+      assert_in_delta policy.uncertainty_adjustment_factor, 0.25, 0.001
+    end
+
+    test "accepts custom quality base values" do
+      attrs =
+        @valid_attrs
+        |> Map.put(:optimal_quality_base, 0.7)
+        |> Map.put(:suboptimal_quality_base, 0.3)
+
+      {:ok, policy} = Policy.new(attrs)
+      assert_in_delta policy.optimal_quality_base, 0.7, 0.001
+      assert_in_delta policy.suboptimal_quality_base, 0.3, 0.001
+    end
+
+    test "falls back to default on invalid calibration_histogram_bins" do
+      attrs = Map.put(@valid_attrs, :calibration_histogram_bins, -5)
+      {:ok, policy} = Policy.new(attrs)
+      assert policy.calibration_histogram_bins == 10
+    end
+
+    test "falls back to default on non-integer calibration_histogram_bins" do
+      attrs = Map.put(@valid_attrs, :calibration_histogram_bins, 10.5)
+      {:ok, policy} = Policy.new(attrs)
+      assert policy.calibration_histogram_bins == 10
+    end
+
+    test "falls back to default on out-of-range logit_clamp_min" do
+      # logit_clamp_min must be in [-1000.0, 0.0]
+      attrs = Map.put(@valid_attrs, :logit_clamp_min, 50.0)
+      {:ok, policy} = Policy.new(attrs)
+      assert policy.logit_clamp_min == -500.0
+    end
+
+    test "falls back to default on out-of-range logit_clamp_max" do
+      # logit_clamp_max must be in [0.0, 1000.0]
+      attrs = Map.put(@valid_attrs, :logit_clamp_max, -10.0)
+      {:ok, policy} = Policy.new(attrs)
+      assert policy.logit_clamp_max == 500.0
+    end
+
+    test "falls back to default on out-of-range threshold_stability_tolerance" do
+      attrs = Map.put(@valid_attrs, :threshold_stability_tolerance, 5.0)
+      {:ok, policy} = Policy.new(attrs)
+      assert policy.threshold_stability_tolerance == 0.05
+    end
+
+    test "falls back to default on out-of-range threshold_search_step" do
+      # search_step must be in [0.001, 0.1]
+      attrs = Map.put(@valid_attrs, :threshold_search_step, 0.5)
+      {:ok, policy} = Policy.new(attrs)
+      assert policy.threshold_search_step == 0.01
+    end
+
+    test "falls back to default on out-of-range max_stability_radius" do
+      attrs = Map.put(@valid_attrs, :max_stability_radius, 2.0)
+      {:ok, policy} = Policy.new(attrs)
+      assert policy.max_stability_radius == 0.5
+    end
+
+    test "falls back to default on out-of-range uncertainty_adjustment_factor" do
+      attrs = Map.put(@valid_attrs, :uncertainty_adjustment_factor, 1.5)
+      {:ok, policy} = Policy.new(attrs)
+      assert policy.uncertainty_adjustment_factor == 0.1
+    end
+
+    test "falls back to default on out-of-range quality bases" do
+      attrs = @valid_attrs |> Map.put(:optimal_quality_base, -0.1) |> Map.put(:suboptimal_quality_base, 1.5)
+      {:ok, policy} = Policy.new(attrs)
+      assert policy.optimal_quality_base == 0.6
+      assert policy.suboptimal_quality_base == 0.4
+    end
+
+    test "accepts boundary values for all P1 fields" do
+      attrs =
+        @valid_attrs
+        |> Map.put(:calibration_histogram_bins, 1)
+        |> Map.put(:logit_clamp_min, -1000.0)
+        |> Map.put(:logit_clamp_max, 1000.0)
+        |> Map.put(:threshold_stability_tolerance, 0.001)
+        |> Map.put(:threshold_search_step, 0.001)
+        |> Map.put(:max_stability_radius, 0.01)
+        |> Map.put(:uncertainty_adjustment_factor, 0.0)
+        |> Map.put(:optimal_quality_base, 0.0)
+        |> Map.put(:suboptimal_quality_base, 0.0)
+
+      {:ok, policy} = Policy.new(attrs)
+      assert policy.calibration_histogram_bins == 1
+      assert_in_delta policy.logit_clamp_min, -1000.0, 0.001
+      assert_in_delta policy.logit_clamp_max, 1000.0, 0.001
+      assert_in_delta policy.threshold_stability_tolerance, 0.001, 0.0001
+      assert_in_delta policy.threshold_search_step, 0.001, 0.0001
+      assert_in_delta policy.max_stability_radius, 0.01, 0.001
+      assert_in_delta policy.uncertainty_adjustment_factor, 0.0, 0.001
+      assert_in_delta policy.optimal_quality_base, 0.0, 0.001
+      assert_in_delta policy.suboptimal_quality_base, 0.0, 0.001
+    end
+  end
+
   describe "profile_floor/1" do
     test "conservative" do
       assert Policy.profile_floor(:conservative) == 0.8

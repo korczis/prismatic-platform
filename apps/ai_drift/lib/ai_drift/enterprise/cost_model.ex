@@ -244,23 +244,35 @@ defmodule AiDrift.Enterprise.CostModel do
       sensitivity.cost_gradient      # => Rate of cost change per threshold unit
       sensitivity.stability_region   # => Range where cost is stable
   """
-  @spec threshold_sensitivity(t(), float(), float()) :: {:ok, map()} | {:error, term()}
-  def threshold_sensitivity(%__MODULE__{} = model, current_threshold, delta \\ 0.01) do
+  @spec threshold_sensitivity(t(), float(), float() | keyword()) :: {:ok, map()} | {:error, term()}
+  def threshold_sensitivity(model, current_threshold, opts_or_delta \\ [])
+
+  def threshold_sensitivity(%__MODULE__{} = model, current_threshold, delta) when is_float(delta) do
+    threshold_sensitivity(model, current_threshold, delta: delta)
+  end
+
+  def threshold_sensitivity(%__MODULE__{} = model, current_threshold, delta) when is_integer(delta) do
+    threshold_sensitivity(model, current_threshold, delta: delta / 1.0)
+  end
+
+  def threshold_sensitivity(%__MODULE__{} = model, current_threshold, opts) when is_list(opts) do
+    delta = Keyword.get(opts, :delta, 0.01)
+    tolerance = Keyword.get(opts, :tolerance, 0.05)
+    search_step = Keyword.get(opts, :search_step, 0.01)
+    max_radius = Keyword.get(opts, :max_radius, 0.5)
+
     with {:ok, _} <- validate_probability(current_threshold),
          {:ok, _} <- validate_positive(delta) do
 
-      # Calculate cost gradient numerically
       threshold_high = min(1.0, current_threshold + delta)
       threshold_low = max(0.0, current_threshold - delta)
 
-      # Estimate FPR/TPR changes (simplified - would use calibration data in practice)
       cost_high = estimate_threshold_cost(model, threshold_high)
       cost_low = estimate_threshold_cost(model, threshold_low)
 
       gradient = (cost_high - cost_low) / (threshold_high - threshold_low)
 
-      # Find stability region (where gradient is small)
-      stability_radius = find_stability_radius(model, current_threshold, 0.05)
+      stability_radius = find_stability_radius(model, current_threshold, tolerance, search_step, max_radius)
 
       sensitivity = %{
         current_threshold: current_threshold,
@@ -342,20 +354,19 @@ defmodule AiDrift.Enterprise.CostModel do
   defp validate_positive(x) when is_number(x) and x > 0, do: {:ok, true}
   defp validate_positive(_), do: {:error, "Value must be positive"}
 
-  defp calculate_decision_quality(%__MODULE__{} = model, probability, decision) do
+  defp calculate_decision_quality(%__MODULE__{} = model, probability, decision, opts \\ []) do
+    optimal_quality_base = Keyword.get(opts, :optimal_quality_base, 0.6)
+    suboptimal_quality_base = Keyword.get(opts, :suboptimal_quality_base, 0.4)
     optimal_threshold = bayes_threshold(model)
     optimal_decision = probability >= optimal_threshold
 
     if decision == optimal_decision do
-      # Decision aligns with optimal threshold — base quality 0.6 (correct by definition),
-      # increases with distance from boundary (higher confidence margin = higher quality)
       confidence_margin = abs(probability - optimal_threshold)
-      quality = min(1.0, 0.6 + confidence_margin)
+      quality = min(1.0, optimal_quality_base + confidence_margin)
       %{quality: quality, alignment: :optimal, margin: confidence_margin}
     else
-      # Suboptimal decision — quality decreases with distance from optimal threshold
       distance_from_optimal = abs(probability - optimal_threshold)
-      quality = max(0.0, 0.4 - distance_from_optimal)
+      quality = max(0.0, suboptimal_quality_base - distance_from_optimal)
       %{quality: quality, alignment: :suboptimal, distance: distance_from_optimal}
     end
   end
@@ -372,17 +383,14 @@ defmodule AiDrift.Enterprise.CostModel do
     fpr_estimate * model.cost_fp + fnr_estimate * model.cost_fn
   end
 
-  defp find_stability_radius(%__MODULE__{} = model, threshold, tolerance) do
-    # Find radius where cost gradient is within tolerance
-    step = 0.01
-    radius = 0.0
-
+  defp find_stability_radius(%__MODULE__{} = model, threshold, tolerance, step, max_radius) do
+    max_steps = round(max_radius / step)
     base_cost = estimate_threshold_cost(model, threshold)
 
-    Enum.reduce_while(0..50, radius, fn i, _acc ->
+    Enum.reduce_while(0..max_steps, 0.0, fn i, _acc ->
       test_radius = i * step
 
-      if test_radius > 0.5 do
+      if test_radius > max_radius do
         {:halt, test_radius}
       else
         high_cost = estimate_threshold_cost(model, min(1.0, threshold + test_radius))

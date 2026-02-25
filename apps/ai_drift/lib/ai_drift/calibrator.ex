@@ -268,10 +268,11 @@ defmodule AiDrift.Calibrator do
   @spec assess_enterprise_quality(enterprise_calibrator(), [float()], [0 | 1], [float()]) ::
           {:ok, calibration_quality()} | {:error, atom() | String.t()}
   def assess_enterprise_quality(%{} = calibrator, _scores, labels, probabilities) do
-    # Use PrismaticAlgorithms for ECE calculation when available
-    with {:ok, ece} <- calculate_expected_calibration_error(probabilities, labels),
-         {:ok, mce} <- calculate_maximum_calibration_error(probabilities, labels),
-         {:ok, reliability} <- calculate_reliability_score(probabilities, labels),
+    bins = Map.get(calibrator, :histogram_bins, 10)
+
+    with {:ok, ece} <- calculate_expected_calibration_error(probabilities, labels, bins),
+         {:ok, mce} <- calculate_maximum_calibration_error(probabilities, labels, bins),
+         {:ok, reliability} <- calculate_reliability_score(probabilities, labels, bins),
          {:ok, sharpness} <- calculate_sharpness(probabilities),
          {:ok, refinement} <- calculate_refinement(probabilities, labels) do
       quality = %{
@@ -449,21 +450,19 @@ defmodule AiDrift.Calibrator do
   end
 
   # Quality assessment helpers
-  defp calculate_expected_calibration_error(probabilities, labels) do
-    # Try to use PrismaticAlgorithms if available, otherwise implement locally
+  defp calculate_expected_calibration_error(probabilities, labels, bins) do
     case Code.ensure_loaded(PrismaticAlgorithms.Calibration) do
       {:module, _} ->
         case apply(PrismaticAlgorithms.Calibration, :expected_calibration_error, [probabilities, labels]) do
           {:ok, ece} -> {:ok, ece}
-          _ -> calculate_ece_fallback(probabilities, labels)
+          _ -> calculate_ece_fallback(probabilities, labels, bins)
         end
       {:error, _} ->
-        calculate_ece_fallback(probabilities, labels)
+        calculate_ece_fallback(probabilities, labels, bins)
     end
   end
 
-  defp calculate_ece_fallback(probabilities, labels) do
-    bins = 10
+  defp calculate_ece_fallback(probabilities, labels, bins) do
     bin_boundaries = Enum.map(0..bins, &(&1 / bins))
 
     ece =
@@ -486,8 +485,7 @@ defmodule AiDrift.Calibrator do
     {:ok, ece}
   end
 
-  defp calculate_maximum_calibration_error(probabilities, labels) do
-    bins = 10
+  defp calculate_maximum_calibration_error(probabilities, labels, bins) do
     bin_boundaries = Enum.map(0..bins, &(&1 / bins))
 
     mce =
@@ -513,9 +511,7 @@ defmodule AiDrift.Calibrator do
     {:ok, mce}
   end
 
-  defp calculate_reliability_score(probabilities, labels) do
-    # Implement reliability scoring based on calibration curve
-    bins = 10
+  defp calculate_reliability_score(probabilities, labels, bins) do
     bin_boundaries = Enum.map(0..bins, &(&1 / bins))
 
     reliability_scores =

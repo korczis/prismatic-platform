@@ -305,13 +305,10 @@ defmodule AiDrift.Enterprise.CostModelEngine do
   end
 
   defp calculate_uncertainty_adjustment(engine, _calibration_data) do
-    # Implement uncertainty-based threshold adjustment
-    # This would integrate with PrismaticAlgorithms.Uncertainty
     uncertainty_tolerance = engine.confidence_requirements.uncertainty_tolerance
+    adjustment_factor = Map.get(engine.metadata, :uncertainty_adjustment_factor, 0.1)
 
-    # Placeholder for uncertainty calculation
-    # In full implementation, this would use calibration reliability metrics
-    adjustment = uncertainty_tolerance * 0.1  # Conservative adjustment
+    adjustment = uncertainty_tolerance * adjustment_factor
 
     {:ok, adjustment}
   end
@@ -383,6 +380,7 @@ defmodule AiDrift.Enterprise.CostModelEngine do
   end
 
   defp generate_regulatory_notes(engine, probability, _threshold, decision_binary) do
+    review_threshold = Map.get(engine.metadata, :high_probability_review_threshold, 0.5)
     notes = []
 
     notes = if probability < engine.confidence_requirements.minimum_threshold do
@@ -391,7 +389,7 @@ defmodule AiDrift.Enterprise.CostModelEngine do
       notes
     end
 
-    notes = if not decision_binary and probability > 0.5 do
+    notes = if not decision_binary and probability > review_threshold do
       ["High-probability negative decision may require additional review under #{engine.framework}" | notes]
     else
       notes

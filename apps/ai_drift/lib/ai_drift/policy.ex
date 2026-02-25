@@ -39,7 +39,16 @@ defmodule AiDrift.Policy do
     bootstrap_samples: 200,
     stability_scale: 0.1,
     recalibration_psi_threshold: 0.1,
-    min_batch_for_gates: 50
+    min_batch_for_gates: 50,
+    calibration_histogram_bins: 10,
+    logit_clamp_min: -500.0,
+    logit_clamp_max: 500.0,
+    threshold_stability_tolerance: 0.05,
+    threshold_search_step: 0.01,
+    max_stability_radius: 0.5,
+    uncertainty_adjustment_factor: 0.1,
+    optimal_quality_base: 0.6,
+    suboptimal_quality_base: 0.4
   ]
 
   @type t :: %__MODULE__{
@@ -55,7 +64,16 @@ defmodule AiDrift.Policy do
           bootstrap_samples: pos_integer(),
           stability_scale: float(),
           recalibration_psi_threshold: float(),
-          min_batch_for_gates: pos_integer()
+          min_batch_for_gates: pos_integer(),
+          calibration_histogram_bins: pos_integer(),
+          logit_clamp_min: float(),
+          logit_clamp_max: float(),
+          threshold_stability_tolerance: float(),
+          threshold_search_step: float(),
+          max_stability_radius: float(),
+          uncertainty_adjustment_factor: float(),
+          optimal_quality_base: float(),
+          suboptimal_quality_base: float()
         }
 
   @profile_floors %{
@@ -115,7 +133,16 @@ defmodule AiDrift.Policy do
          bootstrap_samples: validated_pos_int(attrs, :bootstrap_samples, 200),
          stability_scale: validated_float(attrs, :stability_scale, 0.1, 0.0, 10.0),
          recalibration_psi_threshold: validated_float(attrs, :recalibration_psi_threshold, 0.1, 0.0, 1.0),
-         min_batch_for_gates: validated_pos_int(attrs, :min_batch_for_gates, 50)
+         min_batch_for_gates: validated_pos_int(attrs, :min_batch_for_gates, 50),
+         calibration_histogram_bins: validated_pos_int(attrs, :calibration_histogram_bins, 10),
+         logit_clamp_min: validated_float(attrs, :logit_clamp_min, -500.0, -1000.0, 0.0),
+         logit_clamp_max: validated_float(attrs, :logit_clamp_max, 500.0, 0.0, 1000.0),
+         threshold_stability_tolerance: validated_float(attrs, :threshold_stability_tolerance, 0.05, 0.001, 1.0),
+         threshold_search_step: validated_float(attrs, :threshold_search_step, 0.01, 0.001, 0.1),
+         max_stability_radius: validated_float(attrs, :max_stability_radius, 0.5, 0.01, 1.0),
+         uncertainty_adjustment_factor: validated_float(attrs, :uncertainty_adjustment_factor, 0.1, 0.0, 1.0),
+         optimal_quality_base: validated_float(attrs, :optimal_quality_base, 0.6, 0.0, 1.0),
+         suboptimal_quality_base: validated_float(attrs, :suboptimal_quality_base, 0.4, 0.0, 1.0)
        }}
     end
   end

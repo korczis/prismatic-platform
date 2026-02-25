@@ -75,23 +75,22 @@ defmodule AiDrift.Calibrator.PlattAdapter do
   `{:ok, probability}` in [0, 1]
   """
   @spec calibrate(float(), Params.t()) :: {:ok, float()} | {:error, String.t()}
-  def calibrate(score, %Params{method: :platt, a: a, b: b, score_mean: mean, score_std: std})
+  def calibrate(score, %Params{method: :platt, a: a, b: b, score_mean: mean, score_std: std,
+                               logit_clamp_min: clamp_min, logit_clamp_max: clamp_max})
       when is_number(score) and is_number(a) and is_number(b) do
-    # Standardize using training normalization
     z = standardize_single(score, mean, std)
-
-    # p = 1 / (1 + exp(a * z + b))  [Platt sigmoid]
     logit = a * z + b
-    logit_clamped = max(-500.0, min(500.0, logit))
+    logit_clamped = max(clamp_min, min(clamp_max, logit))
     prob = 1.0 / (1.0 + :math.exp(logit_clamped))
     {:ok, clamp(prob, 0.0, 1.0)}
   end
 
   # Fallback for legacy params without normalization
-  def calibrate(score, %Params{method: :platt, a: a, b: b, score_mean: nil})
+  def calibrate(score, %Params{method: :platt, a: a, b: b, score_mean: nil,
+                               logit_clamp_min: clamp_min, logit_clamp_max: clamp_max})
       when is_number(score) and is_number(a) and is_number(b) do
     logit = a * score + b
-    logit_clamped = max(-500.0, min(500.0, logit))
+    logit_clamped = max(clamp_min, min(clamp_max, logit))
     prob = 1.0 / (1.0 + :math.exp(logit_clamped))
     {:ok, clamp(prob, 0.0, 1.0)}
   end

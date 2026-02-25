@@ -16,7 +16,9 @@ defmodule AiDrift.Calibrator.Params do
     :n_samples,
     :ece,
     :score_mean,
-    :score_std
+    :score_std,
+    logit_clamp_min: -500.0,
+    logit_clamp_max: 500.0
   ]
 
   @type t :: %__MODULE__{
@@ -28,7 +30,9 @@ defmodule AiDrift.Calibrator.Params do
           n_samples: non_neg_integer() | nil,
           ece: float() | nil,
           score_mean: float() | nil,
-          score_std: float() | nil
+          score_std: float() | nil,
+          logit_clamp_min: float(),
+          logit_clamp_max: float()
         }
 
   @doc """
