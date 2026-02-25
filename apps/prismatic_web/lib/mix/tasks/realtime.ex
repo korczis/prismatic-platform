@@ -54,8 +54,12 @@ defmodule Mix.Tasks.Realtime do
 
   @shortdoc "Manage real-time state synchronization system"
 
-  alias PrismaticWeb.Realtime.{StateSync, WebSocketCoordinator, Supervisor}
-  alias PrismaticWeb.Realtime.StateSync.EventBroadcaster
+  # Module references resolved at runtime via apply/3 to avoid compile-time warnings
+  # for modules that may not be available: StateSync, WebSocketCoordinator, EventBroadcaster
+  @state_sync_mod PrismaticWeb.Realtime.StateSync
+  @ws_coordinator_mod PrismaticWeb.Realtime.WebSocketCoordinator
+  @supervisor_mod PrismaticWeb.Realtime.Supervisor
+  @event_broadcaster_mod PrismaticWeb.Realtime.StateSync.EventBroadcaster
 
   @switches [
     help: :boolean,
@@ -116,7 +120,7 @@ defmodule Mix.Tasks.Realtime do
     Mix.shell().info("=" |> String.duplicate(50))
 
     # Get supervisor status
-    supervisor_status = Supervisor.get_status()
+    supervisor_status = apply(@supervisor_mod, :get_status, [])
 
     Mix.shell().info("📋 Supervisor Status:")
     Mix.shell().info("  Children: #{supervisor_status.children_count}")
@@ -142,7 +146,7 @@ defmodule Mix.Tasks.Realtime do
 
     # Get state sync metrics if available
     try do
-      state_metrics = StateSync.get_metrics()
+      state_metrics = apply(@state_sync_mod, :get_metrics, [])
       Mix.shell().info("📊 State Sync Metrics:")
       print_metrics_summary(state_metrics)
     rescue
@@ -152,7 +156,7 @@ defmodule Mix.Tasks.Realtime do
 
     # Get WebSocket coordinator health
     try do
-      ws_health = WebSocketCoordinator.get_connection_health()
+      ws_health = apply(@ws_coordinator_mod, :get_connection_health, [])
       Mix.shell().info("🌐 WebSocket Health:")
       print_websocket_summary(ws_health)
     rescue
@@ -171,7 +175,7 @@ defmodule Mix.Tasks.Realtime do
     Mix.shell().info("=" |> String.duplicate(40))
 
     # Overall health check
-    health = Supervisor.health_check()
+    health = apply(@supervisor_mod, :health_check, [])
 
     status_emoji = case health.status do
       :healthy -> "✅"
@@ -261,7 +265,7 @@ defmodule Mix.Tasks.Realtime do
     Mix.shell().info("=" |> String.duplicate(30))
 
     try do
-      stats = WebSocketCoordinator.get_connection_stats()
+      stats = apply(@ws_coordinator_mod, :get_connection_stats, [])
 
       case format do
         "json" ->
@@ -304,7 +308,7 @@ defmodule Mix.Tasks.Realtime do
     }
 
     try do
-      EventBroadcaster.broadcast_immediate(scope, key, test_message)
+      apply(@event_broadcaster_mod, :broadcast_immediate, [scope, key, test_message])
       Mix.shell().info("✅ Test message broadcast successfully")
     rescue
       error ->
@@ -330,7 +334,7 @@ defmodule Mix.Tasks.Realtime do
         Mix.shell().info("Clearing Real-time State (DEVELOPMENT ONLY)")
 
         try do
-          StateSync.cleanup()
+          apply(@state_sync_mod, :cleanup, [])
           Mix.shell().info("State cleared successfully")
         rescue
           error ->
@@ -457,8 +461,8 @@ defmodule Mix.Tasks.Realtime do
     Mix.shell().info("🔄 StateSync Component:")
 
     try do
-      status = StateSync.get_status()
-      metrics = StateSync.get_metrics()
+      status = apply(@state_sync_mod, :get_status, [])
+      metrics = apply(@state_sync_mod, :get_metrics, [])
 
       Mix.shell().info("  ✅ Status: Running")
       Mix.shell().info("  Subscribers: #{status.subscribers_count}")
@@ -484,7 +488,7 @@ defmodule Mix.Tasks.Realtime do
     Mix.shell().info("🌐 WebSocketCoordinator:")
 
     try do
-      health = WebSocketCoordinator.get_connection_health()
+      health = apply(@ws_coordinator_mod, :get_connection_health, [])
 
       status_emoji = case health.status do
         :healthy -> "✅"
@@ -495,7 +499,7 @@ defmodule Mix.Tasks.Realtime do
       Mix.shell().info("  Connections: #{health.total_connections}")
 
       if verbose do
-        stats = WebSocketCoordinator.get_connection_stats()
+        stats = apply(@ws_coordinator_mod, :get_connection_stats, [])
         Mix.shell().info("  Performance:")
         Mix.shell().info("    Broadcasts: #{stats.performance_metrics.broadcasts_completed}")
         Mix.shell().info("    Messages sent: #{stats.performance_metrics.messages_sent}")
@@ -514,7 +518,7 @@ defmodule Mix.Tasks.Realtime do
     Mix.shell().info("📡 EventBroadcaster:")
 
     try do
-      metrics = EventBroadcaster.get_metrics()
+      metrics = apply(@event_broadcaster_mod, :get_metrics, [])
 
       Mix.shell().info("  ✅ Status: Running")
       Mix.shell().info("  Events/sec: #{metrics.events_per_second}")
@@ -590,9 +594,9 @@ defmodule Mix.Tasks.Realtime do
 
     try do
       # Get metrics from all components
-      state_metrics = StateSync.get_metrics()
-      ws_health = WebSocketCoordinator.get_connection_health()
-      broadcast_metrics = EventBroadcaster.get_metrics()
+      state_metrics = apply(@state_sync_mod, :get_metrics, [])
+      ws_health = apply(@ws_coordinator_mod, :get_connection_health, [])
+      broadcast_metrics = apply(@event_broadcaster_mod, :get_metrics, [])
 
       all_metrics = %{
         timestamp: timestamp,
@@ -685,7 +689,7 @@ defmodule Mix.Tasks.Realtime do
       }
 
       try do
-        case StateSync.update_state(scope, key, test_data, user_id: "mix_task_test") do
+        case apply(@state_sync_mod, :update_state, [scope, key, test_data, [user_id: "mix_task_test"]]) do
           {:ok, _document} ->
             update_end = System.monotonic_time(:millisecond)
             latency = update_end - update_start

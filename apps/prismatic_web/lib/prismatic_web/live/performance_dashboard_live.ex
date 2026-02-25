@@ -29,13 +29,6 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
     memory_growth_mb_hour: 100
   }
 
-  @enforcement_levels %{
-    optimal: {100, 95},      # 100-95%: OPTIMAL (monitor only)
-    warning: {95, 85},       # 95-85%: WARNING (alert + investigation)
-    critical: {85, 70},      # 85-70%: CRITICAL (auto-optimization)
-    emergency: {70, 0}       # <70%: EMERGENCY (block operations)
-  }
-
   @check_interval 5_000  # 5 seconds
 
   ## LiveView Callbacks
@@ -234,7 +227,7 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
   @impl true
   def handle_event("export_performance_report", _params, socket) do
     # Generate performance report
-    report_data = %{
+    _report_data = %{
       current_metrics: socket.assigns.current_metrics,
       historical_metrics: socket.assigns.historical_metrics,
       performance_score: socket.assigns.performance_score,
@@ -427,7 +420,7 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
     end
   end
 
-  defp identify_bottlenecks(current_metrics, historical_metrics) do
+  defp identify_bottlenecks(current_metrics, _historical_metrics) do
     bottlenecks = []
 
     # Check for consistently slow components

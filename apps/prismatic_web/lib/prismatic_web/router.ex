@@ -487,8 +487,9 @@ defmodule PrismaticWeb.Router do
       live "/dashboard", DashboardLive, :index
 
       # Interactive Components Demo
-      live "/interactive-dashboard", InteractiveDashboardLive, :index
-      live "/data-table-demo", DataTableDemoLive, :index
+      # TODO: Re-enable when InteractiveDashboardLive and DataTableDemoLive modules are implemented
+      # live "/interactive-dashboard", InteractiveDashboardLive, :index
+      # live "/data-table-demo", DataTableDemoLive, :index
 
       # CORE CONTROL INTERFACES - Flagship Living System Innovations
       # Real-Time Management UI for introspection, control, and management

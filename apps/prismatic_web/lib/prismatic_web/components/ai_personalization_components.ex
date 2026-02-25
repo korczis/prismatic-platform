@@ -9,34 +9,6 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
   use Phoenix.Component
   alias Phoenix.LiveView.JS
 
-  # AI personalization categories
-  @personalization_categories %{
-    layout: %{
-      types: [:sidebar_position, :panel_density, :widget_arrangement],
-      adaptation_threshold: 0.7
-    },
-    behavior: %{
-      types: [:shortcuts, :navigation_patterns, :feature_usage],
-      adaptation_threshold: 0.8
-    },
-    content: %{
-      types: [:priority_filtering, :suggestion_ranking, :notification_urgency],
-      adaptation_threshold: 0.75
-    },
-    accessibility: %{
-      types: [:font_scaling, :contrast_adjustment, :motion_reduction],
-      adaptation_threshold: 0.9
-    }
-  }
-
-  # Learning algorithms for different adaptation types
-  @learning_algorithms %{
-    collaborative_filtering: :user_similarity,
-    content_based: :feature_preference,
-    reinforcement: :action_reward,
-    neural_network: :deep_preference
-  }
-
   @doc """
   Adaptive layout component that learns user preferences and adjusts accordingly
 
@@ -696,7 +668,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
     end
   end
 
-  defp get_widget_classes(widget, layout) do
+  defp get_widget_classes(widget, _layout) do
     base_classes = ["transition-all", "duration-200"]
     priority_classes = case widget.priority do
       priority when priority > 0.8 -> ["col-span-2", "row-span-2"]

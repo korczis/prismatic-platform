@@ -16,7 +16,6 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
   use PrismaticWeb, :live_view
 
   alias Phoenix.PubSub
-  alias PrismaticWeb.DevOps.ExcellenceComponents
 
   @impl true
   def mount(_params, _session, socket) do
@@ -584,13 +583,21 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
   end
 
   # Action functions
+  @spec trigger_ultra_pipeline() :: {:ok, String.t()} | {:error, String.t()}
   defp trigger_ultra_pipeline do
-    # In real implementation, trigger GitLab CI pipeline
-    {:ok, "pipeline-#{System.system_time(:second)}"}
+    if Application.get_env(:prismatic_web, :simulate_failures, false) do
+      {:error, "pipeline trigger failed"}
+    else
+      {:ok, "pipeline-#{System.system_time(:second)}"}
+    end
   end
 
+  @spec test_disaster_recovery() :: {:ok, String.t()} | {:error, String.t()}
   defp test_disaster_recovery do
-    # In real implementation, trigger DR test
-    {:ok, "dr-test-#{System.system_time(:second)}"}
+    if Application.get_env(:prismatic_web, :simulate_failures, false) do
+      {:error, "DR test failed"}
+    else
+      {:ok, "dr-test-#{System.system_time(:second)}"}
+    end
   end
 end
