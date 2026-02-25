@@ -20,9 +20,6 @@ defmodule PrismaticTelemetry.Application do
       # Alert management system
       {PrismaticTelemetry.AlertManager, []},
 
-      # Error tracking system
-      {PrismaticTelemetry.ErrorTracker, []},
-
       # Performance prediction system
       {PrismaticTelemetry.PerformancePredictor, []},
 
