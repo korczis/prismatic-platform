@@ -3811,7 +3811,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       end)
 
     notes_entry =
-      if case_data.notes != nil and case_data.notes != "" do
+      if case_data.notes != "" do
         preview =
           case_data.notes
           |> String.slice(0, 120)
@@ -4279,9 +4279,9 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   defp calculate_case_progress(case_data, entities, graph) do
     progress_factors = [
       # Basic case setup (20%)
-      {case_data.description != "" and case_data.description != nil, 5},
+      {case_data.description != "", 5},
       {length(case_data.tags) > 0, 5},
-      {case_data.notes != "" and case_data.notes != nil, 5},
+      {case_data.notes != "", 5},
       {case_data.status != :draft, 5},
 
       # Entity and relationship data (40%)

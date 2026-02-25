@@ -43,8 +43,6 @@ defmodule PrismaticAnalytics.AnomalyDetector do
     :tool_execution
   ]
 
-  @severity_levels [:low, :medium, :high, :critical]
-
   ## Public API
 
   @doc """

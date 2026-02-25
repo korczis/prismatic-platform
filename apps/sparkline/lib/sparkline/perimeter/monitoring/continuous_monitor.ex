@@ -651,16 +651,20 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
       # Generate alerts based on changes (AlertingEngine not implemented yet)
       alerts = analyze_changes_for_alerts(result.changes, state.monitors[perimeter_id])
 
-      if alerts != [] do
-        state = update_stats(state, :alerts_generated, length(alerts))
+      case alerts do
+        [_ | _] ->
+          state = update_stats(state, :alerts_generated, length(alerts))
 
-        # Process alerts (AlertingEngine not implemented yet)
-        Enum.each(alerts, fn alert ->
-          process_alert(alert, state.monitors[perimeter_id])
-        end)
+          # Process alerts (AlertingEngine not implemented yet)
+          Enum.each(alerts, fn alert ->
+            process_alert(alert, state.monitors[perimeter_id])
+          end)
 
-        # Broadcast changes for real-time dashboard updates
-        broadcast_changes(perimeter_id, result, alerts)
+          # Broadcast changes for real-time dashboard updates
+          broadcast_changes(perimeter_id, result, alerts)
+
+        _ ->
+          :ok
       end
     end
 

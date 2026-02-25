@@ -13,92 +13,128 @@ defmodule PrismaticAnalytics.Telemetry do
 
   @metric_definitions [
     # Analytics Collector Metrics
-    counter("prismatic_analytics.collector.events_ingested.total",
+    %{
+      type: :counter,
+      name: "prismatic_analytics.collector.events_ingested.total",
       description: "Total events ingested by analytics collector",
       tags: [:component, :event_type]
-    ),
-    last_value("prismatic_analytics.collector.buffer_usage.gauge",
+    },
+    %{
+      type: :last_value,
+      name: "prismatic_analytics.collector.buffer_usage.gauge",
       description: "Current buffer usage percentage",
       tags: [:component]
-    ),
-    histogram("prismatic_analytics.collector.processing_time.histogram",
+    },
+    %{
+      type: :histogram,
+      name: "prismatic_analytics.collector.processing_time.histogram",
       description: "Time taken to process event batches",
       tags: [:component],
       buckets: [10, 50, 100, 250, 500, 1000, 2500, 5000]
-    ),
+    },
 
     # Stream Processor Metrics
-    counter("prismatic_analytics.stream.events_processed.total",
+    %{
+      type: :counter,
+      name: "prismatic_analytics.stream.events_processed.total",
       description: "Total events processed by stream processor",
       tags: [:component, :strategy]
-    ),
-    last_value("prismatic_analytics.stream.throughput.gauge",
+    },
+    %{
+      type: :last_value,
+      name: "prismatic_analytics.stream.throughput.gauge",
       description: "Current events per second throughput",
       tags: [:component]
-    ),
-    last_value("prismatic_analytics.stream.active_users.gauge",
+    },
+    %{
+      type: :last_value,
+      name: "prismatic_analytics.stream.active_users.gauge",
       description: "Current active user count",
       tags: [:component]
-    ),
+    },
 
     # Predictive Engine Metrics
-    counter("prismatic_analytics.predictive.predictions_made.total",
+    %{
+      type: :counter,
+      name: "prismatic_analytics.predictive.predictions_made.total",
       description: "Total predictions made by ML models",
       tags: [:component, :model_type]
-    ),
-    last_value("prismatic_analytics.predictive.model_accuracy.gauge",
+    },
+    %{
+      type: :last_value,
+      name: "prismatic_analytics.predictive.model_accuracy.gauge",
       description: "Current model accuracy percentage",
       tags: [:component, :model_type]
-    ),
-    histogram("prismatic_analytics.predictive.prediction_time.histogram",
+    },
+    %{
+      type: :histogram,
+      name: "prismatic_analytics.predictive.prediction_time.histogram",
       description: "Time taken to generate predictions",
       tags: [:component, :model_type],
       buckets: [10, 25, 50, 100, 250, 500, 1000, 2500]
-    ),
+    },
 
     # BI Dashboard Metrics
-    counter("prismatic_analytics.dashboard.requests.total",
+    %{
+      type: :counter,
+      name: "prismatic_analytics.dashboard.requests.total",
       description: "Total dashboard data requests",
       tags: [:component, :dashboard_type]
-    ),
-    histogram("prismatic_analytics.dashboard.load_time.histogram",
+    },
+    %{
+      type: :histogram,
+      name: "prismatic_analytics.dashboard.load_time.histogram",
       description: "Dashboard load time in milliseconds",
       tags: [:component, :dashboard_type],
       buckets: [100, 250, 500, 1000, 2000, 3000, 5000]
-    ),
-    last_value("prismatic_analytics.dashboard.cache_hit_rate.gauge",
+    },
+    %{
+      type: :last_value,
+      name: "prismatic_analytics.dashboard.cache_hit_rate.gauge",
       description: "Dashboard cache hit rate percentage",
       tags: [:component]
-    ),
+    },
 
     # Reporting Engine Metrics
-    counter("prismatic_analytics.reporting.reports_generated.total",
+    %{
+      type: :counter,
+      name: "prismatic_analytics.reporting.reports_generated.total",
       description: "Total reports generated",
       tags: [:component, :report_type, :period]
-    ),
-    counter("prismatic_analytics.reporting.alerts_triggered.total",
+    },
+    %{
+      type: :counter,
+      name: "prismatic_analytics.reporting.alerts_triggered.total",
       description: "Total alerts triggered",
       tags: [:component, :severity]
-    ),
-    histogram("prismatic_analytics.reporting.generation_time.histogram",
+    },
+    %{
+      type: :histogram,
+      name: "prismatic_analytics.reporting.generation_time.histogram",
       description: "Report generation time in milliseconds",
       tags: [:component, :report_type],
       buckets: [500, 1000, 2500, 5000, 10000, 15000, 30000]
-    ),
+    },
 
     # System Health Metrics
-    last_value("prismatic_analytics.system.memory_usage.gauge",
+    %{
+      type: :last_value,
+      name: "prismatic_analytics.system.memory_usage.gauge",
       description: "System memory usage in MB",
       tags: [:component]
-    ),
-    last_value("prismatic_analytics.system.cpu_usage.gauge",
+    },
+    %{
+      type: :last_value,
+      name: "prismatic_analytics.system.cpu_usage.gauge",
       description: "System CPU usage percentage",
       tags: [:component]
-    ),
-    last_value("prismatic_analytics.system.process_count.gauge",
+    },
+    %{
+      type: :last_value,
+      name: "prismatic_analytics.system.process_count.gauge",
       description: "Number of active processes",
       tags: [:component]
-    )
+    }
   ]
 
   @doc """
@@ -108,7 +144,7 @@ defmodule PrismaticAnalytics.Telemetry do
     Logger.info("[Analytics.Telemetry] 📊 Setting up comprehensive analytics telemetry")
 
     # Setup metrics
-    :telemetry.create_metrics(@metric_definitions)
+    apply(:telemetry, :create_metrics, [@metric_definitions])
 
     # Attach event handlers
     :ok = attach_analytics_handlers()
@@ -214,15 +250,15 @@ defmodule PrismaticAnalytics.Telemetry do
 
   defp setup_periodic_metrics do
     # Setup periodic system metrics collection
-    :telemetry_poller.start_link([
+    apply(:telemetry_poller, :start_link, [[
       measurements: [
         {__MODULE__, :collect_system_metrics, []},
         {__MODULE__, :collect_analytics_health, []},
         {__MODULE__, :collect_performance_summary, []}
       ],
-      period: 5_000,  # Every 5 seconds
+      period: 5_000,
       name: :analytics_poller
-    ])
+    ]])
 
     :ok
   end
@@ -238,13 +274,13 @@ defmodule PrismaticAnalytics.Telemetry do
     ]
 
     # Start health check poller
-    :telemetry_poller.start_link([
+    apply(:telemetry_poller, :start_link, [[
       measurements: Enum.map(health_checks, fn {module, function, args} ->
         {__MODULE__, :check_component_health, [module, function, args]}
       end),
-      period: 30_000,  # Every 30 seconds
+      period: 30_000,
       name: :analytics_health_poller
-    ])
+    ]])
 
     :ok
   end
@@ -501,8 +537,8 @@ defmodule PrismaticAnalytics.Telemetry do
 
   def collect_system_metrics do
     # Collect system-level metrics
-    {memory_kb, _} = :erlang.statistics(:memory_total)
-    memory_mb = div(memory_kb, 1024)
+    memory_bytes = :erlang.memory(:total)
+    memory_mb = div(memory_bytes, 1024 * 1024)
 
     process_count = :erlang.system_info(:process_count)
 
@@ -599,42 +635,16 @@ defmodule PrismaticAnalytics.Telemetry do
 
   ## Helper Functions
 
-  defp counter(name, opts) do
-    %{
-      type: :counter,
-      name: name,
-      description: opts[:description],
-      tags: opts[:tags] || []
-    }
-  end
-
-  defp last_value(name, opts) do
-    %{
-      type: :last_value,
-      name: name,
-      description: opts[:description],
-      tags: opts[:tags] || []
-    }
-  end
-
-  defp histogram(name, opts) do
-    %{
-      type: :histogram,
-      name: name,
-      description: opts[:description],
-      tags: opts[:tags] || [],
-      buckets: opts[:buckets] || [10, 100, 1000, 10000]
-    }
-  end
-
   defp get_cpu_usage do
     # Simplified CPU usage calculation
     # In a real implementation, this would use :cpu_sup or similar
-    case :cpu_sup.avg1() / 256 do
-      cpu when is_number(cpu) -> min(cpu * 100, 100.0)
-      _ -> 0.0
+    try do
+      case apply(:cpu_sup, :avg1, []) / 256 do
+        cpu when is_number(cpu) -> min(cpu * 100, 100.0)
+        _ -> 0.0
+      end
     rescue
-      _ -> 45.0 + :rand.uniform(20)  # Fallback to simulated value
+      _ -> 45.0 + :rand.uniform(20)
     end
   end
 
