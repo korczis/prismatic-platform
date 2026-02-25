@@ -559,3 +559,4 @@ artifacts/*_results.csv
 /tmp/ai_drift_ci/
 /tmp/ai_drift_evidence/
 
+.venv/

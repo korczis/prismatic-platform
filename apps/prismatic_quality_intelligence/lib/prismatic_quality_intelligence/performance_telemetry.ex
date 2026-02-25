@@ -333,7 +333,7 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
       growth_mb = div(memory_growth, 1024 * 1024)
 
       if growth_mb > 50 do
-        Logger.warn("[PerformanceTelemetry] Potential memory leak detected: #{growth_mb}MB growth in 5 minutes")
+        Logger.warning("[PerformanceTelemetry] Potential memory leak detected: #{growth_mb}MB growth in 5 minutes")
 
         :telemetry.execute(
           [:prismatic_quality, :performance, :memory_leak_detected],
@@ -528,7 +528,7 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
     }
   end
 
-  defp get_component_stats(component, time_window) do
+  defp get_component_stats(component, _time_window) do
     stat_key = {[:prismatic_quality, :performance, component], component}
 
     case :ets.lookup(:performance_metrics, {:stats, stat_key}) do
@@ -716,7 +716,7 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
 
   defp get_scheduler_utilization do
     # Get scheduler utilization (simplified)
-    schedulers = :erlang.system_info(:schedulers)
+    _schedulers = :erlang.system_info(:schedulers)
     # Simulate utilization percentage
     :rand.uniform(80) + 10
   end

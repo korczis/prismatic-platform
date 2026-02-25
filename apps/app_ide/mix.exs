@@ -63,14 +63,7 @@ defmodule AppIde.MixProject do
       {:phoenix_live_dashboard, "~> 0.8.3"},
 
       # Frontend
-      {:heroicons,
-       github: "tailwindlabs/heroicons",
-       tag: "v2.2.0",
-       sparse: "optimized",
-       app: false,
-       compile: false,
-       depth: 1,
-       override: true},
+      {:heroicons, "~> 0.5.7"},
 
       # HTTP server
       {:bandit, "~> 1.5"},

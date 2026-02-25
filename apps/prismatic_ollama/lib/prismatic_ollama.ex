@@ -75,7 +75,14 @@ defmodule PrismaticOllama do
   """
   @spec chat(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def chat(prompt, opts \\ []) do
-    PrismaticOllama.Chat.chat(prompt, opts)
+    # Use intelligent optimization if available
+    case Process.whereis(PrismaticOllama.PerformanceOptimizer) do
+      pid when is_pid(pid) ->
+        PrismaticOllama.PerformanceOptimizer.optimized_chat(prompt, opts)
+      nil ->
+        # Fallback to direct chat if optimizer not available
+        PrismaticOllama.Chat.chat(prompt, opts)
+    end
   end
 
   @doc """
@@ -334,5 +341,181 @@ defmodule PrismaticOllama do
   @spec default_model() :: String.t()
   def default_model do
     Application.get_env(:prismatic_ollama, :default_model, "qwen2.5-coder:7b")
+  end
+
+  @doc """
+  Execute a chat request with intelligent failover to cloud models.
+
+  Combines local Ollama execution with cloud model failover for guaranteed
+  response quality and availability. Automatically selects optimal models
+  and execution paths based on performance requirements.
+
+  ## Parameters
+
+  - `prompt` - The chat prompt
+  - `opts` - Options including:
+    - `:max_latency_ms` - Maximum acceptable latency (default: 3000)
+    - `:budget_tier` - `:economy`, `:balanced`, `:premium` (default: :balanced)
+    - `:quality_requirement` - `:good`, `:excellent`, `:exceptional` (default: :good)
+
+  ## Examples
+
+      iex> {:ok, response} = PrismaticOllama.chat_with_failover("Explain recursion")
+      iex> is_binary(response.content)
+      true
+
+      iex> {:ok, response} = PrismaticOllama.chat_with_failover("Complex analysis task", quality_requirement: :exceptional)
+      iex> response.execution_path in [:local, :cloud_primary, :cloud_failover]
+      true
+  """
+  @spec chat_with_failover(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  def chat_with_failover(prompt, opts \\ []) do
+    case Process.whereis(PrismaticOllama.FailoverManager) do
+      pid when is_pid(pid) ->
+        PrismaticOllama.FailoverManager.execute_with_failover(prompt, opts)
+      nil ->
+        # Fallback to regular chat if failover manager not available
+        chat(prompt, opts)
+    end
+  end
+
+  @doc """
+  Select the optimal model for a specific task automatically.
+
+  Uses intelligent analysis to choose the best available model based on
+  task type, performance requirements, and system resources.
+
+  ## Parameters
+
+  - `prompt` - The task prompt to analyze
+  - `opts` - Selection criteria including:
+    - `:priority` - `:speed`, `:accuracy`, or `:balanced` (default)
+    - `:max_latency_ms` - Maximum acceptable response time
+    - `:context_length` - Required context window size
+
+  ## Examples
+
+      iex> {:ok, model_config} = PrismaticOllama.select_optimal_model("Write a function")
+      iex> is_binary(model_config.name)
+      true
+
+      iex> {:ok, model_config} = PrismaticOllama.select_optimal_model("Complex analysis", priority: :accuracy)
+      iex> model_config.accuracy_score > 90
+      true
+  """
+  @spec select_optimal_model(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  def select_optimal_model(prompt, opts \\ []) do
+    case Process.whereis(PrismaticOllama.IntelligentSelector) do
+      pid when is_pid(pid) ->
+        PrismaticOllama.IntelligentSelector.select_optimal_model(prompt, opts)
+      nil ->
+        # Fallback to default model if selector not available
+        {:ok, %{name: default_model(), type: :general, accuracy_score: 85}}
+    end
+  end
+
+  @doc """
+  Warm up specified models for optimal performance.
+
+  Proactively loads and initializes models to reduce cold-start latency
+  for subsequent requests.
+
+  ## Parameters
+
+  - `model_names` - List of model names to warm up, or single model name
+
+  ## Examples
+
+      iex> PrismaticOllama.warm_up_models(["qwen3-coder:latest", "gpt-oss:20b"])
+      :ok
+
+      iex> PrismaticOllama.warm_up_models("qwen2.5-coder:7b")
+      :ok
+  """
+  @spec warm_up_models([String.t()] | String.t()) :: :ok | {:error, term()}
+  def warm_up_models(model_names) when is_list(model_names) do
+    case Process.whereis(PrismaticOllama.PerformanceOptimizer) do
+      pid when is_pid(pid) ->
+        Enum.reduce_while(model_names, :ok, fn model_name, _acc ->
+          case PrismaticOllama.PerformanceOptimizer.warm_up_model(model_name) do
+            :ok -> {:cont, :ok}
+            error -> {:halt, error}
+          end
+        end)
+      nil ->
+        {:error, :optimizer_not_available}
+    end
+  end
+
+  def warm_up_models(model_name) when is_binary(model_name) do
+    warm_up_models([model_name])
+  end
+
+  @doc """
+  Get comprehensive performance and failover status.
+
+  Returns detailed metrics about local model performance, cloud failover
+  statistics, and system health information.
+
+  ## Examples
+
+      iex> status = PrismaticOllama.get_system_status()
+      iex> is_map(status.performance)
+      true
+
+      iex> status = PrismaticOllama.get_system_status()
+      iex> is_map(status.failover)
+      true
+  """
+  @spec get_system_status() :: map()
+  def get_system_status do
+    %{
+      performance: get_performance_status(),
+      failover: get_failover_status(),
+      model_selection: get_selection_stats(),
+      health: get_health_status()
+    }
+  end
+
+  # Private helper functions for system status
+
+  defp get_performance_status do
+    case Process.whereis(PrismaticOllama.PerformanceOptimizer) do
+      pid when is_pid(pid) ->
+        PrismaticOllama.PerformanceOptimizer.get_performance_status()
+      nil ->
+        %{status: :not_available}
+    end
+  end
+
+  defp get_failover_status do
+    case Process.whereis(PrismaticOllama.FailoverManager) do
+      pid when is_pid(pid) ->
+        PrismaticOllama.FailoverManager.get_failover_status()
+      nil ->
+        %{status: :not_available}
+    end
+  end
+
+  defp get_selection_stats do
+    case Process.whereis(PrismaticOllama.IntelligentSelector) do
+      pid when is_pid(pid) ->
+        PrismaticOllama.IntelligentSelector.get_selection_stats()
+      nil ->
+        %{status: :not_available}
+    end
+  end
+
+  defp get_health_status do
+    case health() do
+      {:ok, health_data} ->
+        Map.put(health_data, :optimization_services, %{
+          performance_optimizer: Process.whereis(PrismaticOllama.PerformanceOptimizer) != nil,
+          intelligent_selector: Process.whereis(PrismaticOllama.IntelligentSelector) != nil,
+          failover_manager: Process.whereis(PrismaticOllama.FailoverManager) != nil
+        })
+      {:error, reason} ->
+        %{status: :unhealthy, reason: reason}
+    end
   end
 end

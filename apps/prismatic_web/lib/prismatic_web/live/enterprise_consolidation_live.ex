@@ -14,7 +14,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
   use PrismaticWeb, :live_view
 
   import Ecto.Changeset
-  import PrismaticWebWeb.EnterpriseComponents
+  import PrismaticWeb.EnterpriseComponents
 
   alias PrismaticWeb.Contexts.EnterpriseAgents
 

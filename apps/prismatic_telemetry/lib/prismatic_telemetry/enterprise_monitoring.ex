@@ -13,8 +13,6 @@ defmodule PrismaticTelemetry.EnterpriseMonitoring do
   use GenServer
   require Logger
 
-  alias PrismaticTelemetry.Metrics
-  alias PrismaticTelemetry.AlertManager
   alias PrismaticTelemetry.AnomalyDetector
   alias PrismaticTelemetry.PerformancePredictor
 
@@ -31,13 +29,6 @@ defmodule PrismaticTelemetry.EnterpriseMonitoring do
     api_response_time_ms: 100,
     database_query_time_ms: 50,
     osint_tool_time_ms: 30_000
-  }
-
-  @alert_levels %{
-    info: 0,
-    warning: 1,
-    critical: 2,
-    emergency: 3
   }
 
   # ============================================================================

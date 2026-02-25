@@ -279,7 +279,7 @@ defmodule PrismaticWeb.Router do
       # Developer Tools - Plugin Kit, UI Components, Security Framework
       live "/plugin-kit", PluginKitLive, :index
       live "/ui-components", UiComponentsLive, :index
-      live "/security", SecurityFrameworkLive, :index
+      live "/security", Security.SecurityDashboardLive, :index
 
       # Commands - Interactive command browser and execution interface
       live "/commands", Commands.IndexLive, :index
@@ -505,6 +505,10 @@ defmodule PrismaticWeb.Router do
       live "/perimeter/rating/:domain", Perimeter.SecurityRatingLive, :show
       live "/perimeter/compliance", Perimeter.ComplianceLive, :index
       live "/perimeter/easm", Perimeter.EasmDashboardLive, :index
+
+      # DevOps Excellence Dashboard - COSMIC CLEARANCE
+      # Real-time CI/CD, deployment, infrastructure monitoring
+      live "/devops/excellence", DevOps.ExcellenceLive, :index
 
       # Keep old landing pages for reference
       live "/old-landing", LandingLive, :index

@@ -1,0 +1,196 @@
+# =============================================================================
+# Prometheus Configuration - DevOps Excellence Monitoring
+# =============================================================================
+# Comprehensive metrics collection for:
+# - Application performance monitoring
+# - Infrastructure health metrics
+# - Custom business metrics
+# - CI/CD pipeline metrics
+#
+# Authority: COSMIC CLEARANCE DevOps Excellence
+# Doctrine: NO MERCY, NO DOUBTS
+# =============================================================================
+
+global:
+  scrape_interval:     15s # Set the scrape interval to every 15 seconds. Default is every 1 minute.
+  evaluation_interval: 15s # Evaluate rules every 15 seconds. The default is every 1 minute.
+  external_labels:
+    cluster: 'prismatic-platform'
+    environment: '${environment}'
+
+# Alertmanager configuration
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          - alertmanager:9093
+
+# Load rules once and periodically evaluate them according to the global 'evaluation_interval'.
+rule_files:
+  - "rules/*.yml"
+
+# A scrape configuration containing exactly one endpoint to scrape:
+scrape_configs:
+  # Prometheus itself
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Main Platform Applications
+  - job_name: 'prismatic-main'
+    static_configs:
+      - targets: ${jsonencode(targets)}
+    scrape_interval: 15s
+    metrics_path: '/metrics'
+    scheme: 'https'
+    scrape_timeout: 10s
+    honor_labels: false
+    params:
+      format: ['prometheus']
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: prometheus-exporter:9115
+
+  # Infrastructure Metrics
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets:
+          - 'prismatic-prod:9100'
+          - 'prismatic-staging:9100'
+          - 'prismatic-api:9100'
+    scrape_interval: 15s
+
+  # Database Metrics
+  - job_name: 'postgres-exporter'
+    static_configs:
+      - targets:
+          - 'prismatic-db-prod:9187'
+          - 'prismatic-db-staging:9187'
+    scrape_interval: 30s
+
+  # Application-specific metrics
+  - job_name: 'elixir-metrics'
+    static_configs:
+      - targets:
+          - '${FLY_APP_NAME:-prismatic-prod}.fly.dev'
+          - 'prismatic-api-prod.fly.dev'
+    scrape_interval: 15s
+    metrics_path: '/metrics'
+    scheme: 'https'
+
+  # Custom Business Metrics
+  - job_name: 'business-metrics'
+    static_configs:
+      - targets:
+          - '${FLY_APP_NAME:-prismatic-prod}.fly.dev'
+    scrape_interval: 60s
+    metrics_path: '/api/v1/metrics/business'
+    scheme: 'https'
+
+  # CI/CD Pipeline Metrics
+  - job_name: 'gitlab-ci-metrics'
+    static_configs:
+      - targets:
+          - 'gitlab.com:443'
+    scrape_interval: 120s
+    metrics_path: '/api/v4/projects/your-project-id/pipelines'
+    scheme: 'https'
+    bearer_token: '${gitlab_token}'
+
+  # Auto-scaling metrics
+  - job_name: 'scaling-controller'
+    static_configs:
+      - targets:
+          - 'prismatic-scaling-controller.fly.dev'
+    scrape_interval: 30s
+    metrics_path: '/metrics'
+    scheme: 'https'
+
+  # Disaster Recovery metrics
+  - job_name: 'disaster-recovery'
+    static_configs:
+      - targets:
+          - 'prismatic-dr-controller.fly.dev'
+    scrape_interval: 60s
+    metrics_path: '/metrics'
+    scheme: 'https'
+
+  # Synthetic Monitoring
+  - job_name: 'synthetic-monitoring'
+    static_configs:
+      - targets:
+          - 'prismatic-synthetic-monitoring.fly.dev'
+    scrape_interval: 30s
+    metrics_path: '/metrics'
+    scheme: 'https'
+
+  # Blackbox Exporter for external monitoring
+  - job_name: 'blackbox'
+    metrics_path: /probe
+    params:
+      module: [http_2xx]  # Look for a HTTP 200 response.
+    static_configs:
+      - targets:
+          - 'https://${FLY_APP_NAME:-prismatic-prod}.fly.dev/health/live'
+          - 'https://prismatic-api-prod.fly.dev/api/v1/health'
+          - 'https://${FLY_APP_NAME:-prismatic-prod}.fly.dev'
+          - 'https://api.prismatic-reality.com'
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
+  # Analytics Engine
+  - job_name: 'analytics-engine'
+    static_configs:
+      - targets:
+          - 'prismatic-analytics-engine.fly.dev'
+    scrape_interval: 30s
+    metrics_path: '/metrics'
+    scheme: 'https'
+
+  # Performance specific metrics with higher frequency
+  - job_name: 'performance-critical'
+    static_configs:
+      - targets:
+          - '${FLY_APP_NAME:-prismatic-prod}.fly.dev'
+          - 'prismatic-api-prod.fly.dev'
+    scrape_interval: 5s  # High frequency for performance monitoring
+    metrics_path: '/metrics/performance'
+    scheme: 'https'
+    metric_relabel_configs:
+      # Keep only performance-critical metrics
+      - source_labels: [__name__]
+        regex: 'http_request_duration_seconds|http_requests_total|process_cpu_seconds_total|process_resident_memory_bytes'
+        action: keep
+
+# Recording rules for performance optimization
+recording_rules:
+  - job_name: 'performance-aggregations'
+    rules:
+      - record: 'prismatic:response_time_p95'
+        expr: 'histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m]))'
+      - record: 'prismatic:response_time_p99'
+        expr: 'histogram_quantile(0.99, rate(http_request_duration_seconds_bucket[5m]))'
+      - record: 'prismatic:error_rate'
+        expr: 'rate(http_requests_total{status=~"5.."}[5m]) / rate(http_requests_total[5m])'
+      - record: 'prismatic:throughput'
+        expr: 'rate(http_requests_total[5m])'
+
+# Remote write for long-term storage (optional)
+remote_write:
+  - url: "https://prometheus-remote-write.example.com/api/v1/write"
+    basic_auth:
+      username: "prometheus"
+      password: "${remote_write_password}"
+    queue_config:
+      max_samples_per_send: 10000
+      max_shards: 100
+      capacity: 500000

@@ -1,0 +1,199 @@
+openapi: 3.0.0
+info:
+  title: Prismatic Platform API
+  version: 1.0.0
+  description: Comprehensive API for the Prismatic Platform
+servers:
+  - url: https://api.prismatic-platform.com/v1
+    description: Production server
+  - url: http://localhost:4000/api/v1
+    description: Development server
+  - url: http://localhost:4004/api/v1
+    description: API Gateway
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: API is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "healthy"
+                  timestamp:
+                    type: string
+                    format: date-time
+                  version:
+                    type: string
+                    example: "1.0.0"
+  /osint/tools:
+    get:
+      summary: List OSINT tools
+      responses:
+        '200':
+          description: List of available OSINT tools
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    slug:
+                      type: string
+                    name:
+                      type: string
+                    category:
+                      type: string
+                    description:
+                      type: string
+  /osint/tools/{tool_slug}/execute:
+    post:
+      summary: Execute OSINT tool
+      parameters:
+        - name: tool_slug
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "shodan"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                query:
+                  type: string
+                  example: "example.com"
+                options:
+                  type: object
+      responses:
+        '200':
+          description: Tool execution successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  data:
+                    type: object
+                  metadata:
+                    type: object
+  /agents:
+    get:
+      summary: List AI agents
+      responses:
+        '200':
+          description: List of available AI agents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      type: string
+                    domain:
+                      type: string
+                    capabilities:
+                      type: array
+                      items:
+                        type: string
+  /agents/{agent_id}/interact:
+    post:
+      summary: Interact with AI agent
+      parameters:
+        - name: agent_id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "intelligence-analyst"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                message:
+                  type: string
+                  example: "Analyze example.com"
+                context:
+                  type: object
+      responses:
+        '200':
+          description: Agent response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  confidence:
+                    type: number
+                  metadata:
+                    type: object
+  /cases:
+    get:
+      summary: List investigation cases
+      responses:
+        '200':
+          description: List of investigation cases
+    post:
+      summary: Create investigation case
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                targets:
+                  type: array
+                  items:
+                    type: string
+                priority:
+                  type: string
+                  enum: [low, normal, high, urgent]
+      responses:
+        '201':
+          description: Case created successfully
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    apiKeyAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        request_id:
+          type: string
+        timestamp:
+          type: string
+          format: date-time

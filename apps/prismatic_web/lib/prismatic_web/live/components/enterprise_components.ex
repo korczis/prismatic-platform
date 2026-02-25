@@ -1,4 +1,4 @@
-defmodule PrismaticWebWeb.EnterpriseComponents do
+defmodule PrismaticWeb.EnterpriseComponents do
   @moduledoc """
   Modular interactive LiveView components for Enterprise dashboards.
 

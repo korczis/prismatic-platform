@@ -44,7 +44,7 @@ DRY_RUN=false
 VERBOSE=false
 ROLLBACK=false
 HEALTH_CHECK=true
-SKIP_TESTS=false
+RUN_TESTS=true
 SKIP_BUILD=false
 
 # Colors for output
@@ -110,7 +110,7 @@ parse_options() {
                 shift
                 ;;
             --skip-tests)
-                SKIP_TESTS=true
+                RUN_TESTS=false
                 shift
                 ;;
             --skip-build)
