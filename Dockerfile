@@ -75,6 +75,7 @@ COPY --from=deps /app/deps deps
 RUN git clone --depth 1 --filter=blob:none --sparse \
   https://github.com/tailwindlabs/heroicons.git /tmp/heroicons && \
   cd /tmp/heroicons && git sparse-checkout set optimized && \
+  mkdir -p deps/heroicons && \
   cp -r /tmp/heroicons/optimized deps/heroicons/optimized && \
   rm -rf /tmp/heroicons
 
