@@ -16,7 +16,6 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
   use PrismaticWeb, :live_view
 
   alias AiDrift.HrDecisionMonitor
-  alias AiDrift.HrDecisionMonitor.AuditTrail
 
   import PrismaticWeb.CoreComponents
 
@@ -541,7 +540,7 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
   defp score_badge(assigns) do
     assigns = assign_new(assigns, :reverse, fn -> false end)
 
-    color = cond do
+    badge_color = cond do
       assigns.reverse and assigns.score > 0.2 -> "red"
       assigns.reverse and assigns.score > 0.1 -> "yellow"
       assigns.reverse -> "green"
@@ -550,21 +549,25 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
       true -> "red"
     end
 
+    assigns = assign(assigns, :badge_color, badge_color)
+
     ~H"""
-    <.badge color={color} label={"#{Float.round(@score * 100, 1)}%"} />
+    <.badge color={@badge_color} label={"#{Float.round(@score * 100, 1)}%"} />
     """
   end
 
   defp compliance_badge(assigns) do
-    color = case assigns.status do
+    badge_color = case assigns.status do
       :compliant -> "green"
       :violations -> "yellow"
       :critical_violations -> "red"
       _ -> "gray"
     end
 
+    assigns = assign(assigns, :badge_color, badge_color)
+
     ~H"""
-    <.badge color={color} label={String.capitalize(to_string(@status))} />
+    <.badge color={@badge_color} label={String.capitalize(to_string(@status))} />
     """
   end
 
@@ -635,7 +638,7 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
     ]
   end
 
-  defp get_recent_decisions(assigns) do
+  defp get_recent_decisions(_assigns) do
     [
       %{
         decision_id: "hr_dec_abc123def456",
@@ -687,7 +690,7 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
     end
   end
 
-  defp update_analytics_with_new_decision(analytics, analysis) do
+  defp update_analytics_with_new_decision(analytics, _analysis) do
     # Update analytics with new decision data
     Map.update!(analytics, :total_decisions, &(&1 + 1))
   end

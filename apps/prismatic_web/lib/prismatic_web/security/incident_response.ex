@@ -158,7 +158,7 @@ defmodule PrismaticWeb.Security.IncidentResponse do
   ## Server Callbacks
 
   @impl true
-  def init(opts) do
+  def init(_opts) do
     # Subscribe to security monitoring events
     Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "security:incidents")
 
@@ -330,7 +330,7 @@ defmodule PrismaticWeb.Security.IncidentResponse do
     end)
 
     # Update incident with executed actions
-    updated_incident = %{incident | containment_actions: executed_actions}
+    _updated_incident = %{incident | containment_actions: executed_actions}
 
     # Update blocked entities if applicable
     updated_blocked = update_blocked_entities(state.blocked_entities, executed_actions, incident.metadata)
@@ -448,7 +448,7 @@ defmodule PrismaticWeb.Security.IncidentResponse do
     end
   end
 
-  defp find_similar_incidents(incident) do
+  defp find_similar_incidents(_incident) do
     # This would query recent incidents for patterns
     # For now, return empty list
     []
@@ -501,7 +501,7 @@ defmodule PrismaticWeb.Security.IncidentResponse do
     ])
   end
 
-  defp update_blocked_entities(blocked_entities, actions, metadata) do
+  defp update_blocked_entities(blocked_entities, _actions, _metadata) do
     # Track what entities were blocked for potential unblocking
     blocked_entities
   end

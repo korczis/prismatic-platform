@@ -48,12 +48,6 @@ defmodule PrismaticWeb.Security.ComplianceAutomation do
     :ccpa
   ]
 
-  @compliance_levels [
-    :level_1,  # Basic compliance
-    :level_2,  # Standard compliance
-    :level_3,  # Advanced compliance
-    :level_4   # Maximum compliance
-  ]
 
   # State structure
   defstruct [
@@ -123,7 +117,7 @@ defmodule PrismaticWeb.Security.ComplianceAutomation do
   ## Server Callbacks
 
   @impl true
-  def init(opts) do
+  def init(_opts) do
     # Schedule initial compliance assessment
     Process.send_after(self(), :initial_assessment, 5_000)
 
@@ -245,6 +239,15 @@ defmodule PrismaticWeb.Security.ComplianceAutomation do
   end
 
   @impl true
+  def handle_cast({:background_assessment, frameworks, level}, state) do
+    Task.start(fn ->
+      assess_compliance(frameworks, level: level)
+    end)
+
+    {:noreply, state}
+  end
+
+  @impl true
   def handle_info(:initial_assessment, state) do
     # Perform initial assessment for all enabled frameworks
     enabled_frameworks = state.config.enabled_frameworks
@@ -269,15 +272,6 @@ defmodule PrismaticWeb.Security.ComplianceAutomation do
     updated_schedule = Map.put(state.schedule, frequency, timer_ref)
 
     {:noreply, %{state | schedule: updated_schedule}}
-  end
-
-  @impl true
-  def handle_cast({:background_assessment, frameworks, level}, state) do
-    Task.start(fn ->
-      assess_compliance(frameworks, level: level)
-    end)
-
-    {:noreply, state}
   end
 
   ## Compliance Assessment Functions
@@ -897,7 +891,7 @@ defmodule PrismaticWeb.Security.ComplianceAutomation do
     end
   end
 
-  defp calculate_compliance_trend(state) do
+  defp calculate_compliance_trend(_state) do
     # This would analyze historical compliance data
     # For now, return stable
     :stable

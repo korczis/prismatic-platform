@@ -184,7 +184,7 @@ defmodule PrismaticWeb.Security.SecurityMonitoring do
   ## Server Callbacks
 
   @impl true
-  def init(opts) do
+  def init(_opts) do
     # Schedule periodic cleanup
     Process.send_after(self(), :cleanup_old_events, 60_000) # Every minute
 

@@ -14,6 +14,7 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
   """
 
   use PrismaticWeb, :live_view
+  require Logger
 
   alias PrismaticWeb.Security.{SecurityMonitoring, IncidentResponse}
 
@@ -573,7 +574,7 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
     end)
   end
 
-  defp determine_threat_level(security_data, active_incidents) do
+  defp determine_threat_level(_security_data, active_incidents) do
     critical_incidents = Enum.count(active_incidents, &(&1[:response_level] == 4))
     high_incidents = Enum.count(active_incidents, &(&1[:response_level] == 3))
 
