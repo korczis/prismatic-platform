@@ -9,9 +9,6 @@ defmodule AiDrift.Application do
 
   use Application
 
-  # Capture Mix.env() at compile time - Mix is unavailable in releases
-  @compile_env Mix.env()
-
   @impl true
   @spec start(Application.start_type(), term()) :: {:ok, pid()} | {:error, term()}
   def start(_type, _args) do
@@ -55,8 +52,8 @@ defmodule AiDrift.Application do
 
   @spec hr_monitoring_enabled?() :: boolean()
   defp hr_monitoring_enabled? do
-    # Don't enable in test environment by default due to PubSub dependencies
-    default_value = if @compile_env == :test, do: false, else: true
-    Application.get_env(:ai_drift, :enable_hr_monitoring, default_value)
+    # Configuration-driven: set :enable_hr_monitoring in config per environment
+    # Defaults to false to prevent startup failures from missing PubSub dependencies
+    Application.get_env(:ai_drift, :enable_hr_monitoring, false)
   end
 end
