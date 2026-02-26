@@ -46,6 +46,9 @@ config :prismatic, Prismatic.Cache.Redis,
 
 config :prismatic, env: env_value
 
+# Prismatic Web environment configuration (fixes Mix.env() production crashes)
+config :prismatic_web, mix_env: env_value
+
 # OSINT Core circuit breaker Redis configuration
 config :prismatic_osint_core, :circuit_breaker,
   failure_threshold: String.to_integer(System.get_env("CIRCUIT_BREAKER_FAILURE_THRESHOLD") || "5"),

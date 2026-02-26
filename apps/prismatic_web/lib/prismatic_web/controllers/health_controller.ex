@@ -262,7 +262,7 @@ defmodule PrismaticWeb.HealthController do
       elixir_version: System.version(),
       otp_version: :otp_release |> :erlang.system_info() |> to_string(),
       build_time: get_build_time(),
-      build_env: to_string(Mix.env()),
+      build_env: Application.get_env(:prismatic_web, :mix_env, "prod") |> to_string(),
       build_target: get_build_target(),
       dependencies: get_key_dependencies()
     }
@@ -412,7 +412,7 @@ defmodule PrismaticWeb.HealthController do
   defp get_deployment_environment do
     System.get_env("DEPLOYMENT_ENV") ||
       System.get_env("MIX_ENV") ||
-      to_string(Mix.env())
+      Application.get_env(:prismatic_web, :mix_env, "prod") |> to_string()
   end
 
   defp get_hostname do
