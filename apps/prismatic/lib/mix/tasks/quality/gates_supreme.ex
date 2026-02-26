@@ -50,11 +50,6 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
   @target_fast_time 15_000
   @target_critical_time 10_000
 
-  # Circuit breaker configuration
-  @max_failures 3
-  @failure_timeout 5_000
-  @retry_interval 1_000
-
   # Quality gate specifications
   @quality_checks %{
     # Critical checks (P0) - Must pass
@@ -344,7 +339,7 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
     Map.new(parallel_results ++ sequential_results)
   end
 
-  defp execute_sequential_checks(orchestrator, checks, config) do
+  defp execute_sequential_checks(orchestrator, checks, _config) do
     Enum.reduce(checks, %{}, fn {name, spec}, acc ->
       result = GenServer.call(orchestrator, {:execute_check, name, spec}, spec.timeout + 1_000)
       Map.put(acc, name, result)
@@ -390,7 +385,7 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
     end
   end
 
-  defp execute_builtin_check(:compilation, _spec, config) do
+  defp execute_builtin_check(:compilation, _spec, _config) do
     try do
       {output, status} = System.cmd("mix", ["compile", "--warnings-as-errors", "--force"],
         stderr_to_stdout: true,
@@ -445,7 +440,7 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
     end
   end
 
-  defp execute_builtin_check(:typespec_coverage, _spec, config) do
+  defp execute_builtin_check(:typespec_coverage, _spec, _config) do
     try do
       def_files = Path.wildcard("apps/*/lib/**/*.ex")
 
@@ -474,7 +469,7 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
     end
   end
 
-  defp execute_builtin_check(:credo, _spec, config) do
+  defp execute_builtin_check(:credo, _spec, _config) do
     try do
       {output, status} = System.cmd("mix", ["credo", "--strict", "--format", "oneline"],
         stderr_to_stdout: true
@@ -644,7 +639,7 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
     Mix.shell().info("")
   end
 
-  defp print_supreme_report(report, config) do
+  defp print_supreme_report(report, _config) do
     Mix.shell().info("")
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
     Mix.shell().info("🏆 SUPREME QUALITY GATES REPORT")

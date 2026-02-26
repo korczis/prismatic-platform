@@ -622,8 +622,8 @@ defmodule Mix.Tasks.Quality.Monitor do
     |> Enum.sort_by(fn alert -> alert.timestamp end, DateTime)
   end
 
-  defp send_webhook_notification(alert, webhook_url) do
-    payload = %{
+  defp send_webhook_notification(alert, _webhook_url) do
+    _payload = %{
       type: "quality_alert",
       alert: alert,
       timestamp: DateTime.utc_now() |> DateTime.to_iso8601()

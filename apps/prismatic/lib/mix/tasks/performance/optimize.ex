@@ -22,13 +22,9 @@ defmodule Mix.Tasks.Performance.Optimize do
 
   @shortdoc "Optimize platform performance to meet Mission Golf targets"
 
-  @performance_targets %{
-    page_load_ms: 250,
-    database_query_ms: 50,
-    api_response_ms: 100,
-    liveview_mount_ms: 150,
-    asset_delivery_ms: 100
-  }
+  # Performance targets - referenced in show_help/0 and performance check documentation
+  # page_load_ms: 250, database_query_ms: 50, api_response_ms: 100,
+  # liveview_mount_ms: 150, asset_delivery_ms: 100
 
   def run(args) do
     # Start the application to access modules
@@ -40,11 +36,15 @@ defmodule Mix.Tasks.Performance.Optimize do
         check: :boolean,
         emergency: :boolean,
         force: :boolean,
-        verbose: :boolean
+        verbose: :boolean,
+        help: :boolean
       ]
     )
 
     cond do
+      opts[:help] ->
+        show_help()
+
       opts[:check] ->
         run_performance_check(opts)
 
@@ -59,7 +59,7 @@ defmodule Mix.Tasks.Performance.Optimize do
     end
   end
 
-  defp run_performance_check(opts) do
+  defp run_performance_check(_opts) do
     Mix.Shell.IO.info("🔍 Running performance check...")
     metrics = collect_baseline_metrics()
     show_baseline(metrics)
