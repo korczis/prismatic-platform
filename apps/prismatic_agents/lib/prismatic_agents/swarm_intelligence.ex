@@ -76,17 +76,17 @@ defmodule PrismaticAgents.SwarmIntelligence do
     :failure_analysis        # Learn from unsuccessful attempts
   ]
 
-  # Intelligence Pattern Types
-  @intelligence_types [
-    :coordination_intelligence,  # Optimal task allocation patterns
-    :domain_intelligence,        # Specialized domain knowledge
-    :synthesis_intelligence,     # Cross-domain solution patterns
-    :adaptation_intelligence,    # Real-time optimization patterns
-    :emergent_intelligence,      # Novel unpredictable behaviors
-    :collective_intelligence,    # Swarm-level cognitive patterns
-    :evolutionary_intelligence,  # Self-improving system patterns
-    :predictive_intelligence    # Future scenario anticipation
-  ]
+  # Intelligence Pattern Types (defined as type for reference)
+  # @intelligence_types [
+  #   :coordination_intelligence,  # Optimal task allocation patterns
+  #   :domain_intelligence,        # Specialized domain knowledge
+  #   :synthesis_intelligence,     # Cross-domain solution patterns
+  #   :adaptation_intelligence,    # Real-time optimization patterns
+  #   :emergent_intelligence,      # Novel unpredictable behaviors
+  #   :collective_intelligence,    # Swarm-level cognitive patterns
+  #   :evolutionary_intelligence,  # Self-improving system patterns
+  #   :predictive_intelligence    # Future scenario anticipation
+  # ]
 
   @type formation_id :: String.t()
   @type intelligence_id :: String.t()
@@ -635,13 +635,13 @@ defmodule PrismaticAgents.SwarmIntelligence do
     end
   end
 
-  defp detect_agent_specialization_patterns(data) do
+  defp detect_agent_specialization_patterns(_data) do
     # Detect emergent agent specialization patterns
     # This is a simplified implementation
     []
   end
 
-  defp detect_evolution_patterns(data) do
+  defp detect_evolution_patterns(_data) do
     # Detect system evolution and improvement patterns
     # This is a simplified implementation
     []
@@ -699,7 +699,7 @@ defmodule PrismaticAgents.SwarmIntelligence do
     end
   end
 
-  defp perform_pattern_fusion(patterns, target_domain, context) do
+  defp perform_pattern_fusion(patterns, target_domain, _context) do
     # Fuse patterns from multiple domains into novel hybrid patterns
     synthesis = %{
       synthesis_id: generate_synthesis_id("fusion"),
@@ -719,7 +719,7 @@ defmodule PrismaticAgents.SwarmIntelligence do
     {:ok, synthesis}
   end
 
-  defp perform_knowledge_transfer(patterns, target_domain, context) do
+  defp perform_knowledge_transfer(patterns, target_domain, _context) do
     # Transfer knowledge from source patterns to target domain
     # This is a simplified implementation
     synthesis = %{
@@ -737,7 +737,7 @@ defmodule PrismaticAgents.SwarmIntelligence do
     {:ok, synthesis}
   end
 
-  defp perform_capability_hybridization(patterns, target_domain, context) do
+  defp perform_capability_hybridization(patterns, target_domain, _context) do
     # Create hybrid capabilities by combining different domain approaches
     # This is a simplified implementation
     synthesis = %{
@@ -876,7 +876,7 @@ defmodule PrismaticAgents.SwarmIntelligence do
 
   defp preserve_intelligence_learnings(state) do
     # Store intelligence patterns and synthesis for future use
-    learning_entry = {
+    _learning_entry = {
       state.formation_id,
       %{
         intelligence_id: state.intelligence_id,
@@ -896,7 +896,7 @@ defmodule PrismaticAgents.SwarmIntelligence do
 
   # Placeholder implementations for complex functions
   defp get_formation_data(formation_id), do: {:ok, %{formation_id: formation_id, agents: []}}
-  defp analyze_communication_patterns(formation_id), do: {:ok, %{messages: []}}
+  defp analyze_communication_patterns(_formation_id), do: {:ok, %{messages: []}}
   defp get_performance_data(formation_id), do: {:ok, %{formation_id: formation_id, metrics: []}}
   defp validate_and_score_patterns(patterns), do: patterns
   defp merge_patterns(existing, new), do: existing ++ new

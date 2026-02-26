@@ -47,7 +47,7 @@ defmodule Mix.Tasks.Agents.Runtime do
   use Mix.Task
   require Logger
 
-  alias PrismaticAgents.Runtime.{Factory, ExecutionEngine, LifecycleManager}
+  alias PrismaticAgents.Runtime.LifecycleManager
 
   @shortdoc "Agent Runtime management and monitoring"
 
@@ -142,7 +142,9 @@ defmodule Mix.Tasks.Agents.Runtime do
             status |> Jason.encode!(pretty: true) |> Mix.shell().info()
 
           "yaml" ->
-            status |> YamlElixir.write_to_string!() |> Mix.shell().info()
+            Mix.shell().error("YAML output not available. YamlElixir dependency not installed.")
+            Mix.shell().info("Using JSON format instead:")
+            status |> Jason.encode!(pretty: true) |> Mix.shell().info()
 
           _ ->
             print_status_table(status)
@@ -187,7 +189,9 @@ defmodule Mix.Tasks.Agents.Runtime do
             metrics |> Jason.encode!(pretty: true) |> Mix.shell().info()
 
           "yaml" ->
-            metrics |> YamlElixir.write_to_string!() |> Mix.shell().info()
+            Mix.shell().error("YAML output not available. YamlElixir dependency not installed.")
+            Mix.shell().info("Using JSON format instead:")
+            metrics |> Jason.encode!(pretty: true) |> Mix.shell().info()
 
           _ ->
             print_metrics_table(metrics)
@@ -316,7 +320,7 @@ defmodule Mix.Tasks.Agents.Runtime do
     """)
   end
 
-  defp scale_agent_pool([agent_type, size_str], opts) do
+  defp scale_agent_pool([agent_type, size_str], _opts) do
     case Integer.parse(size_str) do
       {size, ""} when size > 0 ->
         Mix.shell().info("Scaling #{agent_type} agent pool to #{size} agents...")
@@ -336,7 +340,7 @@ defmodule Mix.Tasks.Agents.Runtime do
     end
   end
 
-  defp scale_agent_pool(args, _opts) do
+  defp scale_agent_pool(_args, _opts) do
     Mix.shell().error("Invalid arguments for scale command.")
     Mix.shell().error("Usage: mix agents.runtime scale AGENT_TYPE SIZE")
     Mix.shell().error("Example: mix agents.runtime scale intelligence 25")

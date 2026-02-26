@@ -289,7 +289,7 @@ defmodule PrismaticAgents.AgentMesh do
       GenServer.cast(mesh_pid, {:send_message, message})
     else
       {:error, reason} ->
-        Logger.warn("Failed to send mesh message: #{inspect(reason)}")
+        Logger.warning("Failed to send mesh message: #{inspect(reason)}")
         {:error, reason}
     end
   end

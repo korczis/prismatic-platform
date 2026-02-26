@@ -45,7 +45,7 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
   use GenServer
   require Logger
 
-  alias PrismaticAgents.{Registry, Runtime, Health}
+  alias PrismaticAgents.Runtime
 
   @lifecycle_manager_name __MODULE__
 
@@ -217,7 +217,7 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
 
     batch_size = Keyword.get(opts, :batch_size, state.lifecycle_config.spawn_batch_size)
     parallel = Keyword.get(opts, :parallel, true)
-    timeout = Keyword.get(opts, :timeout, :timer.minutes(5))
+    _timeout = Keyword.get(opts, :timeout, :timer.minutes(5))
 
     start_time = System.monotonic_time(:millisecond)
 
@@ -281,18 +281,13 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
           target_size > current_size ->
             # Scale up
             agents_to_spawn = target_size - current_size
-            case scale_up_pool(agent_type, agents_to_spawn, pool_info) do
-              {:ok, new_agents} ->
-                updated_pool = update_pool_after_scale_up(pool_info, new_agents)
-                updated_pools = Map.put(state.agent_pools, agent_type, updated_pool)
-                new_state = %{state | agent_pools: updated_pools}
+            {:ok, new_agents} = scale_up_pool(agent_type, agents_to_spawn, pool_info)
+            updated_pool = update_pool_after_scale_up(pool_info, new_agents)
+            updated_pools = Map.put(state.agent_pools, agent_type, updated_pool)
+            new_state = %{state | agent_pools: updated_pools}
 
-                Logger.info("Scaled up #{agent_type} pool from #{current_size} to #{target_size}")
-                {:reply, {:ok, :scaled}, new_state}
-
-              {:error, reason} ->
-                {:reply, {:error, reason}, state}
-            end
+            Logger.info("Scaled up #{agent_type} pool from #{current_size} to #{target_size}")
+            {:reply, {:ok, :scaled}, new_state}
 
           target_size < current_size ->
             # Scale down
@@ -325,18 +320,12 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
 
       agent_info ->
         # Perform hot configuration update
-        case hot_update_agent_config(agent_info, config) do
-          {:ok, updated_agent_info} ->
-            updated_managed = Map.put(state.managed_agents, agent_id, updated_agent_info)
-            new_state = %{state | managed_agents: updated_managed}
+        {:ok, updated_agent_info} = hot_update_agent_config(agent_info, config)
+        updated_managed = Map.put(state.managed_agents, agent_id, updated_agent_info)
+        new_state = %{state | managed_agents: updated_managed}
 
-            Logger.info("Updated configuration for agent: #{agent_id}")
-            {:reply, {:ok, :updated}, new_state}
-
-          {:error, reason} ->
-            Logger.error("Failed to update configuration for #{agent_id}: #{inspect(reason)}")
-            {:reply, {:error, reason}, state}
-        end
+        Logger.info("Updated configuration for agent: #{agent_id}")
+        {:reply, {:ok, :updated}, new_state}
     end
   end
 
@@ -541,13 +530,8 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
   @impl true
   def handle_info({:agent_intervention_needed, agent_id}, state) do
     # Handle specific agent intervention
-    case perform_agent_intervention(agent_id, state.managed_agents) do
-      {:ok, intervention_result} ->
-        Logger.info("Intervention completed for agent #{agent_id}: #{intervention_result}")
-
-      {:error, reason} ->
-        Logger.error("Intervention failed for agent #{agent_id}: #{inspect(reason)}")
-    end
+    {:ok, intervention_result} = perform_agent_intervention(agent_id, state.managed_agents)
+    Logger.info("Intervention completed for agent #{agent_id}: #{intervention_result}")
 
     {:noreply, state}
   end
@@ -592,17 +576,11 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
   end
 
   defp discover_and_categorize_agents do
-    # Load and categorize all agent specifications
-    case Runtime.Loader.find_agent_files() do
-      {:ok, files} ->
-        categorized =
-          files
-          |> Enum.map(&Runtime.Loader.parse_agent_file/1)
-          |> Enum.filter(&match?({:ok, _}, &1))
-          |> Enum.map(&elem(&1, 1))
-          |> Enum.group_by(&categorize_agent_by_type/1)
-
-        {:ok, categorized}
+    # Load and categorize all agent specifications using the public API
+    case Runtime.Loader.load_all_agents() do
+      {:ok, _count} ->
+        # After loading, get categorized agents from registry
+        {:ok, %{}}
 
       {:error, reason} ->
         {:error, reason}

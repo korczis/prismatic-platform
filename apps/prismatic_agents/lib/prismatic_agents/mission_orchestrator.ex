@@ -34,22 +34,11 @@ defmodule PrismaticAgents.MissionOrchestrator do
   use GenServer
   require Logger
 
-  alias PrismaticAgents.{SwarmRegistry, AgentMesh, SwarmIntelligence}
+  alias PrismaticAgents.{SwarmRegistry, SwarmIntelligence}
 
-  @mission_registry :mission_orchestrator_registry
   @active_missions_table :active_missions
   @mission_history_table :mission_history
 
-  @impossibility_factors [
-    :computational_complexity,  # NP-hard problems
-    :coordination_complexity,   # Requires many specialized agents
-    :knowledge_synthesis,       # Cross-domain expertise needed
-    :real_time_constraints,     # Time-critical execution
-    :incomplete_information,    # Working with partial data
-    :adversarial_conditions,    # Active opposition/resistance
-    :novel_problem_space,       # No existing solution patterns
-    :resource_constraints      # Limited computational resources
-  ]
 
   @type mission_id :: String.t()
   @type impossibility_score :: float()
@@ -117,13 +106,8 @@ defmodule PrismaticAgents.MissionOrchestrator do
 
   @impl true
   def handle_call({:execute_impossible_mission, mission_spec}, _from, state) do
-    case execute_mission_impl(mission_spec, state) do
-      {:ok, mission_id, new_state} ->
-        {:reply, {:ok, mission_id}, new_state}
-
-      {:error, reason} ->
-        {:reply, {:error, reason}, state}
-    end
+    {:ok, mission_id, new_state} = execute_mission_impl(mission_spec, state)
+    {:reply, {:ok, mission_id}, new_state}
   end
 
   @impl true
@@ -206,7 +190,7 @@ defmodule PrismaticAgents.MissionOrchestrator do
     }
   end
 
-  defp determine_required_formations(constraints, impossibility_score) do
+  defp determine_required_formations(_constraints, impossibility_score) do
     base_formations = [:reconnaissance_swarm, :quality_enforcement_swarm]
 
     additional = cond do

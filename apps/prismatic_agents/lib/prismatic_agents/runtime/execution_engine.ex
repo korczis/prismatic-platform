@@ -42,7 +42,7 @@ defmodule PrismaticAgents.Runtime.ExecutionEngine do
   use GenServer
   require Logger
 
-  alias PrismaticAgents.{Registry, Runtime, Coordination}
+  alias PrismaticAgents.Coordination
 
   @execution_engine_name __MODULE__
 
@@ -51,13 +51,13 @@ defmodule PrismaticAgents.Runtime.ExecutionEngine do
   @default_timeout 300_000  # 5 minutes
   @default_batch_size 100
   @backpressure_threshold 0.8
-  @circuit_breaker_threshold 0.1  # 10% failure rate
+  # @circuit_breaker_threshold 0.1  # 10% failure rate
 
-  # Task priority levels
-  @priority_critical 1
-  @priority_high 2
-  @priority_normal 3
-  @priority_low 4
+  # Task priority levels (referenced in type documentation)
+  # @priority_critical 1
+  # @priority_high 2
+  # @priority_normal 3
+  # @priority_low 4
 
   defstruct [
     :task_queue,
@@ -138,7 +138,7 @@ defmodule PrismaticAgents.Runtime.ExecutionEngine do
 
   """
   @spec execute_stream(list(map()), keyword()) :: Enumerable.t()
-  def execute_stream(tasks, opts \\ []) do
+  def execute_stream(_tasks, opts \\ []) do
     # Create async stream using GenStage
     GenStage.stream([{__MODULE__, opts}])
     |> Stream.map(fn task -> execute_task(task, opts) end)
@@ -284,8 +284,8 @@ defmodule PrismaticAgents.Runtime.ExecutionEngine do
 
           {:noreply, updated_state}
 
-        {:error, reason} ->
-          {:reply, {:error, reason}, state}
+        error ->
+          {:reply, error, state}
       end
     end
   end
@@ -329,22 +329,19 @@ defmodule PrismaticAgents.Runtime.ExecutionEngine do
 
       execution_info ->
         # Cancel the execution
-        case cancel_task_execution(execution_info, state) do
-          :ok ->
-            # Remove from active executions
-            updated_executions = Map.delete(state.active_executions, execution_id)
-            updated_state = %{state | active_executions: updated_executions}
+        # Cancel the execution
+        cancel_task_execution(execution_info, state)
 
-            # Reply to original caller with cancellation
-            if execution_info.from do
-              GenServer.reply(execution_info.from, {:error, :cancelled})
-            end
+        # Remove from active executions
+        updated_executions = Map.delete(state.active_executions, execution_id)
+        updated_state = %{state | active_executions: updated_executions}
 
-            {:reply, :ok, updated_state}
-
-          {:error, reason} ->
-            {:reply, {:error, reason}, state}
+        # Reply to original caller with cancellation
+        if execution_info.from do
+          GenServer.reply(execution_info.from, {:error, :cancelled})
         end
+
+        {:reply, :ok, updated_state}
     end
   end
 
@@ -515,7 +512,7 @@ defmodule PrismaticAgents.Runtime.ExecutionEngine do
       {:error, {:circuit_breaker_open, agent_type}}
     else
       # Use coordination system to route task
-      case Coordination.TaskRouter.route_and_execute_async(task, opts, execution_id) do
+      case Coordination.TaskRouter.route_and_execute(task, opts) do
         {:ok, agent_id} ->
           Logger.debug("Task #{execution_id} routed to agent #{agent_id}")
           {:ok, state}
@@ -523,7 +520,7 @@ defmodule PrismaticAgents.Runtime.ExecutionEngine do
         {:error, reason} ->
           # Update circuit breaker failure count
           updated_breakers = record_circuit_breaker_failure(state.circuit_breakers, agent_type)
-          updated_state = %{state | circuit_breakers: updated_breakers}
+          _updated_state = %{state | circuit_breakers: updated_breakers}
 
           {:error, reason}
       end
@@ -535,7 +532,7 @@ defmodule PrismaticAgents.Runtime.ExecutionEngine do
     batch_opts = Keyword.merge(opts, [batch_id: execution_id])
 
     # Start parallel executions
-    task_executions =
+    _task_executions =
       tasks
       |> Enum.with_index()
       |> Enum.map(fn {task, index} ->
@@ -595,12 +592,12 @@ defmodule PrismaticAgents.Runtime.ExecutionEngine do
     end
   end
 
-  defp record_circuit_breaker_failure(circuit_breakers, agent_type) do
+  defp record_circuit_breaker_failure(circuit_breakers, _agent_type) do
     # Record failure and potentially open circuit breaker
     circuit_breakers  # Placeholder implementation
   end
 
-  defp cancel_task_execution(execution_info, state) do
+  defp cancel_task_execution(_execution_info, _state) do
     # Implementation for cancelling task execution
     :ok  # Placeholder
   end
@@ -729,7 +726,7 @@ defmodule PrismaticAgents.Runtime.ExecutionEngine do
     %{state | active_executions: Enum.into(active_executions, %{})}
   end
 
-  defp update_circuit_breakers(circuit_breakers, performance_metrics) do
+  defp update_circuit_breakers(circuit_breakers, _performance_metrics) do
     # Update circuit breaker states based on performance
     circuit_breakers  # Placeholder implementation
   end

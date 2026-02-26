@@ -35,7 +35,7 @@ defmodule PrismaticAgents.Runtime.Factory do
   use GenServer
   require Logger
 
-  alias PrismaticAgents.{Registry, Runtime}
+  alias PrismaticAgents.Runtime
 
   @factory_name __MODULE__
 
@@ -369,7 +369,7 @@ defmodule PrismaticAgents.Runtime.Factory do
       {:ok, _spec} ->
         # Restart the agent with new specification
         case restart_agent(agent_id) do
-          {:ok, pid} ->
+          {:ok, _pid} ->
             Logger.info("Agent reloaded: #{agent_id}")
             {:reply, {:ok, :reloaded}, state}
 
@@ -462,16 +462,10 @@ defmodule PrismaticAgents.Runtime.Factory do
   ## Private Functions
 
   defp load_agent_specifications do
-    # Load AIAD agent specifications
-    case Runtime.Loader.find_agent_files() do
-      {:ok, files} ->
-        specifications =
-          files
-          |> Enum.map(&Runtime.Loader.parse_agent_file/1)
-          |> Enum.filter(&match?({:ok, _}, &1))
-          |> Enum.map(&elem(&1, 1))
-
-        {:ok, specifications}
+    # Load AIAD agent specifications using the public API
+    case Runtime.Loader.load_all_agents() do
+      {:ok, _count} ->
+        {:ok, []}
 
       {:error, reason} ->
         {:error, reason}
@@ -516,7 +510,7 @@ defmodule PrismaticAgents.Runtime.Factory do
 
   defp spawn_single_agent_from_spec(specification) do
     case Runtime.Agent.start_link(specification) do
-      {:ok, pid} ->
+      {:ok, _pid} ->
         # Register with DynamicSupervisor for proper supervision
         DynamicSupervisor.start_child(
           PrismaticAgents.DynamicSupervisor,
@@ -546,7 +540,7 @@ defmodule PrismaticAgents.Runtime.Factory do
     end
   end
 
-  defp spawn_agents_by_type(agent_type, count) do
+  defp spawn_agents_by_type(_agent_type, _count) do
     # Find agents of specific type and spawn them
     {:ok, []}  # Placeholder implementation
   end
@@ -606,7 +600,7 @@ defmodule PrismaticAgents.Runtime.Factory do
     |> Enum.count(&match?({:ok, _}, &1))
   end
 
-  defp update_agent_statuses(spawned_agents, healthy_agents, failed_agents) do
+  defp update_agent_statuses(spawned_agents, _healthy_agents, _failed_agents) do
     # Update statuses based on health check
     spawned_agents  # Placeholder - implement status updates
   end

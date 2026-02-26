@@ -361,13 +361,8 @@ defmodule PrismaticAgents.SwarmRegistry do
 
   @impl true
   def handle_call({:get_swarm_intelligence, formation_id}, _from, state) do
-    case get_swarm_intelligence_impl(formation_id) do
-      {:ok, intelligence} ->
-        {:reply, {:ok, intelligence}, state}
-
-      {:error, reason} ->
-        {:reply, {:error, reason}, state}
-    end
+    {:ok, intelligence} = get_swarm_intelligence_impl(formation_id)
+    {:reply, {:ok, intelligence}, state}
   end
 
   @impl true
@@ -378,13 +373,8 @@ defmodule PrismaticAgents.SwarmRegistry do
 
   @impl true
   def handle_call({:dissolve_formation, formation_id, preserve_learnings}, _from, state) do
-    case dissolve_formation_impl(formation_id, preserve_learnings, state) do
-      {:ok, new_state} ->
-        {:reply, :ok, new_state}
-
-      {:error, reason} ->
-        {:reply, {:error, reason}, state}
-    end
+    {:ok, new_state} = dissolve_formation_impl(formation_id, preserve_learnings, state)
+    {:reply, :ok, new_state}
   end
 
   # =========================================================================
@@ -460,25 +450,18 @@ defmodule PrismaticAgents.SwarmRegistry do
         execution_id = "exec_#{formation_id}_#{System.monotonic_time()}"
 
         # Trigger swarm deployment across all agents
-        deployment_result = deploy_agents_for_mission(updated_formation, execution_id)
+        {:ok, _} = deploy_agents_for_mission(updated_formation, execution_id)
 
-        case deployment_result do
-          {:ok, _} ->
-            Logger.info("Swarm deployed for mission execution: #{formation_id}")
+        Logger.info("Swarm deployed for mission execution: #{formation_id}")
 
-            # Emit telemetry
-            :telemetry.execute(
-              [:prismatic_swarm, :deployment, :started],
-              %{agent_count: length(updated_formation.agents)},
-              %{formation_id: formation_id, execution_id: execution_id}
-            )
+        # Emit telemetry
+        :telemetry.execute(
+          [:prismatic_swarm, :deployment, :started],
+          %{agent_count: length(updated_formation.agents)},
+          %{formation_id: formation_id, execution_id: execution_id}
+        )
 
-            {:ok, execution_id, state}
-
-          {:error, reason} ->
-            Logger.error("Failed to deploy swarm #{formation_id}: #{inspect(reason)}")
-            {:error, reason}
-        end
+        {:ok, execution_id, state}
 
       [] ->
         {:error, :formation_not_found}
@@ -741,7 +724,7 @@ defmodule PrismaticAgents.SwarmRegistry do
   defp create_channel_key(agent1, agent2) when agent1 < agent2, do: "#{agent1}<->#{agent2}"
   defp create_channel_key(agent1, agent2), do: "#{agent2}<->#{agent1}"
 
-  defp establish_agent_mesh(formation) do
+  defp establish_agent_mesh(_formation) do
     # Initialize communication mesh process for the formation
     # This would start a GenServer that manages agent-to-agent communication
     # For now, we'll return a success result
