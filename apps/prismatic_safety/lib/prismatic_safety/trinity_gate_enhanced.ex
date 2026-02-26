@@ -55,17 +55,13 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
   # Trinity Gate configuration
   @structural_layers 5
   @logical_layers 4
-  @formal_layers 4
   @total_layers 13
 
   # Layer enforcement levels
   @critical_layers [1, 2, 8, 9, 12, 13]  # Must always pass
-  @warning_layers [3, 4, 5, 6, 7]        # Can fail with warnings
-  @optional_layers [10, 11]              # May be skipped in development
 
   # Gate timing configuration
   @gate_check_timeout :timer.seconds(30)
-  @emergency_response_timeout :timer.seconds(5)
   @layer_execution_timeout :timer.seconds(10)
 
   defstruct [
@@ -274,7 +270,7 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
       {:ok, new_state} ->
         {:reply, :ok, new_state}
 
-      {:error, reason} = error ->
+      error ->
         {:reply, error, state}
     end
   end
@@ -334,7 +330,7 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
       gate_status = determine_gate_status(all_results)
 
       # Update layer status
-      updated_layer_status = update_layer_status_from_results(state.layer_status, all_results)
+      _updated_layer_status = update_layer_status_from_results(state.layer_status, all_results)
 
       {:ok, gate_status, all_results}
     rescue
@@ -1514,7 +1510,7 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
   defp analyze_validation_trend(times) do
     recent = Enum.take(times, 5)
     if length(recent) >= 3 do
-      [newest, middle, oldest | _] = recent
+      [newest, _middle, oldest | _] = recent
 
       cond do
         newest < oldest * 0.8 -> :improving

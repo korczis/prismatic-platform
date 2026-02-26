@@ -346,7 +346,7 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
   def handle_call({:emergency_block, reason}, _from, state) do
     case activate_emergency_block(state, reason) do
       {:ok, new_state} -> {:reply, :ok, new_state}
-      {:error, _reason} = error -> {:reply, error, state}
+      error -> {:reply, error, state}
     end
   end
 

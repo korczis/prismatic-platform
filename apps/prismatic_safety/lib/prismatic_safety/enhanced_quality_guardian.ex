@@ -60,7 +60,6 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
   @watch_threshold 95
   @alert_threshold 90
   @critical_threshold 85
-  @crisis_threshold 75
 
   # Cache validation intervals
   @cache_validation_interval :timer.minutes(2)
@@ -70,7 +69,6 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
   # Crisis response configuration
   @max_violation_velocity 50  # violations per check
   @regression_risk_ceiling 0.8
-  @emergency_response_timeout :timer.seconds(10)
 
   defstruct [
     # Core state
@@ -280,7 +278,7 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
   def handle_call({:activate_crisis_mode, reason}, _from, state) do
     case activate_emergency_protocols(state, reason) do
       {:ok, new_state} -> {:reply, :ok, new_state}
-      {:error, reason} = error -> {:reply, error, state}
+      error -> {:reply, error, state}
     end
   end
 

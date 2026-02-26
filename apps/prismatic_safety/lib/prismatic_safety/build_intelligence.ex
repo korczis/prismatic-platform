@@ -49,17 +49,13 @@ defmodule Prismatic.Safety.BuildIntelligence do
   use GenServer
   require Logger
 
-  alias Prismatic.Safety.EnhancedQualityGuardian
-
   # Build optimization configuration
   @max_parallel_jobs System.schedulers_online() * 2
-  @cache_validation_threshold :timer.minutes(30)
   @dependency_scan_interval :timer.minutes(10)
   @performance_analysis_interval :timer.minutes(5)
 
   # Build intelligence thresholds
   @build_time_warning_threshold :timer.seconds(120)  # 2 minutes
-  @build_time_critical_threshold :timer.seconds(300)  # 5 minutes
   @cache_efficiency_threshold 0.7  # 70% cache hit rate
   @compilation_parallelization_factor 0.8  # 80% CPU utilization
 
@@ -583,8 +579,8 @@ defmodule Prismatic.Safety.BuildIntelligence do
             cache_hit_rate: calculate_cache_hit_rate(affected_apps, compiled_apps)
           }}
 
-        {:error, reason} ->
-          {:error, reason}
+        error ->
+          error
       end
     end
   end
@@ -896,7 +892,7 @@ defmodule Prismatic.Safety.BuildIntelligence do
         {:ok, _files} ->
           %{status: :success, action: "Removed _build directory"}
 
-        {:error, reason} ->
+        {:error, reason, _file} ->
           %{status: :failed, reason: inspect(reason)}
       end
     rescue
@@ -1100,7 +1096,7 @@ defmodule Prismatic.Safety.BuildIntelligence do
 
   @spec find_independent_app_groups(:digraph.graph()) :: [[String.t()]]
   defp find_independent_app_groups(graph) do
-    vertices = :digraph.vertices(graph)
+    _vertices = :digraph.vertices(graph)
 
     # Find strongly connected components (apps that can be compiled in parallel)
     components = :digraph_utils.strong_components(graph)
@@ -1219,7 +1215,7 @@ defmodule Prismatic.Safety.BuildIntelligence do
     opportunities = []
 
     # High change frequency apps
-    frequently_changed_apps = Enum.filter(state.changed_dependencies, fn app ->
+    frequently_changed_apps = Enum.filter(state.changed_dependencies, fn _app ->
       # In a real implementation, would track change frequency over time
       true  # Placeholder logic
     end)
@@ -1296,7 +1292,7 @@ defmodule Prismatic.Safety.BuildIntelligence do
     if length(recent_times) < 3 do
       :stable
     else
-      [newest, middle, oldest | _] = recent_times
+      [newest, _middle, oldest | _] = recent_times
 
       cond do
         newest < oldest * 0.8 -> :improving
