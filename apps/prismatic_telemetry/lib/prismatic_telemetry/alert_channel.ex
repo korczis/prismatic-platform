@@ -42,7 +42,7 @@ defmodule PrismaticTelemetry.AlertChannel do
     end
   end
 
-  def validate_config(channel_type, _config) do
+  def validateconfig(channel_type, _config) do
     {:error, "unsupported channel type: #{inspect(channel_type)}"}
   end
 
@@ -69,7 +69,7 @@ defmodule PrismaticTelemetry.AlertChannel do
     :ok
   end
 
-  def send_alert(_channel_type, _alert, _config), do: :ok
+  def sendalert(_channel_type, _alert, _config), do: :ok
 
   @doc """
   Sends an acknowledgment notification through the specified channel.
