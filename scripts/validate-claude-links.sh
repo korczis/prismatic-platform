@@ -11,7 +11,7 @@ FIX_MODE=false
 BROKEN_LINKS_FILE="/tmp/broken-links-$(date +%s).txt"
 
 # Parse arguments
-if [[ "$1" == "--fix" ]]; then
+if [[ "${1:-}" == "--fix" ]]; then
   FIX_MODE=true
   echo "🔧 FIX MODE - Will attempt to repair broken links"
 fi
@@ -55,6 +55,11 @@ while IFS= read -r file; do
 
     # Skip external links (http/https)
     if [[ "$path" =~ ^https?:// ]]; then
+      continue
+    fi
+
+    # Skip mailto links
+    if [[ "$path" =~ ^mailto: ]]; then
       continue
     fi
 

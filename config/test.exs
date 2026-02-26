@@ -3,6 +3,11 @@ import Config
 alias Ecto.Adapters.SQL.Sandbox
 
 # ============================================================================
+# PDF GENERATOR - disable binary check in test env
+# ============================================================================
+config :pdf_generator, raise_on_missing_wkhtmltopdf_binary: false
+
+# ============================================================================
 # AI DRIFT TEST CONFIGURATION - DISABLED until apps implemented
 # ============================================================================
 # config :app_ai_drift, AppAiDrift.Repo,
@@ -281,6 +286,19 @@ config :prismatic_ollama,
   http_client: PrismaticOllama.HttpClient.Mock,
   base_url: "http://localhost:0",
   timeout_ms: 5_000
+
+# ============================================================================
+# PRISMATIC CUSTOMER SUCCESS TEST CONFIGURATION
+# ============================================================================
+config :prismatic_customer_success, PrismaticCustomerSuccess.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: System.get_env("POSTGRES_HOST") || "localhost",
+  database: "prismatic_customer_success_test#{System.get_env("MIX_TEST_PARTITION")}",
+  pool: Sandbox,
+  pool_size: "POOL_SIZE" |> System.get_env("10") |> String.to_integer(),
+  ownership_timeout: "OWNERSHIP_TIMEOUT" |> System.get_env("60000") |> String.to_integer(),
+  prepare: :unnamed
 
 # Disable PrismaticOsintMonitoring in test environment
 config :prismatic_osint_monitoring, enabled: false
