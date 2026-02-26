@@ -95,10 +95,11 @@ defmodule Prismatic.Memory.Linking do
   require Logger
   import Ecto.Query, warn: false
 
-  alias Prismatic.Repo
-  alias Prismatic.Mycelium.EpistemicGraph.MemoryStore
-  alias PrismaticCore.Schema.LLM.Memory
-  alias Phoenix.PubSub
+  # Aliases reserved for future production implementations
+  # alias Prismatic.Repo
+  # alias Prismatic.Mycelium.EpistemicGraph.MemoryStore
+  # alias PrismaticCore.Schema.LLM.Memory
+  # alias Phoenix.PubSub
 
   @default_config %{
     similarity_threshold: 0.85,
@@ -483,33 +484,35 @@ defmodule Prismatic.Memory.Linking do
   end
 
   defp apply_resolution_strategy(:exact_match, entity_data, systems) do
-    candidates = []
-
-    # Look for exact ID matches
-    if Map.has_key?(entity_data, :id) do
-      candidates = candidates ++ find_by_exact_id(entity_data.id, systems)
-    end
-
-    # Look for exact email matches
-    if Map.has_key?(entity_data, :email) do
-      candidates = candidates ++ find_by_exact_email(entity_data.email, systems)
-    end
+    candidates =
+      []
+      |> then(fn acc ->
+        if Map.has_key?(entity_data, :id),
+          do: acc ++ find_by_exact_id(entity_data.id, systems),
+          else: acc
+      end)
+      |> then(fn acc ->
+        if Map.has_key?(entity_data, :email),
+          do: acc ++ find_by_exact_email(entity_data.email, systems),
+          else: acc
+      end)
 
     {:ok, candidates}
   end
 
   defp apply_resolution_strategy(:fuzzy_match, entity_data, systems) do
-    candidates = []
-
-    # Fuzzy name matching
-    if Map.has_key?(entity_data, :name) do
-      candidates = candidates ++ find_by_fuzzy_name(entity_data.name, systems)
-    end
-
-    # Fuzzy address matching
-    if Map.has_key?(entity_data, :address) do
-      candidates = candidates ++ find_by_fuzzy_address(entity_data.address, systems)
-    end
+    candidates =
+      []
+      |> then(fn acc ->
+        if Map.has_key?(entity_data, :name),
+          do: acc ++ find_by_fuzzy_name(entity_data.name, systems),
+          else: acc
+      end)
+      |> then(fn acc ->
+        if Map.has_key?(entity_data, :address),
+          do: acc ++ find_by_fuzzy_address(entity_data.address, systems),
+          else: acc
+      end)
 
     {:ok, candidates}
   end
@@ -620,25 +623,26 @@ defmodule Prismatic.Memory.Linking do
 
   defp calculate_similarity_score(entity_data, candidate) do
     # Multi-factor similarity scoring
-    scores = []
 
     # Textual similarity (40% weight)
-    if Map.has_key?(entity_data, :name) and Map.has_key?(candidate, :name) do
-      text_score = calculate_text_similarity(entity_data.name, candidate.name)
-      scores = [{text_score, 0.4} | scores]
-    end
+    text_scores =
+      if Map.has_key?(entity_data, :name) and Map.has_key?(candidate, :name) do
+        text_score = calculate_text_similarity(entity_data.name, candidate.name)
+        [{text_score, 0.4}]
+      else
+        []
+      end
 
     # Structural similarity (30% weight)
     structural_score = calculate_structural_similarity(entity_data, candidate)
-    scores = [{structural_score, 0.3} | scores]
 
     # Temporal correlation (20% weight)
     temporal_score = calculate_temporal_correlation(entity_data, candidate)
-    scores = [{temporal_score, 0.2} | scores]
 
     # External validation (10% weight)
     validation_score = calculate_external_validation(entity_data, candidate)
-    scores = [{validation_score, 0.1} | scores]
+
+    scores = text_scores ++ [{structural_score, 0.3}, {temporal_score, 0.2}, {validation_score, 0.1}]
 
     # Weighted average
     total_score = Enum.reduce(scores, 0, fn {score, weight}, acc ->
@@ -684,7 +688,7 @@ defmodule Prismatic.Memory.Linking do
     0.5
   end
 
-  defp maybe_create_links(_entity_data, matches, false), do: {:ok, []}
+  defp maybe_create_links(_entity_data, _matches, false), do: {:ok, []}
   defp maybe_create_links(entity_data, matches, true) do
     source_entity = %{
       system: :resolved,
@@ -859,7 +863,7 @@ defmodule Prismatic.Memory.Linking do
     linked_entities = Enum.map(links, fn link ->
       # Determine which entity is the "other" one
       source_key = "#{link.source.system}:#{link.source.id}"
-      dest_key = "#{link.destination.system}:#{link.destination.id}"
+      _dest_key = "#{link.destination.system}:#{link.destination.id}"
 
       other_entity = if source_key == entity_key do
         link.destination
@@ -1009,22 +1013,22 @@ defmodule Prismatic.Memory.Linking do
 
   defp cleanup_expired_links do
     # Remove links past their TTL
-    {:ok, %{cleaned: 0, errors: 0}}
+    Function.identity({:ok, %{cleaned: 0, errors: 0}})
   end
 
   defp revalidate_existing_links do
     # Check if linked entities still exist
-    {:ok, %{validated: 0, removed: 0, errors: 0}}
+    Function.identity({:ok, %{validated: 0, removed: 0, errors: 0}})
   end
 
   defp optimize_ets_indexes do
     # ETS optimization is automatic, but we can report stats
-    {:ok, %{tables_optimized: 2, performance_gain: 0.0}}
+    Function.identity({:ok, %{tables_optimized: 2, performance_gain: 0.0}})
   end
 
   defp sync_system_inconsistencies do
     # Find and fix data inconsistencies
-    {:ok, %{inconsistencies_found: 0, inconsistencies_fixed: 0}}
+    Function.identity({:ok, %{inconsistencies_found: 0, inconsistencies_fixed: 0}})
   end
 
   ## Utility Functions

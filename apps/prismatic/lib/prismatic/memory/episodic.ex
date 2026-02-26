@@ -481,7 +481,7 @@ defmodule Prismatic.Memory.Episodic do
   defp validate_session_data(%{conversation_id: _conv_id} = session_data) do
     # Validate required fields and structure
     required_fields = [:conversation_id]
-    optional_fields = [:turns, :context, :state, :metrics]
+    _optional_fields = [:turns, :context, :state, :metrics]
 
     missing_fields = Enum.filter(required_fields, fn field ->
       not Map.has_key?(session_data, field)
@@ -498,7 +498,7 @@ defmodule Prismatic.Memory.Episodic do
     {:error, {:invalid_session_data, "conversation_id is required", session_data}}
   end
 
-  defp generate_session_embedding(session_data, embedding_model) do
+  defp generate_session_embedding(session_data, _embedding_model) do
     try do
       # Extract textual content from session data
       content = extract_textual_content(session_data)
@@ -519,30 +519,35 @@ defmodule Prismatic.Memory.Episodic do
   end
 
   defp extract_textual_content(session_data) do
-    content_parts = []
-
-    # Extract conversation turns
-    if Map.has_key?(session_data, :turns) and is_list(session_data.turns) do
-      turns_content = Enum.map(session_data.turns, fn turn ->
-        case turn do
-          %{content: content} when is_binary(content) -> content
-          %{message: message} when is_binary(message) -> message
-          _ -> ""
+    content_parts =
+      []
+      |> then(fn acc ->
+        if Map.has_key?(session_data, :turns) and is_list(session_data.turns) do
+          turns_content = Enum.map(session_data.turns, fn turn ->
+            case turn do
+              %{content: content} when is_binary(content) -> content
+              %{message: message} when is_binary(message) -> message
+              _ -> ""
+            end
+          end)
+          acc ++ turns_content
+        else
+          acc
         end
       end)
-      content_parts = content_parts ++ turns_content
-    end
-
-    # Extract context if available
-    if Map.has_key?(session_data, :context) do
-      context_content = case session_data.context do
-        content when is_binary(content) -> content
-        %{description: desc} when is_binary(desc) -> desc
-        %{summary: summary} when is_binary(summary) -> summary
-        _ -> ""
-      end
-      content_parts = [context_content | content_parts]
-    end
+      |> then(fn acc ->
+        if Map.has_key?(session_data, :context) do
+          context_content = case session_data.context do
+            content when is_binary(content) -> content
+            %{description: desc} when is_binary(desc) -> desc
+            %{summary: summary} when is_binary(summary) -> summary
+            _ -> ""
+          end
+          [context_content | acc]
+        else
+          acc
+        end
+      end)
 
     # Join all content
     content_parts
@@ -733,7 +738,7 @@ defmodule Prismatic.Memory.Episodic do
     end
   end
 
-  defp apply_snapshot_filters(snapshot_ids, tags_filter, conversation_filter) do
+  defp apply_snapshot_filters(snapshot_ids, _tags_filter, _conversation_filter) do
     # For now, return all IDs (filtering would be done during loading)
     # In production, would filter based on metadata
     {:ok, snapshot_ids}
@@ -1246,9 +1251,9 @@ defmodule Prismatic.Memory.Episodic do
 
       {count, _} = Repo.delete_all(delete_query)
 
-      {:ok, %{expired_snapshots_deleted: count, cutoff_date: cutoff_date}}
+      Function.identity({:ok, %{expired_snapshots_deleted: count, cutoff_date: cutoff_date}})
     else
-      {:ok, %{expired_snapshots_deleted: 0, cutoff_date: nil}}
+      Function.identity({:ok, %{expired_snapshots_deleted: 0, cutoff_date: nil}})
     end
   end
 

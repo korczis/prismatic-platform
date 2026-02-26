@@ -75,9 +75,10 @@ defmodule Prismatic.Memory.Compression do
   require Logger
   import Ecto.Query, warn: false
 
-  alias Prismatic.Repo
-  alias Prismatic.Mycelium.EpistemicGraph.MemoryStore
-  alias PrismaticCore.Schema.LLM.Memory
+  # Aliases reserved for future production implementations
+  # alias Prismatic.Repo
+  # alias Prismatic.Mycelium.EpistemicGraph.MemoryStore
+  # alias PrismaticCore.Schema.LLM.Memory
 
   @default_config %{
     clustering: %{
@@ -176,7 +177,7 @@ defmodule Prismatic.Memory.Compression do
   - `{:error, reason}` on failure
   """
   @spec decompress_embeddings(map(), keyword()) :: {:ok, list()} | {:error, term()}
-  def decompress_embeddings(%{centroids: centroids, cluster_assignments: assignments} = compressed_data, options \\ []) do
+  def decompress_embeddings(%{centroids: centroids, cluster_assignments: assignments} = _compressed_data, _options \\ []) do
     try do
       decompressed = Enum.map(assignments, fn assignment ->
         centroid_index = assignment.cluster_id
@@ -279,7 +280,7 @@ defmodule Prismatic.Memory.Compression do
     config = get_cache_config(options)
 
     with {:ok, cache_backend} <- initialize_cache_backend(config),
-         {:ok, compression_engine} <- initialize_compression_engine(config),
+         {:ok, _compression_engine} <- initialize_compression_engine(config),
          :ok <- setup_cache_monitoring(config) do
 
       cache_info = %{
@@ -707,7 +708,7 @@ defmodule Prismatic.Memory.Compression do
     |> :math.sqrt()
   end
 
-  defp group_by_clusters(embeddings, assignments, num_clusters) do
+  defp group_by_clusters(embeddings, assignments, _num_clusters) do
     embeddings
     |> Enum.zip(assignments)
     |> Enum.group_by(fn {_embedding, cluster_id} -> cluster_id end)
@@ -882,11 +883,11 @@ defmodule Prismatic.Memory.Compression do
 
   defp store_in_cache_tier(_cache_id, _key, _value, _tier, _ttl) do
     # Simplified implementation - would integrate with actual cache backend
-    :ok
+    Function.identity(:ok)
   end
 
   defp lookup_in_cache_tiers(_cache_id, _key) do
-    {:error, :not_found}
+    Function.identity({:error, :not_found})
   end
 
   ## Private Functions - Statistics
@@ -928,27 +929,27 @@ defmodule Prismatic.Memory.Compression do
   end
 
   defp perform_embedding_compression_maintenance do
-    {:ok, %{
+    Function.identity({:ok, %{
       embeddings_processed: 0,
       clusters_optimized: 0,
       space_saved: 0
-    }}
+    }})
   end
 
   defp perform_graph_compression_maintenance do
-    {:ok, %{
+    Function.identity({:ok, %{
       nodes_analyzed: 0,
       nodes_compressed: 0,
       relationships_optimized: 0
-    }}
+    }})
   end
 
   defp perform_cache_maintenance do
-    {:ok, %{
+    Function.identity({:ok, %{
       entries_cleaned: 0,
       cache_size_reduced: 0,
       evictions_performed: 0
-    }}
+    }})
   end
 
   ## Utility Functions

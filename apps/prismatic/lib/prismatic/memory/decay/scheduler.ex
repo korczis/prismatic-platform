@@ -237,13 +237,14 @@ defmodule Prismatic.Memory.Decay.Scheduler do
     case validate_config_updates(updates) do
       {:ok, validated_updates} ->
         new_config = Map.merge(state.config, validated_updates)
-        new_state = %{state | config: new_config}
 
-        # Reschedule if interval changed
-        if Map.has_key?(validated_updates, :interval) do
-          schedule_decay_cycle(new_config.interval)
-          new_state = %{new_state | next_run: calculate_next_run(new_config.interval)}
-        end
+        new_state =
+          if Map.has_key?(validated_updates, :interval) do
+            schedule_decay_cycle(new_config.interval)
+            %{state | config: new_config, next_run: calculate_next_run(new_config.interval)}
+          else
+            %{state | config: new_config}
+          end
 
         Logger.info("Memory decay scheduler configuration updated: #{inspect(validated_updates)}")
         {:reply, :ok, new_state}

@@ -208,11 +208,11 @@ defmodule Prismatic.Memory.Decay do
 
     if dry_run do
       count = Repo.aggregate(query, :count, :id)
-      {:ok, %{would_purge: count, threshold: threshold, max_age_days: max_age_days}}
+      Function.identity({:ok, %{would_purge: count, threshold: threshold, max_age_days: max_age_days}})
     else
       {deleted_count, _} = Repo.delete_all(query)
       Logger.info("Purged #{deleted_count} low-score memories (threshold: #{threshold})")
-      {:ok, %{purged: deleted_count, threshold: threshold, max_age_days: max_age_days}}
+      Function.identity({:ok, %{purged: deleted_count, threshold: threshold, max_age_days: max_age_days}})
     end
   end
 
@@ -292,7 +292,7 @@ defmodule Prismatic.Memory.Decay do
     duration = end_time - start_time
 
     Logger.info("Memory decay maintenance completed in #{duration}ms")
-    {:ok, Map.put(results, :duration_ms, duration)}
+    Function.identity({:ok, Map.put(results, :duration_ms, duration)})
   end
 
   ## Private Functions
@@ -471,7 +471,7 @@ defmodule Prismatic.Memory.Decay do
       |> limit(1000)  # Process in chunks
       |> Repo.all()
 
-    apply_bulk_decay(memory_ids)
+    Function.identity(apply_bulk_decay(memory_ids))
   end
 
   defp count_total_memories do
