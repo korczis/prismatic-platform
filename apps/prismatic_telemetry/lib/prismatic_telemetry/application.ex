@@ -23,6 +23,15 @@ defmodule PrismaticTelemetry.Application do
       # Performance prediction system
       {PrismaticTelemetry.PerformancePredictor, []},
 
+      # Comprehensive observability orchestrator
+      {PrismaticTelemetry.ObservabilityOrchestrator, []},
+
+      # Security monitoring system
+      {PrismaticTelemetry.SecurityMonitor, []},
+
+      # Quality gates monitor
+      {PrismaticTelemetry.QualityGatesMonitor, []},
+
       # Telemetry supervisor for metrics collection
       {PrismaticTelemetry.MetricsSupervisor, []},
 

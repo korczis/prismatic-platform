@@ -315,7 +315,7 @@ defmodule Prismatic.VisitorIntelligence.IntentExtractor do
       {:error, {:linguistic_layer_failed, e}}
   end
 
-  def analyze_with_linguistic_layer(_data, _opts) do
+  def analyze_with_linguistic_layer(_data, opts) do
     {:error, :invalid_input}
   end
 

@@ -23,9 +23,9 @@ defprotocol PrismaticMycelialNx.Core.Protocols.Propagatable do
   ## Usage
 
       defimpl PrismaticMycelialNx.Core.Protocols.Propagatable, for: MyApp.Alert do
-        def signal_type(_alert), do: :warning
+        def signal_type(alert), do: :warning
         def signal_strength(alert), do: alert.severity / 10.0
-        def propagation_domains(_alert), do: [:osint, :nabla]
+        def propagation_domains(alert), do: [:osint, :nabla]
         def adapt_for_domain(alert, :osint), do: %{alert | format: :osint_format}
         def adapt_for_domain(alert, :nabla), do: %{alert | format: :nabla_format}
       end

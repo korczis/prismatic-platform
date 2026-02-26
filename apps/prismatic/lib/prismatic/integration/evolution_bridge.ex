@@ -239,7 +239,7 @@ defmodule Prismatic.Integration.EvolutionBridge do
   end
 
   @impl true
-  def handle_call({:register_contribution, squad, contribution_data}, _from, state) do
+  def handle_call({:register_contribution, squad, contribution_data}, from, state) do
     Logger.info(
       "[Evolution Bridge] Registering contribution from #{squad}: #{inspect(contribution_data.type)}"
     )
@@ -330,7 +330,7 @@ defmodule Prismatic.Integration.EvolutionBridge do
   end
 
   @impl true
-  def handle_call(:trigger_validation_cycle, _from, state) do
+  def handle_call(:trigger_validation_cycle, from, state) do
     Logger.info("[Evolution Bridge] Triggering full validation cycle...")
 
     # Validate all squad pairs

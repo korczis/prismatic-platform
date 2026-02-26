@@ -159,7 +159,7 @@ defmodule PrismaticMonteCarlo.GenStage do
     end
 
     @impl true
-    def handle_events(events, _from, state) do
+    def handle_events(events, from, state) do
       new_samples = Enum.take(state.samples ++ events, state.max_samples)
 
       if state.callback do

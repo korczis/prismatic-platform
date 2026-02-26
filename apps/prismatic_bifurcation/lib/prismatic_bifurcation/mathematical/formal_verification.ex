@@ -930,7 +930,7 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerification do
     end
   end
 
-  defp compute_residual_terms(_jacobian, _transform, _order) do
+  defp compute_residual_terms(_jacobian, _transform, order) do
     # Higher order terms not captured in normal form
     [%{order: 4, magnitude: 0.0}]
   end

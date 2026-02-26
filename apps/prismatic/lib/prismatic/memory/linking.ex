@@ -688,7 +688,7 @@ defmodule Prismatic.Memory.Linking do
     0.5
   end
 
-  defp maybe_create_links(_entity_data, _matches, false), do: {:ok, []}
+  defp maybe_create_links(entity_data, matches, false), do: {:ok, []}
   defp maybe_create_links(entity_data, matches, true) do
     source_entity = %{
       system: :resolved,

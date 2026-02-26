@@ -51,7 +51,7 @@ defmodule SparklineWeb.UIMapper do
     }
   end
 
-  def map_result(_result, _platform) do
+  def mapresult(_result, _platform) do
     error_result("Invalid analysis result format")
   end
 

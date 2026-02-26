@@ -59,7 +59,7 @@ defmodule AppIde.Claude.JobTypes do
   """
   @spec valid_type?(atom()) :: boolean()
   def valid_type?(type) when type in @valid_types, do: true
-  def valid_type?(_type), do: false
+  def validtype?(_type), do: false
 
   @doc """
   Builds a job specification from parameters.

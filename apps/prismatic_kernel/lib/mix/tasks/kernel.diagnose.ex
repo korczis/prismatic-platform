@@ -220,7 +220,7 @@ defmodule Mix.Tasks.Kernel.Diagnose do
     }
   end
 
-  defp save_diagnostic_results(_results) do
+  defp save_diagnosticresults(_results) do
     Mix.shell().info("Saving diagnostic results to database...")
     # In a real implementation, this would save to the database
     Mix.shell().info("✓ Results saved")
@@ -257,5 +257,13 @@ defmodule Mix.Tasks.Kernel.Diagnose do
       recommendations: %{},
       executed_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
+  end
+
+  defp save_diagnostic_results(results) do
+    path = Path.join([File.cwd!(), ".claude", "diagnostics"])
+    File.mkdir_p!(path)
+    filename = Path.join(path, "diagnostic-#{Date.utc_today()}.json")
+    File.write!(filename, Jason.encode!(results, pretty: true))
+    Mix.shell().info("Diagnostic results saved to #{filename}")
   end
 end

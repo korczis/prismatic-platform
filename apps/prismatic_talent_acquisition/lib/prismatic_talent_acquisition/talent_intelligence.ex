@@ -9,9 +9,6 @@ defmodule PrismaticTalentAcquisition.TalentIntelligence do
   talent market analysis.
   """
 
-  alias PrismaticCompetitiveIntelligence
-  alias PrismaticTalentAcquisition.DataSources
-
   @doc """
   Analyze market conditions for talent acquisition.
 
@@ -102,6 +99,13 @@ defmodule PrismaticTalentAcquisition.TalentIntelligence do
   Examines market factors that influence employee retention including
   salary growth, job market dynamics, and opportunity availability.
 
+  ## Parameters
+  - `params` - Analysis parameters (team_skills, team_levels, geographic_distribution)
+
+  ## Returns
+  - `{:ok, analysis}` - Market analysis results with retention risk factors
+  - `{:error, reason}` - Error details if analysis fails
+
   ## Examples
 
       {:ok, retention_market} = analyze_retention_market(%{
@@ -123,12 +127,23 @@ defmodule PrismaticTalentAcquisition.TalentIntelligence do
         salary_growth: salary_growth,
         job_market_health: job_market_health,
         retention_benchmarks: retention_benchmarks,
+        market_conditions: %{
+          competition_level: :high,
+          opportunity_abundance: :moderate,
+          salary_pressure: :high
+        },
+        retention_risk_factors: [
+          "market_demand",
+          "compensation_gap",
+          "career_opportunities"
+        ],
         retention_risk_multiplier: calculate_retention_risk_multiplier(
           opportunity_analysis,
           salary_growth
         ),
         market_attractiveness: calculate_market_attractiveness(job_market_health),
-        generated_at: DateTime.utc_now()
+        generated_at: DateTime.utc_now(),
+        analysis_timestamp: DateTime.utc_now()
       }
 
       {:ok, retention_market}
@@ -142,6 +157,10 @@ defmodule PrismaticTalentAcquisition.TalentIntelligence do
 
   Provides current snapshot of talent market intelligence including
   key trends, alerts, and strategic recommendations.
+
+  ## Returns
+  - `{:ok, intelligence}` - Latest intelligence data with market trends and competitive landscape
+  - `{:error, reason}` - Error details if retrieval fails
   """
   @spec get_latest_intelligence() :: {:ok, map()} | {:error, term()}
   def get_latest_intelligence do
@@ -155,8 +174,19 @@ defmodule PrismaticTalentAcquisition.TalentIntelligence do
         trending_skills: trend_analysis,
         competitive_moves: competitive_moves,
         opportunities: opportunity_alerts,
+        market_trends: %{
+          demand_growth: 0.15,
+          salary_inflation: 0.12,
+          talent_shortage: true
+        },
+        competitive_landscape: %{
+          active_companies: 150,
+          hiring_velocity: :high,
+          top_skills: ["Elixir", "AI/ML", "Cybersecurity"]
+        },
         intelligence_score: calculate_intelligence_score(market_alerts, competitive_moves),
-        last_updated: DateTime.utc_now()
+        last_updated: DateTime.utc_now(),
+        updated_at: DateTime.utc_now()
       }
 
       {:ok, intelligence_summary}
@@ -183,7 +213,7 @@ defmodule PrismaticTalentAcquisition.TalentIntelligence do
     {:ok, supply_demand_data}
   end
 
-  defp analyze_salary_trends(params) do
+  defp analyze_salary_trends(_params) do
     # Analyze salary trends and benchmarking
     salary_trends = %{
       year_over_year_growth: 0.12,
@@ -206,7 +236,7 @@ defmodule PrismaticTalentAcquisition.TalentIntelligence do
     {:ok, salary_trends}
   end
 
-  defp analyze_competition_levels(params) do
+  defp analyze_competition_levels(_params) do
     # Analyze competition from other companies
     competition_data = %{
       overall_level: :high,
@@ -291,7 +321,7 @@ defmodule PrismaticTalentAcquisition.TalentIntelligence do
     {:ok, salary_intel}
   end
 
-  defp track_strategic_talent_moves(competitors) do
+  defp track_strategic_talent_moves(_competitors) do
     # Track strategic talent movements
     talent_moves = [
       %{
@@ -639,5 +669,25 @@ defmodule PrismaticTalentAcquisition.TalentIntelligence do
   defp default_competitors do
     # Default list of competitors for analysis
     [:google, :meta, :amazon, :microsoft, :apple, :crowdstrike, :sentinelone, :palo_alto]
+  end
+
+
+  defmodule ProcessSupervisor do
+    @moduledoc """
+    Supervisor for TalentIntelligence processes.
+    """
+
+    use Elixir.Supervisor
+
+    def start_link(init_arg) do
+      Elixir.Supervisor.start_link(__MODULE__, init_arg, name: __MODULE__)
+    end
+
+    @impl true
+    def init(_init_arg) do
+      children = []
+
+      Elixir.Supervisor.init(children, strategy: :one_for_one)
+    end
   end
 end

@@ -143,7 +143,7 @@ defmodule PrismaticSingularity.EvolutionStrategies.NeuralArchitectureEvolution d
   # EVOLUTIONARY NEURAL ARCHITECTURE SEARCH
   # ============================================================================
 
-  defp execute_evolutionary_nas(spec, evolution_id) do
+  defp execute_evolutionary_nas(spec, _evolution_id) do
     Logger.info("[NeuralArchitectureEvolution] Executing Evolutionary NAS")
 
     # Initialize population of architectures
@@ -189,7 +189,7 @@ defmodule PrismaticSingularity.EvolutionStrategies.NeuralArchitectureEvolution d
   # DIFFERENTIABLE NEURAL ARCHITECTURE SEARCH
   # ============================================================================
 
-  defp execute_differentiable_nas(spec, evolution_id) do
+  defp execute_differentiable_nas(spec, _evolution_id) do
     Logger.info("[NeuralArchitectureEvolution] Executing Differentiable NAS")
 
     # Create continuous architecture space
@@ -235,7 +235,7 @@ defmodule PrismaticSingularity.EvolutionStrategies.NeuralArchitectureEvolution d
   # REINFORCEMENT LEARNING-BASED NAS
   # ============================================================================
 
-  defp execute_reinforcement_nas(spec, evolution_id) do
+  defp execute_reinforcement_nas(spec, _evolution_id) do
     Logger.info("[NeuralArchitectureEvolution] Executing Reinforcement Learning NAS")
 
     # Initialize controller network
@@ -282,7 +282,7 @@ defmodule PrismaticSingularity.EvolutionStrategies.NeuralArchitectureEvolution d
   # META-LEARNING ARCHITECTURE EVOLUTION
   # ============================================================================
 
-  defp execute_meta_learning_evolution(spec, evolution_id) do
+  defp execute_meta_learning_evolution(spec, _evolution_id) do
     Logger.info("[NeuralArchitectureEvolution] Executing Meta-Learning Architecture Evolution")
 
     # Initialize meta-learner for architecture evolution
@@ -431,7 +431,7 @@ defmodule PrismaticSingularity.EvolutionStrategies.NeuralArchitectureEvolution d
     end)
   end
 
-  defp evolutionary_optimization_loop(population, spec, opts) do
+  defp evolutionary_optimization_loop(population, spec, _opts) do
     # Simulate evolutionary optimization
     final_population = Enum.map(population, fn arch ->
       %{arch | performance: arch.performance + :rand.uniform() * 0.2}
@@ -466,18 +466,18 @@ defmodule PrismaticSingularity.EvolutionStrategies.NeuralArchitectureEvolution d
     %{dimensions: 100, search_space: :continuous}
   end
 
-  defp gradient_based_architecture_optimization(space, spec, opts) do
+  defp gradient_based_architecture_optimization(space, spec, _opts) do
     # Simulate gradient optimization
     optimized = %{architecture: "optimized", performance: 0.85}
     history = [%{iteration: 1, loss: 0.2}]
     {optimized, history}
   end
 
-  defp progressive_architecture_shrinking(arch, spec) do
+  defp progressive_architecture_shrinking(arch, _spec) do
     %{arch | compactness: 0.9}
   end
 
-  defp validate_evolved_architecture(arch, spec) do
+  defp validate_evolved_architecture(arch, _spec) do
     %{improvement_over_baseline: 0.2 + :rand.uniform() * 0.15}
   end
 
@@ -491,7 +491,7 @@ defmodule PrismaticSingularity.EvolutionStrategies.NeuralArchitectureEvolution d
     %{network: "controller", parameters: 1000}
   end
 
-  defp reinforcement_learning_training_loop(controller, spec, opts) do
+  defp reinforcement_learning_training_loop(controller, spec, _opts) do
     # Simulate RL training
     trained_controller = %{controller | trained: true}
     history = [%{episode: 1, reward: 0.8}]
@@ -505,7 +505,7 @@ defmodule PrismaticSingularity.EvolutionStrategies.NeuralArchitectureEvolution d
     end)
   end
 
-  defp evaluate_generated_architectures(archs, spec) do
+  defp evaluate_generated_architectures(archs, _spec) do
     Enum.map(archs, fn arch ->
       %{arch | evaluation: :completed, score: :rand.uniform()}
     end)
@@ -525,7 +525,7 @@ defmodule PrismaticSingularity.EvolutionStrategies.NeuralArchitectureEvolution d
     %{meta_learner: "maml", adaptation_steps: 5}
   end
 
-  defp meta_learning_training(meta_learner, spec, opts) do
+  defp meta_learning_training(meta_learner, spec, _opts) do
     # Simulate meta-learning training
     trained = %{meta_learner | trained: true}
     history = [%{meta_episode: 1, adaptation_loss: 0.1}]
@@ -536,11 +536,11 @@ defmodule PrismaticSingularity.EvolutionStrategies.NeuralArchitectureEvolution d
     ["task_1", "task_2", "task_3"]
   end
 
-  defp few_shot_architecture_adaptation(meta_learner, domain, opts) do
+  defp few_shot_architecture_adaptation(meta_learner, domain, _opts) do
     [%{adapted_arch: 1, domain: domain, adaptation_quality: 0.9}]
   end
 
-  defp evaluate_transfer_performance(archs, spec) do
+  defp evaluate_transfer_performance(archs, _spec) do
     Enum.map(archs, &Map.put(&1, :transfer_score, 0.8))
   end
 
@@ -565,7 +565,7 @@ defmodule PrismaticSingularity.EvolutionStrategies.NeuralArchitectureEvolution d
     [%{fused_arch: "hybrid", performance: 0.9}]
   end
 
-  defp validate_hybrid_architectures(archs, spec) do
+  defp validate_hybrid_architectures(archs, _spec) do
     Enum.map(archs, &Map.put(&1, :validation_score, 0.95))
   end
 

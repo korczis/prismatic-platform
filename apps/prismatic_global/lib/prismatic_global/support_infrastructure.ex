@@ -428,7 +428,7 @@ defmodule PrismaticGlobal.SupportInfrastructure do
     {:reply, {:ok, response}, state}
   end
 
-  def handle_call({:execute_handoff, from_zone, to_zone}, _from, state) do
+  def handle_call({:execute_handoff, from_zone, to_zone}, from, state) do
     Logger.info("Executing support handoff from #{from_zone} to #{to_zone}")
 
     if Map.has_key?(@support_zones, from_zone) and Map.has_key?(@support_zones, to_zone) do

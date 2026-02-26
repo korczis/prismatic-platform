@@ -367,7 +367,7 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Convergence do
       Default: unknown
       """
       @impl PrismaticMonteCarlo.Core.Behaviours.Convergence
-      def estimate_remaining(_state), do: :unknown
+      def estimate_remaining(state), do: :unknown
 
       defoverridable reset: 1, check_batch: 2, estimate_remaining: 1
     end

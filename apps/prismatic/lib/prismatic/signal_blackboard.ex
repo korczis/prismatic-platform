@@ -568,7 +568,7 @@ defmodule Prismatic.SignalBlackboard do
     end)
   end
 
-  defp score_in_range?(_score, nil, nil), do: true
+  defp score_in_range?(score, nil, nil), do: true
   defp score_in_range?(score, min_score, nil), do: score >= min_score
   defp score_in_range?(score, nil, max_score), do: score <= max_score
   defp score_in_range?(score, min_score, max_score), do: score >= min_score and score <= max_score

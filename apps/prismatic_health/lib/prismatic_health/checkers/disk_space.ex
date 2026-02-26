@@ -281,7 +281,7 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
     end
   end
 
-  defp parse_windows_output(output) do
+  defp parse_windows_output(_output) do
     # Parse PowerShell output - this is simplified
     # In production, you'd want more robust parsing
     %{

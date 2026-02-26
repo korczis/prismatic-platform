@@ -179,7 +179,7 @@ defmodule Prismatic.MA.DataCollector do
      }}
   end
 
-  defp extract_ok({:ok, data}, _default), do: data
+  defp extract_ok({:ok, data}, default), do: data
   defp extract_ok({:error, _}, default), do: default
   defp extract_ok(nil, default), do: default
 

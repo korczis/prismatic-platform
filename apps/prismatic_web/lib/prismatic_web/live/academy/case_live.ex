@@ -16,7 +16,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
   alias PrismaticAcademy.LearnTarget
 
   @impl true
-  def mount(_params, _session, socket) do
+  def mount(_params, session, socket) do
     socket =
       socket
       |> assign(:page_title, "Academy Case")

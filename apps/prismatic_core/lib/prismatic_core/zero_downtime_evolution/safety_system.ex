@@ -333,7 +333,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.SafetySystem do
     base_concerns ++ strategy_concerns
   end
 
-  defp identify_operation_concerns(_operation) do
+  defp identifyoperation_concerns(_operation) do
     ["Unknown operation type requires careful validation"]
   end
 

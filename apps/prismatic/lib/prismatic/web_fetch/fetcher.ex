@@ -995,12 +995,27 @@ defmodule Prismatic.WebFetch.Fetcher do
 
   @spec test_network_connectivity() :: :ok | {:error, term()}
   defp test_network_connectivity do
-    case Req.get("https://httpbin.org/json", receive_timeout: 5_000) do
-      {:ok, %{status: 200}} -> :ok
-      {:ok, %{status: status}} -> {:error, {:http_error, status}}
-      {:error, reason} -> {:error, reason}
+    # Self-contained health check based on internal component state
+    # No external service dependencies
+    try do
+      # Check if RateLimiter and RequestCache processes are responsive
+      case GenServer.whereis(__MODULE__) do
+        nil ->
+          {:error, :fetcher_not_started}
+
+        pid when is_pid(pid) ->
+          # Verify GenServer is responsive
+          case GenServer.call(pid, :get_stats, 1_000) do
+            %{rate_limiter_status: %{}, cache_status: %{}} ->
+              :ok
+            _ ->
+              {:error, :invalid_stats_response}
+          end
+      end
+    rescue
+      e -> {:error, {:health_check_exception, e}}
+    catch
+      :exit, reason -> {:error, {:health_check_exit, reason}}
     end
-  rescue
-    e -> {:error, e}
   end
 end

@@ -34,7 +34,7 @@ defmodule Prismatic.Agents.Agent do
         def get_capabilities, do: ["analysis", "reporting"]
 
         @impl true
-        def health_check(_state), do: {:ok, %{status: :healthy}}
+        def health_check(state), do: {:ok, %{status: :healthy}}
       end
 
       # Start the agent

@@ -19,7 +19,7 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer.TimeSeriesPredictor do
     }
   end
 
-  defp generate_trend_predictions(historical_data, horizon) do
+  defp generate_trend_predictions(_historical_data, horizon) do
     case horizon do
       "3-months" ->
         [
@@ -52,7 +52,7 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer.TimeSeriesPredictor do
     }
   end
 
-  defp analyze_trends(historical_data) do
+  defp analyze_trends(_historical_data) do
     %{
       overall_trend: :upward,
       volatility: :moderate,

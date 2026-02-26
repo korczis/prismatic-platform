@@ -361,7 +361,7 @@ defmodule Prismatic.Catch.RAG do
   end
 
   # Generate LLM response using Prismatic.LLM.Client
-  defp generate_placeholder_response(prompt, _provider, model) do
+  defp generate_placeholder_response(prompt, provider, model) do
     # Use Prismatic.LLM.Client with OpenRouter provider
     # Note: Previously was a placeholder, now integrated with production LLM infrastructure
     Logger.debug("Generating LLM response with OpenRouter/#{model}")

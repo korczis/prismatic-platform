@@ -353,7 +353,7 @@ defmodule PrismaticOsintCore.Mycelial.NetworkCoordinator do
     {:ok, prioritized}
   end
 
-  def prioritize_targets(_targets, _opts) do
+  def prioritizetargets(_targets, _opts) do
     {:error, :invalid_targets}
   end
 

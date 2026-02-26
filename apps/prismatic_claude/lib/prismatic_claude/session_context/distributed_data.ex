@@ -662,7 +662,7 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   end
 
   @spec read_from_first_available([node()], partition_key(), String.t()) :: {:ok, term()} | {:error, term()}
-  defp read_from_first_available([], _partition_key, _key), do: {:error, :not_found}
+  defp read_from_first_available([], _partitionkey, _key), do: {:error, :not_found}
   defp read_from_first_available([node | rest], partition_key, key) do
     case read_from_replica(node, partition_key, key) do
       {:ok, data} -> {:ok, Map.get(data, :value)}

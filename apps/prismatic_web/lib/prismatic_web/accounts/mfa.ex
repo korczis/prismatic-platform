@@ -205,7 +205,7 @@ defmodule PrismaticWeb.Accounts.MFA do
     end
   end
 
-  def regenerate_backup_codes(_user), do: {:error, :mfa_not_enabled}
+  def regenerate_backup_codes(user), do: {:error, :mfa_not_enabled}
 
   @doc """
   Checks if MFA is required for the given user based on their role.

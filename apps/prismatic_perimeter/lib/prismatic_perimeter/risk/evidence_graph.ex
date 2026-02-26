@@ -225,7 +225,7 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraph do
   end
 
   @impl true
-  def handle_call({:connected_nodes, graph, node_id}, _from, state) do
+  def handle_call({:connected_nodes, graph, node_id}, from, state) do
     incoming =
       graph.edges
       |> Enum.filter(fn e -> Map.get(e, :to) == node_id end)
@@ -246,7 +246,7 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraph do
   end
 
   @impl true
-  def handle_call({:to_visualization, graph}, _from, state) do
+  def handle_call({:to_visualization, graph}, from, state) do
     viz = %{
       nodes:
         Enum.map(graph.nodes, fn {id, node} ->
@@ -468,7 +468,7 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraph do
   # Path Finding
   # =============================================================================
 
-  defp find_all_paths(_graph, nil, _target, _visited), do: []
+  defp find_all_paths(_graph, nil, target, visited), do: []
   defp find_all_paths(_graph, current, target, visited) when current == target do
     [Enum.reverse([target | visited])]
   end

@@ -311,7 +311,7 @@ defmodule Prismatic.Orchestrator.ExportEngine do
     {:error, :pdf_export_not_implemented}
   end
 
-  def export(_artifact, format, _options) do
+  def export(_artifact, format, options) do
     {:error, {:unsupported_format, format}}
   end
 

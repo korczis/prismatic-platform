@@ -577,7 +577,7 @@ defmodule PrismaticBifurcation.Alerting do
     ]
   end
 
-  defp get_base_interventions(_type) do
+  defp get_base_interventions(type) do
     [
       %{
         type: :monitoring_increase,

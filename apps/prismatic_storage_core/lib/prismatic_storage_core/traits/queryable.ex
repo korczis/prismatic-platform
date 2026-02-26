@@ -71,7 +71,7 @@ defmodule PrismaticStorageCore.Traits.Queryable do
           {:ok, count}
         end
       ...>
-        def count(_adapter, _filter), do: {:ok, 0}
+        def count(adapter, filter), do: {:ok, 0}
       end
       adapter = TestQueryableAdapter.new()
       {:ok, results} = TestQueryableAdapter.query(adapter, :all)

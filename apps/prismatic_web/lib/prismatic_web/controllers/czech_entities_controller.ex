@@ -148,7 +148,7 @@ defmodule PrismaticWeb.CzechEntitiesController do
 
   defp escape_csv_field(field), do: to_string(field)
 
-  defp truncate_text(nil, _max_length), do: ""
+  defp truncate_text(nil, max_length), do: ""
   defp truncate_text(text, max_length) when byte_size(text) <= max_length, do: text
 
   defp truncate_text(text, max_length) do

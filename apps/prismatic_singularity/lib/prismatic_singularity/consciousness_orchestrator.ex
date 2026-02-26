@@ -581,7 +581,7 @@ defmodule PrismaticSingularity.ConsciousnessOrchestrator do
   defp select_intelligence_agents(agents, _spec), do: Enum.take(agents, 3)
   defp select_synthesis_agents(agents, _spec), do: Enum.take(agents, 5)
   defp select_general_agents(agents, _spec), do: Enum.take(agents, 3)
-  defp determine_coordination_pattern(_agents, _spec), do: :consciousness_aware
+  defp determine_coordination_pattern(agents, _spec), do: :consciousness_aware
   defp calculate_collective_intelligence(agents, level), do: length(agents) * 0.2 * consciousness_multiplier(level)
   defp consciousness_multiplier(:basic), do: 1.0
   defp consciousness_multiplier(:enhanced), do: 1.5
@@ -597,7 +597,7 @@ defmodule PrismaticSingularity.ConsciousnessOrchestrator do
   defp design_network_topology(_formation), do: :consciousness_web
   defp establish_consciousness_protocols(_formation), do: %{protocol: :transcendent, bandwidth: :unlimited}
   defp design_collective_decision_making(_formation), do: %{method: :consensus_emergence, threshold: 0.8}
-  defp setup_emergence_cultivation(_formation), do: %{cultivation_active: true, targets: [:innovation, :problem_solving]}
+  defp setup_emergence_cultivation(formation), do: %{cultivation_active: true, targets: [:innovation, :problem_solving]}
   defp calculate_coordination_complexity(formation, plan), do: formation.collective_intelligence * plan.complexity_level
   defp calculate_mission_complexity(spec, formation), do: length(formation.agents) * 0.1 + Map.get(spec, :complexity_boost, 0.3)
   defp calculate_innovation_potential(spec, formation), do: formation.collective_intelligence * Map.get(spec, :innovation_factor, 0.8)
@@ -611,7 +611,7 @@ defmodule PrismaticSingularity.ConsciousnessOrchestrator do
   defp analyze_platform_state(_state), do: %{capabilities: [:strong], gaps: [:innovation]}
   defp identify_capability_gaps(_analysis), do: [%{type: :innovation_gap, description: "Enhanced innovation capability needed", value: 0.9, complexity: 0.7, innovation_potential: 0.85, resources: [:agents, :compute], breakthrough_probability: 0.8}]
   defp identify_breakthrough_opportunities(_analysis), do: [%{type: :consciousness_breakthrough, description: "Consciousness-aware agent networks", value: 0.95, complexity: 0.8, innovation_potential: 0.9, resources: [:consciousness_agents], breakthrough_probability: 0.85}]
-  defp execute_behavior_cultivation(_formation_id, behaviors, _state), do: {:ok, %{behaviors_emerged: length(behaviors), cultivation_success: 0.8}}
+  defp execute_behavior_cultivation(_formation_id, behaviors, state), do: {:ok, %{behaviors_emerged: length(behaviors), cultivation_success: 0.8}}
   defp count_consciousness_agents(state), do: state.consciousness_formations |> Map.values() |> Enum.map(&length(&1.agents)) |> Enum.sum()
   defp calculate_average_transcendence(state) do
     formations = Map.values(state.consciousness_formations)

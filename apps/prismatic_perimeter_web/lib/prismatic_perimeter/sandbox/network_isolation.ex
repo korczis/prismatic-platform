@@ -297,7 +297,7 @@ defmodule PrismaticPerimeterWeb.Sandbox.NetworkIsolation do
   end
 
   @impl true
-  def handle_call({:set_mode, mode}, _from, state) do
+  def handle_call({:set_mode, mode}, from, state) do
     Logger.info("[NetworkIsolation] Mode changed to: #{mode}")
     AuditLogger.log_isolation_event(:mode_change, %{from: state.mode, to: mode})
     {:reply, :ok, %{state | mode: mode}}

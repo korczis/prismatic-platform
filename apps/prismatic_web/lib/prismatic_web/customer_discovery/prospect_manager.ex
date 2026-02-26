@@ -486,7 +486,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
   end
 
   @spec export_prospects(term(), term()) :: term()
-  def export_prospects(_prospects, format) do
+  def exportprospects(_prospects, format) do
     {:error, "Unsupported format: #{format}"}
   end
 

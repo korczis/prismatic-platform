@@ -78,7 +78,7 @@ defmodule PrismaticCompetitiveIntelligence.Monitor.DataSource do
   end
 
   # Private functions for data collection simulation
-  defp collect_pricing_data(data_source) do
+  defp collect_pricing_data(_data_source) do
     %{
       pricing_updated: false,
       current_pricing: "$25/endpoint/month",
@@ -86,7 +86,7 @@ defmodule PrismaticCompetitiveIntelligence.Monitor.DataSource do
     }
   end
 
-  defp collect_product_data(data_source) do
+  defp collect_product_data(_data_source) do
     %{
       new_releases: [],
       feature_updates: [],
@@ -94,7 +94,7 @@ defmodule PrismaticCompetitiveIntelligence.Monitor.DataSource do
     }
   end
 
-  defp collect_announcements(data_source) do
+  defp collect_announcements(_data_source) do
     %{
       press_releases: [],
       blog_posts: [],
@@ -102,7 +102,7 @@ defmodule PrismaticCompetitiveIntelligence.Monitor.DataSource do
     }
   end
 
-  defp collect_financial_data(data_source) do
+  defp collect_financial_data(_data_source) do
     %{
       earnings_reports: [],
       sec_filings: [],
@@ -110,7 +110,7 @@ defmodule PrismaticCompetitiveIntelligence.Monitor.DataSource do
     }
   end
 
-  defp collect_hiring_data(data_source) do
+  defp collect_hiring_data(_data_source) do
     %{
       job_postings: [],
       hiring_trends: [],

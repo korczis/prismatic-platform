@@ -153,7 +153,7 @@ defmodule Prismatic.Orchestrator.SessionInvariants do
     end
   end
 
-  def validate_context_fields(_context, invalid_type) do
+  def validatecontext_fields(_context, invalid_type) do
     {:error,
      %{
        type: :invalid_session_type,

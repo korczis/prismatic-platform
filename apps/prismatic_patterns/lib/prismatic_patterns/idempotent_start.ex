@@ -66,7 +66,7 @@ defmodule PrismaticPatterns.IdempotentStart do
         {:already_started, pid}
 
       {:error, reason} = error ->
-        Logger.warn("Failed to start #{module}: #{inspect(reason)}")
+        Logger.warning("Failed to start #{module}: #{inspect(reason)}")
         error
     end
   end
@@ -88,7 +88,7 @@ defmodule PrismaticPatterns.IdempotentStart do
         {:already_started, pid}
 
       {:error, reason} = error ->
-        Logger.warn("Failed to start GenServer #{module}: #{inspect(reason)}")
+        Logger.warning("Failed to start GenServer #{module}: #{inspect(reason)}")
         error
     end
   end
@@ -156,7 +156,7 @@ defmodule PrismaticPatterns.IdempotentStart do
         end
 
       {:error, reason} = error ->
-        Logger.warn("Failed to start #{module} under #{supervisor}: #{inspect(reason)}")
+        Logger.warning("Failed to start #{module} under #{supervisor}: #{inspect(reason)}")
         error
     end
   end
@@ -223,7 +223,7 @@ defmodule PrismaticPatterns.IdempotentStart do
       after
         5_000 ->
           Process.exit(pid, :kill)
-          Logger.warn("Force killed service: #{inspect(pid)}")
+          Logger.warning("Force killed service: #{inspect(pid)}")
           :ok
       end
     else

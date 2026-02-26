@@ -146,7 +146,7 @@ defmodule PrismaticVisitorIntelligence.Features.IntentExtractor do
     }
   end
 
-  def extract(_session), do: default_features()
+  def extract(session), do: default_features()
 
   @doc """
   Returns intent level for a given session.

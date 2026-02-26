@@ -266,7 +266,7 @@ defmodule PrismaticReleaseManagement.ChangelogGenerator do
   end
 
   @impl true
-  def handle_call({:generate_changelog, from, to, options}, _from, state) do
+  def handle_call({:generate_changelog, from, to, options}, from, state) do
     Logger.info("Generating changelog: #{from}..#{to}")
 
     Telemetry.span(

@@ -45,7 +45,7 @@ defmodule PrismaticWeb.Billing.WebhookHandler do
   defp process_event("invoice.payment_failed", event), do: handle_payment_failed(event)
   defp process_event("customer.updated", event), do: handle_customer_updated(event)
 
-  defp process_event(unknown_type, _event) do
+  defp processevent(unknown_type, _event) do
     Logger.info("Unhandled webhook event type: #{unknown_type}")
     :ok
   end

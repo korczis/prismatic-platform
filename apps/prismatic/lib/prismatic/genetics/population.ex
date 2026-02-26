@@ -198,7 +198,7 @@ defmodule Prismatic.Genetics.Population do
 
   """
   @spec advance_generation(t(), list(Individual.t())) :: t()
-  def advance_generation(%__MODULE__{generation: gen} = _population, new_individuals) do
+  def advance_generation(%__MODULE__{generation: gen} = population, new_individuals) do
     new(new_individuals, generation: gen + 1)
   end
 

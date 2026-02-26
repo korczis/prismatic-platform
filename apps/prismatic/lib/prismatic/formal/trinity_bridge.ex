@@ -1166,7 +1166,7 @@ defmodule Prismatic.Formal.TrinityBridge do
     Map.merge(data, prolog_data)
   end
 
-  defp extract_ok_data({:ok, data}, _default), do: data
+  defp extract_ok_data({:ok, data}, default), do: data
   defp extract_ok_data({:error, _}, default), do: default
 
   defp generate_cache_key(request) do

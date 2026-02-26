@@ -154,7 +154,7 @@ defmodule Prismatic.Intelligence.Fusion.Engine do
     GenServer.call(__MODULE__, {:ingest, source_type, event_data}, 10_000)
   end
 
-  def ingest(source_type, _event_data) do
+  def ingest(source_type, event_data) do
     {:error, {:invalid_source_type, source_type}}
   end
 

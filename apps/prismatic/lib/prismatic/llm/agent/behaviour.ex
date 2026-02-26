@@ -620,7 +620,7 @@ defmodule Prismatic.LLM.Agent.Behaviour do
   ## Examples
 
       @spec on_error(term(), term()) :: term()
-      def on_error(_error, state) do
+      def onerror(_error, state) do
         Logger.error("Agent encountered an error")
         {:ok, state}
       end

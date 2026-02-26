@@ -855,7 +855,7 @@ defmodule PrismaticPerimeterCore.AuditTrail do
 
   defp sort_entries(entries, _), do: entries
 
-  defp limit_results(entries, nil, _offset), do: entries
+  defp limit_results(entries, nil, offset), do: entries
   defp limit_results(entries, limit, offset) do
     entries
     |> Enum.drop(offset)
@@ -1022,7 +1022,7 @@ defmodule PrismaticPerimeterCore.AuditTrail do
     }
   end
 
-  defp get_previous_hash([], _entries), do: nil
+  defp get_previous_hash([], entries), do: nil
   defp get_previous_hash(event_chain, entries) do
     case List.last(event_chain) do
       nil -> nil

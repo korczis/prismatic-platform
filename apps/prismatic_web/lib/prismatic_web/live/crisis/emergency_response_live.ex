@@ -1321,7 +1321,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
     """
   end
 
-  defp render_emergency_briefing_content(%{emergency: _emergency} = assigns) do
+  defp renderemergency_briefing_content(%{emergency: _emergency} = assigns) do
     ~H"""
     <div class="bg-orange-500/10 border border-orange-500/30 rounded-lg p-4 mb-4">
       <p class="text-orange-300 text-sm mb-2"><strong>EMERGENCY RESPONSE EXERCISE</strong></p>

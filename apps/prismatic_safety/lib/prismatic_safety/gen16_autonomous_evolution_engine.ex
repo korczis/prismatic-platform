@@ -547,11 +547,6 @@ defmodule Prismatic.Safety.Gen16AutonomousEvolutionEngine do
     }
   end
 
-  defp rollback_from_snapshot(_snapshot) do
-    Logger.info("[Gen16AutonomousEvolutionEngine] Rolling back from snapshot")
-    :ok
-  end
-
   ## Private Implementation - Instant Healing
 
   defp execute_instant_healing(_state) do
@@ -781,5 +776,10 @@ defmodule Prismatic.Safety.Gen16AutonomousEvolutionEngine do
   defp schedule_evolution_check do
     # Check every hour
     Process.send_after(self(), :evolution_check, 3_600_000)
+  end
+
+  defp rollback_from_snapshot(snapshot) do
+    Logger.warning("[Gen16] Rolling back from snapshot: #{inspect(Map.get(snapshot, :id, :unknown))}")
+    :ok
   end
 end

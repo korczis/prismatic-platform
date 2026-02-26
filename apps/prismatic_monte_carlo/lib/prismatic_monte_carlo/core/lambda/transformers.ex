@@ -98,7 +98,7 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Transformers do
     fn x -> (x - mean) / std end
   end
 
-  def normalize(mean, _std) do
+  def normalize(mean, std) do
     fn x -> x - mean end
   end
 

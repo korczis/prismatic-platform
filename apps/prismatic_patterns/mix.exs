@@ -53,4 +53,17 @@ defmodule PrismaticPatterns.MixProject do
       ]
     ]
   end
+
+  def cli do
+    [
+      preferred_envs: [
+        test: :test,
+        coveralls: :test,
+        "coveralls.detail": :test,
+        "coveralls.post": :test,
+        "coveralls.html": :test,
+        quality: :test
+      ]
+    ]
+  end
 end

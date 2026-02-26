@@ -92,7 +92,7 @@ defmodule PrismaticAiAlignmentCore.Traits.Measurable do
           end
         end
       ...>
-        def metric_history(%__MODULE__{history: history}, metric_id, _opts) do
+        def metric_history(%__MODULE__{history: history}, metric_id, opts) do
           case Map.fetch(history, metric_id) do
             {:ok, values} -> {:ok, Enum.reverse(values)}
             :error -> {:ok, []}

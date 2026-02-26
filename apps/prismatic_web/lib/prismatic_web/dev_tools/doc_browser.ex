@@ -359,7 +359,7 @@ defmodule PrismaticWeb.DevTools.DocBrowser do
       Logger.warning("[DocBrowser] Failed to generate docs for #{inspect(module)}: #{inspect(error)}")
   end
 
-  defp generate_function_documentation(app_name, module, {{type, name, arity}, _annotation, _signature, doc, _metadata}) do
+  defp generate_function_documentation(app_name, module, {{type, name, arity}, _annotation, _signature, doc, metadata}) do
     entry = %{
       app: app_name,
       module: module,

@@ -128,7 +128,7 @@ defmodule PrismaticWeb.Ops.Metric do
   end
 
   @spec increment_changeset(term(), term()) :: term()
-  def increment_changeset(metric, _increment) do
+  def increment_changeset(metric, increment) do
     add_error(change(metric), :metric_type, "can only increment counter metrics")
   end
 

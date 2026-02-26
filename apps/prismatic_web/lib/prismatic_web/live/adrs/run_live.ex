@@ -16,7 +16,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
 
   @impl true
   @spec mount(term(), term(), term()) :: term()
-  def mount(_params, _session, socket) do
+  def mount(params, _session, socket) do
     socket =
       socket
       |> assign(:page_title, "ADR Runner")
@@ -47,7 +47,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
   end
 
   @spec handle_event(term(), term(), term()) :: term()
-  def handle_event("run_adr", _params, socket) do
+  def handle_event("run_adr", params, socket) do
     if socket.assigns.selected_adr do
       # Extract assigns before async to avoid copying entire socket
       selected_adr = socket.assigns.selected_adr

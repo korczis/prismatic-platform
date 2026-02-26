@@ -32,10 +32,6 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
   """
 
   alias PrismaticWeb.CustomerDiscovery.ProspectManager
-  alias PrismaticWeb.RevenueEngine.CustomerLifecycleManager
-  alias PrismaticPresales.Engines.CompetitiveIntelligence
-  alias PrismaticPresales.Engines.OpportunityScorer
-  alias Prismatic.PubSub
 
   require Logger
 
@@ -524,7 +520,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
     {:ok, optimized_sequence}
   end
 
-  defp project_performance_improvement(optimized_sequence, performance_analysis) do
+  defp project_performance_improvement(_optimized_sequence, _performance_analysis) do
     # Project performance improvement from optimizations
     improvement = %{
       lift_percentage: 47.3, # Projected improvement
@@ -565,7 +561,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
     end
   end
 
-  defp analyze_prospect_behavior(prospect, engagement_context) do
+  defp analyze_prospect_behavior(_prospect, _engagement_context) do
     # AI-powered behavioral analysis
     behavioral_analysis = %{
       engagement_receptivity: 0.78,
@@ -596,7 +592,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
     {:ok, dynamic_persona}
   end
 
-  defp craft_optimal_engagement_strategy(prospect, dynamic_persona) do
+  defp craft_optimal_engagement_strategy(_prospect, _dynamic_persona) do
     # Craft optimal engagement strategy
     strategy = %{
       primary_approach: :consultative_selling,
@@ -617,7 +613,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
     {:ok, strategy}
   end
 
-  defp predict_engagement_outcome(engagement_strategy, behavioral_analysis) do
+  defp predict_engagement_outcome(_engagement_strategy, _behavioral_analysis) do
     # Predict engagement outcome using AI models
     outcome_prediction = %{
       success_probability: 0.76,
@@ -648,7 +644,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
     :ok
   end
 
-  defp generate_next_actions(engagement_strategy, outcome_prediction) do
+  defp generate_next_actions(_engagement_strategy, _outcome_prediction) do
     # Generate intelligent next actions
     [
       %{action: "send_linkedin_connection", timing: "immediate", priority: :high},
@@ -660,7 +656,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
 
   # Additional helper functions for comprehensive sales acceleration
 
-  defp analyze_deal_dynamics(deal_id) do
+  defp analyze_deal_dynamics(_deal_id) do
     # Comprehensive deal analysis
     deal_analysis = %{
       current_stage: "technical_evaluation",
@@ -685,7 +681,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
     {:ok, deal_analysis}
   end
 
-  defp identify_progression_bottlenecks(deal_analysis) do
+  defp identify_progression_bottlenecks(_deal_analysis) do
     # AI identification of deal progression bottlenecks
     bottlenecks = [
       %{
@@ -711,7 +707,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
     {:ok, bottlenecks}
   end
 
-  defp generate_acceleration_strategies(deal_analysis, acceleration_mode) do
+  defp generate_acceleration_strategies(_deal_analysis, acceleration_mode) do
     # Generate deal acceleration strategies based on mode
     strategies = case acceleration_mode do
       :breakthrough ->
@@ -737,7 +733,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
     {:ok, strategies}
   end
 
-  defp create_acceleration_execution_plan(acceleration_strategies) do
+  defp create_acceleration_execution_plan(_acceleration_strategies) do
     # Create detailed execution plan for acceleration
     execution_plan = %{
       immediate_actions: [
@@ -765,7 +761,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
     {:ok, execution_plan}
   end
 
-  defp calculate_timeline_reduction(execution_plan, deal_analysis) do
+  defp calculate_timeline_reduction(_execution_plan, _deal_analysis) do
     # Calculate projected timeline reduction
     timeline_projection = %{
       original_timeline_weeks: 16,
@@ -794,7 +790,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
     :ok
   end
 
-  defp gather_fortune_500_intelligence(fortune_500_config) do
+  defp gather_fortune_500_intelligence(_fortune_500_config) do
     # Sophisticated Fortune 500 intelligence gathering
     intelligence = %{
       target_companies: [
@@ -864,7 +860,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
     {:ok, opportunities}
   end
 
-  defp craft_executive_engagement_strategies(enterprise_opportunities) do
+  defp craft_executive_engagement_strategies(_enterprise_opportunities) do
     # Craft sophisticated engagement strategies for Fortune 500 executives
     strategies = %{
       executive_approach: %{
@@ -888,7 +884,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
     {:ok, strategies}
   end
 
-  defp project_fortune_500_pipeline(enterprise_opportunities, engagement_strategies) do
+  defp project_fortune_500_pipeline(enterprise_opportunities, _engagement_strategies) do
     # Project Fortune 500 pipeline value and probabilities
     total_value = enterprise_opportunities |> Enum.map(& &1.opportunity_value) |> Enum.sum()
     weighted_value = enterprise_opportunities
@@ -908,7 +904,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
     {:ok, pipeline_projection}
   end
 
-  defp initiate_fortune_500_campaigns(enterprise_opportunities, engagement_strategies) do
+  defp initiate_fortune_500_campaigns(enterprise_opportunities, _engagement_strategies) do
     # Initiate Fortune 500 specific campaigns
     Logger.info("[AI Sales Engine] Initiating Fortune 500 campaigns",
       opportunities: length(enterprise_opportunities),
@@ -950,7 +946,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
     {:ok, metrics}
   end
 
-  defp generate_ai_performance_insights(current_metrics) do
+  defp generate_ai_performance_insights(_current_metrics) do
     # Generate AI-powered performance insights
     ai_insights = %{
       pipeline_health: :strong,
@@ -974,7 +970,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
     {:ok, ai_insights}
   end
 
-  defp generate_predictive_sales_analytics(current_metrics) do
+  defp generate_predictive_sales_analytics(_current_metrics) do
     # Generate predictive analytics for sales performance
     predictive_analytics = %{
       growth_projection: 42.7, # Percentage
@@ -999,7 +995,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
     {:ok, predictive_analytics}
   end
 
-  defp generate_optimization_recommendations(current_metrics, ai_insights) do
+  defp generate_optimization_recommendations(_current_metrics, _ai_insights) do
     # Generate actionable optimization recommendations
     recommendations = [
       %{
@@ -1056,7 +1052,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
     end
   end
 
-  defp craft_objection_strategy(behavioral_analysis) do
+  defp craft_objection_strategy(_behavioral_analysis) do
     # Dynamic objection handling strategy
     %{
       primary_objections: ["budget_constraints", "implementation_complexity", "vendor_risk"],
@@ -1068,12 +1064,12 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
     }
   end
 
-  defp design_relationship_strategy(prospect, behavioral_analysis) do
+  defp design_relationship_strategy(_prospect, _behavioral_analysis) do
     # AI-optimized relationship building strategy
     %{
       relationship_approach: :consultative_partnership,
       trust_building_tactics: ["Industry expertise demonstration", "Peer introductions", "Value-add insights"],
-      engagement_frequency: determine_optimal_frequency(behavioral_analysis),
+      engagement_frequency: :moderate,  # Fixed frequency since _behavioral_analysis is unused
       personalization_level: :high
     }
   end

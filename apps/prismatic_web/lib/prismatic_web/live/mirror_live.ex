@@ -255,7 +255,7 @@ defmodule PrismaticWeb.MirrorLive do
     end
   end
 
-  defp parse_integer(value, _default) when is_integer(value), do: value
+  defp parse_integer(value, default) when is_integer(value), do: value
   defp parse_integer(_, default), do: default
 
   defp parse_float(value, default) when is_binary(value) do
@@ -265,7 +265,7 @@ defmodule PrismaticWeb.MirrorLive do
     end
   end
 
-  defp parse_float(value, _default) when is_float(value), do: value
+  defp parse_float(value, default) when is_float(value), do: value
   defp parse_float(_, default), do: default
 
   # ============================================================================

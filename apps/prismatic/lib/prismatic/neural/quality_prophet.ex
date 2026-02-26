@@ -92,7 +92,7 @@ defmodule Prismatic.Neural.QualityProphet do
     :prophet_id,
     :started_at,
     :config,
-    :violation_history,
+    :violationhistory,
     :module_profiles,
     :predictions_cache,
     :metrics
@@ -252,9 +252,9 @@ defmodule Prismatic.Neural.QualityProphet do
         violation_types: @violation_types,
         risk_thresholds: @risk_thresholds,
         prediction_window_hours: Keyword.get(opts, :prediction_window_hours, 24),
-        min_history_for_prediction: Keyword.get(opts, :min_history, 10)
+        minhistory_for_prediction: Keyword.get(opts, :minhistory, 10)
       },
-      violation_history: [],
+      violationhistory: [],
       module_profiles: %{},
       predictions_cache: %{},
       metrics: %{
@@ -318,7 +318,7 @@ defmodule Prismatic.Neural.QualityProphet do
         ),
       config: state.config,
       metrics: state.metrics,
-      history_size: length(state.violation_history),
+      history_size: length(state.violationhistory),
       modules_profiled: map_size(state.module_profiles),
       predictions_cached: map_size(state.predictions_cache)
     }
@@ -354,8 +354,8 @@ defmodule Prismatic.Neural.QualityProphet do
     profile = Map.get(state.module_profiles, module_name, default_profile())
 
     # Get historical violations for this module
-    module_history =
-      Enum.filter(state.violation_history, fn v ->
+    modulehistory =
+      Enum.filter(state.violationhistory, fn v ->
         v.module == module_name
       end)
 
@@ -366,7 +366,7 @@ defmodule Prismatic.Neural.QualityProphet do
         calculate_violation_probability(
           violation_type,
           profile,
-          module_history,
+          modulehistory,
           state
         )
 
@@ -377,8 +377,8 @@ defmodule Prismatic.Neural.QualityProphet do
           probability: Float.round(probability, 4),
           severity: determine_severity(violation_type, probability),
           predicted_at: DateTime.utc_now() |> DateTime.truncate(:second),
-          confidence: calculate_prediction_confidence(module_history, violation_type),
-          factors: identify_risk_factors(violation_type, profile, module_history)
+          confidence: calculate_prediction_confidence(modulehistory, violation_type),
+          factors: identify_risk_factors(violation_type, profile, modulehistory)
         }
       else
         nil
@@ -500,7 +500,7 @@ defmodule Prismatic.Neural.QualityProphet do
 
   defp calculate_prediction_confidence(history, violation_type) do
     total = length(history)
-    type_history = Enum.filter(history, &(&1.type == violation_type))
+    typehistory = Enum.filter(history, &(&1.type == violation_type))
 
     if total < 5 do
       # Low confidence with little data
@@ -510,7 +510,7 @@ defmodule Prismatic.Neural.QualityProphet do
       base = min(total / 50, 0.5)
 
       # More type-specific history = more confidence
-      type_factor = min(length(type_history) / 20, 0.3)
+      type_factor = min(length(typehistory) / 20, 0.3)
 
       base + type_factor + 0.2
     end
@@ -622,7 +622,7 @@ defmodule Prismatic.Neural.QualityProphet do
 
   defp get_historical_risk(violation_type, module, state) do
     history =
-      Enum.filter(state.violation_history, fn v ->
+      Enum.filter(state.violationhistory, fn v ->
         v.module == module and v.type == violation_type
       end)
 
@@ -767,8 +767,8 @@ defmodule Prismatic.Neural.QualityProphet do
     }
 
     # Add to history (keep last 1000)
-    new_history =
-      [violation_record | state.violation_history]
+    newhistory =
+      [violation_record | state.violationhistory]
       |> Enum.take(1000)
 
     # Update module profile
@@ -801,7 +801,7 @@ defmodule Prismatic.Neural.QualityProphet do
       "[QualityProphet] Recorded violation: #{violation_record.type} in #{violation_record.module}"
     )
 
-    %{state | violation_history: new_history, module_profiles: new_profiles, metrics: new_metrics}
+    %{state | violationhistory: newhistory, module_profiles: new_profiles, metrics: new_metrics}
   end
 
   defp do_record_prevention(prediction_id, prevention_action, state) do
@@ -871,7 +871,7 @@ defmodule Prismatic.Neural.QualityProphet do
     cutoff = DateTime.add(now, -hours * 3600, :second)
 
     recent_violations =
-      Enum.filter(state.violation_history, fn v ->
+      Enum.filter(state.violationhistory, fn v ->
         DateTime.compare(v.occurred_at, cutoff) == :gt
       end)
 

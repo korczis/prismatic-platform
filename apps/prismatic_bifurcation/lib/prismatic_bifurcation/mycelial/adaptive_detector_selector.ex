@@ -170,7 +170,7 @@ defmodule PrismaticBifurcation.Mycelial.AdaptiveDetectorSelector do
     end
   end
 
-  defp estimate_noise_level(_signal), do: 0.1
+  defp estimate_noise_level(signal), do: 0.1
   defp calculate_complexity(signal), do: calculate_variance(signal) / (Enum.sum(signal) / length(signal) + 0.1)
 
   defp find_similar_patterns(pattern, memory) do

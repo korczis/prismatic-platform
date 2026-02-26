@@ -352,7 +352,7 @@ defmodule Prismatic.Detection.Universal do
     :ok
   end
 
-  defp validate_input(_input), do: {:error, :invalid_input}
+  defp validateinput(_input), do: {:error, :invalid_input}
 
   @spec execute_detectors(input(), detection_options()) ::
           {:ok, [detection_result()]} | {:error, term()}

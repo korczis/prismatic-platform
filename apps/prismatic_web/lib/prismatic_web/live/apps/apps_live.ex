@@ -723,7 +723,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
   defp get_user_friendly_error_message(%DBConnection.ConnectionError{}),
     do: "Database connection issue. Please try again in a moment."
 
-  defp get_user_friendly_error_message(_error),
+  defp get_user_friendlyerror_message(_error),
     do: "An unexpected error occurred. Please contact support if the issue persists."
 
   # Load apps with retry mechanism

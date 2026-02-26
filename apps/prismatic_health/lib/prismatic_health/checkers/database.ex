@@ -36,10 +36,12 @@ defmodule PrismaticHealth.Checkers.Database do
 
   alias PrismaticHealth.{Checker, Telemetry}
 
+  # Note: DBConnection may not be available in all environments
+  # This is handled gracefully with try/rescue blocks
+
   @default_timeout 3_000
   @default_query_timeout 1_000
   @health_query "SELECT 1 as health_check"
-  @pool_query "SELECT COUNT(*) as connection_count FROM pg_stat_activity WHERE state = 'active'"
 
   ## Public API
 
@@ -435,11 +437,16 @@ defmodule PrismaticHealth.Checkers.Database do
 
   defp get_pool_info(repo) do
     try do
-      # Try to get DBConnection pool stats
+      # Try to get DBConnection pool stats - handle case when DBConnection not available
       pool_name = repo.get_dynamic_repo() || repo
-      case DBConnection.status(pool_name) do
-        %{} = status -> status
-        _ -> %{error: "pool_status_unavailable"}
+
+      if Code.ensure_loaded?(DBConnection) do
+        case DBConnection.status(pool_name) do
+          %{} = status -> status
+          _ -> %{error: "pool_status_unavailable"}
+        end
+      else
+        %{error: "dbconnection_not_available"}
       end
     rescue
       _ ->

@@ -195,7 +195,7 @@ defmodule PrismaticClaude.McpAutoLoader do
   end
 
   @impl true
-  def handle_call({:load_server, server_name}, _from, state) do
+  def handle_call({:load_server, server_name}, from, state) do
     case find_server_config(state.config, server_name) do
       nil ->
         {:reply, {:error, :server_not_found}, state}

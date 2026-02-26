@@ -794,7 +794,7 @@ defmodule Prismatic.Detection.SignalProcessor do
     ]
   end
 
-  defp detect_indicators(_type, value) do
+  defp detect_indicators(type, value) do
     # Generic indicator for unknown types
     [
       %{

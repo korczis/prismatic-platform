@@ -69,7 +69,7 @@ defmodule PVM.Scheduler.StrategySelector do
     average_latency_ms: float()
   }
 
-  @type strategy_history :: %{
+  @type strategyhistory :: %{
     last_change: DateTime.t() | nil,
     recent_strategies: [strategy()],
     performance_by_strategy: %{strategy() => [float()]}
@@ -93,7 +93,7 @@ defmodule PVM.Scheduler.StrategySelector do
   @improvement_threshold 0.10
 
   # Maximum history entries per strategy
-  @max_history_entries 100
+  @maxhistory_entries 100
 
   # ============================================================================
   # Public API
@@ -104,7 +104,7 @@ defmodule PVM.Scheduler.StrategySelector do
 
   Returns a selection result with strategy, confidence, and reasoning.
   """
-  @spec select_strategy(conditions(), performance_metrics(), strategy_history()) ::
+  @spec select_strategy(conditions(), performance_metrics(), strategyhistory()) ::
     {:ok, selection_result()} | {:error, :no_viable_strategy}
   def select_strategy(conditions, metrics, history) do
     # Check hysteresis first
@@ -137,7 +137,7 @@ defmodule PVM.Scheduler.StrategySelector do
 
   Returns a map of strategy -> evaluation score.
   """
-  @spec evaluate_all_strategies(conditions(), performance_metrics(), strategy_history()) ::
+  @spec evaluate_all_strategies(conditions(), performance_metrics(), strategyhistory()) ::
     %{strategy() => %{score: float(), confidence: float(), reason: atom()}}
   def evaluate_all_strategies(conditions, metrics, history) do
     strategies = [:cost_optimized, :time_optimized, :balanced,
@@ -153,19 +153,19 @@ defmodule PVM.Scheduler.StrategySelector do
   @doc """
   Records the outcome of using a strategy to improve future selection.
   """
-  @spec record_outcome(strategy(), map(), strategy_history()) :: {:ok, strategy_history()}
+  @spec record_outcome(strategy(), map(), strategyhistory()) :: {:ok, strategyhistory()}
   def record_outcome(strategy, outcome_metrics, history) do
     performance_score = calculate_performance_score(outcome_metrics)
 
     # Update performance history for this strategy
-    current_history = Map.get(history.performance_by_strategy, strategy, [])
-    updated_history = [performance_score | current_history]
-                      |> Enum.take(@max_history_entries)
+    currenthistory = Map.get(history.performance_by_strategy, strategy, [])
+    updatedhistory = [performance_score | currenthistory]
+                      |> Enum.take(@maxhistory_entries)
 
     new_performance_by_strategy = Map.put(
       history.performance_by_strategy,
       strategy,
-      updated_history
+      updatedhistory
     )
 
     {:ok, %{history | performance_by_strategy: new_performance_by_strategy}}
@@ -176,7 +176,7 @@ defmodule PVM.Scheduler.StrategySelector do
 
   Returns top 3 strategies with reasoning.
   """
-  @spec get_recommendations(conditions(), performance_metrics(), strategy_history()) ::
+  @spec get_recommendations(conditions(), performance_metrics(), strategyhistory()) ::
     [selection_result()]
   def get_recommendations(conditions, metrics, history) do
     evaluations = evaluate_all_strategies(conditions, metrics, history)
@@ -197,8 +197,8 @@ defmodule PVM.Scheduler.StrategySelector do
   @doc """
   Creates empty strategy history for initialization.
   """
-  @spec new_history() :: strategy_history()
-  def new_history do
+  @spec newhistory() :: strategyhistory()
+  def newhistory do
     %{
       last_change: nil,
       recent_strategies: [:balanced],
@@ -209,7 +209,7 @@ defmodule PVM.Scheduler.StrategySelector do
   @doc """
   Updates history after a strategy change.
   """
-  @spec record_strategy_change(strategy(), strategy_history()) :: strategy_history()
+  @spec record_strategy_change(strategy(), strategyhistory()) :: strategyhistory()
   def record_strategy_change(new_strategy, history) do
     recent = [new_strategy | history.recent_strategies] |> Enum.take(10)
 
@@ -292,9 +292,9 @@ defmodule PVM.Scheduler.StrategySelector do
     case Map.get(history.performance_by_strategy, strategy) do
       nil -> 1.0  # No history, neutral
       [] -> 1.0
-      performance_history ->
+      performancehistory ->
         # Calculate moving average with recent bias
-        avg = weighted_average(performance_history)
+        avg = weighted_average(performancehistory)
         # Normalize to adjustment factor (0.8 - 1.2 range)
         0.8 + (avg * 0.4)
     end

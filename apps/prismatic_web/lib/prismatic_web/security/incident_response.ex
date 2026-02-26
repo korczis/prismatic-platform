@@ -209,7 +209,7 @@ defmodule PrismaticWeb.Security.IncidentResponse do
     ])
 
     # Analyze incident severity and determine response
-    analyzed_incident = analyze_incident(incident)
+    analyzed_incident = analyze_incident(incident, state)
 
     new_state = if requires_immediate_response?(analyzed_incident) do
       execute_containment_procedures(state, analyzed_incident)
@@ -404,11 +404,11 @@ defmodule PrismaticWeb.Security.IncidentResponse do
     {:error, :not_implemented}
   end
 
-  defp analyze_incident(incident) do
+  defp analyze_incident(incident, state) do
     analysis = %{
       risk_score: calculate_risk_score(incident),
       confidence: calculate_confidence(incident),
-      similar_incidents: find_similar_incidents(incident),
+      similar_incidents: find_similar_incidents(incident, state),
       recommended_actions: recommend_actions(incident),
       escalation_needed: determine_escalation(incident)
     }
@@ -448,10 +448,73 @@ defmodule PrismaticWeb.Security.IncidentResponse do
     end
   end
 
-  defp find_similar_incidents(_incident) do
-    # This would query recent incidents for patterns
-    # For now, return empty list
-    []
+  defp find_similar_incidents(incident, state) do
+    # Query recent incidents (last 24 hours) for similar patterns
+    cutoff_time = System.system_time(:millisecond) - (24 * 60 * 60 * 1000)
+
+    # Combine active incidents and recent history
+    all_recent = Map.values(state.active_incidents) ++
+                 Enum.filter(state.response_history, &(&1.timestamp >= cutoff_time))
+
+    recent_incidents = Enum.filter(all_recent, fn existing_incident ->
+      existing_incident.timestamp >= cutoff_time and existing_incident.id != incident.id
+    end)
+
+    # Find incidents with same type
+    same_type = Enum.filter(recent_incidents, &(&1.type == incident.type))
+
+    # Find incidents from same source IP
+    same_ip = if incident.metadata[:ip] || incident.metadata[:source_ip] do
+      target_ip = incident.metadata[:ip] || incident.metadata[:source_ip]
+      Enum.filter(recent_incidents, fn existing ->
+        existing_ip = existing.metadata[:ip] || existing.metadata[:source_ip]
+        existing_ip == target_ip
+      end)
+    else
+      []
+    end
+
+    # Find incidents targeting same user
+    same_user = if incident.metadata[:user_id] do
+      target_user = incident.metadata[:user_id]
+      Enum.filter(recent_incidents, fn existing ->
+        existing.metadata[:user_id] == target_user
+      end)
+    else
+      []
+    end
+
+    # Find incidents targeting same endpoint
+    same_endpoint = if incident.metadata[:endpoint] do
+      target_endpoint = incident.metadata[:endpoint]
+      Enum.filter(recent_incidents, fn existing ->
+        existing.metadata[:endpoint] == target_endpoint
+      end)
+    else
+      []
+    end
+
+    %{
+      same_type: same_type,
+      same_ip: same_ip,
+      same_user: same_user,
+      same_endpoint: same_endpoint,
+      pattern_score: calculate_pattern_score(same_type, same_ip, same_user, same_endpoint)
+    }
+  rescue
+    error ->
+      Logger.error("Error finding similar incidents: #{inspect(error)}")
+      %{same_type: [], same_ip: [], same_user: [], same_endpoint: [], pattern_score: 0.0}
+  end
+
+  defp calculate_pattern_score(same_type, same_ip, same_user, same_endpoint) do
+    # Calculate a pattern score based on similar incidents
+    type_score = length(same_type) * 0.3
+    ip_score = length(same_ip) * 0.4
+    user_score = length(same_user) * 0.2
+    endpoint_score = length(same_endpoint) * 0.1
+
+    min(1.0, (type_score + ip_score + user_score + endpoint_score) / 10.0)
   end
 
   defp recommend_actions(incident) do
@@ -549,13 +612,69 @@ defmodule PrismaticWeb.Security.IncidentResponse do
   end
 
   defp disable_api_endpoint(endpoint) do
-    # This would integrate with Phoenix router
+    # Disable API endpoint by adding it to a blocked endpoints ETS table
     Logger.warning("API endpoint disabled due to security incident", endpoint: endpoint)
+
+    # Create or update the blocked endpoints table
+    table_name = :blocked_endpoints
+    case :ets.whereis(table_name) do
+      :undefined ->
+        :ets.new(table_name, [:set, :public, :named_table])
+      _ -> :ok
+    end
+
+    # Add endpoint to blocked list with expiry timestamp (1 hour by default)
+    expiry_time = System.system_time(:millisecond) + (60 * 60 * 1000)
+    :ets.insert(table_name, {endpoint, expiry_time})
+
+    # Broadcast the endpoint disable to all nodes
+    Phoenix.PubSub.broadcast(
+      PrismaticWeb.PubSub,
+      "security:endpoint_control",
+      {:endpoint_disabled, endpoint, expiry_time}
+    )
+
+    # Schedule automatic re-enable
+    Process.send_after(self(), {:auto_enable_endpoint, endpoint}, 60 * 60 * 1000)
   end
 
   defp apply_emergency_rate_limit(endpoint) do
-    # This would apply very restrictive rate limiting
+    # Apply very restrictive emergency rate limiting to the endpoint
     Logger.warning("Emergency rate limiting applied to endpoint", endpoint: endpoint)
+
+    # Create or update the emergency rate limits table
+    table_name = :emergency_rate_limits
+    case :ets.whereis(table_name) do
+      :undefined ->
+        :ets.new(table_name, [:set, :public, :named_table])
+      _ -> :ok
+    end
+
+    # Apply extremely restrictive limits: 1 request per 10 seconds
+    emergency_config = %{
+      requests: 1,
+      window_seconds: 10,
+      burst_limit: 1,
+      applied_at: System.system_time(:millisecond),
+      expires_at: System.system_time(:millisecond) + (2 * 60 * 60 * 1000) # 2 hours
+    }
+
+    :ets.insert(table_name, {endpoint, emergency_config})
+
+    # Broadcast the rate limit change to all nodes
+    Phoenix.PubSub.broadcast(
+      PrismaticWeb.PubSub,
+      "security:rate_limit_control",
+      {:emergency_rate_limit_applied, endpoint, emergency_config}
+    )
+
+    # Notify the RateLimiter GenServer to update its configuration
+    if Process.whereis(PrismaticWeb.RateLimiter) do
+      GenServer.cast(PrismaticWeb.RateLimiter, {:apply_emergency_limit, endpoint, emergency_config})
+    end
+
+    # Schedule automatic removal of emergency limits
+    Process.send_after(self(), {:remove_emergency_rate_limit, endpoint}, 2 * 60 * 60 * 1000)
   end
 
   defp send_security_alert(severity, metadata) do

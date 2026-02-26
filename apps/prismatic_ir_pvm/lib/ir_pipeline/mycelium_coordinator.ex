@@ -452,12 +452,12 @@ defmodule IRPipeline.MyceliumCoordinator do
     end
   end
 
-  defp notify_mcp_investigation_complete(coordination_id, results) do
+  defp notify_mcp_investigation_complete(coordination_id, investigation_results) do
     topic = "investigation.completed"
 
     message = %{
       coordination_id: coordination_id,
-      result_count: map_size(results),
+      result_count: map_size(investigation_results),
       timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 

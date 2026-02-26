@@ -252,7 +252,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
   end
 
   @impl true
-  def handle_info({:synthesis_complete, %{run_id: _run_id, report_id: report_id}}, socket) do
+  def handle_info({:synthesis_complete, %{run_id: run_id, report_id: report_id}}, socket) do
     # Investigation complete - load the real report
     session_id = socket.assigns.session_id
     investigation_type = String.to_existing_atom(socket.assigns.investigation_type)
@@ -310,7 +310,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
   end
 
   @impl true
-  def handle_info({:synthesis_failed, %{run_id: _run_id, reason: reason}}, socket) do
+  def handle_info({:synthesis_failed, %{run_id: run_id, reason: reason}}, socket) do
     session_id = socket.assigns.session_id
     investigation_type = String.to_existing_atom(socket.assigns.investigation_type)
 
@@ -971,7 +971,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
   # Private Functions - Validation
   # ============================================================================
 
-  defp validate_input("", _type), do: {:error, "Please enter a target for investigation"}
+  defp validate_input("", type), do: {:error, "Please enter a target for investigation"}
   defp validate_input(_input, ""), do: {:error, "Please select investigation type"}
 
   defp validate_input(input, "email") do

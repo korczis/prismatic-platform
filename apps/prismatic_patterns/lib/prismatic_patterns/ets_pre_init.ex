@@ -226,7 +226,7 @@ defmodule PrismaticPatterns.ETSPreInit do
 
   defp create_table(name, options) do
     try do
-      table_ref = :ets.new(name, options)
+      _table_ref = :ets.new(name, options)
       Logger.debug("Created ETS table #{name} with options #{inspect(options)}")
 
       # Verify table was created correctly

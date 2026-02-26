@@ -171,7 +171,7 @@ defmodule PrismaticApi.Plugs.ParamCoercion do
     coerce_to_type(value, type)
   end
 
-  defp coerce_value(value, _spec) do
+  defp coerce_value(value, spec) do
     {:ok, coerce_value_auto(value)}
   end
 

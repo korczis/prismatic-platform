@@ -182,7 +182,7 @@ defmodule PrismaticPatterns.MultiModeStartup do
   end
 
   defp custom_mode_children(mode) do
-    Logger.warn("Unknown startup mode: #{mode}, using minimal configuration")
+    Logger.warning("Unknown startup mode: #{mode}, using minimal configuration")
     minimal_mode_children()
   end
 

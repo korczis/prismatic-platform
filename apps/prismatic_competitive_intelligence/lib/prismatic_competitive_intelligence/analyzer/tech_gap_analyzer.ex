@@ -98,7 +98,7 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer.TechGapAnalyzer do
     end
   end
 
-  defp identify_technology_clusters(domain) do
+  defp identify_technology_clusters(_domain) do
     # Simulate technology clustering analysis
     [
       %{
@@ -125,7 +125,7 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer.TechGapAnalyzer do
     ]
   end
 
-  defp identify_patent_gaps(domain) do
+  defp identify_patent_gaps(_domain) do
     [
       %{
         gap_area: :quantum_resistant_algorithms,
@@ -148,7 +148,7 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer.TechGapAnalyzer do
     ]
   end
 
-  defp detect_emerging_tech_patents(domain) do
+  defp detect_emerging_tech_patents(_domain) do
     [
       %{
         technology: :neuromorphic_security,
@@ -167,7 +167,7 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer.TechGapAnalyzer do
     ]
   end
 
-  defp analyze_skill_demands(domain) do
+  defp analyze_skill_demands(_domain) do
     %{
       high_demand_skills: [:machine_learning, :quantum_computing, :cloud_security],
       emerging_skills: [:quantum_cryptography, :edge_ai, :zero_trust_architecture],
@@ -180,7 +180,7 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer.TechGapAnalyzer do
     }
   end
 
-  defp analyze_tech_hiring(domain) do
+  defp analyze_tech_hiring(_domain) do
     %{
       hiring_volume_trend: :increasing,
       key_roles: [:ai_researcher, :security_architect, :quantum_scientist],
@@ -194,7 +194,7 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer.TechGapAnalyzer do
     }
   end
 
-  defp analyze_competitive_hiring_patterns(domain) do
+  defp analyze_competitive_hiring_patterns(_domain) do
     %{
       talent_wars: [:ai_researchers, :quantum_experts, :cloud_architects],
       poaching_patterns: %{
@@ -206,7 +206,7 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer.TechGapAnalyzer do
     }
   end
 
-  defp identify_talent_gaps(domain) do
+  defp identify_talent_gaps(_domain) do
     [
       %{
         skill_area: :quantum_security_expertise,
@@ -225,7 +225,7 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer.TechGapAnalyzer do
     ]
   end
 
-  defp analyze_rd_spending(domain) do
+  defp analyze_rd_spending(_domain) do
     %{
       industry_average: "$2.1B annually",
       spending_trend: :increasing,
@@ -244,7 +244,7 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer.TechGapAnalyzer do
     }
   end
 
-  defp analyze_tech_investments(domain) do
+  defp analyze_tech_investments(_domain) do
     %{
       total_investment: "$15.2B in 2025",
       investment_categories: %{
@@ -262,7 +262,7 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer.TechGapAnalyzer do
     }
   end
 
-  defp analyze_tech_acquisitions(domain) do
+  defp analyze_tech_acquisitions(_domain) do
     %{
       acquisition_trend: :accelerating,
       target_categories: [:ai_startups, :cloud_security, :quantum_research],
@@ -275,7 +275,7 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer.TechGapAnalyzer do
     }
   end
 
-  defp identify_investment_gaps(domain) do
+  defp identify_investment_gaps(_domain) do
     [
       %{
         gap_area: :quantum_security_research,
@@ -304,7 +304,7 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer.TechGapAnalyzer do
     }
   end
 
-  defp identify_gaps_from_combined_data(combined_data) do
+  defp identify_gaps_from_combined_data(_combined_data) do
     # Cross-reference gaps from different analyses
     [
       %{
@@ -364,7 +364,7 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer.TechGapAnalyzer do
     end
   end
 
-  defp extract_technology_trends(analyses) do
+  defp extract_technology_trends(_analyses) do
     # Extract and combine technology trends from all analyses
     %{
       emerging_technologies: [:quantum_computing, :edge_ai, :neuromorphic_computing],

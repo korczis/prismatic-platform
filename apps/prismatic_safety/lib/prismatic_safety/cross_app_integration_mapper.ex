@@ -1,4 +1,4 @@
-defmodule Prismatic.Safety.CrossAppIntegrationMapper do
+defmodule PrismaticSafety.CrossAppIntegrationMapper do
   @moduledoc """
   Cross-App Integration Mapper - Comprehensive system dependency and data flow analysis.
 

@@ -158,7 +158,7 @@ unless Code.ensure_loaded?(Redix) do
     @spec command(conn :: pid(), command :: [binary()]) :: {:ok, term()} | {:error, term()}
     def command(conn, command)
 
-    def command(_conn, command) when is_list(command) do
+    def command(conn, command) when is_list(command) do
       ensure_tables()
       cleanup_expired()
       execute_command(command)

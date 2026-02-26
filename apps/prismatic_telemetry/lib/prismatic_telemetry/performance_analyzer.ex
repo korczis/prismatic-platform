@@ -710,16 +710,16 @@ defmodule PrismaticTelemetry.PerformanceAnalyzer do
       |> Enum.frequencies()
 
     overall_trend = cond do
-      Map.get(trend_counts, :degrading, 0) > Map.size(component_analyses) / 3 -> :system_degrading
-      Map.get(trend_counts, :improving, 0) > Map.size(component_analyses) / 2 -> :system_improving
-      Map.get(trend_counts, :stable, 0) > Map.size(component_analyses) / 2 -> :system_stable
+      Map.get(trend_counts, :degrading, 0) > map_size(component_analyses) / 3 -> :system_degrading
+      Map.get(trend_counts, :improving, 0) > map_size(component_analyses) / 2 -> :system_improving
+      Map.get(trend_counts, :stable, 0) > map_size(component_analyses) / 2 -> :system_stable
       true -> :system_mixed
     end
 
     %{
       overall_trend: overall_trend,
       trend_distribution: trend_counts,
-      components_analyzed: Map.size(component_analyses)
+      components_analyzed: map_size(component_analyses)
     }
   end
 

@@ -405,7 +405,7 @@ defmodule Prismatic.OSINT.MeilisearchConfig do
     |> maybe_add(:facets, Keyword.get(opts, :facets))
   end
 
-  defp maybe_add(payload, _key, nil), do: payload
+  defp maybe_add(payload, key, nil), do: payload
   defp maybe_add(payload, key, value), do: Map.put(payload, key, value)
 
   @doc """

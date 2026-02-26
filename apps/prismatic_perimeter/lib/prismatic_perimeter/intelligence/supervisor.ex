@@ -48,7 +48,7 @@ defmodule PrismaticPerimeter.Intelligence.Supervisor do
   end
 
   @impl Supervisor
-  def init(_opts) do
+  def init(opts) do
     children = [
       # Threat Intelligence Aggregator
       # Multi-source threat correlation with time-aware analysis

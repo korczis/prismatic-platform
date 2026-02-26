@@ -152,13 +152,13 @@ defmodule Prismatic.Issues.PipelineIntegration do
   end
 
   @impl true
-  def handle_call({:register_trigger, from, to, pipeline_id}, _from, state) do
+  def handle_call({:register_trigger, from, to, pipeline_id}, from, state) do
     new_triggers = Map.put(state.triggers, {from, to}, pipeline_id)
     {:reply, :ok, %{state | triggers: new_triggers}}
   end
 
   @impl true
-  def handle_call({:unregister_trigger, from, to}, _from, state) do
+  def handle_call({:unregister_trigger, from, to}, from, state) do
     new_triggers = Map.delete(state.triggers, {from, to})
     {:reply, :ok, %{state | triggers: new_triggers}}
   end
@@ -215,7 +215,7 @@ defmodule Prismatic.Issues.PipelineIntegration do
   end
 
   @impl true
-  def handle_call({:handle_transition, issue, from_status, to_status}, _from, state) do
+  def handle_call({:handle_transition, issue, from_status, to_status}, from, state) do
     # Find matching trigger
     pipeline_id =
       Map.get(state.triggers, {from_status, to_status}) ||

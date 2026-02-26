@@ -86,7 +86,7 @@ defmodule PrismaticAiAlignmentCore.Traits.EpistemicAware do
           {:ok, %{status: status, structural: structural, logical: logical, formal: formal}}
         end
       ...>
-        def confidence_with_decay(%__MODULE__{}, belief, _opts) do
+        def confidence_with_decay(%__MODULE__{}, belief, opts) do
           age_ms = System.system_time(:millisecond) - Map.get(belief, :timestamp, System.system_time(:millisecond))
           decay_rate = 0.95
           confidence = Map.get(belief, :confidence, 1.0)

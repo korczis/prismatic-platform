@@ -23,7 +23,7 @@ defmodule PrismaticCompetitiveIntelligence.Monitor.Analyzer do
   end
 
   # Private change detection functions
-  defp detect_pricing_changes(vendor, new_data) do
+  defp detect_pricing_changes(vendor, _new_data) do
     # Simulate pricing change detection
     if :rand.uniform(100) < 15 do  # 15% chance of pricing change
       %{
@@ -41,7 +41,7 @@ defmodule PrismaticCompetitiveIntelligence.Monitor.Analyzer do
     end
   end
 
-  defp detect_product_changes(vendor, new_data) do
+  defp detect_product_changes(vendor, _new_data) do
     # Simulate product change detection
     if :rand.uniform(100) < 8 do  # 8% chance of product change
       %{
@@ -58,7 +58,7 @@ defmodule PrismaticCompetitiveIntelligence.Monitor.Analyzer do
     end
   end
 
-  defp detect_strategic_changes(vendor, new_data) do
+  defp detect_strategic_changes(vendor, _new_data) do
     # Simulate strategic change detection
     if :rand.uniform(100) < 5 do  # 5% chance of strategic change
       %{
@@ -75,7 +75,7 @@ defmodule PrismaticCompetitiveIntelligence.Monitor.Analyzer do
     end
   end
 
-  defp detect_personnel_changes(vendor, new_data) do
+  defp detect_personnel_changes(vendor, _new_data) do
     # Simulate personnel change detection
     if :rand.uniform(100) < 10 do  # 10% chance of personnel change
       %{

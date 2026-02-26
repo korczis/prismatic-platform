@@ -31,7 +31,7 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer.PatternRecognizer do
     }
   end
 
-  defp identify_behavioral_patterns(vendor, historical_data) do
+  defp identify_behavioral_patterns(_vendor, _historical_data) do
     [
       %{
         pattern_type: :pricing_response,
@@ -136,7 +136,7 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer.PatternRecognizer do
     all_weaknesses
   end
 
-  defp cluster_weakness_patterns(weakness_analyses) do
+  defp cluster_weakness_patterns(_weakness_analyses) do
     # Simplified clustering based on weakness categories
     %{
       product_related: [:product_gaps, :feature_limitations, :technology_debt],
@@ -146,7 +146,7 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer.PatternRecognizer do
     }
   end
 
-  defp assess_exploitation_patterns(weakness_analyses) do
+  defp assess_exploitation_patterns(_weakness_analyses) do
     # Assess how difficult it would be to exploit common weakness patterns
     %{
       easy_targets: [:pricing_vulnerability, :feature_gaps],

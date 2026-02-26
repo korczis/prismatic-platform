@@ -171,6 +171,6 @@ defmodule PrismaticApi.Plugs.Pagination do
     end
   end
 
-  defp parse_positive_integer(value, _default) when is_integer(value) and value > 0, do: value
+  defp parse_positive_integer(value, default) when is_integer(value) and value > 0, do: value
   defp parse_positive_integer(_value, default), do: default
 end

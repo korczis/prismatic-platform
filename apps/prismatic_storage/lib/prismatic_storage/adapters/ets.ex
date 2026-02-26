@@ -150,7 +150,7 @@ defmodule PrismaticStorage.Adapters.Ets do
 
   """
   @spec get(t(), key(), opts()) :: {:ok, value()} | {:error, :not_found}
-  def get(%__MODULE__{table: table} = adapter, key, _opts \\ []) do
+  def get(%__MODULE__{table: table} = adapter, key, opts \\ []) do
     case :ets.lookup(table, key) do
       [{^key, value, expires_at}] ->
         if expired?(expires_at) do
@@ -208,7 +208,7 @@ defmodule PrismaticStorage.Adapters.Ets do
 
   """
   @spec delete(t(), key(), opts()) :: :ok
-  def delete(%__MODULE__{table: table} = adapter, key, _opts \\ []) do
+  def delete(%__MODULE__{table: table} = adapter, key, opts \\ []) do
     :ets.delete(table, key)
     update_metrics(adapter, :operation)
     :ok
@@ -228,7 +228,7 @@ defmodule PrismaticStorage.Adapters.Ets do
 
   """
   @spec get_batch(t(), [key()], opts()) :: {:ok, [{key(), value()}]} | {:error, term()}
-  def get_batch(%__MODULE__{table: table} = adapter, keys, _opts \\ []) when is_list(keys) do
+  def get_batch(%__MODULE__{table: table} = adapter, keys, opts \\ []) when is_list(keys) do
     now = System.system_time(:millisecond)
 
     results =
@@ -415,7 +415,7 @@ defmodule PrismaticStorage.Adapters.Ets do
   end
 
   @spec query(term(), term(), term()) :: term()
-  def query(_adapter, _query_spec, _opts) do
+  def query(adapter, _query_spec, _opts) do
     {:error, :unsupported_query}
   end
 

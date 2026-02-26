@@ -43,7 +43,7 @@ defmodule PrismaticDd.Application do
       PrismaticDd.Scheduler
     ]
 
-    opts = [strategy: :one_for_one, name: PrismaticDd.Supervisor]
+    opts = [strategy: :rest_for_one, name: PrismaticDd.Supervisor]
     Supervisor.start_link(children, opts)
   end
 

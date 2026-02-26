@@ -43,6 +43,7 @@ defmodule PrismaticSupervisor do
   alias PrismaticSupervisor.DependencyResolver
   alias PrismaticSupervisor.DomainSupervisor
   alias PrismaticSupervisor.HealthMonitor
+  alias PrismaticSupervisor.PlatformCoordinator
 
   @typedoc "Platform status summary"
   @type platform_status :: %{
@@ -219,5 +220,62 @@ defmodule PrismaticSupervisor do
   @spec domain_summary() :: [{AutoDiscovery.domain(), non_neg_integer()}]
   def domain_summary do
     AutoDiscovery.domain_summary()
+  end
+
+  @doc """
+  Get the overall platform health score.
+
+  Returns a comprehensive score from 0.0 to 1.0 with tier breakdowns,
+  including Tier 1 (core infrastructure) and Tier 2 (critical services).
+
+  ## Examples
+
+      iex> PrismaticSupervisor.platform_health_score()
+      %{
+        overall_score: 0.95,
+        tier_scores: %{tier1: 1.0, tier2: 0.91, tier3: 1.0},
+        tier_counts: %{tier1: %{healthy: 8, total: 8}, tier2: %{healthy: 20, total: 22}},
+        last_updated: ~U[2026-02-26 10:30:00Z]
+      }
+  """
+  @spec platform_health_score() :: PlatformCoordinator.platform_health_score()
+  def platform_health_score do
+    PlatformCoordinator.platform_health_score()
+  end
+
+  @doc """
+  Get a breakdown of applications by tier.
+
+  ## Examples
+
+      iex> PrismaticSupervisor.tier_breakdown()
+      %{
+        tier1: [:prismatic, :prismatic_core, :prismatic_web, ...],
+        tier2: [:prismatic_osint_core, :prismatic_perimeter, ...]
+      }
+  """
+  @spec tier_breakdown() :: %{PlatformCoordinator.tier() => [atom()]}
+  def tier_breakdown do
+    PlatformCoordinator.tier_breakdown()
+  end
+
+  @doc """
+  Force a refresh of platform health data.
+
+  Triggers an immediate health check across all tiers.
+  """
+  @spec refresh_health() :: :ok
+  def refresh_health do
+    PlatformCoordinator.refresh_health()
+  end
+
+  @doc """
+  Get detailed health information for all applications.
+
+  Returns the same data as health/0 but with additional platform coordination details.
+  """
+  @spec detailed_health() :: %{atom() => map()}
+  def detailed_health do
+    PlatformCoordinator.detailed_health()
   end
 end

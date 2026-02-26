@@ -105,7 +105,7 @@ defmodule Prismatic.Investigations.PDFExporter do
     end
   end
 
-  def generate_pdf(nil, _opts) do
+  def generate_pdf(nil, opts) do
     {:error, :report_not_found}
   end
 

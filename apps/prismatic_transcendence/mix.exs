@@ -1,8 +1,8 @@
 defmodule PrismaticTranscendence.MixProject do
   use Mix.Project
 
-  @version "1.0.0"
-  @description "L4 Transcendence Engine for ARCHER SUPREME Double Extra Mile"
+  @version "2.0.0"
+  @description "L4 Transcendence Engine + OMEGA KILO Market Intelligence - COSMIC CLEARANCE Authority"
 
   def project do
     [
@@ -96,6 +96,7 @@ defmodule PrismaticTranscendence.MixProject do
       ],
       groups_for_modules: [
         "Core Engine": [
+          PrismaticTranscendence,
           PrismaticTranscendence.QualityParadigmEvolver,
           PrismaticTranscendence.Application
         ],
@@ -103,6 +104,9 @@ defmodule PrismaticTranscendence.MixProject do
           PrismaticTranscendence.TemporalCoherenceAnalyzer,
           PrismaticTranscendence.SemanticEntropyCalculator,
           PrismaticTranscendence.AnticipationEngine
+        ],
+        "OMEGA KILO Market Intelligence": [
+          PrismaticTranscendence.MarketIntelligenceTranscendence
         ],
         "Support Modules": [
           PrismaticTranscendence.QualityDimensionDiscovery,
@@ -127,11 +131,18 @@ defmodule PrismaticTranscendence.MixProject do
       # L4 Transcendence specific
       "transcendence.start": ["run -e PrismaticTranscendence.QualityParadigmEvolver.start_link()"],
       "transcendence.status": [
-        "run -e PrismaticTranscendence.QualityParadigmEvolver.get_transcendence_status() |> IO.inspect()"
+        "run -e PrismaticTranscendence.get_comprehensive_transcendence_status() |> IO.inspect()"
       ],
       "transcendence.evolve": [
         "run -e PrismaticTranscendence.QualityParadigmEvolver.discover_dimensions() |> IO.inspect()"
-      ]
+      ],
+
+      # OMEGA KILO Market Intelligence
+      "transcendence.market": ["transcendence.market"],
+      "market.deploy": ["transcendence.market deploy"],
+      "market.forecast": ["transcendence.market forecast"],
+      "market.supremacy": ["transcendence.market supremacy"],
+      "market.status": ["transcendence.market status"]
     ]
   end
 

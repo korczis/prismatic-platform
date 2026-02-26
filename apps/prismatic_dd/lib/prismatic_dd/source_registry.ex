@@ -223,6 +223,11 @@ defmodule PrismaticDd.SourceRegistry do
   @impl true
   def init(_opts) do
     create_tables()
+
+    # Scan and re-register all DD source modules on startup
+    # This handles the case where SourceRegistry crashes and restarts
+    scan_and_register_modules()
+
     source_count = :ets.info(@sources_table, :size)
     Logger.info("[DD.SourceRegistry] Started with #{source_count} sources")
     {:ok, %{}}
@@ -363,6 +368,34 @@ defmodule PrismaticDd.SourceRegistry do
 
     if :ets.info(@groups_table) == :undefined do
       :ets.new(@groups_table, [:named_table, :public, :bag, {:read_concurrency, true}])
+    end
+  end
+
+  defp scan_and_register_modules do
+    try do
+      # Scan all loaded modules for DD sources
+      :code.all_loaded()
+      |> Enum.filter(fn {module, _} ->
+        module_name = Atom.to_string(module)
+        String.starts_with?(module_name, "Elixir.PrismaticDd.Sources.")
+      end)
+      |> Enum.each(fn {module, _} ->
+        # Check if module implements Source behaviour and has configuration
+        if function_exported?(module, :__dd_source_config__, 0) do
+          try do
+            config = apply(module, :__dd_source_config__, [])
+            register_source_internal(module, config)
+            build_group_index(config)
+            Logger.debug("[DD.SourceRegistry] Re-registered source: #{config.slug}")
+          rescue
+            e ->
+              Logger.warning("[DD.SourceRegistry] Failed to re-register #{inspect(module)}: #{inspect(e)}")
+          end
+        end
+      end)
+    rescue
+      e ->
+        Logger.warning("[DD.SourceRegistry] Module scanning failed: #{inspect(e)}")
     end
   end
 

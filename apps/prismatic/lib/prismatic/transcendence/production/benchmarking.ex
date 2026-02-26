@@ -1717,7 +1717,7 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
     :ok
   end
 
-  defp validate_component(_invalid_component) do
+  defp validate_component(invalid_component) do
     {:error, :invalid_component}
   end
 

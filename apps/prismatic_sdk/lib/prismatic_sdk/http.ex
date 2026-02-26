@@ -183,7 +183,7 @@ defmodule PrismaticSDK.HTTP do
   """
   @spec success_status?(integer()) :: boolean()
   def success_status?(status) when status >= 200 and status < 300, do: true
-  def success_status?(_status), do: false
+  def successstatus?(_status), do: false
 
   @doc """
   Determines if a status code represents a client error.

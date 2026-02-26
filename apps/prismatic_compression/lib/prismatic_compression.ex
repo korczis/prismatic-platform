@@ -111,7 +111,7 @@ defmodule PrismaticCompression do
     end
   end
 
-  def compress(_document, _level, _opts), do: {:error, :invalid_input}
+  def compress(_document, level, opts), do: {:error, :invalid_input}
 
   @doc """
   Compresses this module's own documentation (self-referential compression).

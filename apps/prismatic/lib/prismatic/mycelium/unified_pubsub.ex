@@ -656,7 +656,7 @@ defmodule Prismatic.Mycelium.UnifiedPubSub do
   def list_subcategories(:signals), do: @signal_types
   def list_subcategories(:agents), do: @agent_events
   def list_subcategories(:mcp), do: @mcp_subcategories
-  def list_subcategories(_category), do: []
+  def list_subcategories(category), do: []
 
   @doc """
   Check if a category is valid.

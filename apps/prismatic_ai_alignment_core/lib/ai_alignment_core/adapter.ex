@@ -24,8 +24,8 @@ defmodule PrismaticAiAlignmentCore.Adapter do
 
         # Required SafetyCheckable callbacks
         def check_safety(_adapter, _subject, _opts), do: {:ok, %{safe: true}}
-        def register_constraint(_adapter, _spec, _opts), do: {:ok, :registered}
-        def halt_on_violation(_adapter, _violation, _opts), do: :ok
+        def register_constraint(adapter, spec, opts), do: {:ok, :registered}
+        def halt_on_violation(adapter, _violation, opts), do: :ok
       end
 
   ## Compile-time Verification

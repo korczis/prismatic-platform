@@ -321,7 +321,7 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
     suggestions
   end
 
-  defp identify_key_relationships(_intelligence) do
+  defp identify_key_relationships(intelligence) do
     %{
       agent_to_knowledge: "Agents reference knowledge base for decision making",
       reports_to_strategy: "Reports inform strategic planning and decisions",

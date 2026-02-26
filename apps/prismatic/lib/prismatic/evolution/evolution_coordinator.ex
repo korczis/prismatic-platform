@@ -775,7 +775,7 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
   end
 
   @spec check_subsystem_health(subsystem_id(), module()) :: health_status()
-  defp check_subsystem_health(_subsystem_id, module) do
+  defp check_subsystem_health(subsystem_id, module) do
     try do
       cond do
         Process.whereis(module) == nil ->
@@ -799,7 +799,7 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
   end
 
   @spec default_evolution_plan(subsystem_id()) :: map()
-  defp default_evolution_plan(_subsystem_id) do
+  defp default_evolution_plan(subsystem_id) do
     %{
       validation_fn: fn _ -> true end,
       fitness_fn: fn _ -> 1.0 end,

@@ -302,7 +302,7 @@ defmodule PrismaticAlgorithms.Counterfactual do
     end
   end
 
-  defp validate_constraints(_constraints, _n_features) do
+  defp validateconstraints(_constraints, _n_features) do
     {:error, "constraints must be a map"}
   end
 

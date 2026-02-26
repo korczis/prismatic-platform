@@ -295,7 +295,7 @@ defmodule PrismaticOsintSources.Adapters.Global.Onyphe do
         metadata: %{
           provider: "onyphe",
           ip: ip,
-          total_results: total,
+          totalresults: total,
           result_count: count,
           categories: categories,
           asn: asn_info,
@@ -342,7 +342,7 @@ defmodule PrismaticOsintSources.Adapters.Global.Onyphe do
         metadata: %{
           provider: "onyphe",
           domain: domain,
-          total_results: total,
+          totalresults: total,
           result_count: count,
           categories: categories,
           subdomain_count: length(subdomains),

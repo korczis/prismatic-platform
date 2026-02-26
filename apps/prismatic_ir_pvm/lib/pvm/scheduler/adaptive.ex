@@ -257,7 +257,7 @@ defmodule PVM.Scheduler.Adaptive do
         last_execution_time: nil
       },
       learning_data: [],
-      strategy_history: StrategySelector.new_history(),
+      strategy_history: StrategySelector.newhistory(),
       execution_history: :queue.new()
     }
 

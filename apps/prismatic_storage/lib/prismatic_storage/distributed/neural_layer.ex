@@ -477,7 +477,7 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
     end
   end
 
-  defp predict_topology_ga(_model, features, model_name) do
+  defp predict_topology_ga(model, features, model_name) do
     # Simplified GA prediction - in real implementation would run GA
     node_count = Map.get(features, :node_count, 1)
 

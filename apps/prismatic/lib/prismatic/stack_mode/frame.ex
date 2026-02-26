@@ -184,7 +184,7 @@ defmodule Prismatic.StackMode.Frame do
     end
   end
 
-  def add_checkpoint_tag(%__MODULE__{}, _tag) do
+  def add_checkpointtag(%__MODULE__{}, _tag) do
     {:error, :invalid_tag}
   end
 

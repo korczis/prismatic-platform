@@ -30,7 +30,7 @@ defprotocol PrismaticAiAlignmentCore.Protocols.DecisionProtocol do
           {:ok, envelope}
         end
 
-        def unwrap(_adapter, envelope) do
+        def unwrap(adapter, envelope) do
           {:ok, envelope.decision, Map.delete(envelope, :decision)}
         end
       end

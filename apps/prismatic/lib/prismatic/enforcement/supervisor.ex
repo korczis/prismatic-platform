@@ -42,7 +42,7 @@ defmodule Prismatic.Enforcement.Supervisor do
   end
 
   @impl Supervisor
-  def init(_opts) do
+  def init(opts) do
     Logger.info("[Enforcement.Supervisor] Starting ABSOLUTE ENFORCEMENT system")
     Logger.info("[Enforcement.Supervisor] 'TOHLE SE JIZ NESMI NIKDY STAT' - ENFORCED")
 

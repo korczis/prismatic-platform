@@ -82,7 +82,7 @@ defmodule PrismaticWeb.Audio.Buffer do
     end
   end
 
-  def ready?(_buffer), do: false
+  def ready?(buffer), do: false
 
   @doc """
   Check if buffer has any data.

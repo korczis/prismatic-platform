@@ -42,7 +42,7 @@ defmodule PrismaticInnovationPipeline.Application do
   require Logger
 
   @doc false
-  def start(_type, _args) do
+  def start(type, _args) do
     Logger.info("Starting Innovation Pipeline Application - OMEGA JULIET SQUAD")
 
     children = [
@@ -314,7 +314,7 @@ defmodule PrismaticInnovationPipeline.Application do
         Logger.info("#{inspect(component)} shutdown complete")
       rescue
         error ->
-          Logger.warn("#{inspect(component)} shutdown error: #{inspect(error)}")
+          Logger.warning("#{inspect(component)} shutdown error: #{inspect(error)}")
       end
     end)
 

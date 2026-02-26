@@ -729,7 +729,7 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
   # Private Implementation - Spec Building
   # ============================================================================
 
-  defp build_genserver_spec(name, state_spec, callbacks, _opts) do
+  defp build_genserver_spec(name, state_spec, callbacks, opts) do
     %{
       name: name,
       type: :genserver,
@@ -1133,7 +1133,7 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
     end
   end
 
-  defp calculate_quality_score(source_code, _spec) do
+  defp calculate_quality_score(source_code, spec) do
     # Simple quality scoring based on code characteristics
     lines = String.split(source_code, "\n")
     line_count = length(lines)

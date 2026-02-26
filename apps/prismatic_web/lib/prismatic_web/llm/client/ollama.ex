@@ -364,7 +364,7 @@ defmodule PrismaticWeb.LLM.Client.Ollama do
     |> Map.merge(Map.get(request, :options) || %{})
   end
 
-  defp maybe_put(map, _key, nil), do: map
+  defp maybe_put(map, key, nil), do: map
   defp maybe_put(map, key, value), do: Map.put(map, key, value)
 
   defp handle_stream_chunk(data, callback) do

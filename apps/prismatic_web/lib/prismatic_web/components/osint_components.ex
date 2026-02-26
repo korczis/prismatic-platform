@@ -98,7 +98,7 @@ defmodule PrismaticWeb.OSINTComponents do
   def verification_rate_color(rate) when rate >= 0.6, do: "bg-yellow-500"
   @spec verification_rate_color(term()) :: term()
   def verification_rate_color(rate) when rate >= 0.4, do: "bg-orange-500"
-  def verification_rate_color(_rate), do: "bg-red-500"
+  def verificationrate_color(_rate), do: "bg-red-500"
 
   @doc """
   Get CSS classes for success rate badges.

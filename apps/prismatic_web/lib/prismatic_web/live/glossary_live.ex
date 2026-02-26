@@ -971,7 +971,7 @@ defmodule PrismaticWeb.GlossaryLive do
   defp filter_by_complexity(terms, level), do: Enum.filter(terms, &(&1.complexity == level))
 
   @spec maybe_add_opt(keyword(), atom(), String.t()) :: keyword()
-  defp maybe_add_opt(opts, _key, ""), do: opts
+  defp maybe_add_opt(opts, key, ""), do: opts
   defp maybe_add_opt(opts, key, value), do: Keyword.put(opts, key, value)
 
   # ---------------------------------------------------------------------------

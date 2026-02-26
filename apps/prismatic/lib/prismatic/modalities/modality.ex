@@ -152,7 +152,7 @@ defmodule Prismatic.Modalities.AgentModality do
     value in allowed
   end
 
-  def valid?(_modality), do: true
+  def valid?(modality), do: true
 
   @doc """
   Converts modality to a map for serialization.

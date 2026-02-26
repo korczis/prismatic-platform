@@ -153,7 +153,7 @@ defmodule Prismatic.Trust.DecayModel do
   def trust_level(trust) when trust >= 0.50, do: :medium
   @spec trust_level(term()) :: term()
   def trust_level(trust) when trust >= 0.20, do: :low
-  def trust_level(_trust), do: :critical
+  def trust_level(trust), do: :critical
 
   @doc """
   Calculates trust half-life (days until trust drops to 50%).

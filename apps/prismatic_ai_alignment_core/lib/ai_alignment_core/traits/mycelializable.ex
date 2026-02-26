@@ -67,7 +67,7 @@ defmodule PrismaticAiAlignmentCore.Traits.Mycelializable do
           {:ok, merged}
         end
       ...>
-        def resolve_conflicts(%__MODULE__{}, conflicts, _opts) do
+        def resolve_conflicts(%__MODULE__{}, conflicts, opts) do
           # Resolve using timestamp ordering
           resolution = Enum.map(conflicts, fn {_key, versions} ->
             Enum.max_by(versions, & &1.timestamp)

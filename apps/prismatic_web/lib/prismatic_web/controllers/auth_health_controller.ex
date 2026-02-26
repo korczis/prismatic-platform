@@ -393,7 +393,7 @@ defmodule PrismaticWeb.AuthHealthController do
     "Token cleanup running on schedule."
   end
 
-  defp rate_limit_recommendation(:critical, _attack) do
+  defp rate_limit_recommendation(:critical, attack) do
     "CRITICAL: High rate limit block count. Active attack likely in progress. Review blocked IPs and consider firewall rules."
   end
 

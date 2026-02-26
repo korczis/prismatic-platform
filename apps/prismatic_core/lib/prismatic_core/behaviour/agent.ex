@@ -254,8 +254,8 @@ defmodule PrismaticCore.Behaviour.Agent do
       @behaviour PrismaticCore.Behaviour.Agent
 
       # Default implementations for optional callbacks
-      def coordinate(_agent, _other_agents, _task), do: {:error, :not_supported}
-      def delegate(_agent, _target_agent, _task), do: {:error, :not_supported}
+      def coordinate(_agent, _other_agents, task), do: {:error, :not_supported}
+      def delegate(_agent, _target_agent, task), do: {:error, :not_supported}
 
       # Allow overriding
       defoverridable coordinate: 3, delegate: 3
@@ -285,7 +285,7 @@ defmodule PrismaticCore.Behaviour.Agent do
     end
   end
 
-  def validate_task(_task), do: {:error, :invalid_task_format}
+  def validatetask(_task), do: {:error, :invalid_task_format}
 
   @doc """
   Utility function to build a standardized task response.

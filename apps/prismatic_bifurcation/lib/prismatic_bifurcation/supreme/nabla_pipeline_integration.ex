@@ -226,7 +226,7 @@ defmodule PrismaticBifurcation.Supreme.NABLAPipelineIntegration do
     {new_state, result}
   end
 
-  defp process_level(:l1_belief_formation, state, _detection, _context) do
+  defp process_level(:l1_belief_formation, state, detection, _context) do
     # L1: Form initial beliefs from raw signals
     beliefs =
       state.beliefs

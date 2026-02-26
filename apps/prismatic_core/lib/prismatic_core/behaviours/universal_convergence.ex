@@ -281,7 +281,7 @@ defmodule PrismaticCore.Behaviours.UniversalConvergence do
       Get the convergence domain.
       """
       @impl PrismaticCore.Behaviours.UniversalConvergence
-      def domain(_state), do: unquote(domain)
+      def domain(state), do: unquote(domain)
 
       defoverridable reset: 1, diagnostics: 1, estimate_remaining: 1, domain: 1
     end

@@ -128,7 +128,7 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Simulator do
     end
 
     @impl true
-    def step(_iteration, %__MODULE__{} = state) do
+    def step(iteration, %__MODULE__{} = state) do
       current_idx = Enum.find_index(state.states, &(&1 == state.current_state))
       probs = Enum.at(state.transition_matrix, current_idx)
 

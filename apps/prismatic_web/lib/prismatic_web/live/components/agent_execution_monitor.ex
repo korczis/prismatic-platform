@@ -703,8 +703,8 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitor do
   defp priority_color(:low), do: "text-gray-500"
   defp priority_color(_), do: "text-gray-400"
 
-  defp status_message(:idle, _msg, _count), do: "Ready to execute"
-  defp status_message(:running, msg, _count), do: msg || "Processing..."
+  defp status_message(:idle, msg, _count), do: "Ready to execute"
+  defp status_message(:running, msg, count), do: msg || "Processing..."
   defp status_message(:completed, _msg, count), do: "Completed — #{count} findings generated"
   defp status_message(:failed, _msg, _count), do: "Execution failed"
 

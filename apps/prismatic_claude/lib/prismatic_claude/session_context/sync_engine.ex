@@ -250,7 +250,7 @@ defmodule PrismaticClaude.SessionContext.SyncEngine do
   def lock_session_section(session_id, section_or_opts, user_id \\ nil, duration_seconds \\ 300)
 
   # 2-arity: lock_session_section(session_id, opts)
-  def lock_session_section(session_id, opts, nil, _duration) when is_list(opts) do
+  def lock_session_section(session_id, opts, nil, duration) when is_list(opts) do
     section = Keyword.fetch!(opts, :section)
     user_id = Keyword.fetch!(opts, :user_id)
     duration = Keyword.get(opts, :duration_seconds, 300)

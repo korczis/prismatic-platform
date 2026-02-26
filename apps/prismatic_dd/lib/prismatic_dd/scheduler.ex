@@ -100,19 +100,22 @@ defmodule PrismaticDd.Scheduler do
     enabled = get_config(:enabled, false)
     intervals = get_config(:intervals, @default_intervals)
 
+    # Restore next run timestamps from database persistence
+    persisted_next_runs = restore_next_runs()
+
     state = %{
       enabled: enabled,
       paused: false,
       intervals: intervals,
-      next_runs: %{},
+      next_runs: persisted_next_runs,
       active_runs: MapSet.new(),
-      last_runs: %{},
+      last_runs: restore_last_runs(),
       timers: %{}
     }
 
     state =
       if enabled do
-        schedule_all(state)
+        schedule_all_with_persistence(state)
       else
         Logger.info("[DD.Scheduler] Disabled by configuration")
         state
@@ -232,6 +235,12 @@ defmodule PrismaticDd.Scheduler do
     end)
   end
 
+  defp schedule_all_with_persistence(state) do
+    Enum.reduce(state.intervals, state, fn {group, _hours}, acc ->
+      schedule_group_with_persistence(acc, group)
+    end)
+  end
+
   defp schedule_group(state, group) do
     hours = Map.get(state.intervals, group, 24)
     ms = hours * 60 * 60 * 1000
@@ -241,6 +250,43 @@ defmodule PrismaticDd.Scheduler do
 
     timer = Process.send_after(self(), {:scheduled_run, group}, ms)
     next_run = DateTime.add(DateTime.utc_now(), hours * 3600, :second)
+
+    %{
+      state
+      | timers: Map.put(state.timers, group, timer),
+        next_runs: Map.put(state.next_runs, group, next_run)
+    }
+  end
+
+  defp schedule_group_with_persistence(state, group) do
+    hours = Map.get(state.intervals, group, 24)
+    now = DateTime.utc_now()
+
+    # Check if we have a persisted next run time that's still in the future
+    persisted_next_run = Map.get(state.next_runs, group)
+
+    {next_run, delay_ms} =
+      if persisted_next_run && DateTime.compare(persisted_next_run, now) == :gt do
+        # Use persisted time and calculate remaining delay
+        delay = DateTime.diff(persisted_next_run, now, :millisecond)
+        delay = max(0, delay)  # Ensure non-negative
+        {persisted_next_run, delay}
+      else
+        # Schedule for next interval
+        next_run = DateTime.add(now, hours * 3600, :second)
+        delay = hours * 60 * 60 * 1000
+        {next_run, delay}
+      end
+
+    # Cancel old timer
+    old_timer = Map.get(state.timers, group)
+    if old_timer, do: Process.cancel_timer(old_timer)
+
+    # Schedule new timer
+    timer = Process.send_after(self(), {:scheduled_run, group}, delay_ms)
+
+    # Persist the next run time
+    persist_next_run(group, next_run)
 
     %{
       state
@@ -267,5 +313,96 @@ defmodule PrismaticDd.Scheduler do
     Phoenix.PubSub.broadcast(Prismatic.PubSub, "dd:pipeline", message)
   rescue
     _ -> :ok
+  end
+
+  # Persistence functions for surviving restarts
+
+  defp restore_next_runs do
+    try do
+      # Query latest load runs to determine when each group last ran + interval
+      query = """
+      SELECT source_group, MAX(started_at) as last_run_at
+      FROM dd_load_runs
+      WHERE status = 'completed'
+      GROUP BY source_group
+      """
+
+      results = Ecto.Adapters.SQL.query!(Prismatic.Repo, query)
+
+      last_runs =
+        Enum.into(results.rows, %{}, fn [group, last_run_at] ->
+          {String.to_existing_atom(group), last_run_at}
+        end)
+
+      # Calculate next run times based on intervals
+      Enum.into(@default_intervals, %{}, fn {group, hours} ->
+        case Map.get(last_runs, group) do
+          nil ->
+            # No previous run, schedule for now
+            {group, DateTime.utc_now()}
+
+          last_run ->
+            # Add interval to last run time
+            next_run = DateTime.add(last_run, hours * 3600, :second)
+            {group, next_run}
+        end
+      end)
+    rescue
+      _ ->
+        # Fallback if database query fails
+        Logger.warning("[DD.Scheduler] Failed to restore next runs from database")
+        %{}
+    end
+  end
+
+  defp restore_last_runs do
+    try do
+      # Query latest completed runs with stats
+      query = """
+      SELECT source_group, started_at, completed_at, stats
+      FROM dd_load_runs
+      WHERE status = 'completed'
+        AND source_group IN (#{Enum.map_join(@default_intervals, ",", fn {g, _} -> "'#{g}'" end)})
+      ORDER BY completed_at DESC
+      LIMIT 50
+      """
+
+      results = Ecto.Adapters.SQL.query!(Prismatic.Repo, query)
+
+      last_runs =
+        Enum.into(results.rows, %{}, fn [group, _started_at, completed_at, stats] ->
+          {String.to_existing_atom(group), %{
+            completed_at: completed_at,
+            result: {:ok, stats}
+          }}
+        end)
+
+      last_runs
+    rescue
+      _ ->
+        Logger.warning("[DD.Scheduler] Failed to restore last runs from database")
+        %{}
+    end
+  end
+
+  defp persist_next_run(group, next_run) do
+    # Store next run time in dd_load_runs table as metadata
+    try do
+      attrs = %{
+        source_group: to_string(group),
+        phase: "scheduled",
+        status: "pending",
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second),
+        stats: %{next_run_at: next_run, scheduled_by: "scheduler"}
+      }
+
+      %PrismaticDd.Schemas.LoadRun{}
+      |> PrismaticDd.Schemas.LoadRun.changeset(attrs)
+      |> PrismaticDd.Repo.repo().insert!(on_conflict: :replace_all, conflict_target: [:source_group, :phase])
+    rescue
+      _ ->
+        # Non-critical failure, continue without persistence
+        :ok
+    end
   end
 end

@@ -418,7 +418,7 @@ defmodule PrismaticClaude.ReloadValidator do
     end
   end
 
-  defp validate_trinity_bridge_readiness(_components, _opts) do
+  defp validate_trinity_bridge_readiness(components, _opts) do
     trinity_modules = [
       AIAD.IndexerTrinityBridge,
       AIAD.TrinityBridgeEnforcer

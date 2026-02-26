@@ -329,7 +329,7 @@ defmodule PrismaticWeb.Metrics.MigrationFramework do
   end
 
   @impl GenServer
-  def handle_call({:check_compatibility, from, to}, _from, state) do
+  def handle_call({:check_compatibility, from, to}, from, state) do
     result = do_check_compatibility(from, to)
     {:reply, result, state}
   end

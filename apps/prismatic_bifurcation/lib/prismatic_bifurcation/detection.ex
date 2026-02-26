@@ -673,7 +673,7 @@ defmodule PrismaticBifurcation.Detection do
   end
 
   @spec run_detector(struct(), [number()], [weak_signal()], detection_config()) :: {:ok, map()} | {:error, term()}
-  defp run_detector(detector, time_series, weak_signals, _config) do
+  defp run_detector(detector, time_series, weak_signals, config) do
     # Call the detector's detect function
     case detector.__struct__.detect(detector, time_series) do
       {:ok, result} ->

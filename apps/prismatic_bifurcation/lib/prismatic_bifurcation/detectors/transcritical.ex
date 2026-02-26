@@ -192,7 +192,7 @@ defmodule PrismaticBifurcation.Detectors.Transcritical do
   """
   @impl true
   @spec supported_bifurcations(t()) :: [atom()]
-  def supported_bifurcations(_detector), do: [:transcritical]
+  def supported_bifurcations(detector), do: [:transcritical]
 
   @doc """
   Validate the detector configuration.

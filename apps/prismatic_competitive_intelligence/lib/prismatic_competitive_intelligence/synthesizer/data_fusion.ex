@@ -117,7 +117,7 @@ defmodule PrismaticCompetitiveIntelligence.Synthesizer.DataFusion do
     }
   end
 
-  defp assess_competitive_dynamics(competitive_intel) do
+  defp assess_competitive_dynamics(_competitive_intel) do
     %{
       competitive_intensity: :high,
       market_concentration: :fragmented,
@@ -147,7 +147,7 @@ defmodule PrismaticCompetitiveIntelligence.Synthesizer.DataFusion do
     }
   end
 
-  defp synthesize_growth_forecasts(market_research, industry_reports) do
+  defp synthesize_growth_forecasts(_market_research, _industry_reports) do
     %{
       overall_growth: "13.2% CAGR",
       segment_growth: %{
@@ -190,29 +190,29 @@ defmodule PrismaticCompetitiveIntelligence.Synthesizer.DataFusion do
   end
 
   # Placeholder implementations for complex analysis functions
-  defp get_analyst_ratings(vendor, industry_reports), do: %{gartner: "Leader", forrester: "Strong Performer"}
-  defp get_market_perception(vendor, industry_reports), do: :positive
-  defp assess_strategic_position(vendor), do: :strong
-  defp detect_positioning_changes(competitive_intel), do: []
-  defp generate_threat_timeline(competitive_intel, industry_reports), do: %{}
-  defp assess_sizing_confidence(market_research, industry_reports), do: 0.85
-  defp get_segment_competition(segment, industry_reports), do: %{}
-  defp get_segment_drivers(segment, industry_reports), do: []
-  defp get_segment_challenges(segment, industry_reports), do: []
-  defp synthesize_customer_journey(sentiment, market_research), do: %{}
-  defp map_innovation_landscape(patent_analysis, technology_trends), do: %{}
-  defp assess_technology_maturity(patent_analysis, technology_trends), do: %{}
-  defp identify_emerging_tech(patent_analysis, technology_trends), do: []
-  defp synthesize_technology_gaps(patent_analysis, technology_trends), do: []
-  defp analyze_investment_trends(funding_data), do: %{}
-  defp synthesize_valuation_data(funding_data, market_research), do: %{}
-  defp identify_funding_patterns(funding_data), do: %{}
-  defp assess_competitive_financial_health(funding_data), do: %{}
-  defp identify_strategic_initiatives(competitive_intelligence), do: []
-  defp assess_regulatory_impact(regulatory_intelligence), do: %{}
-  defp map_partnership_ecosystem(competitive_intelligence), do: %{}
-  defp synthesize_strategic_risks(competitive_intelligence, regulatory_intelligence), do: []
-  defp assess_overall_data_quality(raw_data), do: 0.88
-  defp assess_coverage_completeness(raw_data), do: 0.92
-  defp calculate_fusion_confidence(raw_data), do: 0.85
+  defp get_analyst_ratings(_vendor, _industry_reports), do: %{gartner: "Leader", forrester: "Strong Performer"}
+  defp get_market_perception(_vendor, _industry_reports), do: :positive
+  defp assess_strategic_position(_vendor), do: :strong
+  defp detect_positioning_changes(_competitive_intel), do: []
+  defp generate_threat_timeline(_competitive_intel, _industry_reports), do: %{}
+  defp assess_sizing_confidence(_market_research, _industry_reports), do: 0.85
+  defp get_segment_competition(_segment, _industry_reports), do: %{}
+  defp get_segment_drivers(_segment, _industry_reports), do: []
+  defp get_segment_challenges(_segment, _industry_reports), do: []
+  defp synthesize_customer_journey(_sentiment, _market_research), do: %{}
+  defp map_innovation_landscape(_patent_analysis, _technology_trends), do: %{}
+  defp assess_technology_maturity(_patent_analysis, _technology_trends), do: %{}
+  defp identify_emerging_tech(_patent_analysis, _technology_trends), do: []
+  defp synthesize_technology_gaps(_patent_analysis, _technology_trends), do: []
+  defp analyze_investment_trends(_funding_data), do: %{}
+  defp synthesize_valuation_data(_funding_data, _market_research), do: %{}
+  defp identify_funding_patterns(_funding_data), do: %{}
+  defp assess_competitive_financial_health(_funding_data), do: %{}
+  defp identify_strategic_initiatives(_competitive_intelligence), do: []
+  defp assess_regulatory_impact(_regulatory_intelligence), do: %{}
+  defp map_partnership_ecosystem(_competitive_intelligence), do: %{}
+  defp synthesize_strategic_risks(_competitive_intelligence, _regulatory_intelligence), do: []
+  defp assess_overall_data_quality(_raw_data), do: 0.88
+  defp assess_coverage_completeness(_raw_data), do: 0.92
+  defp calculate_fusion_confidence(_raw_data), do: 0.85
 end

@@ -84,7 +84,7 @@ defmodule Prismatic.Investigations.OsintEnrichment.Normalizer do
   Placeholder for commercial register data normalization.
   """
   @spec normalize_commercial_entity(map(), String.t(), String.t()) :: normalization_result()
-  def normalize_commercial_entity(_raw_data, _source, _case_id) do
+  def normalize_commercial_entity(_raw_data, source, _case_id) do
     {:error,
      {:feature_disabled, :commercial_entity_normalizer,
       "Commercial entity normalization requires source-specific implementation."}}

@@ -115,7 +115,7 @@ defmodule Prismatic.MCP.State do
   defp build_state(:llm, detail), do: %{llm: llm_state(detail)}
 
   # Catch-all for invalid scopes - graceful degradation
-  defp build_state(_invalid_scope, _detail) do
+  defp build_state(invalid_scope, _detail) do
     Logger.warning("Invalid scope requested in state snapshot, returning minimal state")
 
     %{

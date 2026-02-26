@@ -230,8 +230,6 @@ defmodule PrismaticHealth.Checkers.Redis do
       case check_single_instance(config, instance_start) do
         {:ok, status, data} ->
           {instance_identifier(config), status, data}
-        {:error, reason} ->
-          {instance_identifier(config), :error, %{error: reason}}
       end
     end)
 

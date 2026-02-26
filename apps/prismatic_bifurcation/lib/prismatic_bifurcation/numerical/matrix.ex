@@ -644,7 +644,7 @@ defmodule PrismaticBifurcation.Numerical.Matrix do
     |> Enum.at(j, 0.0)
   end
 
-  defp get_element(_matrix, _i, _j), do: 0.0
+  defp get_element(matrix, _i, _j), do: 0.0
 
   @spec set_element(matrix(), non_neg_integer(), non_neg_integer(), float()) :: matrix()
   defp set_element(matrix, i, j, value) do

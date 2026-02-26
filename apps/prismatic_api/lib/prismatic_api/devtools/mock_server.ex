@@ -336,7 +336,7 @@ defmodule PrismaticApi.DevTools.MockServer do
   end
 
   @impl true
-  def handle_call({:load_recordings, name}, _from, state) do
+  def handle_call({:load_recordings, name}, from, state) do
     recordings_dir = Application.get_env(:prismatic_api, :recordings_dir, "priv/mock_recordings")
     path = Path.join(recordings_dir, "#{name}.json")
 

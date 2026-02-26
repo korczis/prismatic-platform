@@ -896,7 +896,7 @@ defmodule Prismatic.Mycelium.Coordinator do
   defp apply_healing_actions(state, _actions), do: state
   defp assess_signal_health(_signals), do: :healthy
   defp assess_resource_health(_flows), do: :healthy
-  defp generate_health_recommendations(_state), do: []
+  defp generate_health_recommendations(state), do: []
   defp propagate_signal_effects(state), do: state
   defp cleanup_expired_signals(state), do: state
   defp update_growth_state(state), do: state

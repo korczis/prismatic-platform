@@ -587,7 +587,7 @@ defmodule Prismatic.UWDS.Executor do
     end
   end
 
-  defp matches_glob_extension?(_file, nil), do: true
+  defp matches_glob_extension?(file, nil), do: true
   defp matches_glob_extension?(file, extension), do: String.ends_with?(file, extension)
 
   defp validate_workflow_for_provider(workflow, adapter) do

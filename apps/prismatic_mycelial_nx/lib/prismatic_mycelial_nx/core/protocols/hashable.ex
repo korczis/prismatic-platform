@@ -20,7 +20,7 @@ defprotocol PrismaticMycelialNx.Core.Protocols.Hashable do
 
         def hash_algorithm(_doc), do: :sha256
 
-        def hash_includes(_doc), do: [:content, :metadata]
+        def hash_includes(doc), do: [:content, :metadata]
       end
 
   ## Flow Integration

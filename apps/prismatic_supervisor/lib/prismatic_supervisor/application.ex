@@ -23,7 +23,8 @@ defmodule PrismaticSupervisor.Application do
     children = [
       {PrismaticSupervisor.AppRegistry, []},
       {PrismaticSupervisor.DomainSupervisor, []},
-      {PrismaticSupervisor.HealthMonitor, health_monitor_opts()}
+      {PrismaticSupervisor.HealthMonitor, health_monitor_opts()},
+      {PrismaticSupervisor.PlatformCoordinator, []}
     ]
 
     opts = [strategy: :rest_for_one, name: PrismaticSupervisor.Supervisor]

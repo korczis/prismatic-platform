@@ -219,7 +219,7 @@ defmodule PrismaticMycelialNx.Pipeline.Processor do
       end
 
       @impl PrismaticMycelialNx.Pipeline.Processor
-      def init_context(_opts), do: {:ok, %{}}
+      def init_context(opts), do: {:ok, %{}}
 
       defoverridable init_context: 1
     end

@@ -629,7 +629,7 @@ defmodule PrismaticAlgorithms.Adapters.StreamingAdapter do
 
   """
   @spec create_statistics_accumulator(keyword()) :: map()
-  def create_statistics_accumulator(_opts \\ []) do
+  def create_statistics_accumulator(opts \\ []) do
     {:ok, agent} = Agent.start_link(fn ->
       %{
         count: 0,

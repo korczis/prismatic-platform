@@ -19,13 +19,7 @@ defmodule PrismaticHealth.MixProject do
         plt_file: {:no_warn, "../../priv/plts/dialyzer.plt"},
         plt_add_apps: [:ex_unit]
       ],
-      test_coverage: [tool: ExCoveralls],
-      preferred_cli_env: [
-        coveralls: :test,
-        "coveralls.detail": :test,
-        "coveralls.post": :test,
-        "coveralls.html": :test
-      ]
+      test_coverage: [tool: ExCoveralls]
     ]
   end
 
@@ -36,11 +30,28 @@ defmodule PrismaticHealth.MixProject do
     ]
   end
 
+  def cli do
+    [
+      preferred_envs: [
+        coveralls: :test,
+        "coveralls.detail": :test,
+        "coveralls.post": :test,
+        "coveralls.html": :test
+      ]
+    ]
+  end
+
   defp deps do
     [
       # Core dependencies
       {:jason, "~> 1.4"},
       {:telemetry, "~> 1.2"},
+      {:db_connection, "~> 2.0"},
+      {:ecto_sql, "~> 3.10"},
+
+      # Internal app dependencies
+      {:prismatic_supervisor, in_umbrella: true},
+      {:prismatic_system, in_umbrella: true},
 
       # Development and testing
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},

@@ -59,7 +59,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
   require Logger
 
   @impl true
-  def mount(%{"session_id" => session_id}, _session, socket) do
+  def mount(%{"session_id" => session_id}, session, socket) do
     Logger.info("📊 Loading orchestration session monitor for: #{session_id}")
 
     # Subscribe to session events for real-time updates

@@ -190,7 +190,7 @@ defmodule PrismaticMonteCarlo.Stream do
     Stream.repeatedly(fn -> MC.sample(distribution, opts) end)
   end
 
-  def samples(%{__struct__: _} = distribution, _opts) do
+  def samples(%{__struct__: _} = distribution, opts) do
     Stream.repeatedly(fn -> DistProtocol.sample(distribution, []) end)
   end
 

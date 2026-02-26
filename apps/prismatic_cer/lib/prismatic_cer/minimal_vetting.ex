@@ -508,7 +508,7 @@ defmodule PrismaticCer.MinimalVetting do
   Generates a simple compliance report.
   """
   @spec generate_report(employee_result() | supplier_result()) :: String.t()
-  def generate_report(%{compliant: _compliant} = result) do
+  def generate_report(%{compliant: compliant} = result) do
     type = if Map.has_key?(result, :ico), do: "SUPPLIER", else: "EMPLOYEE"
 
     """

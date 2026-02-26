@@ -91,7 +91,7 @@ defmodule PrismaticPatterns.ContentDiff.Manager do
     storage_backend = Keyword.get(opts, :storage_backend, :memory)
     storage_opts = Keyword.get(opts, :storage_opts, [])
 
-    state = %__MODULE__{
+    _state = %__MODULE__{
       storage_backend: storage_backend,
       storage_opts: storage_opts,
       cache: %{}
@@ -101,10 +101,6 @@ defmodule PrismaticPatterns.ContentDiff.Manager do
       {:ok, updated_state} ->
         Logger.info("ContentDiff.Manager started with #{storage_backend} backend")
         {:ok, updated_state}
-
-      {:error, reason} ->
-        Logger.error("Failed to initialize ContentDiff.Manager: #{inspect(reason)}")
-        {:stop, reason}
     end
   end
 
@@ -211,7 +207,7 @@ defmodule PrismaticPatterns.ContentDiff.Manager do
           %{}
 
         {:error, reason} ->
-          Logger.warn("Failed to load hash cache from #{file_path}: #{inspect(reason)}")
+          Logger.warning("Failed to load hash cache from #{file_path}: #{inspect(reason)}")
           %{}
       end
 

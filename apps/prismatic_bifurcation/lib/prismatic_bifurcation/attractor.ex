@@ -362,7 +362,7 @@ defmodule PrismaticBifurcation.Attractor do
   end
 
   @spec detect_period(trajectory()) :: pos_integer() | nil
-  defp detect_period(_trajectory) do
+  defp detect_period(trajectory) do
     # Placeholder period detection
     # Real implementation would use proper signal analysis
     nil
@@ -409,7 +409,7 @@ defmodule PrismaticBifurcation.Attractor do
   end
 
   @spec estimate_basin_metrics(trajectory()) :: basin_metrics()
-  defp estimate_basin_metrics(_trajectory) do
+  defp estimate_basin_metrics(trajectory) do
     # Placeholder implementation
     # Real implementation would use Monte Carlo basin estimation
     %{
@@ -421,7 +421,7 @@ defmodule PrismaticBifurcation.Attractor do
   end
 
   @spec estimate_correlation_dimension(trajectory()) :: float() | nil
-  defp estimate_correlation_dimension(_trajectory) do
+  defp estimate_correlation_dimension(trajectory) do
     # Placeholder implementation
     # Real implementation would use Grassberger-Procaccia algorithm
     2.1

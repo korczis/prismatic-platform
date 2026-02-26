@@ -127,7 +127,7 @@ defmodule PrismaticPatterns.CircuitBreaker do
 
     new_state =
       if new_failure_count >= state.failure_threshold do
-        Logger.warn("Circuit breaker #{state.name} opened due to #{new_failure_count} failures")
+        Logger.warning("Circuit breaker #{state.name} opened due to #{new_failure_count} failures")
         %{new_state | state: :open}
       else
         new_state

@@ -22,8 +22,8 @@ BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
 # Configuration
-BLOCK_ON_MISSING_TESTS="${BLOCK_ON_MISSING_TESTS:-false}"
-MIN_TEST_RATIO="${MIN_TEST_RATIO:-0.4}"
+BLOCK_ON_MISSING_TESTS="${BLOCK_ON_MISSING_TESTS:-true}"
+MIN_TEST_RATIO="${MIN_TEST_RATIO:-1.0}"
 SHOW_SUGGESTIONS="${SHOW_SUGGESTIONS:-true}"
 
 echo -e "${BLUE}========================================${NC}"

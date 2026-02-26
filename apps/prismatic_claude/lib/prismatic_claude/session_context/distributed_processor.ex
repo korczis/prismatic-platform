@@ -371,7 +371,7 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   end
 
   @impl GenServer
-  def handle_call({:remove_nodes, count}, _from, state) do
+  def handle_call({:remove_nodes, count}, from, state) do
     Logger.info("[DistributedProcessor] Removing #{count} nodes from cluster")
 
     # In a real implementation, this would deprovision nodes via cloud provider API
@@ -669,7 +669,7 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   end
 
   @spec process_session_locally(session_data(), state()) :: {:ok, term()} | {:error, term()}
-  defp process_session_locally(session_data, _state) do
+  defp process_session_locally(session_data, state) do
     # Create distributed session record
     session_attrs = %{
       session_id: session_data.session_id,

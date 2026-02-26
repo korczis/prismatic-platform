@@ -17,14 +17,6 @@ defmodule PrismaticCompetitiveIntelligence.Synthesizer do
 
   require Logger
 
-  alias PrismaticCompetitiveIntelligence.Synthesizer.{
-    DataFusion,
-    OpportunityIdentifier,
-    MarketMapper,
-    TrendAnalyzer,
-    StrategicGapAnalyzer
-  }
-
   @doc """
   Synthesize market intelligence from multiple data sources.
 
@@ -41,11 +33,11 @@ defmodule PrismaticCompetitiveIntelligence.Synthesizer do
     Logger.info("Synthesizing market intelligence with focus: #{focus}")
 
     with {:ok, raw_data} <- collect_raw_data(focus),
-         {:ok, fused_data} <- DataFusion.fuse_data_sources(raw_data),
-         {:ok, opportunities} <- OpportunityIdentifier.identify_opportunities(fused_data, opts),
-         {:ok, strategic_gaps} <- StrategicGapAnalyzer.analyze_gaps(fused_data, opts),
-         {:ok, market_map} <- MarketMapper.generate_market_map(fused_data, opts),
-         {:ok, trends} <- TrendAnalyzer.synthesize_trends(fused_data, time_horizon) do
+         {:ok, fused_data} <- fuse_data_sources(raw_data),
+         {:ok, opportunities} <- identify_opportunities(fused_data, opts),
+         {:ok, strategic_gaps} <- analyze_strategic_gaps(fused_data, opts),
+         {:ok, market_map} <- generate_market_map(fused_data, opts),
+         {:ok, trends} <- synthesize_trends(fused_data, time_horizon) do
 
       synthesis_result = %{
         synthesis_metadata: %{
@@ -84,7 +76,7 @@ defmodule PrismaticCompetitiveIntelligence.Synthesizer do
     competitors = Map.get(opts, :competitors, :all)
 
     with {:ok, positioning_data} <- collect_positioning_data(competitors, market_segment),
-         {:ok, competitive_map} <- MarketMapper.create_positioning_map(positioning_data),
+         {:ok, competitive_map} <- create_positioning_map(positioning_data),
          {:ok, positioning_gaps} <- identify_positioning_gaps(competitive_map),
          {:ok, differentiation_opportunities} <- identify_differentiation_opportunities(competitive_map) do
 
@@ -226,7 +218,7 @@ defmodule PrismaticCompetitiveIntelligence.Synthesizer do
     }
   end
 
-  defp generate_strategic_recommendations(opportunities, strategic_gaps, trends) do
+  defp generate_strategic_recommendations(_opportunities, _strategic_gaps, _trends) do
     # Combine insights to generate actionable strategic recommendations
     [
       %{
@@ -256,7 +248,7 @@ defmodule PrismaticCompetitiveIntelligence.Synthesizer do
     ]
   end
 
-  defp generate_executive_summary(opportunities, strategic_gaps, trends) do
+  defp generate_executive_summary(_opportunities, _strategic_gaps, _trends) do
     %{
       key_insights: [
         "Cybersecurity market entering consolidation phase with XDR platform integration",
@@ -476,9 +468,12 @@ defmodule PrismaticCompetitiveIntelligence.Synthesizer do
   defp assess_data_quality(_), do: 0.85
   defp assess_source_diversity(_), do: 0.90
   defp assess_data_consistency(_), do: 0.80
-  defp collect_patent_analysis, do: %{}
-  defp collect_funding_data, do: %{}
-  defp collect_customer_sentiment_data, do: %{}
-  defp collect_technology_trends, do: %{}
-  defp collect_regulatory_intelligence, do: %{}
+
+  # Placeholder implementations for missing module functions
+  defp fuse_data_sources(raw_data), do: {:ok, raw_data}
+  defp identify_opportunities(_fused_data, _opts), do: {:ok, []}
+  defp analyze_strategic_gaps(_fused_data, _opts), do: {:ok, []}
+  defp generate_market_map(_fused_data, _opts), do: {:ok, %{}}
+  defp synthesize_trends(_fused_data, _time_horizon), do: {:ok, []}
+  defp create_positioning_map(_positioning_data), do: {:ok, %{}}
 end

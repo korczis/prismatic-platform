@@ -191,7 +191,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysis do
     }
   end
 
-  defp investigate_breaches(_email) do
+  defp investigate_breaches(email) do
     # Simulate breach investigation
     # ARCHER SUPREME: Async delay with cancellation support
     receive do

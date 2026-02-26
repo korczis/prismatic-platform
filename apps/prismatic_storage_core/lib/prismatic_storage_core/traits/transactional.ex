@@ -12,7 +12,7 @@ defmodule PrismaticStorageCore.Traits.Transactional do
       defmodule MyAdapter do
         @behaviour PrismaticStorageCore.Traits.Transactional
 
-        def transaction(adapter, fun, _opts \\\\ []) do
+        def transaction(adapter, fun, opts \\\\ []) do
           case start_transaction(adapter, opts) do
             {:ok, tx} ->
               try do

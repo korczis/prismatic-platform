@@ -19,9 +19,7 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer do
   alias PrismaticCompetitiveIntelligence.Analyzer.{
     TimeSeriesPredictor,
     PatternRecognizer,
-    TechGapAnalyzer,
-    MarketPositionForecaster,
-    StrategicModelEngine
+    TechGapAnalyzer
   }
 
   @doc """

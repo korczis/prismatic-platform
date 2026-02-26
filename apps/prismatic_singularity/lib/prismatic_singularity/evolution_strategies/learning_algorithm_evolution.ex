@@ -589,36 +589,40 @@ defmodule PrismaticSingularity.EvolutionStrategies.LearningAlgorithmEvolution do
     Enum.map(algorithms, &Map.put(&1, :second_order, true))
   end
 
-  defp evolve_adaptive_learning_rates(algorithms, spec) do
+  defp evolve_adaptive_learning_rates(algorithms, _spec) do
+    # TODO: Use spec to determine adaptive learning rate parameters
     Enum.map(algorithms, &Map.put(&1, :adaptive_lr, true))
   end
 
-  defp evolve_gradient_modifications(algorithms, spec) do
+  defp evolve_gradient_modifications(algorithms, _spec) do
+    # TODO: Use spec to configure gradient modification strategy
     Enum.map(algorithms, &Map.put(&1, :gradient_modified, true))
   end
 
-  defp calculate_meta_learning_improvement(initial, final) do
+  defp calculate_meta_learning_improvement(_initial, _final) do
     0.28 + :rand.uniform() * 0.12
   end
 
-  defp analyze_meta_learning_breakthroughs(history) do
+  defp analyze_meta_learning_breakthroughs(_history) do
     [%{breakthrough: "hierarchical_meta_learning", significance: 0.9}]
   end
 
   # Hybrid Evolution
-  defp synthesize_hybrid_algorithms(results) do
+  defp synthesize_hybrid_algorithms(_results) do
     [%{hybrid_algorithm: "synthesized", performance: 0.95}]
   end
 
-  defp co_evolve_algorithms_and_architectures(algorithms, spec) do
+  defp co_evolve_algorithms_and_architectures(algorithms, _spec) do
+    # TODO: Use spec to configure co-evolution parameters
     Enum.map(algorithms, &Map.put(&1, :co_evolved, true))
   end
 
-  defp optimize_hybrid_algorithms(systems, spec) do
+  defp optimize_hybrid_algorithms(systems, _spec) do
+    # TODO: Use spec to define optimization constraints
     Enum.map(systems, &Map.put(&1, :optimized, true))
   end
 
-  defp calculate_hybrid_improvement(strategy_results, final) do
+  defp calculate_hybrid_improvement(strategy_results, _final) do
     avg_improvement = strategy_results
       |> Enum.map(& &1.improvement_achieved)
       |> Enum.sum()
@@ -627,7 +631,7 @@ defmodule PrismaticSingularity.EvolutionStrategies.LearningAlgorithmEvolution do
     avg_improvement * 1.2  # Hybrid bonus
   end
 
-  defp synthesize_hybrid_breakthroughs(results) do
+  defp synthesize_hybrid_breakthroughs(_results) do
     [
       %{breakthrough: "multi_strategy_synthesis", significance: 0.95},
       %{breakthrough: "algorithm_ensemble", significance: 0.8}
@@ -635,27 +639,31 @@ defmodule PrismaticSingularity.EvolutionStrategies.LearningAlgorithmEvolution do
   end
 
   # General Evolution
-  defp create_comprehensive_algorithm_space(spec) do
+  defp create_comprehensive_algorithm_space(_spec) do
+    # TODO: Use spec to configure algorithm space parameters
     %{space: "comprehensive", size: 10000}
   end
 
-  defp multi_objective_algorithm_search(space, spec, opts) do
+  defp multi_objective_algorithm_search(space, _spec, _opts) do
+    # TODO: Use spec and opts to configure search parameters
     algorithms = [%{algorithm: "pareto_optimal", performance: 0.85}]
     history = [%{generation: 1, pareto_size: 10}]
     {algorithms, history}
   end
 
-  defp novelty_search_for_algorithms(algorithms, spec) do
+  defp novelty_search_for_algorithms(algorithms, _spec) do
+    # TODO: Use spec to configure novelty search parameters
     Enum.map(algorithms, &Map.put(&1, :novelty_score, 0.8))
   end
 
-  defp validate_and_rank_algorithms(algorithms, spec) do
+  defp validate_and_rank_algorithms(algorithms, _spec) do
+    # TODO: Use spec to define validation criteria
     algorithms
     |> Enum.map(&Map.put(&1, :validation_score, :rand.uniform()))
     |> Enum.sort_by(& &1.validation_score, :desc)
   end
 
-  defp calculate_general_improvement(initial, final) do
+  defp calculate_general_improvement(_initial, _final) do
     0.20 + :rand.uniform() * 0.15
   end
 

@@ -9,227 +9,72 @@ defmodule PrismaticWeb.Application do
 
   require Logger
 
+  # Import fool-proof operation patterns
+  alias PrismaticPatterns.{
+    SafeCall,
+    MultiModeStartup,
+    SecretValidation,
+    IdempotentStart,
+    ETSPreInit
+  }
+
   @spec start(term(), term()) :: term()
   @impl true
   def start(_type, _args) do
+    # PATTERN 3: Fail-Fast Secret Validation - Validate BEFORE any startup logic
+    if prod_env?() do
+      SecretValidation.validate_production!([
+        "SECRET_KEY_BASE",
+        {"JWT_SECRET", [min_length: 32]},
+        {"MCP_TOKEN", [min_length: 24]},
+        {"DATABASE_URL", [format: :url]}
+      ])
+    end
+
     # Use new ProductGate for application gating
     if PrismaticKernel.ProductGate.should_start?(:prismatic_web) do
-      # HAWKEYE MODES: Check runtime mode
-      prismatic_mode = System.get_env("PRISMATIC_MODE", "full")
-      hawkeye_only_dashboard? = System.get_env("HAWKEYE_ONLY_DASHBOARD") == "true"
-      ui_preview? = System.get_env("UI_PREVIEW") == "true"
+      # PATTERN 2: Multi-Mode Startup - Determine runtime mode
+      startup_mode = determine_startup_mode()
+      Logger.info("🚀 PrismaticWeb starting in #{startup_mode} mode")
 
-      # ARCHER SUPREME HAWKEYE_MODE: Lightweight runtime for Visitor Intelligence
-      hawkeye_mode? = prismatic_mode == "hawkeye"
-
-      # Validate critical secrets are configured in production (skip for lightweight modes)
-      if prod_env?() and not hawkeye_only_dashboard? and not hawkeye_mode? and not ui_preview? do
-        validate_secrets!()
-      end
+      # PATTERN 5: ETS Pre-Initialization - Create tables BEFORE supervision tree
+      initialize_ets_tables(startup_mode)
 
       # Store startup time for uptime calculation
       Application.put_env(:prismatic_web, :start_time, System.system_time(:second))
 
-      # ARCHER SUPREME FIX: Initialize FeatureFlags ETS table immediately at startup
-      # Ensures table exists before any supervision tree starts
-      # This guarantees FeatureFlags.enabled?/2 never crashes even if supervisor fails
-      Prismatic.FeatureFlags.init_table()
-      Logger.info("[ARCHER SUPREME] FeatureFlags ETS table pre-initialized for production safety")
-
-      # Initialize ETS tables only if not in lightweight modes
-      if !hawkeye_only_dashboard? and !hawkeye_mode? and !ui_preview? do
-        create_ets_table(:performance_metrics)
-        create_ets_table(:route_statistics)
-        create_ets_table(:apps_cache)
-        create_ets_table(:system_health)
-
-        # Initialize Flowbite knowledge cache for LLM-powered UI generation
-        PrismaticWeb.LLM.FlowbiteKnowledge.start_link()
-
-        # Initialize ETS tables for MCP inter-instance communication
-        create_ets_table(:mcp_instances)
-        create_ets_table(:mcp_subscriptions)
-
-        # Initialize Ops subsystem ETS tables
-        PrismaticWeb.Ops.CommandBroker.init()
-        PrismaticWeb.Ops.AuditStore.init()
-
-        # Initialize SDK Playground ETS tables
-        create_ets_table(:websocket_connections)
-        create_ets_table(:circuit_breakers)
-        create_ets_table(:request_history)
-        create_ets_table(:oauth_states)
-      end
-
-      children =
-        cond do
-          hawkeye_only_dashboard? ->
-            Logger.info("🎯 HAWKEYE DASHBOARD MODE: Starting minimal web infrastructure with database")
-
-            [
-              PrismaticWeb.Telemetry,
-              # NOTE: PrismaticWeb.Repo is a delegation module to Prismatic.Repo (started by :prismatic app)
-              # NOTE: FeatureFlagsServer starts in :prismatic app, not here
-              # Start to serve requests (dashboard endpoint at /dashboard/visitors)
-              PrismaticWeb.Endpoint
-            ]
-
-          hawkeye_mode? ->
-            Logger.info("🦅 ARCHER SUPREME HAWKEYE MODE: Starting lightweight Visitor Intelligence runtime")
-            Logger.info("HAWKEYE MODE: Only Visitor Intelligence features enabled - OSINT/LLM/Auth disabled")
-
-            Logger.info(
-              "STATIC HTML MODE: PrismaticWeb.Endpoint disabled - using PrismaticHawkeyeWeb.Endpoint on port 4001"
-            )
-
-            children = [
-              PrismaticWeb.Telemetry,
-              # NOTE: PrismaticWeb.Repo is a delegation module to Prismatic.Repo (started by :prismatic app)
-              # NOTE: FeatureFlagsServer starts in :prismatic app, not here
-              # Rate limiting ETS table for beacon endpoints
-              RateLimitStore
-              # HTTP server DISABLED for static HTML mode - PrismaticHawkeyeWeb.Endpoint serves on port 4001
-              # PrismaticWeb.Endpoint
-            ]
-
-            # Boot-time validation: Ensure required components will start
-            validate_hawkeye_requirements()
-            children
-
-          ui_preview? ->
-            Logger.info("🎨 UI PREVIEW MODE: Starting minimal server for landing page only")
-            Logger.info("UI PREVIEW: No database, no auth - just static landing page visual")
-
-            [
-              # Minimal infrastructure for landing page
-              PrismaticWeb.Telemetry,
-              {Phoenix.PubSub, name: Prismatic.PubSub},
-
-              # HTTP server for landing page
-              PrismaticWeb.Endpoint
-            ]
-
-          true ->
-            # FULL APPLICATION MODE: Start all services
-            # NOTE: Always include PubSub in the supervision tree for stability.
-            # Phoenix.PubSub handles the case when a name is already registered.
-            [
-              PrismaticWeb.Telemetry,
-              # PubSub MUST be started before SessionCollaborationPresence
-              # Use start: function to gracefully handle already-started PubSub
-              %{
-                id: Prismatic.PubSub,
-                start: {__MODULE__, :start_pubsub, []},
-                type: :supervisor
-              },
-              # NOTE: PrismaticWeb.Repo is a delegation module to Prismatic.Repo (started by :prismatic app)
-              # NOTE: FeatureFlagsServer starts in :prismatic app, not here
-              # Session Collaboration Presence tracking
-              PrismaticWeb.SessionCollaborationPresence,
-              # Redis connection pool for caching and session storage (PLAT-2040)
-              PrismaticWeb.Redis,
-              # User authentication ETS cache (10x performance improvement)
-              PrismaticWeb.Accounts.UserCache,
-              # Token cleanup background job (prevents DB bloat)
-              PrismaticWeb.Accounts.TokenCleanup,
-              # JWT token blacklist for logout/revocation (PLAT-2001)
-              PrismaticWeb.Auth.TokenBlacklist,
-              # Rate Limiting ETS table manager
-              # Authentication rate limiter (brute-force prevention)
-              PrismaticWeb.Security.AuthRateLimiter,
-              RateLimitStore,
-              # Finch HTTP client for LLM providers
-              {Finch,
-               name: PrismaticWeb.Finch,
-               pools: %{
-                 :default => [size: 50, count: 2],
-                 "https://api.openai.com" => [size: 20, count: 2, conn_opts: [timeout: 60_000]],
-                 "https://openrouter.ai" => [size: 30, count: 2, conn_opts: [timeout: 120_000]]
-               }},
-              # LLM Provider Detector (mycelized auto-detection of Ollama/LMStudio)
-              PrismaticWeb.LLM.ProviderDetector,
-              # LLM Token Pool Manager (multi-account support with intelligent routing)
-              PrismaticWeb.LLM.TokenPool,
-              # Task.Supervisor for async LLM operations (non-blocking chat requests)
-              {Task.Supervisor, name: PrismaticWeb.LLM.TaskSupervisor},
-              # LLM Gateway for unified runtime management (Ollama/LlamaCPP/LMStudio)
-              PrismaticWeb.LLM.Gateway,
-              # LLM Rate Limiter (production-grade per-user/per-IP limits)
-              PrismaticWeb.LLM.RateLimiter,
-              # LLM Client Circuit Breaker for fail-fast behavior
-              PrismaticWeb.LLM.Client.CircuitBreaker,
-              # Landing AI Rate Limiter (prevent AI assistant abuse)
-              PrismaticWeb.LandingAI.RateLimiter,
-              # Sync Manager for synchronization operations
-              PrismaticWeb.SyncManager,
-              # Apps Registry with ETS caching
-              PrismaticWeb.Apps.Registry,
-              # Developer Tools
-              PrismaticWeb.DevTools.Registry,
-              PrismaticWeb.DevTools.EnhancedRegistry,
-              PrismaticWeb.DevTools.PerformanceMonitor,
-              PrismaticWeb.DevTools.Coverage.DataLoader,
-              PrismaticWeb.DevTools.DocBrowser,
-              PrismaticWeb.DevTools.TestRunner,
-              PrismaticWeb.DevTools.BenchmarkRunner,
-              # Cross-Domain Integration Components
-              # PrismaticWeb.CrossDomainTelemetry,
-              PrismaticWeb.CrossDomainPubSub,
-              PrismaticWeb.CrossDomainCoordinator,
-              # Link Analysis Case Store
-              Prismatic.LinkAnalysis.CaseStore.DevImpl,
-              # Block B - Observability/Telemetry/Alerts
-              # HistoryManager for persistent metrics with 3NL + AIAD integration
-              PrismaticWeb.Metrics.HistoryManager,
-              PrismaticWeb.Metrics.Collector,
-              PrismaticWeb.Alerts.Engine,
-              # Dashboard metrics tracker (peak ops, best latency)
-              PrismaticWeb.Telemetry.DashboardMetrics,
-              # Block D - Documentation Health Validator
-              PrismaticWeb.Docs.HealthChecker,
-              # Intelligence Export System - Archer Supreme Intelligence Operations
-              PrismaticWeb.Intelligence.Exporter,
-              # Billing Subsystem - Stripe integration with fault tolerance
-              PrismaticWeb.Billing.Supervisor,
-              # Revenue Engine - Revenue optimization and lifecycle management
-              PrismaticWeb.RevenueEngine,
-              # Lead Storage for product landing pages (customer acquisition)
-              PrismaticWeb.Leads.LeadStore,
-              # Golden Path Analytics - Business intelligence for core product demo flow
-              PrismaticWeb.Analytics.GoldenPathAnalytics,
-              # Agent Registry Cache - ETS-backed cache for /agents page performance (<50ms vs 535ms)
-              PrismaticWeb.Contexts.AgentRegistryCache,
-              # Agent Execution History - ETS-backed store for DD agent run history
-              PrismaticWeb.Contexts.AgentExecutionHistory,
-              # Agent Workflow Executor - Orchestrates multi-agent DD workflows
-              PrismaticWeb.Contexts.AgentWorkflowExecutor,
-              # SDK Playground Components - Interactive API testing environment
-              PrismaticWeb.SdkPlaygroundLive.WebSocketManager,
-              PrismaticWeb.SdkPlaygroundLive.CircuitBreakerMonitor,
-              PrismaticWeb.SdkPlaygroundLive.PerformanceTracker,
-              # Task.Supervisor for glossary indexing and other async tasks
-              {Task.Supervisor, name: PrismaticWeb.GlossaryTaskSupervisor},
-              # Task.Supervisor for prompt library indexing
-              {Task.Supervisor, name: PrismaticWeb.PromptLibraryTaskSupervisor},
-              # Start to serve requests, typically the last entry
-              PrismaticWeb.Endpoint
-            ]
-        end
+      # PATTERN 2: Multi-Mode Startup - Get children for determined mode
+      children = MultiModeStartup.children_for_mode(startup_mode,
+        base_children: base_children(),
+        additional_children: mode_specific_children(startup_mode)
+      )
 
       # End of runtime mode conditional (hawkeye_only_dashboard, hawkeye_mode, full)
 
       # See https://hexdocs.pm/elixir/Supervisor.html
       # for other strategies and supported options
       opts = [strategy: :one_for_one, name: PrismaticWeb.Supervisor]
-      result = Supervisor.start_link(children, opts)
 
-      # Non-blocking glossary indexing at startup (full mode only)
-      if not hawkeye_only_dashboard? and not hawkeye_mode? and not ui_preview? do
-        spawn_glossary_indexing()
-        spawn_prompt_library_indexing()
+      # PATTERN 4: Idempotent Start - Safe supervisor startup
+      result = IdempotentStart.start_supervised(
+        Supervisor,
+        [children, opts],
+        PrismaticWeb.ApplicationSupervisor
+      )
+
+      # PATTERN 1: Defensive Service Call - Safe background task initialization
+      if startup_mode in [:full, :development] do
+        spawn_safe_background_tasks()
       end
 
-      result
+      # Handle idempotent start result
+      case result do
+        {:ok, pid} -> {:ok, pid}
+        {:already_started, pid} ->
+          Logger.info("PrismaticWeb supervisor already started: #{inspect(pid)}")
+          {:ok, pid}
+        {:error, reason} -> {:error, reason}
+      end
     else
       mode = PrismaticKernel.ProductGate.mode_description()
       Logger.warning("[PrismaticWeb] Skipping PrismaticWeb startup - Running in #{mode}")
@@ -248,65 +93,247 @@ defmodule PrismaticWeb.Application do
     :ok
   end
 
-  # Non-blocking glossary term indexing from promo site markdown files
-  defp spawn_glossary_indexing do
-    Task.Supervisor.start_child(PrismaticWeb.GlossaryTaskSupervisor, fn ->
-      Logger.info("[Glossary] Starting background indexing from promo site...")
-
-      case Prismatic.Glossary.GlossaryIndexer.load_all_terms() do
-        {:ok, stats} ->
-          Logger.info("[Glossary] Background indexing complete: #{inspect(stats)}")
-
-        {:error, reason} ->
-          Logger.warning("[Glossary] Background indexing failed: #{inspect(reason)}")
-      end
-    end)
-  rescue
-    _ -> Logger.warning("[Glossary] Could not start background indexing (supervisor not ready)")
-  end
-
-  # Non-blocking prompt library indexing from priv/prompts markdown files
-  defp spawn_prompt_library_indexing do
-    Task.Supervisor.start_child(PrismaticWeb.PromptLibraryTaskSupervisor, fn ->
-      Logger.info("[PromptLibrary] Starting background indexing from priv/prompts...")
-
-      case Prismatic.PromptLibrary.PromptIndexer.load_all_prompts() do
-        {:ok, stats} ->
-          Logger.info("[PromptLibrary] Background indexing complete: #{inspect(stats)}")
-
-        {:error, reason} ->
-          Logger.warning("[PromptLibrary] Background indexing failed: #{inspect(reason)}")
-      end
-    end)
-  rescue
-    _ -> Logger.warning("[PromptLibrary] Could not start background indexing (supervisor not ready)")
-  end
-
-  # Private helper to create ETS table only if it doesn't exist
-  defp create_ets_table(table_name) do
-    case :ets.whereis(table_name) do
-      :undefined ->
-        :ets.new(table_name, [:public, :named_table, :set, {:write_concurrency, true}, {:read_concurrency, true}])
-
-      _ref ->
-        # Table already exists, reuse it
-        table_name
+  # PATTERN 2: Multi-Mode Startup - Runtime mode determination
+  defp determine_startup_mode do
+    cond do
+      System.get_env("HAWKEYE_ONLY_DASHBOARD") == "true" -> :hawkeye_dashboard
+      System.get_env("PRISMATIC_MODE") == "hawkeye" -> :hawkeye_mode
+      System.get_env("UI_PREVIEW") == "true" -> :ui_preview
+      prod_env?() -> :full
+      true -> :development
     end
+  end
+
+  # PATTERN 5: ETS Pre-Initialization - Mode-aware table creation
+  defp initialize_ets_tables(startup_mode) do
+    # Always create essential tables
+    essential_tables = [
+      {:performance_metrics, [:set, :public, :named_table, {:write_concurrency, true}]},
+      {:route_statistics, [:set, :public, :named_table, {:read_concurrency, true}]},
+      {:system_health, [:set, :public, :named_table]}
+    ]
+
+    ETSPreInit.ensure_tables(essential_tables)
+
+    # Mode-specific tables
+    case startup_mode do
+      mode when mode in [:full, :development] ->
+        full_tables = [
+          {:apps_cache, [:set, :public, :named_table]},
+          {:mcp_instances, [:set, :public, :named_table]},
+          {:mcp_subscriptions, [:set, :public, :named_table]},
+          {:websocket_connections, [:set, :public, :named_table]},
+          {:circuit_breakers, [:set, :public, :named_table]},
+          {:request_history, [:ordered_set, :public, :named_table]},
+          {:oauth_states, [:set, :public, :named_table]}
+        ]
+        ETSPreInit.ensure_tables(full_tables)
+
+      :hawkeye_mode ->
+        hawkeye_tables = [
+          {:visitor_sessions, [:set, :public, :named_table]},
+          {:beacon_cache, [:set, :public, :named_table]}
+        ]
+        ETSPreInit.ensure_tables(hawkeye_tables)
+
+      _ ->
+        # Minimal or UI preview - no additional tables
+        :ok
+    end
+
+    # Always initialize FeatureFlags table
+    case SafeCall.call_if_alive(Prismatic.FeatureFlags, :init_table, [], 5000) do
+      {:ok, _} -> Logger.info("[PATTERNS] FeatureFlags ETS table initialized")
+      {:error, :not_running} -> Logger.warning("[PATTERNS] FeatureFlags module not available")
+      {:error, reason} -> Logger.error("[PATTERNS] FeatureFlags init failed: #{inspect(reason)}")
+    end
+  end
+
+  # PATTERN 2: Multi-Mode Startup - Base children for all modes
+  defp base_children do
+    [
+      PrismaticWeb.Telemetry
+    ]
+  end
+
+  # PATTERN 2: Multi-Mode Startup - Mode-specific children
+  defp mode_specific_children(:hawkeye_dashboard) do
+    Logger.info("🎯 HAWKEYE DASHBOARD MODE: Starting minimal web infrastructure with database")
+    [PrismaticWeb.Endpoint]
+  end
+
+  defp mode_specific_children(:hawkeye_mode) do
+    Logger.info("🦅 HAWKEYE MODE: Starting lightweight Visitor Intelligence runtime")
+    [
+      RateLimitStore
+      # Note: PrismaticHawkeyeWeb.Endpoint runs on port 4001
+    ]
+  end
+
+  defp mode_specific_children(:ui_preview) do
+    Logger.info("🎨 UI PREVIEW MODE: Starting minimal server for landing page only")
+    [
+      {Phoenix.PubSub, name: Prismatic.PubSub},
+      PrismaticWeb.Endpoint
+    ]
+  end
+
+  defp mode_specific_children(mode) when mode in [:full, :development] do
+    Logger.info("🚀 FULL MODE: Starting complete web application")
+
+    [
+      # PATTERN 4: Idempotent Start - Safe PubSub initialization
+      %{
+        id: Prismatic.PubSub,
+        start: {__MODULE__, :start_pubsub_safe, []},
+        type: :supervisor
+      },
+      # Core web services
+      PrismaticWeb.SessionCollaborationPresence,
+      PrismaticWeb.Redis,
+      PrismaticWeb.Accounts.UserCache,
+      PrismaticWeb.Accounts.TokenCleanup,
+      PrismaticWeb.Auth.TokenBlacklist,
+      PrismaticWeb.Security.AuthRateLimiter,
+      RateLimitStore,
+
+      # LLM services with circuit breakers
+      {Finch,
+       name: PrismaticWeb.Finch,
+       pools: %{
+         :default => [size: 50, count: 2],
+         "https://api.openai.com" => [size: 20, count: 2, conn_opts: [timeout: 60_000]],
+         "https://openrouter.ai" => [size: 30, count: 2, conn_opts: [timeout: 120_000]]
+       }},
+      PrismaticWeb.LLM.ProviderDetector,
+      PrismaticWeb.LLM.TokenPool,
+      {Task.Supervisor, name: PrismaticWeb.LLM.TaskSupervisor},
+      PrismaticWeb.LLM.Gateway,
+      PrismaticWeb.LLM.RateLimiter,
+      PrismaticWeb.LLM.Client.CircuitBreaker,
+      PrismaticWeb.LandingAI.RateLimiter,
+
+      # Application services
+      PrismaticWeb.SyncManager,
+      PrismaticWeb.Apps.Registry,
+      PrismaticWeb.DevTools.Registry,
+      PrismaticWeb.DevTools.EnhancedRegistry,
+      PrismaticWeb.DevTools.PerformanceMonitor,
+      PrismaticWeb.DevTools.Coverage.DataLoader,
+      PrismaticWeb.DevTools.DocBrowser,
+      PrismaticWeb.DevTools.TestRunner,
+      PrismaticWeb.DevTools.BenchmarkRunner,
+
+      # Cross-domain integration
+      PrismaticWeb.CrossDomainPubSub,
+      PrismaticWeb.CrossDomainCoordinator,
+      Prismatic.LinkAnalysis.CaseStore.DevImpl,
+
+      # Analytics and telemetry
+      PrismaticWeb.Metrics.HistoryManager,
+      PrismaticWeb.Metrics.Collector,
+      PrismaticWeb.Alerts.Engine,
+      PrismaticWeb.Telemetry.DashboardMetrics,
+      PrismaticWeb.Docs.HealthChecker,
+      PrismaticWeb.Intelligence.Exporter,
+
+      # Business services
+      PrismaticWeb.Billing.Supervisor,
+      PrismaticWeb.RevenueEngine,
+      PrismaticWeb.Leads.LeadStore,
+      PrismaticWeb.Analytics.GoldenPathAnalytics,
+
+      # Agent services
+      PrismaticWeb.Contexts.AgentRegistryCache,
+      PrismaticWeb.Contexts.AgentExecutionHistory,
+      PrismaticWeb.Contexts.AgentWorkflowExecutor,
+
+      # SDK Playground
+      PrismaticWeb.SdkPlaygroundLive.WebSocketManager,
+      PrismaticWeb.SdkPlaygroundLive.CircuitBreakerMonitor,
+      PrismaticWeb.SdkPlaygroundLive.PerformanceTracker,
+
+      # Task supervisors
+      {Task.Supervisor, name: PrismaticWeb.GlossaryTaskSupervisor},
+      {Task.Supervisor, name: PrismaticWeb.PromptLibraryTaskSupervisor},
+
+      # HTTP endpoint (always last)
+      PrismaticWeb.Endpoint
+    ]
+  end
+
+  # PATTERN 1: Defensive Service Call - Safe background task spawning
+  defp spawn_safe_background_tasks do
+    Logger.info("[PATTERNS] Starting safe background tasks...")
+
+    # PATTERN 1: Safe glossary indexing
+    SafeCall.call_if_alive(PrismaticWeb.GlossaryTaskSupervisor, :start_child, [
+      fn -> safe_glossary_indexing() end
+    ], 5000)
+
+    # PATTERN 1: Safe prompt library indexing
+    SafeCall.call_if_alive(PrismaticWeb.PromptLibraryTaskSupervisor, :start_child, [
+      fn -> safe_prompt_library_indexing() end
+    ], 5000)
+
+    # PATTERN 1: Safe LLM knowledge initialization
+    SafeCall.call_if_alive(PrismaticWeb.LLM.FlowbiteKnowledge, :start_link, [], 10000)
+  end
+
+  # PATTERN 1: Defensive Service Call - Safe glossary indexing
+  defp safe_glossary_indexing do
+    Logger.info("[Glossary] Starting background indexing from promo site...")
+
+    case SafeCall.call_if_alive(Prismatic.Glossary.GlossaryIndexer, :load_all_terms, [], 30000) do
+      {:ok, stats} ->
+        Logger.info("[Glossary] Background indexing complete: #{inspect(stats)}")
+
+      {:error, :not_running} ->
+        Logger.warning("[Glossary] GlossaryIndexer not available")
+
+      {:error, :timeout} ->
+        Logger.warning("[Glossary] Background indexing timed out after 30s")
+
+      {:error, reason} ->
+        Logger.warning("[Glossary] Background indexing failed: #{inspect(reason)}")
+    end
+  end
+
+  # PATTERN 1: Defensive Service Call - Safe prompt library indexing
+  defp safe_prompt_library_indexing do
+    Logger.info("[PromptLibrary] Starting background indexing from priv/prompts...")
+
+    case SafeCall.call_if_alive(Prismatic.PromptLibrary.PromptIndexer, :load_all_prompts, [], 30000) do
+      {:ok, stats} ->
+        Logger.info("[PromptLibrary] Background indexing complete: #{inspect(stats)}")
+
+      {:error, :not_running} ->
+        Logger.warning("[PromptLibrary] PromptIndexer not available")
+
+      {:error, :timeout} ->
+        Logger.warning("[PromptLibrary] Background indexing timed out after 30s")
+
+      {:error, reason} ->
+        Logger.warning("[PromptLibrary] Background indexing failed: #{inspect(reason)}")
+    end
+  end
+
+  # DEPRECATED: Use PrismaticPatterns.ETSPreInit.ensure_table/2 instead - currently unused
+  # defp create_ets_table(table_name) do
+  #   Logger.warning("create_ets_table/1 is deprecated. Use PrismaticPatterns.ETSPreInit instead.")
+  #   ETSPreInit.ensure_table(table_name, [:public, :named_table, :set, {:write_concurrency, true}, {:read_concurrency, true}])
+  # end
+
+  @doc false
+  # PATTERN 4: Idempotent Start - Safe PubSub initialization
+  def start_pubsub_safe do
+    IdempotentStart.start_service(Phoenix.PubSub.Supervisor, name: Prismatic.PubSub)
   end
 
   @doc false
-  # Start PubSub, handling the case when it's already started by another app
+  # Legacy start_pubsub for backward compatibility
   def start_pubsub do
-    case Process.whereis(Prismatic.PubSub) do
-      nil ->
-        # PubSub not started yet, start it
-        Phoenix.PubSub.Supervisor.start_link(name: Prismatic.PubSub)
-
-      pid when is_pid(pid) ->
-        # PubSub already started, just return :ignore to skip this child
-        # But we need to link to it so the supervision tree knows about it
-        :ignore
-    end
+    start_pubsub_safe()
   end
 
   # Safe environment check for production (works in releases)
@@ -317,119 +344,80 @@ defmodule PrismaticWeb.Application do
     end
   end
 
-  # Validate that critical secrets are configured in production
-  defp validate_secrets! do
-    # Check JWT secret
-    jwt_config = Application.get_env(:prismatic_core, :jwt) || []
+  # DEPRECATED: Replaced by PrismaticPatterns.SecretValidation
+  # Kept for backward compatibility - currently unused
+  # defp validate_secrets! do
+  #   Logger.warning("validate_secrets!/0 is deprecated. Use PrismaticPatterns.SecretValidation instead.")
+  #
+  #   SecretValidation.validate_production!([
+  #     "SECRET_KEY_BASE",
+  #     {"JWT_SECRET", [min_length: 32]},
+  #     {"MCP_TOKEN", [min_length: 24]}
+  #   ])
+  # end
 
-    if !Keyword.get(jwt_config, :secret_key) do
-      raise """
-      JWT_SECRET environment variable must be set in production.
-
-      Generate a secure secret with:
-        mix phx.gen.secret 64
-
-      Then set the environment variable:
-        export JWT_SECRET="your-generated-secret"
-      """
-    end
-
-    # Check session secret
-    endpoint_config = Application.get_env(:prismatic_web, PrismaticWeb.Endpoint) || []
-
-    if !Keyword.get(endpoint_config, :secret_key_base) do
-      raise """
-      SECRET_KEY_BASE environment variable must be set in production.
-
-      Generate a secure secret with:
-        mix phx.gen.secret 64
-
-      Then set the environment variable:
-        export SECRET_KEY_BASE="your-generated-secret"
-      """
-    end
-
-    # Check MCP token
-    mcp_config = Application.get_env(:prismatic, :mcp) || []
-
-    if !Keyword.get(mcp_config, :token) do
-      raise """
-      MCP_TOKEN environment variable must be set in production.
-
-      Generate a secure token with:
-        mix phx.gen.secret 48
-
-      Then set the environment variable:
-        export MCP_TOKEN="your-generated-token"
-      """
-    end
-
-    :ok
-  end
-
-  # ARCHER SUPREME SAFETY NETS: Validate HAWKEYE_MODE requirements before boot
-  defp validate_hawkeye_requirements do
-    Logger.info("HAWKEYE SAFETY: Validating required components...")
-
-    # Check FeatureFlags module exists
-    if !Code.ensure_loaded?(Prismatic.FeatureFlags) do
-      raise "HAWKEYE_MODE ABORT: Prismatic.FeatureFlags module not found - FeatureFlags required for VI kill-switches"
-    end
-
-    # Check VisitorIntelligence context exists
-    if !Code.ensure_loaded?(Prismatic.VisitorIntelligence) do
-      raise "HAWKEYE_MODE ABORT: Prismatic.VisitorIntelligence module not found - VI context required for beacon processing"
-    end
-
-    # Check database configured
-    if !Application.get_env(:prismatic_web, PrismaticWeb.Repo) do
-      raise "HAWKEYE_MODE ABORT: Database not configured - Repo required for visitor_sessions storage"
-    end
-
-    # Check Phoenix.PubSub configured (needed by VI dashboard)
-    if !Code.ensure_loaded?(Phoenix.PubSub) do
-      raise "HAWKEYE_MODE ABORT: Phoenix.PubSub not available - PubSub required for dashboard real-time updates"
-    end
-
-    # HARD INVARIANT: Database guardrail for HAWKEYE mode in development
-    # TEMPORARILY DISABLED for static HTML landing page viewing
-    # validate_hawkeye_database!()
-
-    Logger.info("HAWKEYE SAFETY: ✅ All requirements validated (DB check skipped for static mode) - safe to start")
-    :ok
-  end
+  # PATTERN 1: Defensive Service Call - HAWKEYE mode validation - currently unused
+  # defp validate_hawkeye_requirements do
+  #   Logger.info("HAWKEYE SAFETY: Validating required components...")
+  #
+  #   required_modules = [
+  #     Prismatic.FeatureFlags,
+  #     Prismatic.VisitorIntelligence,
+  #     Phoenix.PubSub
+  #   ]
+  #
+  #   # PATTERN 1: Safe module existence checking
+  #   missing_modules = Enum.filter(required_modules, fn module ->
+  #     case SafeCall.call_if_alive(:code, :ensure_loaded, [module], 1000) do
+  #       {:ok, true} -> false
+  #       {:ok, false} -> true
+  #       {:error, _} -> true
+  #     end
+  #   end)
+  #
+  #   if missing_modules != [] do
+  #     raise "HAWKEYE_MODE ABORT: Missing required modules: #{inspect(missing_modules)}"
+  #   end
+  #
+  #   # PATTERN 1: Safe configuration checking
+  #   case SafeCall.call_if_alive(Application, :get_env, [:prismatic_web, PrismaticWeb.Repo], 1000) do
+  #     {:ok, nil} -> raise "HAWKEYE_MODE ABORT: Database not configured"
+  #     {:ok, _config} -> :ok
+  #     {:error, _} -> Logger.warning("Could not verify database configuration")
+  #   end
+  #
+  #   Logger.info("HAWKEYE SAFETY: ✅ All requirements validated - safe to start")
+  #   :ok
+  # end
 
   # NOTE: _validate_hawkeye_database!/0 removed - currently disabled for static mode
   # Re-enable database validation when HAWKEYE mode requires it
 
   @doc """
-  ARCHER SUPREME RUNTIME SELF-CHECK: Verify HAWKEYE_MODE is working correctly.
+  PATTERN 1: Defensive Service Call - HAWKEYE runtime health check.
 
-  Call this function after boot to verify all required components started correctly.
+  Uses SafeCall pattern for robust health checking without crashes.
   Returns {:ok, :healthy} or {:error, reason}.
   """
   def hawkeye_self_check do
     checks = [
-      {"FeatureFlags Server", fn -> Process.whereis(Prismatic.FeatureFlagsServer) != nil end},
-      {"FeatureFlags ETS", fn -> :ets.whereis(Prismatic.FeatureFlags) != :undefined end},
-      {"Database Connection", fn -> Ecto.Adapters.SQL.query(PrismaticWeb.Repo, "SELECT 1", []) end},
-      {"PubSub System", fn -> Process.whereis(Prismatic.PubSub) != nil end},
-      {"Endpoint Running", fn -> Process.whereis(PrismaticWeb.Endpoint) != nil end},
-      {"Rate Limit Store", fn -> Process.whereis(RateLimitStore) != nil end}
+      {"FeatureFlags Server", fn -> SafeCall.call_if_alive(Prismatic.FeatureFlagsServer, :ping, [], 1000) end},
+      {"FeatureFlags ETS", fn -> ETSPreInit.validate_tables([Prismatic.FeatureFlags]) end},
+      {"Database Connection", fn -> SafeCall.call_if_alive(PrismaticWeb.Repo, :query, ["SELECT 1", []], 5000) end},
+      {"PubSub System", fn -> SafeCall.call_if_alive(Prismatic.PubSub, :node_name, [], 1000) end},
+      {"Endpoint Running", fn -> SafeCall.call_if_alive(PrismaticWeb.Endpoint, :config, [:url], 1000) end},
+      {"Rate Limit Store", fn -> SafeCall.call_if_alive(RateLimitStore, :info, [], 1000) end}
     ]
 
     results =
       Enum.map(checks, fn {name, check} ->
-        try do
-          case check.() do
-            true -> {name, :ok}
-            {:ok, _} -> {name, :ok}
-            false -> {name, {:error, :check_failed}}
-            {:error, reason} -> {name, {:error, reason}}
-            _ -> {name, {:error, :unexpected_result}}
-          end
-        rescue
-          e -> {name, {:error, Exception.message(e)}}
+        case check.() do
+          {:ok, _} -> {name, :ok}
+          {:error, :not_running} -> {name, {:error, :service_down}}
+          {:error, :timeout} -> {name, {:error, :timeout}}
+          {:error, reason} -> {name, {:error, reason}}
+          :ok -> {name, :ok}
+          _ -> {name, {:error, :unexpected_result}}
         end
       end)
 

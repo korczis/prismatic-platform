@@ -154,18 +154,18 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
       Task.async(fn -> {:hlidac_statu, safe_search(HlidacStatu, query, opts)} end)
     ]
 
-    raw_results =
+    rawresults =
       tasks
       |> Task.await_many(timeout)
       |> Enum.into(%{})
 
-    aggregated = aggregate_search_results(raw_results, query)
+    aggregated = aggregate_searchresults(rawresults, query)
 
     {:ok,
      %{
        results: aggregated,
-       total_sources_queried: map_size(raw_results),
-       successful_sources: count_successful_sources(raw_results),
+       total_sources_queried: map_size(rawresults),
+       successful_sources: count_successful_sources(rawresults),
        query: query,
        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
      }}
@@ -236,7 +236,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
       """
 
       case PrismaticStorageKuzudb.query(adapter, query, params: %{"ico" => normalized_ico}) do
-        {:ok, results} -> {:ok, format_graph_results(results, normalized_ico)}
+        {:ok, results} -> {:ok, format_graphresults(results, normalized_ico)}
         error -> error
       end
     else
@@ -348,7 +348,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
       },
       government_contracts: extract_government_contracts(results),
       cnb_info: extract_cnb_info(results),
-      risk_assessment: compute_risk_assessment_from_results(results),
+      risk_assessment: compute_risk_assessment_fromresults(results),
       timeline: build_timeline(results),
       sources_queried: Map.keys(results),
       successful_sources: count_successful_sources(results),
@@ -475,7 +475,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
   # -----------------------------------------------------------------------------
 
   defp compute_risk_assessment(profile) do
-    compute_risk_assessment_from_results(%{
+    compute_risk_assessment_fromresults(%{
       isir: {:ok, profile.legal_proceedings.insolvency},
       court_cases: {:ok, profile.legal_proceedings.court_cases},
       executors: {:ok, profile.legal_proceedings.executions},
@@ -483,7 +483,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
     })
   end
 
-  defp compute_risk_assessment_from_results(results) do
+  defp compute_risk_assessment_fromresults(results) do
     factors = []
     score = 0.0
 
@@ -705,8 +705,8 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
   # Search Aggregation
   # -----------------------------------------------------------------------------
 
-  defp aggregate_search_results(results, query) do
-    all_results =
+  defp aggregate_searchresults(results, query) do
+    allresults =
       results
       |> Enum.flat_map(fn {source, result} ->
         case result do
@@ -724,7 +724,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
 
     # Group by IČO for correlation
     grouped =
-      all_results
+      allresults
       |> Enum.group_by(fn item -> Map.get(item, :ico) || Map.get(item, :source_id) end)
 
     # Build correlated results
@@ -1014,7 +1014,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
     |> String.slice(0, 100)
   end
 
-  defp format_graph_results(results, root_ico) do
+  defp format_graphresults(results, root_ico) do
     nodes = extract_graph_nodes(results)
     edges = extract_graph_edges(results)
 

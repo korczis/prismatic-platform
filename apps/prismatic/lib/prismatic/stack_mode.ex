@@ -301,7 +301,7 @@ defmodule Prismatic.StackMode do
     end
   end
 
-  def pop(_session_id, _count), do: {:error, :invalid_count}
+  def pop(session_id, _count), do: {:error, :invalid_count}
 
   @doc """
   Creates a branch from the specified frame.
@@ -337,7 +337,7 @@ defmodule Prismatic.StackMode do
     end
   end
 
-  def fork(_session_id, _frame_id), do: {:error, :invalid_frame_id}
+  def fork(session_id, frame_id), do: {:error, :invalid_frame_id}
 
   @doc """
   Tags the current top frame with a checkpoint name.
@@ -379,7 +379,7 @@ defmodule Prismatic.StackMode do
     end
   end
 
-  def checkpoint(_session_id, _name), do: {:error, :invalid_name}
+  def checkpoint(session_id, name), do: {:error, :invalid_name}
 
   @doc """
   Restores the stack to a named checkpoint.
@@ -414,7 +414,7 @@ defmodule Prismatic.StackMode do
     end
   end
 
-  def goto(_session_id, _name), do: {:error, :invalid_name}
+  def goto(session_id, _name), do: {:error, :invalid_name}
 
   # ============================================================================
   # Utility Functions

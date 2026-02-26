@@ -251,7 +251,7 @@ defmodule PrismaticOsintCore.Mycelial.VisitorCoordinator do
     {:ok, enriched}
   end
 
-  def enrich_visitor(_visitor, _opts) do
+  def enrichvisitor(_visitor, _opts) do
     {:error, :invalid_visitor}
   end
 
@@ -364,7 +364,7 @@ defmodule PrismaticOsintCore.Mycelial.VisitorCoordinator do
     end
   end
 
-  def aggregate_signals(_signals, _opts) do
+  def aggregatesignals(_signals, _opts) do
     {:error, :invalid_signals}
   end
 

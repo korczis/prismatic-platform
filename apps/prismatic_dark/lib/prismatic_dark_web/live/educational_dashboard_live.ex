@@ -260,7 +260,7 @@ defmodule PrismaticDarkWeb.EducationalDashboardLive do
   end
 
   @impl true
-  def handle_info({:constraint_violation, _violation}, socket) do
+  def handle_info({:constraintviolation, _violation}, socket) do
     violations = socket.assigns.constraint_violations + 1
 
     socket =

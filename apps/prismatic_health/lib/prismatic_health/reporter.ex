@@ -17,7 +17,6 @@ defmodule PrismaticHealth.Reporter do
   - Export capabilities
   """
 
-  alias PrismaticHealth.{Config, Telemetry}
 
   @type report_format :: :text | :json | :html | :prometheus | :csv
   @type detail_level :: :summary | :detailed | :debug
@@ -161,7 +160,7 @@ defmodule PrismaticHealth.Reporter do
 
     total = get_in(data, [:total]) || 0
     healthy = get_in(data, [:healthy]) || 0
-    failed = total - healthy
+    _failed = total - healthy
 
     "#{status_icon} System Health: #{status_text} (#{healthy}/#{total} checks passed)"
   end
@@ -187,15 +186,19 @@ defmodule PrismaticHealth.Reporter do
     lines = lines ++ summary_lines
 
     # Add detailed checks if available
-    if report_data.detail_level in [:detailed, :debug] and Map.has_key?(data, :details) do
+    lines = if report_data.detail_level in [:detailed, :debug] and Map.has_key?(data, :details) do
       details_lines = generate_details_section(data.details, color)
-      lines = lines ++ [""] ++ details_lines
+      lines ++ [""] ++ details_lines
+    else
+      lines
     end
 
     # Add system info if debug level
-    if report_data.detail_level == :debug do
+    lines = if report_data.detail_level == :debug do
       system_lines = generate_system_section(report_data.system_info, color)
-      lines = lines ++ [""] ++ system_lines
+      lines ++ [""] ++ system_lines
+    else
+      lines
     end
 
     lines = lines ++ ["", divider("=", 60)]

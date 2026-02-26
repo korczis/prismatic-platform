@@ -11,6 +11,13 @@ defmodule PrismaticHealth.Application do
   @impl true
   def start(_type, _args) do
     children = [
+      # Core configuration and circuit breaker components
+      {PrismaticHealth.Config, []},
+      {PrismaticHealth.CircuitBreaker, []},
+
+      # Platform-wide health coordination (must start before main system)
+      {PrismaticHealth.PlatformCoordinator, []},
+
       # Main health check GenStatem
       {PrismaticHealth, []}
     ]

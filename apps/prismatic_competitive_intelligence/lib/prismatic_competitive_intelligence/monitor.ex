@@ -37,8 +37,7 @@ defmodule PrismaticCompetitiveIntelligence.Monitor do
   alias PrismaticCompetitiveIntelligence.Monitor.{
     DataSource,
     Collector,
-    Analyzer,
-    AlertManager
+    Analyzer
   }
 
   # Vendor configurations
@@ -294,7 +293,6 @@ defmodule PrismaticCompetitiveIntelligence.Monitor do
                 case Analyzer.detect_changes(vendor, new_data) do
                   {:ok, []} -> state.alerts
                   {:ok, changes} -> state.alerts ++ create_alerts(vendor, changes)
-                  {:error, _} -> state.alerts
                 end
 
               # Schedule next collection
@@ -306,17 +304,6 @@ defmodule PrismaticCompetitiveIntelligence.Monitor do
                   alerts: alerts,
                   last_update: DateTime.utc_now()
               }
-
-              {:noreply, new_state}
-
-            {:error, reason} ->
-              Logger.error("Data collection failed for #{vendor}: #{inspect(reason)}")
-
-              updated_metrics = update_metrics(state.metrics, :failure)
-              new_state = %{state | metrics: updated_metrics}
-
-              # Retry collection after delay
-              schedule_collection(vendor, :retry)
 
               {:noreply, new_state}
           end

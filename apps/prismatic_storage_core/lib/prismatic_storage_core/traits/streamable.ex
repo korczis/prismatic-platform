@@ -11,7 +11,7 @@ defmodule PrismaticStorageCore.Traits.Streamable do
       defmodule MyAdapter do
         @behaviour PrismaticStorageCore.Traits.Streamable
 
-        def stream(adapter, _opts \\\\ []) do
+        def stream(adapter, opts \\\\ []) do
           Stream.resource(
             fn -> start_stream(adapter, opts) end,
             fn state -> next_batch(state) end,
@@ -41,7 +41,7 @@ defmodule PrismaticStorageCore.Traits.Streamable do
           data |> Enum.to_list() |> Stream.from_list()
         end
       ...>
-        def stream_into(_adapter, stream, _opts) do
+        def stream_into(adapter, stream, _opts) do
           count = Enum.count(stream)
           {:ok, count}
         end

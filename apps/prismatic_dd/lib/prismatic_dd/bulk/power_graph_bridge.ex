@@ -221,7 +221,7 @@ defmodule PrismaticDd.Bulk.PowerGraphBridge do
   @spec entity_type_for_group(atom()) :: :person | :company
   def entity_type_for_group(group) when group in @person_groups, do: :person
   def entity_type_for_group(group) when group in @company_groups, do: :company
-  def entity_type_for_group(_group), do: :person
+  def entity_type_forgroup(_group), do: :person
 
   @doc """
   Maps a group and DD entity type to a specific PowerGraph entity type.

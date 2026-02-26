@@ -95,7 +95,7 @@ defmodule Prismatic.Quantum.Optimizer do
     :config,
     :quantum_states,
     :entanglement_map,
-    :optimization_history,
+    :optimizationhistory,
     :metrics
   ]
 
@@ -117,7 +117,7 @@ defmodule Prismatic.Quantum.Optimizer do
           energy: float(),
           iterations: non_neg_integer(),
           optimization_time_ms: non_neg_integer(),
-          convergence_history: [float()]
+          convergencehistory: [float()]
         }
 
   # ============================================================================
@@ -282,7 +282,7 @@ defmodule Prismatic.Quantum.Optimizer do
       },
       quantum_states: %{},
       entanglement_map: %{},
-      optimization_history: [],
+      optimizationhistory: [],
       metrics: %{
         optimizations_run: 0,
         total_iterations: 0,
@@ -429,7 +429,7 @@ defmodule Prismatic.Quantum.Optimizer do
       config: state.config,
       active_superpositions: map_size(state.quantum_states),
       active_entanglements: map_size(state.entanglement_map),
-      optimization_history_size: length(state.optimization_history),
+      optimizationhistory_size: length(state.optimizationhistory),
       metrics: state.metrics,
       avg_iterations_per_optimization: calculate_avg_iterations(state.metrics)
     }
@@ -467,10 +467,10 @@ defmodule Prismatic.Quantum.Optimizer do
       energy: best_energy,
       iterations: iterations,
       optimization_time_ms: 0,
-      convergence_history: history
+      convergencehistory: history
     }
 
-    new_history = [result | Enum.take(state.optimization_history, 99)]
+    newhistory = [result | Enum.take(state.optimizationhistory, 99)]
 
     new_metrics = %{
       state.metrics
@@ -479,7 +479,7 @@ defmodule Prismatic.Quantum.Optimizer do
         best_energy_found: min(best_energy, state.metrics.best_energy_found)
     }
 
-    {{:ok, result}, %{state | optimization_history: new_history, metrics: new_metrics}}
+    {{:ok, result}, %{state | optimizationhistory: newhistory, metrics: new_metrics}}
   end
 
   defp quantum_anneal(solution, energy, problem, temperature, iterations, config) do
@@ -559,7 +559,7 @@ defmodule Prismatic.Quantum.Optimizer do
 
     # Cool down
     new_temp = temperature * config.cooling_rate
-    new_history = [current_energy | history]
+    newhistory = [current_energy | history]
 
     anneal_loop(
       new_current,
@@ -570,7 +570,7 @@ defmodule Prismatic.Quantum.Optimizer do
       new_temp,
       remaining - 1,
       config,
-      new_history
+      newhistory
     )
   end
 
@@ -696,10 +696,10 @@ defmodule Prismatic.Quantum.Optimizer do
       energy: best_energy,
       iterations: iterations,
       optimization_time_ms: 0,
-      convergence_history: history
+      convergencehistory: history
     }
 
-    new_history = [result | Enum.take(state.optimization_history, 99)]
+    newhistory = [result | Enum.take(state.optimizationhistory, 99)]
 
     new_metrics = %{
       state.metrics
@@ -707,7 +707,7 @@ defmodule Prismatic.Quantum.Optimizer do
         total_iterations: state.metrics.total_iterations + iterations
     }
 
-    {{:ok, result}, %{state | optimization_history: new_history, metrics: new_metrics}}
+    {{:ok, result}, %{state | optimizationhistory: newhistory, metrics: new_metrics}}
   end
 
   defp initialize_qaoa_params(layers) do
@@ -735,9 +735,9 @@ defmodule Prismatic.Quantum.Optimizer do
     new_params = update_qaoa_params(params, problem, 0.01)
 
     new_best = min(current_energy, best_energy)
-    new_history = [current_energy | history]
+    newhistory = [current_energy | history]
 
-    optimize_qaoa_loop(new_params, problem, remaining - 1, new_best, new_history)
+    optimize_qaoa_loop(new_params, problem, remaining - 1, new_best, newhistory)
   end
 
   defp evaluate_qaoa_energy(params, problem) do
@@ -799,7 +799,7 @@ defmodule Prismatic.Quantum.Optimizer do
       energy: if(solutions == [], do: :infinity, else: 0.0),
       iterations: iterations,
       optimization_time_ms: 0,
-      convergence_history: []
+      convergencehistory: []
     }
 
     new_metrics = %{
@@ -898,10 +898,10 @@ defmodule Prismatic.Quantum.Optimizer do
       energy: best_energy,
       iterations: iterations,
       optimization_time_ms: 0,
-      convergence_history: history
+      convergencehistory: history
     }
 
-    new_history = [result | Enum.take(state.optimization_history, 99)]
+    newhistory = [result | Enum.take(state.optimizationhistory, 99)]
 
     new_metrics = %{
       state.metrics
@@ -909,7 +909,7 @@ defmodule Prismatic.Quantum.Optimizer do
         total_iterations: state.metrics.total_iterations + iterations
     }
 
-    {{:ok, result}, %{state | optimization_history: new_history, metrics: new_metrics}}
+    {{:ok, result}, %{state | optimizationhistory: newhistory, metrics: new_metrics}}
   end
 
   defp optimize_vqe(params, problem, iterations) do
@@ -928,9 +928,9 @@ defmodule Prismatic.Quantum.Optimizer do
     new_params = update_vqe_params(params, problem, 0.01)
 
     new_best = min(energy, best_energy)
-    new_history = [energy | history]
+    newhistory = [energy | history]
 
-    optimize_vqe_loop(new_params, problem, remaining - 1, new_best, new_history)
+    optimize_vqe_loop(new_params, problem, remaining - 1, new_best, newhistory)
   end
 
   defp evaluate_vqe_energy(params, problem) do

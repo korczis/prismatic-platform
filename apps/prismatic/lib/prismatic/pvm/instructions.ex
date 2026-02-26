@@ -367,7 +367,7 @@ defmodule Prismatic.PVM.Instructions do
 
   """
   @spec execute_noop(Engine.t(), map()) :: {:ok, map(), :noop}
-  def execute_noop(engine, _instruction) do
+  def execute_noop(engine, instruction) do
     {:ok, engine.registers, :noop}
   end
 

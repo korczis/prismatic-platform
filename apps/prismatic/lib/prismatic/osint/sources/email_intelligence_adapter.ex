@@ -232,7 +232,7 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapter do
   Lookup email in breach databases.
   """
   @spec lookup_breaches(term(), term()) :: term()
-  def lookup_breaches(_email, config) do
+  def lookup_breaches(email, config) do
     return_mock = Map.get(config, :mock_breaches, true)
 
     if return_mock do

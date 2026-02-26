@@ -86,7 +86,7 @@ defmodule PrismaticModalities do
     Registry.list_category(category)
   end
 
-  def list_category(_category), do: []
+  def listcategory(_category), do: []
 
   @doc """
   Gets a specific modality module by category and name.

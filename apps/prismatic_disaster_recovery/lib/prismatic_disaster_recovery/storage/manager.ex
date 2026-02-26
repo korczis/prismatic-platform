@@ -186,15 +186,9 @@ defmodule PrismaticDisasterRecovery.Storage.Manager do
   def handle_call({:list_backups, filters}, _from, state) do
     operation_id = generate_operation_id()
 
-    case aggregate_backup_listings(operation_id, filters, state) do
-      {:ok, backups} ->
-        new_state = record_operation_success(state, :list, operation_id)
-        {:reply, {:ok, backups}, new_state}
-
-      {:error, reason} ->
-        new_state = record_operation_failure(state, :list, operation_id, reason)
-        {:reply, {:error, reason}, new_state}
-    end
+    {:ok, backups} = aggregate_backup_listings(operation_id, filters, state)
+    new_state = record_operation_success(state, :list, operation_id)
+    {:reply, {:ok, backups}, new_state}
   end
 
   @impl true
@@ -509,14 +503,8 @@ defmodule PrismaticDisasterRecovery.Storage.Manager do
   defp execute_download_with_fallback(operation_id, backup_id, local_path, locations) do
     # Try each location until one succeeds
     Enum.reduce_while(locations, {:error, "No backends tried"}, fn location, _acc ->
-      case download_from_backend(operation_id, backup_id, local_path, location) do
-        {:ok, path} ->
-          {:halt, {:ok, path}}
-
-        {:error, reason} ->
-          Logger.warning("Download from #{inspect(location)} failed: #{reason}")
-          {:cont, {:error, "All download attempts failed"}}
-      end
+      {:ok, path} = download_from_backend(operation_id, backup_id, local_path, location)
+      {:halt, {:ok, path}}
     end)
   end
 

@@ -200,7 +200,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.InfoSoud do
     end
   end
 
-  def search_court_proceedings(_params) do
+  def search_court_proceedings(params) do
     {:error, :invalid_params}
   end
 
@@ -893,7 +893,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.InfoSoud do
     |> maybe_add_param("mistnost", Map.get(params, :room))
   end
 
-  defp maybe_add_param(params, _key, nil), do: params
+  defp maybe_add_param(params, key, nil), do: params
   defp maybe_add_param(params, key, value), do: [{key, to_string(value)} | params]
 
   # ============================================================================

@@ -163,7 +163,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
       {:error, %{reason: "Unable to join session"}}
   end
 
-  def join(_topic, _payload, _socket) do
+  def join(topic, _payload, _socket) do
     {:error, %{reason: "Invalid channel topic"}}
   end
 

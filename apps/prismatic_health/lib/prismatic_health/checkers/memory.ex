@@ -433,7 +433,7 @@ defmodule PrismaticHealth.Checkers.Memory do
   defp calculate_average([]), do: 0.0
   defp calculate_average(list) do
     sum = Enum.sum(list)
-    length = length(list)
-    Float.round(sum / length, 2)
+    count = length(list)
+    Float.round(sum / count, 2)
   end
 end

@@ -870,7 +870,7 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridge do
   defp check_integrity_violations, do: {:ok, :secure}
   defp check_system_health, do: {:ok, :healthy}
 
-  defp validate_genome_safety(_genome, _state), do: {:ok, :safe}
+  defp validate_genome_safety(_genome, state), do: {:ok, :safe}
   defp handle_safety_alert(_alert, state), do: state
   defp check_safety_violations(_checkpoint_id), do: []
 

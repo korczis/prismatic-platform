@@ -479,7 +479,7 @@ defmodule Prismatic.Epistemic.FalsePositiveDetector do
   Generates alternative explanations for the same evidence.
   """
   @spec generate_alternative_explanations(Hypothesis.t()) :: [String.t()]
-  def generate_alternative_explanations(%Hypothesis{} = _hypothesis) do
+  def generate_alternative_explanations(%Hypothesis{} = hypothesis) do
     [
       "The evidence could support the OPPOSITE conclusion if weighted differently",
       "A completely different hypothesis might explain the same evidence",

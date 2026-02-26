@@ -357,6 +357,26 @@ defmodule PrismaticWeb.Security.SecurityMonitoring do
     {:noreply, %{state | blocked_ips: updated_blocked}}
   end
 
+  @impl true
+  def handle_info({:direct_brute_force_event, event}, state) do
+    # Handle brute force event without recursive call
+    updated_events = [event | state.events] |> Enum.take(1000)
+    updated_metrics = update_metrics(state.metrics, event)
+
+    # Log the brute force attack
+    Logger.error("BRUTE FORCE ATTACK DETECTED", [
+      event_id: event.id,
+      severity: event.severity,
+      metadata: event.metadata,
+      timestamp: event.timestamp
+    ])
+
+    # Trigger incident response directly
+    IncidentResponse.trigger_immediate_response(:brute_force_attack, event.metadata)
+
+    {:noreply, %{state | events: updated_events, metrics: updated_metrics}}
+  end
+
   # Telemetry event handler
   defp handle_telemetry_event([:phoenix, :endpoint, :stop], measurements, metadata, %{monitoring_pid: pid}) do
     # Check for suspicious response patterns
@@ -406,11 +426,21 @@ defmodule PrismaticWeb.Security.SecurityMonitoring do
       recent_failures = count_recent_events_for_ip(state.events, ip, :failed_login, 300_000) # 5 minutes
 
       if recent_failures >= 10 do
-        log_security_event(:brute_force_attack, %{
-          ip: ip,
-          failure_count: recent_failures,
-          pattern: :repeated_login_failures
-        })
+        # Create brute force event directly instead of recursive call
+        brute_force_event = %{
+          id: Ecto.UUID.generate(),
+          type: :brute_force_attack,
+          severity: Map.get(@event_severities, :brute_force_attack, :medium),
+          metadata: %{
+            ip: ip,
+            failure_count: recent_failures,
+            pattern: :repeated_login_failures
+          },
+          timestamp: System.system_time(:millisecond)
+        }
+
+        # Add to events list and trigger immediate response
+        Process.send(self(), {:direct_brute_force_event, brute_force_event})
 
         if state.config.auto_block_enabled do
           GenServer.cast(self(), {:block_ip, ip, 30, "brute_force_auto_block"})

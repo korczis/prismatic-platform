@@ -69,7 +69,7 @@ defmodule Prismatic.Evolution.PatternLibrary do
     Regex.replace(find_pattern, source_code, replacement)
   end
 
-  def apply_pattern(source_code, _pattern) do
+  def applypattern(source_code, _pattern) do
     source_code
   end
 
@@ -124,7 +124,7 @@ defmodule Prismatic.Evolution.PatternLibrary do
     ex_files ++ exs_files
   end
 
-  def find_propagation_candidates(_pattern) do
+  def find_propagation_candidates(pattern) do
     []
   end
 
@@ -139,7 +139,7 @@ defmodule Prismatic.Evolution.PatternLibrary do
     :requires_review
   end
 
-  def validate_cross_domain_safety(_pattern) do
+  def validate_cross_domain_safety(pattern) do
     :safe
   end
 

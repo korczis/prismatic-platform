@@ -17,11 +17,7 @@ defmodule PrismaticCompetitiveIntelligence.Dashboard do
 
   require Logger
 
-  alias PrismaticCompetitiveIntelligence.{
-    Monitor,
-    Analyzer,
-    Synthesizer
-  }
+  alias PrismaticCompetitiveIntelligence.Monitor
 
   @doc """
   Get comprehensive dashboard data for executive interface.

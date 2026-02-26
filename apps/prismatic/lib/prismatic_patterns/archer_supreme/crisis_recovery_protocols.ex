@@ -410,7 +410,7 @@ defmodule PrismaticPatterns.ArcherSupreme.CrisisRecoveryProtocols do
   defp determine_success_criteria(_), do: "No compilation errors"
 
   @spec define_escalation_triggers([map()]) :: [String.t()]
-  defp define_escalation_triggers(_crises) do
+  defp define_escalation_triggers(crises) do
     [
       "Resolution fails after 15 minutes",
       "Multiple rollbacks required",

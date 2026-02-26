@@ -124,7 +124,7 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
     end
   end
 
-  def handle_event("start_freetext_investigation", _params, socket) do
+  def handle_event("start_freetext_investigation", params, socket) do
     selected = MapSet.to_list(socket.assigns.selected_tools)
 
     if Enum.empty?(selected) do

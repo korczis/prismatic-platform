@@ -188,7 +188,7 @@ defmodule Prismatic.LLM.RouterV2.Fitness do
   @spec calculate_cost_savings([performance_record()], float()) :: map()
   def calculate_cost_savings(performance_window, baseline_cost \\ 0.015)
 
-  def calculate_cost_savings([], _baseline_cost) do
+  def calculate_cost_savings([], baseline_cost) do
     %{
       savings_pct: 0.0,
       absolute_savings: 0.0,

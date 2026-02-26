@@ -258,8 +258,8 @@ defmodule PrismaticKernel.Operations.Manager do
     {:ok, []}
   end
 
-  defp find_operation_in_history(operation_id, history) do
-    Enum.find(history, &(&1.operation_id == operation_id))
+  defp find_operation_in_history(operation_id, operations) do
+    Enum.find(operations, &(&1.operation_id == operation_id))
   end
 
   defp persist_operation_update(_operation) do

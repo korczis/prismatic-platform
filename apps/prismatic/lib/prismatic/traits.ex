@@ -387,7 +387,7 @@ defmodule Prismatic.Traits do
   Lists all traits attached to an entity.
   """
   @spec list_entity_traits(entity_type(), entity_id()) :: [map()]
-  def list_entity_traits(_entity_type, _entity_id) do
+  def list_entity_traits(entity_type, entity_id) do
     # INTEGRATION_SEAM: Query actual entity_traits table
     mock_attachments = [
       %{

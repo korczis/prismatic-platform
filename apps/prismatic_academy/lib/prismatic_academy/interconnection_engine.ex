@@ -152,7 +152,7 @@ defmodule PrismaticAcademy.InterconnectionEngine do
   end
 
   @impl true
-  def handle_call({:get_learning_path, from, to}, _from, state) do
+  def handle_call({:get_learning_path, from, to}, from, state) do
     path = find_learning_path(state.connection_graph, from, to)
     {:reply, {:ok, path}, state}
   end

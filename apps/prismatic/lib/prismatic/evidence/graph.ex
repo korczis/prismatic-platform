@@ -524,7 +524,7 @@ defmodule Prismatic.Evidence.Graph do
   @spec snapshot(t()) :: {:ok, snapshot_id(), merkle_hash()} | {:error, term()}
   def snapshot(%__MODULE__{vault_pid: nil}), do: {:error, :vault_not_started}
 
-  def snapshot(%__MODULE__{vault_pid: vault_pid} = _graph) when is_pid(vault_pid) do
+  def snapshot(%__MODULE__{vault_pid: vault_pid} = graph) when is_pid(vault_pid) do
     case Vault.create_snapshot(vault_pid, []) do
       {:ok, %Snapshot{id: id, merkle_root: hash}} ->
         Logger.info("Graph snapshot created: #{id}")

@@ -141,10 +141,6 @@ defmodule NablaScore.V1 do
     {:error, Error.invalid(:rubric, :empty)}
   end
 
-  defp validate_rubric(%{rubric: _rubric}) do
-    {:error, Error.invalid(:rubric, :not_binary)}
-  end
-
   defp validate_rubric(%{}) do
     {:error, Error.invalid(:rubric, :missing)}
   end
@@ -156,10 +152,6 @@ defmodule NablaScore.V1 do
 
   defp validate_justification(%{justification: justification}) when is_binary(justification) do
     {:error, Error.invalid(:justification, :empty)}
-  end
-
-  defp validate_justification(%{justification: _justification}) do
-    {:error, Error.invalid(:justification, :not_binary)}
   end
 
   defp validate_justification(%{}) do

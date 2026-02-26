@@ -130,7 +130,7 @@ defmodule PrismaticPatterns.ContentDiffTest do
 
       hashes = ContentDiff.batch_hash(sources)
 
-      assert Map.size(hashes) == 3
+      assert map_size(hashes) == 3
       assert Map.has_key?(hashes, :source1)
       assert Map.has_key?(hashes, :source2)
       assert Map.has_key?(hashes, :source3)

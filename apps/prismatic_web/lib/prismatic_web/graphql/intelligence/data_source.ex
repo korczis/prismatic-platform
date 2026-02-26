@@ -331,7 +331,7 @@ defmodule PrismaticWeb.GraphQL.Intelligence.DataSource do
   # Calls a GenServer function that returns a raw value (not {:ok, _} wrapped)
   @spec safe_call_raw(module(), atom(), list(), non_neg_integer()) ::
           {:ok, term()} | {:error, term()}
-  defp safe_call_raw(module, function, args, _timeout) do
+  defp safe_call_raw(module, function, args, timeout) do
     if process_alive?(module) do
       try do
         result = apply(module, function, args)

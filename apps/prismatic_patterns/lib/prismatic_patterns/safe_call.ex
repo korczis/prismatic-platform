@@ -91,11 +91,11 @@ defmodule PrismaticPatterns.SafeCall do
           {:ok, result}
         catch
           :exit, {:timeout, _} ->
-            Logger.warn("GenServer #{server} call timed out after #{timeout}ms")
+            Logger.warning("GenServer #{server} call timed out after #{timeout}ms")
             {:error, :timeout}
 
           :exit, reason ->
-            Logger.warn("GenServer #{server} call failed: #{inspect(reason)}")
+            Logger.warning("GenServer #{server} call failed: #{inspect(reason)}")
             {:error, reason}
         end
     end
@@ -137,7 +137,7 @@ defmodule PrismaticPatterns.SafeCall do
         {:ok, result}
 
       nil ->
-        Logger.warn(
+        Logger.warning(
           "Call to #{service_module}.#{function}/#{length(args)} timed out after #{timeout}ms"
         )
 

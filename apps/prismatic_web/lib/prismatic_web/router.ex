@@ -481,6 +481,10 @@ defmodule PrismaticWeb.Router do
       # Platform Health Dashboard - Comprehensive component monitoring
       live "/health-dashboard", HealthLive, :index
 
+      # Comprehensive Monitoring & Observability Dashboard - Real-time system monitoring
+      # Monitors 121 applications, 531 agents, 127 OSINT tools with quality gates and security
+      live "/monitoring", PrismaticTelemetry.MonitoringDashboardLive, :index
+
       # Main Dashboard (keep existing)
       live "/dashboard", DashboardLive, :index
 
@@ -655,6 +659,9 @@ defmodule PrismaticWeb.Router do
 
       # System health monitoring
       live "/system/health", System.HealthLive, :index
+
+      # Platform Health Dashboard - 5-tier platform monitoring via PlatformCoordinator
+      live "/health/platform", Health.PlatformLive, :index
 
       # ADR Runner
       live "/adrs/run", Adrs.RunLive, :index

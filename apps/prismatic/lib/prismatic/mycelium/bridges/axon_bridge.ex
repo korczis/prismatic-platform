@@ -307,7 +307,7 @@ defmodule Prismatic.Mycelium.Bridges.AxonBridge do
     end
   end
 
-  def similarity(_embed1, _embed2, _opts), do: {:error, :invalid_embedding_type}
+  def similarity(embed1, embed2, opts), do: {:error, :invalid_embedding_type}
 
   @doc """
   Find most similar items from a collection.

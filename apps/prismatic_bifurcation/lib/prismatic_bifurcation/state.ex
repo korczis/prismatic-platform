@@ -134,7 +134,7 @@ defmodule PrismaticBifurcation.State do
 
   """
   @spec validate(t()) :: :ok | {:error, term()}
-  def validate(%__MODULE__{variables: vars, parameters: params} = _state) do
+  def validate(%__MODULE__{variables: vars, parameters: params} = state) do
     with :ok <- validate_numeric_map(vars, :variables),
          :ok <- validate_numeric_map(params, :parameters) do
       :ok
@@ -649,7 +649,7 @@ defmodule PrismaticBifurcation.State do
     max(0.15, 1.0 - confidence - 0.1)
   end
 
-  defp calculate_uncertainty(_payload, :no_decision, _confidence), do: 0.1
+  defp calculate_uncertainty(_payload, :no_decision, confidence), do: 0.1
   defp calculate_uncertainty(_payload, _, confidence), do: max(0.0, 1.0 - confidence - 0.1)
 
   @spec extract_evidence(map(), atom()) :: map()

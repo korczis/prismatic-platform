@@ -460,16 +460,16 @@ defmodule PrismaticPerimeter.Sandbox.AuditLogger do
     |> Enum.take(limit)
   end
 
-  defp matches_since?(_entry, nil), do: true
+  defp matches_since?(entry, nil), do: true
   defp matches_since?(entry, since), do: DateTime.compare(entry.timestamp, since) in [:gt, :eq]
 
-  defp matches_until?(_entry, nil), do: true
+  defp matches_until?(entry, nil), do: true
   defp matches_until?(entry, until_time), do: DateTime.compare(entry.timestamp, until_time) in [:lt, :eq]
 
-  defp matches_type?(_entry, nil), do: true
+  defp matches_type?(entry, nil), do: true
   defp matches_type?(entry, type), do: entry.type == type
 
-  defp matches_result?(_entry, nil), do: true
+  defp matches_result?(entry, nil), do: true
   defp matches_result?(entry, result), do: entry.result == result
 
   defp format_entries(entries, :json) do

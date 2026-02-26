@@ -18,7 +18,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
 
   @impl true
   @spec mount(term(), term(), term()) :: term()
-  def mount(_params, _session, socket) do
+  def mount(_params, session, socket) do
     user_id = get_user_id(socket)
     session_id = get_session_id(socket)
 

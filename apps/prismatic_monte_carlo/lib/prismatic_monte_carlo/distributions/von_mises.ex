@@ -255,7 +255,7 @@ defmodule PrismaticMonteCarlo.Distributions.VonMises do
   """
   @impl true
   @spec cdf(t(), number()) :: float()
-  def cdf(%__MODULE__{mu: _mu, kappa: _kappa} = dist, x) do
+  def cdf(%__MODULE__{mu: _mu, kappa: kappa} = dist, x) do
     if x <= 0 do
       0.0
     else

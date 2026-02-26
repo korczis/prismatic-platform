@@ -88,7 +88,7 @@ defmodule PrismaticAiAlignmentCore.Traits.Verifiable do
           {:ok, {proof, adapter}}
         end
       ...>
-        def list_properties(%__MODULE__{properties: props}, _opts) do
+        def list_properties(%__MODULE__{properties: props}, opts) do
           property_list = props
                           |> Map.values()
                           |> Enum.map(fn {spec, _result} -> spec end)

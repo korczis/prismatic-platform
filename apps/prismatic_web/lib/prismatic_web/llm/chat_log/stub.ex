@@ -135,7 +135,7 @@ defmodule PrismaticWeb.LLM.ChatLog.Stub do
     |> Enum.drop(1)
   end
 
-  defp apply_pagination(messages, _before, _after) do
+  defp apply_pagination(messages, _before_id, _after_id) do
     # Both specified - invalid, return all
     Logger.warning("Both 'before' and 'after' specified in pagination - ignoring both")
     messages

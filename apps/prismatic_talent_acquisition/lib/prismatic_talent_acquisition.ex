@@ -316,7 +316,7 @@ defmodule PrismaticTalentAcquisition do
   - `{:error, reason}` - Error details if data retrieval fails
   """
   @spec get_dashboard_data(keyword()) :: {:ok, map()} | {:error, term()}
-  def get_dashboard_data(opts \\ []) do
+  def get_dashboard_data(_opts \\ []) do
     with {:ok, pipeline_metrics} <- PipelineManager.get_current_metrics(),
          {:ok, competitive_intel} <- TalentIntelligence.get_latest_intelligence(),
          {:ok, bias_monitoring} <- BiasMonitor.get_current_status(),
@@ -369,12 +369,12 @@ defmodule PrismaticTalentAcquisition do
     {:ok, %{id: role_id, spec: "mock_spec"}}
   end
 
-  defp extract_confidence_intervals(predictions) do
+  defp extract_confidence_intervals(_predictions) do
     # Extract confidence intervals from prediction results
     %{lower: 0.8, upper: 0.95}
   end
 
-  defp calculate_overall_risk(risk_scores) do
+  defp calculate_overall_risk(_risk_scores) do
     # Calculate weighted average risk across team members
     0.23
   end

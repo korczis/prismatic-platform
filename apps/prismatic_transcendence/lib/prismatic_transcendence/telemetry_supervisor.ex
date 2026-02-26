@@ -13,6 +13,37 @@ defmodule PrismaticTranscendence.TelemetrySupervisor do
 
   require Logger
 
+  ## Market Intelligence Telemetry
+
+  @doc """
+  Emit telemetry for market intelligence events.
+
+  ## Parameters
+
+  - `event_type` - Type of market intelligence event
+  - `value` - Primary metric value
+  - `duration_ms` - Event duration in milliseconds
+  - `score` - Quality/confidence score
+  """
+  @spec emit_market_intelligence_event(atom(), any(), non_neg_integer(), float()) :: :ok
+  def emit_market_intelligence_event(event_type, value, duration_ms, score) do
+    :telemetry.execute(
+      [:prismatic_transcendence, :market_intelligence, event_type],
+      %{
+        value: value,
+        duration_ms: duration_ms,
+        score: score
+      },
+      %{
+        event_type: event_type,
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      }
+    )
+
+    Logger.info("🚀 Telemetry: market_intelligence_#{event_type} - value: #{value}, score: #{score}")
+    :ok
+  end
+
   ## Anticipation Engine Telemetry
 
   @doc """

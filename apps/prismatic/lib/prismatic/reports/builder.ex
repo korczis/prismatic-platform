@@ -294,7 +294,7 @@ defmodule Prismatic.Reports.Builder do
     end
   end
 
-  defp render_executive_summary(_section) do
+  defp render_executive_summary(section) do
     """
     <p><strong>Investigation Summary</strong></p>
     <p>This section provides a high-level overview of key findings.</p>

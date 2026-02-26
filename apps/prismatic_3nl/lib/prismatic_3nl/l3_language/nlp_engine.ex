@@ -245,7 +245,7 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
   end
 
   @impl true
-  def handle_call({:translate, text, from, to}, _from, state) do
+  def handle_call({:translate, text, from, to}, from, state) do
     result = do_translate(text, from, to, state)
     {:reply, result, state}
   end

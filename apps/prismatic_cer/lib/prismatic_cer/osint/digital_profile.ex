@@ -605,7 +605,7 @@ defmodule PrismaticCer.OSINT.DigitalProfile do
     [base_finding]
   end
 
-  defp determine_breach_severity(_count, [_ | _]), do: :critical
+  defp determine_breach_severity(count, [_ | _]), do: :critical
   defp determine_breach_severity(count, _) when count >= 5, do: :warning
   defp determine_breach_severity(_, _), do: :info
 

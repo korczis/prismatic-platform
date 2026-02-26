@@ -98,7 +98,7 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
   end
 
   @spec validate_isir_data(term(), term()) :: :ok | {:error, term()}
-  def validate_isir_data(_data, _level) do
+  def validate_isirdata(_data, _level) do
     {:error, {:error, :invalid_input_type, %{expected: "map", received: "other"}}}
   end
 

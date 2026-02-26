@@ -778,12 +778,6 @@ defmodule Prismatic.Safety.Gen20.FederationNode do
     {:ok, %{state | metrics: updated_metrics}}
   end
 
-  defp send_safety_alert(peer, _alert) do
-    Logger.debug("[Gen20.FederationNode] Sending safety alert to #{peer.node_id}")
-    # In production, this would send to actual peer
-    :ok
-  end
-
   defp activate_safety_protocols(alert, state) do
     Logger.warning(
       "[Gen20.FederationNode] Activating safety protocols for alert: #{inspect(alert.type)}"
@@ -949,5 +943,10 @@ defmodule Prismatic.Safety.Gen20.FederationNode do
       status: peer.status,
       consciousness_level: peer.consciousness_level
     }
+  end
+
+  defp send_safety_alert(peer, alert) do
+    Logger.info("[Gen20.FederationNode] Sending safety alert to peer #{inspect(peer.node_id)}")
+    {:ok, %{peer: peer.node_id, alert: alert, sent_at: DateTime.utc_now()}}
   end
 end

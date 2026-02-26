@@ -420,7 +420,7 @@ defmodule PrismaticCer.BeneficialOwnership do
     end
   end
 
-  defp query_sources_parallel(ico, sources, _timeout) do
+  defp query_sources_parallel(ico, sources, timeout) do
     # Use per-source timeouts defined in @source_timeouts
     # Critical sources (Justice.cz, OR) get 30s, fast sources (ARES) get 10s
 

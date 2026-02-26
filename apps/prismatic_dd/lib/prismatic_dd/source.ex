@@ -54,7 +54,7 @@ defmodule PrismaticDd.Source do
         end
 
         @impl true
-        def extract_relationships(raw_data, _entity_id) do
+        def extract_relationships(raw_data, entity_id) do
           # Extract relationships from raw data
           []
         end

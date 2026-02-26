@@ -425,7 +425,7 @@ defmodule Prismatic.E2ECase do
     end
   end
 
-  defp build_summary(case_record, results) do
+  defp build_summary(case_record, _results) do
     """
     E2E Test Investigation complete for #{case_record.identifier}.
     Collected #{Enum.count(results)} artifacts from #{count_unique_agents(results)} agents.

@@ -206,7 +206,7 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
   end
 
   @impl true
-  def handle_call({:cancel_sequence, prospect_id, sequence_type, reason}, _from, state) do
+  def handle_call({:cancel_sequence, prospect_id, sequence_type, reason}, from, state) do
     cancelled_count =
       from(f in ScheduledFollowUp,
         where:
@@ -232,7 +232,7 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
   end
 
   @impl true
-  def handle_call({:cancel_all_follow_ups, prospect_id, reason}, _from, state) do
+  def handle_call({:cancel_all_follow_ups, prospect_id, reason}, from, state) do
     cancelled_count =
       from(f in ScheduledFollowUp,
         where: f.prospect_id == ^prospect_id and f.status == "pending"
@@ -254,14 +254,14 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
   end
 
   @impl true
-  def handle_call(:get_pending_count, _from, state) do
+  def handle_call(:get_pending_count, from, state) do
     count = Repo.aggregate(from(f in ScheduledFollowUp, where: f.status == "pending"), :count, :id)
 
     {:reply, count, state}
   end
 
   @impl true
-  def handle_call(:get_statistics, _from, state) do
+  def handle_call(:get_statistics, from, state) do
     now = DateTime.truncate(DateTime.utc_now(), :second)
     yesterday = DateTime.add(now, -24 * 3600, :second)
 

@@ -673,21 +673,21 @@ defmodule PrismaticOsintNetwork.Tools.Whois do
 
     | Field | Value |
     |-------|-------|
-    | Domain | #{results.domain || "N/A"} |
-    | Registrar | #{results.registrar || "N/A"} |
-    | Creation Date | #{format_date(results.creation_date)} |
-    | Expiration Date | #{format_date(results.expiration_date)} |
-    | Updated Date | #{format_date(results.updated_date)} |
-    | DNSSEC | #{format_bool(results.dnssec)} |
-    | Privacy Protected | #{results.privacy_protected} |
+    | Domain | #{Map.get(results, :domain, "N/A")} |
+    | Registrar | #{Map.get(results, :registrar, "N/A")} |
+    | Creation Date | #{format_date(Map.get(results, :creation_date))} |
+    | Expiration Date | #{format_date(Map.get(results, :expiration_date))} |
+    | Updated Date | #{format_date(Map.get(results, :updated_date))} |
+    | DNSSEC | #{format_bool(Map.get(results, :dnssec))} |
+    | Privacy Protected | #{Map.get(results, :privacy_protected, "N/A")} |
 
     ### Nameservers
 
-    #{format_nameservers(results.nameservers)}
+    #{format_nameservers(Map.get(results, :nameservers, []))}
 
     ### Status
 
-    #{format_status_list(results.status)}
+    #{format_status_list(Map.get(results, :status, []))}
     """
   end
 
@@ -697,14 +697,14 @@ defmodule PrismaticOsintNetwork.Tools.Whois do
 
     | Field | Value |
     |-------|-------|
-    | Network | #{results.network || "N/A"} |
-    | CIDR | #{results.cidr || "N/A"} |
-    | Net Name | #{results.netname || "N/A"} |
-    | Organization | #{results.organization || "N/A"} |
-    | Country | #{results.country || "N/A"} |
-    | ASN | #{results.asn || "N/A"} |
-    | Registry | #{results.registry || "N/A"} |
-    | Abuse Contact | #{results.abuse_contact || "N/A"} |
+    | Network | #{Map.get(results, :network, "N/A")} |
+    | CIDR | #{Map.get(results, :cidr, "N/A")} |
+    | Net Name | #{Map.get(results, :netname, "N/A")} |
+    | Organization | #{Map.get(results, :organization, "N/A")} |
+    | Country | #{Map.get(results, :country, "N/A")} |
+    | ASN | #{Map.get(results, :asn, "N/A")} |
+    | Registry | #{Map.get(results, :registry, "N/A")} |
+    | Abuse Contact | #{Map.get(results, :abuse_contact, "N/A")} |
     """
   end
 
@@ -714,11 +714,11 @@ defmodule PrismaticOsintNetwork.Tools.Whois do
 
     | Field | Value |
     |-------|-------|
-    | ASN | #{results.asn || "N/A"} |
-    | AS Name | #{results.as_name || "N/A"} |
-    | Organization | #{results.organization || "N/A"} |
-    | Country | #{results.country || "N/A"} |
-    | Registry | #{results.registry || "N/A"} |
+    | ASN | #{Map.get(results, :asn, "N/A")} |
+    | AS Name | #{Map.get(results, :as_name, "N/A")} |
+    | Organization | #{Map.get(results, :organization, "N/A")} |
+    | Country | #{Map.get(results, :country, "N/A")} |
+    | Registry | #{Map.get(results, :registry, "N/A")} |
     """
   end
 

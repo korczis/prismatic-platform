@@ -12,7 +12,7 @@ defmodule PrismaticPatterns.SecretValidation do
   defmodule MyApp.Application do
     use Application
 
-    def start(_type, _args) do
+    def start(type, _args) do
       # Validate before starting supervision tree
       PrismaticPatterns.SecretValidation.validate_required!([
         "DATABASE_URL",

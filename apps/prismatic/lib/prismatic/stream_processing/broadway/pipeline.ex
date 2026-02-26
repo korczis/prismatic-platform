@@ -726,7 +726,7 @@ defmodule Prismatic.StreamProcessing.Broadway.Producer do
 
   @spec handle_events(term(), term(), term()) :: term()
   @impl true
-  def handle_events(events, _from, state) do
+  def handle_events(events, from, state) do
     Logger.debug("[Broadway.Producer] Received #{length(events)} events from GenStage")
 
     # Convert StreamEvents to Broadway Messages

@@ -112,7 +112,7 @@ defmodule PrismaticAiAlignmentCore.Traits.Evolvable do
           {:ok, {checkpoint_id, adapter}}
         end
       ...>
-        def rollback(%__MODULE__{checkpoints: checkpoints} = adapter, checkpoint_id, _opts) do
+        def rollback(%__MODULE__{checkpoints: checkpoints} = adapter, checkpoint_id, opts) do
           case Map.fetch(checkpoints, checkpoint_id) do
             {:ok, checkpoint} ->
               adapter = %{adapter | current_state: checkpoint.state}

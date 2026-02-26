@@ -294,7 +294,7 @@ defmodule PrismaticWeb.Conversation.Analyzer do
 
   defp normalize_date(original, :relative, _captures), do: original
   defp normalize_date(original, :quarter, _captures), do: original
-  defp normalize_date(_original, :year_only, [year]), do: "#{year}-01-01"
+  defp normalize_date(original, :year_only, [year]), do: "#{year}-01-01"
   defp normalize_date(original, _, _), do: original
 
   defp month_name_to_number(name) do

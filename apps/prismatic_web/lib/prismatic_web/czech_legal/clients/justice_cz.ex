@@ -222,7 +222,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
     end
   end
 
-  def search_insolvency(_identifier) do
+  def search_insolvency(identifier) do
     {:error, :invalid_params}
   end
 
@@ -265,7 +265,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
     end
   end
 
-  def get_company_details(_ico) do
+  def get_company_details(ico) do
     {:error, :invalid_params}
   end
 
@@ -307,7 +307,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
     end
   end
 
-  def search_land_register(_params) do
+  def search_land_register(params) do
     {:error, :invalid_params}
   end
 
@@ -346,7 +346,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
     end
   end
 
-  def get_court_decisions(_params) do
+  def get_court_decisions(params) do
     {:error, :invalid_params}
   end
 
@@ -384,7 +384,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
     end
   end
 
-  def get_executive_proceedings(_params) do
+  def get_executive_proceedings(params) do
     {:error, :invalid_params}
   end
 
@@ -1216,7 +1216,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
     |> maybe_add_param("minCastka", Map.get(params, :min_amount))
   end
 
-  defp maybe_add_param(params, _key, nil), do: params
+  defp maybe_add_param(params, key, nil), do: params
   defp maybe_add_param(params, key, value), do: [{key, value} | params]
 
   # ============================================================================

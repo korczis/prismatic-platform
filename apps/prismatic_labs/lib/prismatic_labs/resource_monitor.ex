@@ -262,7 +262,7 @@ defmodule PrismaticLabs.ResourceMonitor do
     end
   end
 
-  defp check_execution_time_limit(pid, _usage, limits, process_info) do
+  defp check_execution_time_limit(pid, usage, limits, process_info) do
     time_limit_ms = Map.get(limits, :max_execution_time_ms, 30_000)
     elapsed_ms = DateTime.diff(DateTime.utc_now(), process_info.started_at, :millisecond)
 

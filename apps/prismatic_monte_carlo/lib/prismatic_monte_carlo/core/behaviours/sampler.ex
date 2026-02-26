@@ -300,7 +300,7 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Sampler do
       Default implementation: re-initializes with empty opts
       """
       @impl PrismaticMonteCarlo.Core.Behaviours.Sampler
-      def reset(_state), do: init([])
+      def reset(state), do: init([])
 
       defoverridable sample_n: 2, reset: 1
     end

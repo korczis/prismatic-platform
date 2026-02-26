@@ -288,7 +288,7 @@ defmodule Prismatic.CzechCrawler.ProcessingJob do
   end
 
   # Store processed data in appropriate storage adapters
-  defp store_processed_data(%Evidence{id: evidence_id} = _evidence, processed_data) do
+  defp store_processed_data(%Evidence{id: evidence_id} = evidence, processed_data) do
     storage_key = "czech_crawler:evidence:#{evidence_id}"
 
     with :ok <- PrismaticStorage.put(:database, storage_key, processed_data),

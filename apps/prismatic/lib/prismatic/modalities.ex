@@ -593,7 +593,7 @@ defmodule Prismatic.Modalities do
   Gets the current state of all modalities for an entity.
   """
   @spec get_entity_state(entity_type(), entity_id()) :: map()
-  def get_entity_state(entity_type, _entity_id) do
+  def get_entity_state(entity_type, entity_id) do
     # INTEGRATION_SEAM: Query all entity modalities
     case entity_type do
       :agent ->

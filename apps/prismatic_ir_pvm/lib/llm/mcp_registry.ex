@@ -320,7 +320,7 @@ defmodule LLM.MCPRegistry do
     servers
   end
 
-  defp parse_mcp_config(_config) do
+  defp parse_mcpconfig(_config) do
     Logger.warning("Invalid MCP config format: missing 'mcpServers' key")
     %{}
   end

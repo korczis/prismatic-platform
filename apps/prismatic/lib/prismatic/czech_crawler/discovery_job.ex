@@ -75,7 +75,7 @@ defmodule Prismatic.CzechCrawler.DiscoveryJob do
     end
   end
 
-  defp discover_items(_config, _endpoint) do
+  defp discover_items(_config, endpoint) do
     {:error,
      {:feature_disabled, :crawler_discovery,
       "Discovery endpoint requires crawler implementation. See apps/prismatic/lib/prismatic/czech_crawler/"}}

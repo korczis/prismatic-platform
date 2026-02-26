@@ -1042,7 +1042,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.NeuralLayer do
     Enum.sum(Enum.map(values, fn v -> :math.pow(v - mean, 2) end)) / length(values)
   end
 
-  defp recommend_threshold(_values, stats, state) do
+  defp recommend_threshold(values, stats, state) do
     # Check for learned thresholds first
     learned = state.learned_thresholds |> Map.values() |> List.first()
 
@@ -1191,7 +1191,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.LinguisticLayer do
   Processes a natural language query about metrics.
   """
   @spec process_query(String.t(), keyword(), map()) :: map()
-  def process_query(question, _opts, _state) do
+  def process_query(question, _opts, state) do
     # Parse the query
     intent = classify_intent(question)
     entities = extract_entities(question)
@@ -1536,7 +1536,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.FusionLayer do
   Synthesizes results from all layers into a unified analysis.
   """
   @spec synthesize(list(), float(), map()) :: map()
-  def synthesize(layer_results, confidence_threshold, _state) do
+  def synthesize(layer_results, confidence_threshold, state) do
     # Calculate overall confidence as weighted average
     total_weight = length(layer_results)
 

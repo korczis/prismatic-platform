@@ -17,7 +17,7 @@ defmodule PrismaticWeb.DashboardLive do
 
   @impl true
   @spec mount(term(), term(), term()) :: term()
-  def mount(_params, _session, socket) do
+  def mount(_params, session, socket) do
     if connected?(socket) do
       # Subscribe to real-time updates (5 topics total)
       try do

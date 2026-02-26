@@ -186,7 +186,7 @@ defmodule PrismaticAlgorithms.Aggregation do
     end
   end
 
-  def veto_aggregate(_criteria, _thresholds, _opts) do
+  def veto_aggregate(criteria, thresholds, _opts) do
     {:error, "criteria and thresholds must be maps"}
   end
 

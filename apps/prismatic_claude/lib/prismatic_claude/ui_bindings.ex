@@ -19,7 +19,7 @@ defmodule PrismaticClaude.UIBindings do
 
   @spec validate(map()) :: :ok | {:error, term()}
   def validate(%{"UI_BINDINGS" => _} = _plan), do: :ok
-  def validate(%{UI_BINDINGS: _} = _plan), do: :ok
+  def validate(%{UI_BINDINGS: _} = plan), do: :ok
   def validate(_), do: {:error, :missing_ui_bindings}
 
   @doc """

@@ -164,8 +164,10 @@ jobs:
           mix ecto.create
           mix ecto.migrate
 
-      - name: Run tests
-        run: mix test --cover
+      - name: Run tests with coverage enforcement
+        run: |
+          echo "🧪 Running tests with 100% coverage enforcement..."
+          mix coveralls.json --minimum-coverage 100
 
       - name: Upload coverage
         uses: actions/upload-artifact@v4

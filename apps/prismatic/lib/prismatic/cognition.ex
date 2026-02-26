@@ -217,7 +217,7 @@ defmodule Prismatic.Cognition do
   end
 
   @spec observe(term(), term(), term()) :: term()
-  def observe(:blackboard, frame_id, _opts) do
+  def observe(:blackboard, frame_id, opts) do
     # INTEGRATION_SEAM: Will integrate with Blackboard when available
     case get_blackboard_frame(frame_id) do
       {:ok, frame} ->
@@ -397,7 +397,7 @@ defmodule Prismatic.Cognition do
 
   """
   @spec propagate({entity_type(), entity_id()}, map(), keyword()) :: :ok
-  def propagate({source_type, source_id}, event, _opts \\ []) do
+  def propagate({source_type, source_id}, event, opts \\ []) do
     enriched_event =
       Map.merge(event, %{
         source_type: source_type,

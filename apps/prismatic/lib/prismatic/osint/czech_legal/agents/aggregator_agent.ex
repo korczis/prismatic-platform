@@ -270,7 +270,7 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
   end
 
   @impl true
-  def handle_call({:aggregate_from_blackboard, investigation_id}, _from, state) do
+  def handle_call({:aggregatefrom_blackboard, investigation_id}, _from, state) do
     Logger.info("AggregatorAgent aggregating from blackboard for: #{investigation_id}")
 
     result =

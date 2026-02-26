@@ -195,7 +195,7 @@ defmodule PrismaticPerimeterWeb.Audit.Exporter do
   end
 
   @impl true
-  def handle_call({:replay, workspace_id, from, to}, _from, state) do
+  def handle_call({:replay, workspace_id, from, to}, from, state) do
     records = get_audit_records(workspace_id, from, to)
     {:reply, {:ok, records}, state}
   end

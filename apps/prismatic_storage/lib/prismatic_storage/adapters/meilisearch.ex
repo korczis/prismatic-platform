@@ -131,7 +131,7 @@ defmodule PrismaticStorage.Adapters.Meilisearch do
   Retrieves a document by its key.
   """
   @spec get(t(), key(), opts()) :: {:ok, value()} | {:error, :not_found | term()}
-  def get(%__MODULE__{client: client, config: config} = adapter, key, _opts \\ []) do
+  def get(%__MODULE__{client: client, config: config} = adapter, key, opts \\ []) do
     url = build_url(client.base_url, config.index_name, "documents/#{URI.encode(key)}")
 
     case make_request(client, :get, url) do
@@ -157,7 +157,7 @@ defmodule PrismaticStorage.Adapters.Meilisearch do
   Stores a document with the given key.
   """
   @spec put(t(), key(), value(), opts()) :: :ok | {:error, term()}
-  def put(%__MODULE__{client: client, config: config} = adapter, key, value, _opts \\ []) do
+  def put(%__MODULE__{client: client, config: config} = adapter, key, value, opts \\ []) do
     document = Map.put(value, config.primary_key, key)
     url = build_url(client.base_url, config.index_name, "documents")
 

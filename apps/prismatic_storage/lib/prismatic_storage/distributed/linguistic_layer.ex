@@ -762,7 +762,7 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
     end
   end
 
-  defp generate_error_response(user_input, _error, state) do
+  defp generateerror_response(user_input, _error, state) do
     language = get_preferred_language(state.user_preferences)
 
     case language do
@@ -917,5 +917,14 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
     |> String.replace("High CPU utilization detected", "Detekováno vysoké využití CPU")
     |> String.replace("Cluster is operating optimally", "Cluster funguje optimálně")
     |> String.replace("no immediate actions required", "nejsou nutné okamžité akce")
+  end
+
+  defp generate_error_response(user_input, error, _state) do
+    %{
+      text: "I encountered an error while processing your request. Please try again.",
+      error: inspect(error),
+      original_input: user_input,
+      timestamp: DateTime.utc_now()
+    }
   end
 end

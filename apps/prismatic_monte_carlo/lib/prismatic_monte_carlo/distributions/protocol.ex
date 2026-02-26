@@ -25,8 +25,8 @@ defprotocol PrismaticMonteCarlo.Distribution do
 
   ```elixir
   defimpl PrismaticMonteCarlo.Distribution, for: PrismaticMonteCarlo.Distributions.Normal do
-    def sample(dist, _params), do: PrismaticMonteCarlo.Distributions.Normal.sample(dist)
-    def pdf(dist, x, _params), do: PrismaticMonteCarlo.Distributions.Normal.pdf(dist, x)
+    def sample(dist, params), do: PrismaticMonteCarlo.Distributions.Normal.sample(dist)
+    def pdf(dist, x, params), do: PrismaticMonteCarlo.Distributions.Normal.pdf(dist, x)
     # ... other implementations
   end
   ```
@@ -270,7 +270,7 @@ end
 defimpl PrismaticMonteCarlo.Distribution, for: Any do
   @moduledoc false
 
-  def sample(_distribution, _params) do
+  def sample(distribution, _params) do
     raise Protocol.UndefinedError,
       protocol: PrismaticMonteCarlo.Distribution,
       value: "unknown distribution type"

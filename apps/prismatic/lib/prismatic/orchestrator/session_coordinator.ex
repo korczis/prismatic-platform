@@ -827,7 +827,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
     end
   end
 
-  defp execute_job_by_type(%{type: job_type}, _state) do
+  defp execute_job_by_type(%{type: job_type}, state) do
     {:error, {:unsupported_job_type, job_type}}
   end
 

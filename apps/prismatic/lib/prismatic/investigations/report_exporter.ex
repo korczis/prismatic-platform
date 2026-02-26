@@ -104,7 +104,7 @@ defmodule Prismatic.Investigations.ReportExporter do
     {:error, :report_not_found}
   end
 
-  def export(_report, format, _opts) do
+  def export(report, format, opts) do
     {:error, {:unsupported_format, format}}
   end
 

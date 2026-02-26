@@ -225,7 +225,7 @@ defmodule Prismatic.Investigations.Workflow do
 
   @spec execute_with_engine(map(), investigation_context()) ::
           {:ok, map()} | {:error, term()}
-  defp execute_with_engine(job, _context) do
+  defp execute_with_engine(job, context) do
     # Placeholder: Will integrate with IR.Engine and PVM
     # For now, return mock execution result
     Logger.info("Executing job #{inspect(job.id)} with investigation context")

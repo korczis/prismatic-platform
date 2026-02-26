@@ -199,7 +199,7 @@ defmodule AiComplianceAudit.RemediationRoadmap do
   defp determine_horizon(:minor), do: :medium_term
   defp determine_horizon(:observation), do: :long_term
 
-  defp determine_priority(:critical, _roi), do: :p0_immediate
+  defp determine_priority(:critical, roi), do: :p0_immediate
   defp determine_priority(:major, roi) when roi > 2.0, do: :p0_immediate
   defp determine_priority(:major, _roi), do: :p1_high
   defp determine_priority(:minor, _roi), do: :p2_medium

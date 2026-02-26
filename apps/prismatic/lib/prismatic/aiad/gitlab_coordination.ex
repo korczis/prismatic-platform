@@ -819,13 +819,12 @@ defmodule Prismatic.AIAD.GitLabCoordination do
     end
   end
 
-  defp execute_fallback_operation(_operation) do
-    # Placeholder for fallback execution
-    Logger.info("Executing fallback operation")
+  defp execute_fallback_operation(operation) do
+    Logger.info("Executing fallback operation for #{operation.id}")
+    execute_operation(operation)
   end
 
   defp escalate_to_human(_operation, _error) do
-    # Placeholder for human escalation
     Logger.warning("Escalating to human intervention")
   end
 end

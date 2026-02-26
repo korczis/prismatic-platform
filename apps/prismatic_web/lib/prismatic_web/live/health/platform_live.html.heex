@@ -1,0 +1,399 @@
+<div class="p-6 space-y-6">
+  <!-- Page Header -->
+  <div class="border-b border-gray-200 dark:border-gray-700 pb-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          Platform Health Monitor
+        </h1>
+        <p class="mt-2 text-gray-600 dark:text-gray-400">
+          Real-time monitoring across all 125 platform applications with 5-tier hierarchy
+        </p>
+      </div>
+
+      <!-- Status Indicator & Refresh Button -->
+      <div class="flex items-center space-x-4">
+        <!-- Connection Status -->
+        <div class="flex items-center space-x-2">
+          <%= case @connection_status do %>
+            <% :connected -> %>
+              <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+              <span class="text-sm text-green-600 dark:text-green-400">Connected</span>
+            <% :degraded -> %>
+              <div class="w-3 h-3 bg-yellow-400 rounded-full"></div>
+              <span class="text-sm text-yellow-600 dark:text-yellow-400">Degraded</span>
+            <% :disconnected -> %>
+              <div class="w-3 h-3 bg-red-400 rounded-full"></div>
+              <span class="text-sm text-red-600 dark:text-red-400">Disconnected</span>
+          <% end %>
+        </div>
+
+        <!-- Manual Refresh Button -->
+        <button
+          phx-click="refresh_health"
+          class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+          disabled={@platform_health.loading}
+        >
+          <%= if @platform_health.loading do %>
+            <svg class="animate-spin -ml-1 mr-3 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            Loading...
+          <% else %>
+            <svg class="-ml-1 mr-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Refresh
+          <% end %>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Critical Alerts Banner -->
+  <%= if length(@critical_alerts) > 0 do %>
+    <div class="rounded-md bg-red-50 dark:bg-red-900/20 p-4 border border-red-200 dark:border-red-800">
+      <div class="flex">
+        <div class="flex-shrink-0">
+          <svg class="h-5 w-5 text-red-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd" />
+          </svg>
+        </div>
+        <div class="ml-3">
+          <h3 class="text-sm font-medium text-red-800 dark:text-red-200">
+            Critical Platform Alerts
+          </h3>
+          <div class="mt-2 text-sm text-red-700 dark:text-red-300">
+            <ul role="list" class="space-y-1">
+              <%= for alert <- @critical_alerts do %>
+                <li class="flex items-center space-x-2">
+                  <span class="font-medium">Tier <%= alert.tier %>:</span>
+                  <span><%= alert.message %></span>
+                  <span class="text-xs text-red-600 dark:text-red-400">
+                    <%= format_timestamp(alert.timestamp) %>
+                  </span>
+                </li>
+              <% end %>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+  <%= case @platform_health do %>
+    <% %{loading: true} -> %>
+      <!-- Loading State -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <%= for _ <- 1..6 do %>
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow animate-pulse">
+            <div class="p-6">
+              <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-3/4 mb-4"></div>
+              <div class="h-8 bg-gray-200 dark:bg-gray-700 rounded w-1/2 mb-2"></div>
+              <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-full"></div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+
+    <% %{ok: true, result: health} -> %>
+      <!-- Platform Overview Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <!-- Overall Score Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+          <div class="flex items-center">
+            <div class="flex-shrink-0">
+              <%= if health.overall_score >= 0.9 do %>
+                <div class="w-8 h-8 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center">
+                  <svg class="w-5 h-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                  </svg>
+                </div>
+              <% else %>
+                <div class="w-8 h-8 bg-yellow-100 dark:bg-yellow-900 rounded-full flex items-center justify-center">
+                  <svg class="w-5 h-5 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"/>
+                  </svg>
+                </div>
+              <% end %>
+            </div>
+            <div class="ml-4">
+              <p class="text-sm font-medium text-gray-900 dark:text-white">Platform Score</p>
+              <p class={"text-3xl font-bold #{if health.overall_score >= 0.9, do: "text-green-600 dark:text-green-400", else: "text-yellow-600 dark:text-yellow-400"}"}>
+                <%= format_score(health.overall_score) %>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Critical Failures Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+          <div class="flex items-center">
+            <div class="flex-shrink-0">
+              <div class="w-8 h-8 bg-red-100 dark:bg-red-900 rounded-full flex items-center justify-center">
+                <svg class="w-5 h-5 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </div>
+            </div>
+            <div class="ml-4">
+              <p class="text-sm font-medium text-gray-900 dark:text-white">Critical Failures</p>
+              <p class="text-3xl font-bold text-red-600 dark:text-red-400">
+                <%= length(health.critical_failures) %>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Degraded Services Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+          <div class="flex items-center">
+            <div class="flex-shrink-0">
+              <div class="w-8 h-8 bg-yellow-100 dark:bg-yellow-900 rounded-full flex items-center justify-center">
+                <svg class="w-5 h-5 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </div>
+            </div>
+            <div class="ml-4">
+              <p class="text-sm font-medium text-gray-900 dark:text-white">Degraded Services</p>
+              <p class="text-3xl font-bold text-yellow-600 dark:text-yellow-400">
+                <%= length(health.degraded_services) %>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recovery Actions Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+          <div class="flex items-center">
+            <div class="flex-shrink-0">
+              <div class="w-8 h-8 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center">
+                <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                </svg>
+              </div>
+            </div>
+            <div class="ml-4">
+              <p class="text-sm font-medium text-gray-900 dark:text-white">Recovery Actions</p>
+              <p class="text-3xl font-bold text-blue-600 dark:text-blue-400">
+                <%= health.recovery_actions_available %>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-Tier Health Visualization -->
+      <div class="space-y-6">
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">5-Tier Application Health</h2>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+          <%= for tier <- 1..5 do %>
+            <% tier_data = @tier_health[tier] %>
+            <% config = tier_config(tier) %>
+            <% tier_status = calculate_tier_health_status(tier_data) %>
+
+            <div class={"bg-white dark:bg-gray-800 rounded-lg shadow-sm border-l-4 #{tier_color_class(config.color)} p-6 cursor-pointer hover:shadow-md transition-shadow"}
+                 phx-click="select_tier" phx-value-tier={tier}>
+
+              <!-- Tier Header -->
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                    Tier <%= tier %>: <%= config.name %>
+                  </h3>
+                  <p class="text-sm text-gray-500 dark:text-gray-400">
+                    <%= config.priority %>
+                  </p>
+                </div>
+
+                <!-- Tier Status Badge -->
+                <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{health_badge_class(tier_status)}"}>
+                  <%= tier_status |> to_string() |> String.capitalize() %>
+                </span>
+              </div>
+
+              <!-- Health Statistics -->
+              <%= if tier_data && tier_data.total > 0 do %>
+                <div class="space-y-3">
+                  <p class="text-sm text-gray-600 dark:text-gray-400">
+                    <%= config.description %>
+                  </p>
+
+                  <!-- Health Metrics Grid -->
+                  <div class="grid grid-cols-2 gap-4">
+                    <div>
+                      <p class="text-sm font-medium text-gray-900 dark:text-white">Total Apps</p>
+                      <p class="text-2xl font-bold text-gray-900 dark:text-white"><%= tier_data.total %></p>
+                    </div>
+                    <div>
+                      <p class="text-sm font-medium text-gray-900 dark:text-white">Health Score</p>
+                      <p class="text-2xl font-bold text-gray-900 dark:text-white"><%= format_score(tier_data.score) %></p>
+                    </div>
+                  </div>
+
+                  <!-- Health Breakdown -->
+                  <div class="space-y-2">
+                    <div class="flex justify-between text-sm">
+                      <span class="text-green-600 dark:text-green-400">✓ Healthy</span>
+                      <span class="font-medium"><%= tier_data.healthy || 0 %></span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                      <span class="text-yellow-600 dark:text-yellow-400">⚠ Degraded</span>
+                      <span class="font-medium"><%= tier_data.degraded || 0 %></span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                      <span class="text-red-600 dark:text-red-400">✗ Unhealthy</span>
+                      <span class="font-medium"><%= tier_data.unhealthy || 0 %></span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                      <span class="text-gray-500 dark:text-gray-400">? Unknown</span>
+                      <span class="font-medium"><%= tier_data.unknown || 0 %></span>
+                    </div>
+                  </div>
+
+                  <!-- Progress Bar -->
+                  <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                    <div class="bg-green-600 h-2 rounded-full"
+                         style={"width: #{if tier_data.total > 0, do: (tier_data.healthy / tier_data.total * 100), else: 0}%"}></div>
+                  </div>
+
+                  <!-- Recovery Actions for Unhealthy Tiers -->
+                  <%= if tier_data.unhealthy > 0 or tier_data.degraded > 0 do %>
+                    <div class="pt-2 border-t border-gray-200 dark:border-gray-700">
+                      <button
+                        phx-click="recover_app"
+                        phx-value-app="tier_#{tier}"
+                        phx-value-issue="health_degradation"
+                        disabled={MapSet.member?(@recovery_in_progress, :"tier_#{tier}")}
+                        class="w-full inline-flex justify-center items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        <%= if MapSet.member?(@recovery_in_progress, :"tier_#{tier}") do %>
+                          <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                          </svg>
+                          Recovering...
+                        <% else %>
+                          <svg class="-ml-1 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                          </svg>
+                          Trigger Recovery
+                        <% end %>
+                      </button>
+                    </div>
+                  <% end %>
+                </div>
+              <% else %>
+                <p class="text-gray-500 dark:text-gray-400 text-center py-8">
+                  No applications in this tier
+                </p>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Detailed Tier View Modal (if tier selected) -->
+      <%= if @selected_tier do %>
+        <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50" phx-click="clear_tier_selection">
+          <div class="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white dark:bg-gray-800" phx-click={JS.stop_propagation()}>
+            <% selected_config = tier_config(@selected_tier) %>
+            <% selected_data = @tier_health[@selected_tier] %>
+
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between pb-4 border-b border-gray-200 dark:border-gray-700">
+              <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                Tier <%= @selected_tier %>: <%= selected_config.name %> - Detailed View
+              </h3>
+              <button phx-click="clear_tier_selection" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Modal Content -->
+            <div class="pt-4">
+              <p class="text-gray-600 dark:text-gray-400 mb-4">
+                <%= selected_config.description %>
+              </p>
+
+              <!-- Detailed metrics would go here -->
+              <div class="space-y-4">
+                <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+                  <h4 class="font-medium text-gray-900 dark:text-white mb-2">Health Summary</h4>
+                  <div class="grid grid-cols-4 gap-4 text-center">
+                    <div>
+                      <p class="text-2xl font-bold text-green-600 dark:text-green-400"><%= selected_data.healthy || 0 %></p>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">Healthy</p>
+                    </div>
+                    <div>
+                      <p class="text-2xl font-bold text-yellow-600 dark:text-yellow-400"><%= selected_data.degraded || 0 %></p>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">Degraded</p>
+                    </div>
+                    <div>
+                      <p class="text-2xl font-bold text-red-600 dark:text-red-400"><%= selected_data.unhealthy || 0 %></p>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">Unhealthy</p>
+                    </div>
+                    <div>
+                      <p class="text-2xl font-bold text-gray-500 dark:text-gray-400"><%= selected_data.unknown || 0 %></p>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">Unknown</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Application list would go here -->
+                <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+                  <h4 class="font-medium text-gray-900 dark:text-white mb-2">Applications in This Tier</h4>
+                  <p class="text-sm text-gray-500 dark:text-gray-400">
+                    Detailed application listing and individual health status would be displayed here.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+
+      <!-- Last Update Info -->
+      <div class="text-center text-sm text-gray-500 dark:text-gray-400 pt-4 border-t border-gray-200 dark:border-gray-700">
+        Last updated: <%= format_timestamp(@last_update) %> |
+        Auto-refresh every 5 seconds |
+        Platform Coordinator v1.0
+      </div>
+
+    <% %{ok: false} -> %>
+      <!-- Error State -->
+      <div class="rounded-md bg-red-50 dark:bg-red-900/20 p-4">
+        <div class="flex">
+          <div class="flex-shrink-0">
+            <svg class="h-5 w-5 text-red-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd" />
+            </svg>
+          </div>
+          <div class="ml-3">
+            <h3 class="text-sm font-medium text-red-800 dark:text-red-200">
+              Platform Health Check Failed
+            </h3>
+            <div class="mt-2 text-sm text-red-700 dark:text-red-300">
+              <p>Unable to load platform health data. Platform Coordinator may be unavailable.</p>
+              <p class="mt-1 font-mono text-xs">
+                Error: <%= inspect(@platform_health.failed) %>
+              </p>
+            </div>
+            <div class="mt-4">
+              <button
+                phx-click="refresh_health"
+                class="bg-red-100 dark:bg-red-800 px-3 py-1 text-sm text-red-800 dark:text-red-200 rounded hover:bg-red-200 dark:hover:bg-red-700"
+              >
+                Retry
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+  <% end %>
+</div>

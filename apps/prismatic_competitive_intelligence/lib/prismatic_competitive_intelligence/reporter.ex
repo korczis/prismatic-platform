@@ -21,8 +21,7 @@ defmodule PrismaticCompetitiveIntelligence.Reporter do
   alias PrismaticCompetitiveIntelligence.{
     Monitor,
     Analyzer,
-    Synthesizer,
-    Dashboard
+    Synthesizer
   }
 
   @doc """
@@ -35,8 +34,8 @@ defmodule PrismaticCompetitiveIntelligence.Reporter do
   def generate_report(opts \\ %{}) do
     report_type = Map.get(opts, :type, :strategic_advantage)
     audience = Map.get(opts, :audience, :executive)
-    time_horizon = Map.get(opts, :time_horizon, "12-months")
-    detail_level = Map.get(opts, :detail_level, :comprehensive)
+    _time_horizon = Map.get(opts, :time_horizon, "12-months")
+    _detail_level = Map.get(opts, :detail_level, :comprehensive)
 
     Logger.info("Generating #{report_type} report for #{audience} audience")
 
@@ -151,7 +150,7 @@ defmodule PrismaticCompetitiveIntelligence.Reporter do
     {:ok, data_collection}
   end
 
-  defp collect_strategic_advantage_data(opts) do
+  defp collect_strategic_advantage_data(_opts) do
     %{
       competitive_positioning: get_competitive_positioning_data(),
       market_intelligence: get_market_intelligence_data(),
@@ -161,7 +160,7 @@ defmodule PrismaticCompetitiveIntelligence.Reporter do
     }
   end
 
-  defp collect_threat_assessment_data(opts) do
+  defp collect_threat_assessment_data(_opts) do
     %{
       competitive_threats: get_competitive_threats_data(),
       market_threats: get_market_threats_data(),
@@ -171,7 +170,7 @@ defmodule PrismaticCompetitiveIntelligence.Reporter do
     }
   end
 
-  defp collect_opportunity_analysis_data(opts) do
+  defp collect_opportunity_analysis_data(_opts) do
     %{
       market_opportunities: get_market_opportunities_data(),
       competitive_gaps: get_competitive_gaps_data(),
@@ -181,7 +180,7 @@ defmodule PrismaticCompetitiveIntelligence.Reporter do
     }
   end
 
-  defp collect_executive_briefing_data(opts) do
+  defp collect_executive_briefing_data(_opts) do
     %{
       key_metrics: get_key_executive_metrics(),
       critical_alerts: get_critical_alerts(),
@@ -191,7 +190,7 @@ defmodule PrismaticCompetitiveIntelligence.Reporter do
     }
   end
 
-  defp collect_comprehensive_data(opts) do
+  defp collect_comprehensive_data(_opts) do
     %{
       monitoring_status: get_monitoring_status_data(),
       competitive_analysis: get_competitive_analysis_data(),
@@ -231,7 +230,7 @@ defmodule PrismaticCompetitiveIntelligence.Reporter do
     }
   end
 
-  defp generate_strategic_insights(analysis, opts) do
+  defp generate_strategic_insights(analysis, _opts) do
     insights = %{
       key_insights: extract_key_insights(analysis),
       competitive_insights: extract_competitive_insights(analysis),
@@ -243,7 +242,7 @@ defmodule PrismaticCompetitiveIntelligence.Reporter do
     {:ok, insights}
   end
 
-  defp generate_recommendations(insights, opts) do
+  defp generate_recommendations(insights, _opts) do
     recommendations = %{
       strategic_recommendations: generate_strategic_recommendations(insights),
       tactical_recommendations: generate_tactical_recommendations(insights),
@@ -304,30 +303,108 @@ defmodule PrismaticCompetitiveIntelligence.Reporter do
     {:ok, briefing}
   end
 
-  # Placeholder implementations for data collection functions
-  defp get_competitive_positioning_data, do: %{}
-  defp get_market_intelligence_data, do: %{}
-  defp get_technology_analysis_data, do: %{}
-  defp get_strategic_gaps_data, do: %{}
-  defp get_advantage_opportunities_data, do: %{}
-  defp get_competitive_threats_data, do: []
+  # Data collection functions using Monitor integration
+  defp get_competitive_positioning_data do
+    case Monitor.get_vendor_data(:all) do
+      {:ok, data} -> data
+      {:error, _} -> %{}
+    end
+  end
+
+  defp get_market_intelligence_data do
+    case Synthesizer.synthesize_intelligence(%{focus: :market_intelligence}) do
+      {:ok, intelligence} -> intelligence
+      {:error, _} -> %{}
+    end
+  end
+
+  defp get_technology_analysis_data do
+    case Analyzer.identify_tech_gaps(%{domain: :all}) do
+      {:ok, gaps} -> gaps
+      {:error, _} -> %{}
+    end
+  end
+
+  defp get_strategic_gaps_data do
+    case Analyzer.analyze_weaknesses([:all]) do
+      {:ok, weaknesses} -> weaknesses
+    end
+  end
+
+  defp get_advantage_opportunities_data do
+    case Synthesizer.identify_breakthrough_opportunities(%{}) do
+      {:ok, opportunities} -> opportunities
+      {:error, _} -> %{}
+    end
+  end
+
+  defp get_competitive_threats_data do
+    case Analyzer.predict_moves(:all, %{threat_focus: true}) do
+      {:ok, threats} -> threats
+      {:error, _} -> []
+    end
+  end
+
   defp get_market_threats_data, do: []
   defp get_technology_threats_data, do: []
   defp get_regulatory_threats_data, do: []
   defp get_threat_timeline_data, do: %{}
-  defp get_market_opportunities_data, do: []
-  defp get_competitive_gaps_data, do: []
+
+  defp get_market_opportunities_data do
+    case Synthesizer.identify_breakthrough_opportunities(%{focus: :market_opportunities}) do
+      {:ok, opportunities} -> opportunities
+      {:error, _} -> []
+    end
+  end
+
+  defp get_competitive_gaps_data do
+    case Analyzer.analyze_weaknesses([:all]) do
+      {:ok, gaps} -> Map.get(gaps, :competitive_gaps, [])
+    end
+  end
+
   defp get_customer_insights_data, do: %{}
   defp get_technology_opportunities_data, do: []
   defp get_partnership_opportunities_data, do: []
-  defp get_key_executive_metrics, do: %{}
-  defp get_critical_alerts, do: []
+
+  defp get_key_executive_metrics do
+    case PrismaticCompetitiveIntelligence.dashboard_data() do
+      {:ok, data} -> Map.get(data, :key_metrics, %{})
+      {:error, _} -> %{}
+    end
+  end
+
+  defp get_critical_alerts do
+    case PrismaticCompetitiveIntelligence.dashboard_data() do
+      {:ok, data} -> Map.get(data, :critical_alerts, [])
+      {:error, _} -> []
+    end
+  end
+
   defp get_strategic_decisions_needed, do: []
   defp get_executive_market_summary, do: %{}
   defp get_executive_competitive_summary, do: %{}
-  defp get_monitoring_status_data, do: %{}
-  defp get_competitive_analysis_data, do: %{}
-  defp get_market_analysis_data, do: %{}
+
+  defp get_monitoring_status_data do
+    case Monitor.get_status() do
+      {:ok, status} -> status
+      {:error, _} -> %{}
+    end
+  end
+
+  defp get_competitive_analysis_data do
+    case Analyzer.analyze_weaknesses([:all]) do
+      {:ok, analysis} -> analysis
+    end
+  end
+
+  defp get_market_analysis_data do
+    case Synthesizer.analyze_competitive_positioning(%{}) do
+      {:ok, analysis} -> analysis
+      {:error, _} -> %{}
+    end
+  end
+
   defp get_strategic_analysis_data, do: %{}
   defp get_operational_intelligence_data, do: %{}
 

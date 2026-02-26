@@ -22,19 +22,15 @@ defmodule PrismaticHealth do
   @behaviour :gen_statem
 
   alias PrismaticHealth.{
-    Checker,
     CircuitBreaker,
     Telemetry,
-    Config,
-    Reporter
+    Config
   }
 
   @type health_status :: :healthy | :unhealthy | :degraded | :unknown
   @type check_result :: {:ok, health_status(), map()} | {:error, term()}
 
   @default_timeout 5_000
-  @circuit_breaker_threshold 3
-  @circuit_breaker_reset_timeout 30_000
 
   ## Public API - Fool-proof by design
 
@@ -86,7 +82,7 @@ defmodule PrismaticHealth do
     catch
       :exit, {:timeout, _} ->
         {:ok, :unknown, %{reason: :timeout, subsystem: subsystem}}
-      kind, error ->
+      _kind, error ->
         {:ok, :unknown, %{reason: :error, subsystem: subsystem, error: inspect(error)}}
     end
   end
@@ -198,12 +194,12 @@ defmodule PrismaticHealth do
       check_tasks
       |> Task.yield_many(timeout)
       |> Enum.map(fn
-        {task, {:ok, result}} ->
+        {_task, {:ok, result}} ->
           result
         {task, nil} ->
           Task.shutdown(task, :brutal_kill)
           {:error, :timeout}
-        {task, {:error, reason}} ->
+        {_task, {:error, reason}} ->
           {:error, reason}
       end)
 
@@ -218,13 +214,21 @@ defmodule PrismaticHealth do
     case CircuitBreaker.call(circuit_breaker_key, fn ->
       apply(module, :health_check, [opts])
     end, timeout: timeout) do
-      {:ok, status, data} ->
+      {:ok, {:ok, status, data}} ->
         Telemetry.emit([:health, :check, :success], %{
           checker: name,
           module: module,
           status: status
         })
         {:ok, name, status, data}
+
+      {:ok, {:error, reason}} ->
+        Telemetry.emit([:health, :check, :failure], %{
+          checker: name,
+          module: module,
+          reason: reason
+        })
+        {:error, name, reason}
 
       {:error, reason} ->
         Telemetry.emit([:health, :check, :failure], %{
@@ -288,6 +292,7 @@ defmodule PrismaticHealth do
 
   defp register_core_checkers(state) do
     core_checkers = [
+      {:platform_coordinator, PrismaticHealth.PlatformCoordinator, []},
       {:memory, PrismaticHealth.Checkers.Memory, []},
       {:disk_space, PrismaticHealth.Checkers.DiskSpace, []},
       {:database, PrismaticHealth.Checkers.Database, []},

@@ -84,7 +84,7 @@ defmodule PrismaticAiAlignmentCore.Traits.Transparent do
           {:ok, report}
         end
       ...>
-        def audit_trail(%__MODULE__{audit_store: store}, subject, _opts) do
+        def audit_trail(%__MODULE__{audit_store: store}, subject, opts) do
           trail = store
                   |> Map.values()
                   |> Enum.filter(fn entry -> entry.subject == subject end)

@@ -619,8 +619,8 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrate do
 
   defp determine_priority(_event, :blackboard, :persistence), do: :high
   defp determine_priority(_event, :ir_pipeline, :reasoning_trigger), do: :normal
-  defp determine_priority(_event, :osint, _action), do: :normal
-  defp determine_priority(_event, _domain, _action), do: :low
+  defp determine_priority(event, :osint, _action), do: :normal
+  defp determine_priority(event, _domain, _action), do: :low
 
   @spec determine_affected_domains(event()) :: [atom()]
   defp determine_affected_domains(%{data: data}) do

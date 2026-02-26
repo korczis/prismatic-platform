@@ -182,7 +182,7 @@ defmodule PrismaticSupervisor.AutoDiscovery do
       String.ends_with?(name, "_web") ->
         :web
 
-      name in ["prismatic_api", "prismatic_tidewave"] ->
+      name in ["prismatic_api", "prismatic_tidewave", "prismatic_hawkeye_web"] ->
         :web
 
       # Intelligence / OSINT
@@ -191,7 +191,7 @@ defmodule PrismaticSupervisor.AutoDiscovery do
 
       name in ["prismatic_dd", "prismatic_hawkeye", "prismatic_visitor_intelligence",
                "prismatic_property_intelligence", "prismatic_quality_intelligence",
-               "prismatic_detection_engine", "prismatic_signals"] ->
+               "prismatic_detection_engine", "prismatic_signals", "prismatic_competitive_intelligence"] ->
         :intelligence
 
       # AI layer
@@ -200,13 +200,14 @@ defmodule PrismaticSupervisor.AutoDiscovery do
 
       name in ["prismatic_claude", "prismatic_ollama", "prismatic_agents",
                "prismatic_lean", "prismatic_lean4", "prismatic_monte_carlo",
-               "prismatic_mycelial_nx"] ->
+               "prismatic_mycelial_nx", "prismatic_telemetry", "prismatic_mcp",
+               "prismatic_performance", "prismatic_tracking"] ->
         :ai
 
       # Security
       name in ["prismatic_auth", "prismatic_safety", "prismatic_compliance",
                "prismatic_dark", "prismatic_evil", "prismatic_perimeter",
-               "prismatic_perimeter_core", "prismatic_audit"] ->
+               "prismatic_perimeter_core", "prismatic_perimeter_web", "prismatic_audit"] ->
         :security
 
       # Social
