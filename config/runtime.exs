@@ -415,11 +415,13 @@ if is_prod do
   sparkline_port = String.to_integer(System.get_env("SPARKLINE_PORT") || "4002")
   sparkline_host = System.get_env("SPARKLINE_HOST") || host
 
-  # config :app_ai_drift, AppAiDrift.Repo, ai_drift_db_config
+  config :ai_drift, AiDrift.Repo, ai_drift_db_config
 
   # Configure AI Drift with ecto_repos for migrations
-  # config :app_ai_drift,
-  #   ecto_repos: [AppAiDrift.Repo]
+  config :ai_drift,
+    ecto_repos: [AiDrift.Repo],
+    enable_hr_monitoring: true,
+    enable_production: true
 
   config :geolix, databases: geolix_databases
 
