@@ -169,17 +169,18 @@ defmodule PrismaticApi.Security.ApiHardening do
 
       {:error, :rate_limit_exceeded} ->
         SecurityMonitoring.log_security_event(:rate_limit_exceeded, %{
+          ip: get_client_ip(conn),
           identifier: identifier,
           method: method,
-          ip: get_client_ip(conn),
-          path: conn.request_path
+          limit_config: limit_config
         })
 
         conn
         |> put_resp_header("retry-after", "3600")
         |> send_resp(429, Jason.encode!(%{
           error: "rate_limit_exceeded",
-          message: "Too many requests. Please try again later."
+          message: "Rate limit exceeded for #{method} requests",
+          retry_after: 3600
         }))
         |> halt()
     end
@@ -282,7 +283,7 @@ defmodule PrismaticApi.Security.ApiHardening do
     end
   end
 
-  defp validate_with_schema(params, schema) do
+  defp validate_with_schema(params, _schema) do
     # This would integrate with a schema validation library like ExJsonSchema
     # For now, just do basic sanitization
     sanitize_params(params)
@@ -482,7 +483,7 @@ defmodule PrismaticApi.Security.ApiHardening do
     end
   end
 
-  defp check_rate_limit(identifier, method, config) do
+  defp check_rate_limit(_identifier, _method, _config) do
     # This would integrate with a rate limiting system
     # For now, just return :ok
     :ok

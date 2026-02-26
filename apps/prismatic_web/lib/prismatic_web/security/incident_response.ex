@@ -515,8 +515,37 @@ defmodule PrismaticWeb.Security.IncidentResponse do
   end
 
   defp terminate_user_sessions(user_id) do
-    # This would integrate with Guardian or session store
+    # Terminate all sessions for the user by invalidating JWT tokens and clearing session stores
     Logger.info("Terminating all sessions for user", user_id: user_id)
+
+    # Invalidate all JWT tokens for this user (if using Guardian)
+    if Code.ensure_loaded?(Guardian) do
+      try do
+        # Revoke all tokens for this user
+        Guardian.revoke_all_user_tokens(PrismaticWeb.Guardian, user_id)
+      rescue
+        error ->
+          Logger.error("Failed to revoke JWT tokens for user #{user_id}: #{inspect(error)}")
+      end
+    end
+
+    # Clear Phoenix sessions (broadcast to all nodes if distributed)
+    Phoenix.PubSub.broadcast(
+      PrismaticWeb.PubSub,
+      "user_sessions",
+      {:terminate_user_sessions, user_id}
+    )
+
+    # Clear any Redis-based sessions if configured
+    if Process.whereis(:redix) do
+      try do
+        Redix.command(:redix, ["DEL", "user_session:#{user_id}"])
+        Redix.command(:redix, ["DEL", "user_tokens:#{user_id}"])
+      rescue
+        error ->
+          Logger.error("Failed to clear Redis sessions for user #{user_id}: #{inspect(error)}")
+      end
+    end
   end
 
   defp disable_api_endpoint(endpoint) do

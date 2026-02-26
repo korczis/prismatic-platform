@@ -288,7 +288,7 @@ defmodule PrismaticSystem.PersistentStore do
       Logger.info("Mnesia backend initialized successfully")
       {:ok, :mnesia_events}
     else
-      {:error, reason} = error ->
+      {:error, reason} ->
         Logger.warning("Mnesia initialization failed: #{inspect(reason)}, falling back to ETS")
         initialize_backend(:ets)
       _ ->
@@ -458,38 +458,51 @@ defmodule PrismaticSystem.PersistentStore do
   end
 
   # Mnesia backend implementation functions
+  # Using apply/3 to avoid compile-time warnings when :mnesia is not available
   defp ensure_mnesia_schema do
-    case :mnesia.system_info(:db_nodes) do
-      [_|_] -> :ok
-      [] ->
-        case :mnesia.create_schema([Node.self()]) do
-          :ok -> :ok
-          {:error, {_, {:already_exists, _}}} -> :ok
-          {:error, reason} -> {:error, {:schema_creation_failed, reason}}
-        end
+    if Code.ensure_loaded?(:mnesia) do
+      case apply(:mnesia, :system_info, [:db_nodes]) do
+        [_|_] -> :ok
+        [] ->
+          case apply(:mnesia, :create_schema, [[Node.self()]]) do
+            :ok -> :ok
+            {:error, {_, {:already_exists, _}}} -> :ok
+            {:error, reason} -> {:error, {:schema_creation_failed, reason}}
+          end
+      end
+    else
+      {:error, :mnesia_not_available}
     end
   end
 
   defp start_mnesia do
-    case :mnesia.start() do
-      :ok -> :ok
-      {:error, {_, {:already_started, :mnesia}}} -> :ok
-      {:error, reason} -> {:error, {:mnesia_start_failed, reason}}
+    if Code.ensure_loaded?(:mnesia) do
+      case apply(:mnesia, :start, []) do
+        :ok -> :ok
+        {:error, {_, {:already_started, :mnesia}}} -> :ok
+        {:error, reason} -> {:error, {:mnesia_start_failed, reason}}
+      end
+    else
+      {:error, :mnesia_not_available}
     end
   end
 
   defp create_events_table do
-    table_def = [
-      attributes: [:key, :event_data, :timestamp],
-      type: :ordered_set,
-      disc_copies: [Node.self()],
-      record_name: :persistent_event
-    ]
+    if Code.ensure_loaded?(:mnesia) do
+      table_def = [
+        attributes: [:key, :event_data, :timestamp],
+        type: :ordered_set,
+        disc_copies: [Node.self()],
+        record_name: :persistent_event
+      ]
 
-    case :mnesia.create_table(:persistent_events, table_def) do
-      {:atomic, :ok} -> :ok
-      {:aborted, {:already_exists, :persistent_events}} -> :ok
-      {:aborted, reason} -> {:error, {:table_creation_failed, reason}}
+      case apply(:mnesia, :create_table, [:persistent_events, table_def]) do
+        {:atomic, :ok} -> :ok
+        {:aborted, {:already_exists, :persistent_events}} -> :ok
+        {:aborted, reason} -> {:error, {:table_creation_failed, reason}}
+      end
+    else
+      {:error, :mnesia_not_available}
     end
   end
 
@@ -541,10 +554,14 @@ defmodule PrismaticSystem.PersistentStore do
 
   defp store_in_backend(storage_key, stored_event, %{ets_table: :mnesia_events}) do
     # Mnesia backend
-    record = {:persistent_event, storage_key, stored_event, elem(storage_key, 0)}
-    case :mnesia.dirty_write(:persistent_events, record) do
-      :ok -> :ok
-      {:aborted, reason} -> {:error, {:mnesia_write_failed, reason}}
+    if Code.ensure_loaded?(:mnesia) do
+      record = {:persistent_event, storage_key, stored_event, elem(storage_key, 0)}
+      case apply(:mnesia, :dirty_write, [:persistent_events, record]) do
+        :ok -> :ok
+        {:aborted, reason} -> {:error, {:mnesia_write_failed, reason}}
+      end
+    else
+      {:error, :mnesia_not_available}
     end
   end
 

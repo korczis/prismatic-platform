@@ -441,30 +441,24 @@ defmodule Prismatic.Memory.Episodic do
 
     # Compress old snapshots
     results = if Keyword.get(options, :compress_old, true) do
-      case compress_old_snapshots() do
-        {:ok, compression_result} -> Map.put(results, :compression, compression_result)
-        {:error, reason} -> Map.put(results, :compression, {:error, reason})
-      end
+      {:ok, compression_result} = compress_old_snapshots()
+      Map.put(results, :compression, compression_result)
     else
       results
     end
 
     # Optimize cache
     results = if Keyword.get(options, :optimize_cache, true) do
-      case optimize_episodic_cache() do
-        {:ok, optimization_result} -> Map.put(results, :optimization, optimization_result)
-        {:error, reason} -> Map.put(results, :optimization, {:error, reason})
-      end
+      {:ok, optimization_result} = optimize_episodic_cache()
+      Map.put(results, :optimization, optimization_result)
     else
       results
     end
 
     # Rebuild indexes
     results = if Keyword.get(options, :rebuild_indexes, false) do
-      case rebuild_timeline_indexes() do
-        {:ok, rebuild_result} -> Map.put(results, :rebuild, rebuild_result)
-        {:error, reason} -> Map.put(results, :rebuild, {:error, reason})
-      end
+      {:ok, rebuild_result} = rebuild_timeline_indexes()
+      Map.put(results, :rebuild, rebuild_result)
     else
       results
     end

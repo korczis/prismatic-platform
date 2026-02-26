@@ -540,6 +540,13 @@ defmodule PrismaticWeb.Router do
       # Customer Discovery Dashboard - Beta Launch Initiative Week 2
       live "/customer-discovery", CustomerDiscoveryLive, :index
 
+      # AI Sales Acceleration Engine - Breakthrough Customer Acquisition Singularity
+      live "/ai-sales-acceleration", AiSalesAccelerationLive, :index
+      live "/ai-sales-acceleration/lead-generation", AiSalesAccelerationLive, :lead_generation
+      live "/ai-sales-acceleration/deal-acceleration", AiSalesAccelerationLive, :deal_acceleration
+      live "/ai-sales-acceleration/fortune-500", AiSalesAccelerationLive, :fortune_500
+      live "/ai-sales-acceleration/analytics", AiSalesAccelerationLive, :analytics
+
       # Manipulation Detection Dashboard - Defensive manipulation detection system
       # WHITE variant only - detection, protection, alerting
       live "/manipulation/dashboard", Manipulation.DashboardLive, :index

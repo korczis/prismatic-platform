@@ -31,7 +31,7 @@ defmodule PrismaticHealth.MixProject do
 
   def application do
     [
-      extra_applications: [:logger],
+      extra_applications: [:logger, :os_mon, :telemetry],
       mod: {PrismaticHealth.Application, []}
     ]
   end
@@ -40,6 +40,7 @@ defmodule PrismaticHealth.MixProject do
     [
       # Core dependencies
       {:jason, "~> 1.4"},
+      {:telemetry, "~> 1.2"},
 
       # Development and testing
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},

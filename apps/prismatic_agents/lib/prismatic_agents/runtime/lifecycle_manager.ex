@@ -292,18 +292,13 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
           target_size < current_size ->
             # Scale down
             agents_to_terminate = current_size - target_size
-            case scale_down_pool(agent_type, agents_to_terminate, pool_info) do
-              {:ok, terminated_agents} ->
-                updated_pool = update_pool_after_scale_down(pool_info, terminated_agents)
-                updated_pools = Map.put(state.agent_pools, agent_type, updated_pool)
-                new_state = %{state | agent_pools: updated_pools}
+            {:ok, terminated_agents} = scale_down_pool(agent_type, agents_to_terminate, pool_info)
+            updated_pool = update_pool_after_scale_down(pool_info, terminated_agents)
+            updated_pools = Map.put(state.agent_pools, agent_type, updated_pool)
+            new_state = %{state | agent_pools: updated_pools}
 
-                Logger.info("Scaled down #{agent_type} pool from #{current_size} to #{target_size}")
-                {:reply, {:ok, :scaled}, new_state}
-
-              {:error, reason} ->
-                {:reply, {:error, reason}, state}
-            end
+            Logger.info("Scaled down #{agent_type} pool from #{current_size} to #{target_size}")
+            {:reply, {:ok, :scaled}, new_state}
 
           true ->
             # No scaling needed
@@ -584,19 +579,6 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
 
       {:error, reason} ->
         {:error, reason}
-    end
-  end
-
-  defp categorize_agent_by_type(agent_spec) do
-    # Categorize agents by their capabilities
-    capabilities = agent_spec[:capabilities] || []
-
-    cond do
-      "osint" in capabilities -> "intelligence"
-      "security" in capabilities -> "security"
-      "analysis" in capabilities -> "analysis"
-      "development" in capabilities -> "development"
-      true -> "general"
     end
   end
 

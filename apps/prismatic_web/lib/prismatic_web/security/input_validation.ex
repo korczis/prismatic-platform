@@ -257,7 +257,11 @@ defmodule PrismaticWeb.Security.InputValidation do
     sanitized = case type do
       :html ->
         # Strict HTML sanitization - strip all tags except allowed ones
-        HtmlSanitizeEx.basic_html(input)
+        if Code.ensure_loaded?(HtmlSanitizeEx) do
+          apply(HtmlSanitizeEx, :basic_html, [input])
+        else
+          String.replace(input, ~r/<[^>]*>/, "")
+        end
 
       :search ->
         # Remove special characters but keep basic punctuation
@@ -287,7 +291,11 @@ defmodule PrismaticWeb.Security.InputValidation do
 
       _ ->
         # General sanitization - remove dangerous characters
-        HtmlSanitizeEx.strip_tags(input)
+        if Code.ensure_loaded?(HtmlSanitizeEx) do
+          apply(HtmlSanitizeEx, :strip_tags, [input])
+        else
+          String.replace(input, ~r/<[^>]*>/, "")
+        end
     end
 
     {:ok, sanitized}
