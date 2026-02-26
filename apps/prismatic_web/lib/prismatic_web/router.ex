@@ -1,7 +1,7 @@
 defmodule PrismaticWeb.Router do
   use PrismaticWeb, :router
 
-  alias Api.V1.CreditWebhookController
+  alias PrismaticWeb.Api.V1.CreditWebhookController
   alias OpenApiSpex.Plug.PutApiSpec
   alias OpenApiSpex.Plug.RenderSpec
   alias PrismaticWeb.Plugs.APIAuth
@@ -298,15 +298,8 @@ defmodule PrismaticWeb.Router do
   scope "/", PrismaticWeb do
     pipe_through :browser
 
-    # Investigation Platform (Slack-like OSINT interface with top navbar)
-    # Uses full-width layout to accommodate fixed sidebar
-    live_session :default,
-      root_layout: {PrismaticWeb.Layouts, :root},
-      layout: {PrismaticWeb.Layouts, :app_fullwidth},
-      on_mount: [PrismaticWeb.SocialMetaHook] do
-      live "/app", InvestigationDashboardLive, :index
-      live "/revenue-dashboard", RevenueDashboardLive, :index
-    end
+    # SECURITY: Investigation Platform and Revenue Dashboard moved to authenticated hub scope
+    # These routes contain sensitive business data and MUST require authentication
 
     # CER Employee Screening - Public Demo (no authentication required)
     # Production deployment for Lovable frontend integration
@@ -441,6 +434,11 @@ defmodule PrismaticWeb.Router do
       layout: {PrismaticWeb.Layouts, :app},
       on_mount: [PrismaticWeb.SocialMetaHook] do
       live "/dashboard/visitors", VisitorsDashboardLive, :index
+
+      # SECURITY FIX: Investigation Platform and Revenue Dashboard (moved from public scope)
+      # These routes contain sensitive business data and require authentication
+      live "/app", InvestigationDashboardLive, :index
+      live "/revenue-dashboard", RevenueDashboardLive, :index
 
       # Visitor Intelligence Dashboard with Recent Company Visitors Panel
       live "/visitor-intelligence", Live.VisitorIntelligence.DashboardLive, :index
@@ -685,7 +683,6 @@ defmodule PrismaticWeb.Router do
 
       # Investigation Platform - Corporate network analysis & anomaly detection
       live "/investigations", InvestigationLive, :index
-      live "/investigations/:investigation_id", InvestigationLive, :show
 
       # Investigation Platform - Case Management & Multi-Tenant Architecture (GOLF Wave 2)
       live "/investigations/cases", Investigation.CasesLive, :index
@@ -707,6 +704,9 @@ defmodule PrismaticWeb.Router do
 
       # Investigation Progress Dashboard - Real-time 8-phase progress visualization (DELTA SQUAD)
       live "/investigations/:run_id/progress", InvestigationProgressLive, :show
+
+      # Investigation Platform - Generic investigation detail (MUST be after all static routes)
+      live "/investigations/:investigation_id", InvestigationLive, :show
 
       # Workflow Orchestration - Real-time workflow monitoring and control
       live "/workflows/monitor", WorkflowMonitorLive, :index
@@ -1116,14 +1116,16 @@ defmodule PrismaticWeb.Router do
       live "/osint/email/:email", EmailInvestigationLive, :investigate
       # Dark Web Intelligence Hub - Comprehensive threat intelligence platform
       live "/osint/darkweb", DarkWebIntelligenceLive, :index
-      live "/osint/darkweb/:sub_route", DarkWebIntelligenceLive, :sub_route
-      live "/osint/darkweb/:sub_route/:entity_id", DarkWebIntelligenceLive, :entity
+      # Specific darkweb routes MUST come before generic patterns
       live "/osint/darkweb/monitoring/:entity_id", DarkWebIntelligenceLive, :monitoring
       live "/osint/darkweb/threats/:entity_id", DarkWebIntelligenceLive, :threats
       live "/osint/darkweb/marketplace/:entity_id", DarkWebIntelligenceLive, :marketplace
       live "/osint/darkweb/credentials/:entity_id", DarkWebIntelligenceLive, :credentials
       live "/osint/darkweb/forums/:entity_id", DarkWebIntelligenceLive, :forums
       live "/osint/darkweb/reports/:entity_id", DarkWebIntelligenceLive, :reports
+      # Generic patterns come after specific routes
+      live "/osint/darkweb/:sub_route", DarkWebIntelligenceLive, :sub_route
+      live "/osint/darkweb/:sub_route/:entity_id", DarkWebIntelligenceLive, :entity
 
       # ARCHER Supreme Czech Legal OSINT routes
       live "/osint/czech-legal", CzechLegalOsintLive, :index
@@ -1708,14 +1710,15 @@ defmodule PrismaticWeb.Router do
       # Submit validation request
       post "/", ValidationController, :create
 
-      # Get validation result
-      get "/:session_id", ValidationController, :show
-
+      # Static routes MUST come before parameterized routes
       # List active sessions
       get "/sessions/active", ValidationController, :sessions
 
       # Health check
       get "/health/status", ValidationController, :health
+
+      # Get validation result (parameterized - comes after static routes)
+      get "/:session_id", ValidationController, :show
     end
   end
 

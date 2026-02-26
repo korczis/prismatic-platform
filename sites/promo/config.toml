@@ -6,7 +6,7 @@ compile_sass = false
 build_search_index = false
 generate_feeds = true
 feed_filenames = ["atom.xml"]
-ignored_content = ["node_modules/**", "*.json", "*.js", "*.py"]
+ignored_content = ["node_modules/**"]
 
 [extra]
 flowbite_version = "2.3.0"

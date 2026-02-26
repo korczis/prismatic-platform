@@ -247,7 +247,7 @@
     <!-- Pre-compiled TailwindCSS + Flowbite (zero CDN dependency) -->
     <link rel="stylesheet" href="/css/tailwind.css">
     <link rel="stylesheet" href="/css/flowbite.min.css">
-    <script defer src="{{ config.base_url }}/js/vendor/alpine.min.js"></script>
+    <script defer src="/js/vendor/alpine.min.js"></script>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -743,7 +743,7 @@
             </div>
         </template>
     </div>
-    <script src="{{ config.base_url }}/js/glossary-data.js"></script>
+    <script src="/js/glossary-data.js"></script>
     <script>
     document.addEventListener('alpine:init', () => {
         Alpine.data('glossaryHover', () => ({
@@ -790,16 +790,16 @@
     </script>
 
     <!-- Flowbite JS -->
-    <script src="{{ config.base_url }}/js/vendor/flowbite.min.js"></script>
+    <script src="/js/vendor/flowbite.min.js"></script>
 
     <!-- Code Copy Buttons -->
-    <script src="{{ config.base_url }}/js/code-copy.js"></script>
+    <script src="/js/code-copy.js"></script>
 
     <!-- Chart.js (for distribution charts on detail pages) -->
-    <script src="{{ config.base_url }}/js/vendor/chart.umd.min.js"></script>
+    <script src="/js/vendor/chart.umd.min.js"></script>
 
     <!-- Mermaid.js Initialization (on-demand) -->
-    <script src="{{ config.base_url }}/js/mermaid-init.js" defer></script>
+    <script src="/js/mermaid-init.js" defer></script>
 
     <!-- Mobile Menu Toggle + Back to Top -->
     <script>
