@@ -157,10 +157,10 @@ RUN --mount=type=cache,id=build-prod,sharing=locked,target=/app/_build \
   mix phx.digest && \
   rm -rf _build/prod/rel/prismatic && \
   mix release prismatic --overwrite && \
-  echo "=== Phase 5: Verify EXLA absent from release ===" && \
-  exla_files=$(find _build/prod/rel/prismatic -name '*EXLA*' -o -name 'exla' -o -path '*/exla-*' 2>/dev/null | head -20) && \
-  if [ -n "$exla_files" ]; then echo "FATAL: EXLA found in release:" && echo "$exla_files" && exit 1; fi && \
-  echo "=== EXLA verification passed - release is clean ===" && \
+  echo "=== Phase 5: Verify EXLA library absent from release ===" && \
+  exla_files=$(find _build/prod/rel/prismatic -path '*/lib/exla-*' -o -path '*/lib/xla-*' 2>/dev/null | head -20) && \
+  if [ -n "$exla_files" ]; then echo "FATAL: EXLA library found in release:" && echo "$exla_files" && exit 1; fi && \
+  echo "=== EXLA verification passed - release is clean (own wrapper modules OK) ===" && \
   cp -r _build/prod/rel/prismatic /app/_release
 
 # =============================================================================
