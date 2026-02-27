@@ -526,6 +526,9 @@ defmodule PrismaticWeb.Router do
       live "/intelligence/integration", IntelligenceLive.IntegrationLive, :index
       live "/intelligence/healing", IntelligenceLive.HealingLive, :index
 
+      # Intelligence Fusion MVP - Unified OSINT → DD → Academy workflow orchestration
+      live "/intelligence/fusion", Intelligence.FusionLive, :index
+
       # Investigation Pipeline - Due Diligence AIAD Pipeline (ARCHER SUPREME)
       live "/investigation-pipeline", InvestigationPipelineLive, :index
 
