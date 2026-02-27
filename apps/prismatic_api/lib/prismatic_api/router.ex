@@ -51,8 +51,24 @@ defmodule PrismaticApi.Router do
   scope "/api/v1" do
     pipe_through :api
 
-    get "/health", PrismaticApi.Controllers.DispatchController, :health
+    # Basic health endpoints
+    get "/health", PrismaticApiWeb.HealthController, :index
     get "/endpoints", PrismaticApi.Controllers.DispatchController, :list_endpoints
+
+    # Comprehensive health monitoring endpoints
+    get "/health/platform", PrismaticApiWeb.HealthController, :platform
+    get "/health/deployment", PrismaticApiWeb.HealthController, :deployment
+    get "/health/tiers", PrismaticApiWeb.HealthController, :tiers
+    get "/health/apps/:app", PrismaticApiWeb.HealthController, :app_health
+    get "/health/endpoints", PrismaticApiWeb.HealthController, :health_endpoints
+    post "/health/refresh", PrismaticApiWeb.HealthController, :refresh
+  end
+
+  # Authenticated health endpoints (recovery actions require auth)
+  scope "/api/v1" do
+    pipe_through [:api, :authenticated]
+
+    post "/health/recovery/:app", PrismaticApiWeb.HealthController, :trigger_recovery
   end
 
   # Asset Discovery endpoints (Phase 2 - synchronous discovery)

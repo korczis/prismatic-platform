@@ -297,7 +297,8 @@ defmodule PrismaticHealth do
       {:disk_space, PrismaticHealth.Checkers.DiskSpace, []},
       {:database, PrismaticHealth.Checkers.Database, []},
       {:redis, PrismaticHealth.Checkers.Redis, []},
-      {:external_apis, PrismaticHealth.Checkers.ExternalAPIs, []}
+      {:external_apis, PrismaticHealth.Checkers.ExternalAPIs, []},
+      {:intelligence_integration, PrismaticHealth.IntelligenceIntegration, []}
     ]
 
     Enum.reduce(core_checkers, state, fn {name, module, opts}, acc ->

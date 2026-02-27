@@ -17,6 +17,7 @@ defmodule PrismaticApi.Spec.SchemaBuilder do
   alias OpenApiSpex.Schema
   alias PrismaticApi.Discovery.EndpointDef
   alias PrismaticApi.Types.Mapper
+  alias PrismaticApi.Spec.IntelligenceFusionSchema
 
   @doc """
   Builds a request body schema for POST/PUT endpoints.
@@ -52,11 +53,19 @@ defmodule PrismaticApi.Spec.SchemaBuilder do
   def build_request_body(%EndpointDef{param_specs: param_specs} = endpoint) do
     schema = build_params_schema(param_specs, endpoint)
 
+    # Use specific schemas for Intelligence Fusion endpoints
+    enhanced_schema = case {endpoint.app_name, endpoint.action_name} do
+      {"intelligence_fusion", "start_session"} ->
+        IntelligenceFusionSchema.entity_schema()
+      _ ->
+        schema
+    end
+
     %RequestBody{
-      description: "Request parameters",
+      description: build_request_description(endpoint),
       required: has_required_params?(param_specs),
       content: %{
-        "application/json" => %MediaType{schema: schema}
+        "application/json" => %MediaType{schema: enhanced_schema}
       }
     }
   end
@@ -100,34 +109,53 @@ defmodule PrismaticApi.Spec.SchemaBuilder do
         endpoint.action_name
       )
 
-    base_responses = %{
-      200 => %Response{
-        description: "Successful operation",
-        content: %{
-          "application/json" => %MediaType{
-            schema: %Schema{
-              type: :object,
-              properties: %{
-                "ok" => %Schema{type: :boolean, description: "Operation success indicator"},
-                "data" => success_schema
-              },
-              required: ["ok"]
-            }
+    # Enhanced error responses for Intelligence Fusion endpoints
+    error_responses = case endpoint.app_name do
+      "intelligence_fusion" ->
+        %{
+          400 => build_intelligence_fusion_error_response("Bad Request", "INVALID_ENTITY"),
+          401 => build_error_response("Unauthorized", "Authentication required"),
+          403 => build_error_response("Forbidden", "Insufficient permissions"),
+          404 => build_intelligence_fusion_error_response("Not Found", "SESSION_NOT_FOUND"),
+          422 => build_intelligence_fusion_error_response("Unprocessable Entity", "INVALID_SESSION_STATE"),
+          428 => build_error_response("Precondition Required", "Required preconditions not met"),
+          429 => build_error_response("Too Many Requests", "Rate limit exceeded"),
+          500 => build_intelligence_fusion_error_response("Internal Server Error", "WORKFLOW_ERROR"),
+          501 => build_not_implemented_response(endpoint),
+          503 => build_error_response("Service Unavailable", "Service temporarily unavailable"),
+          424 => build_intelligence_fusion_error_response("Failed Dependency", "OSINT_FAILURE")
+        }
+      _ ->
+        %{
+          400 => build_error_response("Bad Request", "Invalid request parameters"),
+          401 => build_error_response("Unauthorized", "Authentication required"),
+          403 => build_error_response("Forbidden", "Insufficient permissions"),
+          404 => build_error_response("Not Found", "Resource or endpoint not found"),
+          422 => build_error_response("Unprocessable Entity", "Validation error"),
+          428 => build_error_response("Precondition Required", "Required preconditions not met"),
+          429 => build_error_response("Too Many Requests", "Rate limit exceeded"),
+          500 => build_error_response("Internal Server Error", "Unexpected server error"),
+          501 => build_not_implemented_response(endpoint),
+          503 => build_error_response("Service Unavailable", "Service temporarily unavailable"),
+          424 => build_error_response("Failed Dependency", "Dependent service failed")
+        }
+    end
+
+    base_responses = Map.put(error_responses, 200, %Response{
+      description: "Successful operation",
+      content: %{
+        "application/json" => %MediaType{
+          schema: %Schema{
+            type: :object,
+            properties: %{
+              "ok" => %Schema{type: :boolean, description: "Operation success indicator"},
+              "data" => success_schema
+            },
+            required: ["ok"]
           }
         }
-      },
-      400 => build_error_response("Bad Request", "Invalid request parameters"),
-      401 => build_error_response("Unauthorized", "Authentication required"),
-      403 => build_error_response("Forbidden", "Insufficient permissions"),
-      404 => build_error_response("Not Found", "Resource or endpoint not found"),
-      422 => build_error_response("Unprocessable Entity", "Validation error"),
-      428 => build_error_response("Precondition Required", "Required preconditions not met"),
-      429 => build_error_response("Too Many Requests", "Rate limit exceeded"),
-      500 => build_error_response("Internal Server Error", "Unexpected server error"),
-      501 => build_not_implemented_response(endpoint),
-      503 => build_error_response("Service Unavailable", "Service temporarily unavailable"),
-      424 => build_error_response("Failed Dependency", "Dependent service failed")
-    }
+      }
+    })
 
     # If endpoint is not implemented, emphasize the 501 response
     if impl_status == :not_implemented do
@@ -141,14 +169,80 @@ defmodule PrismaticApi.Spec.SchemaBuilder do
   Builds the success response schema from a return type spec.
   """
   @spec build_success_schema(term(), EndpointDef.t()) :: Schema.t()
-  def build_success_schema(nil, _endpoint) do
-    %Schema{type: :object, additionalProperties: true}
+  def build_success_schema(nil, endpoint) do
+    # Use specific schemas for Intelligence Fusion endpoints even without return spec
+    case {endpoint.app_name, endpoint.action_name} do
+      {"intelligence_fusion", "get_session_state"} ->
+        IntelligenceFusionSchema.session_state_schema()
+      {"intelligence_fusion", "trigger_next_phase"} ->
+        IntelligenceFusionSchema.session_state_schema()
+      {"intelligence_fusion", "list_sessions"} ->
+        %Schema{
+          type: :array,
+          items: IntelligenceFusionSchema.session_summary_schema(),
+          description: "List of active intelligence sessions"
+        }
+      {"intelligence_fusion", "get_statistics"} ->
+        IntelligenceFusionSchema.statistics_schema()
+      {"intelligence_fusion", "start_session"} ->
+        %Schema{
+          type: :object,
+          properties: %{
+            "session_id" => IntelligenceFusionSchema.session_id_parameter_schema()
+          },
+          required: ["session_id"],
+          description: "New session created successfully"
+        }
+      {"intelligence_fusion", "stop_session"} ->
+        %Schema{
+          type: :object,
+          properties: %{
+            "status" => %Schema{type: :string, enum: ["ok"], description: "Session stopped successfully"}
+          },
+          required: ["status"]
+        }
+      _ ->
+        %Schema{type: :object, additionalProperties: true}
+    end
   end
 
-  def build_success_schema(return_spec, _endpoint) do
-    # Unwrap {:ok, t} | {:error, _} patterns
-    unwrapped = Mapper.unwrap_ok_error(return_spec)
-    Mapper.to_schema!(unwrapped)
+  def build_success_schema(return_spec, endpoint) do
+    # Use specific schemas for Intelligence Fusion endpoints
+    case {endpoint.app_name, endpoint.action_name} do
+      {"intelligence_fusion", "get_session_state"} ->
+        IntelligenceFusionSchema.session_state_schema()
+      {"intelligence_fusion", "trigger_next_phase"} ->
+        IntelligenceFusionSchema.session_state_schema()
+      {"intelligence_fusion", "list_sessions"} ->
+        %Schema{
+          type: :array,
+          items: IntelligenceFusionSchema.session_summary_schema(),
+          description: "List of active intelligence sessions"
+        }
+      {"intelligence_fusion", "get_statistics"} ->
+        IntelligenceFusionSchema.statistics_schema()
+      {"intelligence_fusion", "start_session"} ->
+        %Schema{
+          type: :object,
+          properties: %{
+            "session_id" => IntelligenceFusionSchema.session_id_parameter_schema()
+          },
+          required: ["session_id"],
+          description: "New session created successfully"
+        }
+      {"intelligence_fusion", "stop_session"} ->
+        %Schema{
+          type: :object,
+          properties: %{
+            "status" => %Schema{type: :string, enum: ["ok"], description: "Session stopped successfully"}
+          },
+          required: ["status"]
+        }
+      _ ->
+        # Default behavior - unwrap {:ok, t} | {:error, _} patterns
+        unwrapped = Mapper.unwrap_ok_error(return_spec)
+        Mapper.to_schema!(unwrapped)
+    end
   end
 
   # Private functions
@@ -272,6 +366,30 @@ defmodule PrismaticApi.Spec.SchemaBuilder do
             },
             required: ["ok", "error"]
           }
+        }
+      }
+    }
+  end
+
+  defp build_request_description(endpoint) do
+    case {endpoint.app_name, endpoint.action_name} do
+      {"intelligence_fusion", "start_session"} ->
+        "Entity information to start an intelligence investigation session"
+      {"intelligence_fusion", "trigger_next_phase"} ->
+        "Session identifier to advance the workflow phase"
+      {"intelligence_fusion", "stop_session"} ->
+        "Session identifier to stop and cleanup session resources"
+      _ ->
+        "Request parameters for #{endpoint.action_name}"
+    end
+  end
+
+  defp build_intelligence_fusion_error_response(description, _error_code) do
+    %Response{
+      description: description,
+      content: %{
+        "application/json" => %MediaType{
+          schema: IntelligenceFusionSchema.intelligence_fusion_error_schema()
         }
       }
     }

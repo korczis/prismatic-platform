@@ -129,10 +129,15 @@ COPY --from=assets /app/apps/prismatic_web/priv/static apps/prismatic_web/priv/s
 # --force ensures all umbrella apps recompile. Deps remain cached.
 # Compile with _build cache for deps, clean app modules to avoid stale conflicts
 # Skip separate deps.compile to avoid module conflicts with Elixir 1.19.4 + typed_struct + file_system
+# EXLA/XLA removal: Strip EXLA deps from app mix.exs before compilation so protocol
+# consolidation never references EXLA modules (which require libexla.so NIF not in prod).
+# All apps declare {:exla, optional: true} so they compile fine without it.
 RUN --mount=type=cache,id=build-prod,sharing=locked,target=/app/_build \
   --mount=type=cache,id=mix-cache,sharing=locked,target=/root/.mix \
   --mount=type=cache,id=hex-cache,sharing=locked,target=/root/.hex \
-  --mount=type=cache,id=xla-cache,sharing=locked,target=/root/.cache/xla \
+  find apps -name "mix.exs" -exec sed -i '/{:exla,/d' {} + && \
+  rm -rf deps/exla deps/xla && \
+  rm -rf _build/prod/lib/exla _build/prod/lib/xla && \
   mix deps.get --only $MIX_ENV && \
   find apps -name "mix.exs" -exec sed -i 's/warnings_as_errors: true/warnings_as_errors: false/g' {} + && \
   for dir in apps/*/; do \
@@ -144,19 +149,7 @@ RUN --mount=type=cache,id=build-prod,sharing=locked,target=/app/_build \
   mix compile --force --no-debug-info && \
   mix phx.digest && \
   rm -rf _build/prod/rel/prismatic && \
-  if [ -d _build/prod/lib/exla/priv ]; then \
-  cp -rL _build/prod/lib/exla/priv /tmp/exla_priv 2>/dev/null || true; \
-  rm -rf _build/prod/lib/exla/priv; \
-  mv /tmp/exla_priv _build/prod/lib/exla/priv 2>/dev/null || mkdir -p _build/prod/lib/exla/priv; \
-  fi && \
-  for appfile in _build/prod/lib/*/ebin/*.app; do \
-  if grep -q 'optional_applications.*exla' "$appfile" 2>/dev/null; then \
-  sed -i 's/,exla//g; s/exla,//g; s/\[exla\]/[]/g' "$appfile"; \
-  fi; \
-  done && \
   mix release prismatic --overwrite && \
-  rm -rf _build/prod/rel/prismatic/lib/exla-* && \
-  rm -rf _build/prod/rel/prismatic/lib/xla-* && \
   cp -r _build/prod/rel/prismatic /app/_release
 
 # =============================================================================
