@@ -326,7 +326,7 @@ if is_prod do
   # ============================================================================
   # AI Drift shares the main database with separate migration tracking table.
   # Set AI_DRIFT_DB_NAME to use a dedicated database if needed.
-  _ai_drift_db_config =
+  ai_drift_db_config =
     if db_host do
       [
         hostname: db_host,
