@@ -443,7 +443,7 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
             "server" => "nginx/1.18.0"
           },
           body: simulate_response_body(uri, request_config.method),
-          response_time_ms: simulated_delay
+          response_time_ms: :rand.uniform(100)
         }
 
       {:error, reason} ->
