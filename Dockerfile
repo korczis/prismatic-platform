@@ -5,7 +5,7 @@
 # - _build cached: only changed modules recompile (~10s vs ~5min)
 # - deps cached: mix deps.get skips unchanged deps (~2s vs ~3min)
 # - npm cached: npm ci reuses cached packages (~1s vs ~30s)
-# - XLA/EXLA cached: skip 2min C++ compilation on rebuild
+# NOTE: EXLA/XLA stripped from deps before fetch (NIF requires libexla.so not in prod)
 # NOTE: mix deps.compile removed to fix Elixir 1.19.4 module conflicts
 #
 # First build: ~8-10 minutes (full compilation)
@@ -46,6 +46,7 @@ COPY config/config.exs config/prod.exs config/reference_data.exs config/runtime.
 COPY config/hardcoded_extraction/ config/hardcoded_extraction/
 
 # Auto-discover all umbrella app mix.exs files (replaces 100+ COPY lines)
+# EXLA/XLA stripped here so they are NEVER fetched (NIF requires libexla.so not in prod)
 RUN --mount=type=bind,source=apps,target=/tmp/apps \
   for dir in /tmp/apps/*/; do \
   app=$(basename "$dir"); \
@@ -53,9 +54,12 @@ RUN --mount=type=bind,source=apps,target=/tmp/apps \
   mkdir -p "apps/$app" && \
   cp "$dir/mix.exs" "apps/$app/mix.exs"; \
   fi; \
-  done
+  done && \
+  find apps -name "mix.exs" -exec sed -i '/{:exla,/d' {} + && \
+  find apps -name "mix.exs" -exec sed -i '/{:xla,/d' {} +
 
 # Fetch deps with cache (subsequent runs: ~2s)
+# exla/xla already stripped from mix.exs above - will not be fetched
 RUN --mount=type=cache,id=mix-cache,sharing=locked,target=/root/.mix \
   --mount=type=cache,id=hex-cache,sharing=locked,target=/root/.hex \
   mix deps.get --only $MIX_ENV
@@ -120,25 +124,25 @@ COPY --from=assets /app/apps/prismatic_web/priv/static apps/prismatic_web/priv/s
 # Copy promo site into priv/static/promo for PromoSite plug (TEMPORARILY DISABLED)
 # COPY --from=promo /app/promo-output apps/prismatic_web/priv/static/promo
 
-# Compile deps + app + digest + release in single RUN with cached _build
-# _build cache persists between Docker builds -> deps stay compiled
-# XLA cache prevents re-downloading 200MB+ archive on every build
+# Compile + release in single RUN with cached _build.
+# _build cache persists between Docker builds -> deps stay compiled.
 # NOTE: Docker cache mount retains stale BEAM files causing "redefining module" warnings.
 # With per-app warnings_as_errors: true, these become fatal. We use sed to temporarily
 # disable warnings_as_errors in mix.exs during Docker builds only (doesn't affect source).
 # --force ensures all umbrella apps recompile. Deps remain cached.
-# Compile with _build cache for deps, clean app modules to avoid stale conflicts
-# Skip separate deps.compile to avoid module conflicts with Elixir 1.19.4 + typed_struct + file_system
-# EXLA/XLA removal: Strip EXLA deps from app mix.exs before compilation so protocol
-# consolidation never references EXLA modules (which require libexla.so NIF not in prod).
-# All apps declare {:exla, optional: true} so they compile fine without it.
+# EXLA/XLA: Already stripped from mix.exs in deps stage. Here we also clean stale
+# EXLA artifacts from _build cache and verify the release is EXLA-free.
 RUN --mount=type=cache,id=build-prod,sharing=locked,target=/app/_build \
   --mount=type=cache,id=mix-cache,sharing=locked,target=/root/.mix \
   --mount=type=cache,id=hex-cache,sharing=locked,target=/root/.hex \
+  echo "=== Phase 1: Strip EXLA/XLA from dependency tree ===" && \
   find apps -name "mix.exs" -exec sed -i '/{:exla,/d' {} + && \
+  find apps -name "mix.exs" -exec sed -i '/{:xla,/d' {} + && \
   rm -rf deps/exla deps/xla && \
   rm -rf _build/prod/lib/exla _build/prod/lib/xla && \
   mix deps.get --only $MIX_ENV && \
+  if [ -d deps/exla ]; then echo "FATAL: deps/exla still exists after deps.get!" && exit 1; fi && \
+  echo "=== Phase 2: Prepare build cache ===" && \
   find apps -name "mix.exs" -exec sed -i 's/warnings_as_errors: true/warnings_as_errors: false/g' {} + && \
   for dir in apps/*/; do \
   app=$(basename "$dir"); \
@@ -146,10 +150,17 @@ RUN --mount=type=cache,id=build-prod,sharing=locked,target=/app/_build \
   rm -rf "_build/prod/lib/$app/ebin"; \
   rm -rf "_build/prod/lib/$app/consolidated"; \
   done && \
+  echo "=== Phase 3: Compile ===" && \
   mix compile --force --no-debug-info && \
+  if [ -d _build/prod/lib/exla ]; then echo "FATAL: exla recompiled!" && exit 1; fi && \
+  echo "=== Phase 4: Digest + Release ===" && \
   mix phx.digest && \
   rm -rf _build/prod/rel/prismatic && \
   mix release prismatic --overwrite && \
+  echo "=== Phase 5: Verify EXLA absent from release ===" && \
+  exla_files=$(find _build/prod/rel/prismatic -name '*EXLA*' -o -name 'exla' -o -path '*/exla-*' 2>/dev/null | head -20) && \
+  if [ -n "$exla_files" ]; then echo "FATAL: EXLA found in release:" && echo "$exla_files" && exit 1; fi && \
+  echo "=== EXLA verification passed - release is clean ===" && \
   cp -r _build/prod/rel/prismatic /app/_release
 
 # =============================================================================
