@@ -52,14 +52,11 @@ defmodule PrismaticWeb.ApplicationTest do
       assert Process.alive?(pid), "SessionCollaborationPresence process is not alive"
     end
 
-    test "start_pubsub/0 helper handles already-started PubSub gracefully" do
-      # The start_pubsub/0 function should return :ignore if PubSub is already running
-      # This prevents duplicate PubSub processes when multiple apps try to start it
-      result = Application.start_pubsub()
-
-      # Should return :ignore since PubSub is already running
-      assert result == :ignore,
-             "start_pubsub/0 should return :ignore when PubSub is already running, got: #{inspect(result)}"
+    test "PubSub is available from prismatic core app" do
+      # PubSub is started by prismatic core app, not prismatic_web
+      # Verify it's available for prismatic_web to use
+      assert Process.whereis(Prismatic.PubSub) != nil,
+             "Prismatic.PubSub should be running (started by prismatic core app)"
     end
 
     test "PubSub broadcasts work correctly" do

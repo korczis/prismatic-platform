@@ -14,7 +14,6 @@ defmodule PrismaticWeb.Application do
     SafeCall,
     MultiModeStartup,
     SecretValidation,
-    IdempotentStart,
     ETSPreInit
   }
 
@@ -167,25 +166,15 @@ defmodule PrismaticWeb.Application do
   defp mode_specific_children(:ui_preview) do
     Logger.info("🎨 UI PREVIEW MODE: Starting minimal server for landing page only")
 
-    # Conditional PubSub to prevent "already started" conflicts
-    pubsub_spec = case Process.whereis(Prismatic.PubSub) do
-      nil -> [{Phoenix.PubSub, name: Prismatic.PubSub}]
-      _pid -> []
-    end
-
-    pubsub_spec ++ [PrismaticWeb.Endpoint]
+    # PubSub is provided by prismatic core app - don't start here
+    [PrismaticWeb.Endpoint]
   end
 
   defp mode_specific_children(mode) when mode in [:full, :development] do
     Logger.info("🚀 FULL MODE: Starting complete web application")
 
     [
-      # PATTERN 4: Idempotent Start - Safe PubSub initialization
-      %{
-        id: Prismatic.PubSub,
-        start: {__MODULE__, :start_pubsub_safe, []},
-        type: :supervisor
-      },
+      # PubSub is provided by prismatic core app
       # Core web services
       PrismaticWeb.SessionCollaborationPresence,
       PrismaticWeb.Redis,
@@ -321,18 +310,6 @@ defmodule PrismaticWeb.Application do
   #   Logger.warning("create_ets_table/1 is deprecated. Use PrismaticPatterns.ETSPreInit instead.")
   #   ETSPreInit.ensure_table(table_name, [:public, :named_table, :set, {:write_concurrency, true}, {:read_concurrency, true}])
   # end
-
-  @doc false
-  # PATTERN 4: Idempotent Start - Safe PubSub initialization
-  def start_pubsub_safe do
-    IdempotentStart.start_service(Phoenix.PubSub.Supervisor, name: Prismatic.PubSub)
-  end
-
-  @doc false
-  # Legacy start_pubsub for backward compatibility
-  def start_pubsub do
-    start_pubsub_safe()
-  end
 
   # Safe environment check for production (works in releases)
   defp prod_env? do
