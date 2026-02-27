@@ -257,7 +257,7 @@ defmodule Prismatic.Orchestrator.AgentSelector do
     end
   end
 
-  def select_agent(selector, context) do
+  def select_agent(selector, _context) do
     Logger.error("Invalid agent selector", selector: selector)
     {:error, :invalid_selector}
   end
@@ -276,7 +276,7 @@ defmodule Prismatic.Orchestrator.AgentSelector do
   # === Pattern Matching Implementation ===
 
   @spec find_agents_by_pattern(String.t(), context()) :: [String.t()]
-  defp find_agents_by_pattern(pattern, context) do
+  defp find_agents_by_pattern(pattern, _context) do
     # Convert glob pattern to regex
     regex_pattern =
       pattern

@@ -175,7 +175,7 @@ defmodule PrismaticWeb.Contexts.InvestigationPlatform do
   end
 
   @spec execute_phase(term(), term()) :: term()
-  def execute_phase(investigation_id, _phase) do
+  def execute_phase(_investigation_id, _phase) do
     {:error, :invalid_phase}
   end
 

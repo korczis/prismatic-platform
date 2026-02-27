@@ -911,7 +911,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     |> maybe_put_filter(:language, params["language"])
   end
 
-  defp maybe_put_filter(filters, key, value) when is_nil(value) or value == "", do: filters
+  defp maybe_put_filter(filters, _key, value) when is_nil(value) or value == "", do: filters
   defp maybe_put_filter(filters, key, value), do: Map.put(filters, key, value)
 
   defp build_path(filters, pagination, view) do

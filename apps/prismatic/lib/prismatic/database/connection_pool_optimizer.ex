@@ -438,7 +438,7 @@ defmodule Prismatic.Database.ConnectionPoolOptimizer do
     Enum.sum(times) / length(times)
   end
 
-  defp calculatepercentile([], _percentile), do: 0.0
+  defp calculate_percentile([], _percentile), do: 0.0
   defp calculate_percentile(values, percentile) when is_number(percentile) do
     sorted = Enum.sort(values)
     count = length(sorted)

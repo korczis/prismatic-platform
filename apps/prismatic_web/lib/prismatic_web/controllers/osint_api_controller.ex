@@ -493,7 +493,7 @@ defmodule PrismaticWeb.OsintApiController do
     :ok
   end
 
-  defp validate_analysistype(_type) do
+  defp validate_analysis_type(_type) do
     {:error, "Invalid analysis type"}
   end
 

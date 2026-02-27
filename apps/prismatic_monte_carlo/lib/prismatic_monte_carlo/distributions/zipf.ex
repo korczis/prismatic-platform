@@ -282,7 +282,7 @@ defmodule PrismaticMonteCarlo.Distributions.Zipf do
   """
   @impl true
   @spec cdf(t(), number()) :: float()
-  def cdf(%__MODULE__{s: s, n: n} = dist, x) do
+  def cdf(%__MODULE__{s: s, n: n} = _dist, x) do
     floor_x = floor(x)
 
     cond do

@@ -101,7 +101,7 @@ defmodule Prismatic.VisitorIntelligence.SafeCandidate do
       {:error, {:validation_exception, e}}
   end
 
-  def validate_and_enrich(data) do
+  def validate_and_enrich(_data) do
     {:error, :invalid_input_type}
   end
 

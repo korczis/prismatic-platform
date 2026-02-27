@@ -900,7 +900,7 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
     end
   end
 
-  defp safe_divide(numerator, 0), do: 0.0
+  defp safe_divide(_numerator, 0), do: 0.0
   defp safe_divide(numerator, denominator), do: numerator / denominator
 
   # ============================================================================

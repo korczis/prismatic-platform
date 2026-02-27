@@ -140,7 +140,7 @@ defmodule Prismatic.Scoring do
       25.0
   """
   @spec response_coherence(timeline()) :: float()
-  def response_coherence(%{response: response} = timeline) do
+  def response_coherence(%{response: response} = _timeline) do
     length_score = length_quality_score(response)
     content_score = content_quality_score(response)
     error_penalty = error_penalty_score(response)
@@ -164,7 +164,7 @@ defmodule Prismatic.Scoring do
       %{p50: 275, p95: 350, p99: 350}
   """
   @spec latency_analysis(timeline()) :: latency_metrics()
-  def latency_analysis(%{steps: steps} = timeline) do
+  def latency_analysis(%{steps: steps} = _timeline) do
     latencies = calculate_step_latencies(steps)
 
     case latencies do

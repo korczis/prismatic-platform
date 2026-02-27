@@ -204,7 +204,7 @@ defmodule PrismaticMonteCarlo.Core.Meta.Inspector do
       [{:std, :must_be_positive}]
   """
   @spec validation_errors(struct()) :: [{atom(), atom()}]
-  def validation_errors(%{__struct__: module} = dist) do
+  def validation_errors(%{__struct__: _module} = dist) do
     name = infer_name(dist)
     params = extract_params(dist)
     constraints = Registry.constraints_for(name) || []

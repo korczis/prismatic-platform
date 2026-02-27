@@ -257,7 +257,7 @@ defmodule Prismatic.Turbo.Engine do
   defp get_timeout(:normal), do: @normal_timeout
   defp get_timeout(_), do: @flash_timeout
 
-  defp handle_task_result({:ok, result}, config), do: result
+  defp handle_task_result({:ok, result}, _config), do: result
   defp handle_task_result(nil, config), do: {:error, {:timeout, config.speed}}
   defp handle_task_result({:exit, reason}, _config), do: {:error, {:crashed, reason}}
 

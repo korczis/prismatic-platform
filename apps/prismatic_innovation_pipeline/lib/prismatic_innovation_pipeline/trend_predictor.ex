@@ -259,7 +259,7 @@ defmodule PrismaticInnovationPipeline.TrendPredictor do
         forecast_horizon: analysis_params.forecast_horizon,
         predictions_generated: length(confidence_weighted_predictions),
         average_confidence: calculate_average_confidence(confidence_weighted_predictions),
-        strategic_implications_count: length(strategic_implications.implications)
+        strategic_implications_count: map_size(strategic_implications.implications)
       }
 
       updated_predictions = [prediction_record | state.active_predictions]

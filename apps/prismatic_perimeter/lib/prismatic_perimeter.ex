@@ -420,7 +420,7 @@ defmodule PrismaticPerimeter do
     {:ok, struct}
   """
   @spec create_tenant(map()) :: {:ok, map()} | {:error, term()}
-  def create_tenant(attrs) do
+  def create_tenant(attrs) when is_map(attrs) do
     # Simplified single-tenant implementation for MVP
     # In production, this would integrate with full tenant management
     tenant_id = Map.get(attrs, :id, "tenant-#{:erlang.unique_integer([:positive])}")
@@ -439,6 +439,8 @@ defmodule PrismaticPerimeter do
 
     {:ok, tenant}
   end
+
+  def create_tenant(_attrs), do: {:error, :invalid_attrs}
 
   @doc """
   Lists organizations given  tenant id.

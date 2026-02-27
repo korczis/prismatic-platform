@@ -80,7 +80,7 @@ defmodule Prismatic.LLM.Client.OpenAI do
   - `opts` - Keyword list of options
   """
   @spec stream_chat(list(map()), keyword()) :: {:error, :not_implemented}
-  def stream_chat(_messages, opts \\ []) do
+  def stream_chat(_messages, _opts \\ []) do
     {:error, :not_implemented}
   end
 
@@ -158,7 +158,7 @@ defmodule Prismatic.LLM.Client.OpenAI do
   - `opts` - Keyword list of options (reserved for future use)
   """
   @spec list_models(keyword()) :: {:ok, list(map())}
-  def list_models(opts) do
+  def list_models(_opts) do
     list_models()
   end
 

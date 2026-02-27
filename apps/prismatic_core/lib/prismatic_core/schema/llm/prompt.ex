@@ -378,7 +378,7 @@ defmodule PrismaticCore.Schema.LLM.Prompt do
     end
   end
 
-  defp validate_variableschema(name, _schema) do
+  defp validate_variable_schema(name, _schema) do
     {:error, "Variable '#{name}' schema must be a map"}
   end
 

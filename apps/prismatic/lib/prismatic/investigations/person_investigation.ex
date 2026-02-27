@@ -246,7 +246,7 @@ defmodule Prismatic.Investigations.PersonInvestigation do
     Investigations.create_case(case_data)
   end
 
-  defp execute_person_search(case, name, birth_year, _opts) do
+  defp execute_person_search(_case, name, birth_year, _opts) do
     Logger.info("Executing person search in Czech registries", name: name, birth_year: birth_year)
 
     # Use existing CzechRegistryClient.search_person function

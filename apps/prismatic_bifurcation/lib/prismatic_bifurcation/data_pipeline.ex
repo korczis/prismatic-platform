@@ -259,7 +259,7 @@ defmodule PrismaticBifurcation.DataPipeline do
     {:ok, validation_result}
   end
 
-  def validate_input(data, _opts), do: {:error, :invalid_data_type}
+  def validate_input(_data, _opts), do: {:error, :invalid_data_type}
 
   # ============================================================================
   # Data Preparation Pipeline

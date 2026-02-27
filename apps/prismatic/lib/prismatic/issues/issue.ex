@@ -338,7 +338,7 @@ defmodule Prismatic.Issues.Issue do
     end
   end
 
-  def update_progress(issue, _percent), do: {:error, :invalid_progress}
+  def update_progress(_issue, _percent), do: {:error, :invalid_progress}
 
   @doc """
   Adds time spent on issue.

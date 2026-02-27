@@ -398,7 +398,7 @@ defmodule HIR.Compiler do
     end
   end
 
-  defp generate_operations_for_input(%{_type: type, name: input_name}, _workflow, phases) do
+  defp generate_operations_for_input(%{_type: _type, name: input_name}, _workflow, phases) do
     # Generic operation for other input types
     collection_phase = Enum.find(phases, &String.contains?(&1.id, "collection"))
 

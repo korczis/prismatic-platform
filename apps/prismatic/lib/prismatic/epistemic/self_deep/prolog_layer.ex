@@ -896,13 +896,13 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
   defp extract_atom(_), do: :unknown
 
   defp extract_float({:number, num}, _default), do: num / 1.0
-  defp extract_float(num, default) when is_number(num), do: num / 1.0
+  defp extract_float(num, _default) when is_number(num), do: num / 1.0
   defp extract_float(_, default), do: default
 
-  defp extract_list(list, default) when is_list(list), do: list
+  defp extract_list(list, _default) when is_list(list), do: list
   defp extract_list(_, default), do: default
 
-  defp extract_map(map, default) when is_map(map), do: map
+  defp extract_map(map, _default) when is_map(map), do: map
   defp extract_map(_, default), do: default
 
   # Simple statistics module for variance calculation

@@ -348,7 +348,7 @@ defmodule PrismaticCompliance.Reporting.ReportGenerator do
     |> Enum.join("\n")
   end
 
-  defp format_finding(%Finding{} = finding, status) do
+  defp format_finding(%Finding{} = finding, _status) do
     confidence_pct = Float.round(finding.confidence * 100, 1)
 
     """

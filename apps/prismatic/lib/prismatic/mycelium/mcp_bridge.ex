@@ -255,7 +255,7 @@ defmodule Prismatic.Mycelium.MCPBridge do
   end
 
   @impl true
-  def handle_call({:unsubscribe_topic, topic}, from, state) do
+  def handle_call({:unsubscribe_topic, topic}, _from, state) do
     new_subscribed = MapSet.delete(state.subscribed_topics, topic)
     Logger.info("🔗 Unsubscribed from MCP topic: #{topic}")
     {:reply, :ok, %{state | subscribed_topics: new_subscribed}}

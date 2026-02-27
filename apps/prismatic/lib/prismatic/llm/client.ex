@@ -76,7 +76,7 @@ defmodule Prismatic.LLM.Client do
   def run("openai", prompt, opts), do: run(:openai, prompt, opts)
   def run("local", prompt, opts), do: run(:local, prompt, opts)
 
-  def run(unknown_provider, prompt, opts) do
+  def run(unknown_provider, _prompt, _opts) do
     {:error, {:unknown_provider, unknown_provider}}
   end
 

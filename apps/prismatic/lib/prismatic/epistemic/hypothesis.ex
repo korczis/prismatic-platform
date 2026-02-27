@@ -529,7 +529,7 @@ defmodule Prismatic.Epistemic.Hypothesis do
   end
 
   defp update_status(_current, confidence) when confidence >= 0.7, do: :supported
-  defp update_status(current, confidence) when confidence <= 0.3, do: :weakened
+  defp update_status(_current, confidence) when confidence <= 0.3, do: :weakened
   defp update_status(current, _confidence), do: current
 
   defp calculate_weighted_evidence_strength(evidence_map, type, weights) do

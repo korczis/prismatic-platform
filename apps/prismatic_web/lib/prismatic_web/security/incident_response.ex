@@ -582,13 +582,16 @@ defmodule PrismaticWeb.Security.IncidentResponse do
     Logger.info("Terminating all sessions for user", user_id: user_id)
 
     # Invalidate all JWT tokens for this user (if using Guardian)
-    if Code.ensure_loaded?(Guardian) do
+    if Code.ensure_loaded?(Guardian) && Code.ensure_loaded?(PrismaticWeb.Guardian) do
       try do
-        # Revoke all tokens for this user
-        Guardian.revoke_all_user_tokens(PrismaticWeb.Guardian, user_id)
+        # Note: Guardian doesn't provide revoke_all_user_tokens/2
+        # This would need to be implemented at the application level
+        # For now, log the requirement for manual token revocation
+        Logger.warning("Token revocation required for user #{user_id} - implement at application level")
+        :ok
       rescue
         error ->
-          Logger.error("Failed to revoke JWT tokens for user #{user_id}: #{inspect(error)}")
+          Logger.error("Failed to handle JWT token revocation for user #{user_id}: #{inspect(error)}")
       end
     end
 

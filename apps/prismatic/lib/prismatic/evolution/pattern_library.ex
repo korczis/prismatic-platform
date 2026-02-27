@@ -124,7 +124,7 @@ defmodule Prismatic.Evolution.PatternLibrary do
     ex_files ++ exs_files
   end
 
-  def find_propagation_candidates(pattern) do
+  def find_propagation_candidates(_pattern) do
     []
   end
 
@@ -139,7 +139,7 @@ defmodule Prismatic.Evolution.PatternLibrary do
     :requires_review
   end
 
-  def validate_cross_domain_safety(pattern) do
+  def validate_cross_domain_safety(_pattern) do
     :safe
   end
 

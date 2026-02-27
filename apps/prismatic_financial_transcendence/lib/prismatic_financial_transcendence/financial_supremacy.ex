@@ -270,7 +270,7 @@ defmodule PrismaticFinancialTranscendence.FinancialSupremacy do
     ]
   end
 
-  defp identify_improvement_areas(_competitive, market, _financial, _strategic) do
+  defp identify_improvement_areas(_competitive, _market, _financial, _strategic) do
     [
       "Sales and marketing execution scaling",
       "International market expansion capabilities",

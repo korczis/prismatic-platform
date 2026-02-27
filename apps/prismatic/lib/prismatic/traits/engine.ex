@@ -410,7 +410,7 @@ defmodule Prismatic.Traits.Engine do
   end
 
   @spec clamp(term(), term()) :: term()
-  def clamp(value, constraints) when is_number(value), do: value
+  def clamp(value, _constraints) when is_number(value), do: value
 
   # ============================================================================
   # Helpers

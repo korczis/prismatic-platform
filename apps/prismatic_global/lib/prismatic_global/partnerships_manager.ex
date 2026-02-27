@@ -44,12 +44,9 @@ defmodule PrismaticGlobal.PartnershipsManager do
   alias PrismaticGlobal.PartnershipsManager.{
     EvaluationEngine,
     OnboardingPipeline,
-    IntegrationManager,
     PerformanceMonitor
   }
 
-  # Partnership states
-  @partnership_states [:target, :evaluation, :negotiation, :onboarding, :integration, :active, :suspended]
 
   # Partner tiers with configuration
   @partner_tiers %{

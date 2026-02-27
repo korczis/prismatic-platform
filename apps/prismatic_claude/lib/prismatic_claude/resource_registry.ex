@@ -419,7 +419,7 @@ defmodule PrismaticClaude.ResourceRegistry do
     String.contains?(String.downcase(inspect(entry.metadata)), query_lower)
   end
 
-  defp matches_metadata?(entry, metadata_filter) when metadata_filter == %{}, do: true
+  defp matches_metadata?(_entry, metadata_filter) when metadata_filter == %{}, do: true
   defp matches_metadata?(entry, metadata_filter) do
     Enum.all?(metadata_filter, fn {key, value} ->
       case get_in(entry.parsed_metadata, [key]) do

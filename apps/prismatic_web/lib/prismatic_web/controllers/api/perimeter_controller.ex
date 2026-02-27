@@ -668,7 +668,7 @@ defmodule PrismaticWeb.API.PerimeterController do
     |> maybe_add_opt(:email_alerts, params["email_alerts"])
   end
 
-  defp maybe_add_opt(opts, key, nil), do: opts
+  defp maybe_add_opt(opts, _key, nil), do: opts
   defp maybe_add_opt(opts, key, value), do: Keyword.put(opts, key, value)
 
   defp parse_frameworks(nil), do: [:nis2, :zkb]

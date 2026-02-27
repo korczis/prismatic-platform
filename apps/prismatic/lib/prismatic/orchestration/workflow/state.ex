@@ -509,7 +509,7 @@ defmodule Prismatic.Orchestration.Workflow.State do
   @spec get_job_definition(t(), String.t()) :: map() | nil
   def get_job_definition(%__MODULE__{execution_plan: nil}, _job_id), do: nil
 
-  def get_job_definition(%__MODULE__{execution_plan: plan} = run, job_id) do
+  def get_job_definition(%__MODULE__{execution_plan: plan} = _run, job_id) do
     case plan.workflow.jobs do
       jobs when is_list(jobs) ->
         Enum.find(jobs, fn job -> job.id == job_id end)

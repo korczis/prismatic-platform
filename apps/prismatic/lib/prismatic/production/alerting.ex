@@ -222,7 +222,7 @@ defmodule Prismatic.Production.Alerting do
   end
 
   @impl GenServer
-  def handle_call(:test_channels, from, state) do
+  def handle_call(:test_channels, _from, state) do
     test_alert = create_alert(:info, "Test alert from Prismatic Platform", [])
 
     results =

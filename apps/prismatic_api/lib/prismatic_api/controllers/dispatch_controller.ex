@@ -73,7 +73,7 @@ defmodule PrismaticApi.Controllers.DispatchController do
 
   @doc "List all discovered endpoints"
   @spec list_endpoints(Plug.Conn.t(), map()) :: Plug.Conn.t()
-  def list_endpoints(conn, params) do
+  def list_endpoints(conn, _params) do
     endpoints =
       Registry.all_endpoints()
       |> Enum.map(fn ep ->
@@ -480,7 +480,7 @@ defmodule PrismaticApi.Controllers.DispatchController do
     end
   end
 
-  defp parse_int(value, default) when is_integer(value) and value > 0, do: value
+  defp parse_int(value, _default) when is_integer(value) and value > 0, do: value
   defp parse_int(_value, default), do: default
 
   defp coerce_value_auto(value) when is_binary(value) do

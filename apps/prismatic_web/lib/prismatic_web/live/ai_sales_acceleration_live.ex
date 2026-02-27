@@ -365,11 +365,6 @@ defmodule PrismaticWeb.AiSalesAccelerationLive do
     "#{Float.round(decimal * 100, 1)}%"
   end
 
-  defp status_color(:idle), do: "gray"
-  defp status_color(:executing), do: "blue"
-  defp status_color(:complete), do: "green"
-  defp status_color(:failed), do: "red"
-
   defp metric_trend_icon(value) when value > 0, do: "heroicons:arrow-trending-up"
   defp metric_trend_icon(_), do: "heroicons:arrow-trending-down"
 

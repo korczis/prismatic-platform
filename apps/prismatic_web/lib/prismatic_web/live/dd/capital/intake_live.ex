@@ -88,7 +88,7 @@ defmodule PrismaticWeb.DD.Capital.IntakeLive do
   end
 
   @impl true
-  def handle_event("generate_frame", params, socket) do
+  def handle_event("generate_frame", _params, socket) do
     params = atomize_params(socket.assigns.form_params)
     changeset = build_changeset(socket.assigns.form_params)
 

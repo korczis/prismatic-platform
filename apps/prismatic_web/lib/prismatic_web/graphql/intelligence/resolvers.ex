@@ -275,7 +275,7 @@ defmodule PrismaticWeb.GraphQL.Intelligence.Resolvers do
     - `limit` - Maximum entries (default: 50)
   """
   @spec resolve_healing_history(map(), map(), map()) :: {:ok, [map()]} | {:error, String.t()}
-  def resolve_healing_history(_parent, args, resolution) do
+  def resolve_healing_history(_parent, args, _resolution) do
     opts = [limit: Map.get(args, :limit, 50)]
 
     case DataSource.fetch_healing_history(opts) do

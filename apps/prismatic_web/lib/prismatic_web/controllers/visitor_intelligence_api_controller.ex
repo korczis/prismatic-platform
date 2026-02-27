@@ -666,7 +666,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
     |> maybe_add_filter(:order, params["order"])
   end
 
-  defp maybe_add_filter(filters, key, nil), do: filters
+  defp maybe_add_filter(filters, _key, nil), do: filters
   defp maybe_add_filter(filters, key, value), do: Map.put(filters, key, value)
 
   defp get_page(params), do: get_int_param(params, "page", 1)
@@ -949,7 +949,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
   # Stub functions for additional intelligence features
   # These would be implemented with actual business logic
 
-  defp get_cached_role(session), do: %{role: "unknown", confidence: 0.0}
+  defp get_cached_role(_session), do: %{role: "unknown", confidence: 0.0}
   defp prepare_behavioral_data(session), do: %{session: session}
   defp extract_page_paths(events), do: Enum.map(events, & &1.page_path)
   defp calculate_time_on_pages(events), do: Enum.map(events, & &1.time_on_page_ms)

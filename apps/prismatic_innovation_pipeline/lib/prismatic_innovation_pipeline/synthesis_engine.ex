@@ -41,7 +41,7 @@ defmodule PrismaticInnovationPipeline.SynthesisEngine do
   end
 
   @impl true
-  def handle_call({:synthesize, params}, _from, state) do
+  def handle_call({:synthesize, _params}, _from, state) do
     synthesis_result = %{
       synthesized_capabilities: [],
       integration_matrix: [],

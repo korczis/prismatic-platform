@@ -173,7 +173,7 @@ defmodule PrismaticBifurcation.Numerical.TakensEmbedding do
     end
   end
 
-  def embed(signal, _dimension, delay), do: {:error, :invalid_parameters}
+  def embed(_signal, _dimension, _delay), do: {:error, :invalid_parameters}
 
   # ============================================================================
   # Optimal Delay Selection

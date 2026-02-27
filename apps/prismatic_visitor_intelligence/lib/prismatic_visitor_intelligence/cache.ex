@@ -227,7 +227,7 @@ defmodule PrismaticVisitorIntelligence.Cache do
   # Server callbacks
 
   @impl true
-  def init(opts) do
+  def init(_opts) do
     Logger.info("[Cache] Initializing ETS tables...")
 
     # Create all tables

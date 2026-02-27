@@ -73,7 +73,7 @@ defmodule PrismaticWeb.DD.IntakeLive do
   end
 
   @impl true
-  def handle_event("create_case", params, socket) do
+  def handle_event("create_case", _params, socket) do
     params = atomize_params(socket.assigns.form_params)
     changeset = Intake.changeset(params)
 

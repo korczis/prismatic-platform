@@ -288,7 +288,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive.ErrorAnalyzer do
   end
 
   @spec generate_recovery_suggestions(error_data(), String.t()) :: list(String.t())
-  defp generate_recovery_suggestions(error, category) do
+  defp generate_recovery_suggestions(_error, category) do
     case category do
       "authentication" ->
         [
@@ -389,7 +389,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive.ErrorAnalyzer do
   end
 
   @spec generate_code_examples(error_data(), String.t()) :: map()
-  defp generate_code_examples(error, category) do
+  defp generate_code_examples(_error, category) do
     case category do
       "authentication" ->
         %{
@@ -474,7 +474,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive.ErrorAnalyzer do
   end
 
   @spec generate_troubleshooting_steps(error_data(), String.t()) :: list(String.t())
-  defp generate_troubleshooting_steps(error, category) do
+  defp generate_troubleshooting_steps(_error, category) do
     base_steps = [
       "Check the exact error message and status code",
       "Verify the API endpoint URL is correct",

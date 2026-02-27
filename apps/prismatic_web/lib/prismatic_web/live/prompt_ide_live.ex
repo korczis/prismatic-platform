@@ -713,7 +713,7 @@ defmodule PrismaticWeb.PromptIdeLive do
     }
   end
 
-  defp parse_steps(response) do
+  defp parse_steps(_response) do
     # Parse execution steps from response
     # For now, return simple steps
     [

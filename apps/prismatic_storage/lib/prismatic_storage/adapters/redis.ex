@@ -300,7 +300,7 @@ defmodule PrismaticStorage.Adapters.Redis do
     end
   end
 
-  def query(_adapter, _query_spec, opts), do: {:error, :unsupported_query}
+  def query(_adapter, _query_spec, _opts), do: {:error, :unsupported_query}
 
   @doc """
   Publishes a message to a Redis channel.

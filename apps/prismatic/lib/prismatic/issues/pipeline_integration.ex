@@ -215,7 +215,7 @@ defmodule Prismatic.Issues.PipelineIntegration do
   end
 
   @impl true
-  def handle_call({:handle_transition, issue, from_status, to_status}, from, state) do
+  def handle_call({:handle_transition, issue, from_status, to_status}, _from, state) do
     # Find matching trigger
     pipeline_id =
       Map.get(state.triggers, {from_status, to_status}) ||

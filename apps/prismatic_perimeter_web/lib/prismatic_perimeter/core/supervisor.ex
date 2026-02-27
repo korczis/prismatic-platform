@@ -63,7 +63,7 @@ defmodule PrismaticPerimeterWeb.Core.Supervisor do
   end
 
   @impl Supervisor
-  def init(opts) do
+  def init(_opts) do
     children = [
       # Dynamic supervisor for per-domain monitors
       # Each monitored domain gets its own process

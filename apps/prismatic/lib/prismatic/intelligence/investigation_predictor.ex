@@ -428,7 +428,7 @@ defmodule Prismatic.Intelligence.InvestigationPredictor do
 
   @spec calculate_risk_score(investigation_type(), String.t(), map()) ::
           {:ok, float()} | {:error, term()}
-  defp calculate_risk_score(investigation_type, identifier, _patterns) do
+  defp calculate_risk_score(_investigation_type, identifier, _patterns) do
     # Risk score based on identifier characteristics
     # Higher score = higher risk of investigation failure or issues
 
@@ -462,7 +462,7 @@ defmodule Prismatic.Intelligence.InvestigationPredictor do
 
   @spec find_similar_investigations(investigation_type(), String.t(), map(), keyword()) ::
           {:ok, [map()]} | {:error, term()}
-  defp find_similar_investigations(type, _identifier, patterns, opts) do
+  defp find_similar_investigations(_type, _identifier, patterns, opts) do
     enabled = Keyword.get(opts, :enabled, true)
 
     if not enabled do

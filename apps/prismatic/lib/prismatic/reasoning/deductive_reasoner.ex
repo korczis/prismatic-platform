@@ -304,7 +304,7 @@ defmodule Prismatic.Reasoning.DeductiveReasoner do
     end
   end
 
-  defp create_chain_conclusion(_store, invalid_chain) do
+  defp create_chain_conclusion(_store, _invalid_chain) do
     {:error, :invalid_chain}
   end
 

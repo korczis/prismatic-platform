@@ -302,10 +302,6 @@ defmodule PrismaticAlgorithms.Counterfactual do
     end
   end
 
-  defp validateconstraints(_constraints, _n_features) do
-    {:error, "constraints must be a map"}
-  end
-
   defp compute_minimal_counterfactual(model_fn, input, target, constraints, config, original_score) do
     n_features = Nx.axis_size(input, 0)
 

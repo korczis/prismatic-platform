@@ -115,7 +115,7 @@ defmodule PrismaticWeb.LLM.Presets do
     {:ok, Map.get(@presets, name)}
   end
 
-  def get(name), do: {:error, :unknown_preset}
+  def get(_name), do: {:error, :unknown_preset}
 
   @doc """
   Returns the configuration for the specified preset, raising on error.

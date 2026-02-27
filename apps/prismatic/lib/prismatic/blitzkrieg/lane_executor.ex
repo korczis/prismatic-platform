@@ -784,7 +784,7 @@ defmodule Prismatic.Blitzkrieg.LaneExecutor do
     end)
   end
 
-  defp maybe_put(map, key, nil), do: map
+  defp maybe_put(map, _key, nil), do: map
   defp maybe_put(map, key, value), do: Map.put_new(map, key, value)
 
   # ============================================================================

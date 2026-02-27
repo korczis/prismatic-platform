@@ -306,7 +306,7 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
   end
 
   @impl true
-  def handle_call({:report_dependency, dependency_data}, from, state) do
+  def handle_call({:report_dependency, dependency_data}, _from, state) do
     dependency_id = "dep_#{:erlang.unique_integer([:positive])}"
 
     dependency_record =

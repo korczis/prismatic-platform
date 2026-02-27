@@ -704,7 +704,7 @@ defmodule Prismatic.Genetics.Commander do
     end
   end
 
-  def handle_call({:inject_individual, individual, opts}, from, state) do
+  def handle_call({:inject_individual, individual, opts}, _from, state) do
     case state.population do
       nil ->
         {:reply, {:error, :no_population}, state}
@@ -1326,7 +1326,7 @@ defmodule Prismatic.Genetics.Commander do
     ["Consider increasing mutation rate for diversity", "Monitor elite preservation ratio"]
   end
 
-  defp generate_recommendations(health) do
+  defp generate_recommendations(_health) do
     [
       "Population health critical",
       "Increase genetic diversity",

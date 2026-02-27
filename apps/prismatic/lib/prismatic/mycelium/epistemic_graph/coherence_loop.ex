@@ -628,7 +628,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.CoherenceLoop do
     }
   end
 
-  defp suggest_resolution(:contradiction, evidence) do
+  defp suggest_resolution(:contradiction, _evidence) do
     "Review contradictory beliefs and gather additional evidence to resolve conflict"
   end
 
@@ -640,7 +640,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.CoherenceLoop do
     "Gather additional supporting evidence or reduce confidence level"
   end
 
-  defp suggest_resolution(:circular_reasoning, evidence) do
+  defp suggest_resolution(:circular_reasoning, _evidence) do
     "Break circular reasoning chain by identifying independent evidence"
   end
 

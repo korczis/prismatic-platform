@@ -277,7 +277,7 @@ defmodule PrismaticMonteCarlo.Pipeline.Consumer do
 
   @impl true
   @spec handle_events(list(), term(), map() | term()) :: {:noreply, Phoenix.LiveView.Socket.t()}
-  def handle_events(events, from, state) do
+  def handle_events(events, _from, state) do
     # Extract values from events
     values = extract_values(events)
 

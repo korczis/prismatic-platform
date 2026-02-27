@@ -505,7 +505,7 @@ defmodule Prismatic.Orchestrator.Job do
     {:ok, updated_job}
   end
 
-  def update_progress(job, _percentage), do: {:error, :invalid_percentage}
+  def update_progress(_job, _percentage), do: {:error, :invalid_percentage}
 
   @doc """
   Allocate resources to job.
@@ -562,7 +562,7 @@ defmodule Prismatic.Orchestrator.Job do
     round(estimate * (remaining_pct / 100.0))
   end
 
-  def estimated_time_remaining(job), do: nil
+  def estimated_time_remaining(_job), do: nil
 
   @doc """
   Validate job struct integrity.

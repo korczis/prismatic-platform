@@ -148,7 +148,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive do
     {:noreply, assign(socket, :request_params, updated_params)}
   end
 
-  def handle_event("execute_request", params, socket) do
+  def handle_event("execute_request", _params, socket) do
     socket = assign(socket, :request_status, :loading)
 
     # Execute request asynchronously

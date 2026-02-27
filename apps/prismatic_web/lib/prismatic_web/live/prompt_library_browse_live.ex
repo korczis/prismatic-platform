@@ -908,11 +908,11 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
   # ---------------------------------------------------------------------------
 
   @spec filter_by([map()], atom(), String.t()) :: [map()]
-  defp filter_by(prompts, field, ""), do: prompts
+  defp filter_by(prompts, _field, ""), do: prompts
   defp filter_by(prompts, field, value), do: Enum.filter(prompts, &(Map.get(&1, field) == value))
 
   @spec maybe_add_opt(keyword(), atom(), String.t()) :: keyword()
-  defp maybe_add_opt(opts, key, ""), do: opts
+  defp maybe_add_opt(opts, _key, ""), do: opts
   defp maybe_add_opt(opts, key, value), do: Keyword.put(opts, key, value)
 
   # ---------------------------------------------------------------------------

@@ -430,7 +430,7 @@ defmodule Prismatic.Mycelium.Commander do
   end
 
   @impl true
-  def handle_call({:connect_domains, domains, opts}, from, state) do
+  def handle_call({:connect_domains, domains, opts}, _from, state) do
     bidirectional = Keyword.get(opts, :bidirectional, false)
 
     result =

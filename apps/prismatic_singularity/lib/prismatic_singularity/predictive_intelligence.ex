@@ -159,7 +159,7 @@ defmodule PrismaticSingularity.PredictiveIntelligence do
   # ============================================================================
 
   @impl GenServer
-  def init(opts) do
+  def init(_opts) do
     Logger.info("[PredictiveIntelligence] Initializing breakthrough forecasting system")
 
     state = %__MODULE__{
@@ -614,10 +614,10 @@ defmodule PrismaticSingularity.PredictiveIntelligence do
   defp analyze_healthtech_trends(_timeframe, _analyzer), do: {:ok, %{domain: :healthtech, confidence: 0.86}}
   defp analyze_climate_tech_trends(_timeframe, _analyzer), do: {:ok, %{domain: :climate_tech, confidence: 0.81}}
   defp update_trend_data(analyzers), do: analyzers
-  defp detect_emerging_patterns(_analyzers, engines), do: []
+  defp detect_emerging_patterns(_analyzers, _engines), do: []
   defp merge_new_patterns(engines, _patterns), do: engines
   defp analyze_domain_confluence(_domains, _state), do: []
-  defp execute_timing_analysis(_spec, state), do: %{optimal_timing: "Q2 2025"}
+  defp execute_timing_analysis(_spec, _state), do: %{optimal_timing: "Q2 2025"}
   defp cache_forecast(state, forecast), do: %{state | prediction_cache: Map.put(state.prediction_cache, forecast.forecast_id, forecast)}
   defp get_calibration_accuracy(calibrator), do: calibrator.calibration_accuracy
   defp calculate_cache_hit_rate(_cache), do: 0.75

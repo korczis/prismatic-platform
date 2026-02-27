@@ -168,7 +168,7 @@ defmodule Prismatic.Evolution.PlatformEvolution do
     GenServer.call(__MODULE__, {:assess_fitness, component}, 30_000)
   end
 
-  def assess_fitness(component), do: {:error, :unknown_component}
+  def assess_fitness(_component), do: {:error, :unknown_component}
 
   @doc """
   Assess overall platform fitness across all components.
@@ -300,7 +300,7 @@ defmodule Prismatic.Evolution.PlatformEvolution do
     GenServer.call(__MODULE__, {:record_improvement, component, improvement}, 10_000)
   end
 
-  def record_improvement(component, _improvement), do: {:error, :unknown_component}
+  def record_improvement(_component, _improvement), do: {:error, :unknown_component}
 
   @doc """
   Generate a comprehensive generation report.

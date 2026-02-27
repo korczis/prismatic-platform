@@ -10,7 +10,7 @@ defmodule PrismaticInnovationPipeline.ResearchEngine.CrossDomainSynthesizer do
     {:ok, %{config: config, status: :active}}
   end
 
-  def synthesize_cross_domain_insights(state, breakthrough_analysis) do
+  def synthesize_cross_domain_insights(_state, breakthrough_analysis) do
     synthesis_results = %{
       insights: generate_synthesis_insights(breakthrough_analysis),
       revolutionary_potential: calculate_revolutionary_potential(breakthrough_analysis),
@@ -91,11 +91,11 @@ defmodule PrismaticInnovationPipeline.ResearchEngine.CrossDomainSynthesizer do
   end
 
   defp identify_synthesis_opportunities(analysis) do
-    consciousness_candidates = Enum.filter(analysis.transcendence_opportunities, fn opp ->
+    _consciousness_candidates = Enum.filter(analysis.transcendence_opportunities, fn opp ->
       opp.transcendence_pathway == :consciousness_integration
     end)
 
-    quantum_candidates = Enum.filter(analysis.candidates, fn candidate ->
+    _quantum_candidates = Enum.filter(analysis.candidates, fn candidate ->
       :quantum_security in candidate.research_domains
     end)
 
@@ -142,7 +142,7 @@ defmodule PrismaticInnovationPipeline.ResearchEngine.CrossDomainSynthesizer do
     end
   end
 
-  defp design_implementation_approach(domain1, domain2) do
+  defp design_implementation_approach(_domain1, _domain2) do
     %{
       approach_type: :revolutionary_fusion,
       integration_strategy: :consciousness_enhanced,

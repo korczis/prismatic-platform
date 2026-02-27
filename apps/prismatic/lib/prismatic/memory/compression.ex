@@ -177,7 +177,7 @@ defmodule Prismatic.Memory.Compression do
   - `{:error, reason}` on failure
   """
   @spec decompress_embeddings(map(), keyword()) :: {:ok, list()} | {:error, term()}
-  def decompress_embeddings(%{centroids: centroids, cluster_assignments: assignments} = _compressed_data, options \\ []) do
+  def decompress_embeddings(%{centroids: centroids, cluster_assignments: assignments} = _compressed_data, _options \\ []) do
     try do
       decompressed = Enum.map(assignments, fn assignment ->
         centroid_index = assignment.cluster_id
@@ -590,7 +590,7 @@ defmodule Prismatic.Memory.Compression do
     initialize_kmeans_plus_plus_recursive(vectors, [first_centroid], k - 1)
   end
 
-  defp initialize_kmeans_plus_plus_recursive(vectors, centroids, 0), do: centroids
+  defp initialize_kmeans_plus_plus_recursive(_vectors, centroids, 0), do: centroids
   defp initialize_kmeans_plus_plus_recursive(vectors, centroids, remaining) do
     # Calculate distances to nearest centroid for each vector
     distances = Enum.map(vectors, fn vector ->

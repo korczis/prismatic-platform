@@ -44,7 +44,7 @@ defmodule PrismaticStorage.AdapterHealth do
     end
   end
 
-  def report(adapter, status), do: :ok
+  def report(_adapter, _status), do: :ok
 
   @doc """
   Performs a health check on an adapter and reports the result.

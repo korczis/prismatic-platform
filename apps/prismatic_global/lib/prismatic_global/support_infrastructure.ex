@@ -41,7 +41,6 @@ defmodule PrismaticGlobal.SupportInfrastructure do
     SingularityAssistant,
     HandoffOrchestrator,
     PerformanceMonitor,
-    KnowledgeBase,
     EscalationEngine
   }
 
@@ -140,17 +139,6 @@ defmodule PrismaticGlobal.SupportInfrastructure do
     }
   }
 
-  # Performance targets and thresholds
-  @performance_targets %{
-    response_time_minutes: 15,
-    resolution_time_hours: %{p1: 4, p2: 24, p3: 72},
-    satisfaction_target: 0.95,
-    nps_target: 80,
-    escalation_rate_target: 0.05,
-    first_contact_resolution_target: 0.70,
-    knowledge_base_hit_rate_target: 0.85,
-    handoff_success_rate_target: 0.98
-  }
 
   # ============================================================================
   # GENSERVER LIFECYCLE
@@ -428,7 +416,7 @@ defmodule PrismaticGlobal.SupportInfrastructure do
     {:reply, {:ok, response}, state}
   end
 
-  def handle_call({:execute_handoff, from_zone, to_zone}, from, state) do
+  def handle_call({:execute_handoff, from_zone, to_zone}, _from, state) do
     Logger.info("Executing support handoff from #{from_zone} to #{to_zone}")
 
     if Map.has_key?(@support_zones, from_zone) and Map.has_key?(@support_zones, to_zone) do
@@ -500,7 +488,7 @@ defmodule PrismaticGlobal.SupportInfrastructure do
   end
 
   def handle_call(:handoff_status, _from, state) do
-    current_time = DateTime.utc_now()
+    _current_time = DateTime.utc_now()
 
     status = %{
       queue_size: length(state.handoff_queue),

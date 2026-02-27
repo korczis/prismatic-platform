@@ -1473,13 +1473,13 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
       "Credit agency API requires authentication and paid subscription."}}
   end
 
-  defp extract_api_data(provider, _api_url, _query, _capability, _opts) do
+  defp extract_api_data(_provider, _api_url, _query, _capability, _opts) do
     {:error,
      {:feature_disabled, :provider_api_extraction,
       "Provider API extraction requires implementation per provider."}}
   end
 
-  defp extract_web_data(provider, _base_url, _query, _capability, _opts) do
+  defp extract_web_data(_provider, _base_url, _query, _capability, _opts) do
     {:error,
      {:feature_disabled, :web_data_extraction,
       "Web data extraction requires HTML parsing implementation per provider."}}

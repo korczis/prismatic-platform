@@ -419,7 +419,7 @@ defmodule Prismatic.Blitzkrieg.QualityGates do
 
   """
   @spec verify_bounds_gate(lane_result(), gate_config(), map()) :: gate_result()
-  def verify_bounds_gate(lane_result, config, context) do
+  def verify_bounds_gate(lane_result, config, _context) do
     field_path = Map.get(config, :field, [])
     min_value = Map.get(config, :min)
     max_value = Map.get(config, :max)

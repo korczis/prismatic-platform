@@ -576,13 +576,13 @@ defmodule PrismaticWeb.Lab.GlossaryLive do
     socket
   end
 
-  defp update_stats_with_new_term(socket, update) do
+  defp update_stats_with_new_term(socket, _update) do
     update(socket, :glossary_stats, &Map.update(&1, :total_terms, 0, fn x -> x + 1 end))
   end
 
   defp update_stats_with_change(socket, _update), do: socket
 
-  defp update_stats_with_removal(socket, update) do
+  defp update_stats_with_removal(socket, _update) do
     update(socket, :glossary_stats, &Map.update(&1, :total_terms, 0, fn x -> max(0, x - 1) end))
   end
 

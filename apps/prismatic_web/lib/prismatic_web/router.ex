@@ -1,7 +1,6 @@
 defmodule PrismaticWeb.Router do
   use PrismaticWeb, :router
 
-  alias PrismaticWeb.Api.V1.CreditWebhookController
   alias OpenApiSpex.Plug.PutApiSpec
   alias OpenApiSpex.Plug.RenderSpec
   alias PrismaticWeb.Plugs.APIAuth
@@ -483,7 +482,8 @@ defmodule PrismaticWeb.Router do
 
       # Comprehensive Monitoring & Observability Dashboard - Real-time system monitoring
       # Monitors 121 applications, 531 agents, 127 OSINT tools with quality gates and security
-      live "/monitoring", PrismaticTelemetry.MonitoringDashboardLive, :index
+      # TODO: Re-enable when MonitoringDashboardLive is moved to PrismaticWeb namespace
+      # live "/monitoring", PrismaticTelemetry.MonitoringDashboardLive, :index
 
       # Main Dashboard (keep existing)
       live "/dashboard", DashboardLive, :index
@@ -1669,8 +1669,8 @@ defmodule PrismaticWeb.Router do
 
     # Billing Webhooks v1 - Payment provider webhooks (no auth, signature verified)
     scope "/v1/billing/webhooks" do
-      post "/credits", CreditWebhookController, :credits
-      post "/simplified", CreditWebhookController, :simplified
+      post "/credits", Api.V1.CreditWebhookController, :credits
+      post "/simplified", Api.V1.CreditWebhookController, :simplified
     end
   end
 

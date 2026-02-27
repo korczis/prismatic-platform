@@ -977,7 +977,7 @@ defmodule PrismaticClaude.SessionContext.AutoDocs do
 
   @spec format_doc_section(String.t(), String.t()) :: String.t()
   defp format_doc_section(_heading, ""), do: ""
-  defp format_doc_section(heading, nil), do: ""
+  defp format_doc_section(_heading, nil), do: ""
   defp format_doc_section(heading, content) do
     """
 
@@ -990,7 +990,7 @@ defmodule PrismaticClaude.SessionContext.AutoDocs do
   @spec format_doc_list_section(String.t(), String.t() | [String.t()]) :: String.t()
   defp format_doc_list_section(_heading, ""), do: ""
   defp format_doc_list_section(_heading, nil), do: ""
-  defp format_doc_list_section(heading, []), do: ""
+  defp format_doc_list_section(_heading, []), do: ""
   defp format_doc_list_section(heading, content) when is_binary(content) do
     format_doc_section(heading, content)
   end

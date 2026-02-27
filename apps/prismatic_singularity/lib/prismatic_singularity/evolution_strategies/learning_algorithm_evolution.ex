@@ -644,7 +644,7 @@ defmodule PrismaticSingularity.EvolutionStrategies.LearningAlgorithmEvolution do
     %{space: "comprehensive", size: 10000}
   end
 
-  defp multi_objective_algorithm_search(space, _spec, _opts) do
+  defp multi_objective_algorithm_search(_space, _spec, _opts) do
     # TODO: Use spec and opts to configure search parameters
     algorithms = [%{algorithm: "pareto_optimal", performance: 0.85}]
     history = [%{generation: 1, pareto_size: 10}]
@@ -667,7 +667,7 @@ defmodule PrismaticSingularity.EvolutionStrategies.LearningAlgorithmEvolution do
     0.20 + :rand.uniform() * 0.15
   end
 
-  defp extract_novel_discoveries(algorithms) do
+  defp extract_novel_discoveries(_algorithms) do
     [%{discovery: "novel_optimization_principle", significance: 0.8}]
   end
 

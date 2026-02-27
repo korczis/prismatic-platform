@@ -313,7 +313,7 @@ defmodule PrismaticWeb.EuOsintProviderApiController do
     |> maybe_add_filter(:updated_since, params["updated_since"])
   end
 
-  defp maybe_add_filter(filters, key, value) when is_nil(value) or value == "", do: filters
+  defp maybe_add_filter(filters, _key, value) when is_nil(value) or value == "", do: filters
   defp maybe_add_filter(filters, key, value), do: Map.put(filters, key, value)
 
   defp extract_pagination(params) do

@@ -474,14 +474,4 @@ defmodule Prismatic.GrayOps.Coordinator do
     }
   end
 
-  defp executeoperation_internal(_operation, _params) do
-    %{
-      status: :failed,
-      message: "Unknown or unsupported operation type",
-      data: %{},
-      ethics_score: 0.0,
-      risk_level: :low,
-      metadata: %{}
-    }
-  end
 end

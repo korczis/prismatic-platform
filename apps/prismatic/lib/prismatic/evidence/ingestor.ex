@@ -286,7 +286,7 @@ defmodule Prismatic.Evidence.Ingestor do
   defp maybe_validate(nodes, false), do: {:ok, nodes}
 
   defp maybe_deduplicate(nodes, graph, true), do: deduplicate_nodes(nodes, graph)
-  defp maybe_deduplicate(nodes, graph, false), do: {:ok, nodes}
+  defp maybe_deduplicate(nodes, _graph, false), do: {:ok, nodes}
 
   @doc """
   Deduplicate nodes against existing graph entries.

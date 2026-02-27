@@ -397,7 +397,7 @@ defmodule PrismaticWeb.MyceliumApiController do
     end
   end
 
-  defp parse_limit(limit, default) when is_integer(limit) and limit > 0, do: min(limit, 1000)
+  defp parse_limit(limit, _default) when is_integer(limit) and limit > 0, do: min(limit, 1000)
   defp parse_limit(_, default), do: default
 
   defp filter_by_type(patterns, nil), do: patterns

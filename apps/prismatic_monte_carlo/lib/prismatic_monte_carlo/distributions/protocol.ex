@@ -270,7 +270,7 @@ end
 defimpl PrismaticMonteCarlo.Distribution, for: Any do
   @moduledoc false
 
-  def sample(distribution, _params) do
+  def sample(_distribution, _params) do
     raise Protocol.UndefinedError,
       protocol: PrismaticMonteCarlo.Distribution,
       value: "unknown distribution type"

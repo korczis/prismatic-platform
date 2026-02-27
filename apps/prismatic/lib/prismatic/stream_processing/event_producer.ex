@@ -363,7 +363,7 @@ defmodule Prismatic.StreamProcessing.EventProducer do
   end
 
   @impl true
-  def handle_call(:flush_queue, from, state) do
+  def handle_call(:flush_queue, _from, state) do
     {events, empty_queue} = take_all_events(state.queue)
     updated_stats = update_stats(state.stats, :queue_flushed, length(events))
     new_state = %{state | queue: empty_queue, stats: updated_stats}

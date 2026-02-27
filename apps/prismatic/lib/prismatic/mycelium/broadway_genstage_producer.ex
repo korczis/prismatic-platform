@@ -90,7 +90,7 @@ defmodule Prismatic.Mycelium.BroadwayGenStageProducer do
   @impl true
   @spec handle_events([StreamEvent.t()], {pid(), term()}, map()) ::
           {:noreply, [Message.t()], map()}
-  def handle_events(events, from, state) do
+  def handle_events(events, _from, state) do
     total_received = length(events)
 
     Logger.debug("[BroadwayGenStageProducer] Received #{total_received} events from GenStage")

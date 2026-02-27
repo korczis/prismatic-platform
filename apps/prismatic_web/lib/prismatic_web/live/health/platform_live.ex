@@ -44,7 +44,6 @@ defmodule PrismaticWeb.Health.PlatformLive do
   alias Phoenix.LiveView.Socket
 
   @refresh_interval 5_000
-  @health_check_timeout 10_000
   @pubsub_topic "platform:health:updates"
 
   # Tier configuration
@@ -152,6 +151,10 @@ defmodule PrismaticWeb.Health.PlatformLive do
 
   def handle_event("clear_tier_selection", _params, socket) do
     socket = assign(socket, :selected_tier, nil)
+    {:noreply, socket}
+  end
+
+  def handle_event("noop", _params, socket) do
     {:noreply, socket}
   end
 

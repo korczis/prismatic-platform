@@ -782,10 +782,10 @@ defmodule PrismaticBifurcation.Epistemic do
 
   # Additional helper functions for narrative coherence and uncertainty propagation
   @spec evaluate_explanatory_power(narrative(), list()) :: float()
-  defp evaluate_explanatory_power(narrative, _observed_data), do: 0.7
+  defp evaluate_explanatory_power(_narrative, _observed_data), do: 0.7
 
   @spec evaluate_predictive_accuracy(narrative(), list()) :: float()
-  defp evaluate_predictive_accuracy(narrative, _bifurcation_history), do: 0.6
+  defp evaluate_predictive_accuracy(_narrative, _bifurcation_history), do: 0.6
 
   @spec evaluate_internal_consistency(narrative()) :: float()
   defp evaluate_internal_consistency(_narrative), do: 0.8

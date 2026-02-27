@@ -1029,7 +1029,7 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
     "Gather additional corroborating evidence before asserting identity."
   end
 
-  defp recommendation_for_invariant(_, violations) do
+  defp recommendation_for_invariant(_, _violations) do
     "Review and correct the flagged violations."
   end
 

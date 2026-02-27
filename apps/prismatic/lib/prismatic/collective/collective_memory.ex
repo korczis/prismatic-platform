@@ -470,7 +470,7 @@ defmodule Prismatic.Collective.CollectiveMemory do
   end
 
   @impl true
-  def handle_call({:share, from_agent, to_agent, opts}, from, state) do
+  def handle_call({:share, from_agent, to_agent, opts}, _from, state) do
     topic = Keyword.get(opts, :topic)
     memory_types = Keyword.get(opts, :memory_types, @memory_types)
 

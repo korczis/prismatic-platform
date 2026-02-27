@@ -1284,7 +1284,7 @@ defmodule PrismaticAlgorithms.Core.Vector do
     end
   end
 
-  def lp_norm(vector, p) do
+  def lp_norm(_vector, p) do
     {:error, "p must be a positive number, got #{inspect(p)}"}
   end
 

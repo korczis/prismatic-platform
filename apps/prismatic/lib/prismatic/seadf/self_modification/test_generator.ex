@@ -930,7 +930,7 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
     ]
   end
 
-  defp generate_integration_scenario(modules, :error_handling) do
+  defp generate_integration_scenario(_modules, :error_handling) do
     [
       %{
         name: "test error propagation in integration",

@@ -1429,7 +1429,7 @@ defmodule PrismaticCrisis.CommunicationAnalyzer do
     Enum.random(40..90)
   end
 
-  defp generate_suggestions(offer) do
+  defp generate_suggestions(_offer) do
     [
       "Consider using more specific data to support your position",
       "Try incorporating their stated priorities into your offer",

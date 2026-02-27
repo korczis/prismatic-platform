@@ -405,7 +405,7 @@ defmodule PrismaticApi.Cache.ResponseCache do
     0
   end
 
-  defp matches_pattern?(value, "*"), do: true
+  defp matches_pattern?(_value, "*"), do: true
   defp matches_pattern?(value, pattern), do: value == pattern
 
   defp cleanup_expired do

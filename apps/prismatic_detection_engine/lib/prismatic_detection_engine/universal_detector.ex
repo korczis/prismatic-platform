@@ -631,7 +631,7 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
     %{mean: 0.0, std_dev: 0.0, outliers: []}
   end
 
-  defp generate_pattern_recommendations(patterns, _anomalies) do
+  defp generate_pattern_recommendations(_patterns, _anomalies) do
     # Generate recommendations based on patterns and anomalies
     ["Investigate unusual patterns", "Monitor anomalous entities"]
   end

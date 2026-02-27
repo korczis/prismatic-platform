@@ -10,7 +10,7 @@ defmodule PrismaticInnovationPipeline.ResearchEngine.HypothesisGenerator do
     {:ok, %{config: config, status: :active}}
   end
 
-  def generate_breakthrough_hypotheses(state, research_priorities) do
+  def generate_breakthrough_hypotheses(_state, research_priorities) do
     hypotheses = Enum.map(research_priorities, fn priority ->
       %{
         hypothesis: "Breakthrough hypothesis for #{inspect(priority)}",

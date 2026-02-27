@@ -381,7 +381,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
     {:ok, market_data}
   end
 
-  defp generate_ai_enriched_prospects(target_profile, generation_params, market_intelligence) do
+  defp generate_ai_enriched_prospects(target_profile, generation_params, _market_intelligence) do
     # AI-powered prospect generation using pattern recognition and predictive modeling
     prospects = Enum.map(1..generation_params.target_quantity, fn i ->
       %{
@@ -450,7 +450,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
     {:ok, pipeline_projection}
   end
 
-  defp analyze_sequence_performance(performance_data) do
+  defp analyze_sequence_performance(_performance_data) do
     # AI analysis of historical sequence performance
     analysis = %{
       open_rates: %{current: 0.34, industry_benchmark: 0.21, trend: :improving},
@@ -467,7 +467,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
     {:ok, analysis}
   end
 
-  defp generate_optimization_insights(sequence_config, performance_analysis) do
+  defp generate_optimization_insights(_sequence_config, _performance_analysis) do
     # AI-generated optimization insights
     insights = %{
       timing_optimizations: [
@@ -494,7 +494,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
     {:ok, insights}
   end
 
-  defp apply_ai_optimizations(sequence_config, optimization_insights) do
+  defp apply_ai_optimizations(sequence_config, _optimization_insights) do
     # Apply AI recommendations to sequence configuration
     optimized_sequence = Map.merge(sequence_config, %{
       timing_strategy: %{
@@ -1072,15 +1072,6 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
       engagement_frequency: :moderate,  # Fixed frequency since _behavioral_analysis is unused
       personalization_level: :high
     }
-  end
-
-  defp determine_optimal_frequency(behavioral_analysis) do
-    case behavioral_analysis.engagement_receptivity do
-      score when score > 0.8 -> :frequent # 2-3 times per week
-      score when score > 0.6 -> :regular  # Weekly
-      score when score > 0.4 -> :moderate # Bi-weekly
-      _ -> :sparse # Monthly
-    end
   end
 
   # PubSub broadcast helpers

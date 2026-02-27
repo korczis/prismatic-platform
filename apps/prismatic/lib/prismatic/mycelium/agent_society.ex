@@ -723,13 +723,13 @@ defmodule Prismatic.Mycelium.AgentSociety do
     |> Map.new()
   end
 
-  defp matches_domain?(agent, nil), do: true
+  defp matches_domain?(_agent, nil), do: true
   defp matches_domain?(agent, domain), do: agent.domain == domain
 
-  defp matches_status?(agent, nil), do: true
+  defp matches_status?(_agent, nil), do: true
   defp matches_status?(agent, status), do: agent.status == status
 
-  defp matches_capability?(agent, nil), do: true
+  defp matches_capability?(_agent, nil), do: true
   defp matches_capability?(agent, capability), do: capability in agent.capabilities
 
   defp calculate_society_metrics(state) do

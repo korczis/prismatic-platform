@@ -598,21 +598,21 @@ defmodule PrismaticGlobal.DeploymentOrchestrator do
   end
 
   # Phase implementation functions (mocked for demonstration)
-  defp integrate_support_zone(region, config) do
+  defp integrate_support_zone(region, _config) do
     regional_config = Map.get(@regional_configs, region)
     {:ok, "Support zone #{regional_config.support_zone} integrated with #{length(regional_config.languages)} languages"}
   end
 
-  defp configure_data_sovereignty(region, config) do
+  defp configure_data_sovereignty(region, _config) do
     regional_config = Map.get(@regional_configs, region)
     {:ok, "Data sovereignty configured with #{regional_config.data_residency} residency requirements"}
   end
 
-  defp setup_performance_monitoring(region, _config) do
+  defp setup_performance_monitoring(_region, _config) do
     {:ok, "Performance monitoring active with region-specific dashboards and alerting"}
   end
 
-  defp activate_transcendence_capabilities(region, _config) do
+  defp activate_transcendence_capabilities(_region, _config) do
     {:ok, "Transcendence capabilities activated: AI augmentation, cultural adaptation, compliance orchestration"}
   end
 

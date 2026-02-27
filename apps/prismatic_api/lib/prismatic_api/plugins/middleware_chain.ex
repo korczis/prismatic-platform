@@ -215,7 +215,7 @@ defmodule PrismaticApi.Plugins.MiddlewareChain do
 
   # Private Functions
 
-  defp should_execute?(%{condition: nil}, conn), do: true
+  defp should_execute?(%{condition: nil}, _conn), do: true
   defp should_execute?(%{condition: condition}, conn), do: condition.(conn)
 
   defp execute_middleware(entry, conn, metrics_enabled) do

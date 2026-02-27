@@ -40,7 +40,7 @@ defmodule PrismaticInnovationPipeline.DeploymentOrchestrator do
   end
 
   @impl true
-  def handle_call({:deploy, params}, _from, state) do
+  def handle_call({:deploy, _params}, _from, state) do
     deployment_result = %{
       deployment_status: :transcending,
       market_impact: :revolutionary,

@@ -247,7 +247,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
   end
 
   defp maybe_add_param(params, _key, nil), do: params
-  defp maybe_add_param(params, key, ""), do: params
+  defp maybe_add_param(params, _key, ""), do: params
   defp maybe_add_param(params, key, value), do: [{key, value} | params]
 
   @impl true

@@ -1260,7 +1260,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
     if scores_count == 0, do: 0.0, else: Enum.sum(scores) / scores_count
   end
 
-  defp determine_system_status(score, alert_count) when alert_count > 5, do: :degraded
+  defp determine_system_status(_score, alert_count) when alert_count > 5, do: :degraded
   defp determine_system_status(score, _alert_count) when score < 0.6, do: :critical
   defp determine_system_status(score, _alert_count) when score < 0.75, do: :warning
   defp determine_system_status(_, _), do: :healthy

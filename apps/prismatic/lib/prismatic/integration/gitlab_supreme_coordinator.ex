@@ -562,7 +562,7 @@ defmodule Prismatic.Integration.GitLabSupremeCoordinator do
     if state.gitlab_client.status == :ready do
       pipeline = %{
         id: "pipeline_#{:crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)}",
-        ref: Map.get(opts, :ref, "main"),
+        ref: Keyword.get(opts, :ref, "main"),
         variables: build_integrated_variables(opts),
         triggered_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
@@ -633,10 +633,6 @@ defmodule Prismatic.Integration.GitLabSupremeCoordinator do
     ]
   end
 
-  defp create_or_update_issue_forviolation(_violation, _state) do
-    {:ok, %{id: "issue_123", title: "Quality violation detected"}}
-  end
-
   defp build_integrated_description(issue_data) do
     """
     #{issue_data.description}
@@ -664,7 +660,7 @@ defmodule Prismatic.Integration.GitLabSupremeCoordinator do
   end
 
   defp build_integrated_variables(opts) do
-    base_vars = Map.get(opts, :variables, [])
+    base_vars = Keyword.get(opts, :variables, [])
 
     integration_vars = [
       %{key: "AIAD_INTEGRATION", value: "enabled"},
@@ -676,16 +672,8 @@ defmodule Prismatic.Integration.GitLabSupremeCoordinator do
     base_vars ++ integration_vars
   end
 
-  defp triggerissue_integrations(_issue, _opts) do
-    Logger.debug("[GitLab Supreme] Triggered issue integrations")
-  end
-
   defp trigger_mr_integrations(_mr, _opts) do
     Logger.debug("[GitLab Supreme] Triggered MR integrations")
-  end
-
-  defp triggerpipeline_integrations(_pipeline, _opts) do
-    Logger.debug("[GitLab Supreme] Triggered pipeline integrations")
   end
 
   defp process_push_webhook(_webhook_data, _state) do
@@ -724,11 +712,6 @@ defmodule Prismatic.Integration.GitLabSupremeCoordinator do
     total_count = Enum.count(checks)
 
     round(ok_count * 10 / total_count)
-  end
-
-  defp repaircomponent(_component) do
-    Logger.info("[GitLab Supreme] Repairing component")
-    :ok
   end
 
   defp extract_metric(results, metric, default) do

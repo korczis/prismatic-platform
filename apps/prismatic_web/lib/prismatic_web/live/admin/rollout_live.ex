@@ -127,7 +127,7 @@ defmodule PrismaticWeb.Admin.RolloutLive do
     }
   end
 
-  defp push_chart_updates(socket, batches, progress) do
+  defp push_chart_updates(socket, batches, _progress) do
     # Rollout progress chart data
     progress_data = build_progress_chart_data(batches)
 

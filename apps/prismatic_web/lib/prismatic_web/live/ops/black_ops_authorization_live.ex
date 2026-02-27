@@ -611,7 +611,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
     ]
   end
 
-  defp approve_operation(operation_id, signature) do
+  defp approve_operation(operation_id, _signature) do
     Logger.info("Approving operation #{operation_id} with signature")
     %{success: true, operation_id: operation_id}
   end

@@ -177,7 +177,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.TacticalPlanner do
     ]
   end
 
-  defp domain_tasks(domain, _strategic_plan) do
+  defp domain_tasks(_domain, _strategic_plan) do
     [
       %{
         name: "Implement domain functionality",

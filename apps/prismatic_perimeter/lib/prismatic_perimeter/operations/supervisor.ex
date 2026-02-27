@@ -64,7 +64,7 @@ defmodule PrismaticPerimeter.Operations.Supervisor do
   end
 
   @impl Supervisor
-  def init(opts) do
+  def init(_opts) do
     children = [
       # Remediation Recommender
       # Deterministic remediation guidance with compliance alignment

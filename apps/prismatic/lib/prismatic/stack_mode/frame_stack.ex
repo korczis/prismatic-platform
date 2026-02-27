@@ -200,7 +200,7 @@ defmodule Prismatic.StackMode.FrameStack do
     GenServer.call(server, {:pop_frames, count})
   end
 
-  def pop_frames(server, _count), do: {:error, :invalid_count}
+  def pop_frames(_server, _count), do: {:error, :invalid_count}
 
   @doc """
   Creates a new branch starting from the specified frame.
@@ -232,7 +232,7 @@ defmodule Prismatic.StackMode.FrameStack do
     GenServer.call(server, {:fork_from, frame_id})
   end
 
-  def fork_from(server, frame_id), do: {:error, :invalid_frame_id}
+  def fork_from(_server, _frame_id), do: {:error, :invalid_frame_id}
 
   @doc """
   Tags the current top frame with a checkpoint name.
@@ -266,7 +266,7 @@ defmodule Prismatic.StackMode.FrameStack do
     GenServer.call(server, {:checkpoint, name})
   end
 
-  def checkpoint(server, name), do: {:error, :invalid_name}
+  def checkpoint(_server, _name), do: {:error, :invalid_name}
 
   @doc """
   Restores the Active Stack to a named checkpoint.
@@ -300,7 +300,7 @@ defmodule Prismatic.StackMode.FrameStack do
     GenServer.call(server, {:goto_checkpoint, name})
   end
 
-  def goto_checkpoint(server, _name), do: {:error, :invalid_name}
+  def goto_checkpoint(_server, _name), do: {:error, :invalid_name}
 
   @doc """
   Returns the current stack size (number of frames).

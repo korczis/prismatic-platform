@@ -134,7 +134,7 @@ defmodule Prismatic.CrossDomain.Workflow.Step do
   defp validate_agent_requirements(errors, _step), do: errors
 
   defp validate_dependencies(errors, %{dependencies: deps}) when is_list(deps), do: errors
-  defp validate_dependencies(errors, step), do: ["dependencies must be a list" | errors]
+  defp validate_dependencies(errors, _step), do: ["dependencies must be a list" | errors]
 
   @doc """
   Checks if a step's conditions are met.

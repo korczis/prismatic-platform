@@ -580,7 +580,7 @@ defmodule PrismaticVisitorIntelligence.Notifications.SlackClient do
     %{blocks: blocks}
   end
 
-  defp format_abstention(session_id, abstention_data, metadata, state) do
+  defp format_abstention(session_id, abstention_data, metadata, _state) do
     {emoji, header_text} = case abstention_data.state do
       :unknown -> {"⚪", "Visitor Abstention: UNKNOWN"}
       :insufficient_confidence -> {"🟡", "Visitor Abstention: INSUFFICIENT CONFIDENCE"}

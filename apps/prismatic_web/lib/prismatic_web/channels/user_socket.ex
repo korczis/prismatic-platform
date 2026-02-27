@@ -209,7 +209,7 @@ defmodule PrismaticWeb.UserSocket do
     end
   end
 
-  defp authenticate_token(invalid) do
+  defp authenticate_token(_invalid) do
     Logger.warning("[UserSocket] Authentication attempt with invalid token type")
     {:error, :invalid_token_type}
   end

@@ -61,7 +61,7 @@ defmodule PrismaticWeb.Intelligence.CommandHandler do
     {:error, "Missing required arguments. Usage: /intel-export [scope] [format] [options]"}
   end
 
-  def parse_command_args([scope]) do
+  def parse_command_args([_scope]) do
     {:error, "Missing format argument. Usage: /intel-export [scope] [format] [options]"}
   end
 

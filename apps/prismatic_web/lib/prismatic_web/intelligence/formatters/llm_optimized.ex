@@ -145,7 +145,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
     """
   end
 
-  defp build_analysis_guide(intelligence, analysis_focus) do
+  defp build_analysis_guide(_intelligence, analysis_focus) do
     guide =
       case analysis_focus do
         :architecture ->
@@ -507,7 +507,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
     """
   end
 
-  defp generate_analysis_recommendations(:comprehensive, intelligence) do
+  defp generate_analysis_recommendations(:comprehensive, _intelligence) do
     """
     1. **Start with Executive Summary** - Understand the strategic scope
     2. **Review Agent Architecture** - Analyze the multi-agent coordination system

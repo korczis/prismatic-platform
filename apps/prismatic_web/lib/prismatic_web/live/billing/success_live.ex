@@ -20,7 +20,7 @@ defmodule PrismaticWeb.Billing.SuccessLive do
   end
 
   @spec mount(term(), term(), term()) :: term()
-  def mount(_params, session, socket) do
+  def mount(_params, _session, socket) do
     {:ok,
      socket
      |> assign(:status, :error)

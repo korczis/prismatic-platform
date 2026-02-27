@@ -197,7 +197,7 @@ defmodule PrismaticSingularity.EvolutionStrategies.NeuralArchitectureEvolution d
     Logger.debug("[NeuralArchitectureEvolution] Created continuous space with #{architecture_space.dimensions} dimensions")
 
     # Gradient-based optimization
-    {optimized_architecture, optimization_history} = gradient_based_architecture_optimization(
+    {optimized_architecture, _optimization_history} = gradient_based_architecture_optimization(
       architecture_space,
       spec,
       max_iterations: 100,
@@ -350,7 +350,7 @@ defmodule PrismaticSingularity.EvolutionStrategies.NeuralArchitectureEvolution d
       |> Enum.map(fn {:ok, result} -> result end)
 
     # Ensemble and synthesis
-    ensemble_result = synthesize_strategy_results(strategy_results)
+    _ensemble_result = synthesize_strategy_results(strategy_results)
 
     # Cross-strategy architecture fusion
     fused_architectures = fuse_architectures_across_strategies(strategy_results)
@@ -384,7 +384,7 @@ defmodule PrismaticSingularity.EvolutionStrategies.NeuralArchitectureEvolution d
   # STRATEGY SELECTION AND UTILITIES
   # ============================================================================
 
-  defp select_evolution_strategy(spec, strategy) do
+  defp select_evolution_strategy(spec, _strategy) do
     # Select optimal strategy based on spec and constraints
     case {spec[:innovation_level], spec[:target_improvement]} do
       {:breakthrough, improvement} when improvement >= 0.3 ->
@@ -419,7 +419,7 @@ defmodule PrismaticSingularity.EvolutionStrategies.NeuralArchitectureEvolution d
   # Architecture Evolution Helpers
   # ============================================================================
 
-  defp initialize_architecture_population(spec) do
+  defp initialize_architecture_population(_spec) do
     # Generate diverse initial architectures
     1..20 |> Enum.map(fn i ->
       %{
@@ -431,7 +431,7 @@ defmodule PrismaticSingularity.EvolutionStrategies.NeuralArchitectureEvolution d
     end)
   end
 
-  defp evolutionary_optimization_loop(population, spec, _opts) do
+  defp evolutionary_optimization_loop(population, _spec, _opts) do
     # Simulate evolutionary optimization
     final_population = Enum.map(population, fn arch ->
       %{arch | performance: arch.performance + :rand.uniform() * 0.2}
@@ -449,7 +449,7 @@ defmodule PrismaticSingularity.EvolutionStrategies.NeuralArchitectureEvolution d
     |> Enum.take(top_k)
   end
 
-  defp analyze_evolutionary_breakthroughs(history) do
+  defp analyze_evolutionary_breakthroughs(_history) do
     [
       %{discovery: "novel_skip_connections", significance: 0.8},
       %{discovery: "adaptive_layer_depth", significance: 0.7}
@@ -462,11 +462,11 @@ defmodule PrismaticSingularity.EvolutionStrategies.NeuralArchitectureEvolution d
     (final_best - initial_best) / initial_best
   end
 
-  defp create_continuous_architecture_space(spec) do
+  defp create_continuous_architecture_space(_spec) do
     %{dimensions: 100, search_space: :continuous}
   end
 
-  defp gradient_based_architecture_optimization(space, spec, _opts) do
+  defp gradient_based_architecture_optimization(_space, _spec, _opts) do
     # Simulate gradient optimization
     optimized = %{architecture: "optimized", performance: 0.85}
     history = [%{iteration: 1, loss: 0.2}]
@@ -477,28 +477,28 @@ defmodule PrismaticSingularity.EvolutionStrategies.NeuralArchitectureEvolution d
     %{arch | compactness: 0.9}
   end
 
-  defp validate_evolved_architecture(arch, _spec) do
+  defp validate_evolved_architecture(_arch, _spec) do
     %{improvement_over_baseline: 0.2 + :rand.uniform() * 0.15}
   end
 
-  defp extract_architecture_innovations(arch) do
+  defp extract_architecture_innovations(_arch) do
     [
       %{innovation: "efficient_attention_mechanism", impact: 0.7}
     ]
   end
 
-  defp initialize_controller_network(spec) do
+  defp initialize_controller_network(_spec) do
     %{network: "controller", parameters: 1000}
   end
 
-  defp reinforcement_learning_training_loop(controller, spec, _opts) do
+  defp reinforcement_learning_training_loop(controller, _spec, _opts) do
     # Simulate RL training
     trained_controller = %{controller | trained: true}
     history = [%{episode: 1, reward: 0.8}]
     {trained_controller, history}
   end
 
-  defp generate_architectures_from_controller(controller, opts) do
+  defp generate_architectures_from_controller(_controller, opts) do
     count = Keyword.get(opts, :count, 5)
     1..count |> Enum.map(fn i ->
       %{generated_arch: i, performance: 0.6 + :rand.uniform() * 0.3}
@@ -517,26 +517,26 @@ defmodule PrismaticSingularity.EvolutionStrategies.NeuralArchitectureEvolution d
     |> Map.put(:performance_improvement, 0.25)
   end
 
-  defp analyze_rl_discoveries(history) do
+  defp analyze_rl_discoveries(_history) do
     [%{discovery: "optimal_architecture_patterns", significance: 0.85}]
   end
 
-  defp initialize_architecture_meta_learner(spec) do
+  defp initialize_architecture_meta_learner(_spec) do
     %{meta_learner: "maml", adaptation_steps: 5}
   end
 
-  defp meta_learning_training(meta_learner, spec, _opts) do
+  defp meta_learning_training(meta_learner, _spec, _opts) do
     # Simulate meta-learning training
     trained = %{meta_learner | trained: true}
     history = [%{meta_episode: 1, adaptation_loss: 0.1}]
     {trained, history}
   end
 
-  defp generate_meta_tasks(spec) do
+  defp generate_meta_tasks(_spec) do
     ["task_1", "task_2", "task_3"]
   end
 
-  defp few_shot_architecture_adaptation(meta_learner, domain, _opts) do
+  defp few_shot_architecture_adaptation(_meta_learner, domain, _opts) do
     [%{adapted_arch: 1, domain: domain, adaptation_quality: 0.9}]
   end
 
@@ -550,7 +550,7 @@ defmodule PrismaticSingularity.EvolutionStrategies.NeuralArchitectureEvolution d
     |> Map.put(:adaptation_improvement, 0.3)
   end
 
-  defp analyze_meta_learning_breakthroughs(history) do
+  defp analyze_meta_learning_breakthroughs(_history) do
     [%{breakthrough: "rapid_architecture_adaptation", significance: 0.9}]
   end
 
@@ -561,7 +561,7 @@ defmodule PrismaticSingularity.EvolutionStrategies.NeuralArchitectureEvolution d
     }
   end
 
-  defp fuse_architectures_across_strategies(results) do
+  defp fuse_architectures_across_strategies(_results) do
     [%{fused_arch: "hybrid", performance: 0.9}]
   end
 
@@ -575,7 +575,7 @@ defmodule PrismaticSingularity.EvolutionStrategies.NeuralArchitectureEvolution d
     |> Map.put(:hybrid_improvement, 0.35)
   end
 
-  defp synthesize_hybrid_breakthroughs(results) do
+  defp synthesize_hybrid_breakthroughs(_results) do
     [
       %{breakthrough: "multi_strategy_fusion", significance: 0.95},
       %{breakthrough: "architecture_ensemble", significance: 0.85}

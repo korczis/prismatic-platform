@@ -483,10 +483,32 @@ defmodule PrismaticApi.Security.ApiHardening do
     end
   end
 
-  defp check_rate_limit(_identifier, _method, _config) do
-    # This would integrate with a rate limiting system
-    # For now, just return :ok
-    :ok
+  @spec check_rate_limit(String.t(), String.t(), map()) :: :ok | {:error, :rate_limit_exceeded}
+  defp check_rate_limit(identifier, _method, config) do
+    max_requests = Map.get(config, :max_requests, 1000)
+    window_ms = Map.get(config, :window_ms, 60_000)
+    key = {:rate_limit, identifier}
+
+    case Process.get(key) do
+      {count, window_start} ->
+        now = System.monotonic_time(:millisecond)
+
+        if now - window_start > window_ms do
+          Process.put(key, {1, now})
+          :ok
+        else
+          if count >= max_requests do
+            {:error, :rate_limit_exceeded}
+          else
+            Process.put(key, {count + 1, window_start})
+            :ok
+          end
+        end
+
+      nil ->
+        Process.put(key, {1, System.monotonic_time(:millisecond)})
+        :ok
+    end
   end
 
   ## Authorization Helpers

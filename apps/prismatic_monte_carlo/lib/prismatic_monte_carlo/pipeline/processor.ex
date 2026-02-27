@@ -223,7 +223,7 @@ defmodule PrismaticMonteCarlo.Pipeline.Processor do
 
   @impl true
   @spec handle_events(list(), term(), map() | term()) :: {:noreply, Phoenix.LiveView.Socket.t()}
-  def handle_events(events, from, state) do
+  def handle_events(events, _from, state) do
     {processed, new_state} = process_events(events, state)
     {:noreply, processed, new_state}
   end

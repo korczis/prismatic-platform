@@ -325,7 +325,7 @@ defmodule Prismatic.Evidence.ChainValidator do
   # Private Functions - Chain Linkage
 
   @spec verify_chain_linkage([Vault.chain_entry()]) :: :ok | {:error, term()}
-  defp verify_chain_linkage([first | rest] = chain) do
+  defp verify_chain_linkage([_first | rest] = chain) do
     # First entry should have nil previous_hash
     first_entry = List.first(chain)
 

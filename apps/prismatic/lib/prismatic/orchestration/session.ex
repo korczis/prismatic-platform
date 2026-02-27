@@ -190,7 +190,7 @@ defmodule Prismatic.Orchestration.Session do
     end
   end
 
-  def complete(%__MODULE__{status: status}, metadata) do
+  def complete(%__MODULE__{status: status}, _metadata) do
     {:error, {:invalid_transition, status, :completed}}
   end
 

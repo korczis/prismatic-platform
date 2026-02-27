@@ -56,7 +56,8 @@ defmodule Mix.Tasks.Health.Monitor do
     core_apps = [:prismatic, :prismatic_core, :prismatic_storage, :prismatic_web, :prismatic_api]
 
     Enum.map(core_apps, fn app ->
-      health = if Application.started_application?(app) do
+      started_apps = Application.started_applications() |> Enum.map(&elem(&1, 0))
+      health = if app in started_apps do
         %{status: :healthy, details: "Application running"}
       else
         # Check if application is available but not started

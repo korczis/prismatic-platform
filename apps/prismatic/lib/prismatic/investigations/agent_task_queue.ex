@@ -328,7 +328,7 @@ defmodule Prismatic.Investigations.AgentTaskQueue do
   end
 
   @impl GenServer
-  def handle_call(:dequeue, from, state) do
+  def handle_call(:dequeue, _from, state) do
     # Check if we can dequeue (max_concurrent limit)
     running_count = MapSet.size(state.running_tasks)
 

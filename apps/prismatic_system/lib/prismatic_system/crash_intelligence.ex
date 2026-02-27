@@ -378,7 +378,7 @@ defmodule PrismaticSystem.CrashIntelligence do
     end
   end
 
-  defp matchreason_pattern?(_reason, nil), do: false
+  defp match_reason_pattern?(_reason, nil), do: false
   defp match_reason_pattern?(reason, pattern) when is_function(pattern), do: pattern.(reason)
 
   defp match_reason_pattern?(reason, pattern) when is_tuple(pattern) do
@@ -399,7 +399,7 @@ defmodule PrismaticSystem.CrashIntelligence do
 
   defp match_reason_pattern?(reason, pattern), do: reason == pattern
 
-  defp matchsource_pattern?(_source, nil), do: false
+  defp match_source_pattern?(_source, nil), do: false
   defp match_source_pattern?(source, pattern) when is_function(pattern), do: pattern.(source)
 
   defp match_source_pattern?(source, pattern) when is_binary(pattern) do
@@ -409,7 +409,7 @@ defmodule PrismaticSystem.CrashIntelligence do
 
   defp match_source_pattern?(source, pattern), do: source == pattern
 
-  defp matchmessage_pattern?(_message, nil), do: false
+  defp match_message_pattern?(_message, nil), do: false
   defp match_message_pattern?(message, pattern) when is_function(pattern), do: pattern.(message)
 
   defp match_message_pattern?(message, pattern) when is_binary(pattern) do

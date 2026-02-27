@@ -2154,7 +2154,7 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   defp calculate_composite_score(_impact, _weights), do: 0.8
   defp sliding_window_sequences(data, opts), do: Enum.chunk_every(data, opts[:window_size], 1, :discard)
   defp find_best_sequence_match(_sequence, []), do: :no_match
-  defp find_bestsequence_match(_sequence, _patterns), do: :no_match
+  defp find_best_sequence_match(_sequence, _patterns), do: :no_match
   defp generate_pattern_key(sequence), do: :erlang.phash2(sequence)
   defp analyze_queue_depths(_metrics), do: %{avg_depth: 2.5}
   defp analyze_failure_patterns(_metrics), do: %{failure_trend: 0.02}

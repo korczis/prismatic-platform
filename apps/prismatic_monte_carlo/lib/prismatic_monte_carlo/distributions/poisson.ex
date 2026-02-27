@@ -216,7 +216,7 @@ defmodule PrismaticMonteCarlo.Distributions.Poisson do
   @spec pdf(t(), number()) :: float()
   def pdf(dist, x) when is_integer(x), do: pmf(dist, x)
   def pdf(dist, x) when x >= 0, do: pmf(dist, floor(x))
-  def pdf(dist, _x), do: 0.0
+  def pdf(_dist, _x), do: 0.0
 
   @doc """
   Cumulative distribution function for Poisson distribution.

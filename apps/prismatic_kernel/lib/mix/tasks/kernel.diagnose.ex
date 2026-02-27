@@ -220,12 +220,6 @@ defmodule Mix.Tasks.Kernel.Diagnose do
     }
   end
 
-  defp save_diagnosticresults(_results) do
-    Mix.shell().info("Saving diagnostic results to database...")
-    # In a real implementation, this would save to the database
-    Mix.shell().info("✓ Results saved")
-  end
-
   defp determine_exit_code(results) do
     critical_or_error = Enum.any?(results, &(&1.status in ["critical", "error"]))
     warnings = Enum.any?(results, &(&1.status == "warning"))

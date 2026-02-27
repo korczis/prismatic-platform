@@ -165,7 +165,7 @@ defmodule PrismaticBifurcation.Numerical.Poincare do
     }
   end
 
-  def define_section(type, _params) do
+  def define_section(_type, _params) do
     {:error, :unknown_section_type}
   end
 

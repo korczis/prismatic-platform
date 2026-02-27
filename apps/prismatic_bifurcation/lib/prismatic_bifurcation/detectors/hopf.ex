@@ -800,7 +800,7 @@ defmodule PrismaticBifurcation.Detectors.Hopf do
   end
 
   @spec circular_variance([float()], float()) :: float()
-  defp circular_variance([], mean), do: 0.0
+  defp circular_variance([], _mean), do: 0.0
   defp circular_variance(angles, mean) do
     n = length(angles)
 

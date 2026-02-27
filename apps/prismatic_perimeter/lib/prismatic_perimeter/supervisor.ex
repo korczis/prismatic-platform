@@ -80,7 +80,7 @@ defmodule PrismaticPerimeter.Supervisor do
   end
 
   @impl Supervisor
-  def init(opts) do
+  def init(_opts) do
     children = [
       # ============================================================
       # FOUNDATION LAYER

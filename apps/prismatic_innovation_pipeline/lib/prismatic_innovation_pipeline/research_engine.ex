@@ -179,7 +179,7 @@ defmodule PrismaticInnovationPipeline.ResearchEngine do
 
   # Private Functions
 
-  defp execute_research_cycle(state, params) do
+  defp execute_research_cycle(state, _params) do
     try do
       # Step 1: Autonomous direction assessment
       {:ok, research_priorities} = AutonomousDirector.assess_priorities(

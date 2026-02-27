@@ -10,7 +10,7 @@ defmodule PrismaticInnovationPipeline.ResearchEngine.BreakthroughAnalyzer do
     {:ok, %{config: config, status: :active}}
   end
 
-  def analyze_breakthrough_potential(state, experimental_designs) do
+  def analyze_breakthrough_potential(_state, experimental_designs) do
     analysis = %{
       candidates: analyze_breakthrough_candidates(experimental_designs),
       paradigm_shifts: identify_paradigm_shifts(experimental_designs),

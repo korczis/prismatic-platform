@@ -177,7 +177,7 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
   """
   @spec analyze(name(), map()) :: {:ok, risk_profile()} | {:error, term()}
   def analyze(nil, _params), do: {:error, :invalid_name}
-  def analyze(name, params) when not is_binary(name), do: {:error, :invalid_name}
+  def analyze(name, _params) when not is_binary(name), do: {:error, :invalid_name}
   def analyze(name, params) when is_binary(name) do
     start_time = System.monotonic_time(:millisecond)
     timeout = Map.get(params, :timeout, 45_000)

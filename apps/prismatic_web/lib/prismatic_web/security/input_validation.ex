@@ -269,9 +269,12 @@ defmodule PrismaticWeb.Security.InputValidation do
 
       :path ->
         # Remove path traversal attempts and normalize
-        input
-        |> String.replace(~r/\.\.\/|\.\.\\|%2e%2e/i, "")
-        |> Path.normalize()
+        cleaned_input = String.replace(input, ~r/\.\.\/|\.\.\\|%2e%2e/i, "")
+        case Path.type(cleaned_input) do
+          :absolute -> Path.expand(cleaned_input)
+          :relative -> cleaned_input
+          :volumerelative -> cleaned_input
+        end
 
       :email ->
         # Basic email sanitization

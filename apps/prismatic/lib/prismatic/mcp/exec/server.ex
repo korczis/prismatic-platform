@@ -169,7 +169,7 @@ defmodule Prismatic.MCP.Exec.Server do
   end
 
   @impl true
-  def handle_call({:cancel, execution_id}, from, state) do
+  def handle_call({:cancel, execution_id}, _from, state) do
     case Map.get(state.in_flight, execution_id) do
       nil ->
         {:reply, {:error, :not_found}, state}

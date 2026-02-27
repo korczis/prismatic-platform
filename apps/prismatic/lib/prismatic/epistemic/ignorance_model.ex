@@ -135,7 +135,7 @@ defmodule Prismatic.Epistemic.IgnoranceModel do
   """
   @spec check_ignorance_override(atom(), float(), map()) ::
           {boolean(), atom() | nil, String.t() | nil}
-  def check_ignorance_override(_decision, confidence, verdict_data) do
+  def check_ignorance_override(_decision, _confidence, verdict_data) do
     assessment = assess_ignorance(verdict_data)
 
     if assessment.should_be_ignorant do

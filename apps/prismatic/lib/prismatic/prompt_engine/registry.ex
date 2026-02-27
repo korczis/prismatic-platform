@@ -183,7 +183,7 @@ defmodule Prismatic.PromptEngine.Registry do
   end
 
   @impl true
-  def handle_call(:reload, from, state) do
+  def handle_call(:reload, _from, state) do
     {:ok, count} = load_prompts()
     Logger.info("Reloaded #{count} prompts from #{@prompts_dir}")
     new_state = %{state | loaded_at: DateTime.utc_now() |> DateTime.truncate(:second)}

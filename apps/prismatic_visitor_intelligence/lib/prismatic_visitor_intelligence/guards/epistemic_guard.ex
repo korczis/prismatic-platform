@@ -423,7 +423,7 @@ defmodule PrismaticVisitorIntelligence.Guards.EpistemicGuard do
 
   """
   @spec format_company_safe(String.t() | nil, float()) :: formatted_company()
-  def format_company_safe(nil, confidence) do
+  def format_company_safe(nil, _confidence) do
     %{
       display_name: "Unknown Company",
       raw_name: nil,
@@ -480,7 +480,7 @@ defmodule PrismaticVisitorIntelligence.Guards.EpistemicGuard do
     end
   end
 
-  def format_company_safe(company_name, confidence) when is_binary(company_name) do
+  def format_company_safe(company_name, _confidence) when is_binary(company_name) do
     # Invalid confidence - fail with warning
     %{
       display_name: "#{company_name} (unverified)",
@@ -492,7 +492,7 @@ defmodule PrismaticVisitorIntelligence.Guards.EpistemicGuard do
     }
   end
 
-  def format_company_safe(_company_name, confidence) do
+  def format_company_safe(_company_name, _confidence) do
     %{
       display_name: "Unknown Company",
       raw_name: nil,

@@ -306,7 +306,7 @@ defmodule PrismaticWeb.Accounts.AccountLockout do
     end
   end
 
-  def account_locked?(user), do: false
+  def account_locked?(_user), do: false
 
   @doc """
   Returns the time until account unlock in seconds.

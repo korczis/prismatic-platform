@@ -440,7 +440,7 @@ defmodule PrismaticWeb.Security.SecurityMonitoring do
         }
 
         # Add to events list and trigger immediate response
-        Process.send(self(), {:direct_brute_force_event, brute_force_event})
+        send(self(), {:direct_brute_force_event, brute_force_event})
 
         if state.config.auto_block_enabled do
           GenServer.cast(self(), {:block_ip, ip, 30, "brute_force_auto_block"})

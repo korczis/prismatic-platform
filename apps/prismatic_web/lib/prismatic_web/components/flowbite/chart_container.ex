@@ -256,7 +256,7 @@ defmodule PrismaticWeb.Components.Flowbite.ChartContainer do
     assign(assigns, :datasets, datasets)
   end
 
-  defp chart_config(type, data, labels, datasets, colors, show_legend, show_grid, custom_options) do
+  defp chart_config(type, _data, labels, datasets, colors, show_legend, show_grid, custom_options) do
     config = %{
       type: type,
       data: %{

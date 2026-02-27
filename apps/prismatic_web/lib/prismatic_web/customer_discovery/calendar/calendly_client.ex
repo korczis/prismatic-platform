@@ -203,7 +203,7 @@ defmodule PrismaticWeb.CustomerDiscovery.Calendar.CalendlyClient do
     - `{:error, :not_supported}` - Calendly doesn't support direct updates
   """
   @spec update_event(String.t(), map()) :: {:error, :not_supported}
-  def update_event(event_id, updates) do
+  def update_event(_event_id, _updates) do
     Logger.warning("Calendly does not support direct event updates",
       message: "Invitees must reschedule via Calendly interface"
     )

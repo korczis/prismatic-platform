@@ -76,6 +76,8 @@ defmodule PrismaticWeb.MixProject do
       {:prismatic_hawkeye, in_umbrella: true},
       {:prismatic_manipulation, in_umbrella: true},
       {:prismatic_safety, in_umbrella: true},
+      {:prismatic_health, in_umbrella: true},
+      {:prismatic_telemetry, in_umbrella: true},
       {:prismatic_labs, in_umbrella: true},
       {:prismatic_academy, in_umbrella: true},
       {:ai_drift, in_umbrella: true},

@@ -377,7 +377,7 @@ defmodule PrismaticWeb.Kernel.BlackboardProvider do
   defp get_last_activity([latest | _]), do: latest.timestamp
 
   # Helper for :ets.foldl filtering
-  defp passes_filters?(entry, nil, nil), do: true
+  defp passes_filters?(_entry, nil, nil), do: true
   defp passes_filters?(entry, namespace_filter, nil), do: entry.namespace == namespace_filter
 
   defp passes_filters?(entry, nil, key_pattern) do

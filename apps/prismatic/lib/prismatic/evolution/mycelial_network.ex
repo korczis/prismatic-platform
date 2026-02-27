@@ -103,7 +103,7 @@ defmodule Prismatic.Evolution.MycelialNetwork do
     end
   end
 
-  def propagate(pattern, source_domain, target_domains) when not is_list(target_domains) do
+  def propagate(_pattern, _source_domain, target_domains) when not is_list(target_domains) do
     {:error, "Target domains must be a list"}
   end
 

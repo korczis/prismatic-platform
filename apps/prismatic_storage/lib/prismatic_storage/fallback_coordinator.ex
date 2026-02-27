@@ -213,7 +213,7 @@ defmodule PrismaticStorage.FallbackCoordinator do
   end
 
   @impl true
-  def handle_call({:route_operation, operation, adapter}, from, state) do
+  def handle_call({:route_operation, operation, adapter}, _from, state) do
     status = Map.get(state.adapter_status, adapter, :unavailable)
 
     result =

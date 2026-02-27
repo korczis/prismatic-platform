@@ -16,7 +16,7 @@ defmodule PrismaticInnovationPipeline.ResearchEngine.AutonomousDirector do
     }}
   end
 
-  def assess_priorities(state, active_investigations) do
+  def assess_priorities(_state, active_investigations) do
     current_priorities = analyze_current_research_landscape(active_investigations)
     emerging_opportunities = identify_emerging_opportunities()
     breakthrough_gaps = identify_breakthrough_gaps(active_investigations)
@@ -30,7 +30,8 @@ defmodule PrismaticInnovationPipeline.ResearchEngine.AutonomousDirector do
     {:ok, updated_priorities}
   end
 
-  def update_direction(state, direction_params) do
+  @spec update_direction(map(), map()) :: {:ok, map()} | {:error, term()}
+  def update_direction(state, direction_params) when is_map(state) and is_map(direction_params) do
     updated_priorities = integrate_direction_parameters(
       state.research_priorities,
       direction_params
@@ -40,7 +41,11 @@ defmodule PrismaticInnovationPipeline.ResearchEngine.AutonomousDirector do
     {:ok, updated_state}
   end
 
-  defp initialize_research_priorities(config) do
+  def update_direction(_state, _direction_params) do
+    {:error, :invalid_direction_params}
+  end
+
+  defp initialize_research_priorities(_config) do
     [
       %{
         domain: :ai_consciousness,

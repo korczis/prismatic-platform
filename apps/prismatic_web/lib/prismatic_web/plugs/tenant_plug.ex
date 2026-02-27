@@ -284,6 +284,6 @@ defmodule PrismaticWeb.Plugs.TenantPlug do
     end
   end
 
-  defp or_try({:ok, _} = result, fun), do: result
+  defp or_try({:ok, _} = result, _fun), do: result
   defp or_try({:error, _}, fun), do: fun.()
 end

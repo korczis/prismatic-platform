@@ -278,7 +278,7 @@ defmodule Prismatic.Epistemic.SelfLab do
     max(0.1, min(0.9, raw))
   end
 
-  defp generate_self_counterfactuals(claim, scope) do
+  defp generate_self_counterfactuals(_claim, scope) do
     base_counterfactuals = [
       "Would be invalidated if user provides contradicting feedback",
       "Would be weakened if additional evidence conflicts with claim",

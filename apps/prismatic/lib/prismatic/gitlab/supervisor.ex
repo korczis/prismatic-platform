@@ -26,7 +26,7 @@ defmodule Prismatic.GitLab.Supervisor do
   end
 
   @impl true
-  def init(opts) do
+  def init(_opts) do
     children = [
       # Core coordinators (order matters - dependencies)
       {BoundedCoordinator, []},

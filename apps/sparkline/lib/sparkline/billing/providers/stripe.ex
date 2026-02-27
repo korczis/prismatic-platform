@@ -1298,7 +1298,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
     {:ok, %{processed: true, event_type: event.type, session_id: session_data.id}}
   end
 
-  defp handle_webhookevent(%{type: event_type} = _event) do
+  defp handle_webhook_event(%{type: event_type} = _event) do
     Logger.info("Unhandled Stripe webhook event type: #{event_type}")
     {:ok, %{processed: true, event_type: event_type, handled: false}}
   end

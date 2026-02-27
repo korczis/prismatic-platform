@@ -279,7 +279,7 @@ defmodule Prismatic.Transcendence.Production.Deployment do
     {:ok, config}
   end
 
-  def get_deployment_config(invalid_strategy) do
+  def get_deployment_config(_invalid_strategy) do
     {:error, :invalid_strategy}
   end
 
@@ -297,7 +297,7 @@ defmodule Prismatic.Transcendence.Production.Deployment do
     :ok
   end
 
-  def update_deployment_config(invalid_strategy, _updates) do
+  def update_deployment_config(_invalid_strategy, _updates) do
     {:error, :invalid_strategy}
   end
 

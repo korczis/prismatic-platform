@@ -118,7 +118,7 @@ defmodule Prismatic.Orchestrator.ExecutionPlanBuilder do
     end
   end
 
-  def build_plan(unknown_type, session, _options) do
+  def build_plan(unknown_type, _session, _options) do
     {:error, {:unknown_plan_type, unknown_type}}
   end
 

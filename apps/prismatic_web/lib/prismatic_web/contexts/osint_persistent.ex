@@ -573,7 +573,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
     |> maybe_put(:status, build_status_updates(attrs))
   end
 
-  defp maybe_put(map, key, nil), do: map
+  defp maybe_put(map, _key, nil), do: map
   defp maybe_put(map, key, value), do: Map.put(map, key, value)
 
   defp build_metadata_updates(attrs) do

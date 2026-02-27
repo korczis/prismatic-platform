@@ -163,7 +163,7 @@ defmodule PrismaticWeb.AuthController do
   This is called after successful MFA code verification in the LiveView.
   """
   @spec mfa_complete(term(), term()) :: term()
-  def mfa_complete(conn, params) do
+  def mfa_complete(conn, _params) do
     pending_user_id = get_session(conn, :mfa_pending_user_id)
     login_time = get_session(conn, :mfa_login_time)
 

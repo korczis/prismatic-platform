@@ -10,7 +10,7 @@ defmodule PrismaticInnovationPipeline.ResearchEngine.ExperimentalDesigner do
     {:ok, %{config: config, status: :active}}
   end
 
-  def design_autonomous_experiments(state, hypotheses) do
+  def design_autonomous_experiments(_state, hypotheses) do
     experiments = Enum.map(hypotheses, fn hypothesis ->
       %{
         experiment_id: generate_experiment_id(),

@@ -653,8 +653,8 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapter do
   defp classify_error(403, _error), do: :auth_error
   defp classify_error(429, _error), do: :rate_limit
   defp classify_error(404, _error), do: :model_error
-  defp classifyerror(status, _error) when status >= 500, do: :network_error
-  defp classifyerror(_, _error), do: :unknown
+  defp classify_error(status, _error) when status >= 500, do: :network_error
+  defp classify_error(_, _error), do: :unknown
 
   @spec validate_messages([map()]) :: {:ok, [Behaviour.message()]} | {:error, openrouter_error()}
   defp validate_messages(messages) when is_list(messages) do

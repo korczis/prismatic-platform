@@ -185,7 +185,7 @@ defmodule PrismaticAlgorithms.Drift do
 
   """
   @spec kl_divergence(Nx.t(), Nx.t(), keyword()) :: {:ok, map()} | {:error, String.t()}
-  def kl_divergence(reference, observed, opts \\ []) do
+  def kl_divergence(reference, observed, _opts \\ []) do
     with {:ok, reference} <- validate_distribution(reference),
          {:ok, observed} <- validate_distribution(observed) do
 
@@ -235,7 +235,7 @@ defmodule PrismaticAlgorithms.Drift do
 
   """
   @spec js_divergence(Nx.t(), Nx.t(), keyword()) :: {:ok, map()} | {:error, String.t()}
-  def js_divergence(reference, observed, opts \\ []) do
+  def js_divergence(reference, observed, _opts \\ []) do
     with {:ok, reference} <- validate_distribution(reference),
          {:ok, observed} <- validate_distribution(observed) do
 
@@ -363,7 +363,7 @@ defmodule PrismaticAlgorithms.Drift do
   """
   @spec weighted_drift_score(list(number()), Nx.t(), keyword()) ::
           {:ok, number()} | {:error, String.t()}
-  def weighted_drift_score(drift_scores, weights, opts \\ []) when is_list(drift_scores) do
+  def weighted_drift_score(drift_scores, weights, _opts \\ []) when is_list(drift_scores) do
     if length(drift_scores) == Nx.axis_size(weights, 0) do
       try do
         score_tensor = Nx.tensor(drift_scores)

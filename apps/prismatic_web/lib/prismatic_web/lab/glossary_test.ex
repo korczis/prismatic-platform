@@ -724,7 +724,7 @@ defmodule PrismaticWeb.Lab.GlossaryTest do
   defp find_orphaned_links(_term), do: []
   defp detect_circular_references(_term_id, _all_terms), do: []
   defp assess_link_quality(_term), do: %{score: 85}
-  defp generate_link_recommendations(term, _all_terms), do: []
+  defp generate_link_recommendations(_term, _all_terms), do: []
   defp get_individual_quality_score(term), do: %{id: term.id, score: 87}
   defp generate_quality_recommendations(_results), do: []
   defp analyze_quality_trends(_terms), do: %{}

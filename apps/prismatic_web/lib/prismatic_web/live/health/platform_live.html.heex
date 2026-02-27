@@ -299,7 +299,7 @@
       <!-- Detailed Tier View Modal (if tier selected) -->
       <%= if @selected_tier do %>
         <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50" phx-click="clear_tier_selection">
-          <div class="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white dark:bg-gray-800" phx-click={JS.stop_propagation()}>
+          <div class="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white dark:bg-gray-800" phx-click="noop">
             <% selected_config = tier_config(@selected_tier) %>
             <% selected_data = @tier_health[@selected_tier] %>
 

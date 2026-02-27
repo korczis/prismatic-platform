@@ -208,7 +208,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.Cuzk do
     end
   end
 
-  def search_cadastre(params) do
+  def search_cadastre(_params) do
     {:error, :invalid_params}
   end
 
@@ -941,7 +941,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.Cuzk do
     |> maybe_add_param("cisloPopisne", Map.get(params, :building_number))
   end
 
-  defp maybe_add_param(params, key, nil), do: params
+  defp maybe_add_param(params, _key, nil), do: params
   defp maybe_add_param(params, key, value), do: [{key, to_string(value)} | params]
 
   defp build_address_string(address) when is_map(address) do

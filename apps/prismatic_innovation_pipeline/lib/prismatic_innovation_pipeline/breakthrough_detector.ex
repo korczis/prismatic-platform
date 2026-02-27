@@ -124,7 +124,7 @@ defmodule PrismaticInnovationPipeline.BreakthroughDetector do
     case breakthrough_result do
       {:ok, opportunities, updated_state} ->
         {:reply, {:ok, opportunities}, updated_state}
-      {:error, reason} ->
+      {:error, {:detection_execution_failed, _error} = reason} ->
         {:reply, {:error, reason}, state}
     end
   end
@@ -447,7 +447,7 @@ defmodule PrismaticInnovationPipeline.BreakthroughDetector do
     current_opportunities ++ transcendence_entries
   end
 
-  defp calculate_detection_accuracy(history, new_record) do
+  defp calculate_detection_accuracy(history, _new_record) do
     # Calculate detection accuracy based on historical performance
     if length(history) < 5 do
       0.87 # Default accuracy

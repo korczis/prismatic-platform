@@ -638,7 +638,7 @@ defmodule PrismaticVisitorIntelligence.Context do
     }
   end
 
-  defp calculate_avg([], field), do: 0.0
+  defp calculate_avg([], _field), do: 0.0
   defp calculate_avg(sessions, field) do
     total = Enum.reduce(sessions, 0.0, fn s, acc -> acc + Map.get(s, field, 0.0) end)
     Float.round(total / length(sessions), 3)

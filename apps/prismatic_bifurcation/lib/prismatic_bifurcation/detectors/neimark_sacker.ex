@@ -261,7 +261,7 @@ defmodule PrismaticBifurcation.Detectors.NeimarkSacker do
   """
   @impl true
   @spec supported_bifurcations(t()) :: [atom()]
-  def supported_bifurcations(detector) do
+  def supported_bifurcations(_detector) do
     [:neimark_sacker, :torus]
   end
 
@@ -733,7 +733,7 @@ defmodule PrismaticBifurcation.Detectors.NeimarkSacker do
   end
 
   @spec is_harmonic_of(float(), float(), float()) :: boolean()
-  defp is_harmonic_of(_f1, f2, tolerance) when f2 == 0, do: true
+  defp is_harmonic_of(_f1, f2, _tolerance) when f2 == 0, do: true
   defp is_harmonic_of(f1, f2, tolerance) do
     ratio = f1 / f2
     # Check if ratio is close to an integer (harmonic)

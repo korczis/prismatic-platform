@@ -657,7 +657,7 @@ defmodule Prismatic.PVM.Engine do
   end
 
   @spec execute_branch(t(), instruction()) :: {:ok, map(), term()} | {:error, term()}
-  defp execute_branch(_engine, instruction) do
+  defp execute_branch(_engine, _instruction) do
     # Future implementation
     {:error, :branch_not_implemented}
   end

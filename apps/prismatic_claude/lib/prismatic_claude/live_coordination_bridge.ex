@@ -197,7 +197,7 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
   end
 
   @impl true
-  def handle_call({:query_prismatic, query}, from, state) do
+  def handle_call({:query_prismatic, query}, _from, state) do
     result = query_prismatic_state(query)
     {:reply, result, state}
   end

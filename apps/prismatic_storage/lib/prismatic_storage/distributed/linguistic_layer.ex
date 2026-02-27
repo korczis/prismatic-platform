@@ -762,19 +762,26 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
     end
   end
 
-  defp generateerror_response(user_input, _error, state) do
+  defp generate_error_response(user_input, error, state) do
     language = get_preferred_language(state.user_preferences)
 
-    case language do
-      "cs" ->
-        "Omlouvám se, ale při zpracování vaší žádosti '#{user_input}' došlo k chybě. " <>
-          "Zkuste to prosím znovu nebo reformulujte svou otázku."
+    text =
+      case language do
+        "cs" ->
+          "Omlouvám se, ale při zpracování vaší žádosti '#{user_input}' došlo k chybě. " <>
+            "Zkuste to prosím znovu nebo reformulujte svou otázku."
 
-      # English default
-      _ ->
-        "I apologize, but an error occurred while processing your request '#{user_input}'. " <>
-          "Please try again or rephrase your question."
-    end
+        _ ->
+          "I apologize, but an error occurred while processing your request '#{user_input}'. " <>
+            "Please try again or rephrase your question."
+      end
+
+    %{
+      text: text,
+      error: inspect(error),
+      original_input: user_input,
+      timestamp: DateTime.utc_now()
+    }
   end
 
   defp record_conversation(state, user_input, response, intent) do
@@ -919,12 +926,4 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
     |> String.replace("no immediate actions required", "nejsou nutné okamžité akce")
   end
 
-  defp generate_error_response(user_input, error, _state) do
-    %{
-      text: "I encountered an error while processing your request. Please try again.",
-      error: inspect(error),
-      original_input: user_input,
-      timestamp: DateTime.utc_now()
-    }
-  end
 end

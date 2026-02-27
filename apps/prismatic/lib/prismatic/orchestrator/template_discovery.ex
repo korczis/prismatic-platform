@@ -424,7 +424,7 @@ defmodule Prismatic.Orchestrator.TemplateDiscovery do
   end
 
   @spec score_resource_fit(map(), context()) :: float()
-  defp score_resource_fit(template, context) do
+  defp score_resource_fit(template, _context) do
     # Score based on reasonable resource requirements
     duration_score =
       cond do

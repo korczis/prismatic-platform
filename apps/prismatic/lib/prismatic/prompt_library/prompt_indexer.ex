@@ -446,7 +446,7 @@ defmodule Prismatic.PromptLibrary.PromptIndexer do
   # ---------------------------------------------------------------------------
 
   defp maybe_add_filter(filters, _field, nil), do: filters
-  defp maybe_add_filter(filters, field, ""), do: filters
+  defp maybe_add_filter(filters, _field, ""), do: filters
   defp maybe_add_filter(filters, field, value), do: [{field, value} | filters]
 
   @spec extract_variables(String.t()) :: [String.t()]

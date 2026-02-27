@@ -373,7 +373,7 @@ defmodule PrismaticApi.Types.Mapper do
   end
 
   # Generic fallback for remote types
-  defp resolve_remotetype(_module, _type, _args) do
+  defp resolve_remote_type(_module, _type, _args) do
     %{type: :object, additionalProperties: true}
   end
 

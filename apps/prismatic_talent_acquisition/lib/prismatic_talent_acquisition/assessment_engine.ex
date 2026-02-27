@@ -19,7 +19,7 @@ defmodule PrismaticTalentAcquisition.AssessmentEngine do
   - `{:error, reason}` - Error details if assessment fails
   """
   @spec assess_candidate(String.t(), String.t(), keyword()) :: {:ok, map()} | {:error, term()}
-  def assess_candidate(_candidate_id, role_id, _assessment_options \\ []) do
+  def assess_candidate(_candidate_id, _role_id, _assessment_options \\ []) do
     # Stub implementation - comprehensive candidate assessment
     {:ok, %{
       overall_score: 0.85,

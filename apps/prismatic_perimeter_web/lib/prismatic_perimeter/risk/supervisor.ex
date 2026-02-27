@@ -64,7 +64,7 @@ defmodule PrismaticPerimeterWeb.Risk.Supervisor do
   end
 
   @impl Supervisor
-  def init(opts) do
+  def init(_opts) do
     children = [
       # Unified Risk Scorer
       # Multi-factor risk calculation with evidence chains

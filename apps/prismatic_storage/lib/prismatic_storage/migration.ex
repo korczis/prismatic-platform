@@ -383,7 +383,7 @@ defmodule PrismaticStorage.Migration do
     _ -> false
   end
 
-  defp get_all_data(adapter) do
+  defp get_all_data(_adapter) do
     # This is a simplified implementation - in production you might want
     # to implement a more sophisticated way to get all data
     Logger.warning(

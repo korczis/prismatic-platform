@@ -13,7 +13,7 @@ defmodule PrismaticVisitorIntelligence.Application do
   require Logger
 
   @impl true
-  def start(type, _args) do
+  def start(_type, _args) do
     children = [
       # Cache manager - starts ETS tables
       %{

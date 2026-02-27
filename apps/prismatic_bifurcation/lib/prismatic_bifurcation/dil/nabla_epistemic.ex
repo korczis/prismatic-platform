@@ -721,7 +721,7 @@ defmodule PrismaticBifurcation.DIL.NablaEpistemic do
     end)
   end
 
-  defp calculatedecision_stability(_decision, []), do: 1.0
+  defp calculate_decision_stability(_decision, []), do: 1.0
   defp calculate_decision_stability(decision, alternatives) do
     decision_confidence = Map.get(decision, :confidence, 0.5)
     best_alt = find_best_alternative(alternatives)

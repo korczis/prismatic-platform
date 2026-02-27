@@ -105,7 +105,7 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
 
   # PubSub event handlers
   @impl true
-  def handle_info({:run_started, run}, socket) do
+  def handle_info({:run_started, _run}, socket) do
     {:noreply,
      socket
      |> assign(:starting_run, false)
@@ -114,7 +114,7 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
   end
 
   @impl true
-  def handle_info({:run_failed, _run_id, error}, socket) do
+  def handle_info({:run_failed, _run_id, _error}, socket) do
     {:noreply,
      socket
      |> assign(:starting_run, false)

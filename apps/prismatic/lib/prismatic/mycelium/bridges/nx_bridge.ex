@@ -335,7 +335,7 @@ defmodule Prismatic.Mycelium.Bridges.NxBridge do
     end
   end
 
-  def compute(tensor, computation, _opts), do: {:error, {:unknown_computation, computation}}
+  def compute(_tensor, computation, _opts), do: {:error, {:unknown_computation, computation}}
 
   # ============================================================================
   # Public API - Tensor Aggregation
