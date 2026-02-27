@@ -535,6 +535,8 @@ defmodule Prismatic.Umbrella.MixProject do
           prismatic_agents: :permanent,
           prismatic_kernel: :permanent,
           prismatic_presales: :permanent,
+          # AI Router for intelligent model selection and routing
+          prismatic_ai_router: :permanent,
           # Safety monitoring is non-critical for serving requests.
           # :transient prevents QualityFloorGuardian crashes from terminating the entire node.
           prismatic_safety: :transient

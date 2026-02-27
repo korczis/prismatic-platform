@@ -110,7 +110,7 @@ defmodule PrismaticLiveIntelligence.LiveOrchestrator do
     if map_size(state.sessions) >= @max_concurrent_sessions do
       {:reply, {:error, :max_sessions_reached}, state}
     else
-      session_id = UUID.uuid4()
+      session_id = generate_uuid()
       session_state = create_session_state(session_id, config)
 
       # Start monitoring streams based on config
@@ -385,7 +385,7 @@ defmodule PrismaticLiveIntelligence.LiveOrchestrator do
     {:noreply, state}
   end
 
-  defp find_relevant_sessions(sessions, event_data) do
+  defp find_relevant_sessions(sessions, _event_data) do
     # For now, send to all active sessions
     # TODO: Implement smart filtering based on entity matching
     Map.keys(sessions)

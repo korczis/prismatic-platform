@@ -1041,6 +1041,9 @@ defmodule PrismaticWeb.Router do
       # System Command Center - Real-time system monitoring and control
       live "/system/command-center", SystemCommandCenterLive, :index
 
+      # Live Intelligence Command Center - Real-time cross-system intelligence orchestration
+      live "/intelligence/live", Intelligence.LiveCommandCenterLive, :index
+
       # Investigation Intelligence Platform Routes (Note: /investigations is defined earlier at line ~299)
       live "/investigation", InvestigationLive, :index
       live "/investigation/:id", InvestigationLive, :show
@@ -1214,6 +1217,9 @@ defmodule PrismaticWeb.Router do
 
       # AI ASSISTANT - Production-grade AI Assistant with streaming and society integration
       live "/ai-assistant", AiAssistantLive, :index
+
+      # AI ROUTER DASHBOARD - Intelligent AI model routing and adaptive selection
+      live "/ai/dashboard", AI.DashboardLive, :show
 
       # AI DRIFT CALIBRATION LABORATORY - Enterprise-grade drift detection and monitoring
       live "/ai-drift/dashboard", AiDrift.DashboardLive, :index

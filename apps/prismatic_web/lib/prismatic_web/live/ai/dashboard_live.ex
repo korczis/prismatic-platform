@@ -12,8 +12,16 @@ defmodule PrismaticWeb.AI.DashboardLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticAiRouter
   alias Phoenix.PubSub
+
+  # Safe runtime wrapper for optional PrismaticAiRouter module
+  defp safe_call(module, function, args, default) do
+    if Code.ensure_loaded?(module) and function_exported?(module, function, length(args)) do
+      apply(module, function, args)
+    else
+      default
+    end
+  end
 
   @refresh_interval 5_000
   @pubsub_topic "ai_router:dashboard"
@@ -79,7 +87,7 @@ defmodule PrismaticWeb.AI.DashboardLive do
       prompt: "Dashboard test request - #{DateTime.utc_now() |> DateTime.to_iso8601()}"
     }
 
-    case PrismaticAiRouter.route_request(request) do
+    case safe_call(PrismaticAiRouter, :route_request, [request], {:error, :module_not_available}) do
       {:ok, response} ->
         socket = put_flash(socket, :info, "Test successful: #{response.provider}/#{response.model}")
         {:noreply, refresh_dashboard_data(socket)}
@@ -143,7 +151,7 @@ defmodule PrismaticWeb.AI.DashboardLive do
   end
 
   defp load_system_status(socket) do
-    case PrismaticAiRouter.get_status() do
+    case safe_call(PrismaticAiRouter, :get_status, [], {:error, :module_not_available}) do
       {:ok, status} ->
         socket
         |> assign(:status, status)
@@ -163,7 +171,7 @@ defmodule PrismaticWeb.AI.DashboardLive do
       end_time: System.system_time(:millisecond)
     }
 
-    case PrismaticAiRouter.get_analytics(time_range: time_range) do
+    case safe_call(PrismaticAiRouter, :get_analytics, [[time_range: time_range]], {:error, :module_not_available}) do
       {:ok, analytics} ->
         assign(socket, :analytics, analytics)
 
