@@ -115,7 +115,39 @@ defmodule PrismaticAiRouter.AIRouter do
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
-    GenServer.start_link(__MODULE__, opts, name: name)
+
+    case GenServer.start_link(__MODULE__, opts, name: name) do
+      {:ok, pid} = success ->
+        success
+
+      {:error, {:already_started, pid}} ->
+        Logger.info("[AIRouter] Process already running at #{inspect(pid)}, checking health...")
+
+        # Check if the existing process is responsive
+        case GenServer.call(pid, :health_check, 1000) do
+          :ok ->
+            Logger.info("[AIRouter] Existing process is healthy, using it")
+            {:ok, pid}
+
+          _error ->
+            Logger.warning("[AIRouter] Existing process unresponsive, terminating and restarting")
+            Process.exit(pid, :kill)
+            # Wait for process termination with timeout
+            ref = Process.monitor(pid)
+            receive do
+              {:DOWN, ^ref, :process, ^pid, _reason} -> :ok
+            after
+              1000 ->
+                Logger.warning("[AIRouter] Process termination timeout, proceeding anyway")
+                :ok
+            end
+            GenServer.start_link(__MODULE__, opts, name: name)
+        end
+
+      {:error, reason} = error ->
+        Logger.error("[AIRouter] Failed to start: #{inspect(reason)}")
+        error
+    end
   end
 
   @doc """
@@ -350,6 +382,11 @@ defmodule PrismaticAiRouter.AIRouter do
       {:ok, metrics} -> {:reply, {:ok, metrics}, state}
       error -> {:reply, error, state}
     end
+  end
+
+  @impl GenServer
+  def handle_call(:health_check, _from, state) do
+    {:reply, :ok, state}
   end
 
   @impl GenServer
