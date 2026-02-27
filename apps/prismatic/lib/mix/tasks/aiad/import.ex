@@ -90,14 +90,16 @@ defmodule Mix.Tasks.Aiad.Import do
   # Detect AIAD lib path (from umbrella root)
   @aiad_lib_path Path.expand("../../../../../../.aiad/lib", __DIR__)
 
-  # Add AIAD lib to code path
-  Code.prepend_path(@aiad_lib_path)
+  # Add AIAD lib to code path (only if .aiad/lib exists - not present in Docker builds)
+  if File.dir?(@aiad_lib_path) do
+    Code.prepend_path(@aiad_lib_path)
 
-  # Require AIAD modules
-  Code.require_file(Path.join([@aiad_lib_path, "json.ex"]))
-  Code.require_file(Path.join([@aiad_lib_path, "parser.ex"]))
-  Code.require_file(Path.join([@aiad_lib_path, "extractor.ex"]))
-  Code.require_file(Path.join([@aiad_lib_path, "builder.ex"]))
+    # Require AIAD modules
+    for file <- ~w(json.ex parser.ex extractor.ex builder.ex) do
+      path = Path.join(@aiad_lib_path, file)
+      if File.exists?(path), do: Code.require_file(path)
+    end
+  end
 
   # Bridge modules - using app-local versions instead of .aiad versions to avoid duplicate module error
   # Code.require_file(Path.join([@aiad_lib_path, "bridge", "parser.ex"]))

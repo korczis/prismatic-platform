@@ -74,21 +74,22 @@ defmodule Mix.Tasks.Aiad.Status do
   # Detect AIAD lib path (from umbrella root)
   @aiad_lib_path Path.expand("../../../../../../.aiad/lib", __DIR__)
 
-  # Add AIAD lib to code path
-  Code.prepend_path(@aiad_lib_path)
+  # Add AIAD lib to code path (only if .aiad/lib exists - not present in Docker builds)
+  if File.dir?(@aiad_lib_path) do
+    Code.prepend_path(@aiad_lib_path)
 
-  # Require AIAD modules
-  Code.require_file(Path.join([@aiad_lib_path, "json.ex"]))
-  Code.require_file(Path.join([@aiad_lib_path, "parser.ex"]))
-  Code.require_file(Path.join([@aiad_lib_path, "extractor.ex"]))
-  Code.require_file(Path.join([@aiad_lib_path, "builder.ex"]))
-  Code.require_file(Path.join([@aiad_lib_path, "detection.ex"]))
-  Code.require_file(Path.join([@aiad_lib_path, "bootstrap.ex"]))
+    # Require AIAD modules
+    for file <- ~w(json.ex parser.ex extractor.ex builder.ex detection.ex bootstrap.ex) do
+      path = Path.join(@aiad_lib_path, file)
+      if File.exists?(path), do: Code.require_file(path)
+    end
 
-  # Bridge modules
-  Code.require_file(Path.join([@aiad_lib_path, "bridge", "parser.ex"]))
-  Code.require_file(Path.join([@aiad_lib_path, "bridge", "validator.ex"]))
-  Code.require_file(Path.join([@aiad_lib_path, "bridge", "sync.ex"]))
+    # Bridge modules
+    for file <- ~w(parser.ex validator.ex sync.ex) do
+      path = Path.join([@aiad_lib_path, "bridge", file])
+      if File.exists?(path), do: Code.require_file(path)
+    end
+  end
 
   alias AIAD.Bridge.{Parser, Validator, Sync}
 
