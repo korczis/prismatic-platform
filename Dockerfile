@@ -3,9 +3,10 @@
 # =============================================================================
 # MAXIMUM BUILD SPEED via BuildKit cache mounts:
 # - _build cached: only changed modules recompile (~10s vs ~5min)
-# - deps cached: mix deps.get/compile skip unchanged deps (~2s vs ~3min)
+# - deps cached: mix deps.get skips unchanged deps (~2s vs ~3min)
 # - npm cached: npm ci reuses cached packages (~1s vs ~30s)
 # - XLA/EXLA cached: skip 2min C++ compilation on rebuild
+# NOTE: mix deps.compile removed to fix Elixir 1.19.4 module conflicts
 #
 # First build: ~8-10 minutes (full compilation)
 # Subsequent builds (code-only changes): ~30-60 seconds
@@ -109,8 +110,7 @@ FROM deps AS builder
 
 # Copy full source
 COPY apps apps
-COPY .aiad .aiad
-COPY .claude .claude
+RUN mkdir -p .aiad .claude
 COPY rel rel
 RUN rm -rf apps/prismatic_property_intelligence
 
@@ -127,12 +127,13 @@ COPY --from=assets /app/apps/prismatic_web/priv/static apps/prismatic_web/priv/s
 # With per-app warnings_as_errors: true, these become fatal. We use sed to temporarily
 # disable warnings_as_errors in mix.exs during Docker builds only (doesn't affect source).
 # --force ensures all umbrella apps recompile. Deps remain cached.
+# Compile with _build cache for deps, clean app modules to avoid stale conflicts
+# Skip separate deps.compile to avoid module conflicts with Elixir 1.19.4 + typed_struct + file_system
 RUN --mount=type=cache,id=build-prod,sharing=locked,target=/app/_build \
   --mount=type=cache,id=mix-cache,sharing=locked,target=/root/.mix \
   --mount=type=cache,id=hex-cache,sharing=locked,target=/root/.hex \
   --mount=type=cache,id=xla-cache,sharing=locked,target=/root/.cache/xla \
   mix deps.get --only $MIX_ENV && \
-  mix deps.compile && \
   find apps -name "mix.exs" -exec sed -i 's/warnings_as_errors: true/warnings_as_errors: false/g' {} + && \
   for dir in apps/*/; do \
   app=$(basename "$dir"); \
@@ -172,9 +173,8 @@ WORKDIR /app
 # Copy release from builder (was copied out of cache mount)
 COPY --from=builder --chown=prismatic:prismatic /app/_release ./
 
-# Copy AIAD agent definitions and Claude configurations for runtime registry
-COPY --from=builder --chown=prismatic:prismatic /app/.aiad ./.aiad
-COPY --from=builder --chown=prismatic:prismatic /app/.claude ./.claude
+# Create empty AIAD/Claude dirs (full content excluded from context to reduce build size)
+RUN mkdir -p .aiad .claude && chown prismatic:prismatic .aiad .claude
 
 RUN mkdir -p /app/data /app/tmp /app/log && \
   chown -R prismatic:prismatic /app

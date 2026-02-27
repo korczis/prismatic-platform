@@ -24,8 +24,8 @@ garden/
 _build/
 deps/
 
-# Lean4 verification artifacts (7.1GB)
-apps/prismatic_lean/prismatic_verification/
+# Lean4 verification artifacts (7.1GB) - EXCLUDE ALL
+apps/prismatic_lean/
 
 # Sites (522MB) - excluded first, selectively re-included below
 sites/
@@ -48,6 +48,9 @@ apps/*/test/
 
 # Claude session data (108MB)
 .claude/
+
+# Emergency backups (1.4GB)
+.emergency_backups/
 
 # ==============================================================================
 # DEVELOPMENT FILES
@@ -205,13 +208,15 @@ scripts/
 # ==============================================================================
 # NOTE: These MUST come AFTER the exclusions they override
 
-# AIAD directory (required by Dockerfile COPY .aiad .aiad)
-!.aiad/
-!.aiad/**
+# AIAD directory - EXCLUDED to reduce context size (~50MB)
+# Runtime creates empty placeholders instead
+# !.aiad/
+# !.aiad/**
 
-# Claude directory (required by Dockerfile COPY .claude .claude)
-!.claude/
-!.claude/**
+# Claude directory - EXCLUDED to reduce context size (~108MB)
+# Runtime creates empty placeholders instead
+# !.claude/
+# !.claude/**
 
 # Config files needed for build
 !config/config.exs
@@ -263,20 +268,18 @@ apps/prismatic_web/assets/node_modules/**
 !escript/
 !escript/**
 
-# Promo site source only (for Zola build in Docker)
-# Only need: content/, templates/, static/, config.toml, package.json, package-lock.json,
-# tailwind.config.js, postcss.config.js
-!sites/promo/content/
-!sites/promo/content/**
-!sites/promo/templates/
-!sites/promo/templates/**
-!sites/promo/static/
-!sites/promo/static/**
-!sites/promo/config.toml
-!sites/promo/package.json
-!sites/promo/package-lock.json
-!sites/promo/tailwind.config.js
-!sites/promo/postcss.config.js
+# Promo site source - EXCLUDED (promo build disabled in Dockerfile, deployed separately)
+# !sites/promo/content/
+# !sites/promo/content/**
+# !sites/promo/templates/
+# !sites/promo/templates/**
+# !sites/promo/static/
+# !sites/promo/static/**
+# !sites/promo/config.toml
+# !sites/promo/package.json
+# !sites/promo/package-lock.json
+# !sites/promo/tailwind.config.js
+# !sites/promo/postcss.config.js
 # Explicitly exclude promo build outputs (Docker does NOT respect .gitignore)
 sites/promo/public/
 sites/promo/public/**
