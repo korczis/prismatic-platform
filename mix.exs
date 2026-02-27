@@ -537,7 +537,14 @@ defmodule Prismatic.Umbrella.MixProject do
           prismatic_presales: :permanent,
           # Safety monitoring is non-critical for serving requests.
           # :transient prevents QualityFloorGuardian crashes from terminating the entire node.
-          prismatic_safety: :transient
+          prismatic_safety: :transient,
+          # EXLA NIF requires libexla.so not available in production.
+          # Set EXLA, XLA, and all apps with optional EXLA dependency to :none.
+          # Nx falls back to BinaryBackend automatically.
+          exla: :none,
+          xla: :none,
+          prismatic_3nl: :none,
+          prismatic_property_intelligence: :none
         ],
         version: "0.3.0",
         steps: [:assemble, :tar],
