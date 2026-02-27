@@ -150,6 +150,8 @@ RUN --mount=type=cache,id=build-prod,sharing=locked,target=/app/_build \
   mv /tmp/exla_priv _build/prod/lib/exla/priv 2>/dev/null || mkdir -p _build/prod/lib/exla/priv; \
   fi && \
   mix release prismatic --overwrite && \
+  rm -rf _build/prod/rel/prismatic/lib/exla-* && \
+  rm -rf _build/prod/rel/prismatic/lib/xla-* && \
   cp -r _build/prod/rel/prismatic /app/_release
 
 # =============================================================================
