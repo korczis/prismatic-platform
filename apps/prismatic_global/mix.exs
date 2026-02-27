@@ -20,13 +20,6 @@ defmodule PrismaticGlobal.MixProject do
 
       # Testing
       test_coverage: [tool: ExCoveralls],
-      preferred_cli_env: [
-        coveralls: :test,
-        "coveralls.detail": :test,
-        "coveralls.post": :test,
-        "coveralls.html": :test,
-        "coveralls.cobertura": :test
-      ],
       dialyzer: [
         plt_file: {:no_warn, "../../priv/plts/dialyzer.plt"},
         plt_add_apps: [:mix, :ex_unit],
@@ -100,6 +93,18 @@ defmodule PrismaticGlobal.MixProject do
     ]
   end
 
+  def cli do
+    [
+      preferred_envs: [
+        coveralls: :test,
+        "coveralls.detail": :test,
+        "coveralls.post": :test,
+        "coveralls.html": :test,
+        "coveralls.cobertura": :test
+      ]
+    ]
+  end
+
   def application do
     [
       mod: {PrismaticGlobal.Application, []},
@@ -148,10 +153,10 @@ defmodule PrismaticGlobal.MixProject do
       {:mox, "~> 1.1", only: [:test]},
       {:bypass, "~> 2.1", only: [:test]},
       {:excoveralls, "~> 0.18", only: [:test]},
-      {:stream_data, "~> 1.1", only: [:test]},
+      {:stream_data, "~> 1.1", only: [:test, :dev]},
 
       # Development
-      {:dialyxir, "~> 1.4", only: [:dev], runtime: false},
+      {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
       {:ex_doc, "~> 0.34", only: [:dev], runtime: false},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
 
