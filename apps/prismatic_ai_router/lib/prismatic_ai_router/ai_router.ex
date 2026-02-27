@@ -205,14 +205,25 @@ defmodule PrismaticAiRouter.AIRouter do
 
   @impl GenServer
   def init(opts) do
-    # Create ETS table for metrics storage
-    metrics_table = :ets.new(:ai_router_metrics, [
-      :set,
-      :public,
-      :named_table,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    # Create ETS table for metrics storage (idempotent - may already exist from PerformanceTracker)
+    metrics_table =
+      case :ets.info(:ai_router_metrics) do
+        :undefined ->
+          try do
+            :ets.new(:ai_router_metrics, [
+              :set,
+              :public,
+              :named_table,
+              read_concurrency: true,
+              write_concurrency: true
+            ])
+          rescue
+            ArgumentError -> :ai_router_metrics
+          end
+
+        _info ->
+          :ai_router_metrics
+      end
 
     # Load configuration
     config = load_configuration(opts)

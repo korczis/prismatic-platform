@@ -283,30 +283,10 @@ defmodule PrismaticAiRouter.PerformanceTracker do
 
   @impl GenServer
   def init(opts) do
-    # Create ETS tables
-    metrics_table = :ets.new(@metrics_table, [
-      :set,
-      :public,
-      :named_table,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
-
-    aggregates_table = :ets.new(@aggregates_table, [
-      :set,
-      :public,
-      :named_table,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
-
-    trends_table = :ets.new(@trends_table, [
-      :set,
-      :public,
-      :named_table,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    # Create ETS tables (idempotent - safe if tables already exist)
+    metrics_table = ensure_ets_table(@metrics_table)
+    aggregates_table = ensure_ets_table(@aggregates_table)
+    trends_table = ensure_ets_table(@trends_table)
 
     config = %{
       aggregation_interval_ms: Keyword.get(opts, :aggregation_interval_ms, 60_000),
@@ -467,6 +447,26 @@ defmodule PrismaticAiRouter.PerformanceTracker do
   end
 
   # Private Implementation
+
+  defp ensure_ets_table(name) do
+    case :ets.info(name) do
+      :undefined ->
+        try do
+          :ets.new(name, [
+            :set,
+            :public,
+            :named_table,
+            read_concurrency: true,
+            write_concurrency: true
+          ])
+        rescue
+          ArgumentError -> name
+        end
+
+      _info ->
+        name
+    end
+  end
 
   defp perform_metric_aggregation(state) do
     current_time = System.system_time(:millisecond)
