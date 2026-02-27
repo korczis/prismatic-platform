@@ -430,7 +430,7 @@ defmodule PrismaticTelemetry.EnterpriseMonitoring do
     overall_health = calculate_overall_health(updated_components)
 
     # Update monitoring stats
-    total_checks = length(component_results)
+    total_checks = map_size(component_results)
     failed_checks = Enum.count(component_results, fn {_id, result} -> result.status != :healthy end)
 
     new_monitoring_stats = %{state.monitoring_stats |

@@ -95,8 +95,14 @@ defmodule AiDrift.Production.MonitoringDashboard do
       compliance_metrics: collect_compliance_metrics()
     }
 
-    # Store in ETS for fast access
-    :ets.insert(@metrics_table, {:latest, refreshed_metrics})
+    # Store in ETS for fast access (create table if missing)
+    ensure_metrics_table_exists()
+
+    try do
+      :ets.insert(@metrics_table, {:latest, refreshed_metrics})
+    rescue
+      ArgumentError -> :ok
+    end
 
     # Return updated state
     Map.merge(current_state, refreshed_metrics)
@@ -178,9 +184,9 @@ defmodule AiDrift.Production.MonitoringDashboard do
 
   @impl true
   def init(_opts) do
-    # Create ETS tables for metrics storage
-    :ets.new(@metrics_table, [:named_table, :set, :public, {:read_concurrency, true}])
-    :ets.new(@alerts_table, [:named_table, :ordered_set, :public, {:read_concurrency, true}])
+    # Create ETS tables for metrics storage (idempotent)
+    ensure_metrics_table_exists()
+    ensure_alerts_table_exists()
 
     # Subscribe to telemetry events
     attach_telemetry_handlers()
@@ -377,6 +383,32 @@ defmodule AiDrift.Production.MonitoringDashboard do
 
   # Private Functions
 
+  defp ensure_metrics_table_exists do
+    case :ets.info(@metrics_table) do
+      :undefined ->
+        try do
+          :ets.new(@metrics_table, [:named_table, :set, :public, {:read_concurrency, true}])
+        rescue
+          ArgumentError -> :ok
+        end
+      _ ->
+        :ok
+    end
+  end
+
+  defp ensure_alerts_table_exists do
+    case :ets.info(@alerts_table) do
+      :undefined ->
+        try do
+          :ets.new(@alerts_table, [:named_table, :ordered_set, :public, {:read_concurrency, true}])
+        rescue
+          ArgumentError -> :ok
+        end
+      _ ->
+        :ok
+    end
+  end
+
   defp get_system_health do
     %{
       status: :healthy,
@@ -434,6 +466,7 @@ defmodule AiDrift.Production.MonitoringDashboard do
   end
 
   defp get_active_alerts do
+    ensure_alerts_table_exists()
     :ets.select(@alerts_table, [
       {{:"$1", :"$2"}, [
         {:==, {:map_get, :status, :"$2"}, :active}
@@ -570,6 +603,7 @@ defmodule AiDrift.Production.MonitoringDashboard do
       timestamp: System.monotonic_time(:millisecond)
     }
 
+    ensure_metrics_table_exists()
     :ets.insert(@metrics_table, {{:decision_metrics, System.unique_integer()}, aggregated})
   end
 
@@ -582,11 +616,13 @@ defmodule AiDrift.Production.MonitoringDashboard do
   end
 
   defp store_deployment_metric(metric) do
+    ensure_metrics_table_exists()
     key = {:deployment_metric, System.unique_integer()}
     :ets.insert(@metrics_table, {key, metric})
   end
 
   defp store_config_metric(metric) do
+    ensure_metrics_table_exists()
     key = {:config_metric, System.unique_integer()}
     :ets.insert(@metrics_table, {key, metric})
   end
@@ -601,6 +637,7 @@ defmodule AiDrift.Production.MonitoringDashboard do
     }
 
     # Store for analysis
+    ensure_metrics_table_exists()
     :ets.insert(@metrics_table, {{:telemetry_event, System.unique_integer()}, processed})
 
     processed
@@ -664,6 +701,7 @@ defmodule AiDrift.Production.MonitoringDashboard do
   end
 
   defp store_alert(alert) do
+    ensure_alerts_table_exists()
     :ets.insert(@alerts_table, {alert.timestamp, alert})
   end
 
