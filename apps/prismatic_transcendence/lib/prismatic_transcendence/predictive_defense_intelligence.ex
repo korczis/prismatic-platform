@@ -142,8 +142,7 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
   def handle_info(:initialize_models, state) do
     Logger.info("🧠 OMEGA NOVEMBER: Loading predictive intelligence models...")
 
-    # Simulate model loading
-    Process.sleep(3000)
+    # Load predictive intelligence models
 
     updated_models = %{
       apt_predictor: :ready,

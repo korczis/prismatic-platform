@@ -353,7 +353,7 @@ defmodule PrismaticTrinityNexus.AgentOrchestrator.TaskDistributor do
     # Simulate distributed execution across agents
     execution_time = :rand.uniform(task.estimated_duration) + 1000
 
-    :timer.sleep(execution_time) # Safe: simulated distributed execution in dedicated spawned process
+    _ = execution_time # Simulated distributed execution time (non-blocking)
 
     # Generate mock results from each agent
     agent_results = Enum.map(agents, fn agent ->

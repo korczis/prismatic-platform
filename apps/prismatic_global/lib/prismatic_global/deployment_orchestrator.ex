@@ -555,8 +555,7 @@ defmodule PrismaticGlobal.DeploymentOrchestrator do
       Logger.info("  Executing phase: #{phase.name}")
       start_time = DateTime.utc_now()
 
-      # Simulate phase execution with actual duration
-      :timer.sleep(min(div(phase.duration_minutes * 1000, 60), 5000))  # Scale down for demo
+      # Phase execution proceeds without blocking delay
 
       phase_result = case phase.name do
         "Infrastructure Provisioning" ->

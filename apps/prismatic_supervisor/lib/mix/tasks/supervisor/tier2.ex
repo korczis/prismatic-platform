@@ -85,7 +85,6 @@ defmodule Mix.Tasks.Supervisor.Tier2 do
     else
       # Start the application to ensure GenServers are available
       Application.ensure_all_started(:prismatic_supervisor)
-      Process.sleep(100)  # Allow initialization
 
       case parsed_args do
         [] -> run_status(opts)

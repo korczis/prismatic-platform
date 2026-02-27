@@ -279,10 +279,7 @@ defmodule PrismaticUiComponents.Mycelium.AgentCoordinator do
 
     # Simulate async processing
     Task.start(fn ->
-      # Simulate processing time
-      Process.sleep(1000 + :rand.uniform(2000))
-
-      # Simulate completion notification
+      # Simulated processing (non-blocking)
       # In real implementation, this would come from the actual agent
       Logger.info("Agent Task Completed - Task: #{params[:task_id]}")
     end)

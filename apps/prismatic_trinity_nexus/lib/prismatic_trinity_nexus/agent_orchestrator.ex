@@ -376,8 +376,7 @@ defmodule PrismaticTrinityNexus.AgentOrchestrator do
     # Simulate agent task execution
     # In production, this would dispatch to actual AIAD agents
 
-    processing_time = :rand.uniform(2000) + 500 # 500ms to 2.5s
-    Process.sleep(processing_time)
+    processing_time = :rand.uniform(2000) + 500 # 500ms to 2.5s simulated
 
     mock_result = generate_mock_agent_result(agent, task_type, task_params)
 

@@ -131,8 +131,7 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
   def handle_info(:initialize_orchestration, state) do
     Logger.info("🎭 OMEGA NOVEMBER: Initializing security orchestration systems...")
 
-    # Simulate system initialization
-    Process.sleep(2500)
+    # Initialize orchestration systems
 
     updated_coordination_systems = %{
       threat_detection: :ready,

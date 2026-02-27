@@ -428,9 +428,8 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
         {:osint_execution_started, tool.slug, "run_#{:rand.uniform(10000)}"}
       )
 
-      # Simulate progress updates
+      # Broadcast progress updates (simulation, non-blocking)
       for progress <- [25, 50, 75, 100] do
-        Process.sleep(500 + :rand.uniform(1000))
         Phoenix.PubSub.broadcast(
           PrismaticOsintCore.PubSub,
           "osint:execution:#{session_id}",
@@ -483,9 +482,8 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
           {:dd_pipeline_started, entity_data}
         )
 
-        # Simulate DD pipeline execution
+        # Broadcast DD pipeline progress (simulation, non-blocking)
         for progress <- [20, 40, 60, 80, 100] do
-          Process.sleep(800)
           Phoenix.PubSub.broadcast(
             Prismatic.PubSub,
             "dd:pipeline:#{socket.assigns.session_id}",
@@ -533,9 +531,8 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
         {:academy_generation_started, case_template}
       )
 
-      # Simulate case generation
+      # Broadcast case generation progress (simulation, non-blocking)
       for progress <- [30, 60, 90, 100] do
-        Process.sleep(600)
         Phoenix.PubSub.broadcast(
           Prismatic.PubSub,
           "academy:generation:#{socket.assigns.session_id}",

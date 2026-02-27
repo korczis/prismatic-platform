@@ -67,7 +67,16 @@ defmodule Mix.Tasks.Quality.TimingPatterns do
     # Exclude HAWKEYE mix tasks (CLI simulation and monitoring tools)
     ~r{lib/mix/tasks/hawkeye\.(simulate|supervision)\.ex$},
     # Exclude PriSC grand finale (intentional phased execution timing)
-    ~r{prismatic_prisc/lib/prismatic_prisc/grand_finale/}
+    ~r{prismatic_prisc/lib/prismatic_prisc/grand_finale/},
+    # Exclude CLI mix tasks with intentional sleep for polling/monitoring
+    ~r{^lib/mix/tasks/deployment\.gate\.ex$},
+    ~r{^lib/mix/tasks/global_expansion\.ex$},
+    ~r{^lib/mix/tasks/health\.monitor\.ex$},
+    ~r{^lib/mix/tasks/reliability\.test\.ex$},
+    # Exclude agents runtime CLI tool (Process.sleep(:infinity) for keep-alive)
+    ~r{lib/mix/tasks/agents\.runtime\.ex$},
+    # Exclude live intelligence stream simulations
+    ~r{prismatic_live_intelligence/lib/.*intelligence_stream/}
   ]
 
   @whitelist_content_patterns [

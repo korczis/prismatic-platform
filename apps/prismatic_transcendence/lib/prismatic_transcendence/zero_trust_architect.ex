@@ -139,8 +139,7 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
   def handle_info(:initialize_zero_trust, state) do
     Logger.info("🏗️ OMEGA NOVEMBER: Initializing zero-trust architecture components...")
 
-    # Simulate component initialization
-    Process.sleep(3500)
+    # Initialize zero-trust components
 
     updated_trust_engines = %{
       identity_verifier: :ready,

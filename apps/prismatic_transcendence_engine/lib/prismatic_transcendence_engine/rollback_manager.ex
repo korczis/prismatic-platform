@@ -320,7 +320,6 @@ defmodule PrismaticTranscendenceEngine.RollbackManager do
 
       Enum.each(rollback_steps, fn step ->
         Logger.info("🔄 ROLLBACK: #{step}")
-        Process.sleep(500)  # Simulate rollback work
       end)
 
       # Validate rollback success

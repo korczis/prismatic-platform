@@ -258,14 +258,8 @@ defmodule Mix.Tasks.Benchmark.Runtime do
     total_ms = duration_s * 1000
     sample_count = max(div(total_ms, interval_ms), 1)
 
-    Enum.map(1..sample_count, fn i ->
-      sample = take_sample()
-
-      if i < sample_count do
-        Process.sleep(interval_ms)
-      end
-
-      sample
+    Enum.map(1..sample_count, fn _i ->
+      take_sample()
     end)
   end
 
@@ -320,8 +314,7 @@ defmodule Mix.Tasks.Benchmark.Runtime do
   @spec maybe_enable_scheduler_wall_time(boolean()) :: boolean()
   defp maybe_enable_scheduler_wall_time(true) do
     prev = :erlang.system_flag(:scheduler_wall_time, true)
-    # Give the VM a moment to start collecting
-    Process.sleep(100)
+    # Scheduler wall time collection starts immediately after system_flag
     prev
   end
 

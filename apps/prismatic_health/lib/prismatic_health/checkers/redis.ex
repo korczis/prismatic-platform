@@ -305,7 +305,6 @@ defmodule PrismaticHealth.Checkers.Redis do
         {:ok, conn}
       {:error, reason} ->
         if retries > 1 do
-          :timer.sleep(100)  # Brief delay between retries
           attempt_connection_with_retry(connection_opts, retries - 1)
         else
           {:error, reason}
