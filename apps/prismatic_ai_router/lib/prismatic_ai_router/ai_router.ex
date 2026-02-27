@@ -246,29 +246,24 @@ defmodule PrismaticAiRouter.AIRouter do
       circuit_breaker: circuit_breaker
     }
 
-    # Start subsystems
-    case start_subsystems(state) do
-      {:ok, updated_state} ->
-        # Schedule background processes
-        schedule_health_check()
-        schedule_metrics_aggregation()
-        schedule_adaptive_learning()
+    # Connect to subsystems (already started by Application supervisor)
+    {:ok, updated_state} = start_subsystems(state)
 
-        Logger.info("[AIRouter] Started successfully with #{map_size(updated_state.providers)} providers")
+    # Schedule background processes
+    schedule_health_check()
+    schedule_metrics_aggregation()
+    schedule_adaptive_learning()
 
-        # Emit startup telemetry
-        :telemetry.execute(
-          [:prismatic_ai_router, :startup, :complete],
-          %{timestamp: System.system_time()},
-          %{providers: map_size(updated_state.providers)}
-        )
+    Logger.info("[AIRouter] Started successfully with #{map_size(updated_state.providers)} providers")
 
-        {:ok, updated_state}
+    # Emit startup telemetry
+    :telemetry.execute(
+      [:prismatic_ai_router, :startup, :complete],
+      %{timestamp: System.system_time()},
+      %{providers: map_size(updated_state.providers)}
+    )
 
-      {:error, reason} ->
-        Logger.error("[AIRouter] Failed to start: #{inspect(reason)}")
-        {:stop, reason}
-    end
+    {:ok, updated_state}
   end
 
   @impl GenServer
@@ -670,27 +665,39 @@ defmodule PrismaticAiRouter.AIRouter do
   end
 
   defp start_subsystems(state) do
-    with {:ok, performance_tracker} <- PerformanceTracker.start_link([]),
-         {:ok, adaptive_selector} <- AdaptiveSelector.start_link([]),
-         {:ok, provider_manager} <- ProviderManager.start_link(state.config.providers),
-         {:ok, analytics} <- Analytics.start_link([]) do
+    # Subsystems are already started by the Application supervisor as sibling processes.
+    # Look them up by registered name instead of starting new instances.
+    performance_tracker = find_or_start(PerformanceTracker, [])
+    adaptive_selector = find_or_start(AdaptiveSelector, [])
+    provider_manager = find_or_start(ProviderManager, state.config.providers)
+    analytics = find_or_start(Analytics, [])
 
-      updated_state = %{state |
-        performance_tracker: performance_tracker,
-        adaptive_selector: adaptive_selector,
-        provider_manager: provider_manager,
-        analytics: analytics
-      }
+    updated_state = %{state |
+      performance_tracker: performance_tracker,
+      adaptive_selector: adaptive_selector,
+      provider_manager: provider_manager,
+      analytics: analytics
+    }
 
-      # Monitor subsystem processes
-      Process.monitor(performance_tracker)
-      Process.monitor(adaptive_selector)
-      Process.monitor(provider_manager)
-      Process.monitor(analytics)
+    # Monitor subsystem processes
+    Process.monitor(performance_tracker)
+    Process.monitor(adaptive_selector)
+    Process.monitor(provider_manager)
+    Process.monitor(analytics)
 
-      {:ok, updated_state}
-    else
-      error -> error
+    {:ok, updated_state}
+  end
+
+  defp find_or_start(module, opts) do
+    case Process.whereis(module) do
+      nil ->
+        case module.start_link(opts) do
+          {:ok, pid} -> pid
+          {:error, {:already_started, pid}} -> pid
+        end
+
+      pid ->
+        pid
     end
   end
 

@@ -166,7 +166,7 @@ primary_region = 'fra'
 # Process Groups Configuration
 # =============================================================================
 [processes]
-  app = '/app/bin/prismatic start'
+  app = '/app/bin/server'
 
 # =============================================================================
 # VM Configuration (Production Optimized)
