@@ -133,9 +133,6 @@ variables:
   OPENAI_API_KEY: "test-api-key"
   ANTHROPIC_API_KEY: "test-api-key"
 
-default:
-  image: elixir:1.17-otp-27
-
 # =============================================================================
 # ARCHER SUPREME ULTRA WARMUP v6 (Revolutionary Performance)
 # =============================================================================
