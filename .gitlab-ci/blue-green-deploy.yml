@@ -88,25 +88,9 @@ deploy:blue-green:preflight:
       # Capture current state for rollback
       echo "--- Capturing Current State ---"
       mkdir -p blue_green_checkpoint
-
       CURRENT_GREEN_VERSION=$(flyctl releases list --app $GREEN_APP --json 2>/dev/null | jq -r '.[0].version // "unknown"')
       CURRENT_BLUE_VERSION=$(flyctl releases list --app $BLUE_APP --json 2>/dev/null | jq -r '.[0].version // "unknown"')
-
-      cat > blue_green_checkpoint/state.json << BG_EOF
-      {
-        "pipeline_id": "${CI_PIPELINE_ID}",
-        "commit_sha": "${CI_COMMIT_SHA}",
-        "commit_short": "${CI_COMMIT_SHORT_SHA}",
-        "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-        "domain": "$DOMAIN",
-        "green_app": "$GREEN_APP",
-        "blue_app": "$BLUE_APP",
-        "green_version": "$CURRENT_GREEN_VERSION",
-        "blue_version": "$CURRENT_BLUE_VERSION",
-        "domain_status": "$DOMAIN_STATUS"
-      }
-      BG_EOF
-
+      echo "{\"pipeline_id\":\"${CI_PIPELINE_ID}\",\"commit_sha\":\"${CI_COMMIT_SHA}\",\"green_version\":\"$CURRENT_GREEN_VERSION\",\"blue_version\":\"$CURRENT_BLUE_VERSION\"}" > blue_green_checkpoint/state.json
       echo "State captured to blue_green_checkpoint/state.json"
       echo "Green version: $CURRENT_GREEN_VERSION"
       echo "Blue version: $CURRENT_BLUE_VERSION"

@@ -29,9 +29,9 @@ include:
   - local: '.gitlab-ci/test.yml'
   - local: '.gitlab-ci/integration.yml'
   - local: '.gitlab-ci/deploy.yml'                  # Legacy deployment (API only)
-  - local: '.gitlab-ci/blue-green-deploy.yml'     # ZERO-DOWNTIME Blue-Green deployment for main platform
+  # - local: '.gitlab-ci/blue-green-deploy.yml'     # ZERO-DOWNTIME Blue-Green deployment for main platform - TEMPORARILY DISABLED
   - local: '.gitlab-ci/ultra-monitoring.yml'    # Replaces monitoring.yml
-  - local: '.gitlab-ci/ultra-performance.yml'  # PHASE 4: DevOps Excellence <5min pipeline
+  # - local: '.gitlab-ci/ultra-performance.yml'  # PHASE 4: DevOps Excellence <5min pipeline - TEMPORARILY DISABLED
   - local: '.gitlab-ci/evolution.yml'
   # ELIMINATED: six-sigma.yml (merged into ultra-quality.yml)
   # ELIMINATED: quality-gates.yml (merged into ultra-quality.yml)

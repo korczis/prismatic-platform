@@ -132,10 +132,5 @@ warmup:plt:
 # -----------------------------------------------------------------------------
 # Warmup Stage Definition
 # -----------------------------------------------------------------------------
-# Ensure warmup stage exists and runs before other stages
-stages:
-  - warmup
-  - quality
-  - test
-  - integration
-  - deploy
+# Note: Stages are defined in the main .gitlab-ci.yml file
+# Warmup jobs use the .pre stage

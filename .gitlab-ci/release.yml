@@ -469,7 +469,7 @@ verify:release:
 # =============================================================================
 
 notify:release:
-  stage: notify
+  stage: audit
   image: curlimages/curl:latest
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
