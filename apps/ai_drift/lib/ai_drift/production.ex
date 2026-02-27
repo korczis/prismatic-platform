@@ -174,10 +174,10 @@ defmodule AiDrift.Production do
 
   @impl true
   def init(config) do
-    # Initialize ETS tables for hot configuration
-    :ets.new(:ai_drift_policies, [:named_table, :set, :public, {:read_concurrency, true}])
-    :ets.new(:ai_drift_cache, [:named_table, :set, :public, {:read_concurrency, true}])
-    :ets.new(:ai_drift_metrics, [:named_table, :set, :public, {:read_concurrency, true}])
+    # Initialize ETS tables for hot configuration (idempotent)
+    ensure_ets_table(:ai_drift_policies)
+    ensure_ets_table(:ai_drift_cache)
+    ensure_ets_table(:ai_drift_metrics)
 
     # Start telemetry collection
     attach_telemetry()
@@ -410,6 +410,16 @@ defmodule AiDrift.Production do
   end
 
   # Private Functions
+
+  defp ensure_ets_table(name) do
+    case :ets.whereis(name) do
+      :undefined ->
+        :ets.new(name, [:named_table, :set, :public, {:read_concurrency, true}])
+
+      _ref ->
+        name
+    end
+  end
 
   defp generate_deployment_id do
     "dep_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))

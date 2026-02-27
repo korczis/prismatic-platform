@@ -195,6 +195,7 @@ defmodule PrismaticSystem.PersistentStore do
         events_stored: 0,
         events_ignored: 0,
         events_cleaned: 0,
+        storage_errors: 0,
         storage_size: 0,
         last_cleanup: System.system_time(:millisecond),
         last_reset: System.system_time(:millisecond)
@@ -454,7 +455,7 @@ defmodule PrismaticSystem.PersistentStore do
   defp format_reason_for_storage(reason), do: inspect(reason, limit: 500, printable_limit: 500)
 
   defp increment_stat(stats, key, amount \\ 1) do
-    Map.update!(stats, key, &(&1 + amount))
+    Map.update(stats, key, amount, &(&1 + amount))
   end
 
   # Mnesia backend implementation functions
