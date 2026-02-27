@@ -93,7 +93,6 @@ defmodule Mix.Tasks.Quality.OsintGates do
 
     # Start application
     Mix.Task.run("app.start", [])
-    Process.sleep(300)
 
     case opts do
       [coverage: true] -> run_coverage_gates(opts)

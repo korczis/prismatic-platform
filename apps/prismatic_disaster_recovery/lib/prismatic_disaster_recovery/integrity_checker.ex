@@ -280,7 +280,7 @@ defmodule PrismaticDisasterRecovery.IntegrityChecker do
 
       result = %{
         id: check_operation.id,
-        operation_id: check_operation[:operation_id] || check_operation[:backup_id],
+        operation_id: Map.get(check_operation, :operation_id) || Map.get(check_operation, :backup_id),
         status: overall_status,
         checks_performed: check_operation.check_types,
         results: check_results,
@@ -301,7 +301,7 @@ defmodule PrismaticDisasterRecovery.IntegrityChecker do
 
         result = %{
           id: check_operation.id,
-          operation_id: check_operation[:operation_id] || check_operation[:backup_id],
+          operation_id: Map.get(check_operation, :operation_id) || Map.get(check_operation, :backup_id),
           status: :failed,
           checks_performed: [],
           results: %{},
@@ -318,7 +318,7 @@ defmodule PrismaticDisasterRecovery.IntegrityChecker do
     Logger.debug("Performing checksum verification")
 
     # Get backup metadata (would query from database in real implementation)
-    {:ok, metadata} = get_backup_metadata(check_operation[:operation_id] || check_operation[:backup_id])
+    {:ok, metadata} = get_backup_metadata(Map.get(check_operation, :operation_id) || Map.get(check_operation, :backup_id))
 
     case verify_file_checksum(metadata.file_path, metadata.checksum) do
       :ok ->
@@ -338,7 +338,7 @@ defmodule PrismaticDisasterRecovery.IntegrityChecker do
   defp perform_check(:accessibility, check_operation) do
     Logger.debug("Performing accessibility check")
 
-    {:ok, metadata} = get_backup_metadata(check_operation[:operation_id] || check_operation[:backup_id])
+    {:ok, metadata} = get_backup_metadata(Map.get(check_operation, :operation_id) || Map.get(check_operation, :backup_id))
 
     case test_file_accessibility(metadata.file_path) do
       :ok ->
@@ -352,7 +352,7 @@ defmodule PrismaticDisasterRecovery.IntegrityChecker do
   defp perform_check(:metadata, check_operation) do
     Logger.debug("Performing metadata validation")
 
-    {:ok, metadata} = get_backup_metadata(check_operation[:operation_id] || check_operation[:backup_id])
+    {:ok, metadata} = get_backup_metadata(Map.get(check_operation, :operation_id) || Map.get(check_operation, :backup_id))
 
     case validate_backup_metadata(metadata) do
       :ok ->
@@ -366,7 +366,7 @@ defmodule PrismaticDisasterRecovery.IntegrityChecker do
   defp perform_check(:consistency, check_operation) do
     Logger.debug("Performing consistency check")
 
-    {:ok, metadata} = get_backup_metadata(check_operation[:operation_id] || check_operation[:backup_id])
+    {:ok, metadata} = get_backup_metadata(Map.get(check_operation, :operation_id) || Map.get(check_operation, :backup_id))
     {:ok, validation_result} = perform_consistency_validation(metadata)
 
     if validation_result.consistent do
@@ -380,7 +380,7 @@ defmodule PrismaticDisasterRecovery.IntegrityChecker do
     Logger.debug("Performing restore test")
 
     # This is a more invasive check that actually tests restoration
-    {:ok, metadata} = get_backup_metadata(check_operation[:operation_id] || check_operation[:backup_id])
+    {:ok, metadata} = get_backup_metadata(Map.get(check_operation, :operation_id) || Map.get(check_operation, :backup_id))
 
     case perform_test_restoration(metadata) do
       {:ok, test_result} ->
@@ -477,8 +477,7 @@ defmodule PrismaticDisasterRecovery.IntegrityChecker do
   defp perform_consistency_validation(metadata) do
     Logger.debug("Performing consistency validation for #{metadata.operation_id}")
 
-    # Simulate consistency validation
-    :timer.sleep(1000)
+    # Simulate consistency validation (async in production)
 
     # Check if backup is self-consistent
     consistency_checks = [
@@ -533,8 +532,6 @@ defmodule PrismaticDisasterRecovery.IntegrityChecker do
     Logger.debug("Performing test restoration for #{metadata.operation_id}")
 
     # This would perform an actual test restoration to a temporary location
-    # For now, simulate the process
-    :timer.sleep(3000)
 
     # Simulate restoration test
     if :rand.uniform(100) > 10 do  # 90% success rate
@@ -618,8 +615,8 @@ defmodule PrismaticDisasterRecovery.IntegrityChecker do
             check_types: scheduled_check.check_types,
             status: :running,
             started_at: DateTime.utc_now(),
-            part_of_scan: scheduled_check[:part_of_scan],
-            periodic: scheduled_check[:periodic]
+            part_of_scan: Map.get(scheduled_check, :part_of_scan),
+            periodic: Map.get(scheduled_check, :periodic)
           }
 
           new_active = Map.put(state.active_checks, scheduled_check.id, check_operation)
@@ -685,9 +682,9 @@ defmodule PrismaticDisasterRecovery.IntegrityChecker do
   defp active_check_to_result(active_check) do
     %{
       id: active_check.id,
-      operation_id: active_check[:operation_id] || active_check[:backup_id],
+      operation_id: Map.get(active_check, :operation_id) || Map.get(active_check, :backup_id),
       status: active_check.status,
-      checks_performed: active_check[:check_types] || [],
+      checks_performed: Map.get(active_check, :check_types, []),
       results: %{},
       issues: [],
       duration_seconds: if(active_check.started_at, do: DateTime.diff(DateTime.utc_now(), active_check.started_at), else: 0),

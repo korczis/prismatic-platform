@@ -386,9 +386,6 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
         {:ok, response}
 
       {:error, _reason} when retries > 1 ->
-        # Exponential backoff - wait longer between retries
-        delay = @default_retry_delay * ((@default_max_retries - retries) + 1)
-        :timer.sleep(delay)
         perform_request_with_retry(request_config, retries - 1)
 
       {:error, reason} ->
@@ -429,10 +426,6 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
   defp simulate_http_request(request_config, uri) do
     # This simulates an HTTP request - replace with real HTTP client
     # For now, we'll simulate based on the URL and method
-
-    # Simulate network delay
-    simulated_delay = :rand.uniform(1000) + 100
-    :timer.sleep(simulated_delay)
 
     # Check if URL is reachable (basic TCP connection test)
     port = uri.port || (if uri.scheme == "https", do: 443, else: 80)

@@ -189,9 +189,9 @@ defmodule AiDrift.Enterprise.GovernanceWorkflow do
   @spec start_approval_workflow(map()) :: {:ok, binary()} | {:error, term()}
   def start_approval_workflow(request_params) do
     Logger.info("Starting approval workflow",
-      initiator: request_params[:initiator],
-      action: request_params[:action],
-      frameworks: request_params[:frameworks]
+      initiator: Map.get(request_params, :initiator),
+      action: Map.get(request_params, :action),
+      frameworks: Map.get(request_params, :frameworks)
     )
 
     with {:ok, validated_request} <- validate_workflow_request(request_params),
@@ -212,7 +212,7 @@ defmodule AiDrift.Enterprise.GovernanceWorkflow do
     else
       {:error, reason} = error ->
         Logger.error("Failed to start approval workflow",
-          initiator: request_params[:initiator],
+          initiator: Map.get(request_params, :initiator),
           error: reason
         )
         error
@@ -246,12 +246,12 @@ defmodule AiDrift.Enterprise.GovernanceWorkflow do
   def process_approval(workflow_id, approval_decision) do
     Logger.info("Processing approval decision",
       workflow_id: workflow_id,
-      approver: approval_decision[:approver],
-      decision: approval_decision[:decision]
+      approver: Map.get(approval_decision, :approver),
+      decision: Map.get(approval_decision, :decision)
     )
 
     with {:ok, workflow} <- get_workflow(workflow_id),
-         {:ok, _authorized} <- verify_approver_authority(workflow, approval_decision[:approver]),
+         {:ok, _authorized} <- verify_approver_authority(workflow, Map.get(approval_decision, :approver)),
          :ok <- record_approval_decision(workflow, approval_decision),
          {:ok, next_action} <- determine_workflow_next_action(workflow, approval_decision) do
 
@@ -314,11 +314,11 @@ defmodule AiDrift.Enterprise.GovernanceWorkflow do
   @spec emergency_override(map()) :: {:ok, binary()} | {:error, term()}
   def emergency_override(override_params) do
     Logger.warning("Emergency override initiated",
-      administrator: override_params[:administrator],
-      incident_type: override_params[:incident_type]
+      administrator: Map.get(override_params, :administrator),
+      incident_type: Map.get(override_params, :incident_type)
     )
 
-    with {:ok, _authorized} <- verify_emergency_authority(override_params[:administrator]),
+    with {:ok, _authorized} <- verify_emergency_authority(Map.get(override_params, :administrator)),
          {:ok, validated_params} <- validate_emergency_override(override_params),
          {:ok, override_id} <- create_emergency_override(validated_params),
          :ok <- apply_emergency_changes(validated_params),
@@ -328,7 +328,7 @@ defmodule AiDrift.Enterprise.GovernanceWorkflow do
       Logger.critical("Emergency override completed",
         override_id: override_id,
         administrator: override_params[:administrator],
-        changes_count: length(validated_params[:policy_changes])
+        changes_count: length(Map.get(validated_params, :policy_changes, []))
       )
 
       # Record in audit trail with high priority
@@ -338,7 +338,7 @@ defmodule AiDrift.Enterprise.GovernanceWorkflow do
     else
       {:error, reason} = error ->
         Logger.error("Emergency override failed",
-          administrator: override_params[:administrator],
+          administrator: Map.get(override_params, :administrator),
           error: reason
         )
         error
@@ -582,14 +582,14 @@ defmodule AiDrift.Enterprise.GovernanceWorkflow do
   end
 
   defp determine_workflow_next_action(workflow, approval_decision) do
-    case approval_decision[:decision] do
+    case Map.get(approval_decision, :decision) do
       :rejected ->
         {:ok, :workflow_rejected}
 
       :approved ->
         with {:ok, required_approvers} <- determine_required_approvers(workflow) do
           completed_approvers = workflow.approvals
-                               |> Enum.map(& &1[:approver])
+                               |> Enum.map(&Map.get(&1, :approver))
                                |> Enum.filter(&(&1 != nil))
 
           all_approved = Enum.all?(required_approvers, fn required ->
@@ -740,7 +740,7 @@ defmodule AiDrift.Enterprise.GovernanceWorkflow do
 
   defp calculate_pending_approvers(workflow) do
     required = extract_required_approvers(workflow)
-    completed = extract_completed_approvals(workflow) |> Enum.map(& &1[:approver])
+    completed = extract_completed_approvals(workflow) |> Enum.map(&Map.get(&1, :approver))
 
     required -- completed
   end
@@ -765,7 +765,7 @@ defmodule AiDrift.Enterprise.GovernanceWorkflow do
     timestamps = [
       workflow.created_at,
       workflow.updated_at,
-      workflow.approvals |> Enum.map(& &1[:timestamp]) |> Enum.max(DateTime, fn -> workflow.created_at end)
+      workflow.approvals |> Enum.map(&Map.get(&1, :timestamp)) |> Enum.max(DateTime, fn -> workflow.created_at end)
     ]
 
     Enum.max(timestamps, DateTime)

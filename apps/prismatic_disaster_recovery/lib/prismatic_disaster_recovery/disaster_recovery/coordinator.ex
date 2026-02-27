@@ -322,7 +322,6 @@ defmodule PrismaticDisasterRecovery.DisasterRecovery.Coordinator do
 
       :drain_traffic ->
         # Implement traffic draining logic
-        :timer.sleep(2000)  # Simulate drain time
         :ok
 
       :sync_data ->
@@ -333,12 +332,10 @@ defmodule PrismaticDisasterRecovery.DisasterRecovery.Coordinator do
 
       :update_dns ->
         # Implement DNS update logic
-        :timer.sleep(1000)
         :ok
 
       :start_services ->
         # Implement service startup in target region
-        :timer.sleep(3000)
         :ok
 
       :validate_services ->
@@ -349,7 +346,6 @@ defmodule PrismaticDisasterRecovery.DisasterRecovery.Coordinator do
 
       :update_monitoring ->
         # Update monitoring to point to new region
-        :timer.sleep(500)
         :ok
     end
   end

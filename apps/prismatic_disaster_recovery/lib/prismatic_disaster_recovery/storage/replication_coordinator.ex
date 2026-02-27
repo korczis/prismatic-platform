@@ -449,9 +449,6 @@ defmodule PrismaticDisasterRecovery.Storage.ReplicationCoordinator do
   defp perform_manual_sync(pair_id) do
     Logger.info("Performing manual sync for pair #{pair_id}")
 
-    # Simulate sync operation
-    :timer.sleep(5000)
-
     # Mock sync result
     {:ok, %{
       files_synced: :rand.uniform(100),
@@ -464,9 +461,6 @@ defmodule PrismaticDisasterRecovery.Storage.ReplicationCoordinator do
   defp perform_full_sync(pair_id) do
     Logger.info("Performing full sync for pair #{pair_id}")
 
-    # Simulate longer full sync
-    :timer.sleep(10000)
-
     {:ok, %{
       files_synced: :rand.uniform(1000),
       bytes_synced: :rand.uniform(10000000000),
@@ -477,9 +471,6 @@ defmodule PrismaticDisasterRecovery.Storage.ReplicationCoordinator do
 
   defp perform_automatic_sync(pair_id) do
     Logger.info("Performing automatic sync for pair #{pair_id}")
-
-    # Simulate quick automatic sync
-    :timer.sleep(2000)
 
     {:ok, %{
       files_synced: :rand.uniform(20),
@@ -574,9 +565,6 @@ defmodule PrismaticDisasterRecovery.Storage.ReplicationCoordinator do
 
   defp resolve_pair_conflicts(pair_id, pair, resolution_rules) do
     Logger.info("Resolving conflicts for pair #{pair_id}")
-
-    # Simulate conflict resolution
-    :timer.sleep(1000)
 
     case resolution_rules.default_strategy do
       :source_wins ->

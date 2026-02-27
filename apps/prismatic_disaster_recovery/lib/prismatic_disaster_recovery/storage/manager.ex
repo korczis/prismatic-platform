@@ -436,9 +436,6 @@ defmodule PrismaticDisasterRecovery.Storage.Manager do
     Logger.debug("Uploading to S3: #{remote_path}")
 
     # In real implementation, would use ExAws.S3
-    # For now, simulate upload
-    :timer.sleep(2000)
-
     if File.exists?(local_path) do
       {:ok, "s3://#{backend_config.endpoints.bucket}/#{remote_path}"}
     else
@@ -449,9 +446,6 @@ defmodule PrismaticDisasterRecovery.Storage.Manager do
   defp upload_to_gcs(local_path, remote_path, backend_config) do
     Logger.debug("Uploading to GCS: #{remote_path}")
 
-    # Simulate GCS upload
-    :timer.sleep(1800)
-
     if File.exists?(local_path) do
       {:ok, "gs://#{backend_config.endpoints.bucket}/#{remote_path}"}
     else
@@ -461,9 +455,6 @@ defmodule PrismaticDisasterRecovery.Storage.Manager do
 
   defp upload_to_azure(local_path, remote_path, backend_config) do
     Logger.debug("Uploading to Azure Blob: #{remote_path}")
-
-    # Simulate Azure upload
-    :timer.sleep(2200)
 
     if File.exists?(local_path) do
       {:ok, "https://#{backend_config.endpoints.account}.blob.core.windows.net/#{backend_config.endpoints.container}/#{remote_path}"}
@@ -531,9 +522,6 @@ defmodule PrismaticDisasterRecovery.Storage.Manager do
   defp download_from_s3(backup_id, local_path, _backend_config) do
     Logger.debug("Downloading from S3 to: #{local_path}")
 
-    # Simulate S3 download
-    :timer.sleep(1500)
-
     # Create mock file
     File.write!(local_path, "Mock backup content for #{backup_id}")
     {:ok, local_path}
@@ -542,18 +530,12 @@ defmodule PrismaticDisasterRecovery.Storage.Manager do
   defp download_from_gcs(backup_id, local_path, _backend_config) do
     Logger.debug("Downloading from GCS to: #{local_path}")
 
-    # Simulate GCS download
-    :timer.sleep(1300)
-
     File.write!(local_path, "Mock backup content for #{backup_id}")
     {:ok, local_path}
   end
 
   defp download_from_azure(backup_id, local_path, _backend_config) do
     Logger.debug("Downloading from Azure to: #{local_path}")
-
-    # Simulate Azure download
-    :timer.sleep(1700)
 
     File.write!(local_path, "Mock backup content for #{backup_id}")
     {:ok, local_path}
@@ -593,8 +575,6 @@ defmodule PrismaticDisasterRecovery.Storage.Manager do
 
     Logger.debug("Deleting #{backup_id} from #{backend_type} in #{region}")
 
-    # Simulate deletion
-    :timer.sleep(500)
     :ok
   end
 
@@ -687,9 +667,6 @@ defmodule PrismaticDisasterRecovery.Storage.Manager do
   end
 
   defp check_s3_health(_backend_config) do
-    # Simulate S3 health check
-    :timer.sleep(100)
-
     if :rand.uniform(100) > 5 do  # 95% success rate
       :ok
     else
@@ -698,14 +675,10 @@ defmodule PrismaticDisasterRecovery.Storage.Manager do
   end
 
   defp check_gcs_health(_backend_config) do
-    # Simulate GCS health check
-    :timer.sleep(80)
     :ok
   end
 
   defp check_azure_health(_backend_config) do
-    # Simulate Azure health check
-    :timer.sleep(120)
     :ok
   end
 

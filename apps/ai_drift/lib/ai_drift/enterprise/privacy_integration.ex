@@ -203,9 +203,9 @@ defmodule AiDrift.Enterprise.PrivacyIntegration do
   @spec handle_subject_access_request(map()) :: {:ok, map()} | {:error, term()}
   def handle_subject_access_request(request_params) do
     Logger.info("Processing subject access request",
-      subject_id: request_params[:subject_id],
-      request_type: request_params[:request_type],
-      scope: request_params[:scope]
+      subject_id: Map.get(request_params, :subject_id),
+      request_type: Map.get(request_params, :request_type),
+      scope: Map.get(request_params, :scope)
     )
 
     with {:ok, validated_request} <- validate_subject_access_request(request_params),
@@ -223,7 +223,7 @@ defmodule AiDrift.Enterprise.PrivacyIntegration do
     else
       {:error, reason} = error ->
         Logger.error("Subject access request failed",
-          subject_id: request_params[:subject_id],
+          subject_id: Map.get(request_params, :subject_id),
           error: reason
         )
         error
@@ -257,9 +257,9 @@ defmodule AiDrift.Enterprise.PrivacyIntegration do
   @spec handle_subject_erasure_request(map()) :: {:ok, map()} | {:error, term()}
   def handle_subject_erasure_request(request_params) do
     Logger.info("Processing subject erasure request",
-      subject_id: request_params[:subject_id],
-      reason: request_params[:erasure_reason],
-      scope: request_params[:scope]
+      subject_id: Map.get(request_params, :subject_id),
+      reason: Map.get(request_params, :erasure_reason),
+      scope: Map.get(request_params, :scope)
     )
 
     with {:ok, validated_request} <- validate_erasure_request(request_params),
@@ -278,7 +278,7 @@ defmodule AiDrift.Enterprise.PrivacyIntegration do
     else
       {:error, reason} = error ->
         Logger.error("Subject erasure request failed",
-          subject_id: request_params[:subject_id],
+          subject_id: Map.get(request_params, :subject_id),
           error: reason
         )
         error
@@ -311,7 +311,7 @@ defmodule AiDrift.Enterprise.PrivacyIntegration do
   @spec minimize_data(map() | list(map()), map()) :: {:ok, map() | list(map())} | {:error, term()}
   def minimize_data(data, minimization_config) do
     Logger.debug("Applying data minimization",
-      purpose: minimization_config[:purpose],
+      purpose: Map.get(minimization_config, :purpose),
       config: Map.keys(minimization_config)
     )
 
@@ -359,8 +359,8 @@ defmodule AiDrift.Enterprise.PrivacyIntegration do
   @spec record_consent(map()) :: {:ok, binary()} | {:error, term()}
   def record_consent(consent_params) do
     Logger.info("Recording consent",
-      subject_id: consent_params[:subject_id],
-      purpose: consent_params[:processing_purpose]
+      subject_id: Map.get(consent_params, :subject_id),
+      purpose: Map.get(consent_params, :processing_purpose)
     )
 
     with {:ok, validated_consent} <- validate_consent_params(consent_params),
@@ -437,7 +437,7 @@ defmodule AiDrift.Enterprise.PrivacyIntegration do
   @spec generate_privacy_impact_assessment(map()) :: {:ok, map()} | {:error, term()}
   def generate_privacy_impact_assessment(assessment_params) do
     Logger.info("Generating privacy impact assessment",
-      activity: assessment_params[:processing_activity]
+      activity: Map.get(assessment_params, :processing_activity)
     )
 
     with {:ok, validated_params} <- validate_dpia_params(assessment_params),
@@ -814,7 +814,7 @@ defmodule AiDrift.Enterprise.PrivacyIntegration do
   end
 
   defp expired?(consent_record) do
-    case consent_record[:expiry_date] do
+    case Map.get(consent_record, :expiry_date) do
       nil -> false
       expiry_date -> DateTime.compare(DateTime.utc_now(), expiry_date) == :gt
     end

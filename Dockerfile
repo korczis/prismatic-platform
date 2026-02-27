@@ -149,6 +149,11 @@ RUN --mount=type=cache,id=build-prod,sharing=locked,target=/app/_build \
   rm -rf _build/prod/lib/exla/priv; \
   mv /tmp/exla_priv _build/prod/lib/exla/priv 2>/dev/null || mkdir -p _build/prod/lib/exla/priv; \
   fi && \
+  for appfile in _build/prod/lib/*/ebin/*.app; do \
+  if grep -q 'optional_applications.*exla' "$appfile" 2>/dev/null; then \
+  sed -i 's/,exla//g; s/exla,//g; s/\[exla\]/[]/g' "$appfile"; \
+  fi; \
+  done && \
   mix release prismatic --overwrite && \
   rm -rf _build/prod/rel/prismatic/lib/exla-* && \
   rm -rf _build/prod/rel/prismatic/lib/xla-* && \

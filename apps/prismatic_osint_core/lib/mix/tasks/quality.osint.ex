@@ -87,7 +87,6 @@ defmodule Mix.Tasks.Quality.Osint do
 
     # Start application to ensure OSINT tools are registered
     Mix.Task.run("app.start", [])
-    Process.sleep(200)
 
     case opts do
       [report: true] -> generate_quality_report()

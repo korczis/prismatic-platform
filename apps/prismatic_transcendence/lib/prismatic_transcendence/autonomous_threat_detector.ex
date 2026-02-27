@@ -131,9 +131,6 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
   def handle_info(:load_ai_models, state) do
     Logger.info("🧠 OMEGA NOVEMBER: Loading AI threat detection models...")
 
-    # Simulate AI model loading
-    Process.sleep(2000)
-
     updated_ai_models = %{
       threat_classifier: :ready,
       behavioral_analyzer: :ready,

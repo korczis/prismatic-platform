@@ -381,9 +381,6 @@ defmodule PrismaticDisasterRecovery.Scheduler.MaintenanceScheduler do
       disk_space_freed_mb: :rand.uniform(10000)
     }
 
-    # Simulate cleanup time
-    :timer.sleep(5000)
-
     Logger.info("Cleanup completed: #{inspect(cleanup_results)}")
     {:ok, cleanup_results}
   end
@@ -398,8 +395,6 @@ defmodule PrismaticDisasterRecovery.Scheduler.MaintenanceScheduler do
       space_freed_mb: :rand.uniform(5000)
     }
 
-    :timer.sleep(3000)
-
     Logger.info("Retention enforcement completed: #{inspect(retention_results)}")
     {:ok, retention_results}
   end
@@ -413,9 +408,6 @@ defmodule PrismaticDisasterRecovery.Scheduler.MaintenanceScheduler do
       cache_optimized: optimize_cache(),
       performance_improvement_percent: :rand.uniform(20) + 5
     }
-
-    # Simulate optimization time
-    :timer.sleep(10000)
 
     Logger.info("Optimization completed: #{inspect(optimization_results)}")
     {:ok, optimization_results}
@@ -432,9 +424,6 @@ defmodule PrismaticDisasterRecovery.Scheduler.MaintenanceScheduler do
       overall_health_score: 95.5
     }
 
-    # Simulate health check time
-    :timer.sleep(3000)
-
     Logger.info("Health check completed: #{inspect(health_results)}")
     {:ok, health_results}
   end
@@ -449,9 +438,6 @@ defmodule PrismaticDisasterRecovery.Scheduler.MaintenanceScheduler do
       checksum_errors: 0,
       restore_test_errors: 0
     }
-
-    # Simulate verification time
-    :timer.sleep(8000)
 
     Logger.info("Backup verification completed: #{inspect(verification_results)}")
     {:ok, verification_results}

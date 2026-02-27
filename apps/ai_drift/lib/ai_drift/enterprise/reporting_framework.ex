@@ -248,8 +248,8 @@ defmodule AiDrift.Enterprise.ReportingFramework do
   @spec schedule_report(map()) :: {:ok, binary()} | {:error, term()}
   def schedule_report(schedule_params) do
     Logger.info("Scheduling report",
-      type: schedule_params[:type],
-      frequency: schedule_params[:frequency]
+      type: Map.get(schedule_params, :type),
+      frequency: Map.get(schedule_params, :frequency)
     )
 
     with {:ok, validated_schedule} <- validate_schedule_params(schedule_params),

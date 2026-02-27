@@ -298,7 +298,7 @@ defmodule AiDrift.HrDecisionMonitor do
       audit_metadata: %{
         analyzer_version: "1.0.0",
         frameworks_checked: @compliance_frameworks,
-        protected_attributes_considered: Map.keys(decision_data[:protected_attributes] || %{})
+        protected_attributes_considered: Map.keys(Map.get(decision_data, :protected_attributes, %{}))
       }
     }
   end
@@ -354,7 +354,7 @@ defmodule AiDrift.HrDecisionMonitor do
     base_features = [
       Map.get(decision_data, :score, 0.0),
       length(Map.get(decision_data, :decision_factors, [])),
-      if(decision_data[:decision] == :hired, do: 1.0, else: 0.0)
+      if(Map.get(decision_data, :decision) == :hired, do: 1.0, else: 0.0)
     ]
 
     # Add protected attribute distributions (anonymized)

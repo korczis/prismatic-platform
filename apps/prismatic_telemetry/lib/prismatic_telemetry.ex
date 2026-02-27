@@ -32,8 +32,6 @@ defmodule PrismaticTelemetry do
 
       # Performance tracking
       result = PrismaticTelemetry.measure([:api, :request], %{path: "/health"}, fn ->
-        # Expensive operation
-        :timer.sleep(100)
         {:ok, "healthy"}
       end)
 

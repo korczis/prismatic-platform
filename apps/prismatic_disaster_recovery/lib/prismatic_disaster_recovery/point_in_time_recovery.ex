@@ -390,7 +390,6 @@ defmodule PrismaticDisasterRecovery.PointInTimeRecovery do
         # Simulate restoration process
         restored_count = Enum.reduce(operation.targets, 0, fn target, acc ->
           Logger.info("Restoring target: #{target}")
-          :timer.sleep(1000)  # Simulate restore time
           acc + simulate_restore_count(target)
         end)
 
@@ -440,7 +439,6 @@ defmodule PrismaticDisasterRecovery.PointInTimeRecovery do
 
     restored_count = Enum.reduce(selective_targets, 0, fn target, acc ->
       Logger.info("Selectively restoring: #{target}")
-      :timer.sleep(500)
       acc + div(simulate_restore_count(target), 2)
     end)
 
@@ -508,8 +506,6 @@ defmodule PrismaticDisasterRecovery.PointInTimeRecovery do
 
   defp validate_target_ready(target) do
     Logger.debug("Validating target readiness: #{target}")
-    # Simulate target validation
-    :timer.sleep(100)
     :ok
   end
 
@@ -633,9 +629,6 @@ defmodule PrismaticDisasterRecovery.PointInTimeRecovery do
       to_string(System.system_time(:second))
 
     Logger.info("Creating recovery snapshot: #{snapshot_id}")
-
-    # Simulate snapshot creation
-    :timer.sleep(2000)
 
     {:ok, snapshot_id}
   end

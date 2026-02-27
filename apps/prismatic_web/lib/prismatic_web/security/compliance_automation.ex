@@ -196,7 +196,7 @@ defmodule PrismaticWeb.Security.ComplianceAutomation do
     status = %{
       overall_compliance: calculate_overall_compliance(state.compliance_status),
       framework_status: state.compliance_status,
-      last_assessment: state.last_assessment[:timestamp],
+      last_assessment: Map.get(state.last_assessment, :timestamp),
       active_violations: length(state.violations),
       compliance_trend: calculate_compliance_trend(state)
     }

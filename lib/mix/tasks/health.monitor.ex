@@ -360,7 +360,8 @@ defmodule Mix.Tasks.Health.Monitor do
 
   defp check_core_health do
     # Check if core application is running
-    if Application.started_application?(:prismatic_core) do
+    started_apps = Application.started_applications() |> Enum.map(&elem(&1, 0))
+    if :prismatic_core in started_apps do
       %{status: :healthy, details: "Core application running"}
     else
       %{status: :critical, details: "Core application not started"}
@@ -383,7 +384,8 @@ defmodule Mix.Tasks.Health.Monitor do
 
   defp check_api_health do
     # Check if API application is running and responding
-    if Application.started_application?(:prismatic_api) do
+    started_apps = Application.started_applications() |> Enum.map(&elem(&1, 0))
+    if :prismatic_api in started_apps do
       %{status: :healthy, details: "API service operational"}
     else
       %{status: :degraded, details: "API service not available"}
@@ -392,7 +394,8 @@ defmodule Mix.Tasks.Health.Monitor do
 
   defp check_web_health do
     # Check web application health
-    if Application.started_application?(:prismatic_web) do
+    started_apps = Application.started_applications() |> Enum.map(&elem(&1, 0))
+    if :prismatic_web in started_apps do
       %{status: :healthy, details: "Web application operational"}
     else
       %{status: :degraded, details: "Web application not available"}
@@ -421,7 +424,8 @@ defmodule Mix.Tasks.Health.Monitor do
 
   defp check_security_health do
     # Check security framework
-    if Application.started_application?(:prismatic_safety) do
+    started_apps = Application.started_applications() |> Enum.map(&elem(&1, 0))
+    if :prismatic_safety in started_apps do
       %{status: :healthy, details: "Security framework operational"}
     else
       %{status: :critical, details: "Security framework not available"}

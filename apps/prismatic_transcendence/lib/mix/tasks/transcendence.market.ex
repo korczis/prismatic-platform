@@ -598,13 +598,10 @@ defmodule Mix.Tasks.Transcendence.Market do
         IO.puts("\n[#{timestamp}] Market Intelligence Status:")
         IO.puts("   Transcendence: #{Float.round(status.transcendence_score * 100, 1)}% | Domination: #{Float.round(status.market_domination_index * 100, 1)}% | Health: #{status.system_health}")
 
-        # Sleep for 30 seconds before next check
-        Process.sleep(30_000)
         monitor_loop()
 
       {:error, reason} ->
         IO.puts("❌ Monitoring error: #{inspect(reason)}")
-        Process.sleep(5_000)
         monitor_loop()
     end
   end

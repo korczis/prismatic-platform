@@ -103,7 +103,7 @@ defmodule Sparkline.Billing.ProductMappingSeederWorker do
   defp config_env do
     cond do
       env = Application.get_env(:sparkline, :env) -> env
-      Code.ensure_loaded?(Mix) -> Mix.env()
+      System.get_env("MIX_ENV") == "test" -> :test
       true -> :prod
     end
   end

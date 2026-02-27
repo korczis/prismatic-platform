@@ -412,25 +412,25 @@ defmodule PrismaticDisasterRecovery.Telemetry do
     Logger.debug("Exporting #{map_size(metrics)} metrics to Prometheus")
     # In real implementation, would format metrics in Prometheus format
     # and expose them via HTTP endpoint or push to pushgateway
-    :timer.sleep(100)
+    :ok
   end
 
   defp export_to_statsd(metrics, _backend) do
     Logger.debug("Exporting #{map_size(metrics)} metrics to StatsD")
     # In real implementation, would send UDP packets to StatsD server
-    :timer.sleep(50)
+    :ok
   end
 
   defp export_to_elasticsearch(metrics, _backend) do
     Logger.debug("Exporting #{map_size(metrics)} metrics to Elasticsearch")
     # In real implementation, would bulk index metrics into Elasticsearch
-    :timer.sleep(200)
+    :ok
   end
 
   defp export_to_custom(metrics, _backend) do
     Logger.debug("Exporting #{map_size(metrics)} metrics to custom backend")
     # Custom export logic
-    :timer.sleep(150)
+    :ok
   end
 
   defp export_to_format(metrics, format) do

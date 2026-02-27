@@ -273,9 +273,6 @@ defmodule PrismaticDisasterRecovery.HealthMonitor do
   defp check_storage_accessibility(region) do
     Logger.debug("Checking storage accessibility for #{region.name}")
 
-    # Simulate storage check
-    :timer.sleep(100)
-
     case region.storage_backend do
       :s3 -> check_s3_accessibility(region)
       :gcs -> check_gcs_accessibility(region)
@@ -317,9 +314,6 @@ defmodule PrismaticDisasterRecovery.HealthMonitor do
   defp check_network_connectivity(region) do
     Logger.debug("Checking network connectivity for #{region.name}")
 
-    # Simulate network connectivity check
-    :timer.sleep(50)
-
     # Mock connectivity test
     latency_ms = :rand.uniform(200) + 10
     packet_loss = :rand.uniform(5) / 100.0
@@ -333,9 +327,6 @@ defmodule PrismaticDisasterRecovery.HealthMonitor do
 
   defp check_service_availability(region) do
     Logger.debug("Checking service availability for #{region.name}")
-
-    # Simulate service availability check
-    :timer.sleep(75)
 
     services = [:backup_agent, :replication_service, :monitoring_agent]
     service_status = Enum.map(services, fn service ->
@@ -396,9 +387,6 @@ defmodule PrismaticDisasterRecovery.HealthMonitor do
   defp perform_service_validation(region_name) do
     Logger.debug("Performing service validation for region: #{region_name}")
 
-    # Simulate service validation
-    :timer.sleep(200)
-
     validation_results = [
       validate_backup_service(region_name),
       validate_replication_service(region_name),
@@ -441,9 +429,6 @@ defmodule PrismaticDisasterRecovery.HealthMonitor do
 
   defp test_connectivity(region) do
     Logger.debug("Testing connectivity to region: #{region.name}")
-
-    # Simulate connectivity test
-    :timer.sleep(100)
 
     # Test multiple connectivity aspects
     connectivity_tests = [
@@ -623,7 +608,7 @@ defmodule PrismaticDisasterRecovery.HealthMonitor do
       type: component_type,
       status: status,
       last_check: DateTime.utc_now(),
-      response_time_ms: health_data[:response_time_ms],
+      response_time_ms: Map.get(health_data, :response_time_ms),
       details: health_data,
       issues: extract_issues_from_data(health_data),
       metrics: extract_metrics_from_data(health_data)
@@ -654,7 +639,7 @@ defmodule PrismaticDisasterRecovery.HealthMonitor do
   end
 
   defp determine_status_from_data(health_data) do
-    case health_data[:status] do
+    case Map.get(health_data, :status) do
       :healthy -> :healthy
       :degraded -> :degraded
       :critical -> :critical
@@ -673,28 +658,28 @@ defmodule PrismaticDisasterRecovery.HealthMonitor do
 
   defp has_critical_issues?(health_data) do
     # Check for critical issues in health data
-    health_data[:response_time_ms] && health_data[:response_time_ms] > 10000 or
-    health_data[:success_rate] && health_data[:success_rate] < 0.5 or
-    health_data[:details][:process_alive] == false
+    Map.get(health_data, :response_time_ms) && Map.get(health_data, :response_time_ms) > 10000 or
+    Map.get(health_data, :success_rate) && Map.get(health_data, :success_rate) < 0.5 or
+    get_in(health_data, [:details, :process_alive]) == false
   end
 
   defp has_degradation_signs?(health_data) do
     # Check for degradation signs
-    health_data[:response_time_ms] && health_data[:response_time_ms] > 5000 or
-    health_data[:success_rate] && health_data[:success_rate] < 0.8
+    Map.get(health_data, :response_time_ms) && Map.get(health_data, :response_time_ms) > 5000 or
+    Map.get(health_data, :success_rate) && Map.get(health_data, :success_rate) < 0.8
   end
 
   defp extract_issues_from_data(health_data) do
     issues = []
 
-    issues = if health_data[:response_time_ms] && health_data[:response_time_ms] > 5000 do
-      ["High response time: #{health_data[:response_time_ms]}ms" | issues]
+    issues = if Map.get(health_data, :response_time_ms) && Map.get(health_data, :response_time_ms) > 5000 do
+      ["High response time: #{Map.get(health_data, :response_time_ms)}ms" | issues]
     else
       issues
     end
 
-    issues = if health_data[:success_rate] && health_data[:success_rate] < 0.9 do
-      ["Low success rate: #{Float.round(health_data[:success_rate] * 100, 2)}%" | issues]
+    issues = if Map.get(health_data, :success_rate) && Map.get(health_data, :success_rate) < 0.9 do
+      ["Low success rate: #{Float.round(Map.get(health_data, :success_rate) * 100, 2)}%" | issues]
     else
       issues
     end
@@ -704,10 +689,10 @@ defmodule PrismaticDisasterRecovery.HealthMonitor do
 
   defp extract_metrics_from_data(health_data) do
     %{
-      response_time_ms: health_data[:response_time_ms],
-      success_rate: health_data[:success_rate],
-      uptime_seconds: health_data[:uptime_seconds],
-      active_operations: health_data[:active_operations] || health_data[:active_checks] || health_data[:active_syncs],
+      response_time_ms: Map.get(health_data, :response_time_ms),
+      success_rate: Map.get(health_data, :success_rate),
+      uptime_seconds: Map.get(health_data, :uptime_seconds),
+      active_operations: Map.get(health_data, :active_operations) || Map.get(health_data, :active_checks) || Map.get(health_data, :active_syncs),
       memory_usage_mb: get_in(health_data, [:details, :memory_usage_mb])
     }
     |> Enum.reject(fn {_key, value} -> is_nil(value) end)
@@ -754,7 +739,7 @@ defmodule PrismaticDisasterRecovery.HealthMonitor do
   end
 
   defp check_and_send_alerts(health_result, alert_thresholds) do
-    component_thresholds = alert_thresholds[health_result.type] || alert_thresholds[:default]
+    component_thresholds = Map.get(alert_thresholds, health_result.type) || Map.get(alert_thresholds, :default)
 
     cond do
       health_result.status == :critical ->

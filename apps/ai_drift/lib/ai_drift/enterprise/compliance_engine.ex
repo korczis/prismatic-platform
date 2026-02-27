@@ -193,9 +193,9 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
          {:ok, formatted_report} <- format_compliance_report(compliance_data, validated_params) do
 
       Logger.info("Compliance report generated successfully",
-        framework: validated_params[:framework],
+        framework: Map.get(validated_params, :framework),
         event_count: length(audit_events),
-        report_size: byte_size(formatted_report[:content] || "")
+        report_size: byte_size(Map.get(formatted_report, :content, ""))
       )
 
       {:ok, formatted_report}

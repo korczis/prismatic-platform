@@ -204,7 +204,6 @@ defmodule PrismaticPerformance.MemoryMonitor do
       # Multiple rounds of GC
       for _ <- 1..3 do
         :erlang.garbage_collect()
-        :timer.sleep(100)
       end
 
       # Force GC on all processes

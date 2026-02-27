@@ -525,7 +525,6 @@ defmodule PrismaticDisasterRecovery.AlertManager do
   defp send_email_notification(alert, _config) do
     # Simulate email sending
     Logger.info("EMAIL: #{alert.title} - #{alert.message}")
-    :timer.sleep(100)
   end
 
   defp send_slack_notification(alert, _config) do
@@ -538,13 +537,11 @@ defmodule PrismaticDisasterRecovery.AlertManager do
     end
 
     Logger.info("SLACK: #{emoji} #{alert.title} - #{alert.message}")
-    :timer.sleep(200)
   end
 
   defp send_pagerduty_notification(alert, _config) do
     # Simulate PagerDuty incident creation
     Logger.info("PAGERDUTY: Incident created - #{alert.title}")
-    :timer.sleep(300)
   end
 
   defp send_webhook_notification(alert, config) do
@@ -559,14 +556,12 @@ defmodule PrismaticDisasterRecovery.AlertManager do
     }
 
     Logger.info("WEBHOOK: POST #{config.url} - #{inspect(payload)}")
-    :timer.sleep(150)
   end
 
   defp send_sms_notification(alert, _config) do
     # Simulate SMS sending
     short_message = String.slice(alert.message, 0, 140)
     Logger.info("SMS: #{alert.title}: #{short_message}")
-    :timer.sleep(500)
   end
 
   defp process_escalations(state) do

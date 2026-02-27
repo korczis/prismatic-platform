@@ -103,7 +103,7 @@ defmodule PrismaticPatterns.SecretValidation do
       "prod" -> :prod
       "test" -> :test
       "dev" -> :dev
-      _ -> if Code.ensure_loaded?(Mix), do: Mix.env(), else: :prod
+      _ -> :prod
     end
   end
 

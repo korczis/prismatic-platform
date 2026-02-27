@@ -538,15 +538,13 @@ defmodule Prismatic.Umbrella.MixProject do
           # Safety monitoring is non-critical for serving requests.
           # :transient prevents QualityFloorGuardian crashes from terminating the entire node.
           prismatic_safety: :transient,
-          # EXLA NIF requires libexla.so not available in production.
-          # Set EXLA, XLA, and all apps with optional EXLA dependency to :none.
-          # Nx falls back to BinaryBackend automatically.
+          # EXLA NIF requires libexla.so which is not available in production.
+          # Nx falls back to BinaryBackend automatically when EXLA is absent.
+          # The Dockerfile patches .app files to remove exla from applications
+          # lists (keeping it in optional_applications) so this :none doesn't
+          # cascade to all 47 transitive dependents.
           exla: :none,
-          xla: :none,
-          prismatic_3nl: :none,
-          prismatic_algorithms: :none,
-          prismatic_bifurcation: :none,
-          prismatic_monte_carlo: :none
+          xla: :none
         ],
         version: "0.3.0",
         steps: [:assemble, :tar],
