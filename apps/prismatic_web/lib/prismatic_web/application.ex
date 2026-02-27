@@ -166,10 +166,14 @@ defmodule PrismaticWeb.Application do
 
   defp mode_specific_children(:ui_preview) do
     Logger.info("🎨 UI PREVIEW MODE: Starting minimal server for landing page only")
-    [
-      {Phoenix.PubSub, name: Prismatic.PubSub},
-      PrismaticWeb.Endpoint
-    ]
+
+    # Conditional PubSub to prevent "already started" conflicts
+    pubsub_spec = case Process.whereis(Prismatic.PubSub) do
+      nil -> [{Phoenix.PubSub, name: Prismatic.PubSub}]
+      _pid -> []
+    end
+
+    pubsub_spec ++ [PrismaticWeb.Endpoint]
   end
 
   defp mode_specific_children(mode) when mode in [:full, :development] do
