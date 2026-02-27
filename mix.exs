@@ -539,7 +539,12 @@ defmodule Prismatic.Umbrella.MixProject do
           prismatic_ai_router: :permanent,
           # Safety monitoring is non-critical for serving requests.
           # :transient prevents QualityFloorGuardian crashes from terminating the entire node.
-          prismatic_safety: :transient
+          prismatic_safety: :transient,
+          # Transcendence engine is non-critical for serving web requests.
+          # :temporary prevents FitnessEvaluator/child_spec crashes from terminating the node.
+          prismatic_transcendence: :temporary,
+          # Disaster recovery requires Oban config not available in all environments.
+          prismatic_disaster_recovery: :temporary
           # EXLA/XLA are removed from deps in Dockerfile before compilation.
           # This prevents protocol consolidation from referencing EXLA modules
           # that require libexla.so NIF not available in production.
