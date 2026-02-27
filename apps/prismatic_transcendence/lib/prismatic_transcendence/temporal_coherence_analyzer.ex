@@ -278,15 +278,21 @@ defmodule PrismaticTranscendence.TemporalCoherenceAnalyzer do
   ## Helper Functions for Git Analysis
 
   defp get_recent_commits(days) do
-    case System.cmd("git", ["log", "--oneline", "--since=#{days}.days.ago"]) do
-      {output, 0} ->
-        output
-        |> String.split("\n")
-        |> Enum.reject(&(&1 == ""))
-        |> Enum.map(&String.trim/1)
+    try do
+      case System.cmd("git", ["log", "--oneline", "--since=#{days}.days.ago"],
+             stderr_to_stdout: true
+           ) do
+        {output, 0} ->
+          output
+          |> String.split("\n")
+          |> Enum.reject(&(&1 == ""))
+          |> Enum.map(&String.trim/1)
 
-      _ ->
-        []
+        _ ->
+          []
+      end
+    rescue
+      ErlangError -> []
     end
   end
 
@@ -301,34 +307,38 @@ defmodule PrismaticTranscendence.TemporalCoherenceAnalyzer do
   end
 
   defp analyze_file_structure_changes do
-    # REAL: Analyze file structure consistency through git history
-    case System.cmd("git", ["log", "--name-status", "--since=1.month.ago", "--pretty=format:"]) do
-      {output, 0} ->
-        changes = output |> String.split("\n") |> Enum.reject(&(&1 == ""))
+    try do
+      case System.cmd("git", ["log", "--name-status", "--since=1.month.ago", "--pretty=format:"],
+             stderr_to_stdout: true
+           ) do
+        {output, 0} ->
+          changes = output |> String.split("\n") |> Enum.reject(&(&1 == ""))
 
-        case changes do
-          [_ | _] ->
-            # Count directory structure changes
-            dir_changes =
-              changes
-              |> Enum.filter(&(String.starts_with?(&1, "A\t") or String.starts_with?(&1, "D\t")))
-              |> Enum.map(&(String.split(&1, "\t") |> Enum.at(1, "")))
-              |> Enum.map(&Path.dirname/1)
-              |> Enum.uniq()
-              |> length()
+          case changes do
+            [_ | _] ->
+              dir_changes =
+                changes
+                |> Enum.filter(
+                  &(String.starts_with?(&1, "A\t") or String.starts_with?(&1, "D\t"))
+                )
+                |> Enum.map(&(String.split(&1, "\t") |> Enum.at(1, "")))
+                |> Enum.map(&Path.dirname/1)
+                |> Enum.uniq()
+                |> length()
 
-            total_changes = length(changes)
-            stability_ratio = 1.0 - dir_changes / max(1, total_changes)
-            max(0.5, min(1.0, stability_ratio))
+              total_changes = length(changes)
+              stability_ratio = 1.0 - dir_changes / max(1, total_changes)
+              max(0.5, min(1.0, stability_ratio))
 
-          [] ->
-            # Default for no changes
-            0.85
-        end
+            [] ->
+              0.85
+          end
 
-      _ ->
-        # Default fallback
-        0.80
+        _ ->
+          0.80
+      end
+    rescue
+      ErlangError -> 0.80
     end
   end
 

@@ -793,12 +793,18 @@ defmodule PrismaticTranscendence.AnticipationEngine do
   end
 
   defp calculate_current_git_velocity do
-    case System.cmd("git", ["rev-list", "--count", "HEAD", "--since=1.hour.ago"]) do
-      {output, 0} ->
-        output |> String.trim() |> String.to_integer()
+    try do
+      case System.cmd("git", ["rev-list", "--count", "HEAD", "--since=1.hour.ago"],
+             stderr_to_stdout: true
+           ) do
+        {output, 0} ->
+          output |> String.trim() |> String.to_integer()
 
-      _ ->
-        0
+        _ ->
+          0
+      end
+    rescue
+      ErlangError -> 0
     end
   end
 
