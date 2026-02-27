@@ -11,15 +11,14 @@ defmodule PrismaticHealth.Application do
   @impl true
   def start(_type, _args) do
     children = [
-      # Core configuration and circuit breaker components
-      {PrismaticHealth.Config, []},
+      # Core circuit breaker component
       {PrismaticHealth.CircuitBreaker, []},
 
-      # Platform-wide health coordination (must start before main system)
-      {PrismaticHealth.PlatformCoordinator, []},
+      # Main health check GenStatem (must start before coordinators)
+      {PrismaticHealth, []},
 
-      # Main health check GenStatem
-      {PrismaticHealth, []}
+      # Platform-wide health coordination (starts after main health system)
+      {PrismaticHealth.PlatformCoordinator, []}
     ]
 
     opts = [strategy: :one_for_one, name: PrismaticHealth.Supervisor]
