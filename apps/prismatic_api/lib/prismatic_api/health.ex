@@ -117,7 +117,20 @@ defmodule PrismaticApi.Health do
   """
   @spec app_health(atom() | String.t()) :: {:ok, map()} | {:error, term()}
   def app_health(app_name) when is_binary(app_name) do
-    app_health(String.to_atom(app_name))
+    # Safe app name atom conversion with whitelist
+    safe_app_name = case app_name do
+      "prismatic" -> :prismatic
+      "prismatic_api" -> :prismatic_api
+      "prismatic_web" -> :prismatic_web
+      "prismatic_auth" -> :prismatic_auth
+      "prismatic_labs" -> :prismatic_labs
+      "prismatic_health" -> :prismatic_health
+      "prismatic_telemetry" -> :prismatic_telemetry
+      "prismatic_supervisor" -> :prismatic_supervisor
+      "prismatic_transcendence" -> :prismatic_transcendence
+      _ -> :unknown
+    end
+    app_health(safe_app_name)
   end
 
   def app_health(app_name) when is_atom(app_name) do
@@ -146,7 +159,20 @@ defmodule PrismaticApi.Health do
   def trigger_recovery(app_name, recovery_params \\ %{})
 
   def trigger_recovery(app_name, recovery_params) when is_binary(app_name) do
-    trigger_recovery(String.to_atom(app_name), recovery_params)
+    # Safe app name atom conversion with whitelist
+    safe_app_name = case app_name do
+      "prismatic" -> :prismatic
+      "prismatic_api" -> :prismatic_api
+      "prismatic_web" -> :prismatic_web
+      "prismatic_auth" -> :prismatic_auth
+      "prismatic_labs" -> :prismatic_labs
+      "prismatic_health" -> :prismatic_health
+      "prismatic_telemetry" -> :prismatic_telemetry
+      "prismatic_supervisor" -> :prismatic_supervisor
+      "prismatic_transcendence" -> :prismatic_transcendence
+      _ -> :unknown
+    end
+    trigger_recovery(safe_app_name, recovery_params)
   end
 
   def trigger_recovery(app_name, recovery_params) when is_atom(app_name) do

@@ -347,7 +347,16 @@ defmodule Prismatic.Memory.Decay do
   defp calculate_importance_factor(memory, config) do
     # Get agent importance from metadata or default to normal
     agent_priority = get_in(memory.metadata, ["agent_priority"]) || :normal
-    agent_priority = if is_binary(agent_priority), do: String.to_atom(agent_priority), else: agent_priority
+
+    # Safe atom conversion using predefined map
+    agent_priority = case agent_priority do
+      priority when is_atom(priority) -> priority
+      "critical" -> :critical
+      "high" -> :high
+      "normal" -> :normal
+      "low" -> :low
+      _ -> :normal
+    end
 
     Map.get(config.importance_weights, agent_priority, config.importance_weights.normal)
   end

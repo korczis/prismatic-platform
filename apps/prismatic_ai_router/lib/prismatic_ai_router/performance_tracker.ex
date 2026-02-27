@@ -866,7 +866,17 @@ defmodule PrismaticAiRouter.PerformanceTracker do
   defp parse_model_identifier(identifier) do
     case String.split(identifier, "/", parts: 2) do
       [provider_str, model] ->
-        provider = String.to_atom(provider_str)
+        # Safe provider atom conversion with whitelist
+        provider = case provider_str do
+          "anthropic" -> :anthropic
+          "openai" -> :openai
+          "ollama" -> :ollama
+          "openrouter" -> :openrouter
+          "huggingface" -> :huggingface
+          "cohere" -> :cohere
+          "palm" -> :palm
+          _ -> :unknown
+        end
         {provider, model}
 
       [model] ->

@@ -159,7 +159,20 @@ defmodule PrismaticApi.Security.ApiHardening do
   defp validate_rate_limits(conn, opts) do
     rate_limits = Keyword.get(opts, :rate_limits, @default_rate_limits)
     method = String.downcase(conn.method)
-    limit_config = Map.get(rate_limits, String.to_atom(method), rate_limits.get)
+
+    # Safe HTTP method atom conversion with whitelist
+    method_atom = case method do
+      "get" -> :get
+      "post" -> :post
+      "put" -> :put
+      "patch" -> :patch
+      "delete" -> :delete
+      "head" -> :head
+      "options" -> :options
+      _ -> :get  # Default fallback
+    end
+
+    limit_config = Map.get(rate_limits, method_atom, rate_limits.get)
 
     identifier = get_rate_limit_identifier(conn)
 

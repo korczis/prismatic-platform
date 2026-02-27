@@ -69,13 +69,45 @@ defmodule PrismaticMetaRegistry.Entity do
   defp infer_capabilities(:academy_topic, config) do
     base = [:learning, :training]
     category = Map.get(config, :category)
-    if category, do: [String.to_atom("learn_#{category}") | base], else: base
+
+    # Safe category-based capability atom generation with whitelist
+    category_capability = case category do
+      :osint -> :learn_osint
+      :security -> :learn_security
+      :data_science -> :learn_data_science
+      :ai_ml -> :learn_ai_ml
+      :decision_science -> :learn_decision_science
+      :crisis_management -> :learn_crisis_management
+      "osint" -> :learn_osint
+      "security" -> :learn_security
+      "data_science" -> :learn_data_science
+      "ai_ml" -> :learn_ai_ml
+      "decision_science" -> :learn_decision_science
+      "crisis_management" -> :learn_crisis_management
+      _ -> nil
+    end
+
+    if category_capability, do: [category_capability | base], else: base
   end
 
   defp infer_capabilities(:dd_source, config) do
     base = [:due_diligence, :entity_loading]
     entity_type = Map.get(config, :entity_type, :mixed)
-    [String.to_atom("load_#{entity_type}") | base]
+
+    # Safe entity type capability atom generation with whitelist
+    entity_capability = case entity_type do
+      :company -> :load_company
+      :person -> :load_person
+      :mixed -> :load_mixed
+      :government -> :load_government
+      "company" -> :load_company
+      "person" -> :load_person
+      "mixed" -> :load_mixed
+      "government" -> :load_government
+      _ -> :load_mixed  # Default fallback
+    end
+
+    [entity_capability | base]
   end
 
   defp infer_capabilities(_type, _config), do: []
