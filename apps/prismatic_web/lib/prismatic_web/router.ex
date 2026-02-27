@@ -1107,6 +1107,12 @@ defmodule PrismaticWeb.Router do
       live "/academy/cases/:slug/lab", Academy.LabLive, :lab
       live "/academy/learn/:type/:slug", Academy.LearnLive, :show
 
+      # Meta Registry - Unified view of all platform entities
+      live "/meta/registry", Meta.RegistryLive, :index
+
+      # Transcendence Center - Gen 20+ Evolution Dashboard
+      live "/transcendence", TranscendenceLive, :index
+
       # Crisis Simulation Training Labs
       live "/crisis/simulation-lab", Crisis.SimulationLabLive, :index
       live "/crisis/negotiation-trainer", Crisis.NegotiationTrainerLive, :index

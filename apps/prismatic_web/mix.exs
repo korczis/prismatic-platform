@@ -80,6 +80,8 @@ defmodule PrismaticWeb.MixProject do
       {:prismatic_telemetry, in_umbrella: true},
       {:prismatic_labs, in_umbrella: true},
       {:prismatic_academy, in_umbrella: true},
+      {:prismatic_meta_registry, in_umbrella: true},
+      {:prismatic_transcendence, in_umbrella: true},
       {:ai_drift, in_umbrella: true},
       # {:prismatic_storage_ecto, in_umbrella: true},  # Temporarily disabled
       {:jason, "~> 1.2"},
