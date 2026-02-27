@@ -55,12 +55,7 @@ defmodule PrismaticWeb.Application do
       # for other strategies and supported options
       opts = [strategy: :one_for_one, name: PrismaticWeb.Supervisor]
 
-      # PATTERN 4: Idempotent Start - Safe supervisor startup
-      result = IdempotentStart.start_supervised(
-        Supervisor,
-        [children, opts],
-        PrismaticWeb.ApplicationSupervisor
-      )
+      result = Supervisor.start_link(children, opts)
 
       # PATTERN 1: Defensive Service Call - Safe background task initialization
       if startup_mode in [:full, :development] do
