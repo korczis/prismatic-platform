@@ -117,7 +117,7 @@ defmodule PrismaticAiRouter.AIRouter do
     name = Keyword.get(opts, :name, __MODULE__)
 
     case GenServer.start_link(__MODULE__, opts, name: name) do
-      {:ok, pid} = success ->
+      {:ok, _pid} = success ->
         success
 
       {:error, {:already_started, pid}} ->
