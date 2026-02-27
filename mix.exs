@@ -544,7 +544,9 @@ defmodule Prismatic.Umbrella.MixProject do
           exla: :none,
           xla: :none,
           prismatic_3nl: :none,
-          prismatic_property_intelligence: :none
+          prismatic_algorithms: :none,
+          prismatic_bifurcation: :none,
+          prismatic_monte_carlo: :none
         ],
         version: "0.3.0",
         steps: [:assemble, :tar],
