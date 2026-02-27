@@ -149,7 +149,7 @@ defmodule PrismaticWeb.API.BeaconController do
   """
   def test_page(conn, _params) do
     # Only allow in dev/staging
-    if Mix.env() in [:dev, :test] do
+    if System.get_env("MIX_ENV") in ["dev", "test"] do
       test_page_path = Path.join([:code.priv_dir(:prismatic_web), "static", "beacon-test.html"])
 
       case File.read(test_page_path) do

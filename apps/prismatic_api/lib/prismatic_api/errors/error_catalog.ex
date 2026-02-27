@@ -405,7 +405,7 @@ defmodule PrismaticApi.Errors.ErrorCatalog do
   @spec format_error(String.t(), map(), keyword()) :: map()
   def format_error(code, context \\ %{}, opts \\ []) do
     entry = get(code) || default_error(code)
-    include_details = Keyword.get(opts, :include_details, Mix.env() == :dev)
+    include_details = Keyword.get(opts, :include_details, System.get_env("MIX_ENV") == "dev")
     include_user_message = Keyword.get(opts, :include_user_message, true)
 
     response = %{

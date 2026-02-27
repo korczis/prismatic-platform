@@ -91,10 +91,19 @@ defmodule PrismaticPatterns.SecretValidation do
   """
   @spec validate_for_env([validation_rule()], atom()) :: :ok | {:error, [validation_error()]}
   def validate_for_env(rules, env) when is_list(rules) and is_atom(env) do
-    if Mix.env() == env do
+    if current_env() == env do
       validate_required(rules)
     else
       :ok
+    end
+  end
+
+  defp current_env do
+    case System.get_env("MIX_ENV") do
+      "prod" -> :prod
+      "test" -> :test
+      "dev" -> :dev
+      _ -> if Code.ensure_loaded?(Mix), do: Mix.env(), else: :prod
     end
   end
 
@@ -103,10 +112,15 @@ defmodule PrismaticPatterns.SecretValidation do
   """
   @spec validate_production!([validation_rule()]) :: :ok
   def validate_production!(rules) when is_list(rules) do
-    case Mix.env() do
-      :prod -> validate_required!(rules)
-      _ -> :ok
+    if production_env?() do
+      validate_required!(rules)
+    else
+      :ok
     end
+  end
+
+  defp production_env? do
+    current_env() == :prod
   end
 
   @doc """

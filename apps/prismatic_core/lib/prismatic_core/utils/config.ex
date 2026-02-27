@@ -260,7 +260,14 @@ defmodule PrismaticCore.Utils.Config do
   """
   @spec env() :: atom()
   def env do
-    Application.get_env(:prismatic_core, :environment, Mix.env())
+    Application.get_env(:prismatic_core, :environment,
+      case System.get_env("MIX_ENV") do
+        "prod" -> :prod
+        "test" -> :test
+        "dev" -> :dev
+        _ -> if Code.ensure_loaded?(Mix), do: Mix.env(), else: :prod
+      end
+    )
   end
 
   @doc """

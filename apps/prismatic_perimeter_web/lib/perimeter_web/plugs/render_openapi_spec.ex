@@ -28,7 +28,7 @@ defmodule PrismaticPerimeterWeb.Plugs.RenderOpenAPISpec do
     json_string = Jason.encode!(spec_map, pretty: true)
 
     # Assert no Elixir module references (for development/test)
-    if Mix.env() in [:dev, :test] do
+    if System.get_env("MIX_ENV") in ["dev", "test"] do
       assert_no_elixir_references(json_string)
     end
 

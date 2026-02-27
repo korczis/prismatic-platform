@@ -294,7 +294,7 @@ defmodule PrismaticApi.Errors.ErrorTranslator do
   def format_translated_error(code, context \\ %{}, language \\ @default_language, opts \\ []) do
     lang = normalize_language(language)
     include_user_msg = Keyword.get(opts, :include_user_message, true)
-    include_details = Keyword.get(opts, :include_details, Mix.env() == :dev)
+    include_details = Keyword.get(opts, :include_details, System.get_env("MIX_ENV") == "dev")
 
     entry = ErrorCatalog.get(code)
 
