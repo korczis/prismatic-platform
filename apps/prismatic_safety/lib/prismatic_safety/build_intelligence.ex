@@ -55,9 +55,12 @@ defmodule Prismatic.Safety.BuildIntelligence do
   @performance_analysis_interval :timer.minutes(5)
 
   # Build intelligence thresholds
-  @build_time_warning_threshold :timer.seconds(120)  # 2 minutes
-  @cache_efficiency_threshold 0.7  # 70% cache hit rate
-  @compilation_parallelization_factor 0.8  # 80% CPU utilization
+  # 2 minutes
+  @build_time_warning_threshold :timer.seconds(120)
+  # 70% cache hit rate
+  @cache_efficiency_threshold 0.7
+  # 80% CPU utilization
+  @compilation_parallelization_factor 0.8
 
   defstruct [
     # Core state
@@ -100,29 +103,29 @@ defmodule Prismatic.Safety.BuildIntelligence do
   @type optimization_level :: :conservative | :balanced | :aggressive | :emergency
 
   @type t :: %__MODULE__{
-    build_intelligence_active: boolean(),
-    last_build_analysis: DateTime.t() | nil,
-    build_performance_history: [map()],
-    cache_optimization_status: map(),
-    dependency_graph: :digraph.graph() | nil,
-    changed_dependencies: [String.t()],
-    compilation_order: [String.t()],
-    dependency_fingerprints: map(),
-    cache_hit_rate: float(),
-    cache_validity_map: map(),
-    cache_optimization_suggestions: [map()],
-    cache_size_analytics: map(),
-    build_times: [non_neg_integer()],
-    parallelization_metrics: map(),
-    resource_utilization: map(),
-    optimization_opportunities: [map()],
-    quality_guardian_integration: boolean(),
-    build_quality_score: integer(),
-    regression_prevention_active: boolean(),
-    cache_bust_triggers: [atom()],
-    emergency_rebuild_protocols: [atom()],
-    build_verification_checkpoints: [atom()]
-  }
+          build_intelligence_active: boolean(),
+          last_build_analysis: DateTime.t() | nil,
+          build_performance_history: [map()],
+          cache_optimization_status: map(),
+          dependency_graph: :digraph.graph() | nil,
+          changed_dependencies: [String.t()],
+          compilation_order: [String.t()],
+          dependency_fingerprints: map(),
+          cache_hit_rate: float(),
+          cache_validity_map: map(),
+          cache_optimization_suggestions: [map()],
+          cache_size_analytics: map(),
+          build_times: [non_neg_integer()],
+          parallelization_metrics: map(),
+          resource_utilization: map(),
+          optimization_opportunities: [map()],
+          quality_guardian_integration: boolean(),
+          build_quality_score: integer(),
+          regression_prevention_active: boolean(),
+          cache_bust_triggers: [atom()],
+          emergency_rebuild_protocols: [atom()],
+          build_verification_checkpoints: [atom()]
+        }
 
   ## Public API
 
@@ -256,6 +259,7 @@ defmodule Prismatic.Safety.BuildIntelligence do
       {:ok, result} ->
         updated_state = update_build_performance(state, result)
         {:reply, {:ok, result}, updated_state}
+
       {:error, _reason} = error ->
         {:reply, error, state}
     end
@@ -281,6 +285,7 @@ defmodule Prismatic.Safety.BuildIntelligence do
       build_quality_score: state.build_quality_score,
       regression_prevention: state.regression_prevention_active
     }
+
     {:reply, intelligence, state}
   end
 
@@ -290,11 +295,14 @@ defmodule Prismatic.Safety.BuildIntelligence do
 
     case execute_emergency_rebuild(state) do
       {:ok, result} ->
-        updated_state = %{state |
-          cache_optimization_status: %{emergency_rebuild: true, timestamp: DateTime.utc_now()},
-          build_performance_history: [result | Enum.take(state.build_performance_history, 99)]
+        updated_state = %{
+          state
+          | cache_optimization_status: %{emergency_rebuild: true, timestamp: DateTime.utc_now()},
+            build_performance_history: [result | Enum.take(state.build_performance_history, 99)]
         }
+
         {:reply, {:ok, result}, updated_state}
+
       {:error, _reason} = error ->
         {:reply, error, state}
     end
@@ -311,6 +319,7 @@ defmodule Prismatic.Safety.BuildIntelligence do
       optimization_opportunities: state.optimization_opportunities,
       performance_trend: analyze_performance_trend(state.build_performance_history)
     }
+
     {:reply, analytics, state}
   end
 
@@ -329,10 +338,11 @@ defmodule Prismatic.Safety.BuildIntelligence do
     # Generate compilation order
     compilation_order = generate_compilation_order(graph)
 
-    %{state |
-      dependency_graph: graph,
-      compilation_order: compilation_order,
-      dependency_fingerprints: generate_dependency_fingerprints(apps)
+    %{
+      state
+      | dependency_graph: graph,
+        compilation_order: compilation_order,
+        dependency_fingerprints: generate_dependency_fingerprints(apps)
     }
   end
 
@@ -370,6 +380,7 @@ defmodule Prismatic.Safety.BuildIntelligence do
     # Add dependency edges
     Enum.each(apps, fn app ->
       dependencies = get_app_dependencies(app)
+
       Enum.each(dependencies, fn dep ->
         if dep in apps do
           :digraph.add_edge(new_graph, dep, app)
@@ -439,16 +450,18 @@ defmodule Prismatic.Safety.BuildIntelligence do
 
       # Get lib directory structure
       lib_dir = Path.join(["apps", app, "lib"])
-      lib_files = if File.exists?(lib_dir) do
-        Path.wildcard(Path.join([lib_dir, "**", "*.ex"]))
-        |> Enum.sort()
-        |> Enum.map(&File.stat!/1)
-        |> Enum.map(& &1.mtime)
-        |> Enum.map(&:erlang.term_to_binary/1)
-        |> Enum.join()
-      else
-        ""
-      end
+
+      lib_files =
+        if File.exists?(lib_dir) do
+          Path.wildcard(Path.join([lib_dir, "**", "*.ex"]))
+          |> Enum.sort()
+          |> Enum.map(&File.stat!/1)
+          |> Enum.map(& &1.mtime)
+          |> Enum.map(&:erlang.term_to_binary/1)
+          |> Enum.join()
+        else
+          ""
+        end
 
       # Generate fingerprint
       content = mix_content <> lib_files
@@ -470,10 +483,7 @@ defmodule Prismatic.Safety.BuildIntelligence do
     changed_deps = detect_changed_dependencies(state.dependency_fingerprints, new_fingerprints)
 
     # Update state
-    %{state |
-      dependency_fingerprints: new_fingerprints,
-      changed_dependencies: changed_deps
-    }
+    %{state | dependency_fingerprints: new_fingerprints, changed_dependencies: changed_deps}
   end
 
   @spec detect_changed_dependencies(map(), map()) :: [String.t()]
@@ -531,7 +541,9 @@ defmodule Prismatic.Safety.BuildIntelligence do
   @spec find_dependents(:digraph.graph(), String.t()) :: [String.t()]
   defp find_dependents(graph, app) do
     case :digraph.out_neighbours(graph, app) do
-      [] -> []
+      [] ->
+        []
+
       dependents ->
         # Recursively find all transitive dependents
         direct_dependents = dependents
@@ -543,9 +555,11 @@ defmodule Prismatic.Safety.BuildIntelligence do
   @spec estimate_compilation_time([String.t()]) :: non_neg_integer()
   defp estimate_compilation_time(affected_apps) do
     # Estimate based on application sizes and historical data
-    base_time = length(affected_apps) * 5000  # 5 seconds per app baseline
+    # 5 seconds per app baseline
+    base_time = length(affected_apps) * 5000
     parallelization_savings = div(base_time, @max_parallel_jobs)
-    max(base_time - parallelization_savings, 10000)  # Minimum 10 seconds
+    # Minimum 10 seconds
+    max(base_time - parallelization_savings, 10000)
   end
 
   ## Selective Compilation Functions
@@ -559,12 +573,14 @@ defmodule Prismatic.Safety.BuildIntelligence do
 
     if length(affected_apps) == 0 do
       Logger.info("No applications need compilation")
-      {:ok, %{
-        strategy: :no_op,
-        applications_compiled: [],
-        compilation_time: 0,
-        cache_hit_rate: 1.0
-      }}
+
+      {:ok,
+       %{
+         strategy: :no_op,
+         applications_compiled: [],
+         compilation_time: 0,
+         cache_hit_rate: 1.0
+       }}
     else
       compile_result = compile_applications_selectively(affected_apps, state)
       end_time = System.monotonic_time(:millisecond)
@@ -572,12 +588,13 @@ defmodule Prismatic.Safety.BuildIntelligence do
 
       case compile_result do
         {:ok, compiled_apps} ->
-          {:ok, %{
-            strategy: :selective,
-            applications_compiled: compiled_apps,
-            compilation_time: compilation_time,
-            cache_hit_rate: calculate_cache_hit_rate(affected_apps, compiled_apps)
-          }}
+          {:ok,
+           %{
+             strategy: :selective,
+             applications_compiled: compiled_apps,
+             compilation_time: compilation_time,
+             cache_hit_rate: calculate_cache_hit_rate(affected_apps, compiled_apps)
+           }}
 
         error ->
           error
@@ -585,7 +602,8 @@ defmodule Prismatic.Safety.BuildIntelligence do
     end
   end
 
-  @spec compile_applications_selectively([String.t()], t()) :: {:ok, [String.t()]} | {:error, term()}
+  @spec compile_applications_selectively([String.t()], t()) ::
+          {:ok, [String.t()]} | {:error, term()}
   defp compile_applications_selectively(apps, state) do
     Logger.info("Compiling #{length(apps)} applications selectively")
 
@@ -593,18 +611,19 @@ defmodule Prismatic.Safety.BuildIntelligence do
     compilation_order = Enum.filter(state.compilation_order, &(&1 in apps))
 
     try do
-      compiled_apps = Enum.reduce(compilation_order, [], fn app, acc ->
-        case compile_single_application(app) do
-          :ok ->
-            Logger.debug("Successfully compiled #{app}")
-            [app | acc]
+      compiled_apps =
+        Enum.reduce(compilation_order, [], fn app, acc ->
+          case compile_single_application(app) do
+            :ok ->
+              Logger.debug("Successfully compiled #{app}")
+              [app | acc]
 
-          {:error, reason} ->
-            Logger.error("Failed to compile #{app}: #{inspect(reason)}")
-            # Continue with other apps
-            acc
-        end
-      end)
+            {:error, reason} ->
+              Logger.error("Failed to compile #{app}: #{inspect(reason)}")
+              # Continue with other apps
+              acc
+          end
+        end)
 
       {:ok, Enum.reverse(compiled_apps)}
     rescue
@@ -618,12 +637,13 @@ defmodule Prismatic.Safety.BuildIntelligence do
       # Change to app directory and compile
       app_dir = Path.join("apps", app)
 
-      {output, exit_code} = System.cmd(
-        "mix",
-        ["compile", "--force"],
-        cd: app_dir,
-        stderr_to_stdout: true
-      )
+      {output, exit_code} =
+        System.cmd(
+          "mix",
+          ["compile", "--force"],
+          cd: app_dir,
+          stderr_to_stdout: true
+        )
 
       if exit_code == 0 do
         :ok
@@ -706,7 +726,9 @@ defmodule Prismatic.Safety.BuildIntelligence do
         {:ok, %File.Stat{mtime: mtime}} ->
           cache_time = mtime |> NaiveDateTime.from_erl!() |> DateTime.from_naive!("Etc/UTC")
           DateTime.diff(DateTime.utc_now(), cache_time, :second)
-        _ -> 0
+
+        _ ->
+          0
       end
     rescue
       _ -> 0
@@ -760,13 +782,19 @@ defmodule Prismatic.Safety.BuildIntelligence do
       # Calculate efficiency based on size per beam file
       avg_beam_size = cache_size_kb / beam_count
       # Optimal beam size is around 50-100 KB
-      efficiency = case avg_beam_size do
-        size when size < 10 -> 0.3  # Too small, likely incomplete
-        size when size < 50 -> 0.7  # Small but reasonable
-        size when size < 100 -> 1.0  # Optimal
-        size when size < 200 -> 0.8  # Slightly large
-        _ -> 0.5  # Too large
-      end
+      efficiency =
+        case avg_beam_size do
+          # Too small, likely incomplete
+          size when size < 10 -> 0.3
+          # Small but reasonable
+          size when size < 50 -> 0.7
+          # Optimal
+          size when size < 100 -> 1.0
+          # Slightly large
+          size when size < 200 -> 0.8
+          # Too large
+          _ -> 0.5
+        end
 
       Float.round(efficiency, 3)
     end
@@ -777,60 +805,82 @@ defmodule Prismatic.Safety.BuildIntelligence do
     suggestions = []
 
     # Size-based suggestions
-    suggestions = if cache_analysis.total_size > 500_000 do  # > 500 MB
-      [%{
-        type: :cache_cleanup,
-        reason: "Cache size exceeds 500MB",
-        action: "Consider cache cleanup",
-        priority: :medium
-      } | suggestions]
-    else
-      suggestions
-    end
+    # > 500 MB
+    suggestions =
+      if cache_analysis.total_size > 500_000 do
+        [
+          %{
+            type: :cache_cleanup,
+            reason: "Cache size exceeds 500MB",
+            action: "Consider cache cleanup",
+            priority: :medium
+          }
+          | suggestions
+        ]
+      else
+        suggestions
+      end
 
     # Age-based suggestions
-    suggestions = if cache_analysis.age > 86400 do  # > 1 day
-      [%{
-        type: :cache_refresh,
-        reason: "Cache is older than 1 day",
-        action: "Consider fresh compilation",
-        priority: :low
-      } | suggestions]
-    else
-      suggestions
-    end
+    # > 1 day
+    suggestions =
+      if cache_analysis.age > 86400 do
+        [
+          %{
+            type: :cache_refresh,
+            reason: "Cache is older than 1 day",
+            action: "Consider fresh compilation",
+            priority: :low
+          }
+          | suggestions
+        ]
+      else
+        suggestions
+      end
 
     # Efficiency-based suggestions
-    suggestions = if cache_analysis.efficiency_score < @cache_efficiency_threshold do
-      [%{
-        type: :cache_optimization,
-        reason: "Cache efficiency below threshold",
-        action: "Optimize build cache structure",
-        priority: :high
-      } | suggestions]
-    else
-      suggestions
-    end
+    suggestions =
+      if cache_analysis.efficiency_score < @cache_efficiency_threshold do
+        [
+          %{
+            type: :cache_optimization,
+            reason: "Cache efficiency below threshold",
+            action: "Optimize build cache structure",
+            priority: :high
+          }
+          | suggestions
+        ]
+      else
+        suggestions
+      end
 
     suggestions
   end
 
   @spec cleanup_stale_cache_entries(map()) :: map()
   defp cleanup_stale_cache_entries(cache_analysis) do
-    if cache_analysis.total_size > 1_000_000 or cache_analysis.age > 172800 do  # > 1GB or > 2 days
+    # > 1GB or > 2 days
+    if cache_analysis.total_size > 1_000_000 or cache_analysis.age > 172_800 do
       Logger.info("Cleaning up stale cache entries...")
 
       try do
         # Remove old beam files
-        {_output, exit_code} = System.cmd("find", [
-          "_build", "-name", "*.beam", "-mtime", "+1", "-delete"
-        ])
+        {_output, exit_code} =
+          System.cmd("find", [
+            "_build",
+            "-name",
+            "*.beam",
+            "-mtime",
+            "+1",
+            "-delete"
+          ])
 
-        cleanup_result = if exit_code == 0 do
-          :success
-        else
-          :partial
-        end
+        cleanup_result =
+          if exit_code == 0 do
+            :success
+          else
+            :partial
+          end
 
         %{
           status: cleanup_result,
@@ -870,13 +920,14 @@ defmodule Prismatic.Safety.BuildIntelligence do
       end_time = System.monotonic_time(:millisecond)
       total_time = end_time - start_time
 
-      {:ok, %{
-        total_time: total_time,
-        cache_bust: cache_bust_result,
-        dependency_refresh: dependency_refresh_result,
-        full_recompile: full_recompile_result,
-        emergency_rebuild_at: DateTime.utc_now()
-      }}
+      {:ok,
+       %{
+         total_time: total_time,
+         cache_bust: cache_bust_result,
+         dependency_refresh: dependency_refresh_result,
+         full_recompile: full_recompile_result,
+         emergency_rebuild_at: DateTime.utc_now()
+       }}
     rescue
       e -> {:error, e}
     end
@@ -944,10 +995,11 @@ defmodule Prismatic.Safety.BuildIntelligence do
     parallelization_metrics = calculate_parallelization_metrics(state)
     optimization_opportunities = identify_optimization_opportunities(state)
 
-    %{state |
-      resource_utilization: resource_utilization,
-      parallelization_metrics: parallelization_metrics,
-      optimization_opportunities: optimization_opportunities
+    %{
+      state
+      | resource_utilization: resource_utilization,
+        parallelization_metrics: parallelization_metrics,
+        optimization_opportunities: optimization_opportunities
     }
   end
 
@@ -984,6 +1036,7 @@ defmodule Prismatic.Safety.BuildIntelligence do
     # In production, this would use proper system monitoring
     try do
       {output, 0} = System.cmd("top", ["-l", "1", "-n", "0"])
+
       case Regex.run(~r/CPU usage: (\d+\.\d+)%/, output) do
         [_, cpu_str] -> String.to_float(cpu_str) / 100.0
         _ -> 0.0
@@ -997,7 +1050,8 @@ defmodule Prismatic.Safety.BuildIntelligence do
   defp get_memory_utilization do
     # Simplified memory utilization
     try do
-      :erlang.memory(:total) / (1024 * 1024 * 1024)  # Convert to GB
+      # Convert to GB
+      :erlang.memory(:total) / (1024 * 1024 * 1024)
     rescue
       _ -> 0.0
     end
@@ -1065,7 +1119,8 @@ defmodule Prismatic.Safety.BuildIntelligence do
     %{
       total_applications: total_apps,
       changed_applications: changed_apps,
-      change_percentage: if(total_apps > 0, do: Float.round(changed_apps / total_apps * 100, 2), else: 0.0),
+      change_percentage:
+        if(total_apps > 0, do: Float.round(changed_apps / total_apps * 100, 2), else: 0.0),
       compilation_order_length: length(state.compilation_order)
     }
   end
@@ -1127,42 +1182,56 @@ defmodule Prismatic.Safety.BuildIntelligence do
     recommendations = []
 
     # Cache-based recommendations
-    recommendations = if state.cache_hit_rate < @cache_efficiency_threshold do
-      [%{
-        type: :cache_optimization,
-        priority: :high,
-        description: "Cache hit rate below threshold",
-        action: "Run cache optimization"
-      } | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if state.cache_hit_rate < @cache_efficiency_threshold do
+        [
+          %{
+            type: :cache_optimization,
+            priority: :high,
+            description: "Cache hit rate below threshold",
+            action: "Run cache optimization"
+          }
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     # Build time recommendations
     avg_build_time = calculate_average_build_time(state.build_times)
-    recommendations = if avg_build_time > @build_time_warning_threshold do
-      [%{
-        type: :build_performance,
-        priority: :medium,
-        description: "Build times above warning threshold",
-        action: "Consider selective compilation"
-      } | recommendations]
-    else
-      recommendations
-    end
+
+    recommendations =
+      if avg_build_time > @build_time_warning_threshold do
+        [
+          %{
+            type: :build_performance,
+            priority: :medium,
+            description: "Build times above warning threshold",
+            action: "Consider selective compilation"
+          }
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     # Parallelization recommendations
     parallel_opportunities = calculate_parallelization_opportunities(state)
-    recommendations = if length(parallel_opportunities) > 0 do
-      [%{
-        type: :parallelization,
-        priority: :low,
-        description: "Parallelization opportunities available",
-        action: "Enable parallel compilation"
-      } | recommendations]
-    else
-      recommendations
-    end
+
+    recommendations =
+      if length(parallel_opportunities) > 0 do
+        [
+          %{
+            type: :parallelization,
+            priority: :low,
+            description: "Parallelization opportunities available",
+            action: "Enable parallel compilation"
+          }
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     recommendations
   end
@@ -1172,10 +1241,11 @@ defmodule Prismatic.Safety.BuildIntelligence do
     new_build_time = Map.get(build_result, :compilation_time, 0)
     new_cache_hit_rate = Map.get(build_result, :cache_hit_rate, 0.0)
 
-    %{state |
-      build_times: [new_build_time | Enum.take(state.build_times, 99)],
-      cache_hit_rate: new_cache_hit_rate,
-      build_performance_history: [build_result | Enum.take(state.build_performance_history, 49)]
+    %{
+      state
+      | build_times: [new_build_time | Enum.take(state.build_times, 99)],
+        cache_hit_rate: new_cache_hit_rate,
+        build_performance_history: [build_result | Enum.take(state.build_performance_history, 49)]
     }
   end
 
@@ -1193,20 +1263,27 @@ defmodule Prismatic.Safety.BuildIntelligence do
     parallel_opportunities = calculate_parallelization_opportunities(state)
 
     total_apps = length(:digraph.vertices(state.dependency_graph))
-    parallelizable_apps = Enum.reduce(parallel_opportunities, 0, fn group, acc ->
-      acc + length(group.apps)
-    end)
 
-    efficiency = if total_apps > 0 do
-      Float.round(parallelizable_apps / total_apps, 3)
-    else
-      0.0
-    end
+    parallelizable_apps =
+      Enum.reduce(parallel_opportunities, 0, fn group, acc ->
+        acc + length(group.apps)
+      end)
+
+    efficiency =
+      if total_apps > 0 do
+        Float.round(parallelizable_apps / total_apps, 3)
+      else
+        0.0
+      end
 
     %{
       efficiency: efficiency,
       opportunities: length(parallel_opportunities),
-      max_parallel_apps: if(length(parallel_opportunities) > 0, do: Enum.max(Enum.map(parallel_opportunities, &length(&1.apps))), else: 0)
+      max_parallel_apps:
+        if(length(parallel_opportunities) > 0,
+          do: Enum.max(Enum.map(parallel_opportunities, &length(&1.apps))),
+          else: 0
+        )
     }
   end
 
@@ -1215,32 +1292,43 @@ defmodule Prismatic.Safety.BuildIntelligence do
     opportunities = []
 
     # High change frequency apps
-    frequently_changed_apps = Enum.filter(state.changed_dependencies, fn _app ->
-      # In a real implementation, would track change frequency over time
-      true  # Placeholder logic
-    end)
+    frequently_changed_apps =
+      Enum.filter(state.changed_dependencies, fn _app ->
+        # In a real implementation, would track change frequency over time
+        # Placeholder logic
+        true
+      end)
 
-    opportunities = if length(frequently_changed_apps) > 0 do
-      [%{
-        type: :frequent_changes,
-        apps: frequently_changed_apps,
-        suggestion: "Consider architecture review for frequently changing apps"
-      } | opportunities]
-    else
-      opportunities
-    end
+    opportunities =
+      if length(frequently_changed_apps) > 0 do
+        [
+          %{
+            type: :frequent_changes,
+            apps: frequently_changed_apps,
+            suggestion: "Consider architecture review for frequently changing apps"
+          }
+          | opportunities
+        ]
+      else
+        opportunities
+      end
 
     # Large dependency chains
     long_chains = find_long_dependency_chains(state.dependency_graph)
-    opportunities = if length(long_chains) > 0 do
-      [%{
-        type: :long_dependency_chains,
-        chains: long_chains,
-        suggestion: "Consider breaking long dependency chains for better parallelization"
-      } | opportunities]
-    else
-      opportunities
-    end
+
+    opportunities =
+      if length(long_chains) > 0 do
+        [
+          %{
+            type: :long_dependency_chains,
+            chains: long_chains,
+            suggestion: "Consider breaking long dependency chains for better parallelization"
+          }
+          | opportunities
+        ]
+      else
+        opportunities
+      end
 
     opportunities
   end
@@ -1252,7 +1340,8 @@ defmodule Prismatic.Safety.BuildIntelligence do
     # Find longest paths in the dependency graph
     Enum.reduce(vertices, [], fn vertex, acc ->
       path_length = calculate_longest_path_from(graph, vertex)
-      if path_length > 5 do  # Chains longer than 5 apps
+      # Chains longer than 5 apps
+      if path_length > 5 do
         path = find_longest_path_from(graph, vertex)
         [path | acc]
       else
@@ -1264,7 +1353,9 @@ defmodule Prismatic.Safety.BuildIntelligence do
   @spec calculate_longest_path_from(:digraph.graph(), String.t()) :: non_neg_integer()
   defp calculate_longest_path_from(graph, vertex) do
     case :digraph.out_neighbours(graph, vertex) do
-      [] -> 1
+      [] ->
+        1
+
       neighbours ->
         1 + Enum.max(Enum.map(neighbours, &calculate_longest_path_from(graph, &1)))
     end
@@ -1273,7 +1364,9 @@ defmodule Prismatic.Safety.BuildIntelligence do
   @spec find_longest_path_from(:digraph.graph(), String.t()) :: [String.t()]
   defp find_longest_path_from(graph, vertex) do
     case :digraph.out_neighbours(graph, vertex) do
-      [] -> [vertex]
+      [] ->
+        [vertex]
+
       neighbours ->
         longest_branch = Enum.max_by(neighbours, &calculate_longest_path_from(graph, &1))
         [vertex | find_longest_path_from(graph, longest_branch)]
@@ -1285,9 +1378,10 @@ defmodule Prismatic.Safety.BuildIntelligence do
   defp analyze_build_trend(history) when length(history) < 3, do: :stable
 
   defp analyze_build_trend(history) do
-    recent_times = history
-    |> Enum.take(5)
-    |> Enum.map(&Map.get(&1, :compilation_time, 0))
+    recent_times =
+      history
+      |> Enum.take(5)
+      |> Enum.map(&Map.get(&1, :compilation_time, 0))
 
     if length(recent_times) < 3 do
       :stable
@@ -1306,21 +1400,32 @@ defmodule Prismatic.Safety.BuildIntelligence do
   defp analyze_performance_trend(history) do
     trend_direction = analyze_build_trend(history)
 
-    recent_performance = history
-    |> Enum.take(10)
-    |> Enum.map(fn build ->
-      %{
-        time: Map.get(build, :compilation_time, 0),
-        cache_hit_rate: Map.get(build, :cache_hit_rate, 0.0),
-        strategy: Map.get(build, :strategy, :unknown)
-      }
-    end)
+    recent_performance =
+      history
+      |> Enum.take(10)
+      |> Enum.map(fn build ->
+        %{
+          time: Map.get(build, :compilation_time, 0),
+          cache_hit_rate: Map.get(build, :cache_hit_rate, 0.0),
+          strategy: Map.get(build, :strategy, :unknown)
+        }
+      end)
 
     %{
       direction: trend_direction,
       recent_builds: recent_performance,
-      average_time: if(length(recent_performance) > 0, do: Enum.reduce(recent_performance, 0, &(&1.time + &2)) / length(recent_performance), else: 0),
-      average_cache_hit_rate: if(length(recent_performance) > 0, do: Enum.reduce(recent_performance, 0.0, &(&1.cache_hit_rate + &2)) / length(recent_performance), else: 0.0)
+      average_time:
+        if(length(recent_performance) > 0,
+          do: Enum.reduce(recent_performance, 0, &(&1.time + &2)) / length(recent_performance),
+          else: 0
+        ),
+      average_cache_hit_rate:
+        if(length(recent_performance) > 0,
+          do:
+            Enum.reduce(recent_performance, 0.0, &(&1.cache_hit_rate + &2)) /
+              length(recent_performance),
+          else: 0.0
+        )
     }
   end
 end

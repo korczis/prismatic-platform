@@ -67,7 +67,8 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
   @predictive_check_interval :timer.seconds(30)
 
   # Crisis response configuration
-  @max_violation_velocity 50  # violations per check
+  # violations per check
+  @max_violation_velocity 50
   @regression_risk_ceiling 0.8
 
   defstruct [
@@ -107,32 +108,32 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
 
   @type enhancement_level :: :watch | :alert | :critical | :crisis
   @type pattern_signature :: %{
-    type: atom(),
-    fingerprint: String.t(),
-    severity: :low | :medium | :high | :critical,
-    first_detected: DateTime.t(),
-    frequency: non_neg_integer()
-  }
+          type: atom(),
+          fingerprint: String.t(),
+          severity: :low | :medium | :high | :critical,
+          first_detected: DateTime.t(),
+          frequency: non_neg_integer()
+        }
 
   @type t :: %__MODULE__{
-    quality_score: integer() | nil,
-    enhancement_level: enhancement_level() | nil,
-    last_cache_validation: DateTime.t() | nil,
-    last_pattern_check: DateTime.t() | nil,
-    crisis_mode_active: boolean(),
-    violation_velocity: [non_neg_integer()],
-    pattern_history: [pattern_signature()],
-    regression_signatures: map(),
-    cache_validation_results: map(),
-    build_integrity_status: :healthy | :degraded | :compromised,
-    trend_predictor: map(),
-    risk_assessment: float(),
-    circuit_breaker: map(),
-    emergency_protocols: [atom()],
-    supreme_commander_channel: pid() | nil,
-    platform_lockdown_active: boolean(),
-    autonomous_recovery_running: boolean()
-  }
+          quality_score: integer() | nil,
+          enhancement_level: enhancement_level() | nil,
+          last_cache_validation: DateTime.t() | nil,
+          last_pattern_check: DateTime.t() | nil,
+          crisis_mode_active: boolean(),
+          violation_velocity: [non_neg_integer()],
+          pattern_history: [pattern_signature()],
+          regression_signatures: map(),
+          cache_validation_results: map(),
+          build_integrity_status: :healthy | :degraded | :compromised,
+          trend_predictor: map(),
+          risk_assessment: float(),
+          circuit_breaker: map(),
+          emergency_protocols: [atom()],
+          supreme_commander_channel: pid() | nil,
+          platform_lockdown_active: boolean(),
+          autonomous_recovery_running: boolean()
+        }
 
   ## Public API
 
@@ -257,20 +258,26 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
   @impl GenServer
   def handle_call(:validate_cache_integrity, _from, state) do
     result = validate_build_cache_integrity()
-    updated_state = %{state |
-      cache_validation_results: result,
-      last_cache_validation: DateTime.utc_now()
+
+    updated_state = %{
+      state
+      | cache_validation_results: result,
+        last_cache_validation: DateTime.utc_now()
     }
+
     {:reply, {:ok, result}, updated_state}
   end
 
   @impl GenServer
   def handle_call(:detect_violation_patterns, _from, state) do
     patterns = detect_current_violation_patterns(state)
-    updated_state = %{state |
-      pattern_history: patterns ++ Enum.take(state.pattern_history, 99),
-      last_pattern_check: DateTime.utc_now()
+
+    updated_state = %{
+      state
+      | pattern_history: patterns ++ Enum.take(state.pattern_history, 99),
+        last_pattern_check: DateTime.utc_now()
     }
+
     {:reply, {:ok, patterns}, updated_state}
   end
 
@@ -299,6 +306,7 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
       platform_lockdown_active: state.platform_lockdown_active,
       autonomous_recovery_running: state.autonomous_recovery_running
     }
+
     {:reply, status, state}
   end
 
@@ -312,6 +320,7 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
       regression_risk: calculate_regression_risk(state),
       crisis_probability: calculate_crisis_probability(state)
     }
+
     {:reply, assessment, state}
   end
 
@@ -331,11 +340,12 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
     discrepancies = detect_cache_discrepancies(cache_result)
 
     # Update state with results
-    new_state = %{state |
-      quality_score: current_score,
-      last_cache_validation: DateTime.utc_now(),
-      cache_validation_results: cache_result,
-      build_integrity_status: determine_integrity_status(cache_result)
+    new_state = %{
+      state
+      | quality_score: current_score,
+        last_cache_validation: DateTime.utc_now(),
+        cache_validation_results: cache_result,
+        build_integrity_status: determine_integrity_status(cache_result)
     }
 
     # Escalate if discrepancies found
@@ -368,18 +378,20 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
     discrepancies = []
 
     # Check for stale beam files
-    discrepancies = if cache_result.beam_file_count > 50000 do
-      [%{type: :excessive_beam_files, count: cache_result.beam_file_count} | discrepancies]
-    else
-      discrepancies
-    end
+    discrepancies =
+      if cache_result.beam_file_count > 50000 do
+        [%{type: :excessive_beam_files, count: cache_result.beam_file_count} | discrepancies]
+      else
+        discrepancies
+      end
 
     # Check for inconsistent warning cache
-    discrepancies = if cache_result.warning_cache_status == :inconsistent do
-      [%{type: :warning_cache_inconsistency} | discrepancies]
-    else
-      discrepancies
-    end
+    discrepancies =
+      if cache_result.warning_cache_status == :inconsistent do
+        [%{type: :warning_cache_inconsistency} | discrepancies]
+      else
+        discrepancies
+      end
 
     discrepancies
   end
@@ -401,10 +413,11 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
     velocity = calculate_velocity_trend(updated_velocity)
 
     # Update state
-    new_state = %{state |
-      pattern_history: current_patterns ++ Enum.take(state.pattern_history, 99),
-      violation_velocity: updated_velocity,
-      last_pattern_check: DateTime.utc_now()
+    new_state = %{
+      state
+      | pattern_history: current_patterns ++ Enum.take(state.pattern_history, 99),
+        violation_velocity: updated_velocity,
+        last_pattern_check: DateTime.utc_now()
     }
 
     # Check for critical patterns
@@ -440,18 +453,21 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
     try do
       {output, _exit_code} = System.cmd("mix", ["compile"], stderr_to_stdout: true)
 
-      warning_lines = output
-      |> String.split("\n")
-      |> Enum.filter(&String.contains?(&1, "warning:"))
+      warning_lines =
+        output
+        |> String.split("\n")
+        |> Enum.filter(&String.contains?(&1, "warning:"))
 
       if length(warning_lines) > 0 do
-        [%{
-          type: :compilation_warnings,
-          fingerprint: generate_pattern_fingerprint(warning_lines),
-          severity: determine_warning_severity(warning_lines),
-          first_detected: DateTime.utc_now(),
-          frequency: length(warning_lines)
-        }]
+        [
+          %{
+            type: :compilation_warnings,
+            fingerprint: generate_pattern_fingerprint(warning_lines),
+            severity: determine_warning_severity(warning_lines),
+            first_detected: DateTime.utc_now(),
+            frequency: length(warning_lines)
+          }
+        ]
       else
         []
       end
@@ -464,16 +480,22 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
   defp detect_memory_safety_patterns do
     try do
       case Mix.Task.run("quality.memory_safety", ["--count-only"]) do
-        :ok -> []
+        :ok ->
+          []
+
         {:error, count} when count > 0 ->
-          [%{
-            type: :memory_safety_violations,
-            fingerprint: "string_to_atom_violations_#{count}",
-            severity: if(count > 10, do: :critical, else: :high),
-            first_detected: DateTime.utc_now(),
-            frequency: count
-          }]
-        _ -> []
+          [
+            %{
+              type: :memory_safety_violations,
+              fingerprint: "string_to_atom_violations_#{count}",
+              severity: if(count > 10, do: :critical, else: :high),
+              first_detected: DateTime.utc_now(),
+              frequency: count
+            }
+          ]
+
+        _ ->
+          []
       end
     rescue
       _ -> []
@@ -483,18 +505,23 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
   @spec detect_credo_patterns() :: [pattern_signature()]
   defp detect_credo_patterns do
     try do
-      {output, _exit_code} = System.cmd("mix", ["credo", "--format", "json"], stderr_to_stdout: true)
+      {output, _exit_code} =
+        System.cmd("mix", ["credo", "--format", "json"], stderr_to_stdout: true)
 
       case Jason.decode(output) do
         {:ok, %{"issues" => issues}} when length(issues) > 100 ->
-          [%{
-            type: :excessive_credo_violations,
-            fingerprint: "credo_violations_#{length(issues)}",
-            severity: :medium,
-            first_detected: DateTime.utc_now(),
-            frequency: length(issues)
-          }]
-        _ -> []
+          [
+            %{
+              type: :excessive_credo_violations,
+              fingerprint: "credo_violations_#{length(issues)}",
+              severity: :medium,
+              first_detected: DateTime.utc_now(),
+              frequency: length(issues)
+            }
+          ]
+
+        _ ->
+          []
       end
     rescue
       _ -> []
@@ -506,20 +533,23 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
     try do
       {output, _exit_code} = System.cmd("mix", ["dialyzer", "--quiet"], stderr_to_stdout: true)
 
-      violation_lines = output
-      |> String.split("\n")
-      |> Enum.filter(fn line ->
-        String.contains?(line, "Function") or String.contains?(line, "Type")
-      end)
+      violation_lines =
+        output
+        |> String.split("\n")
+        |> Enum.filter(fn line ->
+          String.contains?(line, "Function") or String.contains?(line, "Type")
+        end)
 
       if length(violation_lines) > 0 do
-        [%{
-          type: :dialyzer_violations,
-          fingerprint: generate_pattern_fingerprint(violation_lines),
-          severity: :high,
-          first_detected: DateTime.utc_now(),
-          frequency: length(violation_lines)
-        }]
+        [
+          %{
+            type: :dialyzer_violations,
+            fingerprint: generate_pattern_fingerprint(violation_lines),
+            severity: :high,
+            first_detected: DateTime.utc_now(),
+            frequency: length(violation_lines)
+          }
+        ]
       else
         []
       end
@@ -546,11 +576,12 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
     # Determine enhancement level
     enhancement_level = determine_enhancement_level(state.quality_score, risk_score)
 
-    new_state = %{state |
-      risk_assessment: risk_score,
-      early_warning_signals: warning_signals,
-      trend_predictor: updated_predictor,
-      enhancement_level: enhancement_level
+    new_state = %{
+      state
+      | risk_assessment: risk_score,
+        early_warning_signals: warning_signals,
+        trend_predictor: updated_predictor,
+        enhancement_level: enhancement_level
     }
 
     # Escalate if risk is too high
@@ -575,17 +606,21 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
     emergency_results = Enum.map(state.emergency_protocols, &execute_emergency_protocol/1)
 
     # Notify supreme commander
-    notify_supreme_commander(:crisis_mode_activated, %{reason: reason, protocols: emergency_results})
+    notify_supreme_commander(:crisis_mode_activated, %{
+      reason: reason,
+      protocols: emergency_results
+    })
 
     # Start autonomous recovery
     start_autonomous_recovery()
 
-    new_state = %{state |
-      crisis_mode_active: true,
-      platform_lockdown_active: true,
-      autonomous_recovery_running: true,
-      circuit_breaker: circuit_breaker,
-      enhancement_level: :crisis
+    new_state = %{
+      state
+      | crisis_mode_active: true,
+        platform_lockdown_active: true,
+        autonomous_recovery_running: true,
+        circuit_breaker: circuit_breaker,
+        enhancement_level: :crisis
     }
 
     {:ok, new_state}
@@ -594,6 +629,7 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
   @spec execute_emergency_protocol(atom()) :: {:ok, atom()} | {:error, term()}
   defp execute_emergency_protocol(:cache_bust) do
     Logger.info("Executing emergency protocol: cache_bust")
+
     try do
       System.cmd("rm", ["-rf", "_build"])
       {:ok, :cache_bust}
@@ -663,6 +699,7 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
   defp count_credo_violations do
     try do
       {output, _} = System.cmd("mix", ["credo", "--format", "json"], stderr_to_stdout: true)
+
       case Jason.decode(output) do
         {:ok, %{"issues" => issues}} -> length(issues)
         _ -> 0
@@ -705,7 +742,7 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
     trend_risk = calculate_trend_risk(state.trend_predictor)
 
     # Weighted risk calculation
-    total_risk = (velocity_risk * 0.3) + (pattern_risk * 0.25) + (cache_risk * 0.25) + (trend_risk * 0.2)
+    total_risk = velocity_risk * 0.3 + pattern_risk * 0.25 + cache_risk * 0.25 + trend_risk * 0.2
 
     Float.round(min(1.0, max(0.0, total_risk)), 3)
   end
@@ -751,26 +788,31 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
 
     # High velocity warning
     current_velocity = calculate_current_velocity(state.violation_velocity)
-    signals = if current_velocity > 20 do
-      [%{type: :high_velocity, value: current_velocity, threshold: 20} | signals]
-    else
-      signals
-    end
+
+    signals =
+      if current_velocity > 20 do
+        [%{type: :high_velocity, value: current_velocity, threshold: 20} | signals]
+      else
+        signals
+      end
 
     # Pattern frequency warning
     pattern_frequency = length(state.pattern_history)
-    signals = if pattern_frequency > 10 do
-      [%{type: :pattern_frequency, value: pattern_frequency, threshold: 10} | signals]
-    else
-      signals
-    end
+
+    signals =
+      if pattern_frequency > 10 do
+        [%{type: :pattern_frequency, value: pattern_frequency, threshold: 10} | signals]
+      else
+        signals
+      end
 
     # Risk threshold warning
-    signals = if state.risk_assessment > 0.7 do
-      [%{type: :risk_threshold, value: state.risk_assessment, threshold: 0.7} | signals]
-    else
-      signals
-    end
+    signals =
+      if state.risk_assessment > 0.7 do
+        [%{type: :risk_threshold, value: state.risk_assessment, threshold: 0.7} | signals]
+      else
+        signals
+      end
 
     signals
   end
@@ -801,6 +843,7 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
   defp check_dependency_integrity do
     try do
       {_output, exit_code} = System.cmd("mix", ["deps.check"], stderr_to_stdout: true)
+
       case exit_code do
         0 -> :healthy
         _ -> :degraded
@@ -815,7 +858,9 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
     # Check if warnings reported by guardian match actual compilation output
     try do
       {output, _} = System.cmd("mix", ["compile"], stderr_to_stdout: true)
-      actual_warnings = output |> String.split("\n") |> Enum.count(&String.contains?(&1, "warning:"))
+
+      actual_warnings =
+        output |> String.split("\n") |> Enum.count(&String.contains?(&1, "warning:"))
 
       guardian_score = get_quality_score_from_guardian()
 
@@ -836,7 +881,9 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
       case File.stat("_build/dev/lib") do
         {:ok, %File.Stat{mtime: mtime}} ->
           mtime |> NaiveDateTime.from_erl!() |> DateTime.from_naive!("Etc/UTC")
-        _ -> nil
+
+        _ ->
+          nil
       end
     rescue
       _ -> nil
@@ -865,9 +912,10 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
     Logger.error("Handling cache discrepancies: #{inspect(discrepancies)}")
 
     # Trigger cache bust if severe discrepancies
-    severe_discrepancies = Enum.filter(discrepancies, fn d ->
-      d.type in [:warning_cache_inconsistency, :excessive_beam_files]
-    end)
+    severe_discrepancies =
+      Enum.filter(discrepancies, fn d ->
+        d.type in [:warning_cache_inconsistency, :excessive_beam_files]
+      end)
 
     if length(severe_discrepancies) > 0 do
       execute_emergency_protocol(:cache_bust)
@@ -879,6 +927,7 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
   @spec escalate_velocity_crisis(t()) :: t()
   defp escalate_velocity_crisis(state) do
     Logger.critical("VELOCITY CRISIS: Immediate escalation required")
+
     notify_supreme_commander(:velocity_crisis, %{
       velocity: calculate_current_velocity(state.violation_velocity),
       threshold: @max_violation_velocity
@@ -890,6 +939,7 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
   @spec escalate_regression_risk(t()) :: t()
   defp escalate_regression_risk(state) do
     Logger.critical("REGRESSION RISK CRISIS: Immediate intervention required")
+
     notify_supreme_commander(:regression_risk_crisis, %{
       risk_score: state.risk_assessment,
       threshold: @regression_risk_ceiling
@@ -903,6 +953,7 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
 
   defp calculate_current_velocity(velocity_history) do
     recent = Enum.take(velocity_history, 3)
+
     if length(recent) >= 2 do
       Enum.sum(recent) / length(recent)
     else
@@ -915,10 +966,11 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
 
   defp calculate_velocity_trend(velocity_history) do
     recent = Enum.take(velocity_history, 5)
+
     if length(recent) >= 3 do
       [a, b, c | _] = recent
       # Calculate trend (positive = increasing velocity)
-      ((a - c) + (b - c)) / 2.0
+      (a - c + (b - c)) / 2.0
     else
       0.0
     end
@@ -1020,14 +1072,11 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
     direction = determine_trend_direction(velocity_history)
     confidence = calculate_trend_confidence(velocity_history)
 
-    %{predictor |
-      direction: direction,
-      confidence: confidence,
-      last_update: DateTime.utc_now()
-    }
+    %{predictor | direction: direction, confidence: confidence, last_update: DateTime.utc_now()}
   end
 
-  @spec determine_trend_direction([non_neg_integer()]) :: :improving | :stable | :degrading | :critical
+  @spec determine_trend_direction([non_neg_integer()]) ::
+          :improving | :stable | :degrading | :critical
   defp determine_trend_direction(history) when length(history) < 3, do: :stable
 
   defp determine_trend_direction(history) do
@@ -1050,7 +1099,7 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
     variance = calculate_variance(recent)
 
     # Lower variance = higher confidence
-    max(0.1, min(1.0, 1.0 - (variance / 100.0)))
+    max(0.1, min(1.0, 1.0 - variance / 100.0))
   end
 
   @spec calculate_variance([number()]) :: float()
@@ -1058,9 +1107,11 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
 
   defp calculate_variance(values) do
     mean = Enum.sum(values) / length(values)
-    variance_sum = Enum.reduce(values, 0, fn x, acc ->
-      acc + :math.pow(x - mean, 2)
-    end)
+
+    variance_sum =
+      Enum.reduce(values, 0, fn x, acc ->
+        acc + :math.pow(x - mean, 2)
+      end)
 
     variance_sum / length(values)
   end
@@ -1077,17 +1128,20 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
     high_patterns = ["unused", "unreachable"]
     medium_patterns = ["deprecated", "format"]
 
-    has_critical = Enum.any?(warning_lines, fn line ->
-      Enum.any?(critical_patterns, &String.contains?(line, &1))
-    end)
+    has_critical =
+      Enum.any?(warning_lines, fn line ->
+        Enum.any?(critical_patterns, &String.contains?(line, &1))
+      end)
 
-    has_high = Enum.any?(warning_lines, fn line ->
-      Enum.any?(high_patterns, &String.contains?(line, &1))
-    end)
+    has_high =
+      Enum.any?(warning_lines, fn line ->
+        Enum.any?(high_patterns, &String.contains?(line, &1))
+      end)
 
-    has_medium = Enum.any?(warning_lines, fn line ->
-      Enum.any?(medium_patterns, &String.contains?(line, &1))
-    end)
+    has_medium =
+      Enum.any?(warning_lines, fn line ->
+        Enum.any?(medium_patterns, &String.contains?(line, &1))
+      end)
 
     cond do
       has_critical -> :critical

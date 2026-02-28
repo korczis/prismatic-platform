@@ -58,7 +58,8 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
   @total_layers 13
 
   # Layer enforcement levels
-  @critical_layers [1, 2, 8, 9, 12, 13]  # Must always pass
+  # Must always pass
+  @critical_layers [1, 2, 8, 9, 12, 13]
 
   # Gate timing configuration
   @gate_check_timeout :timer.seconds(30)
@@ -95,31 +96,31 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
   @type gate_status :: :sealed | :partially_open | :compromised | :emergency
   @type layer_status :: :pass | :fail | :warning | :skip | :timeout | :error
   @type validation_result :: %{
-    layer: non_neg_integer(),
-    status: layer_status(),
-    details: map(),
-    execution_time: non_neg_integer(),
-    validated_at: DateTime.t()
-  }
+          layer: non_neg_integer(),
+          status: layer_status(),
+          details: map(),
+          execution_time: non_neg_integer(),
+          validated_at: DateTime.t()
+        }
 
   @type t :: %__MODULE__{
-    gate_status: gate_status(),
-    layer_status: map(),
-    last_validation: DateTime.t() | nil,
-    validation_count: non_neg_integer(),
-    structural_validation_results: [validation_result()],
-    logical_validation_results: [validation_result()],
-    formal_verification_results: [validation_result()],
-    crisis_mode_active: boolean(),
-    emergency_protocols_enabled: boolean(),
-    regression_prevention_active: boolean(),
-    validation_times: [non_neg_integer()],
-    layer_failure_history: map(),
-    gate_performance_analytics: map(),
-    quality_guardian_integration: boolean(),
-    build_intelligence_integration: boolean(),
-    enhanced_guardian_integration: boolean()
-  }
+          gate_status: gate_status(),
+          layer_status: map(),
+          last_validation: DateTime.t() | nil,
+          validation_count: non_neg_integer(),
+          structural_validation_results: [validation_result()],
+          logical_validation_results: [validation_result()],
+          formal_verification_results: [validation_result()],
+          crisis_mode_active: boolean(),
+          emergency_protocols_enabled: boolean(),
+          regression_prevention_active: boolean(),
+          validation_times: [non_neg_integer()],
+          layer_failure_history: map(),
+          gate_performance_analytics: map(),
+          quality_guardian_integration: boolean(),
+          build_intelligence_integration: boolean(),
+          enhanced_guardian_integration: boolean()
+        }
 
   ## Public API
 
@@ -292,13 +293,14 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
   def handle_call(:reset_gate, _from, state) do
     Logger.info("Trinity Gate reset requested")
 
-    reset_state = %{state |
-      gate_status: :sealed,
-      layer_status: initialize_layer_status(),
-      crisis_mode_active: false,
-      structural_validation_results: [],
-      logical_validation_results: [],
-      formal_verification_results: []
+    reset_state = %{
+      state
+      | gate_status: :sealed,
+        layer_status: initialize_layer_status(),
+        crisis_mode_active: false,
+        structural_validation_results: [],
+        logical_validation_results: [],
+        formal_verification_results: []
     }
 
     {:reply, :ok, reset_state}
@@ -306,7 +308,8 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
 
   ## Trinity Gate Validation Functions
 
-  @spec execute_full_trinity_validation(t()) :: {:ok, gate_status(), [validation_result()]} | {:error, term()}
+  @spec execute_full_trinity_validation(t()) ::
+          {:ok, gate_status(), [validation_result()]} | {:error, term()}
   defp execute_full_trinity_validation(state) do
     Logger.info("Executing full Trinity Gate validation (13 layers)...")
 
@@ -429,11 +432,12 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
 
       end_time = System.monotonic_time(:millisecond)
 
-      status = case result.violations do
-        [] -> :pass
-        violations when length(violations) <= 3 -> :warning
-        _ -> :fail
-      end
+      status =
+        case result.violations do
+          [] -> :pass
+          violations when length(violations) <= 3 -> :warning
+          _ -> :fail
+        end
 
       %{
         layer: 3,
@@ -466,15 +470,16 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
 
       end_time = System.monotonic_time(:millisecond)
 
-      status = if result.all_available do
-        :pass
-      else
-        if result.critical_missing do
-          :fail
+      status =
+        if result.all_available do
+          :pass
         else
-          :warning
+          if result.critical_missing do
+            :fail
+          else
+            :warning
+          end
         end
-      end
 
       %{
         layer: 4,
@@ -507,12 +512,13 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
 
       end_time = System.monotonic_time(:millisecond)
 
-      status = case result.validity_status do
-        :valid -> :pass
-        :questionable -> :warning
-        :invalid -> :fail
-        :corrupted -> :fail
-      end
+      status =
+        case result.validity_status do
+          :valid -> :pass
+          :questionable -> :warning
+          :invalid -> :fail
+          :corrupted -> :fail
+        end
 
       %{
         layer: 5,
@@ -561,11 +567,12 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
 
       end_time = System.monotonic_time(:millisecond)
 
-      status = case result.rule_violations do
-        [] -> :pass
-        violations when length(violations) <= 2 -> :warning
-        _ -> :fail
-      end
+      status =
+        case result.rule_violations do
+          [] -> :pass
+          violations when length(violations) <= 2 -> :warning
+          _ -> :fail
+        end
 
       %{
         layer: 6,
@@ -598,11 +605,12 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
 
       end_time = System.monotonic_time(:millisecond)
 
-      status = case result.pattern_violations do
-        [] -> :pass
-        violations when length(violations) <= 5 -> :warning
-        _ -> :fail
-      end
+      status =
+        case result.pattern_violations do
+          [] -> :pass
+          violations when length(violations) <= 5 -> :warning
+          _ -> :fail
+        end
 
       %{
         layer: 7,
@@ -635,15 +643,16 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
 
       end_time = System.monotonic_time(:millisecond)
 
-      status = if result.quality_score >= 95 do
-        :pass
-      else
-        if result.quality_score >= 80 do
-          :warning
+      status =
+        if result.quality_score >= 95 do
+          :pass
         else
-          :fail
+          if result.quality_score >= 80 do
+            :warning
+          else
+            :fail
+          end
         end
-      end
 
       %{
         layer: 8,
@@ -676,11 +685,12 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
 
       end_time = System.monotonic_time(:millisecond)
 
-      status = case result.regression_risk do
-        risk when risk <= 0.2 -> :pass
-        risk when risk <= 0.5 -> :warning
-        _ -> :fail
-      end
+      status =
+        case result.regression_risk do
+          risk when risk <= 0.2 -> :pass
+          risk when risk <= 0.5 -> :warning
+          _ -> :fail
+        end
 
       %{
         layer: 9,
@@ -729,15 +739,17 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
 
       end_time = System.monotonic_time(:millisecond)
 
-      status = if result.verification_available do
-        if result.all_properties_valid do
-          :pass
+      status =
+        if result.verification_available do
+          if result.all_properties_valid do
+            :pass
+          else
+            :fail
+          end
         else
-          :fail
+          # Optional in development
+          :skip
         end
-      else
-        :skip  # Optional in development
-      end
 
       %{
         layer: 10,
@@ -752,7 +764,8 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
 
         %{
           layer: 10,
-          status: :skip,  # Don't fail on formal verification errors in development
+          # Don't fail on formal verification errors in development
+          status: :skip,
           details: %{error: inspect(e), note: "Formal verification optional in development"},
           execution_time: end_time - start_time,
           validated_at: DateTime.utc_now()
@@ -770,15 +783,17 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
 
       end_time = System.monotonic_time(:millisecond)
 
-      status = if result.lean4_available do
-        if result.all_proofs_valid do
-          :pass
+      status =
+        if result.lean4_available do
+          if result.all_proofs_valid do
+            :pass
+          else
+            :fail
+          end
         else
-          :fail
+          # Optional
+          :skip
         end
-      else
-        :skip  # Optional
-      end
 
       %{
         layer: 11,
@@ -811,15 +826,16 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
 
       end_time = System.monotonic_time(:millisecond)
 
-      status = if result.all_contracts_valid do
-        :pass
-      else
-        if result.critical_violations > 0 do
-          :fail
+      status =
+        if result.all_contracts_valid do
+          :pass
         else
-          :warning
+          if result.critical_violations > 0 do
+            :fail
+          else
+            :warning
+          end
         end
-      end
 
       %{
         layer: 12,
@@ -852,15 +868,16 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
 
       end_time = System.monotonic_time(:millisecond)
 
-      status = if result.all_protocols_active do
-        :pass
-      else
-        if result.critical_protocols_missing > 0 do
-          :fail
+      status =
+        if result.all_protocols_active do
+          :pass
         else
-          :warning
+          if result.critical_protocols_missing > 0 do
+            :fail
+          else
+            :warning
+          end
         end
-      end
 
       %{
         layer: 13,
@@ -885,27 +902,29 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
 
   ## Single Layer Validation
 
-  @spec execute_single_layer_validation(non_neg_integer(), t()) :: {:ok, validation_result()} | {:error, term()}
+  @spec execute_single_layer_validation(non_neg_integer(), t()) ::
+          {:ok, validation_result()} | {:error, term()}
   defp execute_single_layer_validation(layer_number, _state) do
     Logger.debug("Executing single layer validation: Layer #{layer_number}")
 
     try do
-      result = case layer_number do
-        1 -> execute_layer_1_graph_dag_consistency()
-        2 -> execute_layer_2_module_interface_integrity()
-        3 -> execute_layer_3_data_flow_validation()
-        4 -> execute_layer_4_resource_dependency_check()
-        5 -> execute_layer_5_cache_validity_verification()
-        6 -> execute_layer_6_rule_based_compliance()
-        7 -> execute_layer_7_pattern_matching_validation()
-        8 -> execute_layer_8_quality_gates_integration()
-        9 -> execute_layer_9_regression_pattern_detection()
-        10 -> execute_layer_10_modal_logic_verification()
-        11 -> execute_layer_11_lean4_proof_validation()
-        12 -> execute_layer_12_contract_compliance()
-        13 -> execute_layer_13_crisis_prevention_protocols()
-        _ -> {:error, :invalid_layer}
-      end
+      result =
+        case layer_number do
+          1 -> execute_layer_1_graph_dag_consistency()
+          2 -> execute_layer_2_module_interface_integrity()
+          3 -> execute_layer_3_data_flow_validation()
+          4 -> execute_layer_4_resource_dependency_check()
+          5 -> execute_layer_5_cache_validity_verification()
+          6 -> execute_layer_6_rule_based_compliance()
+          7 -> execute_layer_7_pattern_matching_validation()
+          8 -> execute_layer_8_quality_gates_integration()
+          9 -> execute_layer_9_regression_pattern_detection()
+          10 -> execute_layer_10_modal_logic_verification()
+          11 -> execute_layer_11_lean4_proof_validation()
+          12 -> execute_layer_12_contract_compliance()
+          13 -> execute_layer_13_crisis_prevention_protocols()
+          _ -> {:error, :invalid_layer}
+        end
 
       case result do
         {:error, reason} -> {:error, reason}
@@ -1170,36 +1189,42 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
   end
 
   @spec protocol_active?(atom()) :: boolean()
-  defp protocol_active?(:quality_floor_guardian), do: GenServer.whereis(QualityFloorGuardian) != nil
-  defp protocol_active?(:enhanced_quality_guardian), do: GenServer.whereis(EnhancedQualityGuardian) != nil
+  defp protocol_active?(:quality_floor_guardian),
+    do: GenServer.whereis(QualityFloorGuardian) != nil
+
+  defp protocol_active?(:enhanced_quality_guardian),
+    do: GenServer.whereis(EnhancedQualityGuardian) != nil
+
   defp protocol_active?(:build_intelligence), do: GenServer.whereis(BuildIntelligence) != nil
   defp protocol_active?(:trinity_gate_enhanced), do: GenServer.whereis(__MODULE__) != nil
-  defp protocol_active?(:emergency_response), do: true  # Always available
+  # Always available
+  defp protocol_active?(:emergency_response), do: true
   defp protocol_active?(_), do: false
 
   @spec check_protocol_health([atom()]) :: map()
   defp check_protocol_health(active_protocols) do
     Enum.reduce(active_protocols, %{}, fn protocol, acc ->
-      health = case protocol do
-        :quality_floor_guardian ->
-          try do
-            status = QualityFloorGuardian.get_status()
-            if Map.get(status, :emergency_active, false), do: :warning, else: :healthy
-          rescue
-            _ -> :degraded
-          end
+      health =
+        case protocol do
+          :quality_floor_guardian ->
+            try do
+              status = QualityFloorGuardian.get_status()
+              if Map.get(status, :emergency_active, false), do: :warning, else: :healthy
+            rescue
+              _ -> :degraded
+            end
 
-        :enhanced_quality_guardian ->
-          try do
-            status = EnhancedQualityGuardian.get_enhancement_status()
-            if status.crisis_mode_active, do: :critical, else: :healthy
-          rescue
-            _ -> :degraded
-          end
+          :enhanced_quality_guardian ->
+            try do
+              status = EnhancedQualityGuardian.get_enhancement_status()
+              if status.crisis_mode_active, do: :critical, else: :healthy
+            rescue
+              _ -> :degraded
+            end
 
-        _ ->
-          :healthy
-      end
+          _ ->
+            :healthy
+        end
 
       Map.put(acc, protocol, health)
     end)
@@ -1210,19 +1235,22 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
   @spec determine_gate_status([validation_result()]) :: gate_status()
   defp determine_gate_status(validation_results) do
     # Analyze critical layers first
-    critical_failures = Enum.filter(validation_results, fn result ->
-      result.layer in @critical_layers and result.status in [:fail, :error]
-    end)
+    critical_failures =
+      Enum.filter(validation_results, fn result ->
+        result.layer in @critical_layers and result.status in [:fail, :error]
+      end)
 
     # Analyze all failures
-    all_failures = Enum.filter(validation_results, fn result ->
-      result.status in [:fail, :error]
-    end)
+    all_failures =
+      Enum.filter(validation_results, fn result ->
+        result.status in [:fail, :error]
+      end)
 
     # Analyze warnings
-    warnings = Enum.filter(validation_results, fn result ->
-      result.status == :warning
-    end)
+    warnings =
+      Enum.filter(validation_results, fn result ->
+        result.status == :warning
+      end)
 
     cond do
       length(critical_failures) > 0 ->
@@ -1254,6 +1282,7 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
       # Layer 5: Cache corruption
       fn results ->
         layer_5 = Enum.find(results, &(&1.layer == 5))
+
         layer_5 && layer_5.status == :fail &&
           Map.get(layer_5.details, :validity_status) == :corrupted
       end,
@@ -1261,6 +1290,7 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
       # Layer 8: Emergency quality state
       fn results ->
         layer_8 = Enum.find(results, &(&1.layer == 8))
+
         layer_8 && layer_8.status == :fail &&
           Map.get(layer_8.details, :emergency_active) == true
       end,
@@ -1268,6 +1298,7 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
       # Layer 9: High regression risk
       fn results ->
         layer_9 = Enum.find(results, &(&1.layer == 9))
+
         layer_9 && layer_9.status == :fail &&
           Map.get(layer_9.details, :regression_risk, 0.0) > 0.8
       end,
@@ -1275,6 +1306,7 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
       # Layer 13: Critical protocols missing
       fn results ->
         layer_13 = Enum.find(results, &(&1.layer == 13))
+
         layer_13 && layer_13.status == :fail &&
           Map.get(layer_13.details, :critical_protocols_missing, 0) > 2
       end
@@ -1312,27 +1344,37 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
     updated_validation_times = [validation_time | Enum.take(state.validation_times, 99)]
 
     # Update layer failure history
-    updated_failure_history = update_failure_history(state.layer_failure_history, validation_results)
+    updated_failure_history =
+      update_failure_history(state.layer_failure_history, validation_results)
 
     # Update gate status
     gate_status = determine_gate_status(validation_results)
 
     # Categorize results by type
     structural_results = Enum.filter(validation_results, &(&1.layer <= @structural_layers))
-    logical_results = Enum.filter(validation_results, &(&1.layer > @structural_layers and &1.layer <= @structural_layers + @logical_layers))
-    formal_results = Enum.filter(validation_results, &(&1.layer > @structural_layers + @logical_layers))
 
-    %{state |
-      gate_status: gate_status,
-      layer_status: update_layer_status_from_results(state.layer_status, validation_results),
-      last_validation: DateTime.utc_now(),
-      validation_count: state.validation_count + 1,
-      structural_validation_results: structural_results,
-      logical_validation_results: logical_results,
-      formal_verification_results: formal_results,
-      validation_times: updated_validation_times,
-      layer_failure_history: updated_failure_history,
-      gate_performance_analytics: calculate_performance_analytics(updated_validation_times, validation_results)
+    logical_results =
+      Enum.filter(
+        validation_results,
+        &(&1.layer > @structural_layers and &1.layer <= @structural_layers + @logical_layers)
+      )
+
+    formal_results =
+      Enum.filter(validation_results, &(&1.layer > @structural_layers + @logical_layers))
+
+    %{
+      state
+      | gate_status: gate_status,
+        layer_status: update_layer_status_from_results(state.layer_status, validation_results),
+        last_validation: DateTime.utc_now(),
+        validation_count: state.validation_count + 1,
+        structural_validation_results: structural_results,
+        logical_validation_results: logical_results,
+        formal_verification_results: formal_results,
+        validation_times: updated_validation_times,
+        layer_failure_history: updated_failure_history,
+        gate_performance_analytics:
+          calculate_performance_analytics(updated_validation_times, validation_results)
     }
   end
 
@@ -1359,11 +1401,12 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
     notify_emergency_systems(reason)
 
     # Activate crisis mode
-    crisis_state = %{state |
-      gate_status: :emergency,
-      crisis_mode_active: true,
-      emergency_protocols_enabled: true,
-      layer_status: set_all_layers_emergency(state.layer_status)
+    crisis_state = %{
+      state
+      | gate_status: :emergency,
+        crisis_mode_active: true,
+        emergency_protocols_enabled: true,
+        layer_status: set_all_layers_emergency(state.layer_status)
     }
 
     {:ok, crisis_state}
@@ -1409,12 +1452,13 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
       warnings = Enum.count(results, &(&1.status == :warning))
       skipped = Enum.count(results, &(&1.status == :skip))
 
-      avg_execution_time = if length(results) > 0 do
-        total_time = Enum.reduce(results, 0, &(&1.execution_time + &2))
-        Float.round(total_time / length(results), 2)
-      else
-        0.0
-      end
+      avg_execution_time =
+        if length(results) > 0 do
+          total_time = Enum.reduce(results, 0, &(&1.execution_time + &2))
+          Float.round(total_time / length(results), 2)
+        else
+          0.0
+        end
 
       %{
         group_name: group_name,
@@ -1442,7 +1486,12 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
     end
   end
 
-  @spec determine_group_status(non_neg_integer(), non_neg_integer(), non_neg_integer(), non_neg_integer()) :: atom()
+  @spec determine_group_status(
+          non_neg_integer(),
+          non_neg_integer(),
+          non_neg_integer(),
+          non_neg_integer()
+        ) :: atom()
   defp determine_group_status(passed, failed, warnings, total) do
     cond do
       failed > 0 -> :failed
@@ -1456,23 +1505,26 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
   @spec analyze_failure_patterns(map()) :: map()
   defp analyze_failure_patterns(failure_history) do
     # Analyze patterns in layer failures
-    frequent_failures = failure_history
-    |> Enum.filter(fn {_layer, failures} -> length(failures) > 3 end)
-    |> Enum.map(fn {layer, failures} -> {layer, length(failures)} end)
-    |> Enum.sort_by(fn {_layer, count} -> count end, :desc)
+    frequent_failures =
+      failure_history
+      |> Enum.filter(fn {_layer, failures} -> length(failures) > 3 end)
+      |> Enum.map(fn {layer, failures} -> {layer, length(failures)} end)
+      |> Enum.sort_by(fn {_layer, count} -> count end, :desc)
 
     %{
       frequent_failure_layers: frequent_failures,
       total_failure_events: failure_history |> Map.values() |> List.flatten() |> length(),
-      most_problematic_layer: if(length(frequent_failures) > 0, do: elem(List.first(frequent_failures), 0), else: nil)
+      most_problematic_layer:
+        if(length(frequent_failures) > 0, do: elem(List.first(frequent_failures), 0), else: nil)
     }
   end
 
   @spec calculate_layer_performance(t()) :: map()
   defp calculate_layer_performance(state) do
-    all_results = state.structural_validation_results ++
-                  state.logical_validation_results ++
-                  state.formal_verification_results
+    all_results =
+      state.structural_validation_results ++
+        state.logical_validation_results ++
+        state.formal_verification_results
 
     # Group by layer and calculate average execution time
     Enum.reduce(all_results, %{}, fn result, acc ->
@@ -1490,11 +1542,12 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
 
   @spec calculate_performance_summary(t()) :: map()
   defp calculate_performance_summary(state) do
-    avg_validation_time = if length(state.validation_times) > 0 do
-      Enum.sum(state.validation_times) / length(state.validation_times)
-    else
-      0.0
-    end
+    avg_validation_time =
+      if length(state.validation_times) > 0 do
+        Enum.sum(state.validation_times) / length(state.validation_times)
+      else
+        0.0
+      end
 
     %{
       average_validation_time: Float.round(avg_validation_time, 2),
@@ -1509,6 +1562,7 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
 
   defp analyze_validation_trend(times) do
     recent = Enum.take(times, 5)
+
     if length(recent) >= 3 do
       [newest, _middle, oldest | _] = recent
 
@@ -1524,19 +1578,21 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
 
   @spec calculate_performance_analytics([non_neg_integer()], [validation_result()]) :: map()
   defp calculate_performance_analytics(validation_times, validation_results) do
-    avg_time = if length(validation_times) > 0 do
-      Enum.sum(validation_times) / length(validation_times)
-    else
-      0.0
-    end
+    avg_time =
+      if length(validation_times) > 0 do
+        Enum.sum(validation_times) / length(validation_times)
+      else
+        0.0
+      end
 
-    layer_performance = validation_results
-    |> Enum.group_by(& &1.layer)
-    |> Enum.map(fn {layer, results} ->
-      avg_layer_time = Enum.sum(Enum.map(results, & &1.execution_time)) / length(results)
-      {layer, Float.round(avg_layer_time, 2)}
-    end)
-    |> Enum.into(%{})
+    layer_performance =
+      validation_results
+      |> Enum.group_by(& &1.layer)
+      |> Enum.map(fn {layer, results} ->
+        avg_layer_time = Enum.sum(Enum.map(results, & &1.execution_time)) / length(results)
+        {layer, Float.round(avg_layer_time, 2)}
+      end)
+      |> Enum.into(%{})
 
     %{
       average_validation_time: Float.round(avg_time, 2),

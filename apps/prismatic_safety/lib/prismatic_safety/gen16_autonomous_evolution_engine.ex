@@ -779,7 +779,10 @@ defmodule Prismatic.Safety.Gen16AutonomousEvolutionEngine do
   end
 
   defp rollback_from_snapshot(snapshot) do
-    Logger.warning("[Gen16] Rolling back from snapshot: #{inspect(Map.get(snapshot, :id, :unknown))}")
+    Logger.warning(
+      "[Gen16] Rolling back from snapshot: #{inspect(Map.get(snapshot, :id, :unknown))}"
+    )
+
     :ok
   end
 end

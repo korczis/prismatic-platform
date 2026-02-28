@@ -326,16 +326,18 @@ defmodule Prismatic.Safety.EnhancedQualityGuardianTest do
       {:ok, _pid} = EnhancedQualityGuardian.start_link()
 
       # Multiple concurrent calls should complete successfully
-      tasks = for _i <- 1..10 do
-        Task.async(fn ->
-          EnhancedQualityGuardian.get_enhancement_status()
-        end)
-      end
+      tasks =
+        for _i <- 1..10 do
+          Task.async(fn ->
+            EnhancedQualityGuardian.get_enhancement_status()
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
 
       # All calls should succeed
       assert length(results) == 10
+
       for result <- results do
         assert is_map(result)
         assert Map.has_key?(result, :enhancement_level)
