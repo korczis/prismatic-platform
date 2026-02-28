@@ -286,7 +286,7 @@ defmodule Prismatic.Healing.WarningAggregator do
       last_healing = state.last_critical_healing_at || 0
 
       if category == :critical and now - last_healing < @healing_cooldown_ms do
-        Logger.warning(
+        Logger.debug(
           "[WarningAggregator] Skipping critical healing (cooldown active, #{now - last_healing}ms since last)"
         )
 
@@ -322,7 +322,7 @@ defmodule Prismatic.Healing.WarningAggregator do
 
       :skipped
     else
-      Logger.warning(
+      Logger.debug(
         "[WarningAggregator] Triggering self-healing for category #{category}, reason: #{reason}"
       )
 
@@ -402,7 +402,7 @@ defmodule Prismatic.Healing.WarningAggregator do
   end
 
   defp trigger_critical_healing(warnings, reason) do
-    Logger.error("[WarningAggregator] Triggering critical system healing: #{reason}")
+    Logger.warning("[WarningAggregator] Triggering critical system healing: #{reason}")
 
     # Immediate critical system stabilization
     critical_actions = analyze_critical_warnings(warnings)
@@ -462,13 +462,13 @@ defmodule Prismatic.Healing.WarningAggregator do
   end
 
   defp trigger_generic_healing(category, warnings, reason) do
-    Logger.info("[WarningAggregator] Triggering generic healing for #{category}: #{reason}")
+    Logger.debug("[WarningAggregator] Triggering generic healing for #{category}: #{reason}")
 
     # Generic healing actions based on warning patterns
     generic_actions = analyze_generic_warnings(warnings)
 
     Enum.each(generic_actions, fn action ->
-      Logger.info("[SelfHealing] Generic action: #{action}")
+      Logger.debug("[SelfHealing] Generic action: #{action}")
     end)
   end
 

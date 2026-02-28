@@ -351,7 +351,7 @@ defmodule PrismaticSystem.PersistentStore do
         %{state | stats: new_stats}
 
       {:error, reason} ->
-        Logger.error("Failed to store event: #{inspect(reason)}")
+        Logger.debug("Failed to store event: #{inspect(reason)}")
         new_stats = increment_stat(state.stats, :storage_errors)
         %{state | stats: new_stats}
     end

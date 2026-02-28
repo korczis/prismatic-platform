@@ -178,6 +178,49 @@ build:docker:
 # =============================================================================
 
 # -----------------------------------------------------------------------------
+# NMND Doctrine Compliance Gate (BLOCKING)
+# -----------------------------------------------------------------------------
+# NO MERCY, NO DOUBTS enforcement before any deployment.
+# Verifies zero violations across all quality domains.
+# Generates evidence artifact for deployment audit trail.
+# BLOCKS deployment if any quality domain has violations.
+#
+# Authority: ARCHER SUPREME | Doctrine: NO MERCY, NO DOUBTS
+# -----------------------------------------------------------------------------
+deploy:nmnd-compliance:
+  stage: deploy
+  extends:
+    - .elixir_base
+    - .cache_all
+  variables:
+    MIX_ENV: "prod"
+    QUALITY_SCORE_THRESHOLD: "95"
+  before_script:
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get --only prod
+  script:
+    - scripts/ci/nmnd-compliance-gate.sh
+  artifacts:
+    paths:
+      - .aiad/evidence/nmnd_compliance_evidence.json
+    expire_in: 30 days
+    when: always
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: on_success
+  needs:
+    - job: "warmup:ultra"
+      artifacts: true
+      optional: true
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
+    - job: "quality:check"
+  allow_failure: false
+  timeout: 10 minutes
+
+# -----------------------------------------------------------------------------
 # Pre-Flight Validation Gate
 # -----------------------------------------------------------------------------
 # Captures current deployment state for rollback capability.
@@ -260,6 +303,7 @@ deploy:preflight:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: on_success
   needs:
+    - job: "deploy:nmnd-compliance"
     - job: "quality:check"
     - job: "test:unit:1"
       optional: true
@@ -653,6 +697,49 @@ deploy:verify-performance:
   needs: ["deploy:production"]
   allow_failure: true
   timeout: 5 minutes
+
+# -----------------------------------------------------------------------------
+# Quality DNA Deployment Snapshot (Post-Production)
+# -----------------------------------------------------------------------------
+# Captures quality state after successful production deployment.
+# Updates deployment history for regression tracking.
+# Generates evidence artifact for audit trail.
+#
+# Authority: ARCHER SUPREME | Quality DNA Evolution
+# -----------------------------------------------------------------------------
+deploy:quality-dna-snapshot:
+  stage: verify
+  extends:
+    - .elixir_base
+    - .cache_all
+  variables:
+    MIX_ENV: "prod"
+  before_script:
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get --only prod
+  script:
+    - scripts/ci/quality-dna-snapshot.sh snapshot
+  artifacts:
+    paths:
+      - .aiad/evidence/quality_dna_deployment_snapshot.json
+      - .claude/quality-dna/deployment-history.json
+      - .claude/quality-dna/current-state.json
+    expire_in: 90 days
+    when: always
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: on_success
+  needs:
+    - job: "deploy:production"
+    - job: "warmup:ultra"
+      artifacts: true
+      optional: true
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
+  allow_failure: true
+  timeout: 10 minutes
 
 # -----------------------------------------------------------------------------
 # Rollback (Manual Safety Trigger)

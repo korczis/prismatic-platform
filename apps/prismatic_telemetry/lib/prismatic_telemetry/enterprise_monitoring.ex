@@ -488,7 +488,7 @@ defmodule PrismaticTelemetry.EnterpriseMonitoring do
       component_results
     )
 
-    PrismaticTelemetry.info("Health check completed", %{
+    PrismaticTelemetry.debug("Health check completed", %{
       total_components: map_size(updated_components),
       healthy_components: total_checks - failed_checks,
       failed_components: failed_checks,
@@ -597,7 +597,7 @@ defmodule PrismaticTelemetry.EnterpriseMonitoring do
     new_alerts = Map.put(state.alerts, alert_id, alert)
     new_monitoring_stats = %{state.monitoring_stats | alerts_fired: state.monitoring_stats.alerts_fired + 1}
 
-    PrismaticTelemetry.error("Critical component failure", %{
+    PrismaticTelemetry.debug("Critical component failure", %{
       component: component_id,
       status: result.status,
       error: Map.get(result.metadata, :error),

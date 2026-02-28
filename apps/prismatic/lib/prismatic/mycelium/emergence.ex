@@ -794,16 +794,16 @@ defmodule Prismatic.Mycelium.Emergence do
   defp execute_response_strategy(state, strategy, pattern) do
     case strategy do
       :amplify_coordination ->
-        Logger.info("🌟 Amplifying swarm coordination: #{inspect(pattern.participants)}")
+        Logger.debug("🌟 Amplifying swarm coordination: #{inspect(pattern.participants)}")
 
       :facilitate_consensus ->
-        Logger.info("🌟 Facilitating collective decision making")
+        Logger.debug("🌟 Facilitating collective decision making")
 
       :optimize_decomposition ->
-        Logger.info("🌟 Optimizing distributed problem solving")
+        Logger.debug("🌟 Optimizing distributed problem solving")
 
       :strengthen_clusters ->
-        Logger.info("🌟 Strengthening spontaneous clusters")
+        Logger.debug("🌟 Strengthening spontaneous clusters")
 
       _ ->
         Logger.debug("🌟 Executing response strategy: #{strategy}")

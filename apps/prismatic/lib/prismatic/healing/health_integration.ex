@@ -90,7 +90,7 @@ defmodule Prismatic.Healing.HealthIntegration do
 
   @impl GenServer
   def handle_cast({:update_component_status, component, status, metadata}, state) do
-    Logger.info("[HealthIntegration] Component #{component} status updated: #{status}")
+    Logger.debug("[HealthIntegration] Component #{component} status updated: #{status}")
 
     # Store component status update
     component_update = %{
@@ -105,7 +105,7 @@ defmodule Prismatic.Healing.HealthIntegration do
 
     # Analyze if this status change indicates degradation
     if status in [:healing, :degraded, :error] do
-      Logger.warning("[HealthIntegration] Component #{component} in concerning state: #{status}")
+      Logger.debug("[HealthIntegration] Component #{component} in concerning state: #{status}")
 
       # Trigger warning capture
       WarningAggregator.capture_warning(
@@ -125,7 +125,7 @@ defmodule Prismatic.Healing.HealthIntegration do
 
   @impl GenServer
   def handle_cast({:trigger_health_healing, reason, health_data}, state) do
-    Logger.warning("[HealthIntegration] Triggering health-based healing: #{reason}")
+    Logger.debug("[HealthIntegration] Triggering health-based healing: #{reason}")
 
     # Analyze health data for specific healing actions
     healing_actions = analyze_health_for_healing(health_data, reason)
@@ -169,7 +169,7 @@ defmodule Prismatic.Healing.HealthIntegration do
     health_result = Health.check()
     timestamp = System.system_time(:millisecond)
 
-    Logger.info("[HealthIntegration] Health check: #{health_result.status}")
+    Logger.debug("[HealthIntegration] Health check: #{health_result.status}")
 
     # Analyze health status
     {new_consecutive_degraded, health_trend} =
@@ -182,7 +182,7 @@ defmodule Prismatic.Healing.HealthIntegration do
     # Check if we need to trigger health-based healing
     final_consecutive_degraded =
       if new_consecutive_degraded >= @health_degradation_threshold do
-        Logger.warning(
+        Logger.debug(
           "[HealthIntegration] #{@health_degradation_threshold} consecutive degraded health checks - triggering healing"
         )
 
@@ -299,24 +299,24 @@ defmodule Prismatic.Healing.HealthIntegration do
   defp execute_health_healing_action(action) do
     case action do
       :restart_degraded_components ->
-        Logger.info("[HealthIntegration] Executing: restart degraded components")
+        Logger.debug("[HealthIntegration] Executing: restart degraded components")
         # Would restart specific components if implemented
         :ok
 
       :database_healing ->
-        Logger.info("[HealthIntegration] Executing: database healing")
+        Logger.debug("[HealthIntegration] Executing: database healing")
         # Database-specific healing actions
         # Could include connection pool restart, query optimization, etc.
         :ok
 
       :pubsub_healing ->
-        Logger.info("[HealthIntegration] Executing: pubsub healing")
+        Logger.debug("[HealthIntegration] Executing: pubsub healing")
         # PubSub-specific healing actions
         # Could include topic cleanup, subscription management, etc.
         :ok
 
       :general_health_stabilization ->
-        Logger.info("[HealthIntegration] Executing: general health stabilization")
+        Logger.debug("[HealthIntegration] Executing: general health stabilization")
         # General system stabilization
         :erlang.garbage_collect()
         :ok

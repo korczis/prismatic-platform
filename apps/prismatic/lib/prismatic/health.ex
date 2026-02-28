@@ -349,7 +349,7 @@ defmodule Prismatic.Health do
   """
   @spec update_component_status(atom(), atom(), map()) :: :ok | {:error, term()}
   def update_component_status(component, status, context) do
-    Logger.info("Component status update",
+    Logger.debug("Component status update",
       component: component,
       status: status,
       context: context,
@@ -383,7 +383,7 @@ defmodule Prismatic.Health do
   """
   @spec restart_health_checks() :: :ok | {:error, term()}
   def restart_health_checks do
-    Logger.info("Health checks restart requested by self-healing system")
+    Logger.debug("Health checks restart requested by self-healing system")
 
     try do
       # Perform a fresh health check to validate system state

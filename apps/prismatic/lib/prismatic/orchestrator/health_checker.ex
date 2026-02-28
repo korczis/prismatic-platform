@@ -139,7 +139,7 @@ defmodule Prismatic.Orchestrator.HealthChecker do
 
     total_time = System.monotonic_time(:millisecond) - start_time
 
-    Logger.info("Health check completed in #{total_time}ms - Status: #{overall_status}",
+    Logger.debug("Health check completed in #{total_time}ms - Status: #{overall_status}",
       summary: summary
     )
 
