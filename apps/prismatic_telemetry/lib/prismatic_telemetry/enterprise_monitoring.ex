@@ -102,6 +102,9 @@ defmodule PrismaticTelemetry.EnterpriseMonitoring do
 
   @impl true
   def init(_opts) do
+    # Detach any previous handlers (idempotent restart)
+    :telemetry.detach(:enterprise_monitoring)
+
     # Set up telemetry handlers for monitoring
     :telemetry.attach_many(
       :enterprise_monitoring,
@@ -212,19 +215,55 @@ defmodule PrismaticTelemetry.EnterpriseMonitoring do
 
   @impl true
   def handle_cast(:trigger_health_check, state) do
-    new_state = perform_comprehensive_health_check(state)
+    new_state =
+      try do
+        perform_comprehensive_health_check(state)
+      rescue
+        error ->
+          Logger.warning("Health check failed: #{inspect(error)}")
+          state
+      catch
+        kind, reason ->
+          Logger.warning("Health check crashed: #{kind} #{inspect(reason)}")
+          state
+      end
+
     {:noreply, new_state}
   end
 
   @impl true
   def handle_info(:monitoring_check, state) do
-    new_state = perform_monitoring_cycle(state)
+    new_state =
+      try do
+        perform_monitoring_cycle(state)
+      rescue
+        error ->
+          Logger.warning("Monitoring cycle failed: #{inspect(error)}")
+          state
+      catch
+        kind, reason ->
+          Logger.warning("Monitoring cycle crashed: #{kind} #{inspect(reason)}")
+          state
+      end
+
     schedule_monitoring()
     {:noreply, new_state}
   end
 
   def handle_info(:anomaly_detection, state) do
-    new_state = perform_anomaly_detection(state)
+    new_state =
+      try do
+        perform_anomaly_detection(state)
+      rescue
+        error ->
+          Logger.warning("Anomaly detection failed: #{inspect(error)}")
+          state
+      catch
+        kind, reason ->
+          Logger.warning("Anomaly detection crashed: #{kind} #{inspect(reason)}")
+          state
+      end
+
     schedule_anomaly_detection()
     {:noreply, new_state}
   end

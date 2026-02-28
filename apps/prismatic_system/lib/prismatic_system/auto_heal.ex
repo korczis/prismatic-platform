@@ -171,13 +171,7 @@ defmodule PrismaticSystem.AutoHeal do
     safety_checks = Keyword.get(opts, :safety_checks_enabled, true)
 
     # Initialize recovery history table
-    history_table =
-      :ets.new(@recovery_history_table, [
-        :ordered_set,
-        :public,
-        :named_table,
-        {:read_concurrency, true}
-      ])
+    history_table = ensure_ets_table(@recovery_history_table, [:ordered_set, :public, :named_table, {:read_concurrency, true}])
 
     # Initialize circuit breaker state
     circuit_breaker = %{
@@ -303,6 +297,13 @@ defmodule PrismaticSystem.AutoHeal do
   end
 
   # Private Implementation
+
+  defp ensure_ets_table(name, opts) do
+    case :ets.whereis(name) do
+      :undefined -> :ets.new(name, opts)
+      ref -> ref
+    end
+  end
 
   defp check_circuit_breaker(action, state) do
     case state.circuit_breaker[action] do
@@ -727,5 +728,18 @@ defmodule PrismaticSystem.AutoHeal do
       key = {action, status}
       Map.update(breakdown, key, 1, &(&1 + 1))
     end)
+  end
+
+  defp ensure_ets_table(name, opts) do
+    case :ets.whereis(name) do
+      :undefined ->
+        try do
+          :ets.new(name, opts)
+        rescue
+          ArgumentError -> name
+        end
+      _ref ->
+        name
+    end
   end
 end
