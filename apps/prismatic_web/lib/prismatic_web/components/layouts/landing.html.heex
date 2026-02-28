@@ -13,12 +13,12 @@
       name="description"
       content={
         assigns[:meta_description] ||
-          "Prismatic Platform - Enterprise-grade AI orchestration. 434 autonomous agents across 90 umbrella apps. Self-evolving, deterministic, unstoppable."
+          "CFO-grade cyber risk quantification. Turn external exposure into auditable risk scores. 127 OSINT sources, behavioral anomaly detection, NIS2/ZKB/SOC 2 compliance."
       }
     />
     <meta
       name="keywords"
-      content="AI orchestration, Elixir, OSINT, security, intelligence platform, autonomous agents, Phoenix LiveView, enterprise AI, self-evolving systems"
+      content="cyber risk quantification, EASM, external attack surface, OSINT, NIS2 compliance, ZKB, SOC 2, security ratings, due diligence, risk scoring, audit trail"
     />
     <meta name="author" content="Prismatic Platform" />
     <meta name="theme-color" content="#030712" />
@@ -26,13 +26,13 @@
 <!-- Open Graph Tags -->
     <meta
       property="og:title"
-      content={assigns[:og_title] || "Prismatic Platform - Enterprise AI Orchestration"}
+      content={assigns[:og_title] || "Prismatic - CFO-Grade Cyber Risk Quantification"}
     />
     <meta
       property="og:description"
       content={
         assigns[:og_description] ||
-          "Enterprise-grade AI orchestration. 434 autonomous agents across 90 umbrella apps. Self-evolving, deterministic, unstoppable."
+          "Turn external exposure into auditable risk scores your board can act on. 127 OSINT sources, NIS2/ZKB/SOC 2 compliance."
       }
     />
     <meta property="og:type" content="website" />
@@ -53,13 +53,13 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content={assigns[:og_title] || "Prismatic Platform - Enterprise AI Orchestration"}
+      content={assigns[:og_title] || "Prismatic - CFO-Grade Cyber Risk Quantification"}
     />
     <meta
       name="twitter:description"
       content={
         assigns[:og_description] ||
-          "Enterprise-grade AI orchestration. 434 autonomous agents across 90 umbrella apps."
+          "Turn external exposure into auditable risk scores. 127 OSINT sources, NIS2/ZKB/SOC 2 compliance."
       }
     />
     <meta
@@ -67,6 +67,25 @@
       content={assigns[:og_image] || PrismaticWeb.Endpoint.url() <> "/images/og-prismatic.png"}
     />
     
+<!-- Canonical URL -->
+    <link rel="canonical" href={assigns[:og_url] || PrismaticWeb.Endpoint.url()} />
+
+<!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      <%= raw(Jason.encode!(%{
+        "@context" => "https://schema.org",
+        "@type" => "SoftwareApplication",
+        "name" => "Prismatic",
+        "applicationCategory" => "SecurityApplication",
+        "description" => assigns[:meta_description] || "CFO-grade cyber risk quantification platform",
+        "operatingSystem" => "Web",
+        "offers" => %{
+          "@type" => "Offer",
+          "category" => "Enterprise"
+        }
+      })) %>
+    </script>
+
 <!-- Preload critical assets -->
     <link rel="preload" href={~p"/assets/app.css"} as="style" />
     <link rel="preload" href={~p"/assets/app.js"} as="script" />

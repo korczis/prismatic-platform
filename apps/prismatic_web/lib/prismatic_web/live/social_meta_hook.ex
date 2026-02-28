@@ -60,6 +60,11 @@ defmodule PrismaticWeb.SocialMetaHook do
       |> assign(:current_url, current_url)
       |> assign(:current_route, route)
       |> assign(:current_uri, route)
+      # Also set landing layout assigns for og: tags
+      |> assign(:og_title, social_meta.title)
+      |> assign(:og_description, social_meta.description)
+      |> assign(:og_url, current_url)
+      |> assign(:meta_description, social_meta.description)
 
     {:cont, socket}
   end

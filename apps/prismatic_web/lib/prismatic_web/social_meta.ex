@@ -7,11 +7,11 @@ defmodule PrismaticWeb.SocialMeta do
   """
 
   @default_meta %{
-    title: "Prismatic - Enterprise OSINT & Due Diligence Platform",
+    title: "Prismatic - CFO-Grade Cyber Risk Quantification",
     description:
-      "AI-powered investigations in minutes, not weeks. Comprehensive due diligence with " <>
-        "233 specialized agents, Czech registry integration, and real-time compliance monitoring. " <>
-        "Trusted by legal teams and compliance professionals.",
+      "Structured risk scoring from external signals with full audit trails. " <>
+        "127 OSINT sources, behavioral anomaly detection, and evidence-based compliance " <>
+        "for NIS2, ZKB, and SOC 2. Trusted by CISOs and compliance teams.",
     image: "/images/og-image.png",
     type: "website",
     twitter_card: "summary_large_image",
@@ -21,11 +21,11 @@ defmodule PrismaticWeb.SocialMeta do
   # Simplified route metadata map for common routes (reduces complexity from 36 to ~22)
   @simple_routes %{
     "/" => %{
-      title: "Prismatic - Enterprise OSINT & Due Diligence Platform",
+      title: "Prismatic - CFO-Grade Cyber Risk Quantification",
       description:
-        "Transform investigation time from weeks to minutes. AI-powered due diligence with " <>
-          "233 agents, Czech registry integration, and real-time compliance monitoring. " <>
-          "Trusted by legal, compliance, and corporate teams.",
+        "Turn external exposure into auditable risk scores your board can act on. " <>
+          "127 OSINT sources, behavioral anomaly detection via Kolmogorov-Smirnov tests, " <>
+          "and audit-ready evidence for NIS2, ZKB, and SOC 2 compliance.",
       type: "website"
     },
     "/dashboard" => %{
@@ -43,10 +43,10 @@ defmodule PrismaticWeb.SocialMeta do
       type: "website"
     },
     "/agents" => %{
-      title: "Agent Registry - 180+ Specialized Agents - Prismatic",
+      title: "Agent Registry - 530+ Specialized Agents - Prismatic",
       description:
         "Comprehensive agent registry with hierarchical organization, capability mapping, " <>
-          "and execution monitoring. From elite commandos to domain specialists.",
+          "and execution monitoring across 115 umbrella applications.",
       type: "website"
     },
     "/agents/executions" => %{
@@ -103,7 +103,7 @@ defmodule PrismaticWeb.SocialMeta do
       title: "Knowledge Base - Documentation Hub - Prismatic",
       description:
         "Comprehensive documentation with API references, architectural guides, agent " <>
-          "specifications, and best practices. Search across 835+ documents.",
+          "specifications, and best practices. Search across 1,000+ documents.",
       type: "website"
     },
     "/knowledge/api" => %{
@@ -118,6 +118,49 @@ defmodule PrismaticWeb.SocialMeta do
       description:
         "Executive revenue dashboard with real-time MRR/ARR tracking, customer lifecycle management, " <>
           "conversion funnel optimization, and predictive analytics. Revenue intelligence for strategic decision-making.",
+      type: "website"
+    },
+    "/perimeter" => %{
+      title: "Perimeter EASM - External Attack Surface Management - Prismatic",
+      description:
+        "External Attack Surface Management with security ratings (A-F), asset discovery, " <>
+          "NIS2/ZKB compliance assessment, and evidence-based risk scoring. " <>
+          "Competing with BitSight and SecurityScorecard.",
+      type: "website"
+    },
+    "/academy" => %{
+      title: "Academy - Interactive Security Learning - Prismatic",
+      description:
+        "20 interactive courses across OSINT, security, data science, and AI/ML. " <>
+          "Evidence-based learning with real-time confidence tracking and cross-system integration.",
+      type: "website"
+    },
+    "/developers" => %{
+      title: "Developer Portal - SDK & API Documentation - Prismatic",
+      description:
+        "Build on Prismatic with our SDK, REST API, and plugin system. " <>
+          "OpenAPI 3.0 specification, real-time WebSocket support, and comprehensive guides.",
+      type: "website"
+    },
+    "/osint/toolbox" => %{
+      title: "OSINT Toolbox - 127 Intelligence Tools - Prismatic",
+      description:
+        "Self-registering OSINT toolkit with 127 intelligence adapters across Czech, Global, " <>
+          "Sanctions, and EU registries. Real API execution with streaming results and audit trails.",
+      type: "website"
+    },
+    "/contact" => %{
+      title: "Contact & Executive Demo - Prismatic",
+      description:
+        "Request an executive brief or live demo of Prismatic's CFO-grade cyber risk " <>
+          "quantification platform. Evidence-based risk scoring for regulated industries.",
+      type: "website"
+    },
+    "/login" => %{
+      title: "Sign In - Prismatic Platform",
+      description:
+        "Secure authentication for Prismatic Platform. Access your cyber risk dashboard, " <>
+          "OSINT tools, and compliance reports.",
       type: "website"
     }
   }
