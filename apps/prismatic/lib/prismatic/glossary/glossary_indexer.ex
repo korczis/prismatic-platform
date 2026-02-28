@@ -199,13 +199,19 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
 
     cache_table =
       if cache_enabled do
-        :ets.new(@cache_table_name, [
-          :set,
-          :public,
-          :named_table,
-          read_concurrency: true,
-          write_concurrency: true
-        ])
+        case :ets.whereis(@cache_table_name) do
+          :undefined ->
+            :ets.new(@cache_table_name, [
+              :set,
+              :public,
+              :named_table,
+              read_concurrency: true,
+              write_concurrency: true
+            ])
+
+          tid ->
+            tid
+        end
       end
 
     health_check_ref =

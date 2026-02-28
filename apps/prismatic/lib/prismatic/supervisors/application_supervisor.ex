@@ -220,7 +220,10 @@ defmodule Prismatic.Supervisors.ApplicationSupervisor do
       {Prismatic.Database.ConnectionPoolOptimizer, []},
       {Prismatic.Database.QueryCache, []},
       {Prismatic.Cache.Intelligence, []},
-      {Prismatic.Database.PerformanceMonitor, []}
+      {Prismatic.Database.PerformanceMonitor, []},
+
+      # Glossary Indexer (Meilisearch-backed full-text search for 600+ glossary terms)
+      Prismatic.Glossary.GlossaryIndexer
     ]
 
     # Non-test components
