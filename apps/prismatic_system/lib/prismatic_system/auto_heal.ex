@@ -300,8 +300,14 @@ defmodule PrismaticSystem.AutoHeal do
 
   defp ensure_ets_table(name, opts) do
     case :ets.whereis(name) do
-      :undefined -> :ets.new(name, opts)
-      ref -> ref
+      :undefined ->
+        try do
+          :ets.new(name, opts)
+        rescue
+          ArgumentError -> name
+        end
+      _ref ->
+        name
     end
   end
 
@@ -728,18 +734,5 @@ defmodule PrismaticSystem.AutoHeal do
       key = {action, status}
       Map.update(breakdown, key, 1, &(&1 + 1))
     end)
-  end
-
-  defp ensure_ets_table(name, opts) do
-    case :ets.whereis(name) do
-      :undefined ->
-        try do
-          :ets.new(name, opts)
-        rescue
-          ArgumentError -> name
-        end
-      _ref ->
-        name
-    end
   end
 end
