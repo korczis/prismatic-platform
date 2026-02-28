@@ -940,7 +940,8 @@ defmodule PrismaticWeb.LlmHubLive do
   end
 
   defp create_conversation(attrs) do
-    %LlmConversations{}
+    LlmConversations
+    |> struct()
     |> LlmConversations.changeset(attrs)
     |> Repo.insert()
   end
@@ -955,7 +956,8 @@ defmodule PrismaticWeb.LlmHubLive do
       content: content
     }
 
-    %LlmTurns{}
+    LlmTurns
+    |> struct()
     |> LlmTurns.changeset(attrs)
     |> Repo.insert()
   end
@@ -979,7 +981,8 @@ defmodule PrismaticWeb.LlmHubLive do
       latency_ms: Enum.random(800..2000)
     }
 
-    %LlmTurns{}
+    LlmTurns
+    |> struct()
     |> LlmTurns.changeset(attrs)
     |> Repo.insert()
   end
@@ -993,7 +996,8 @@ defmodule PrismaticWeb.LlmHubLive do
         }
 
         {:ok, thread} =
-          %LlmThreads{}
+          LlmThreads
+          |> struct()
           |> LlmThreads.changeset(attrs)
           |> Repo.insert()
 
