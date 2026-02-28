@@ -1378,7 +1378,7 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
       # Add some synthetic variance
       # ±10% variance
       variance = :rand.uniform() * 0.2 - 0.1
-      value = max(0, base_value + base_value * variance)
+      value = max(0.0, (base_value + base_value * variance) * 1.0)
 
       %{
         timestamp: timestamp,
