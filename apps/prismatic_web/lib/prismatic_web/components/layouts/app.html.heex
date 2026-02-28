@@ -13,8 +13,8 @@
       <ul class="mt-2 space-y-1">
         <li>
           <.link
-            navigate="/dashboard"
-            class={sidebar_link_classes(assigns, "/dashboard", [:dashboard])}
+            navigate="/hub/dashboard"
+            class={sidebar_link_classes(assigns, "/hub/dashboard", [:dashboard])}
           >
             <.icon name="hero-chart-bar-square" class="w-5 h-5" />
             <span class="ms-3">Dashboard</span>
@@ -387,8 +387,8 @@
             </li>
             <li>
               <.link
-                navigate="/crisis/negotiation-trainer"
-                class={sidebar_sublink_classes(assigns, "/crisis/negotiation-trainer", [:crisis_negotiation])}
+                navigate="/hub/crisis/negotiation-trainer"
+                class={sidebar_sublink_classes(assigns, "/hub/crisis/negotiation-trainer", [:crisis_negotiation])}
               >
                 <.icon name="hero-chat-bubble-left-right" class="w-4 h-4" /> Negotiation Trainer
               </.link>
