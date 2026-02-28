@@ -167,7 +167,25 @@ defmodule PrismaticDisasterRecovery.Config do
 
   defp load_config do
     env_config = Application.get_env(:prismatic_disaster_recovery, :config, %{})
-    Map.merge(@default_config, env_config)
+    config = Map.merge(@default_config, env_config)
+
+    # Ensure at least one region is configured (default to local for dev/test)
+    if Enum.empty?(config[:regions] || []) do
+      Map.put(config, :regions, [default_local_region()])
+    else
+      config
+    end
+  end
+
+  defp default_local_region do
+    %{
+      name: "local",
+      primary: true,
+      storage_backend: :local,
+      credentials: %{},
+      endpoints: %{},
+      health_check_url: "http://localhost:4000/api/health"
+    }
   end
 
   defp validate_config_internal(config) do

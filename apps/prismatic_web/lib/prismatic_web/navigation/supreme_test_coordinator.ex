@@ -391,7 +391,7 @@ defmodule PrismaticWeb.Navigation.SupremeTestCoordinator do
 
       case route_match do
         nil -> {:error, :route_not_found}
-        route -> {:ok, %{route_exists: true, plug: route.plug, path: route.path}}
+        route -> {:ok, %{route_exists: true, plug: Map.get(route, :plug), path: Map.get(route, :path)}}
       end
     else
       {:error, :router_not_loaded}

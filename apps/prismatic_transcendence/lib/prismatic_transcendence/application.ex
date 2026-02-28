@@ -81,16 +81,9 @@ defmodule PrismaticTranscendence.Application do
       PrismaticTranscendence.PredictiveDefenseIntelligence,
       PrismaticTranscendence.SecurityOrchestrator,
       PrismaticTranscendence.ZeroTrustArchitect,
-      PrismaticTranscendence.SecuritySupremacyEngine,
-
-      # Transcendence Engine - Evolution lifecycle and dashboard support
-      PrismaticTranscendenceEngine.TranscendenceEngine,
-      PrismaticTranscendenceEngine.FitnessEvaluator,
-      PrismaticTranscendenceEngine.CapabilityDiscoverer,
-      PrismaticTranscendenceEngine.TranscendentIntegrator,
-      PrismaticTranscendenceEngine.ApprovalQueue,
-      PrismaticTranscendenceEngine.RollbackManager,
-      PrismaticTranscendenceEngine.TranscendenceMonitor
+      PrismaticTranscendence.SecuritySupremacyEngine
+      # NOTE: PrismaticTranscendenceEngine.* GenServers are started by
+      # PrismaticTranscendenceEngine.Application - do NOT duplicate here
     ]
 
     opts = [strategy: :one_for_one, name: PrismaticTranscendence.Supervisor]

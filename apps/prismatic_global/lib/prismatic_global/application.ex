@@ -44,10 +44,7 @@ defmodule PrismaticGlobal.Application do
     children = [
       # Core Infrastructure (Phase 1)
       {Registry, keys: :unique, name: PrismaticGlobal.Registry},
-      {PubSub, name: PrismaticGlobal.PubSub, adapter: Phoenix.PubSub.PG2},
-
-      # Telemetry and Metrics (Phase 1)
-      PrismaticGlobal.Telemetry,
+      {Phoenix.PubSub, name: PrismaticGlobal.PubSub, adapter: Phoenix.PubSub.PG2},
 
       # Core Platform Services (Phase 2 - Sequential startup for dependencies)
       {DeploymentOrchestrator, name: DeploymentOrchestrator},
@@ -60,10 +57,7 @@ defmodule PrismaticGlobal.Application do
       {SupportInfrastructure, name: SupportInfrastructure},
 
       # Revenue and Analytics Services (Phase 4 - Dependent on all other services)
-      {RevenueOptimizer, name: RevenueOptimizer},
-
-      # Health Monitoring (Phase 5 - Monitors all services)
-      PrismaticGlobal.HealthMonitor
+      {RevenueOptimizer, name: RevenueOptimizer}
     ]
 
     opts = [

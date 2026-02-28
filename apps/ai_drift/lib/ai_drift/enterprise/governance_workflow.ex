@@ -327,7 +327,7 @@ defmodule AiDrift.Enterprise.GovernanceWorkflow do
 
       Logger.critical("Emergency override completed",
         override_id: override_id,
-        administrator: override_params[:administrator],
+        administrator: Map.get(override_params, :administrator),
         changes_count: length(Map.get(validated_params, :policy_changes, []))
       )
 

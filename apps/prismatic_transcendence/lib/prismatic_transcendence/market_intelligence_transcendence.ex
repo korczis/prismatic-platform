@@ -1147,7 +1147,11 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendence do
     all_opportunities = Enum.flat_map(opportunity_categories, & &1)
 
     Enum.map(all_opportunities, fn opp ->
-      Map.put(opp, :synthesis_score, calculate_synthesis_score(opp))
+      synthesis_score = calculate_synthesis_score(opp)
+
+      opp
+      |> Map.put(:synthesis_score, synthesis_score)
+      |> Map.put_new(:detection_confidence, synthesis_score)
     end)
   end
 

@@ -113,6 +113,7 @@ defmodule PrismaticGlobal.PartnershipsManager do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
+  @impl GenServer
   def init(opts) do
     state = %{
       partnerships: initialize_partnerships(),
@@ -238,6 +239,7 @@ defmodule PrismaticGlobal.PartnershipsManager do
   # GENSERVER CALLBACKS
   # ============================================================================
 
+  @impl GenServer
   def handle_call({:evaluate_partner, partner_name, region}, _from, state) do
     case find_partner(partner_name, region) do
       {:ok, partner} ->
@@ -251,6 +253,7 @@ defmodule PrismaticGlobal.PartnershipsManager do
     end
   end
 
+  @impl GenServer
   def handle_call({:evaluate_region_partners, region}, _from, state) do
     partners = Map.get(@regional_targets, region, [])
 
@@ -263,6 +266,7 @@ defmodule PrismaticGlobal.PartnershipsManager do
     {:reply, {:ok, evaluations}, state}
   end
 
+  @impl GenServer
   def handle_call({:get_evaluation, partner_name}, _from, state) do
     case Map.get(state.evaluations, partner_name) do
       nil -> {:reply, {:error, "No evaluation found for #{partner_name}"}, state}
@@ -270,6 +274,7 @@ defmodule PrismaticGlobal.PartnershipsManager do
     end
   end
 
+  @impl GenServer
   def handle_call({:onboard_partner, partner_name, region, config}, _from, state) do
     case find_partner(partner_name, region) do
       {:ok, partner} ->
@@ -295,6 +300,7 @@ defmodule PrismaticGlobal.PartnershipsManager do
     end
   end
 
+  @impl GenServer
   def handle_call({:get_onboarding_status, partner_name}, _from, state) do
     case Map.get(state.onboarding_pipelines, partner_name) do
       nil -> {:reply, {:error, "No onboarding pipeline found for #{partner_name}"}, state}
@@ -302,6 +308,7 @@ defmodule PrismaticGlobal.PartnershipsManager do
     end
   end
 
+  @impl GenServer
   def handle_call({:advance_phase, partner_name, phase}, _from, state) do
     case Map.get(state.onboarding_pipelines, partner_name) do
       nil ->
@@ -319,6 +326,7 @@ defmodule PrismaticGlobal.PartnershipsManager do
     end
   end
 
+  @impl GenServer
   def handle_call(:portfolio_status, _from, state) do
     status = %{
       total_partnerships: count_partnerships_by_status(state.partnerships),
@@ -335,6 +343,7 @@ defmodule PrismaticGlobal.PartnershipsManager do
     {:reply, {:ok, status}, state}
   end
 
+  @impl GenServer
   def handle_call({:manage_partnership, partner_name, actions}, _from, state) do
     case find_partnership(state.partnerships, partner_name) do
       {:ok, partnership} ->
@@ -349,6 +358,7 @@ defmodule PrismaticGlobal.PartnershipsManager do
     end
   end
 
+  @impl GenServer
   def handle_call({:get_performance, partner_name}, _from, state) do
     case Map.get(state.performance_metrics, partner_name) do
       nil ->
@@ -362,6 +372,7 @@ defmodule PrismaticGlobal.PartnershipsManager do
     end
   end
 
+  @impl GenServer
   def handle_call({:update_tier, partner_name, new_tier}, _from, state) do
     if Map.has_key?(@partner_tiers, new_tier) do
       updated_partnerships = update_partner_tier(state.partnerships, partner_name, new_tier)
@@ -373,6 +384,7 @@ defmodule PrismaticGlobal.PartnershipsManager do
     end
   end
 
+  @impl GenServer
   def handle_call(:partnership_analytics, _from, state) do
     analytics = %{
       conversion_funnel: calculate_conversion_funnel(state.partnerships),
@@ -388,6 +400,7 @@ defmodule PrismaticGlobal.PartnershipsManager do
     {:reply, {:ok, analytics}, state}
   end
 
+  @impl GenServer
   def handle_call({:generate_report, timeframe}, _from, state) do
     report = %{
       timeframe: timeframe,

@@ -148,6 +148,7 @@ defmodule PrismaticGlobal.SupportInfrastructure do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
+  @impl GenServer
   def init(opts) do
     state = %{
       zones: initialize_zones(),
@@ -312,6 +313,7 @@ defmodule PrismaticGlobal.SupportInfrastructure do
   # GENSERVER CALLBACKS
   # ============================================================================
 
+  @impl GenServer
   def handle_call(:zone_status, _from, state) do
     zones_status = Enum.map(@support_zones, fn {zone_id, zone_config} ->
       zone_state = Map.get(state.zones, zone_id, %{})
@@ -361,6 +363,7 @@ defmodule PrismaticGlobal.SupportInfrastructure do
     {:reply, {:ok, response}, state}
   end
 
+  @impl GenServer
   def handle_call({:zone_status, zone}, _from, state) do
     if Map.has_key?(@support_zones, zone) do
       zone_config = Map.get(@support_zones, zone)
@@ -389,6 +392,7 @@ defmodule PrismaticGlobal.SupportInfrastructure do
     end
   end
 
+  @impl GenServer
   def handle_call(:current_active_zone, _from, state) do
     current_time_utc = DateTime.utc_now()
     active_zone = determine_active_zone(current_time_utc)
@@ -403,6 +407,7 @@ defmodule PrismaticGlobal.SupportInfrastructure do
     {:reply, {:ok, response}, state}
   end
 
+  @impl GenServer
   def handle_call({:optimal_zone, ticket_context}, _from, state) do
     optimal_zone = determine_optimal_zone(ticket_context)
 
@@ -416,6 +421,7 @@ defmodule PrismaticGlobal.SupportInfrastructure do
     {:reply, {:ok, response}, state}
   end
 
+  @impl GenServer
   def handle_call({:execute_handoff, from_zone, to_zone}, _from, state) do
     Logger.info("Executing support handoff from #{from_zone} to #{to_zone}")
 
@@ -458,6 +464,7 @@ defmodule PrismaticGlobal.SupportInfrastructure do
     end
   end
 
+  @impl GenServer
   def handle_call({:schedule_handoff, ticket_id, context}, _from, state) do
     current_time = DateTime.utc_now()
     next_zone = determine_next_zone(current_time)
@@ -487,6 +494,7 @@ defmodule PrismaticGlobal.SupportInfrastructure do
     {:reply, {:ok, response}, updated_state}
   end
 
+  @impl GenServer
   def handle_call(:handoff_status, _from, state) do
     _current_time = DateTime.utc_now()
 
@@ -505,6 +513,7 @@ defmodule PrismaticGlobal.SupportInfrastructure do
     {:reply, {:ok, status}, state}
   end
 
+  @impl GenServer
   def handle_call({:configure_singularity, config}, _from, state) do
     Logger.info("Configuring singularity assistance")
 
@@ -532,6 +541,7 @@ defmodule PrismaticGlobal.SupportInfrastructure do
     {:reply, response, updated_state}
   end
 
+  @impl GenServer
   def handle_call(:singularity_status, _from, state) do
     detailed_status = %{
       enabled: state.singularity_status.enabled,
@@ -563,6 +573,7 @@ defmodule PrismaticGlobal.SupportInfrastructure do
     {:reply, {:ok, detailed_status}, state}
   end
 
+  @impl GenServer
   def handle_call({:ai_enhance_ticket, ticket_id, ticket_data}, _from, state) do
     enhancement_result = SingularityAssistant.enhance_ticket(ticket_id, ticket_data)
 
@@ -586,6 +597,7 @@ defmodule PrismaticGlobal.SupportInfrastructure do
     end
   end
 
+  @impl GenServer
   def handle_call({:translate_adapt, content, target_language, cultural_context}, _from, state) do
     translation_result = SingularityAssistant.translate_and_adapt(content, target_language, cultural_context)
 
@@ -608,6 +620,7 @@ defmodule PrismaticGlobal.SupportInfrastructure do
     end
   end
 
+  @impl GenServer
   def handle_call(:performance_metrics, _from, state) do
     metrics = %{
       global_metrics: calculate_global_performance_metrics(state),
@@ -622,6 +635,7 @@ defmodule PrismaticGlobal.SupportInfrastructure do
     {:reply, {:ok, metrics}, state}
   end
 
+  @impl GenServer
   def handle_call({:zone_performance, zone}, _from, state) do
     if Map.has_key?(@support_zones, zone) do
       metrics = calculate_detailed_zone_metrics(zone, state)
@@ -631,6 +645,7 @@ defmodule PrismaticGlobal.SupportInfrastructure do
     end
   end
 
+  @impl GenServer
   def handle_call(:performance_dashboard, _from, state) do
     dashboard_data = %{
       real_time_stats: %{
@@ -652,6 +667,7 @@ defmodule PrismaticGlobal.SupportInfrastructure do
     {:reply, {:ok, dashboard_data}, state}
   end
 
+  @impl GenServer
   def handle_call({:initiate_escalation, ticket_id, escalation_reason, context}, _from, state) do
     escalation_result = EscalationEngine.initiate_escalation(%{
       ticket_id: ticket_id,
@@ -680,6 +696,7 @@ defmodule PrismaticGlobal.SupportInfrastructure do
     end
   end
 
+  @impl GenServer
   def handle_call(:escalation_matrix, _from, state) do
     {:reply, {:ok, state.escalation_matrix}, state}
   end
@@ -688,6 +705,7 @@ defmodule PrismaticGlobal.SupportInfrastructure do
   # GENSERVER INFO CALLBACKS
   # ============================================================================
 
+  @impl GenServer
   def handle_info(:monitor_zones, state) do
     # Update zone status based on current conditions
     updated_zones = Enum.reduce(@support_zones, state.zones, fn {zone_id, _config}, acc ->
@@ -698,6 +716,7 @@ defmodule PrismaticGlobal.SupportInfrastructure do
     {:noreply, %{state | zones: updated_zones}}
   end
 
+  @impl GenServer
   def handle_info(:update_performance_metrics, state) do
     # Update performance metrics
     updated_metrics = PerformanceMonitor.collect_metrics(state.zones)

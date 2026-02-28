@@ -87,11 +87,17 @@ defmodule PrismaticLiveIntelligence.LiveOrchestrator do
       "live_intelligence:test_events"
     ]
 
-    Enum.each(intelligence_topics, fn topic ->
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, topic)
-    end)
+    subscribed =
+      Enum.filter(intelligence_topics, fn topic ->
+        try do
+          Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, topic)
+          true
+        rescue
+          ArgumentError -> false
+        end
+      end)
 
-    Logger.info("Live Intelligence Orchestrator started - subscribed to #{length(intelligence_topics)} topics")
+    Logger.info("Live Intelligence Orchestrator started - subscribed to #{length(subscribed)}/#{length(intelligence_topics)} topics")
 
     state = %{
       sessions: %{},  # session_id => session_state

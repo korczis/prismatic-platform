@@ -7,6 +7,7 @@ defmodule Mix.Tasks.Health.Monitor do
 
   @shortdoc "Production-grade health monitoring for Prismatic Platform"
 
+  @impl Mix.Task
   def run(args) do
     opts = OptionParser.parse(args, switches: [status: :boolean])
 

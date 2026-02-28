@@ -275,11 +275,11 @@ defmodule PrismaticTranscendence do
 
         # Paradigm Evolution Status
         paradigm_evolution: %{
-          current_paradigm: paradigm_status.current_paradigm,
-          evolution_stage: paradigm_status.evolution_stage,
-          transcendence_score: paradigm_status.transcendence_score,
-          discovered_dimensions: paradigm_status.discovered_dimensions_count,
-          evolution_triggers: paradigm_status.active_evolution_triggers
+          current_paradigm: Map.get(paradigm_status, :paradigm_version, "unknown"),
+          evolution_stage: Map.get(paradigm_status, :transcendence_level, 0),
+          transcendence_score: Map.get(paradigm_status, :temporal_coherence, 0.0),
+          discovered_dimensions: Map.get(paradigm_status, :discovered_dimensions, 0),
+          evolution_triggers: Map.get(paradigm_status, :paradigm_breakthroughs, 0)
         },
 
         # Market Intelligence Status
@@ -548,17 +548,35 @@ defmodule PrismaticTranscendence do
       # Wait for all tasks to complete
       results = Task.await_many(tasks, 300_000)  # 5 minute timeout
 
-      # Process results
-      [
-        {:ok, forecasts},
-        {:ok, competitive_intel},
-        {:ok, opportunities},
-        {:ok, customer_behavior},
-        {:ok, investment_analysis}
-      ] = results
+      # Process results - extract values, defaulting on failure
+      [forecasts_result, competitive_result, opportunities_result, customer_result, investment_result] = results
+
+      forecasts = case forecasts_result do
+        {:ok, v} -> v
+        _ -> []
+      end
+      competitive_intel = case competitive_result do
+        {:ok, v} -> v
+        _ -> %{}
+      end
+      opportunities = case opportunities_result do
+        {:ok, v} -> v
+        _ -> []
+      end
+      customer_behavior = case customer_result do
+        {:ok, v} -> v
+        _ -> %{}
+      end
+      investment_analysis = case investment_result do
+        {:ok, v} -> v
+        _ -> %{}
+      end
 
       # Generate market domination strategy based on collected intelligence
-      {:ok, domination_strategy} = generate_market_domination_strategy()
+      domination_strategy = case generate_market_domination_strategy() do
+        {:ok, v} -> v
+        _ -> %{}
+      end
 
       market_supremacy = %{
         deployment_timestamp: DateTime.utc_now() |> DateTime.truncate(:second),

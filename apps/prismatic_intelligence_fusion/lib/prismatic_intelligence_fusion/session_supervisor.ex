@@ -132,7 +132,7 @@ defmodule PrismaticIntelligenceFusion.SessionSupervisor do
             case pid do
               pid when is_pid(pid) ->
                 case SessionCoordinator.get_state(pid) do
-                  {:ok, state} -> state.status
+                  {:ok, state} -> Map.get(state, :status, :undefined)
                   {:error, _reason} -> :undefined
                 end
 
@@ -179,10 +179,10 @@ defmodule PrismaticIntelligenceFusion.SessionSupervisor do
       count_info = DynamicSupervisor.count_children(__MODULE__)
 
       stats = %{
-        active_children: count_info[:active],
-        supervisors: count_info[:supervisors],
-        workers: count_info[:workers],
-        specs: count_info[:specs],
+        active_children: Map.get(count_info, :active, 0),
+        supervisors: Map.get(count_info, :supervisors, 0),
+        workers: Map.get(count_info, :workers, 0),
+        specs: Map.get(count_info, :specs, 0),
         restart_intensity: %{
           max_restarts: @max_restarts,
           max_seconds: @max_seconds

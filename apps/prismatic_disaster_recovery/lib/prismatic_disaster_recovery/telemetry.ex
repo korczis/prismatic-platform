@@ -101,6 +101,13 @@ defmodule PrismaticDisasterRecovery.Telemetry do
   end
 
   @impl true
+  def handle_cast({:initialize_metric, name, type, description}, state) do
+    metric = create_metric(type, name, 0, %{}, description)
+    new_state = update_metric(state, metric)
+    {:noreply, new_state}
+  end
+
+  @impl true
   def handle_cast({:increment_counter, name, labels, value}, state) do
     metric = create_metric(:counter, name, value, labels, "Counter metric")
     new_state = update_metric(state, metric)

@@ -52,6 +52,7 @@ defmodule Mix.Tasks.Transcendence.DataIntelligence do
     "monitor" => :continuous_monitoring
   }
 
+  @impl Mix.Task
   def run(args) do
     Mix.Task.run("app.start")
 

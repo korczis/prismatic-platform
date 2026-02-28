@@ -19,18 +19,15 @@ defmodule PrismaticTalentAcquisition.Application do
       PrismaticTalentAcquisition.IntelligenceStore,
       PrismaticTalentAcquisition.PipelineStore,
 
-      # Core GenServers
-      PrismaticTalentAcquisition.TalentIntelligence.Supervisor,
-      PrismaticTalentAcquisition.CandidateDiscovery.Supervisor,
-      PrismaticTalentAcquisition.AssessmentEngine.Supervisor,
-      PrismaticTalentAcquisition.BiasMonitor.Supervisor,
-      PrismaticTalentAcquisition.PipelineManager.Supervisor,
+      # Core GenServers (nested ProcessSupervisor modules)
+      PrismaticTalentAcquisition.TalentIntelligence.ProcessSupervisor,
+      PrismaticTalentAcquisition.CandidateDiscovery.ProcessSupervisor,
+      PrismaticTalentAcquisition.AssessmentEngine.ProcessSupervisor,
+      PrismaticTalentAcquisition.BiasMonitor.ProcessSupervisor,
+      PrismaticTalentAcquisition.PipelineManager.ProcessSupervisor,
 
       # Background jobs
-      PrismaticTalentAcquisition.Jobs.Supervisor,
-
-      # Telemetry and monitoring
-      PrismaticTalentAcquisition.Telemetry
+      PrismaticTalentAcquisition.Jobs.Supervisor
     ]
 
     # Set up telemetry

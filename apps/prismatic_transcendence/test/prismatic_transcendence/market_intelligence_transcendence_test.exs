@@ -8,7 +8,7 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendenceTest do
   describe "Market Intelligence Transcendence Engine" do
     setup do
       # Ensure the GenServer is started
-      start_supervised!(MarketIntelligenceTranscendence)
+      # GenServer is already started by the application
       :ok
     end
 
@@ -201,7 +201,7 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendenceTest do
 
       timeline_phase = List.first(strategy.implementation_timeline)
       assert Map.has_key?(timeline_phase, :phase)
-      assert Map.has_key__(timeline_phase, :duration)
+      assert Map.has_key?(timeline_phase, :duration)
       assert Map.has_key?(timeline_phase, :deliverables)
     end
 
@@ -266,7 +266,7 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendenceTest do
 
   describe "Market Intelligence Integration" do
     setup do
-      start_supervised!(MarketIntelligenceTranscendence)
+      # GenServer is already started by the application
       :ok
     end
 
@@ -293,7 +293,7 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendenceTest do
 
   describe "Performance and Reliability" do
     setup do
-      start_supervised!(MarketIntelligenceTranscendence)
+      # GenServer is already started by the application
       :ok
     end
 

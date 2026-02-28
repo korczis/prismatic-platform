@@ -114,6 +114,7 @@ defmodule Mix.Tasks.Test.Supreme do
     }
   }
 
+  @impl Mix.Task
   def run(args) do
     Logger.info("🎯 ARCHER SUPREME: Comprehensive Testing Framework v#{@testing_framework_version}")
     Logger.info("🛡️  NO MERCY/NO DOUBTS Authority: ACTIVATED")

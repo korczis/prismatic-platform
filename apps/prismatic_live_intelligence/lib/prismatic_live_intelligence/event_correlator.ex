@@ -143,9 +143,9 @@ defmodule PrismaticLiveIntelligence.EventCorrelator do
 
     new_state = %{
       state |
-      events_processed: state.events_processed + 1,
-      correlations_found: state.correlations_found + length(correlations),
-      patterns_detected: state.patterns_detected + length(patterns)
+      events_processed: Map.get(state, :events_processed, 0) + 1,
+      correlations_found: Map.get(state, :correlations_found, 0) + length(correlations),
+      patterns_detected: Map.get(state, :patterns_detected, 0) + length(patterns)
     }
 
     {:noreply, new_state}
@@ -205,20 +205,20 @@ defmodule PrismaticLiveIntelligence.EventCorrelator do
     total_patterns = :ets.info(:live_patterns, :size) || 0
 
     stats = %{
-      events_processed: state.events_processed,
-      correlations_found: state.correlations_found,
-      patterns_detected: state.patterns_detected,
+      events_processed: Map.get(state, :events_processed, 0),
+      correlations_found: Map.get(state, :correlations_found, 0),
+      patterns_detected: Map.get(state, :patterns_detected, 0),
       active_sessions: total_sessions,
       total_events_stored: total_events,
       total_correlations_stored: total_correlations,
       total_patterns_stored: total_patterns,
-      correlation_rules: length(state.correlation_rules),
-      uptime_ms: System.system_time(:millisecond) - state.start_time,
-      correlation_rate: if(state.events_processed > 0,
-        do: state.correlations_found / state.events_processed,
+      correlation_rules: length(Map.get(state, :correlation_rules, [])),
+      uptime_ms: System.system_time(:millisecond) - Map.get(state, :start_time, 0),
+      correlation_rate: if(Map.get(state, :events_processed, 0) > 0,
+        do: Map.get(state, :correlations_found, 0) / Map.get(state, :events_processed, 1),
         else: 0.0),
-      pattern_detection_rate: if(state.events_processed > 0,
-        do: state.patterns_detected / state.events_processed,
+      pattern_detection_rate: if(Map.get(state, :events_processed, 0) > 0,
+        do: Map.get(state, :patterns_detected, 0) / Map.get(state, :events_processed, 1),
         else: 0.0)
     }
 
@@ -326,11 +326,11 @@ defmodule PrismaticLiveIntelligence.EventCorrelator do
 
     Enum.flat_map(correlation_rules, fn rule ->
       # Get recent events within correlation window
-      window_start = current_time - rule.window_ms
+      window_start = current_time - Map.get(rule, :window_ms, 300_000)
       recent_events = get_recent_events(session_id, window_start)
 
       # Check if this event matches any pattern in the rule
-      if event_matches_pattern?(event, rule.pattern) do
+      if event_matches_pattern?(event, Map.get(rule, :pattern, [])) do
         # Find correlating events
         correlating_events = find_correlating_events(event, recent_events, rule)
 
@@ -340,12 +340,12 @@ defmodule PrismaticLiveIntelligence.EventCorrelator do
 
           if confidence >= @pattern_confidence_threshold do
             [%{
-              rule_name: rule.name,
-              description: rule.description,
+              rule_name: Map.get(rule, :name, "unknown"),
+              description: Map.get(rule, :description, ""),
               trigger_event: event,
               correlating_events: correlating_events,
               confidence: confidence,
-              correlation_window_ms: rule.window_ms,
+              correlation_window_ms: Map.get(rule, :window_ms, 300_000),
               detected_at: current_time
             }]
           else
@@ -365,24 +365,24 @@ defmodule PrismaticLiveIntelligence.EventCorrelator do
 
     Enum.flat_map(correlation_rules, fn rule ->
       # Check for sequential patterns across time
-      if length(rule.pattern) > 1 do
+      if length(Map.get(rule, :pattern, [])) > 1 do
         # Get events for pattern detection
-        window_start = current_time - rule.window_ms * 2  # Longer window for patterns
+        window_start = current_time - Map.get(rule, :window_ms, 300_000) * 2  # Longer window for patterns
         events = get_recent_events(session_id, window_start)
 
         # Check for pattern completion
-        if pattern_completed?(events ++ [event], rule.pattern) do
+        if pattern_completed?(events ++ [event], Map.get(rule, :pattern, [])) do
           confidence = calculate_pattern_confidence(events ++ [event], rule)
 
           if confidence >= @pattern_confidence_threshold do
             [%{
-              pattern_name: rule.name,
-              description: rule.description,
-              pattern_events: extract_pattern_events(events ++ [event], rule.pattern),
+              pattern_name: Map.get(rule, :name, "unknown"),
+              description: Map.get(rule, :description, ""),
+              pattern_events: extract_pattern_events(events ++ [event], Map.get(rule, :pattern, [])),
               confidence: confidence,
               completion_event: event,
               detected_at: current_time,
-              pattern_duration_ms: calculate_pattern_duration(events ++ [event], rule.pattern)
+              pattern_duration_ms: calculate_pattern_duration(events ++ [event], Map.get(rule, :pattern, []))
             }]
           else
             []
@@ -410,13 +410,13 @@ defmodule PrismaticLiveIntelligence.EventCorrelator do
   defp find_correlating_events(trigger_event, recent_events, rule) do
     Enum.filter(recent_events, fn other_event ->
       other_event != trigger_event and
-      event_matches_pattern?(other_event, rule.pattern) and
-      rule.matcher.(trigger_event, other_event)
+      event_matches_pattern?(other_event, Map.get(rule, :pattern, [])) and
+      Map.get(rule, :matcher, fn _, _ -> false end).(trigger_event, other_event)
     end)
   end
 
   defp calculate_correlation_confidence(trigger_event, correlating_events, rule) do
-    base_confidence = rule.confidence_base
+    base_confidence = Map.get(rule, :confidence_base, 0.7)
 
     # Adjust confidence based on number of correlating events
     count_bonus = min(length(correlating_events) * 0.1, 0.2)
@@ -439,11 +439,12 @@ defmodule PrismaticLiveIntelligence.EventCorrelator do
   end
 
   defp calculate_pattern_confidence(events, rule) do
-    base_confidence = rule.confidence_base
+    base_confidence = Map.get(rule, :confidence_base, 0.7)
 
     # Adjust for pattern completeness
-    pattern_events = extract_pattern_events(events, rule.pattern)
-    completeness = length(pattern_events) / length(rule.pattern)
+    pattern_events = extract_pattern_events(events, Map.get(rule, :pattern, []))
+    rule_pattern_length = length(Map.get(rule, :pattern, []))
+    completeness = if rule_pattern_length > 0, do: length(pattern_events) / rule_pattern_length, else: 0.0
 
     # Adjust for temporal ordering
     temporal_score = calculate_temporal_ordering_score(pattern_events)
@@ -523,9 +524,9 @@ defmodule PrismaticLiveIntelligence.EventCorrelator do
 
   defp extract_entity_identifier(event) do
     cond do
-      event[:entity] && event[:entity][:identifier] -> event.entity.identifier
-      event[:result] && event[:result][:query] -> event.result.query
-      event[:data] && event[:data][:entity] -> event.data.entity
+      event[:entity] && event[:entity][:identifier] -> Map.get(Map.get(event, :entity, %{}), :identifier)
+      event[:result] && event[:result][:query] -> Map.get(Map.get(event, :result, %{}), :query)
+      event[:data] && event[:data][:entity] -> Map.get(Map.get(event, :data, %{}), :entity)
       true -> nil
     end
   end
@@ -543,9 +544,9 @@ defmodule PrismaticLiveIntelligence.EventCorrelator do
 
     new_stats = %{
       current_stats |
-      events: current_stats.events + events_delta,
-      correlations: current_stats.correlations + correlations_delta,
-      patterns: current_stats.patterns + patterns_delta,
+      events: Map.get(current_stats, :events, 0) + events_delta,
+      correlations: Map.get(current_stats, :correlations, 0) + correlations_delta,
+      patterns: Map.get(current_stats, :patterns, 0) + patterns_delta,
       last_activity: System.system_time(:millisecond)
     }
 

@@ -123,13 +123,27 @@ defmodule PrismaticIntelligenceFusion.PubSubBridge do
   def init(_opts) do
     Logger.info("Starting Intelligence Fusion PubSub Bridge")
 
-    # Subscribe to all intelligence system events
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "osint:run:*")
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "osint:tool:*")
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "dd:pipeline")
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "dd:entity:*")
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "academy:case:*")
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "academy:progress:*")
+    topics = [
+      "osint:run:*",
+      "osint:tool:*",
+      "dd:pipeline",
+      "dd:entity:*",
+      "academy:case:*",
+      "academy:progress:*"
+    ]
+
+    # Subscribe to all intelligence system events (skip if PubSub not running)
+    subscribed =
+      Enum.filter(topics, fn topic ->
+        try do
+          Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, topic)
+          true
+        rescue
+          ArgumentError ->
+            Logger.debug("PubSub not available, skipping subscription to #{topic}")
+            false
+        end
+      end)
 
     state = %{
       started_at: DateTime.utc_now(),
@@ -138,14 +152,7 @@ defmodule PrismaticIntelligenceFusion.PubSubBridge do
       events_dropped: 0,
       session_events_published: 0,
       global_events_published: 0,
-      active_subscriptions: [
-        "osint:run:*",
-        "osint:tool:*",
-        "dd:pipeline",
-        "dd:entity:*",
-        "academy:case:*",
-        "academy:progress:*"
-      ]
+      active_subscriptions: subscribed
     }
 
     {:ok, state}

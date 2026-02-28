@@ -34,6 +34,7 @@ defmodule Mix.Tasks.Data do
 
   @shortdoc "OMEGA PAPA Data Intelligence Quick Commands"
 
+  @impl Mix.Task
   def run(args) do
     # Delegate to the main data intelligence task
     Mix.Task.run("transcendence.data_intelligence", args)
@@ -47,6 +48,7 @@ defmodule Mix.Tasks.Data.Deploy do
   use Mix.Task
   @shortdoc "Deploy data intelligence transcendence"
 
+  @impl Mix.Task
   def run(_args) do
     Mix.Task.run("transcendence.data_intelligence", ["deploy"])
   end
@@ -57,6 +59,7 @@ defmodule Mix.Tasks.Data.Autonomous do
   use Mix.Task
   @shortdoc "Deploy autonomous data operations"
 
+  @impl Mix.Task
   def run(_args) do
     Mix.Task.run("transcendence.data_intelligence", ["autonomous"])
   end
@@ -67,6 +70,7 @@ defmodule Mix.Tasks.Data.Predictive do
   use Mix.Task
   @shortdoc "Deploy predictive data intelligence"
 
+  @impl Mix.Task
   def run(_args) do
     Mix.Task.run("transcendence.data_intelligence", ["predictive"])
   end
@@ -77,6 +81,7 @@ defmodule Mix.Tasks.Data.RealTime do
   use Mix.Task
   @shortdoc "Deploy real-time insights engine"
 
+  @impl Mix.Task
   def run(_args) do
     Mix.Task.run("transcendence.data_intelligence", ["real_time"])
   end
@@ -87,6 +92,7 @@ defmodule Mix.Tasks.Data.Supremacy do
   use Mix.Task
   @shortdoc "Deploy data supremacy platform"
 
+  @impl Mix.Task
   def run(_args) do
     Mix.Task.run("transcendence.data_intelligence", ["supremacy"])
   end
@@ -97,6 +103,7 @@ defmodule Mix.Tasks.Data.Forecast do
   use Mix.Task
   @shortdoc "Execute data forecasting"
 
+  @impl Mix.Task
   def run(_args) do
     Mix.Task.run("transcendence.data_intelligence", ["forecast"])
   end
@@ -107,6 +114,7 @@ defmodule Mix.Tasks.Data.Status do
   use Mix.Task
   @shortdoc "Get data intelligence status"
 
+  @impl Mix.Task
   def run(_args) do
     Mix.Task.run("transcendence.data_intelligence", ["status"])
   end
@@ -117,6 +125,7 @@ defmodule Mix.Tasks.Data.Monitor do
   use Mix.Task
   @shortdoc "Start continuous data monitoring"
 
+  @impl Mix.Task
   def run(_args) do
     Mix.Task.run("transcendence.data_intelligence", ["monitor"])
   end

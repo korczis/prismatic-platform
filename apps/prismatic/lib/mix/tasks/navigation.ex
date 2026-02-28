@@ -81,6 +81,7 @@ defmodule Mix.Tasks.Navigation do
     h: :help
   ]
 
+  @impl Mix.Task
   def run(args) do
     {opts, _args, _invalid} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
 
@@ -287,6 +288,7 @@ defmodule Mix.Tasks.Navigation.Smoke do
 
   use Mix.Task
 
+  @impl Mix.Task
   def run(args) do
     Mix.shell().info("🚀 Running navigation smoke test...")
 
@@ -315,6 +317,7 @@ defmodule Mix.Tasks.Navigation.Performance do
 
   alias PrismaticWeb.Navigation.SupremeTestCoordinator
 
+  @impl Mix.Task
   def run(_args) do
     Mix.shell().info("📊 Running navigation performance analysis...")
 
@@ -434,6 +437,7 @@ defmodule Mix.Tasks.Navigation.Performance.Gate do
 
   use Mix.Task
 
+  @impl Mix.Task
   def run(_args) do
     Mix.shell().info("🚧 Running navigation performance gate...")
 
@@ -477,6 +481,7 @@ defmodule Mix.Tasks.Navigation.Zola do
   @shortdoc "Test Zola static site navigation only"
   use Mix.Task
 
+  @impl Mix.Task
   def run(args) do
     Mix.Task.run("navigation", ["--systems", "zola" | args])
   end
@@ -486,6 +491,7 @@ defmodule Mix.Tasks.Navigation.Liveview do
   @shortdoc "Test Phoenix LiveView navigation only"
   use Mix.Task
 
+  @impl Mix.Task
   def run(args) do
     Mix.Task.run("navigation", ["--systems", "liveview" | args])
   end
@@ -495,6 +501,7 @@ defmodule Mix.Tasks.Navigation.External do
   @shortdoc "Test external API navigation only"
   use Mix.Task
 
+  @impl Mix.Task
   def run(args) do
     Mix.Task.run("navigation", ["--systems", "external" | args])
   end

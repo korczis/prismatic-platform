@@ -20,7 +20,6 @@ defmodule PrismaticDisasterRecovery.Application do
       PrismaticDisasterRecovery.DisasterRecovery.Coordinator,
       PrismaticDisasterRecovery.PointInTimeRecovery,
       PrismaticDisasterRecovery.IntegrityChecker,
-      PrismaticDisasterRecovery.RetentionManager,
 
       # Monitoring and Alerting
       PrismaticDisasterRecovery.HealthMonitor,
@@ -35,13 +34,14 @@ defmodule PrismaticDisasterRecovery.Application do
       PrismaticDisasterRecovery.Scheduler.BackupScheduler,
       PrismaticDisasterRecovery.Scheduler.MaintenanceScheduler,
 
-      # Task Processing
-      {Oban, Application.fetch_env!(:prismatic_disaster_recovery, Oban)},
+      # Task Processing (Oban - only start if configured)
+      oban_child(:prismatic_disaster_recovery),
 
       # PubSub for coordination
       {Phoenix.PubSub, name: PrismaticDisasterRecovery.PubSub, adapter: Phoenix.PubSub.PG2}
     ]
 
+    children = Enum.reject(children, &is_nil/1)
     opts = [strategy: :one_for_one, name: PrismaticDisasterRecovery.Supervisor]
     Supervisor.start_link(children, opts)
   end
@@ -51,5 +51,12 @@ defmodule PrismaticDisasterRecovery.Application do
     # Gracefully stop ongoing operations
     PrismaticDisasterRecovery.BackupOrchestrator.shutdown()
     :ok
+  end
+
+  defp oban_child(app) do
+    case Application.get_env(app, Oban) do
+      nil -> nil
+      config -> {Oban, config}
+    end
   end
 end

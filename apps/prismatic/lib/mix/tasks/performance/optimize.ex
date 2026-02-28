@@ -26,6 +26,7 @@ defmodule Mix.Tasks.Performance.Optimize do
   # page_load_ms: 250, database_query_ms: 50, api_response_ms: 100,
   # liveview_mount_ms: 150, asset_delivery_ms: 100
 
+  @impl Mix.Task
   def run(args) do
     # Start the application to access modules
     Mix.Task.run("app.start", [])

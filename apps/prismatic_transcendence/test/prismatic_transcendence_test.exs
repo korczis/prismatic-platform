@@ -7,8 +7,7 @@ defmodule PrismaticTranscendenceTest do
 
   describe "PrismaticTranscendence Facade" do
     setup do
-      # Start the entire transcendence application
-      {:ok, _pid} = PrismaticTranscendence.Application.start(:normal, [])
+      # Application is already started by the test suite
       :ok
     end
 
@@ -57,8 +56,10 @@ defmodule PrismaticTranscendenceTest do
 
   describe "OMEGA KILO Market Intelligence API" do
     setup do
-      {:ok, _pid} = PrismaticTranscendence.Application.start(:normal, [])
-      :ok
+      case PrismaticTranscendence.Application.start(:normal, []) do
+        {:ok, _pid} -> :ok
+        {:error, {:already_started, _pid}} -> :ok
+      end
     end
 
     test "deploy_market_forecasting/0 returns market forecasts" do
@@ -92,13 +93,13 @@ defmodule PrismaticTranscendenceTest do
       assert {:ok, models} = PrismaticTranscendence.deploy_customer_behavior_prediction()
       assert is_map(models)
       assert Map.has_key?(models, :behavioral_patterns)
-      assert Map.has_key__(models, :journey_prediction)
+      assert Map.has_key?(models, :journey_prediction)
     end
 
     test "execute_investment_flow_analysis/0 returns investment intelligence" do
       assert {:ok, analysis} = PrismaticTranscendence.execute_investment_flow_analysis()
       assert is_map(analysis)
-      assert Map.has_key__(analysis, :capital_movements)
+      assert Map.has_key?(analysis, :capital_movements)
       assert Map.has_key?(analysis, :investment_score)
     end
 
@@ -153,8 +154,10 @@ defmodule PrismaticTranscendenceTest do
 
   describe "Comprehensive Transcendence Status" do
     setup do
-      {:ok, _pid} = PrismaticTranscendence.Application.start(:normal, [])
-      :ok
+      case PrismaticTranscendence.Application.start(:normal, []) do
+        {:ok, _pid} -> :ok
+        {:error, {:already_started, _pid}} -> :ok
+      end
     end
 
     test "get_comprehensive_transcendence_status/0 returns combined status" do
@@ -170,7 +173,7 @@ defmodule PrismaticTranscendenceTest do
       # Verify quality intelligence section
       quality_intel = status.quality_intelligence
       assert Map.has_key?(quality_intel, :active_predictions)
-      assert Map.has_key__(quality_intel, :proactive_interventions)
+      assert Map.has_key?(quality_intel, :proactive_interventions)
       assert Map.has_key?(quality_intel, :prevented_issues)
       assert Map.has_key?(quality_intel, :prediction_accuracy)
 
@@ -183,7 +186,7 @@ defmodule PrismaticTranscendenceTest do
       # Verify overall transcendence section
       overall = status.overall_transcendence
       assert Map.has_key?(overall, :combined_transcendence_score)
-      assert Map.has_key__(overall, :system_integration_health)
+      assert Map.has_key?(overall, :system_integration_health)
       assert Map.has_key?(overall, :transcendence_readiness)
 
       # Verify score ranges
@@ -211,8 +214,10 @@ defmodule PrismaticTranscendenceTest do
 
   describe "Market Supremacy Deployment" do
     setup do
-      {:ok, _pid} = PrismaticTranscendence.Application.start(:normal, [])
-      :ok
+      case PrismaticTranscendence.Application.start(:normal, []) do
+        {:ok, _pid} -> :ok
+        {:error, {:already_started, _pid}} -> :ok
+      end
     end
 
     test "deploy_market_supremacy/0 executes comprehensive market intelligence" do
@@ -222,15 +227,15 @@ defmodule PrismaticTranscendenceTest do
       # Verify all intelligence components are included
       assert Map.has_key?(supremacy, :market_forecasts)
       assert Map.has_key?(supremacy, :competitive_intelligence)
-      assert Map.has_key__(supremacy, :breakthrough_opportunities)
+      assert Map.has_key?(supremacy, :breakthrough_opportunities)
       assert Map.has_key?(supremacy, :customer_behavior_models)
       assert Map.has_key?(supremacy, :investment_flow_analysis)
       assert Map.has_key?(supremacy, :market_domination_strategy)
 
       # Verify supremacy metrics
-      assert Map.has_key__(supremacy, :supremacy_score)
+      assert Map.has_key?(supremacy, :supremacy_score)
       assert Map.has_key?(supremacy, :strategic_advantage_assessment)
-      assert Map.has_key__(supremacy, :next_actions)
+      assert Map.has_key?(supremacy, :next_actions)
 
       # Verify data quality
       assert is_list(supremacy.market_forecasts)
@@ -251,15 +256,15 @@ defmodule PrismaticTranscendenceTest do
 
       # Verify next actions structure
       action = List.first(supremacy.next_actions)
-      assert Map.has_key__(action, :action)
-      assert Map.has_key__(action, :priority)
-      assert Map.has_key__(action, :timeline)
-      assert Map.has_key__(action, :expected_impact)
+      assert Map.has_key?(action, :action)
+      assert Map.has_key?(action, :priority)
+      assert Map.has_key?(action, :timeline)
+      assert Map.has_key?(action, :expected_impact)
     end
 
     test "market supremacy includes deployment timestamp" do
       assert {:ok, supremacy} = PrismaticTranscendence.deploy_market_supremacy()
-      assert Map.has_key__(supremacy, :deployment_timestamp)
+      assert Map.has_key?(supremacy, :deployment_timestamp)
       assert %DateTime{} = supremacy.deployment_timestamp
     end
 
@@ -282,8 +287,10 @@ defmodule PrismaticTranscendenceTest do
 
   describe "Error Handling and Resilience" do
     setup do
-      {:ok, _pid} = PrismaticTranscendence.Application.start(:normal, [])
-      :ok
+      case PrismaticTranscendence.Application.start(:normal, []) do
+        {:ok, _pid} -> :ok
+        {:error, {:already_started, _pid}} -> :ok
+      end
     end
 
     test "facade handles individual component failures gracefully" do
@@ -304,7 +311,7 @@ defmodule PrismaticTranscendenceTest do
       ]
 
       results = Task.await_many(tasks, 15_000)
-      assert Enum.all__(results, fn result -> match?({:ok, _}, result) end)
+      assert Enum.all?(results, fn result -> match?({:ok, _}, result) end)
     end
 
     test "system maintains consistency across multiple operations" do
@@ -323,8 +330,10 @@ defmodule PrismaticTranscendenceTest do
 
   describe "Integration with Existing Systems" do
     setup do
-      {:ok, _pid} = PrismaticTranscendence.Application.start(:normal, [])
-      :ok
+      case PrismaticTranscendence.Application.start(:normal, []) do
+        {:ok, _pid} -> :ok
+        {:error, {:already_started, _pid}} -> :ok
+      end
     end
 
     test "transcendence systems integrate without conflicts" do
@@ -348,7 +357,7 @@ defmodule PrismaticTranscendenceTest do
         PrismaticTranscendence.get_comprehensive_transcendence_status()
       ]
 
-      assert Enum.all__(results, fn result ->
+      assert Enum.all?(results, fn result ->
         match?({:ok, _}, result) or match?({:error, _}, result)
       end)
     end

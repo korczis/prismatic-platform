@@ -146,22 +146,25 @@ defmodule PrismaticLiveIntelligence.ThreatAssessment do
 
       session_data ->
         # Update threat assessment based on event
-        updated_assessment = update_threat_assessment(session_data.current_assessment, event, state.threat_models)
+        current_assessment = Map.get(session_data, :current_assessment, %{})
+        updated_assessment = update_threat_assessment(current_assessment, event, state.threat_models)
 
         # Update session data
         updated_session_data = %{
           session_data |
           current_assessment: updated_assessment,
-          assessment_history: [updated_assessment | Enum.take(session_data.assessment_history, 49)],
+          assessment_history: [updated_assessment | Enum.take(Map.get(session_data, :assessment_history, []), 49)],
           last_updated: System.system_time(:millisecond)
         }
 
         new_session_assessments = Map.put(state.session_assessments, session_id, updated_session_data)
 
         # Check for threat level changes
-        if updated_assessment.threat_level != session_data.current_assessment.threat_level do
-          publish_threat_level_change(session_id, session_data.current_assessment.threat_level, updated_assessment.threat_level)
-          Logger.info("Threat level changed for session #{session_id}: #{session_data.current_assessment.threat_level} -> #{updated_assessment.threat_level}")
+        old_threat_level = Map.get(current_assessment, :threat_level, :very_low)
+        new_threat_level = Map.get(updated_assessment, :threat_level, :very_low)
+        if new_threat_level != old_threat_level do
+          publish_threat_level_change(session_id, old_threat_level, new_threat_level)
+          Logger.info("Threat level changed for session #{session_id}: #{old_threat_level} -> #{new_threat_level}")
         end
 
         {:noreply, %{
@@ -256,16 +259,23 @@ defmodule PrismaticLiveIntelligence.ThreatAssessment do
     # Calculate threat level distribution
     threat_levels = state.session_assessments
     |> Map.values()
-    |> Enum.map(& &1.current_assessment.threat_level)
+    |> Enum.map(fn session_data ->
+        Map.get(Map.get(session_data, :current_assessment, %{}), :threat_level, :very_low)
+      end)
     |> Enum.frequencies()
 
     # Calculate average confidence
     avg_confidence = if active_sessions > 0 do
       confidences = state.session_assessments
       |> Map.values()
-      |> Enum.map(& &1.current_assessment.confidence)
+      |> Enum.map(fn session_data ->
+          Map.get(Map.get(session_data, :current_assessment, %{}), :confidence, 0.0)
+        end)
 
-      Enum.sum(confidences) / length(confidences)
+      case length(confidences) do
+        0 -> 0.0
+        len -> Enum.sum(confidences) / len
+      end
     else
       0.0
     end
@@ -289,7 +299,8 @@ defmodule PrismaticLiveIntelligence.ThreatAssessment do
   def handle_info(:threat_decay, state) do
     # Apply threat decay to all active assessments
     updated_assessments = Map.new(state.session_assessments, fn {session_id, session_data} ->
-      decayed_assessment = apply_threat_decay(session_data.current_assessment)
+      current_assessment = Map.get(session_data, :current_assessment, %{})
+      decayed_assessment = apply_threat_decay(current_assessment)
       updated_session_data = %{session_data | current_assessment: decayed_assessment}
       {session_id, updated_session_data}
     end)
@@ -297,7 +308,7 @@ defmodule PrismaticLiveIntelligence.ThreatAssessment do
     # Clean expired prediction cache
     current_time = System.system_time(:millisecond)
     cleaned_prediction_cache = Map.filter(state.prediction_cache, fn {_, cache_entry} ->
-      cache_entry.expires_at > current_time
+      Map.get(cache_entry, :expires_at, 0) > current_time
     end)
 
     # Schedule next decay

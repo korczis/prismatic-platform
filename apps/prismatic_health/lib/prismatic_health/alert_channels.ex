@@ -167,8 +167,16 @@ defmodule PrismaticHealth.AlertChannels do
 
       {:error, reason} when attempt < @retry_attempts ->
         Logger.warning("[AlertChannels] Retry #{attempt}/#{@retry_attempts} for #{channel}: #{inspect(reason)}")
-        Process.sleep(@retry_delay * attempt)  # Exponential backoff
-        send_alert_with_retry(channel, alert_data, config, attempt + 1)
+
+        # Use async delay instead of Process.sleep for non-blocking retry
+        delay_ms = @retry_delay * attempt
+
+        task = Task.async(fn ->
+          :timer.sleep(delay_ms)
+          send_alert_with_retry(channel, alert_data, config, attempt + 1)
+        end)
+
+        Task.await(task, delay_ms + 5000)  # Extra 5s for processing
 
       {:error, reason} ->
         Logger.error("[AlertChannels] Failed to send alert via #{channel} after #{@retry_attempts} attempts: #{inspect(reason)}")

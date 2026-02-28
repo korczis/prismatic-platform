@@ -187,6 +187,7 @@ defmodule PrismaticGlobal.DeploymentOrchestrator do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
+  @impl GenServer
   def init(opts) do
     state = %{
       deployments: %{},
@@ -267,6 +268,7 @@ defmodule PrismaticGlobal.DeploymentOrchestrator do
   # GENSERVER CALLBACKS
   # ============================================================================
 
+  @impl GenServer
   def handle_call({:deploy_all_regions, config}, _from, state) do
     Logger.info("Initiating global deployment across all regions")
 
@@ -327,6 +329,7 @@ defmodule PrismaticGlobal.DeploymentOrchestrator do
     {:reply, {:ok, response}, updated_state}
   end
 
+  @impl GenServer
   def handle_call({:deploy_region, region, config}, _from, state) do
     Logger.info("Deploying to region: #{region}")
 
@@ -391,6 +394,7 @@ defmodule PrismaticGlobal.DeploymentOrchestrator do
     end
   end
 
+  @impl GenServer
   def handle_call(:global_status, _from, state) do
     detailed_status = %{
       regions: state.global_status,
@@ -411,6 +415,7 @@ defmodule PrismaticGlobal.DeploymentOrchestrator do
     {:reply, {:ok, detailed_status}, state}
   end
 
+  @impl GenServer
   def handle_call({:region_status, region}, _from, state) do
     if Map.has_key?(@regional_configs, region) do
       regional_config = Map.get(@regional_configs, region)
@@ -435,10 +440,12 @@ defmodule PrismaticGlobal.DeploymentOrchestrator do
     end
   end
 
+  @impl GenServer
   def handle_call(:deployment_history, _from, state) do
     {:reply, {:ok, state.deployment_history}, state}
   end
 
+  @impl GenServer
   def handle_call({:validate_health, region}, _from, state) do
     case Map.get(state.global_status, region) do
       :deployed ->
@@ -450,6 +457,7 @@ defmodule PrismaticGlobal.DeploymentOrchestrator do
     end
   end
 
+  @impl GenServer
   def handle_call({:scale_region, region, scale_config}, _from, state) do
     case Map.get(state.global_status, region) do
       :deployed ->
@@ -476,6 +484,7 @@ defmodule PrismaticGlobal.DeploymentOrchestrator do
     end
   end
 
+  @impl GenServer
   def handle_call({:deployment_metrics, region}, _from, state) do
     if Map.has_key?(@regional_configs, region) do
       metrics = generate_deployment_metrics(region, state)

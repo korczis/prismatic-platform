@@ -54,10 +54,7 @@ defmodule PrismaticCustomerSuccess.Application do
       {Task.Supervisor, name: PrismaticCustomerSuccess.TaskSupervisor},
 
       # OMEGA OSCAR Core Transcendence Engine
-      {PrismaticCustomerSuccess.TranscendentSuccessEngine, []},
-
-      # Dashboard server for transcendence metrics
-      {PrismaticCustomerSuccess.Dashboard, []}
+      {PrismaticCustomerSuccess.TranscendentSuccessEngine, []}
     ]
 
     opts = [strategy: :one_for_one, name: PrismaticCustomerSuccess.Supervisor]

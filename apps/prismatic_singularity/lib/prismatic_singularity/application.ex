@@ -22,9 +22,6 @@ defmodule PrismaticSingularity.Application do
       {PrismaticSingularity.PredictiveIntelligence, []},
       {PrismaticSingularity.ConsciousnessOrchestrator, []},
 
-      # Main Singularity Engine Coordinator
-      {PrismaticSingularity, []},
-
       # Metrics and Monitoring
       PrismaticSingularity.SingularityMetrics
     ]
