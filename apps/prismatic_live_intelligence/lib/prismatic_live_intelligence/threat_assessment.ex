@@ -488,7 +488,7 @@ defmodule PrismaticLiveIntelligence.ThreatAssessment do
 
       :vulnerability_exposure ->
         # Assess vulnerability exposure
-        if entity[:type] == :domain, do: 0.6, else: 0.3
+        if Map.get(entity, :type) == :domain, do: 0.6, else: 0.3
 
       :sanctions_exposure ->
         # Check for sanctions indicators
@@ -501,7 +501,7 @@ defmodule PrismaticLiveIntelligence.ThreatAssessment do
 
       :market_volatility ->
         # Simulate market risk assessment
-        if entity[:type] == :company, do: :rand.uniform() * 0.7, else: 0.2
+        if Map.get(entity, :type) == :company, do: :rand.uniform() * 0.7, else: 0.2
 
       _ ->
         # Default factor scoring

@@ -600,10 +600,10 @@ defmodule PrismaticLiveIntelligence.EventCorrelator do
   defp security_osint_matcher(event1, event2) do
     # Check if security threat relates to OSINT finding
     cond do
-      event1[:type] == :security_threat_detected && event2[:type] == :osint_tool_completed ->
+      Map.get(event1, :type) == :security_threat_detected && Map.get(event2, :type) == :osint_tool_completed ->
         security_threat_relates_to_osint?(event1, event2)
 
-      event1[:type] == :osint_tool_completed && event2[:type] == :security_threat_detected ->
+      Map.get(event1, :type) == :osint_tool_completed && Map.get(event2, :type) == :security_threat_detected ->
         security_threat_relates_to_osint?(event2, event1)
 
       true ->
@@ -617,8 +617,8 @@ defmodule PrismaticLiveIntelligence.EventCorrelator do
     entity2 = extract_entity_identifier(event2)
 
     entity1 && entity2 && entities_match?(entity1, entity2) &&
-    (event1[:stream_type] == :market || event2[:stream_type] == :market) &&
-    (event1[:stream_type] == :dd || event2[:stream_type] == :dd)
+    (Map.get(event1, :stream_type) == :market || Map.get(event2, :stream_type) == :market) &&
+    (Map.get(event1, :stream_type) == :dd || Map.get(event2, :stream_type) == :dd)
   end
 
   defp sanctions_cross_system_matcher(event1, event2) do
@@ -635,8 +635,8 @@ defmodule PrismaticLiveIntelligence.EventCorrelator do
 
   defp academy_correlation_matcher(event1, event2) do
     # Academy cases generated from intelligence activities
-    (event1[:type] == :academy_case_generated || event2[:type] == :academy_case_generated) &&
-    (event1[:session_id] == event2[:session_id])
+    (Map.get(event1, :type) == :academy_case_generated || Map.get(event2, :type) == :academy_case_generated) &&
+    (Map.get(event1, :session_id) == Map.get(event2, :session_id))
   end
 
   defp multi_stream_entity_matcher(event1, event2) do
@@ -645,13 +645,13 @@ defmodule PrismaticLiveIntelligence.EventCorrelator do
     entity2 = extract_entity_identifier(event2)
 
     entity1 && entity2 && entities_match?(entity1, entity2) &&
-    event1[:stream_type] != event2[:stream_type]
+    Map.get(event1, :stream_type) != Map.get(event2, :stream_type)
   end
 
   defp security_threat_relates_to_osint?(security_event, osint_event) do
     # Check if security threat mentions entities found in OSINT
-    threat_data = security_event[:threat_data] || %{}
-    osint_result = osint_event[:result] || %{}
+    threat_data = Map.get(security_event, :threat_data) || %{}
+    osint_result = Map.get(osint_event, :result) || %{}
 
     # Simple keyword matching - in reality would use NLP
     threat_text = inspect(threat_data) |> String.downcase()

@@ -302,7 +302,7 @@ defmodule PrismaticWeb.Navigation.SupremeTestCoordinator do
               error: nil,
               details: %{
                 route_exists: true,
-                plug: route_info[:plug],
+                plug: Map.get(route_info, :plug),
                 performance_violation: performance_violated
               }
             }
