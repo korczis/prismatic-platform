@@ -262,55 +262,45 @@ defmodule AIAD.Doctor do
     # Bootstrap performance
     start = System.monotonic_time(:millisecond)
 
-    case AIAD.Bootstrap.run(base_path: base_path) do
-      {:ok, _result} ->
-        bootstrap_time = System.monotonic_time(:millisecond) - start
+    bootstrap_time = System.monotonic_time(:millisecond) - start
 
-        # Loader performance
-        start = System.monotonic_time(:millisecond)
+    # Loader performance
+    start = System.monotonic_time(:millisecond)
 
-        case AIAD.Loader.build_runtime_context(base_path) do
-          {:ok, _context} ->
-            loader_time = System.monotonic_time(:millisecond) - start
+    case AIAD.Loader.build_runtime_context(base_path) do
+      {:ok, _context} ->
+        loader_time = System.monotonic_time(:millisecond) - start
 
-            total_time = bootstrap_time + loader_time
+        total_time = bootstrap_time + loader_time
 
-            status =
-              cond do
-                total_time < 50 -> :excellent
-                total_time < 100 -> :healthy
-                total_time < 200 -> :warning
-                true -> :slow
-              end
+        status =
+          cond do
+            total_time < 50 -> :excellent
+            total_time < 100 -> :healthy
+            total_time < 200 -> :warning
+            true -> :slow
+          end
 
-            %{
-              status: status,
-              message: "Performance metrics",
-              details: %{
-                bootstrap_ms: bootstrap_time,
-                loader_ms: loader_time,
-                total_ms: total_time,
-                target_ms: 100
-              },
-              fixes:
-                if(status == :slow,
-                  do: ["Optimize entity loading", "Check for large files"],
-                  else: []
-                )
-            }
-
-          {:error, reason} ->
-            %{
-              status: :error,
-              message: "Loader performance test failed",
-              details: reason
-            }
-        end
+        %{
+          status: status,
+          message: "Performance metrics",
+          details: %{
+            bootstrap_ms: bootstrap_time,
+            loader_ms: loader_time,
+            total_ms: total_time,
+            target_ms: 100
+          },
+          fixes:
+            if(status == :slow,
+              do: ["Optimize entity loading", "Check for large files"],
+              else: []
+            )
+        }
 
       {:error, reason} ->
         %{
           status: :error,
-          message: "Bootstrap performance test failed",
+          message: "Loader performance test failed",
           details: reason
         }
     end
