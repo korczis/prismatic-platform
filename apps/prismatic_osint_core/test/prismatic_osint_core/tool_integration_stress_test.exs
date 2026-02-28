@@ -19,7 +19,8 @@ defmodule PrismaticOsintCore.ToolIntegrationStressTest do
 
   alias PrismaticOsintCore.{ToolRegistry, ToolExecutor, ToolRunStore, RateLimiter}
 
-  @moduletag timeout: 900_000  # 15 minutes for stress testing
+  # 15 minutes for stress testing
+  @moduletag timeout: 900_000
 
   setup_all do
     # Start all required processes with production configuration
@@ -41,9 +42,11 @@ defmodule PrismaticOsintCore.ToolIntegrationStressTest do
 
     # Prepare test data structures
     tools_by_category = Enum.group_by(tools, fn {_mod, config} -> config.category end)
-    free_tools = Enum.filter(tools, fn {_mod, config} ->
-      not Map.get(config, :requires_auth, false)
-    end)
+
+    free_tools =
+      Enum.filter(tools, fn {_mod, config} ->
+        not Map.get(config, :requires_auth, false)
+      end)
 
     %{
       tools: tools,
@@ -55,7 +58,10 @@ defmodule PrismaticOsintCore.ToolIntegrationStressTest do
 
   describe "large-scale discovery stress testing" do
     @tag :discovery_stress
-    test "127+ tool discovery performance under repeated load", %{tools: tools, total_tool_count: total_tool_count} do
+    test "127+ tool discovery performance under repeated load", %{
+      tools: tools,
+      total_tool_count: total_tool_count
+    } do
       # Verify we have the expected number of tools
       assert total_tool_count >= 127,
              "Expected 127+ tools, discovered #{total_tool_count}"
@@ -128,13 +134,16 @@ defmodule PrismaticOsintCore.ToolIntegrationStressTest do
 
       for _check <- 1..10 do
         {:ok, check_results} = ToolRegistry.search_tools(verification_term)
+
         assert length(check_results) == length(baseline_results),
                "Search result count inconsistent for '#{verification_term}'"
       end
     end
 
     @tag :category_stress
-    test "category filtering performance with all tool categories", %{tools_by_category: tools_by_category} do
+    test "category filtering performance with all tool categories", %{
+      tools_by_category: tools_by_category
+    } do
       categories = Map.keys(tools_by_category)
 
       # Stress test each category filter
@@ -142,7 +151,9 @@ defmodule PrismaticOsintCore.ToolIntegrationStressTest do
         for category <- categories do
           filter_times =
             for _attempt <- 1..30 do
-              {time_us, {:ok, _results}} = :timer.tc(&ToolRegistry.filter_tools/1, [%{category: category}])
+              {time_us, {:ok, _results}} =
+                :timer.tc(&ToolRegistry.filter_tools/1, [%{category: category}])
+
               time_us
             end
 
@@ -186,13 +197,22 @@ defmodule PrismaticOsintCore.ToolIntegrationStressTest do
 
             start_time = System.monotonic_time(:millisecond)
 
-            result = case ToolExecutor.execute_sync(config.slug, test_input, %{},
-                          [timeout: 45_000, user_id: "stress_test_#{worker_id}"]) do
-              {:ok, run} ->
-                %{status: :success, tool: config.slug, execution_status: run.status, run_id: run.id}
-              {:error, reason} ->
-                %{status: :error, tool: config.slug, reason: reason}
-            end
+            result =
+              case ToolExecutor.execute_sync(config.slug, test_input, %{},
+                     timeout: 45_000,
+                     user_id: "stress_test_#{worker_id}"
+                   ) do
+                {:ok, run} ->
+                  %{
+                    status: :success,
+                    tool: config.slug,
+                    execution_status: run.status,
+                    run_id: run.id
+                  }
+
+                {:error, reason} ->
+                  %{status: :error, tool: config.slug, reason: reason}
+              end
 
             end_time = System.monotonic_time(:millisecond)
 
@@ -207,8 +227,8 @@ defmodule PrismaticOsintCore.ToolIntegrationStressTest do
       execution_results = Task.await_many(execution_tasks, 120_000)
 
       # Analyze execution patterns
-      successful_executions = Enum.count(execution_results, & &1.status == :success)
-      failed_executions = Enum.count(execution_results, & &1.status == :error)
+      successful_executions = Enum.count(execution_results, &(&1.status == :success))
+      failed_executions = Enum.count(execution_results, &(&1.status == :error))
 
       # Success rate analysis
       total_executions = length(execution_results)
@@ -220,14 +240,15 @@ defmodule PrismaticOsintCore.ToolIntegrationStressTest do
       # Analyze failure patterns
       failure_reasons =
         execution_results
-        |> Enum.filter(& &1.status == :error)
+        |> Enum.filter(&(&1.status == :error))
         |> Enum.group_by(& &1.reason)
         |> Enum.map(fn {reason, failures} -> {reason, length(failures)} end)
 
       # Rate limiting should be most common failure
-      rate_limited_failures = Enum.count(execution_results, fn result ->
-        result.status == :error and result.reason == :rate_limited
-      end)
+      rate_limited_failures =
+        Enum.count(execution_results, fn result ->
+          result.status == :error and result.reason == :rate_limited
+        end)
 
       if failed_executions > 0 do
         assert rate_limited_failures >= failed_executions / 2,
@@ -237,7 +258,7 @@ defmodule PrismaticOsintCore.ToolIntegrationStressTest do
       # Performance analysis for successful executions
       successful_times =
         execution_results
-        |> Enum.filter(& &1.status == :success)
+        |> Enum.filter(&(&1.status == :success))
         |> Enum.map(& &1.total_time)
 
       if length(successful_times) > 0 do
@@ -261,9 +282,11 @@ defmodule PrismaticOsintCore.ToolIntegrationStressTest do
 
       # Execute sustained load
       {:ok, tools} = ToolRegistry.list_tools()
-      free_tools = Enum.filter(tools, fn {_mod, config} ->
-        not Map.get(config, :requires_auth, false)
-      end)
+
+      free_tools =
+        Enum.filter(tools, fn {_mod, config} ->
+          not Map.get(config, :requires_auth, false)
+        end)
 
       test_tools = Enum.take(free_tools, 5)
 
@@ -275,7 +298,9 @@ defmodule PrismaticOsintCore.ToolIntegrationStressTest do
               test_input = generate_stress_test_input(config)
 
               case ToolExecutor.execute_sync(config.slug, test_input, %{},
-                    [timeout: 20_000, user_id: "memory_stress_#{wave}"]) do
+                     timeout: 20_000,
+                     user_id: "memory_stress_#{wave}"
+                   ) do
                 {:ok, _run} -> :success
                 {:error, _reason} -> :error
               end
@@ -310,9 +335,11 @@ defmodule PrismaticOsintCore.ToolIntegrationStressTest do
       initial_process_count = :erlang.system_info(:process_count)
 
       {:ok, tools} = ToolRegistry.list_tools()
-      free_tools = Enum.filter(tools, fn {_mod, config} ->
-        not Map.get(config, :requires_auth, false)
-      end)
+
+      free_tools =
+        Enum.filter(tools, fn {_mod, config} ->
+          not Map.get(config, :requires_auth, false)
+        end)
 
       # Execute extreme concurrent load
       extreme_tasks =
@@ -322,9 +349,14 @@ defmodule PrismaticOsintCore.ToolIntegrationStressTest do
               test_input = generate_stress_test_input(config)
 
               case ToolExecutor.execute_sync(config.slug, test_input, %{},
-                    [timeout: 15_000, user_id: "extreme_stress_#{batch}"]) do
-                {:ok, _run} -> %{batch: batch, status: :success, tool: config.slug}
-                {:error, reason} -> %{batch: batch, status: :error, tool: config.slug, reason: reason}
+                     timeout: 15_000,
+                     user_id: "extreme_stress_#{batch}"
+                   ) do
+                {:ok, _run} ->
+                  %{batch: batch, status: :success, tool: config.slug}
+
+                {:error, reason} ->
+                  %{batch: batch, status: :error, tool: config.slug, reason: reason}
               end
             end)
           end
@@ -342,7 +374,7 @@ defmodule PrismaticOsintCore.ToolIntegrationStressTest do
              "Process count grew by #{process_growth} (potential process leak)"
 
       # Analyze extreme load results
-      extreme_successes = Enum.count(extreme_results, & &1.status == :success)
+      extreme_successes = Enum.count(extreme_results, &(&1.status == :success))
       extreme_total = length(extreme_results)
       extreme_success_rate = extreme_successes / extreme_total
 
@@ -352,6 +384,7 @@ defmodule PrismaticOsintCore.ToolIntegrationStressTest do
 
       # Check task supervisor health
       supervisor_children = DynamicSupervisor.count_children(PrismaticOsintCore.TaskSupervisor)
+
       assert supervisor_children.active <= 5,
              "Task supervisor has #{supervisor_children.active} active children after stress test"
     end
@@ -359,7 +392,9 @@ defmodule PrismaticOsintCore.ToolIntegrationStressTest do
 
   describe "error rate analysis across all tools" do
     @tag :error_analysis
-    test "comprehensive error pattern analysis across tool categories", %{tools_by_category: tools_by_category} do
+    test "comprehensive error pattern analysis across tool categories", %{
+      tools_by_category: tools_by_category
+    } do
       category_error_patterns =
         for {category, category_tools} <- tools_by_category do
           # Test subset of each category
@@ -370,23 +405,36 @@ defmodule PrismaticOsintCore.ToolIntegrationStressTest do
               test_input = generate_stress_test_input(config)
 
               case ToolExecutor.execute_sync(config.slug, test_input, %{},
-                    [timeout: 25_000, user_id: "error_analysis"]) do
+                     timeout: 25_000,
+                     user_id: "error_analysis"
+                   ) do
                 {:ok, run} ->
-                  %{tool: config.slug, category: category, status: :success,
-                    execution_status: run.status, requires_auth: Map.get(config, :requires_auth, false)}
+                  %{
+                    tool: config.slug,
+                    category: category,
+                    status: :success,
+                    execution_status: run.status,
+                    requires_auth: Map.get(config, :requires_auth, false)
+                  }
+
                 {:error, reason} ->
-                  %{tool: config.slug, category: category, status: :error,
-                    reason: reason, requires_auth: Map.get(config, :requires_auth, false)}
+                  %{
+                    tool: config.slug,
+                    category: category,
+                    status: :error,
+                    reason: reason,
+                    requires_auth: Map.get(config, :requires_auth, false)
+                  }
               end
             end
 
           # Analyze patterns within category
-          successes = Enum.count(category_results, & &1.status == :success)
+          successes = Enum.count(category_results, &(&1.status == :success))
           total_tests = length(category_results)
 
           error_types =
             category_results
-            |> Enum.filter(& &1.status == :error)
+            |> Enum.filter(&(&1.status == :error))
             |> Enum.group_by(& &1.reason)
 
           %{
@@ -420,11 +468,15 @@ defmodule PrismaticOsintCore.ToolIntegrationStressTest do
       end
 
       # Overall error pattern analysis
-      total_tests_across_categories = Enum.sum(Enum.map(category_error_patterns, & &1.total_tools_tested))
-      total_successes_across_categories = Enum.sum(Enum.map(category_error_patterns, & &1.success_count))
+      total_tests_across_categories =
+        Enum.sum(Enum.map(category_error_patterns, & &1.total_tools_tested))
+
+      total_successes_across_categories =
+        Enum.sum(Enum.map(category_error_patterns, & &1.success_count))
 
       if total_tests_across_categories > 0 do
         overall_success_rate = total_successes_across_categories / total_tests_across_categories
+
         assert overall_success_rate > 0.5,
                "Overall success rate #{overall_success_rate} across all categories below 50%"
       end
@@ -442,27 +494,29 @@ defmodule PrismaticOsintCore.ToolIntegrationStressTest do
               for _query <- 1..40 do
                 operation = Enum.random([:list_tools, :search_tools, :get_tool, :filter_tools])
 
-                {time_us, _result} = case operation do
-                  :list_tools ->
-                    :timer.tc(&ToolRegistry.list_tools/0)
+                {time_us, _result} =
+                  case operation do
+                    :list_tools ->
+                      :timer.tc(&ToolRegistry.list_tools/0)
 
-                  :search_tools ->
-                    term = Enum.random(["business", "ip", "domain", "email", "registry"])
-                    :timer.tc(&ToolRegistry.search_tools/1, [term])
+                    :search_tools ->
+                      term = Enum.random(["business", "ip", "domain", "email", "registry"])
+                      :timer.tc(&ToolRegistry.search_tools/1, [term])
 
-                  :get_tool ->
-                    {:ok, tools} = ToolRegistry.list_tools()
-                    if length(tools) > 0 do
-                      {_mod, config} = Enum.random(tools)
-                      :timer.tc(&ToolRegistry.get_tool/1, [config.slug])
-                    else
-                      {0, {:error, :no_tools}}
-                    end
+                    :get_tool ->
+                      {:ok, tools} = ToolRegistry.list_tools()
 
-                  :filter_tools ->
-                    category = Enum.random([:czech, :global, :sanctions, :eu])
-                    :timer.tc(&ToolRegistry.filter_tools/1, [%{category: category}])
-                end
+                      if length(tools) > 0 do
+                        {_mod, config} = Enum.random(tools)
+                        :timer.tc(&ToolRegistry.get_tool/1, [config.slug])
+                      else
+                        {0, {:error, :no_tools}}
+                      end
+
+                    :filter_tools ->
+                      category = Enum.random([:czech, :global, :sanctions, :eu])
+                      :timer.tc(&ToolRegistry.filter_tools/1, [%{category: category}])
+                  end
 
                 {operation, time_us}
               end
@@ -470,7 +524,8 @@ defmodule PrismaticOsintCore.ToolIntegrationStressTest do
             %{
               client_id: client_id,
               operation_times: client_times,
-              avg_time: client_times |> Enum.map(&elem(&1, 1)) |> Enum.sum() |> div(length(client_times))
+              avg_time:
+                client_times |> Enum.map(&elem(&1, 1)) |> Enum.sum() |> div(length(client_times))
             }
           end)
         end
@@ -528,7 +583,17 @@ defmodule PrismaticOsintCore.ToolIntegrationStressTest do
       |> Enum.uniq()
 
     # Add some common OSINT terms
-    common_terms = ["business", "ip", "domain", "email", "registry", "company", "search", "intel", "data"]
+    common_terms = [
+      "business",
+      "ip",
+      "domain",
+      "email",
+      "registry",
+      "company",
+      "search",
+      "intel",
+      "data"
+    ]
 
     Enum.uniq(all_text ++ common_terms)
   end

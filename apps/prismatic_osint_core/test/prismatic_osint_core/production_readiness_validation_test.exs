@@ -24,7 +24,8 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
 
   alias PrismaticOsintCore.{ToolRegistry, ToolExecutor, ToolRunStore, RateLimiter}
 
-  @moduletag timeout: 1_200_000  # 20 minutes for comprehensive production validation
+  # 20 minutes for comprehensive production validation
+  @moduletag timeout: 1_200_000
 
   setup_all do
     # Production-grade setup with all systems
@@ -57,7 +58,10 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
 
   describe "ecosystem completeness validation" do
     @tag :production_completeness
-    test "127+ tool ecosystem fully operational", %{tools: tools, total_tool_count: total_tool_count} do
+    test "127+ tool ecosystem fully operational", %{
+      tools: tools,
+      total_tool_count: total_tool_count
+    } do
       # ABSOLUTE requirement: 127+ tools
       assert total_tool_count >= 127,
              "PRODUCTION BLOCKER: Only #{total_tool_count} tools discovered, minimum 127 required"
@@ -97,6 +101,7 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
 
       for {module, config} <- tools do
         violations = validate_tool_production_config(module, config)
+
         if length(violations) > 0 do
           configuration_violations = [{module, violations} | configuration_violations]
         end
@@ -112,6 +117,7 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
 
       for {module, config} <- tools do
         violations = validate_tool_behavior_compliance(module, config)
+
         if length(violations) > 0 do
           behavior_violations = [{module, violations} | behavior_violations]
         end
@@ -127,14 +133,23 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
     test "registry operations meet production SLA requirements", %{tools: tools} do
       # Production SLA requirements (stricter than development)
       sla_tests = [
-        {"Tool discovery", fn -> ToolRegistry.list_tools() end, 3_000},  # 3ms max
-        {"Individual tool lookup", fn ->
-          {_mod, first_config} = hd(tools)
-          ToolRegistry.get_tool(first_config.slug)
-        end, 500},  # 0.5ms max
-        {"Search operation", fn -> ToolRegistry.search_tools("business") end, 20_000},  # 20ms max
-        {"Category filter", fn -> ToolRegistry.filter_tools(%{category: :czech}) end, 5_000},  # 5ms max
-        {"Statistics generation", fn -> ToolRegistry.get_statistics() end, 8_000}  # 8ms max
+        # 3ms max
+        {"Tool discovery", fn -> ToolRegistry.list_tools() end, 3_000},
+        {
+          "Individual tool lookup",
+          fn ->
+            {_mod, first_config} = hd(tools)
+            ToolRegistry.get_tool(first_config.slug)
+          end,
+          # 0.5ms max
+          500
+        },
+        # 20ms max
+        {"Search operation", fn -> ToolRegistry.search_tools("business") end, 20_000},
+        # 5ms max
+        {"Category filter", fn -> ToolRegistry.filter_tools(%{category: :czech}) end, 5_000},
+        # 8ms max
+        {"Statistics generation", fn -> ToolRegistry.get_statistics() end, 8_000}
       ]
 
       for {operation, func, max_time_us} <- sla_tests do
@@ -166,9 +181,10 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
       # Select representative tools for SLA validation
       {:ok, tools} = ToolRegistry.list_tools()
 
-      free_tools = Enum.filter(tools, fn {_mod, config} ->
-        not Map.get(config, :requires_auth, false)
-      end)
+      free_tools =
+        Enum.filter(tools, fn {_mod, config} ->
+          not Map.get(config, :requires_auth, false)
+        end)
 
       test_tools = Enum.take(free_tools, 3)
 
@@ -180,7 +196,9 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
             start_time = System.monotonic_time(:millisecond)
 
             case ToolExecutor.execute_sync(config.slug, test_input, %{},
-                  [timeout: 30_000, user_id: "production_sla_test"]) do
+                   timeout: 30_000,
+                   user_id: "production_sla_test"
+                 ) do
               {:ok, run} ->
                 end_time = System.monotonic_time(:millisecond)
                 execution_time = end_time - start_time
@@ -189,9 +207,11 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
                        "Tool #{config.slug} invalid execution status: #{run.status}"
 
                 execution_time
+
               {:error, :rate_limited} ->
                 # Rate limiting is acceptable - use average expected time
                 15_000
+
               {:error, _reason} ->
                 # Other errors counted as taking max time
                 30_000
@@ -220,9 +240,11 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
 
       # Sustained production simulation
       {:ok, tools} = ToolRegistry.list_tools()
-      free_tools = Enum.filter(tools, fn {_mod, config} ->
-        not Map.get(config, :requires_auth, false)
-      end)
+
+      free_tools =
+        Enum.filter(tools, fn {_mod, config} ->
+          not Map.get(config, :requires_auth, false)
+        end)
 
       test_tools = Enum.take(free_tools, 8)
 
@@ -237,7 +259,9 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
               test_input = generate_production_test_input(config)
 
               case ToolExecutor.execute_sync(config.slug, test_input, %{},
-                    [timeout: 15_000, user_id: "memory_sla_test"]) do
+                     timeout: 15_000,
+                     user_id: "memory_sla_test"
+                   ) do
                 {:ok, _run} -> :success
                 {:error, _reason} -> :error
               end
@@ -298,7 +322,9 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
 
           for test_case <- error_test_cases do
             case ToolExecutor.execute_sync(config.slug, test_case.input, %{},
-                  [timeout: 10_000, user_id: "error_robustness_test"]) do
+                   timeout: 10_000,
+                   user_id: "error_robustness_test"
+                 ) do
               {:ok, run} ->
                 # If execution succeeds, it should complete properly
                 assert run.status in [:completed, :failed],
@@ -311,7 +337,12 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
 
               {:error, reason} ->
                 # Early validation errors are acceptable
-                assert reason in [:invalid_input, :validation_failed, :malformed_request, :tool_not_found],
+                assert reason in [
+                         :invalid_input,
+                         :validation_failed,
+                         :malformed_request,
+                         :tool_not_found
+                       ],
                        "Tool #{config.slug} (#{category}) with #{test_case.description}: unexpected error #{reason}"
             end
           end
@@ -325,9 +356,11 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
 
       # 1. High rate limiting scenario
       {:ok, tools} = ToolRegistry.list_tools()
-      free_tools = Enum.filter(tools, fn {_mod, config} ->
-        not Map.get(config, :requires_auth, false)
-      end)
+
+      free_tools =
+        Enum.filter(tools, fn {_mod, config} ->
+          not Map.get(config, :requires_auth, false)
+        end)
 
       {_module, test_config} = hd(free_tools)
       test_input = generate_production_test_input(test_config)
@@ -337,17 +370,20 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
         for _request <- 1..12 do
           Task.async(fn ->
             ToolExecutor.execute_sync(test_config.slug, test_input, %{},
-              [timeout: 5_000, user_id: "recovery_test"])
+              timeout: 5_000,
+              user_id: "recovery_test"
+            )
           end)
         end
 
       rapid_results = Task.await_many(rapid_tasks, 15_000)
 
       # Some should be rate limited
-      rate_limited_count = Enum.count(rapid_results, fn
-        {:error, :rate_limited} -> true
-        _ -> false
-      end)
+      rate_limited_count =
+        Enum.count(rapid_results, fn
+          {:error, :rate_limited} -> true
+          _ -> false
+        end)
 
       assert rate_limited_count > 0, "Rate limiting not triggered during recovery test"
 
@@ -356,28 +392,36 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
 
       # System should recover and allow normal operations
       case ToolExecutor.execute_sync(test_config.slug, test_input, %{},
-            [timeout: 15_000, user_id: "post_recovery_test"]) do
+             timeout: 15_000,
+             user_id: "post_recovery_test"
+           ) do
         {:ok, run} ->
           assert run.status in [:completed, :failed],
                  "System failed to recover - execution status: #{run.status}"
+
         {:error, :rate_limited} ->
           # May still be rate limited - wait longer
           Process.sleep(10_000)
 
           case ToolExecutor.execute_sync(test_config.slug, test_input, %{},
-                [timeout: 15_000, user_id: "extended_recovery_test"]) do
+                 timeout: 15_000,
+                 user_id: "extended_recovery_test"
+               ) do
             {:ok, run} ->
               assert run.status in [:completed, :failed],
                      "System failed extended recovery - execution status: #{run.status}"
+
             {:error, _reason} ->
               flunk("System failed to recover after extended wait")
           end
+
         {:error, reason} ->
           flunk("Unexpected error during recovery validation: #{reason}")
       end
 
       # 3. Registry integrity after stress
       {:ok, post_stress_tools} = ToolRegistry.list_tools()
+
       assert length(post_stress_tools) == length(tools),
              "Tool registry integrity compromised after stress test"
     end
@@ -387,9 +431,11 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
     @tag :security_validation
     test "authentication enforcement across all protected tools" do
       {:ok, tools} = ToolRegistry.list_tools()
-      auth_tools = Enum.filter(tools, fn {_mod, config} ->
-        Map.get(config, :requires_auth, false)
-      end)
+
+      auth_tools =
+        Enum.filter(tools, fn {_mod, config} ->
+          Map.get(config, :requires_auth, false)
+        end)
 
       # Test subset to avoid excessive API calls
       test_auth_tools = Enum.take(auth_tools, 8)
@@ -401,7 +447,9 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
         test_input = generate_production_test_input(config)
 
         case ToolExecutor.execute_sync(config.slug, test_input, %{},
-              [timeout: 10_000, user_id: "security_validation_test"]) do
+               timeout: 10_000,
+               user_id: "security_validation_test"
+             ) do
           {:ok, run} ->
             # Must fail without authentication
             assert run.status == :failed,
@@ -438,7 +486,9 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
       for {_module, config} <- test_tools do
         for malicious_input <- malicious_inputs do
           case ToolExecutor.execute_sync(config.slug, malicious_input, %{},
-                [timeout: 10_000, user_id: "security_sanitization_test"]) do
+                 timeout: 10_000,
+                 user_id: "security_sanitization_test"
+               ) do
             {:ok, run} ->
               # Should handle gracefully without crashing
               assert run.status in [:completed, :failed],
@@ -447,6 +497,7 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
               # Should not return malicious content in results
               if run.result and is_binary(inspect(run.result)) do
                 result_string = inspect(run.result)
+
                 assert not String.contains?(result_string, ["<script>", "DROP TABLE", "rm -rf"]),
                        "SECURITY VIOLATION: Malicious content in tool #{config.slug} results"
               end
@@ -469,6 +520,7 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
 
       # Attach temporary telemetry handler
       handler_id = :telemetry_test_handler
+
       :telemetry.attach_many(
         handler_id,
         [
@@ -485,18 +537,23 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
 
       # Perform operations that should emit telemetry
       {:ok, tools} = ToolRegistry.list_tools()
-      free_tools = Enum.filter(tools, fn {_mod, config} ->
-        not Map.get(config, :requires_auth, false)
-      end)
+
+      free_tools =
+        Enum.filter(tools, fn {_mod, config} ->
+          not Map.get(config, :requires_auth, false)
+        end)
 
       {_module, config} = hd(free_tools)
       test_input = generate_production_test_input(config)
 
       # Execute tool to trigger telemetry
       case ToolExecutor.execute_sync(config.slug, test_input, %{},
-            [timeout: 15_000, user_id: "telemetry_test"]) do
+             timeout: 15_000,
+             user_id: "telemetry_test"
+           ) do
         {:ok, _run} -> :ok
-        {:error, _reason} -> :ok  # Telemetry should still be emitted on errors
+        # Telemetry should still be emitted on errors
+        {:error, _reason} -> :ok
       end
 
       # Search to trigger search telemetry
@@ -537,8 +594,10 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
         case health_func.() do
           :ok ->
             :ok
+
           {:ok, _status} ->
             :ok
+
           {:error, reason} ->
             flunk("PRODUCTION BLOCKER: #{check_name} failed: #{reason}")
         end
@@ -547,7 +606,12 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
       # Verify statistics are available for monitoring
       {:ok, registry_stats} = ToolRegistry.get_statistics()
 
-      required_stats = [:total_tools, :category_distribution, :auth_stats, :api_style_distribution]
+      required_stats = [
+        :total_tools,
+        :category_distribution,
+        :auth_stats,
+        :api_style_distribution
+      ]
 
       for stat <- required_stats do
         assert Map.has_key?(registry_stats, stat),
@@ -560,9 +624,11 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
     @tag :data_integrity
     test "tool run data integrity under production load" do
       {:ok, tools} = ToolRegistry.list_tools()
-      free_tools = Enum.filter(tools, fn {_mod, config} ->
-        not Map.get(config, :requires_auth, false)
-      end)
+
+      free_tools =
+        Enum.filter(tools, fn {_mod, config} ->
+          not Map.get(config, :requires_auth, false)
+        end)
 
       {_module, config} = hd(free_tools)
       test_input = generate_production_test_input(config)
@@ -572,7 +638,9 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
 
       for execution_id <- 1..5 do
         case ToolExecutor.execute_sync(config.slug, test_input, %{},
-              [timeout: 20_000, user_id: "data_integrity_test_#{execution_id}"]) do
+               timeout: 20_000,
+               user_id: "data_integrity_test_#{execution_id}"
+             ) do
           {:ok, run} ->
             run_ids = [run.id | run_ids]
 
@@ -603,9 +671,11 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
     test "data persistence across system restart simulation" do
       # Create some test data
       {:ok, tools} = ToolRegistry.list_tools()
-      free_tools = Enum.filter(tools, fn {_mod, config} ->
-        not Map.get(config, :requires_auth, false)
-      end)
+
+      free_tools =
+        Enum.filter(tools, fn {_mod, config} ->
+          not Map.get(config, :requires_auth, false)
+        end)
 
       {_module, config} = hd(free_tools)
       test_input = generate_production_test_input(config)
@@ -615,9 +685,12 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
       # Execute tools before simulated restart
       for execution_id <- 1..3 do
         case ToolExecutor.execute_sync(config.slug, test_input, %{},
-              [timeout: 15_000, user_id: "persistence_test_#{execution_id}"]) do
+               timeout: 15_000,
+               user_id: "persistence_test_#{execution_id}"
+             ) do
           {:ok, run} ->
             pre_restart_run_ids = [run.id | pre_restart_run_ids]
+
           {:error, _reason} ->
             :ok
         end
@@ -642,6 +715,7 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
           {:ok, run} ->
             assert run.id == run_id, "Data corrupted after restart for run #{run_id}"
             assert is_binary(run.tool_slug), "Tool slug corrupted after restart"
+
           {:error, :not_found} ->
             # If using ETS-only storage, data loss after restart is expected
             # This indicates the need for proper persistence layer
@@ -658,13 +732,15 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
 
     # Required production fields
     required_fields = [:slug, :name, :category, :api_style]
-    violations = Enum.reduce(required_fields, violations, fn field, acc ->
-      if not Map.has_key?(config, field) or is_nil(Map.get(config, field)) do
-        ["Missing required field #{field}" | acc]
-      else
-        acc
-      end
-    end)
+
+    violations =
+      Enum.reduce(required_fields, violations, fn field, acc ->
+        if not Map.has_key?(config, field) or is_nil(Map.get(config, field)) do
+          ["Missing required field #{field}" | acc]
+        else
+          acc
+        end
+      end)
 
     # Slug format validation
     if Map.has_key?(config, :slug) and not String.match?(config.slug, ~r/^[a-z0-9-]+$/) do
@@ -673,6 +749,7 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
 
     # Category validation
     valid_categories = [:czech, :global, :eu, :uk, :us, :sanctions, :universal, :test]
+
     if Map.has_key?(config, :category) and config.category not in valid_categories do
       violations = ["Invalid category: #{config.category}" | violations]
     end
@@ -687,7 +764,8 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
     # Input fields validation
     if Map.has_key?(config, :input_fields) and is_list(config.input_fields) do
       for field <- config.input_fields do
-        if not (Map.has_key?(field, :name) and Map.has_key?(field, :type) and Map.has_key?(field, :label)) do
+        if not (Map.has_key?(field, :name) and Map.has_key?(field, :type) and
+                  Map.has_key?(field, :label)) do
           violations = ["Invalid input field configuration" | violations]
         end
       end
@@ -705,10 +783,12 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
         if not function_exported?(module, :search, 2) do
           violations = ["Source tool missing search/2 function" | violations]
         end
+
       :provider ->
         if not function_exported?(module, :init, 1) do
           violations = ["Provider tool missing init/1 function" | violations]
         end
+
         if not function_exported?(module, :run, 3) do
           violations = ["Provider tool missing run/3 function" | violations]
         end
@@ -721,6 +801,7 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
       # Verify config consistency
       try do
         module_config = module.get_tool_config()
+
         if module_config != config do
           violations = ["Module config doesn't match registry config" | violations]
         end
@@ -772,7 +853,9 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
   defp receive_all_telemetry_events(acc) do
     receive do
       {:telemetry_event, event_name, measurements, metadata} ->
-        receive_all_telemetry_events([{:telemetry_event, event_name, measurements, metadata} | acc])
+        receive_all_telemetry_events([
+          {:telemetry_event, event_name, measurements, metadata} | acc
+        ])
     after
       100 -> Enum.reverse(acc)
     end

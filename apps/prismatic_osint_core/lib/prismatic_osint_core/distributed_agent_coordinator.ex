@@ -93,43 +93,43 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
   ## Data Structures
 
   @type agent_info :: %{
-    agent_id: String.t(),
-    agent_type: atom(),
-    capabilities: [String.t()],
-    resources: %{cpu: float(), memory: float()},
-    status: atom(),
-    last_heartbeat: DateTime.t(),
-    current_tasks: [String.t()]
-  }
+          agent_id: String.t(),
+          agent_type: atom(),
+          capabilities: [String.t()],
+          resources: %{cpu: float(), memory: float()},
+          status: atom(),
+          last_heartbeat: DateTime.t(),
+          current_tasks: [String.t()]
+        }
 
   @type coordination_task :: %{
-    task_id: String.t(),
-    coordination_id: String.t(),
-    task_type: atom(),
-    input: map(),
-    dependencies: [String.t()],
-    assigned_agent: String.t() | nil,
-    status: atom(),
-    priority: integer(),
-    created_at: DateTime.t(),
-    started_at: DateTime.t() | nil,
-    completed_at: DateTime.t() | nil,
-    result: map() | nil
-  }
+          task_id: String.t(),
+          coordination_id: String.t(),
+          task_type: atom(),
+          input: map(),
+          dependencies: [String.t()],
+          assigned_agent: String.t() | nil,
+          status: atom(),
+          priority: integer(),
+          created_at: DateTime.t(),
+          started_at: DateTime.t() | nil,
+          completed_at: DateTime.t() | nil,
+          result: map() | nil
+        }
 
   @type coordination_session :: %{
-    coordination_id: String.t(),
-    investigation_id: String.t(),
-    coordinator_agent: String.t(),
-    target: String.t(),
-    depth: integer(),
-    status: atom(),
-    tasks: [String.t()],
-    completed_tasks: integer(),
-    total_tasks: integer(),
-    created_at: DateTime.t(),
-    estimated_completion: DateTime.t() | nil
-  }
+          coordination_id: String.t(),
+          investigation_id: String.t(),
+          coordinator_agent: String.t(),
+          target: String.t(),
+          depth: integer(),
+          status: atom(),
+          tasks: [String.t()],
+          completed_tasks: integer(),
+          total_tasks: integer(),
+          created_at: DateTime.t(),
+          estimated_completion: DateTime.t() | nil
+        }
 
   ## Client API
 
@@ -226,7 +226,8 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
   @doc """
   Get the status of an active coordination session.
   """
-  @spec get_coordination_status(String.t()) :: {:ok, coordination_session()} | {:error, :not_found}
+  @spec get_coordination_status(String.t()) ::
+          {:ok, coordination_session()} | {:error, :not_found}
   def get_coordination_status(coordination_id) do
     GenServer.call(__MODULE__, {:get_coordination_status, coordination_id})
   end
@@ -280,20 +281,21 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
 
     Logger.info("[DistributedAgentCoordinator] Initialized distributed agent coordination")
 
-    {:ok, %{
-      opts: opts,
-      active_coordinations: %{},
-      coordination_counter: 0,
-      health_check_counter: 0,
-      stats: %{
-        total_agents: 0,
-        active_coordinations: 0,
-        completed_coordinations: 0,
-        failed_coordinations: 0,
-        total_tasks_assigned: 0,
-        last_health_check: DateTime.utc_now()
-      }
-    }}
+    {:ok,
+     %{
+       opts: opts,
+       active_coordinations: %{},
+       coordination_counter: 0,
+       health_check_counter: 0,
+       stats: %{
+         total_agents: 0,
+         active_coordinations: 0,
+         completed_coordinations: 0,
+         failed_coordinations: 0,
+         total_tasks_assigned: 0,
+         last_health_check: DateTime.utc_now()
+       }
+     }}
   end
 
   @impl GenServer
@@ -304,12 +306,13 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
     case validate_agent_info(agent_info) do
       :ok ->
         # Store agent in registry
-        full_agent_info = Map.merge(agent_info, %{
-          status: :available,
-          last_heartbeat: DateTime.utc_now(),
-          current_tasks: [],
-          registered_at: DateTime.utc_now()
-        })
+        full_agent_info =
+          Map.merge(agent_info, %{
+            status: :available,
+            last_heartbeat: DateTime.utc_now(),
+            current_tasks: [],
+            registered_at: DateTime.utc_now()
+          })
 
         :ets.insert(@agents_table, {agent_id, full_agent_info})
 
@@ -322,7 +325,11 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
           timestamp: DateTime.utc_now()
         }
 
-        PubSub.broadcast(@pubsub, "osint:coordination:global", {:agent_registered, registration_event})
+        PubSub.broadcast(
+          @pubsub,
+          "osint:coordination:global",
+          {:agent_registered, registration_event}
+        )
 
         # Update coordination via RealTimeSync
         RealTimeSync.coordinate_agents("registration", %{
@@ -333,12 +340,17 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
 
         updated_stats = %{state.stats | total_agents: state.stats.total_agents + 1}
 
-        Logger.info("[DistributedAgentCoordinator] Agent registered: #{agent_id} (#{agent_info.agent_type})")
+        Logger.info(
+          "[DistributedAgentCoordinator] Agent registered: #{agent_id} (#{agent_info.agent_type})"
+        )
 
         {:reply, :ok, %{state | stats: updated_stats}}
 
       {:error, reason} ->
-        Logger.warning("[DistributedAgentCoordinator] Agent registration failed: #{agent_id} - #{reason}")
+        Logger.warning(
+          "[DistributedAgentCoordinator] Agent registration failed: #{agent_id} - #{reason}"
+        )
+
         {:reply, {:error, reason}, state}
     end
   end
@@ -354,7 +366,8 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
         coordination_session = %{
           coordination_id: coordination_id,
           investigation_id: investigation_id,
-          coordinator_agent: "system",  # Could be assigned to a specific agent
+          # Could be assigned to a specific agent
+          coordinator_agent: "system",
           target: Map.get(params, :target),
           depth: Map.get(params, :depth, 1),
           status: :planning,
@@ -385,15 +398,23 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
           timestamp: DateTime.utc_now()
         }
 
-        PubSub.broadcast(@pubsub, "osint:coordination:global", {:coordination_started, coordination_event})
+        PubSub.broadcast(
+          @pubsub,
+          "osint:coordination:global",
+          {:coordination_started, coordination_event}
+        )
 
-        updated_state = %{state |
-          active_coordinations: Map.put(state.active_coordinations, coordination_id, coordination_session),
-          coordination_counter: state.coordination_counter + 1,
-          stats: %{state.stats | active_coordinations: state.stats.active_coordinations + 1}
+        updated_state = %{
+          state
+          | active_coordinations:
+              Map.put(state.active_coordinations, coordination_id, coordination_session),
+            coordination_counter: state.coordination_counter + 1,
+            stats: %{state.stats | active_coordinations: state.stats.active_coordinations + 1}
         }
 
-        Logger.info("[DistributedAgentCoordinator] Investigation coordination started: #{coordination_id}")
+        Logger.info(
+          "[DistributedAgentCoordinator] Investigation coordination started: #{coordination_id}"
+        )
 
         {:reply, {:ok, coordination_id}, updated_state}
     end
@@ -404,6 +425,7 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
     case :ets.lookup(@coordination_table, coordination_id) do
       [{^coordination_id, coordination_session}] ->
         {:reply, {:ok, coordination_session}, state}
+
       [] ->
         {:reply, {:error, :not_found}, state}
     end
@@ -424,18 +446,21 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
 
     # Agent status breakdown
     agents = :ets.select(@agents_table, [{{:"$1", :"$2"}, [], [:"$2"]}])
-    agent_status_counts = Enum.reduce(agents, %{}, fn agent, acc ->
-      Map.update(acc, agent.status, 1, &(&1 + 1))
-    end)
 
-    extended_stats = Map.merge(state.stats, %{
-      total_agents: total_agents,
-      total_tasks: total_tasks,
-      active_coordinations: active_coordinations,
-      agent_status_breakdown: agent_status_counts,
-      coordination_counter: state.coordination_counter,
-      health_check_counter: state.health_check_counter
-    })
+    agent_status_counts =
+      Enum.reduce(agents, %{}, fn agent, acc ->
+        Map.update(acc, agent.status, 1, &(&1 + 1))
+      end)
+
+    extended_stats =
+      Map.merge(state.stats, %{
+        total_agents: total_agents,
+        total_tasks: total_tasks,
+        active_coordinations: active_coordinations,
+        agent_status_breakdown: agent_status_counts,
+        coordination_counter: state.coordination_counter,
+        health_check_counter: state.health_check_counter
+      })
 
     {:reply, {:ok, extended_stats}, state}
   end
@@ -444,16 +469,22 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
   def handle_cast({:update_agent_status, agent_id, status_update}, state) do
     case :ets.lookup(@agents_table, agent_id) do
       [{^agent_id, agent_info}] ->
-        updated_agent_info = Map.merge(agent_info, Map.merge(status_update, %{
-          last_heartbeat: DateTime.utc_now()
-        }))
+        updated_agent_info =
+          Map.merge(
+            agent_info,
+            Map.merge(status_update, %{
+              last_heartbeat: DateTime.utc_now()
+            })
+          )
 
         :ets.insert(@agents_table, {agent_id, updated_agent_info})
 
         Logger.debug("[DistributedAgentCoordinator] Agent status updated: #{agent_id}")
 
       [] ->
-        Logger.warning("[DistributedAgentCoordinator] Status update for unknown agent: #{agent_id}")
+        Logger.warning(
+          "[DistributedAgentCoordinator] Status update for unknown agent: #{agent_id}"
+        )
     end
 
     {:noreply, state}
@@ -470,10 +501,14 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
         # Start assigning tasks to agents
         assign_pending_tasks(coordination_id)
 
-        Logger.info("[DistributedAgentCoordinator] Coordination execution started: #{coordination_id}")
+        Logger.info(
+          "[DistributedAgentCoordinator] Coordination execution started: #{coordination_id}"
+        )
 
       [] ->
-        Logger.warning("[DistributedAgentCoordinator] Cannot start execution for unknown coordination: #{coordination_id}")
+        Logger.warning(
+          "[DistributedAgentCoordinator] Cannot start execution for unknown coordination: #{coordination_id}"
+        )
     end
 
     {:noreply, state}
@@ -490,9 +525,10 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
     # Schedule next health check
     schedule_health_check()
 
-    updated_stats = %{state.stats |
-      health_check_counter: state.health_check_counter + 1,
-      last_health_check: DateTime.utc_now()
+    updated_stats = %{
+      state.stats
+      | health_check_counter: state.health_check_counter + 1,
+        last_health_check: DateTime.utc_now()
     }
 
     {:noreply, %{state | stats: updated_stats}}
@@ -502,9 +538,12 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
 
   defp init_ets_tables do
     tables = [
-      {@agents_table, [:set, :public, :named_table, read_concurrency: true, write_concurrency: true]},
-      {@tasks_table, [:set, :public, :named_table, read_concurrency: true, write_concurrency: true]},
-      {@coordination_table, [:set, :public, :named_table, read_concurrency: true, write_concurrency: true]}
+      {@agents_table,
+       [:set, :public, :named_table, read_concurrency: true, write_concurrency: true]},
+      {@tasks_table,
+       [:set, :public, :named_table, read_concurrency: true, write_concurrency: true]},
+      {@coordination_table,
+       [:set, :public, :named_table, read_concurrency: true, write_concurrency: true]}
     ]
 
     for {table_name, table_opts} <- tables do
@@ -512,6 +551,7 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
         :undefined ->
           :ets.new(table_name, table_opts)
           Logger.debug("[DistributedAgentCoordinator] Created ETS table: #{table_name}")
+
         _ ->
           Logger.debug("[DistributedAgentCoordinator] ETS table already exists: #{table_name}")
       end
@@ -525,9 +565,10 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
   defp validate_agent_info(agent_info) do
     required_fields = [:agent_id, :agent_type, :capabilities]
 
-    missing_fields = Enum.filter(required_fields, fn field ->
-      not Map.has_key?(agent_info, field) or is_nil(Map.get(agent_info, field))
-    end)
+    missing_fields =
+      Enum.filter(required_fields, fn field ->
+        not Map.has_key?(agent_info, field) or is_nil(Map.get(agent_info, field))
+      end)
 
     case missing_fields do
       [] ->
@@ -536,7 +577,9 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
           [] -> :ok
           _ -> {:error, :agent_id_already_registered}
         end
-      fields -> {:error, {:missing_required_fields, fields}}
+
+      fields ->
+        {:error, {:missing_required_fields, fields}}
     end
   end
 
@@ -557,21 +600,24 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
     tasks = tasks ++ source_tasks
 
     # Add analysis tasks if depth > 1
-    analysis_tasks = if depth > 1 do
-      generate_analysis_tasks(target, coordination_id, depth)
-    else
-      []
-    end
+    analysis_tasks =
+      if depth > 1 do
+        generate_analysis_tasks(target, coordination_id, depth)
+      else
+        []
+      end
+
     tasks = tasks ++ analysis_tasks
 
     task_ids = Enum.map(tasks, & &1.task_id)
 
-    {:ok, %{
-      coordination_id: coordination_id,
-      tasks: tasks,
-      task_ids: task_ids,
-      estimated_duration: estimate_task_duration(tasks)
-    }}
+    {:ok,
+     %{
+       coordination_id: coordination_id,
+       tasks: tasks,
+       task_ids: task_ids,
+       estimated_duration: estimate_task_duration(tasks)
+     }}
   end
 
   defp generate_reconnaissance_tasks(target, coordination_id, depth) do
@@ -614,6 +660,7 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
           created_at: DateTime.utc_now()
         }
       ]
+
       base_tasks ++ additional_tasks
     else
       base_tasks
@@ -644,7 +691,8 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
           coordination_id: coordination_id,
           task_type: :finding_correlation,
           input: %{target: target},
-          dependencies: [], # Will be updated with all source task IDs
+          # Will be updated with all source task IDs
+          dependencies: [],
           assigned_agent: nil,
           status: :pending,
           priority: 3,
@@ -658,17 +706,20 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
 
   defp estimate_task_duration(tasks) do
     # Simple duration estimation based on task types
-    total_estimated_seconds = Enum.reduce(tasks, 0, fn task, acc ->
-      task_duration = case task.task_type do
-        :whois_lookup -> 10
-        :dns_lookup -> 15
-        :subdomain_enumeration -> 120
-        :source_analysis -> 60
-        :finding_correlation -> 180
-        _ -> 30
-      end
-      acc + task_duration
-    end)
+    total_estimated_seconds =
+      Enum.reduce(tasks, 0, fn task, acc ->
+        task_duration =
+          case task.task_type do
+            :whois_lookup -> 10
+            :dns_lookup -> 15
+            :subdomain_enumeration -> 120
+            :source_analysis -> 60
+            :finding_correlation -> 180
+            _ -> 30
+          end
+
+        acc + task_duration
+      end)
 
     total_estimated_seconds
   end
@@ -680,10 +731,14 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
 
   defp assign_pending_tasks(coordination_id) do
     # Get all pending tasks for this coordination
-    pending_tasks = :ets.select(@tasks_table, [
-      {{:"$1", :"$2"}, [{:==, {:map_get, :coordination_id, :"$2"}, coordination_id},
-                         {:==, {:map_get, :status, :"$2"}, :pending}], [:"$2"]}
-    ])
+    pending_tasks =
+      :ets.select(@tasks_table, [
+        {{:"$1", :"$2"},
+         [
+           {:==, {:map_get, :coordination_id, :"$2"}, coordination_id},
+           {:==, {:map_get, :status, :"$2"}, :pending}
+         ], [:"$2"]}
+      ])
 
     # Sort by priority (higher number = higher priority)
     sorted_tasks = Enum.sort_by(pending_tasks, & &1.priority, :desc)
@@ -696,25 +751,28 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
 
   defp assign_task_to_best_agent(task) do
     # Get available agents that can handle this task type
-    suitable_agents = :ets.select(@agents_table, [
-      {{:"$1", :"$2"}, [{:==, {:map_get, :status, :"$2"}, :available}], [:"$2"]}
-    ])
+    suitable_agents =
+      :ets.select(@agents_table, [
+        {{:"$1", :"$2"}, [{:==, {:map_get, :status, :"$2"}, :available}], [:"$2"]}
+      ])
 
     case find_best_agent_for_task(task, suitable_agents) do
       {:ok, agent} ->
         # Assign task to agent
-        updated_task = %{task |
-          assigned_agent: agent.agent_id,
-          status: :assigned,
-          started_at: DateTime.utc_now()
+        updated_task = %{
+          task
+          | assigned_agent: agent.agent_id,
+            status: :assigned,
+            started_at: DateTime.utc_now()
         }
 
         :ets.insert(@tasks_table, {task.task_id, updated_task})
 
         # Update agent status
-        updated_agent = %{agent |
-          status: :busy,
-          current_tasks: [task.task_id | agent.current_tasks]
+        updated_agent = %{
+          agent
+          | status: :busy,
+            current_tasks: [task.task_id | agent.current_tasks]
         }
 
         :ets.insert(@agents_table, {agent.agent_id, updated_agent})
@@ -730,19 +788,24 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
 
         PubSub.broadcast(@pubsub, "osint:coordination:global", {:task_assigned, assignment_event})
 
-        Logger.debug("[DistributedAgentCoordinator] Task assigned: #{task.task_id} -> #{agent.agent_id}")
+        Logger.debug(
+          "[DistributedAgentCoordinator] Task assigned: #{task.task_id} -> #{agent.agent_id}"
+        )
 
       :no_suitable_agent ->
-        Logger.warning("[DistributedAgentCoordinator] No suitable agent found for task: #{task.task_id}")
+        Logger.warning(
+          "[DistributedAgentCoordinator] No suitable agent found for task: #{task.task_id}"
+        )
     end
   end
 
   defp find_best_agent_for_task(task, agents) do
     # Score agents based on capabilities, resource usage, and current load
-    scored_agents = Enum.map(agents, fn agent ->
-      score = calculate_agent_score_for_task(agent, task)
-      {agent, score}
-    end)
+    scored_agents =
+      Enum.map(agents, fn agent ->
+        score = calculate_agent_score_for_task(agent, task)
+        {agent, score}
+      end)
 
     case Enum.max_by(scored_agents, fn {_agent, score} -> score end, fn -> nil end) do
       {best_agent, score} when score > 0 -> {:ok, best_agent}
@@ -755,21 +818,27 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
     base_score = 50
 
     # Capability matching bonus
-    capability_score = case task.task_type do
-      :source_analysis ->
-        source = get_in(task, [:input, :source])
-        if source in agent.capabilities, do: 40, else: 0
-      _ ->
-        10  # Generic task handling capability
-    end
+    capability_score =
+      case task.task_type do
+        :source_analysis ->
+          source = get_in(task, [:input, :source])
+          if source in agent.capabilities, do: 40, else: 0
+
+        _ ->
+          # Generic task handling capability
+          10
+      end
 
     # Resource usage penalty
-    resource_penalty = case agent.resources do
-      %{cpu: cpu, memory: memory} ->
-        (cpu + memory) * 10  # Higher resource usage = lower score
-      _ ->
-        0
-    end
+    resource_penalty =
+      case agent.resources do
+        %{cpu: cpu, memory: memory} ->
+          # Higher resource usage = lower score
+          (cpu + memory) * 10
+
+        _ ->
+          0
+      end
 
     # Current load penalty
     load_penalty = length(agent.current_tasks) * 5
@@ -783,9 +852,10 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
     # Check for agents that haven't sent heartbeat recently
     cutoff_time = DateTime.utc_now() |> DateTime.add(-@health_check_interval * 2, :millisecond)
 
-    stale_agents = :ets.select(@agents_table, [
-      {{:"$1", :"$2"}, [{:<, {:map_get, :last_heartbeat, :"$2"}, cutoff_time}], [:"$1"]}
-    ])
+    stale_agents =
+      :ets.select(@agents_table, [
+        {{:"$1", :"$2"}, [{:<, {:map_get, :last_heartbeat, :"$2"}, cutoff_time}], [:"$1"]}
+      ])
 
     for agent_id <- stale_agents do
       Logger.warning("[DistributedAgentCoordinator] Stale agent detected: #{agent_id}")
@@ -810,23 +880,27 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
     # Check for coordinations that have been running too long
     cutoff_time = DateTime.utc_now() |> DateTime.add(-@coordination_timeout, :millisecond)
 
-    stalled_coordinations = :ets.select(@coordination_table, [
-      {{:"$1", :"$2"},
-       [{:andalso,
-         {:==, {:map_get, :status, :"$2"}, :active},
-         {:<, {:map_get, :created_at, :"$2"}, cutoff_time}}],
-       [:"$1"]}
-    ])
+    stalled_coordinations =
+      :ets.select(@coordination_table, [
+        {{:"$1", :"$2"},
+         [
+           {:andalso, {:==, {:map_get, :status, :"$2"}, :active},
+            {:<, {:map_get, :created_at, :"$2"}, cutoff_time}}
+         ], [:"$1"]}
+      ])
 
     for coordination_id <- stalled_coordinations do
-      Logger.warning("[DistributedAgentCoordinator] Stalled coordination detected: #{coordination_id}")
+      Logger.warning(
+        "[DistributedAgentCoordinator] Stalled coordination detected: #{coordination_id}"
+      )
 
       # Mark coordination as failed and clean up
       case :ets.lookup(@coordination_table, coordination_id) do
         [{^coordination_id, coordination_session}] ->
-          updated_session = %{coordination_session |
-            status: :failed,
-            completed_at: DateTime.utc_now()
+          updated_session = %{
+            coordination_session
+            | status: :failed,
+              completed_at: DateTime.utc_now()
           }
 
           :ets.insert(@coordination_table, {coordination_id, updated_session})
@@ -839,29 +913,28 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
 
   defp reassign_agent_tasks(agent_id) do
     # Get tasks assigned to this agent
-    agent_tasks = :ets.select(@tasks_table, [
-      {{:"$1", :"$2"}, [{:==, {:map_get, :assigned_agent, :"$2"}, agent_id}], [:"$2"]}
-    ])
+    agent_tasks =
+      :ets.select(@tasks_table, [
+        {{:"$1", :"$2"}, [{:==, {:map_get, :assigned_agent, :"$2"}, agent_id}], [:"$2"]}
+      ])
 
     for task <- agent_tasks do
       if task.status in [:assigned, :running] do
         # Reset task to pending for reassignment
-        updated_task = %{task |
-          assigned_agent: nil,
-          status: :pending,
-          started_at: nil
-        }
+        updated_task = %{task | assigned_agent: nil, status: :pending, started_at: nil}
 
         :ets.insert(@tasks_table, {task.task_id, updated_task})
 
-        Logger.info("[DistributedAgentCoordinator] Task reassigned due to agent failure: #{task.task_id}")
+        Logger.info(
+          "[DistributedAgentCoordinator] Task reassigned due to agent failure: #{task.task_id}"
+        )
       end
     end
   end
 
   defp generate_coordination_id do
     timestamp = DateTime.utc_now() |> DateTime.to_unix()
-    random = :rand.uniform(999999)
+    random = :rand.uniform(999_999)
     "coord-#{timestamp}-#{random}"
   end
 end

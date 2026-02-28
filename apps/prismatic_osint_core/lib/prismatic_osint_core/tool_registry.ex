@@ -260,12 +260,18 @@ defmodule PrismaticOsintCore.ToolRegistry do
 
     stats = %{
       total_tools: length(category_tools),
-      free_tools: Enum.count(category_tools, fn {_mod, config} -> !Map.get(config, :requires_auth, false) end),
-      auth_tools: Enum.count(category_tools, fn {_mod, config} -> Map.get(config, :requires_auth, false) end),
-      api_styles: category_tools
+      free_tools:
+        Enum.count(category_tools, fn {_mod, config} ->
+          !Map.get(config, :requires_auth, false)
+        end),
+      auth_tools:
+        Enum.count(category_tools, fn {_mod, config} -> Map.get(config, :requires_auth, false) end),
+      api_styles:
+        category_tools
         |> Enum.map(fn {_mod, config} -> Map.get(config, :api_style, :search) end)
         |> Enum.frequencies(),
-      top_tags: category_tools
+      top_tags:
+        category_tools
         |> Enum.flat_map(fn {_mod, config} -> Map.get(config, :tags, []) end)
         |> Enum.frequencies()
         |> Enum.sort_by(&elem(&1, 1), :desc)

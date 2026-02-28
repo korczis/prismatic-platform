@@ -21,7 +21,8 @@ defmodule PrismaticOsintCore.ToolContractTest do
     end
 
     # Discover all registered tools
-    Process.sleep(100)  # Allow registration to complete
+    # Allow registration to complete
+    Process.sleep(100)
     {:ok, tools} = ToolRegistry.list_tools()
 
     %{tools: tools}
@@ -36,6 +37,7 @@ defmodule PrismaticOsintCore.ToolContractTest do
         assert is_binary(config.slug), "Tool #{module} missing slug"
         assert is_binary(config.name), "Tool #{module} missing name"
         assert is_atom(config.category), "Tool #{module} missing category"
+
         assert config.api_style in [:search, :provider],
                "Tool #{module} has invalid api_style: #{config.api_style}"
 
@@ -52,8 +54,10 @@ defmodule PrismaticOsintCore.ToolContractTest do
           for field <- config.input_fields do
             assert Map.has_key?(field, :name),
                    "Tool #{module} input field missing :name"
+
             assert Map.has_key?(field, :type),
                    "Tool #{module} input field missing :type"
+
             assert Map.has_key?(field, :label),
                    "Tool #{module} input field missing :label"
           end
@@ -65,6 +69,7 @@ defmodule PrismaticOsintCore.ToolContractTest do
 
         # Category validation
         valid_categories = [:czech, :global, :eu, :uk, :us, :sanctions, :universal, :test]
+
         assert config.category in valid_categories,
                "Tool #{module} invalid category: #{config.category}"
       end
@@ -80,6 +85,7 @@ defmodule PrismaticOsintCore.ToolContractTest do
           :provider ->
             assert function_exported?(module, :init, 1),
                    "Provider tool #{module} must implement init/1"
+
             assert function_exported?(module, :run, 3),
                    "Provider tool #{module} must implement run/3"
         end
@@ -90,6 +96,7 @@ defmodule PrismaticOsintCore.ToolContractTest do
 
         # Verify config matches
         module_config = module.get_tool_config()
+
         assert module_config == config,
                "Tool #{module} registry config doesn't match module config"
       end
@@ -120,14 +127,18 @@ defmodule PrismaticOsintCore.ToolContractTest do
     @tag timeout: 60_000
     test "all tools can be executed without errors", %{tools: tools} do
       # Test with minimal valid inputs for each tool
+      # Test subset to avoid rate limits
       execution_results =
-        for {module, config} <- Enum.take(tools, 10) do  # Test subset to avoid rate limits
+        for {module, config} <- Enum.take(tools, 10) do
           test_input = generate_test_input(config)
 
           case ToolExecutor.execute_sync(config.slug, test_input, %{},
-                 [timeout: 30_000, user_id: "contract_test"]) do
+                 timeout: 30_000,
+                 user_id: "contract_test"
+               ) do
             {:ok, run} ->
               {config.slug, :success, run.status}
+
             {:error, reason} ->
               {config.slug, :error, reason}
           end
@@ -139,6 +150,7 @@ defmodule PrismaticOsintCore.ToolContractTest do
           :success ->
             assert status in [:completed, :failed],
                    "Tool #{slug} execution completed but status: #{status}"
+
           :error ->
             # Some tools may error due to missing auth - that's acceptable
             assert status in [:tool_not_found, :missing_auth, :rate_limited],
@@ -148,9 +160,10 @@ defmodule PrismaticOsintCore.ToolContractTest do
     end
 
     test "auth-required tools fail gracefully without credentials", %{tools: tools} do
-      auth_tools = Enum.filter(tools, fn {_mod, config} ->
-        Map.get(config, :requires_auth, false)
-      end)
+      auth_tools =
+        Enum.filter(tools, fn {_mod, config} ->
+          Map.get(config, :requires_auth, false)
+        end)
 
       for {_module, config} <- Enum.take(auth_tools, 5) do
         # Clear environment variable if it exists
@@ -161,7 +174,9 @@ defmodule PrismaticOsintCore.ToolContractTest do
           test_input = generate_test_input(config)
 
           case ToolExecutor.execute_sync(config.slug, test_input, %{},
-                 [timeout: 10_000, user_id: "auth_test"]) do
+                 timeout: 10_000,
+                 user_id: "auth_test"
+               ) do
             {:ok, run} ->
               # Should fail due to missing auth
               assert run.status == :failed
@@ -213,14 +228,22 @@ defmodule PrismaticOsintCore.ToolContractTest do
 
   defp generate_test_input(config) do
     case config.category do
-      :czech -> "Navigara"  # Czech company name
-      :global -> "8.8.8.8"  # Safe IP to test
-      :sanctions -> "Test Entity"  # Generic entity name
-      :eu -> "Company Ltd"  # Generic EU company
-      :uk -> "Test Company Ltd"  # UK company format
-      :us -> "Test Corp"  # US company format
-      :universal -> "test@example.com"  # Email for universal tools
-      _ -> "test query"  # Generic fallback
+      # Czech company name
+      :czech -> "Navigara"
+      # Safe IP to test
+      :global -> "8.8.8.8"
+      # Generic entity name
+      :sanctions -> "Test Entity"
+      # Generic EU company
+      :eu -> "Company Ltd"
+      # UK company format
+      :uk -> "Test Company Ltd"
+      # US company format
+      :us -> "Test Corp"
+      # Email for universal tools
+      :universal -> "test@example.com"
+      # Generic fallback
+      _ -> "test query"
     end
   end
 end

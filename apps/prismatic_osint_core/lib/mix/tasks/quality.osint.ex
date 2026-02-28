@@ -113,7 +113,8 @@ defmodule Mix.Tasks.Quality.Osint do
     total_start_time = System.monotonic_time(:millisecond)
 
     {results, layer_violations} =
-      Enum.reduce(layers, {[], []}, fn {layer_num, layer_name, layer_func}, {results_acc, violations_acc} ->
+      Enum.reduce(layers, {[], []}, fn {layer_num, layer_name, layer_func},
+                                       {results_acc, violations_acc} ->
         Mix.shell().info("\nL#{layer_num}: #{layer_name}")
         Mix.shell().info(String.duplicate("-", 50))
 
@@ -156,7 +157,8 @@ defmodule Mix.Tasks.Quality.Osint do
     ]
 
     {osint_results, osint_violations} =
-      Enum.reduce(osint_checks, {[], layer_violations}, fn {check_name, check_func}, {checks_acc, violations_acc} ->
+      Enum.reduce(osint_checks, {[], layer_violations}, fn {check_name, check_func},
+                                                           {checks_acc, violations_acc} ->
         case check_func.() do
           :ok ->
             Mix.shell().info("PASSED #{check_name}")
@@ -220,9 +222,19 @@ defmodule Mix.Tasks.Quality.Osint do
          {:ok, _} <-
            if(opts[:fast],
              do: {:ok, "skipped"},
-             else: run_mix_task("dialyzer", ["--format", "dialyzer", "apps/prismatic_osint_core"], 600)
+             else:
+               run_mix_task(
+                 "dialyzer",
+                 ["--format", "dialyzer", "apps/prismatic_osint_core"],
+                 600
+               )
            ),
-         {:ok, _} <- run_mix_task("credo", ["--strict", "--only-checks", "readability,consistency,warning"], 120) do
+         {:ok, _} <-
+           run_mix_task(
+             "credo",
+             ["--strict", "--only-checks", "readability,consistency,warning"],
+             120
+           ) do
       {:ok, %{checks_passed: 3, total_checks: 3}}
     else
       {:error, reason} -> {:error, reason}
@@ -335,7 +347,9 @@ defmodule Mix.Tasks.Quality.Osint do
             []
             |> then(fn e -> if is_binary(config.slug), do: e, else: ["missing slug" | e] end)
             |> then(fn e -> if is_binary(config.name), do: e, else: ["missing name" | e] end)
-            |> then(fn e -> if is_atom(config.category), do: e, else: ["missing category" | e] end)
+            |> then(fn e ->
+              if is_atom(config.category), do: e, else: ["missing category" | e]
+            end)
             |> then(fn e ->
               if config.api_style in [:search, :provider], do: e, else: ["invalid api_style" | e]
             end)
@@ -372,9 +386,10 @@ defmodule Mix.Tasks.Quality.Osint do
     alias PrismaticOsintCore.ToolRegistry
 
     with {:ok, tools} <- ToolRegistry.list_tools() do
-      auth_tools = Enum.filter(tools, fn {_, config} ->
-        Map.get(config, :requires_auth, false)
-      end)
+      auth_tools =
+        Enum.filter(tools, fn {_, config} ->
+          Map.get(config, :requires_auth, false)
+        end)
 
       auth_errors =
         Enum.reduce(auth_tools, [], fn {module, config}, acc ->
@@ -390,7 +405,8 @@ defmodule Mix.Tasks.Quality.Osint do
       if auth_errors == [] do
         :ok
       else
-        {:error, "Invalid auth configuration in: #{Enum.join(Enum.map(auth_errors, &to_string/1), ", ")}"}
+        {:error,
+         "Invalid auth configuration in: #{Enum.join(Enum.map(auth_errors, &to_string/1), ", ")}"}
       end
     else
       {:error, reason} -> {:error, "Failed to validate auth setup: #{reason}"}
@@ -430,11 +446,21 @@ defmodule Mix.Tasks.Quality.Osint do
 
     result =
       case layer do
-        1 -> layer1_static_analysis(opts)
-        2 -> layer2_unit_testing(opts)
-        3 -> layer3_integration_testing(opts)
-        4 -> layer4_performance_gates(opts)
-        5 -> layer5_system_integration(opts)
+        1 ->
+          layer1_static_analysis(opts)
+
+        2 ->
+          layer2_unit_testing(opts)
+
+        3 ->
+          layer3_integration_testing(opts)
+
+        4 ->
+          layer4_performance_gates(opts)
+
+        5 ->
+          layer5_system_integration(opts)
+
         _ ->
           Mix.shell().error("Invalid layer: #{layer} (must be 1-5)")
           System.halt(2)
@@ -478,8 +504,10 @@ defmodule Mix.Tasks.Quality.Osint do
 
   defp extract_performance_metrics(output) do
     %{
-      registry_performance: if(String.contains?(output, "list_tools"), do: "passed", else: "unknown"),
-      execution_performance: if(String.contains?(output, "concurrent"), do: "passed", else: "unknown")
+      registry_performance:
+        if(String.contains?(output, "list_tools"), do: "passed", else: "unknown"),
+      execution_performance:
+        if(String.contains?(output, "concurrent"), do: "passed", else: "unknown")
     }
   end
 

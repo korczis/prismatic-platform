@@ -56,11 +56,14 @@ defmodule PrismaticOsintCore.OsintE2EInvestigationWorkflowTest do
       # Phase 4: Monitor Progress via PubSub
       assert_receive {:investigation_started, ^run_id, %{status: :running}}, 5_000
       assert_receive {:tool_started, ^run_id, %{tool: ^test_tool_slug}}, 10_000
-      assert_receive {:tool_completed, ^run_id, %{tool: ^test_tool_slug, results: results}}, 20_000
+
+      assert_receive {:tool_completed, ^run_id, %{tool: ^test_tool_slug, results: results}},
+                     20_000
 
       # Validate streaming results
       assert is_list(results)
-      assert length(results) <= 10  # Respects max_results parameter
+      # Respects max_results parameter
+      assert length(results) <= 10
 
       # Phase 5: Investigation Completion
       assert_receive {:investigation_completed, ^run_id, %{status: :completed}}, 5_000
@@ -79,12 +82,13 @@ defmodule PrismaticOsintCore.OsintE2EInvestigationWorkflowTest do
       assert is_list(run.results)
 
       # Phase 7: Report Generation
-      {:ok, report} = InvestigationOrchestrator.generate_report(
-        case_record.id,
-        run_id,
-        :summary,
-        %{include_raw_data: false}
-      )
+      {:ok, report} =
+        InvestigationOrchestrator.generate_report(
+          case_record.id,
+          run_id,
+          :summary,
+          %{include_raw_data: false}
+        )
 
       # Validate report structure
       assert report.case_id == case_record.id
@@ -136,7 +140,9 @@ defmodule PrismaticOsintCore.OsintE2EInvestigationWorkflowTest do
       Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, topic)
 
       # Phase 4: Monitor Parallel Tool Execution
-      assert_receive {:investigation_started, ^run_id, %{status: :running, tools: ^selected_tools}}, 5_000
+      assert_receive {:investigation_started, ^run_id,
+                      %{status: :running, tools: ^selected_tools}},
+                     5_000
 
       # Collect tool completion events (should arrive in any order)
       completed_tools =
@@ -152,7 +158,10 @@ defmodule PrismaticOsintCore.OsintE2EInvestigationWorkflowTest do
       assert Enum.sort(completed_tools) == Enum.sort(selected_tools)
 
       # Phase 5: Result Aggregation
-      assert_receive {:investigation_completed, ^run_id, %{status: :completed, total_results: total_count}}, 10_000
+      assert_receive {:investigation_completed, ^run_id,
+                      %{status: :completed, total_results: total_count}},
+                     10_000
+
       assert total_count > 0
 
       # Phase 6: Validate Aggregated Results
@@ -174,13 +183,17 @@ defmodule PrismaticOsintCore.OsintE2EInvestigationWorkflowTest do
 
       # Phase 7: Performance Validation
       execution_time_s = DateTime.diff(run.completed_at, run.started_at)
-      assert execution_time_s < 60  # Parallel execution should complete within 60s
+      # Parallel execution should complete within 60s
+      assert execution_time_s < 60
 
       # Validate concurrent efficiency (parallel should be faster than sequential)
-      avg_tool_time = 5.0  # Assume avg tool takes 5s
-      sequential_time = 5 * avg_tool_time  # Would take 25s sequentially
+      # Assume avg tool takes 5s
+      avg_tool_time = 5.0
+      # Would take 25s sequentially
+      sequential_time = 5 * avg_tool_time
       efficiency = sequential_time / execution_time_s
-      assert efficiency > 1.5  # Parallel execution should be at least 50% more efficient
+      # Parallel execution should be at least 50% more efficient
+      assert efficiency > 1.5
     end
   end
 
@@ -207,7 +220,9 @@ defmodule PrismaticOsintCore.OsintE2EInvestigationWorkflowTest do
           config.category == :global and config.api_style == :provider
         end)
         |> case do
-          {_module, config} -> config.slug
+          {_module, config} ->
+            config.slug
+
           nil ->
             # Fallback to first available tool
             {_module, config} = hd(tools)
@@ -220,8 +235,10 @@ defmodule PrismaticOsintCore.OsintE2EInvestigationWorkflowTest do
         tools: [large_dataset_tool],
         parameters: %{
           query: "large-dataset-test.com",
-          max_results: 1000,  # Request large result set
-          stream_results: true  # Enable streaming
+          # Request large result set
+          max_results: 1000,
+          # Enable streaming
+          stream_results: true
         }
       }
 
@@ -247,11 +264,16 @@ defmodule PrismaticOsintCore.OsintE2EInvestigationWorkflowTest do
       # Validate memory stability (no significant growth)
       final_memory = :erlang.memory(:total)
       memory_growth_mb = (final_memory - initial_memory) / (1024 * 1024)
-      assert memory_growth_mb < 100  # Memory growth should be < 100MB
+      # Memory growth should be < 100MB
+      assert memory_growth_mb < 100
 
       # Phase 5: Completion and Result Validation
-      assert_receive {:tool_completed, ^run_id, %{tool: ^large_dataset_tool, total_results: total}}, 30_000
-      assert total > 100  # Should have processed significant number of results
+      assert_receive {:tool_completed, ^run_id,
+                      %{tool: ^large_dataset_tool, total_results: total}},
+                     30_000
+
+      # Should have processed significant number of results
+      assert total > 100
 
       assert_receive {:investigation_completed, ^run_id, _}, 10_000
 
@@ -272,7 +294,8 @@ defmodule PrismaticOsintCore.OsintE2EInvestigationWorkflowTest do
       # Validate processing efficiency
       processing_time_s = DateTime.diff(run.completed_at, run.started_at)
       results_per_second = total / processing_time_s
-      assert results_per_second > 10  # Should process at least 10 results/second
+      # Should process at least 10 results/second
+      assert results_per_second > 10
     end
   end
 
@@ -304,7 +327,8 @@ defmodule PrismaticOsintCore.OsintE2EInvestigationWorkflowTest do
         parameters: %{
           query: "error-test.com",
           max_results: 20,
-          error_handling: :continue  # Continue on tool failures
+          # Continue on tool failures
+          error_handling: :continue
         }
       }
 
@@ -323,6 +347,7 @@ defmodule PrismaticOsintCore.OsintE2EInvestigationWorkflowTest do
       # Phase 5: Validate Error Handling
       # Should have 3 successful tool executions
       assert length(success_events) == 3
+
       Enum.each(success_events, fn event ->
         assert event.tool in selected_tools
         assert event.status == :completed
@@ -330,6 +355,7 @@ defmodule PrismaticOsintCore.OsintE2EInvestigationWorkflowTest do
 
       # Should have 2 tool errors (non-existent tools)
       assert length(error_events) == 2
+
       Enum.each(error_events, fn event ->
         assert event.tool in ["non-existent-tool", "another-fake-tool"]
         assert event.status == :error
@@ -337,7 +363,10 @@ defmodule PrismaticOsintCore.OsintE2EInvestigationWorkflowTest do
       end)
 
       # Phase 6: Investigation Should Complete Despite Errors
-      assert_receive {:investigation_completed, ^run_id, %{status: :partial_success, errors: error_count}}, 10_000
+      assert_receive {:investigation_completed, ^run_id,
+                      %{status: :partial_success, errors: error_count}},
+                     10_000
+
       assert error_count == 2
 
       # Phase 7: Validate Final Results
@@ -403,10 +432,7 @@ defmodule PrismaticOsintCore.OsintE2EInvestigationWorkflowTest do
 
       # Investigation start event
       assert_receive {:investigation_started, ^run_id, event_data}, 5_000
-      ui_state = %{ui_state |
-        investigation_status: :running,
-        active_tools: event_data.tools
-      }
+      ui_state = %{ui_state | investigation_status: :running, active_tools: event_data.tools}
       assert ui_state.investigation_status == :running
       assert selected_tool in ui_state.active_tools
 
@@ -420,19 +446,19 @@ defmodule PrismaticOsintCore.OsintE2EInvestigationWorkflowTest do
 
       # Tool completion event
       assert_receive {:tool_completed, ^run_id, completion_event}, 15_000
-      ui_state = %{ui_state |
-        results: ui_state.results ++ completion_event.results,
-        active_tools: List.delete(ui_state.active_tools, selected_tool)
+
+      ui_state = %{
+        ui_state
+        | results: ui_state.results ++ completion_event.results,
+          active_tools: List.delete(ui_state.active_tools, selected_tool)
       }
+
       assert length(ui_state.results) > 0
       assert selected_tool not in ui_state.active_tools
 
       # Investigation completion event
       assert_receive {:investigation_completed, ^run_id, final_event}, 5_000
-      ui_state = %{ui_state |
-        investigation_status: :completed,
-        progress_percentage: 100
-      }
+      ui_state = %{ui_state | investigation_status: :completed, progress_percentage: 100}
 
       # Phase 5: Validate Final UI State
       assert ui_state.investigation_status == :completed
@@ -443,7 +469,8 @@ defmodule PrismaticOsintCore.OsintE2EInvestigationWorkflowTest do
       # Phase 6: Validate UI Responsiveness (events arrived in order and timely)
       # Events should have arrived within reasonable time windows
       # This ensures UI remains responsive during investigation
-      assert true  # All assertions above ensure timely event delivery
+      # All assertions above ensure timely event delivery
+      assert true
     end
   end
 
@@ -456,13 +483,15 @@ defmodule PrismaticOsintCore.OsintE2EInvestigationWorkflowTest do
   defp collect_error_recovery_events(run_id, timeout) do
     events = collect_events([], run_id, timeout, :all)
 
-    success_events = Enum.filter(events, fn event ->
-      Map.get(event, :status) == :completed
-    end)
+    success_events =
+      Enum.filter(events, fn event ->
+        Map.get(event, :status) == :completed
+      end)
 
-    error_events = Enum.filter(events, fn event ->
-      Map.get(event, :status) == :error
-    end)
+    error_events =
+      Enum.filter(events, fn event ->
+        Map.get(event, :status) == :error
+      end)
 
     {success_events, error_events}
   end
@@ -470,9 +499,7 @@ defmodule PrismaticOsintCore.OsintE2EInvestigationWorkflowTest do
   defp receive_progress_updates(ui_state, run_id, timeout) do
     receive do
       {:tool_progress, ^run_id, progress_event} ->
-        updated_state = %{ui_state |
-          progress_percentage: progress_event.percentage
-        }
+        updated_state = %{ui_state | progress_percentage: progress_event.percentage}
         receive_progress_updates(updated_state, run_id, timeout - 100)
 
       _ ->
@@ -493,7 +520,13 @@ defmodule PrismaticOsintCore.OsintE2EInvestigationWorkflowTest do
         collect_events([event | events], run_id, timeout - 100, event_type)
 
       {:tool_error, ^run_id, error_data} when event_type in [:tool_error, :all] ->
-        event = %{type: :error, tool: error_data.tool, status: :error, error_reason: error_data.reason}
+        event = %{
+          type: :error,
+          tool: error_data.tool,
+          status: :error,
+          error_reason: error_data.reason
+        }
+
         collect_events([event | events], run_id, timeout - 100, event_type)
 
       _ ->

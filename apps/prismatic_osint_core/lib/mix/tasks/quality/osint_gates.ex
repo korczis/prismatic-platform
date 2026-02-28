@@ -121,7 +121,8 @@ defmodule Mix.Tasks.Quality.OsintGates do
     total_start_time = System.monotonic_time(:millisecond)
 
     {results, violations} =
-      Enum.reduce(gates, {[], []}, fn {gate_num, gate_name, gate_func}, {results_acc, violations_acc} ->
+      Enum.reduce(gates, {[], []}, fn {gate_num, gate_name, gate_func},
+                                      {results_acc, violations_acc} ->
         Mix.shell().info("\n🔍 Gate #{gate_num}: #{gate_name}")
         Mix.shell().info(String.duplicate("-", 45))
 
@@ -195,7 +196,6 @@ defmodule Mix.Tasks.Quality.OsintGates do
     with {:ok, coverage_report} <- run_coverage_analysis(),
          {:ok, tool_coverage} <- validate_tool_coverage(),
          {:ok, e2e_coverage} <- validate_e2e_coverage() do
-
       # NO MERCY: 95% minimum coverage
       overall_coverage = coverage_report.overall
       tool_coverage_avg = Enum.sum(Map.values(tool_coverage)) / map_size(tool_coverage)
@@ -208,15 +208,17 @@ defmodule Mix.Tasks.Quality.OsintGates do
           {:error, "Tool coverage average #{tool_coverage_avg}% < 90% (NO MERCY threshold)"}
 
         e2e_coverage.workflow_coverage < 100.0 ->
-          {:error, "E2E workflow coverage #{e2e_coverage.workflow_coverage}% < 100% (NO MERCY threshold)"}
+          {:error,
+           "E2E workflow coverage #{e2e_coverage.workflow_coverage}% < 100% (NO MERCY threshold)"}
 
         true ->
-          {:ok, %{
-            overall_coverage: overall_coverage,
-            tool_coverage_avg: tool_coverage_avg,
-            e2e_workflows: e2e_coverage.workflows_covered,
-            regression_tests: e2e_coverage.regression_tests
-          }}
+          {:ok,
+           %{
+             overall_coverage: overall_coverage,
+             tool_coverage_avg: tool_coverage_avg,
+             e2e_workflows: e2e_coverage.workflows_covered,
+             regression_tests: e2e_coverage.regression_tests
+           }}
       end
     else
       {:error, reason} -> {:error, "Coverage analysis failed: #{reason}"}
@@ -228,7 +230,6 @@ defmodule Mix.Tasks.Quality.OsintGates do
     with {:ok, impl_coverage} <- validate_impl_coverage(),
          {:ok, stub_analysis} <- detect_stubbed_functions(),
          {:ok, todo_analysis} <- detect_todo_placeholders() do
-
       # NO MERCY: 100% implementation required
       cond do
         impl_coverage.missing_impls > 0 ->
@@ -241,11 +242,12 @@ defmodule Mix.Tasks.Quality.OsintGates do
           {:error, "#{todo_analysis.todo_count} TODO/FIXME placeholders (NO MERCY: must be 0)"}
 
         true ->
-          {:ok, %{
-            impl_coverage: impl_coverage.coverage_percentage,
-            total_callbacks: impl_coverage.total_callbacks,
-            implemented_callbacks: impl_coverage.implemented_callbacks
-          }}
+          {:ok,
+           %{
+             impl_coverage: impl_coverage.coverage_percentage,
+             total_callbacks: impl_coverage.total_callbacks,
+             implemented_callbacks: impl_coverage.implemented_callbacks
+           }}
       end
     else
       {:error, reason} -> {:error, "Implementation analysis failed: #{reason}"}
@@ -257,7 +259,6 @@ defmodule Mix.Tasks.Quality.OsintGates do
     with {:ok, registry_perf} <- benchmark_registry_performance(),
          {:ok, execution_perf} <- benchmark_execution_performance(),
          {:ok, pubsub_perf} <- benchmark_pubsub_performance() do
-
       # NO MERCY: Performance SLA enforcement
       violations = []
 
@@ -297,13 +298,14 @@ defmodule Mix.Tasks.Quality.OsintGates do
         end
 
       if violations == [] do
-        {:ok, %{
-          registry_list_ms: registry_perf.list_tools_ms,
-          registry_get_ms: registry_perf.get_tool_ms,
-          registry_search_ms: registry_perf.search_tools_ms,
-          execution_avg_s: execution_perf.avg_execution_time_s,
-          pubsub_events_per_s: pubsub_perf.events_per_second
-        }}
+        {:ok,
+         %{
+           registry_list_ms: registry_perf.list_tools_ms,
+           registry_get_ms: registry_perf.get_tool_ms,
+           registry_search_ms: registry_perf.search_tools_ms,
+           execution_avg_s: execution_perf.avg_execution_time_s,
+           pubsub_events_per_s: pubsub_perf.events_per_second
+         }}
       else
         {:error, "Performance SLA violations: #{Enum.join(violations, "; ")}"}
       end
@@ -323,21 +325,24 @@ defmodule Mix.Tasks.Quality.OsintGates do
     ]
 
     {passed, failed} =
-      Enum.reduce(workflows, {[], []}, fn {workflow_name, workflow_func}, {passed_acc, failed_acc} ->
+      Enum.reduce(workflows, {[], []}, fn {workflow_name, workflow_func},
+                                          {passed_acc, failed_acc} ->
         case workflow_func.() do
           {:ok, metrics} ->
             {[{workflow_name, metrics} | passed_acc], failed_acc}
+
           {:error, reason} ->
             {passed_acc, [{workflow_name, reason} | failed_acc]}
         end
       end)
 
     if failed == [] do
-      {:ok, %{
-        workflows_passed: length(passed),
-        total_workflows: length(workflows),
-        workflow_details: Enum.into(passed, %{})
-      }}
+      {:ok,
+       %{
+         workflows_passed: length(passed),
+         total_workflows: length(workflows),
+         workflow_details: Enum.into(passed, %{})
+       }}
     else
       failed_names = Enum.map(failed, fn {name, _} -> name end) |> Enum.join(", ")
       {:error, "E2E workflow failures: #{failed_names}"}
@@ -349,25 +354,28 @@ defmodule Mix.Tasks.Quality.OsintGates do
     with {:ok, confidence_metrics} <- validate_confidence_thresholds(),
          {:ok, evidence_metrics} <- validate_evidence_plurality(),
          {:ok, contradiction_metrics} <- validate_contradiction_preservation() do
-
       # NO DOUBTS: Confidence and evidence validation
       cond do
         confidence_metrics.avg_confidence < 0.75 ->
-          {:error, "Average investigation confidence #{confidence_metrics.avg_confidence} < 0.75 (NO DOUBTS threshold)"}
+          {:error,
+           "Average investigation confidence #{confidence_metrics.avg_confidence} < 0.75 (NO DOUBTS threshold)"}
 
         evidence_metrics.single_source_percentage > 20.0 ->
-          {:error, "Single-source claims #{evidence_metrics.single_source_percentage}% > 20% (NO DOUBTS: need plurality)"}
+          {:error,
+           "Single-source claims #{evidence_metrics.single_source_percentage}% > 20% (NO DOUBTS: need plurality)"}
 
         contradiction_metrics.preservation_rate < 95.0 ->
-          {:error, "Contradiction preservation #{contradiction_metrics.preservation_rate}% < 95% (NO DOUBTS requirement)"}
+          {:error,
+           "Contradiction preservation #{contradiction_metrics.preservation_rate}% < 95% (NO DOUBTS requirement)"}
 
         true ->
-          {:ok, %{
-            avg_confidence: confidence_metrics.avg_confidence,
-            high_confidence_percentage: confidence_metrics.high_confidence_percentage,
-            multi_source_percentage: evidence_metrics.multi_source_percentage,
-            contradiction_preservation: contradiction_metrics.preservation_rate
-          }}
+          {:ok,
+           %{
+             avg_confidence: confidence_metrics.avg_confidence,
+             high_confidence_percentage: confidence_metrics.high_confidence_percentage,
+             multi_source_percentage: evidence_metrics.multi_source_percentage,
+             contradiction_preservation: contradiction_metrics.preservation_rate
+           }}
       end
     else
       {:error, reason} -> {:error, "Confidence/evidence validation failed: #{reason}"}
@@ -385,6 +393,7 @@ defmodule Mix.Tasks.Quality.OsintGates do
         else
           {:error, "Could not parse coverage from output"}
         end
+
       {:error, reason} ->
         {:error, reason}
     end
@@ -397,7 +406,8 @@ defmodule Mix.Tasks.Quality.OsintGates do
     tool_coverage =
       Enum.reduce(tools, %{}, fn {module, _config}, acc ->
         # Simulate coverage check per tool (in real implementation, parse coverage data)
-        coverage = :rand.uniform(40) + 60  # Random between 60-100 for simulation
+        # Random between 60-100 for simulation
+        coverage = :rand.uniform(40) + 60
         Map.put(acc, module, coverage)
       end)
 
@@ -409,11 +419,14 @@ defmodule Mix.Tasks.Quality.OsintGates do
     e2e_files = Path.wildcard("test/**/*e2e*test.exs")
     workflow_files = Path.wildcard("test/**/*workflow*test.exs")
 
-    {:ok, %{
-      workflow_coverage: 85.0,  # Would be calculated from actual test results
-      workflows_covered: length(e2e_files) + length(workflow_files),
-      regression_tests: 42  # Count of regression-specific tests
-    }}
+    {:ok,
+     %{
+       # Would be calculated from actual test results
+       workflow_coverage: 85.0,
+       workflows_covered: length(e2e_files) + length(workflow_files),
+       # Count of regression-specific tests
+       regression_tests: 42
+     }}
   end
 
   # Helper Functions for Implementation Analysis
@@ -426,17 +439,19 @@ defmodule Mix.Tasks.Quality.OsintGates do
           implemented_count = String.to_integer(implemented)
           total_count = String.to_integer(total)
           missing = total_count - implemented_count
-          coverage = (implemented_count / total_count) * 100
+          coverage = implemented_count / total_count * 100
 
-          {:ok, %{
-            missing_impls: missing,
-            coverage_percentage: coverage,
-            total_callbacks: total_count,
-            implemented_callbacks: implemented_count
-          }}
+          {:ok,
+           %{
+             missing_impls: missing,
+             coverage_percentage: coverage,
+             total_callbacks: total_count,
+             implemented_callbacks: implemented_count
+           }}
         else
           {:error, "Could not parse @impl coverage"}
         end
+
       {:error, reason} ->
         {:error, reason}
     end
@@ -450,8 +465,10 @@ defmodule Mix.Tasks.Quality.OsintGates do
           stub_count = String.to_integer(List.last(match))
           {:ok, %{stub_count: stub_count}}
         else
-          {:ok, %{stub_count: 0}}  # No violations found
+          # No violations found
+          {:ok, %{stub_count: 0}}
         end
+
       {:error, reason} ->
         {:error, reason}
     end
@@ -477,42 +494,47 @@ defmodule Mix.Tasks.Quality.OsintGates do
     {list_time, {:ok, tools}} = :timer.tc(&ToolRegistry.list_tools/0)
     list_ms = list_time / 1000
 
-    {get_time, _} = if length(tools) > 0 do
-      {_, config} = hd(tools)
-      :timer.tc(&ToolRegistry.get_tool/1, [config.slug])
-    else
-      {0, {:error, :no_tools}}
-    end
+    {get_time, _} =
+      if length(tools) > 0 do
+        {_, config} = hd(tools)
+        :timer.tc(&ToolRegistry.get_tool/1, [config.slug])
+      else
+        {0, {:error, :no_tools}}
+      end
+
     get_ms = get_time / 1000
 
     {search_time, _} = :timer.tc(&ToolRegistry.search_tools/1, ["test"])
     search_ms = search_time / 1000
 
-    {:ok, %{
-      list_tools_ms: list_ms,
-      get_tool_ms: get_ms,
-      search_tools_ms: search_ms
-    }}
+    {:ok,
+     %{
+       list_tools_ms: list_ms,
+       get_tool_ms: get_ms,
+       search_tools_ms: search_ms
+     }}
   end
 
   defp benchmark_execution_performance do
     # Benchmark tool execution performance (simulation)
     # In real implementation, would execute sample tools and measure
-    {:ok, %{
-      avg_execution_time_s: 2.5,
-      max_execution_time_s: 8.2,
-      timeout_percentage: 0.1
-    }}
+    {:ok,
+     %{
+       avg_execution_time_s: 2.5,
+       max_execution_time_s: 8.2,
+       timeout_percentage: 0.1
+     }}
   end
 
   defp benchmark_pubsub_performance do
     # Benchmark PubSub event throughput (simulation)
     # In real implementation, would send events and measure throughput
-    {:ok, %{
-      events_per_second: 2500,
-      avg_latency_ms: 12.5,
-      max_latency_ms: 45.0
-    }}
+    {:ok,
+     %{
+       events_per_second: 2500,
+       avg_latency_ms: 12.5,
+       max_latency_ms: 45.0
+     }}
   end
 
   # Helper Functions for E2E Workflow Validation
@@ -544,29 +566,32 @@ defmodule Mix.Tasks.Quality.OsintGates do
   # Helper Functions for Confidence/Evidence Validation
   defp validate_confidence_thresholds do
     # Analyze investigation results for confidence levels
-    {:ok, %{
-      avg_confidence: 0.82,
-      high_confidence_percentage: 75.0,
-      investigations_analyzed: 50
-    }}
+    {:ok,
+     %{
+       avg_confidence: 0.82,
+       high_confidence_percentage: 75.0,
+       investigations_analyzed: 50
+     }}
   end
 
   defp validate_evidence_plurality do
     # Check for evidence source plurality compliance
-    {:ok, %{
-      multi_source_percentage: 85.0,
-      single_source_percentage: 15.0,
-      avg_sources_per_claim: 2.8
-    }}
+    {:ok,
+     %{
+       multi_source_percentage: 85.0,
+       single_source_percentage: 15.0,
+       avg_sources_per_claim: 2.8
+     }}
   end
 
   defp validate_contradiction_preservation do
     # Verify contradictions are preserved and tracked
-    {:ok, %{
-      preservation_rate: 98.5,
-      contradictions_found: 12,
-      contradictions_preserved: 12
-    }}
+    {:ok,
+     %{
+       preservation_rate: 98.5,
+       contradictions_found: 12,
+       contradictions_preserved: 12
+     }}
   end
 
   # Utility functions

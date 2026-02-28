@@ -35,14 +35,51 @@ defmodule PrismaticOsintCore.EntityExtractor do
 
   # Common words that look like names but aren't
   @name_stopwords MapSet.new([
-    "The", "This", "That", "These", "Those", "When", "Where", "Which",
-    "What", "Who", "How", "Czech", "Republic", "European", "Union",
-    "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday",
-    "January", "February", "March", "April", "May", "June", "July",
-    "August", "September", "October", "November", "December",
-    "Company", "Register", "Registry", "Business", "Intelligence",
-    "Investigation", "Report", "Analysis", "Search", "Query"
-  ])
+                    "The",
+                    "This",
+                    "That",
+                    "These",
+                    "Those",
+                    "When",
+                    "Where",
+                    "Which",
+                    "What",
+                    "Who",
+                    "How",
+                    "Czech",
+                    "Republic",
+                    "European",
+                    "Union",
+                    "Monday",
+                    "Tuesday",
+                    "Wednesday",
+                    "Thursday",
+                    "Friday",
+                    "Saturday",
+                    "Sunday",
+                    "January",
+                    "February",
+                    "March",
+                    "April",
+                    "May",
+                    "June",
+                    "July",
+                    "August",
+                    "September",
+                    "October",
+                    "November",
+                    "December",
+                    "Company",
+                    "Register",
+                    "Registry",
+                    "Business",
+                    "Intelligence",
+                    "Investigation",
+                    "Report",
+                    "Analysis",
+                    "Search",
+                    "Query"
+                  ])
 
   @doc """
   Extract all entity types from free-form text.
@@ -166,11 +203,12 @@ defmodule PrismaticOsintCore.EntityExtractor do
   @spec extract_icos(String.t()) :: [String.t()]
   defp extract_icos(text) do
     # Remove emails and URLs first to avoid false positives
-    cleaned = text
-    |> String.replace(@email_regex, " ")
-    |> String.replace(@url_regex, " ")
-    |> String.replace(@ip_regex, " ")
-    |> String.replace(@phone_regex, " ")
+    cleaned =
+      text
+      |> String.replace(@email_regex, " ")
+      |> String.replace(@url_regex, " ")
+      |> String.replace(@ip_regex, " ")
+      |> String.replace(@phone_regex, " ")
 
     @ico_regex
     |> Regex.scan(cleaned)
@@ -181,9 +219,10 @@ defmodule PrismaticOsintCore.EntityExtractor do
   @spec extract_phones(String.t()) :: [String.t()]
   defp extract_phones(text) do
     # Remove URLs and emails first
-    cleaned = text
-    |> String.replace(@url_regex, " ")
-    |> String.replace(@email_regex, " ")
+    cleaned =
+      text
+      |> String.replace(@url_regex, " ")
+      |> String.replace(@email_regex, " ")
 
     @phone_regex
     |> Regex.scan(cleaned)
@@ -203,9 +242,10 @@ defmodule PrismaticOsintCore.EntityExtractor do
   @spec extract_names(String.t()) :: [String.t()]
   defp extract_names(text) do
     # Remove URLs and emails to avoid noise
-    cleaned = text
-    |> String.replace(@url_regex, " ")
-    |> String.replace(@email_regex, " ")
+    cleaned =
+      text
+      |> String.replace(@url_regex, " ")
+      |> String.replace(@email_regex, " ")
 
     @name_regex
     |> Regex.scan(cleaned)

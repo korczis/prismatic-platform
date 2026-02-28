@@ -104,6 +104,7 @@ defmodule Mix.Tasks.Test.Osint do
           :ok ->
             Mix.shell().info("✅ #{step_name} PASSED")
             {step_name, :passed}
+
           {:error, reason} ->
             Mix.shell().error("❌ #{step_name} FAILED: #{reason}")
             {step_name, :failed}
@@ -164,7 +165,8 @@ defmodule Mix.Tasks.Test.Osint do
     # Run the contract test suite
     test_args = [
       "test/prismatic_osint_core/tool_contract_test.exs",
-      "--max-failures", "1"
+      "--max-failures",
+      "1"
     ]
 
     test_args = if opts[:verbose], do: test_args ++ ["--trace"], else: test_args
@@ -188,7 +190,10 @@ defmodule Mix.Tasks.Test.Osint do
         Mix.shell().info("  PASSED list_tools/0: #{:io_lib.format("~.2f", [time_ms])}ms")
         :ok
       else
-        Mix.shell().error("  FAILED list_tools/0: #{:io_lib.format("~.2f", [time_ms])}ms (expected < 10ms)")
+        Mix.shell().error(
+          "  FAILED list_tools/0: #{:io_lib.format("~.2f", [time_ms])}ms (expected < 10ms)"
+        )
+
         :error
       end
 
@@ -203,7 +208,10 @@ defmodule Mix.Tasks.Test.Osint do
           Mix.shell().info("  PASSED get_tool/1: #{:io_lib.format("~.2f", [lookup_ms])}ms")
           :ok
         else
-          Mix.shell().error("  FAILED get_tool/1: #{:io_lib.format("~.2f", [lookup_ms])}ms (expected < 1ms)")
+          Mix.shell().error(
+            "  FAILED get_tool/1: #{:io_lib.format("~.2f", [lookup_ms])}ms (expected < 1ms)"
+          )
+
           :error
         end
       else
@@ -219,7 +227,10 @@ defmodule Mix.Tasks.Test.Osint do
         Mix.shell().info("  PASSED search_tools/1: #{:io_lib.format("~.2f", [search_ms])}ms")
         :ok
       else
-        Mix.shell().error("  FAILED search_tools/1: #{:io_lib.format("~.2f", [search_ms])}ms (expected < 50ms)")
+        Mix.shell().error(
+          "  FAILED search_tools/1: #{:io_lib.format("~.2f", [search_ms])}ms (expected < 50ms)"
+        )
+
         :error
       end
 
@@ -260,12 +271,12 @@ defmodule Mix.Tasks.Test.Osint do
 
     with {:ok, _tools} <- ToolRegistry.list_tools(),
          {:ok, stats} <- ToolRegistry.get_statistics() do
-
       gates = [
         {stats.total_tools >= 127, "Must have 127+ tools (got #{stats.total_tools})"},
         {Map.get(stats.category_distribution, :czech, 0) >= 10, "Must have 10+ Czech tools"},
         {Map.get(stats.category_distribution, :global, 0) >= 50, "Must have 50+ Global tools"},
-        {stats.auth_stats[:free] + stats.auth_stats[:required] == stats.total_tools, "Auth stats must sum to total"},
+        {stats.auth_stats[:free] + stats.auth_stats[:required] == stats.total_tools,
+         "Auth stats must sum to total"},
         {map_size(stats.category_distribution) >= 6, "Must have 6+ categories"}
       ]
 
@@ -281,6 +292,7 @@ defmodule Mix.Tasks.Test.Osint do
         for message <- failed_gates do
           Mix.shell().error("  ❌ #{message}")
         end
+
         {:error, "Quality gates failed"}
       end
     else
@@ -298,24 +310,32 @@ defmodule Mix.Tasks.Test.Osint do
         by_category = Enum.group_by(tools, fn {_, config} -> config.category end)
 
         for {category, category_tools} <- Enum.sort(by_category) do
-          Mix.shell().info("\n🏷️ #{String.upcase(to_string(category))} (#{length(category_tools)} tools)")
+          Mix.shell().info(
+            "\n🏷️ #{String.upcase(to_string(category))} (#{length(category_tools)} tools)"
+          )
 
           sorted_tools = Enum.sort_by(category_tools, fn {_, config} -> config.slug end)
 
           for {module, config} <- sorted_tools do
             auth_indicator = if Map.get(config, :requires_auth, false), do: "🔐", else: "🆓"
-            api_indicator = case config.api_style do
-              :search -> "🔍"
-              :provider -> "⚙️"
-            end
 
-            Mix.shell().info("  #{auth_indicator}#{api_indicator} #{config.slug} - #{config.name}")
+            api_indicator =
+              case config.api_style do
+                :search -> "🔍"
+                :provider -> "⚙️"
+              end
+
+            Mix.shell().info(
+              "  #{auth_indicator}#{api_indicator} #{config.slug} - #{config.name}"
+            )
 
             if opts[:verbose] do
               Mix.shell().info("      Module: #{module}")
+
               if config[:description] do
                 Mix.shell().info("      Description: #{config.description}")
               end
+
               if config[:tags] do
                 Mix.shell().info("      Tags: #{Enum.join(config.tags, ", ")}")
               end
@@ -339,5 +359,4 @@ defmodule Mix.Tasks.Test.Osint do
         {:error, reason}
     end
   end
-
 end

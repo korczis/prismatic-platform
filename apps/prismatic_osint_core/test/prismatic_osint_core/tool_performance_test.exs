@@ -51,7 +51,7 @@ defmodule PrismaticOsintCore.ToolPerformanceTest do
 
     test "get_tool/1 completes in under 1ms" do
       {:ok, tools} = ToolRegistry.list_tools()
-      return if length(tools) == 0
+      return(if(length(tools) == 0))
 
       {_, first_config} = hd(tools)
       slug = first_config.slug
@@ -105,16 +105,17 @@ defmodule PrismaticOsintCore.ToolPerformanceTest do
 
     test "concurrent registry operations are thread-safe" do
       # 50 concurrent operations
-      tasks = for i <- 1..50 do
-        Task.async(fn ->
-          case rem(i, 4) do
-            0 -> ToolRegistry.list_tools()
-            1 -> ToolRegistry.search_tools("test")
-            2 -> ToolRegistry.filter_tools(%{category: :czech})
-            3 -> ToolRegistry.get_statistics()
-          end
-        end)
-      end
+      tasks =
+        for i <- 1..50 do
+          Task.async(fn ->
+            case rem(i, 4) do
+              0 -> ToolRegistry.list_tools()
+              1 -> ToolRegistry.search_tools("test")
+              2 -> ToolRegistry.filter_tools(%{category: :czech})
+              3 -> ToolRegistry.get_statistics()
+            end
+          end)
+        end
 
       start_time = System.monotonic_time(:millisecond)
       results = Task.await_many(tasks, 10_000)
@@ -134,9 +135,11 @@ defmodule PrismaticOsintCore.ToolPerformanceTest do
     setup do
       # Find a working test tool
       {:ok, tools} = ToolRegistry.list_tools()
-      test_tool = Enum.find(tools, fn {_, config} ->
-        config.category == :test or String.contains?(config.slug, "mock")
-      end)
+
+      test_tool =
+        Enum.find(tools, fn {_, config} ->
+          config.category == :test or String.contains?(config.slug, "mock")
+        end)
 
       if test_tool do
         {_, config} = test_tool
@@ -148,15 +151,18 @@ defmodule PrismaticOsintCore.ToolPerformanceTest do
 
     @tag timeout: 30_000
     test "concurrent tool executions scale properly", %{tool_slug: tool_slug} do
-      return if is_nil(tool_slug)
+      return(if(is_nil(tool_slug)))
 
       # 20 concurrent executions
-      tasks = for i <- 1..20 do
-        Task.async(fn ->
-          ToolExecutor.execute_sync(tool_slug, "concurrent test #{i}", %{},
-            [timeout: 15_000, user_id: "perf_test_#{i}"])
-        end)
-      end
+      tasks =
+        for i <- 1..20 do
+          Task.async(fn ->
+            ToolExecutor.execute_sync(tool_slug, "concurrent test #{i}", %{},
+              timeout: 15_000,
+              user_id: "perf_test_#{i}"
+            )
+          end)
+        end
 
       start_time = System.monotonic_time(:millisecond)
       results = Task.await_many(tasks, 25_000)
@@ -174,7 +180,7 @@ defmodule PrismaticOsintCore.ToolPerformanceTest do
     end
 
     test "memory usage remains stable during execution", %{tool_slug: tool_slug} do
-      return if is_nil(tool_slug)
+      return(if(is_nil(tool_slug)))
 
       # Measure baseline memory
       :erlang.garbage_collect()
@@ -184,9 +190,12 @@ defmodule PrismaticOsintCore.ToolPerformanceTest do
       # Execute 10 tools sequentially
       for i <- 1..10 do
         case ToolExecutor.execute_sync(tool_slug, "memory test #{i}", %{},
-               [timeout: 5000, user_id: "memory_test"]) do
+               timeout: 5000,
+               user_id: "memory_test"
+             ) do
           {:ok, _run} -> :ok
-          {:error, _reason} -> :ok  # May fail due to rate limits
+          # May fail due to rate limits
+          {:error, _reason} -> :ok
         end
       end
 
@@ -207,18 +216,26 @@ defmodule PrismaticOsintCore.ToolPerformanceTest do
   describe "storage performance" do
     test "run store operations are efficient" do
       # Create run
-      {time_us, {:ok, run}} = :timer.tc(&ToolRunStore.create_run/5,
-        ["perf-test", TestModule, "test query", %{}, [user_id: "perf_user"]])
+      {time_us, {:ok, run}} =
+        :timer.tc(
+          &ToolRunStore.create_run/5,
+          ["perf-test", TestModule, "test query", %{}, [user_id: "perf_user"]]
+        )
 
       time_ms = time_us / 1000
+
       assert time_ms < 10.0,
              "create_run/5 took #{:io_lib.format("~.2f", [time_ms])}ms (expected < 10ms)"
 
       # Update run
-      {time_us, {:ok, _updated}} = :timer.tc(&ToolRunStore.update_run/2,
-        [run.id, %{status: :completed, result: %{"test" => true}}])
+      {time_us, {:ok, _updated}} =
+        :timer.tc(
+          &ToolRunStore.update_run/2,
+          [run.id, %{status: :completed, result: %{"test" => true}}]
+        )
 
       time_ms = time_us / 1000
+
       assert time_ms < 5.0,
              "update_run/2 took #{:io_lib.format("~.2f", [time_ms])}ms (expected < 5ms)"
 
@@ -226,6 +243,7 @@ defmodule PrismaticOsintCore.ToolPerformanceTest do
       {time_us, {:ok, _retrieved}} = :timer.tc(&ToolRunStore.get_run/1, [run.id])
 
       time_ms = time_us / 1000
+
       assert time_ms < 1.0,
              "get_run/1 took #{:io_lib.format("~.2f", [time_ms])}ms (expected < 1ms)"
 
@@ -233,6 +251,7 @@ defmodule PrismaticOsintCore.ToolPerformanceTest do
       {time_us, {:ok, _runs}} = :timer.tc(&ToolRunStore.list_runs/1, [[limit: 10]])
 
       time_ms = time_us / 1000
+
       assert time_ms < 10.0,
              "list_runs/1 took #{:io_lib.format("~.2f", [time_ms])}ms (expected < 10ms)"
     end
@@ -242,15 +261,21 @@ defmodule PrismaticOsintCore.ToolPerformanceTest do
 
       # Create many runs to trigger cleanup
       for i <- 1..150 do
-        {:ok, _run} = ToolRunStore.create_run(tool_slug, TestModule,
-          "cleanup query #{i}", %{}, [user_id: "cleanup_user"])
+        {:ok, _run} =
+          ToolRunStore.create_run(tool_slug, TestModule, "cleanup query #{i}", %{},
+            user_id: "cleanup_user"
+          )
       end
 
       # Performance should remain consistent
-      {time_us, {:ok, _run}} = :timer.tc(&ToolRunStore.create_run/5,
-        [tool_slug, TestModule, "final query", %{}, []])
+      {time_us, {:ok, _run}} =
+        :timer.tc(
+          &ToolRunStore.create_run/5,
+          [tool_slug, TestModule, "final query", %{}, []]
+        )
 
       time_ms = time_us / 1000
+
       assert time_ms < 10.0,
              "create_run/5 after cleanup took #{:io_lib.format("~.2f", [time_ms])}ms (expected < 10ms)"
 
@@ -266,14 +291,20 @@ defmodule PrismaticOsintCore.ToolPerformanceTest do
   describe "system limits" do
     test "handles large parameter payloads efficiently" do
       # Create large parameter map (1000 items)
-      large_params = for i <- 1..1000, into: %{} do
-        {"param_#{i}", "value_#{String.duplicate("x", 100)}"}  # ~100KB
-      end
+      large_params =
+        for i <- 1..1000, into: %{} do
+          # ~100KB
+          {"param_#{i}", "value_#{String.duplicate("x", 100)}"}
+        end
 
-      {time_us, {:ok, run}} = :timer.tc(&ToolRunStore.create_run/5,
-        ["large-params", TestModule, "large test", large_params, []])
+      {time_us, {:ok, run}} =
+        :timer.tc(
+          &ToolRunStore.create_run/5,
+          ["large-params", TestModule, "large test", large_params, []]
+        )
 
       time_ms = time_us / 1000
+
       assert time_ms < 50.0,
              "Large parameter create took #{:io_lib.format("~.2f", [time_ms])}ms (expected < 50ms)"
 
@@ -281,6 +312,7 @@ defmodule PrismaticOsintCore.ToolPerformanceTest do
       {time_us, {:ok, retrieved}} = :timer.tc(&ToolRunStore.get_run/1, [run.id])
 
       time_ms = time_us / 1000
+
       assert time_ms < 10.0,
              "Large parameter retrieval took #{:io_lib.format("~.2f", [time_ms])}ms (expected < 10ms)"
 
@@ -294,10 +326,14 @@ defmodule PrismaticOsintCore.ToolPerformanceTest do
         "metadata" => %{"encoding" => "utf-8", "locale" => "multi-lang"}
       }
 
-      {time_us, {:ok, run}} = :timer.tc(&ToolRunStore.create_run/5,
-        ["unicode-test", TestModule, unicode_data["query"], unicode_data, []])
+      {time_us, {:ok, run}} =
+        :timer.tc(
+          &ToolRunStore.create_run/5,
+          ["unicode-test", TestModule, unicode_data["query"], unicode_data, []]
+        )
 
       time_ms = time_us / 1000
+
       assert time_ms < 20.0,
              "Unicode create took #{:io_lib.format("~.2f", [time_ms])}ms (expected < 20ms)"
 
@@ -308,17 +344,22 @@ defmodule PrismaticOsintCore.ToolPerformanceTest do
         "emoji_count" => 42
       }
 
-      {time_us, {:ok, _updated}} = :timer.tc(&ToolRunStore.update_run/2,
-        [run.id, %{result: unicode_result, status: :completed}])
+      {time_us, {:ok, _updated}} =
+        :timer.tc(
+          &ToolRunStore.update_run/2,
+          [run.id, %{result: unicode_result, status: :completed}]
+        )
 
       time_ms = time_us / 1000
+
       assert time_ms < 10.0,
              "Unicode update took #{:io_lib.format("~.2f", [time_ms])}ms (expected < 10ms)"
     end
   end
 
   # Helper macros
-  return = defmacro return(do: _expr) do
-    quote do: :ok
-  end
+  return =
+    defmacro return(do: _expr) do
+      quote do: :ok
+    end
 end

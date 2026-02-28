@@ -279,8 +279,11 @@ defmodule PrismaticOsintCore.ToolRunStore do
             |> ToolRun.changeset(attrs)
             |> repo.insert(on_conflict: :nothing)
             |> case do
-              {:ok, _} -> :ok
-              {:error, reason} -> Logger.warning("Failed to persist OSINT run: #{inspect(reason)}")
+              {:ok, _} ->
+                :ok
+
+              {:error, reason} ->
+                Logger.warning("Failed to persist OSINT run: #{inspect(reason)}")
             end
           end
         )
@@ -314,8 +317,11 @@ defmodule PrismaticOsintCore.ToolRunStore do
                 |> ToolRun.changeset(attrs)
                 |> repo.update()
                 |> case do
-                  {:ok, _} -> :ok
-                  {:error, reason} -> Logger.warning("Failed to update OSINT run: #{inspect(reason)}")
+                  {:ok, _} ->
+                    :ok
+
+                  {:error, reason} ->
+                    Logger.warning("Failed to update OSINT run: #{inspect(reason)}")
                 end
             end
           end
@@ -332,7 +338,14 @@ defmodule PrismaticOsintCore.ToolRunStore do
 
       repo ->
         import Ecto.Query
-        query = from(r in ToolRun, where: r.tool_slug == ^tool_slug, order_by: [desc: r.started_at], limit: ^limit)
+
+        query =
+          from(r in ToolRun,
+            where: r.tool_slug == ^tool_slug,
+            order_by: [desc: r.started_at],
+            limit: ^limit
+          )
+
         {:ok, repo.all(query)}
     end
   end

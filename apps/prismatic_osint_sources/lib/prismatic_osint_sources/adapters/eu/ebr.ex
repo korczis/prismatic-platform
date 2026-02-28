@@ -43,7 +43,8 @@ defmodule PrismaticOsintSources.Adapters.EU.EBR do
   register_tool(%{
     slug: "eu-ebr",
     name: "European Business Register",
-    description: "Cross-border ownership verification for EU companies with multi-tier ownership structure extraction",
+    description:
+      "Cross-border ownership verification for EU companies with multi-tier ownership structure extraction",
     category: :eu,
     api_style: :search,
     input_fields: [

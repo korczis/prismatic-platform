@@ -127,7 +127,9 @@ defmodule PrismaticOsintCore.RealTimeExecutorIntegration do
         })
       end
 
-      Logger.debug("[RealTimeExecutorIntegration] Tool execution started: #{tool_slug} (#{run_id})")
+      Logger.debug(
+        "[RealTimeExecutorIntegration] Tool execution started: #{tool_slug} (#{run_id})"
+      )
     end
 
     :ok
@@ -153,7 +155,9 @@ defmodule PrismaticOsintCore.RealTimeExecutorIntegration do
       # Use the RealTimeSync module for progress broadcasting
       RealTimeSync.broadcast_tool_progress(run_id, progress_data)
 
-      Logger.debug("[RealTimeExecutorIntegration] Progress update: #{run_id} - #{progress_data[:progress] || 0}%")
+      Logger.debug(
+        "[RealTimeExecutorIntegration] Progress update: #{run_id} - #{progress_data[:progress] || 0}%"
+      )
     end
 
     :ok
@@ -171,11 +175,12 @@ defmodule PrismaticOsintCore.RealTimeExecutorIntegration do
       case ToolRunStore.get_run(run_id) do
         {:ok, run} ->
           # Calculate execution time
-          execution_time = if run.started_at and run.completed_at do
-            DateTime.diff(run.completed_at, run.started_at, :millisecond)
-          else
-            nil
-          end
+          execution_time =
+            if run.started_at and run.completed_at do
+              DateTime.diff(run.completed_at, run.started_at, :millisecond)
+            else
+              nil
+            end
 
           _completion_event = %{
             event: :tool_execution_completed,
@@ -209,10 +214,14 @@ defmodule PrismaticOsintCore.RealTimeExecutorIntegration do
             })
           end
 
-          Logger.debug("[RealTimeExecutorIntegration] Tool execution completed: #{run.tool_slug} (#{run_id})")
+          Logger.debug(
+            "[RealTimeExecutorIntegration] Tool execution completed: #{run.tool_slug} (#{run_id})"
+          )
 
         {:error, reason} ->
-          Logger.warning("[RealTimeExecutorIntegration] Cannot find run for completion: #{run_id} - #{reason}")
+          Logger.warning(
+            "[RealTimeExecutorIntegration] Cannot find run for completion: #{run_id} - #{reason}"
+          )
       end
     end
 
@@ -256,10 +265,14 @@ defmodule PrismaticOsintCore.RealTimeExecutorIntegration do
             })
           end
 
-          Logger.warning("[RealTimeExecutorIntegration] Tool execution failed: #{run.tool_slug} (#{run_id}) - #{inspect(error_reason)}")
+          Logger.warning(
+            "[RealTimeExecutorIntegration] Tool execution failed: #{run.tool_slug} (#{run_id}) - #{inspect(error_reason)}"
+          )
 
         {:error, reason} ->
-          Logger.warning("[RealTimeExecutorIntegration] Cannot find run for failure: #{run_id} - #{reason}")
+          Logger.warning(
+            "[RealTimeExecutorIntegration] Cannot find run for failure: #{run_id} - #{reason}"
+          )
       end
     end
 
@@ -286,10 +299,14 @@ defmodule PrismaticOsintCore.RealTimeExecutorIntegration do
 
           broadcast_execution_event(run.tool_slug, timeout_event)
 
-          Logger.warning("[RealTimeExecutorIntegration] Tool execution timeout: #{run.tool_slug} (#{run_id}) after #{timeout_ms}ms")
+          Logger.warning(
+            "[RealTimeExecutorIntegration] Tool execution timeout: #{run.tool_slug} (#{run_id}) after #{timeout_ms}ms"
+          )
 
         {:error, reason} ->
-          Logger.warning("[RealTimeExecutorIntegration] Cannot find run for timeout: #{run_id} - #{reason}")
+          Logger.warning(
+            "[RealTimeExecutorIntegration] Cannot find run for timeout: #{run_id} - #{reason}"
+          )
       end
     end
 
@@ -339,7 +356,8 @@ defmodule PrismaticOsintCore.RealTimeExecutorIntegration do
       circuit_event = %{
         event: :circuit_breaker_state_change,
         tool_slug: tool_slug,
-        state: state,  # :open, :closed, :half_open
+        # :open, :closed, :half_open
+        state: state,
         circuit_info: circuit_info,
         timestamp: DateTime.utc_now()
       }
@@ -404,7 +422,9 @@ defmodule PrismaticOsintCore.RealTimeExecutorIntegration do
 
       PubSub.broadcast(@pubsub, "osint:performance", {:performance_metric, performance_event})
 
-      Logger.debug("[RealTimeExecutorIntegration] Performance metric: #{tool_slug} - #{inspect(metrics)}")
+      Logger.debug(
+        "[RealTimeExecutorIntegration] Performance metric: #{tool_slug} - #{inspect(metrics)}"
+      )
     end
 
     :ok
@@ -448,13 +468,14 @@ defmodule PrismaticOsintCore.RealTimeExecutorIntegration do
       "osint:tool:execution:global"
     ]
 
-    event_key = case event.event do
-      :tool_execution_started -> :tool_execution_started
-      :tool_execution_completed -> :tool_completion
-      :tool_execution_failed -> :tool_failure
-      :tool_execution_timeout -> :tool_timeout
-      _ -> :tool_event
-    end
+    event_key =
+      case event.event do
+        :tool_execution_started -> :tool_execution_started
+        :tool_execution_completed -> :tool_completion
+        :tool_execution_failed -> :tool_failure
+        :tool_execution_timeout -> :tool_timeout
+        _ -> :tool_event
+      end
 
     for topic <- topics do
       PubSub.broadcast(@pubsub, topic, {event_key, event})

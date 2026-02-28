@@ -142,10 +142,11 @@ defmodule PrismaticOsintCore.InvestigationOrchestrator do
       description: Map.get(params, :description),
       status: :initialized,
       priority: :normal,
-      metadata: Map.get(params, :metadata, %{
-        tool_slugs: params.tool_slugs,
-        started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
-      }),
+      metadata:
+        Map.get(params, :metadata, %{
+          tool_slugs: params.tool_slugs,
+          started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+        }),
       tags: ["osint", "investigation", to_string(identifier_type)]
     }
 
@@ -207,13 +208,14 @@ defmodule PrismaticOsintCore.InvestigationOrchestrator do
       Phoenix.PubSub.broadcast(
         @pubsub,
         "osint:investigation:#{case_record.id}",
-        {:investigation_complete, %{
-          case_id: case_record.id,
-          run_id: run.id,
-          completed: completed_count,
-          failed: failed_count,
-          total: total
-        }}
+        {:investigation_complete,
+         %{
+           case_id: case_record.id,
+           run_id: run.id,
+           completed: completed_count,
+           failed: failed_count,
+           total: total
+         }}
       )
     end)
 
@@ -316,8 +318,8 @@ defmodule PrismaticOsintCore.InvestigationOrchestrator do
 
     summary =
       "OSINT investigation for '#{case_record.identifier}' completed. " <>
-      "#{completed}/#{total} tools succeeded, #{failed} failed. " <>
-      "Tools used: #{tool_names}."
+        "#{completed}/#{total} tools succeeded, #{failed} failed. " <>
+        "Tools used: #{tool_names}."
 
     report_data = Investigations.synthesize_report_data(run.id)
 
@@ -334,12 +336,13 @@ defmodule PrismaticOsintCore.InvestigationOrchestrator do
       run_id: run.id,
       summary: summary,
       sections: sections,
-      sources: Enum.map(successful_results, fn r ->
-        %{
-          "type" => r.agent_id,
-          "timestamp" => DateTime.to_iso8601(r.inserted_at)
-        }
-      end),
+      sources:
+        Enum.map(successful_results, fn r ->
+          %{
+            "type" => r.agent_id,
+            "timestamp" => DateTime.to_iso8601(r.inserted_at)
+          }
+        end),
       risk_assessment: report_data.risk_assessment,
       evidence: report_data.evidence
     })

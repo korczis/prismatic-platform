@@ -287,19 +287,20 @@ defmodule PrismaticOsintCore.RealTimeSync do
 
     Logger.info("[RealTimeSync] Initialized real-time state synchronization")
 
-    {:ok, %{
-      opts: opts,
-      subscriptions: %{},
-      active_runs: %{},
-      active_investigations: %{},
-      agent_coordinators: %{},
-      stats: %{
-        broadcasts_sent: 0,
-        events_processed: 0,
-        active_sessions: 0,
-        last_cleanup: DateTime.utc_now()
-      }
-    }}
+    {:ok,
+     %{
+       opts: opts,
+       subscriptions: %{},
+       active_runs: %{},
+       active_investigations: %{},
+       agent_coordinators: %{},
+       stats: %{
+         broadcasts_sent: 0,
+         events_processed: 0,
+         active_sessions: 0,
+         last_cleanup: DateTime.utc_now()
+       }
+     }}
   end
 
   @impl GenServer
@@ -309,6 +310,7 @@ defmodule PrismaticOsintCore.RealTimeSync do
       {:ok, run} ->
         # Broadcast to run-specific topic
         run_topic = "osint:run:#{run_id}"
+
         progress_event = %{
           event: :progress,
           run_id: run_id,
@@ -327,15 +329,17 @@ defmodule PrismaticOsintCore.RealTimeSync do
         PubSub.broadcast(@pubsub, "osint:tool:execution:global", {:tool_progress, progress_event})
 
         # Update state tracking
-        updated_runs = Map.put(state.active_runs, run_id, %{
-          tool_slug: run.tool_slug,
-          last_progress: progress_data,
-          last_update: DateTime.utc_now()
-        })
+        updated_runs =
+          Map.put(state.active_runs, run_id, %{
+            tool_slug: run.tool_slug,
+            last_progress: progress_data,
+            last_update: DateTime.utc_now()
+          })
 
-        updated_stats = %{state.stats |
-          broadcasts_sent: state.stats.broadcasts_sent + 3,
-          events_processed: state.stats.events_processed + 1
+        updated_stats = %{
+          state.stats
+          | broadcasts_sent: state.stats.broadcasts_sent + 3,
+            events_processed: state.stats.events_processed + 1
         }
 
         {:noreply, %{state | active_runs: updated_runs, stats: updated_stats}}
@@ -373,9 +377,10 @@ defmodule PrismaticOsintCore.RealTimeSync do
         # Remove from active runs tracking
         updated_runs = Map.delete(state.active_runs, run_id)
 
-        updated_stats = %{state.stats |
-          broadcasts_sent: state.stats.broadcasts_sent + length(topics),
-          events_processed: state.stats.events_processed + 1
+        updated_stats = %{
+          state.stats
+          | broadcasts_sent: state.stats.broadcasts_sent + length(topics),
+            events_processed: state.stats.events_processed + 1
         }
 
         {:noreply, %{state | active_runs: updated_runs, stats: updated_stats}}
@@ -389,7 +394,10 @@ defmodule PrismaticOsintCore.RealTimeSync do
   @impl GenServer
   def handle_cast({:sync_investigation_state, investigation_id, new_state}, state) do
     # Store investigation state
-    :ets.insert(@sync_state_table, {:investigation, investigation_id, new_state, DateTime.utc_now()})
+    :ets.insert(
+      @sync_state_table,
+      {:investigation, investigation_id, new_state, DateTime.utc_now()}
+    )
 
     # Broadcast state update
     state_event = %{
@@ -409,14 +417,16 @@ defmodule PrismaticOsintCore.RealTimeSync do
     end
 
     # Update tracking
-    updated_investigations = Map.put(state.active_investigations, investigation_id, %{
-      last_state: new_state,
-      last_update: DateTime.utc_now()
-    })
+    updated_investigations =
+      Map.put(state.active_investigations, investigation_id, %{
+        last_state: new_state,
+        last_update: DateTime.utc_now()
+      })
 
-    updated_stats = %{state.stats |
-      broadcasts_sent: state.stats.broadcasts_sent + length(topics),
-      events_processed: state.stats.events_processed + 1
+    updated_stats = %{
+      state.stats
+      | broadcasts_sent: state.stats.broadcasts_sent + length(topics),
+        events_processed: state.stats.events_processed + 1
     }
 
     {:noreply, %{state | active_investigations: updated_investigations, stats: updated_stats}}
@@ -425,7 +435,10 @@ defmodule PrismaticOsintCore.RealTimeSync do
   @impl GenServer
   def handle_cast({:coordinate_agents, agent_type, coordination_data}, state) do
     # Store agent coordination data
-    :ets.insert(@agent_coord_table, {:agent_coord, agent_type, coordination_data, DateTime.utc_now()})
+    :ets.insert(
+      @agent_coord_table,
+      {:agent_coord, agent_type, coordination_data, DateTime.utc_now()}
+    )
 
     # Broadcast agent coordination
     coord_event = %{
@@ -445,14 +458,16 @@ defmodule PrismaticOsintCore.RealTimeSync do
     end
 
     # Update tracking
-    updated_coordinators = Map.put(state.agent_coordinators, agent_type, %{
-      last_coordination: coordination_data,
-      last_update: DateTime.utc_now()
-    })
+    updated_coordinators =
+      Map.put(state.agent_coordinators, agent_type, %{
+        last_coordination: coordination_data,
+        last_update: DateTime.utc_now()
+      })
 
-    updated_stats = %{state.stats |
-      broadcasts_sent: state.stats.broadcasts_sent + length(topics),
-      events_processed: state.stats.events_processed + 1
+    updated_stats = %{
+      state.stats
+      | broadcasts_sent: state.stats.broadcasts_sent + length(topics),
+        events_processed: state.stats.events_processed + 1
     }
 
     {:noreply, %{state | agent_coordinators: updated_coordinators, stats: updated_stats}}
@@ -472,11 +487,16 @@ defmodule PrismaticOsintCore.RealTimeSync do
       timestamp: DateTime.utc_now()
     }
 
-    PubSub.broadcast(@pubsub, "osint:session:#{session_id}", {:session_state_update, session_event})
+    PubSub.broadcast(
+      @pubsub,
+      "osint:session:#{session_id}",
+      {:session_state_update, session_event}
+    )
 
-    updated_stats = %{state.stats |
-      broadcasts_sent: state.stats.broadcasts_sent + 1,
-      events_processed: state.stats.events_processed + 1
+    updated_stats = %{
+      state.stats
+      | broadcasts_sent: state.stats.broadcasts_sent + 1,
+        events_processed: state.stats.events_processed + 1
     }
 
     {:noreply, %{state | stats: updated_stats}}
@@ -487,6 +507,7 @@ defmodule PrismaticOsintCore.RealTimeSync do
     case :ets.lookup(@session_state_table, {session_id, component}) do
       [{{^session_id, ^component}, stored_state, _timestamp}] ->
         {:reply, {:ok, stored_state}, state}
+
       [] ->
         {:reply, {:error, :not_found}, state}
     end
@@ -503,14 +524,15 @@ defmodule PrismaticOsintCore.RealTimeSync do
     session_state_size = :ets.info(@session_state_table, :size)
     agent_coord_size = :ets.info(@agent_coord_table, :size)
 
-    extended_stats = Map.merge(state.stats, %{
-      active_runs: active_runs_count,
-      active_investigations: active_investigations_count,
-      active_coordinators: active_coordinators_count,
-      sync_state_entries: sync_state_size,
-      session_state_entries: session_state_size,
-      agent_coord_entries: agent_coord_size
-    })
+    extended_stats =
+      Map.merge(state.stats, %{
+        active_runs: active_runs_count,
+        active_investigations: active_investigations_count,
+        active_coordinators: active_coordinators_count,
+        sync_state_entries: sync_state_size,
+        session_state_entries: session_state_size,
+        agent_coord_entries: agent_coord_size
+      })
 
     {:reply, {:ok, extended_stats}, state}
   end
@@ -532,9 +554,12 @@ defmodule PrismaticOsintCore.RealTimeSync do
 
   defp init_ets_tables do
     tables = [
-      {@sync_state_table, [:set, :public, :named_table, read_concurrency: true, write_concurrency: true]},
-      {@session_state_table, [:set, :public, :named_table, read_concurrency: true, write_concurrency: true]},
-      {@agent_coord_table, [:set, :public, :named_table, read_concurrency: true, write_concurrency: true]}
+      {@sync_state_table,
+       [:set, :public, :named_table, read_concurrency: true, write_concurrency: true]},
+      {@session_state_table,
+       [:set, :public, :named_table, read_concurrency: true, write_concurrency: true]},
+      {@agent_coord_table,
+       [:set, :public, :named_table, read_concurrency: true, write_concurrency: true]}
     ]
 
     for {table_name, table_opts} <- tables do
@@ -542,6 +567,7 @@ defmodule PrismaticOsintCore.RealTimeSync do
         :undefined ->
           :ets.new(table_name, table_opts)
           Logger.debug("[RealTimeSync] Created ETS table: #{table_name}")
+
         _ ->
           Logger.debug("[RealTimeSync] ETS table already exists: #{table_name}")
       end
@@ -556,22 +582,27 @@ defmodule PrismaticOsintCore.RealTimeSync do
     cutoff_time = DateTime.utc_now() |> DateTime.add(-@state_ttl, :millisecond)
 
     # Cleanup sync state table
-    sync_deleted = :ets.select_delete(@sync_state_table, [
-      {{:_, :_, :_, :"$1"}, [{:<, :"$1", cutoff_time}], [true]}
-    ])
+    sync_deleted =
+      :ets.select_delete(@sync_state_table, [
+        {{:_, :_, :_, :"$1"}, [{:<, :"$1", cutoff_time}], [true]}
+      ])
 
     # Cleanup session state table
-    session_deleted = :ets.select_delete(@session_state_table, [
-      {{:_, :_, :"$1"}, [{:<, :"$1", cutoff_time}], [true]}
-    ])
+    session_deleted =
+      :ets.select_delete(@session_state_table, [
+        {{:_, :_, :"$1"}, [{:<, :"$1", cutoff_time}], [true]}
+      ])
 
     # Cleanup agent coordination table
-    agent_deleted = :ets.select_delete(@agent_coord_table, [
-      {{:_, :_, :_, :"$1"}, [{:<, :"$1", cutoff_time}], [true]}
-    ])
+    agent_deleted =
+      :ets.select_delete(@agent_coord_table, [
+        {{:_, :_, :_, :"$1"}, [{:<, :"$1", cutoff_time}], [true]}
+      ])
 
     if sync_deleted + session_deleted + agent_deleted > 0 do
-      Logger.debug("[RealTimeSync] Cleanup completed: #{sync_deleted + session_deleted + agent_deleted} expired entries removed")
+      Logger.debug(
+        "[RealTimeSync] Cleanup completed: #{sync_deleted + session_deleted + agent_deleted} expired entries removed"
+      )
     end
   end
 end
