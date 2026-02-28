@@ -353,10 +353,10 @@ defmodule PrismaticMcp.Cooperation do
 
   @impl true
   def init(_opts) do
-    # Create ETS tables
-    :ets.new(@sessions_table, [:set, :named_table, :public, read_concurrency: true])
-    :ets.new(@envelopes_table, [:bag, :named_table, :public, read_concurrency: true])
-    :ets.new(@turn_state_table, [:set, :named_table, :public, read_concurrency: true])
+    # Create ETS tables (idempotent - reuse if already exists)
+    ensure_table(@sessions_table, [:set, :named_table, :public, read_concurrency: true])
+    ensure_table(@envelopes_table, [:bag, :named_table, :public, read_concurrency: true])
+    ensure_table(@turn_state_table, [:set, :named_table, :public, read_concurrency: true])
 
     Logger.info("MCP Cooperation framework initialized")
 
@@ -408,6 +408,14 @@ defmodule PrismaticMcp.Cooperation do
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
+  end
+
+  @impl true
+  def terminate(_reason, _state) do
+    safe_delete_table(@sessions_table)
+    safe_delete_table(@envelopes_table)
+    safe_delete_table(@turn_state_table)
+    :ok
   end
 
   @impl true
@@ -548,6 +556,19 @@ defmodule PrismaticMcp.Cooperation do
   end
 
   ## Private Functions
+
+  defp ensure_table(name, opts) do
+    case :ets.whereis(name) do
+      :undefined -> :ets.new(name, opts)
+      existing -> existing
+    end
+  end
+
+  defp safe_delete_table(table) do
+    if :ets.whereis(table) != :undefined, do: :ets.delete(table)
+  rescue
+    ArgumentError -> :ok
+  end
 
   defp lookup_session(session_id) do
     case :ets.lookup(@sessions_table, session_id) do

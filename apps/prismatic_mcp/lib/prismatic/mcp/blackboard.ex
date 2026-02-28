@@ -501,30 +501,48 @@ defmodule Prismatic.MCP.Blackboard do
     # Merge configuration
     config = Map.merge(@default_config, Map.new(opts))
 
-    # Create ETS tables
+    # Create ETS tables (idempotent - reuse if already exists)
     main_table =
-      :ets.new(@main_table, [
-        :set,
-        :named_table,
-        :public,
-        read_concurrency: true,
-        write_concurrency: true
-      ])
+      case :ets.whereis(@main_table) do
+        :undefined ->
+          :ets.new(@main_table, [
+            :set,
+            :named_table,
+            :public,
+            read_concurrency: true,
+            write_concurrency: true
+          ])
+
+        existing ->
+          existing
+      end
 
     frame_index =
-      :ets.new(@frame_index, [
-        :set,
-        :named_table,
-        :public,
-        read_concurrency: true
-      ])
+      case :ets.whereis(@frame_index) do
+        :undefined ->
+          :ets.new(@frame_index, [
+            :set,
+            :named_table,
+            :public,
+            read_concurrency: true
+          ])
+
+        existing ->
+          existing
+      end
 
     stats_table =
-      :ets.new(@stats_table, [
-        :set,
-        :named_table,
-        :public
-      ])
+      case :ets.whereis(@stats_table) do
+        :undefined ->
+          :ets.new(@stats_table, [
+            :set,
+            :named_table,
+            :public
+          ])
+
+        existing ->
+          existing
+      end
 
     # Schedule periodic cleanup
     if config.cleanup_interval > 0 do
@@ -664,7 +682,22 @@ defmodule Prismatic.MCP.Blackboard do
     {:noreply, state}
   end
 
+  @impl GenServer
+  def terminate(_reason, _state) do
+    safe_delete_table(@main_table)
+    safe_delete_table(@frame_index)
+    safe_delete_table(@stats_table)
+    :ok
+  end
+
   ## Private Helpers
+
+  defp safe_delete_table(table) do
+    if :ets.whereis(table) != :undefined, do: :ets.delete(table)
+  rescue
+    ArgumentError -> :ok
+  end
+
 
   defp do_put(state, frame, key, value, opts) do
     # Check limits

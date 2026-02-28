@@ -2282,12 +2282,24 @@ defmodule PrismaticWeb.Router do
       # Developer Tools - Coverage, Docs, Tests, Benchmarks
       live_session :dev_tools, layout: {PrismaticWeb.Layouts, :app} do
         live "/tools", PrismaticWeb.DevTools.DashboardLive, :index
+
+        # Documentation - SEO-friendly hierarchical routes
+        live "/docs", PrismaticWeb.DevTools.Docs.IndexLive, :index
+        live "/docs/:app", PrismaticWeb.DevTools.Docs.IndexLive, :app
+        live "/docs/:app/:module", PrismaticWeb.DevTools.Docs.ModuleLive, :show
+
+        # Coverage
         live "/coverage", PrismaticWeb.DevTools.Coverage.IndexLive, :index
         live "/coverage/:app", PrismaticWeb.DevTools.Coverage.AppLive, :show
         live "/coverage/:app/:module", PrismaticWeb.DevTools.Coverage.ModuleLive, :show
-        live "/docs", PrismaticWeb.DevTools.Docs.IndexLive, :index
+
+        # Tests
         live "/tests", PrismaticWeb.DevTools.Tests.IndexLive, :index
+        live "/tests/:app", PrismaticWeb.DevTools.Tests.IndexLive, :app
+
+        # Benchmarks
         live "/benchmarks", PrismaticWeb.DevTools.Benchmarks.IndexLive, :index
+        live "/benchmarks/:app", PrismaticWeb.DevTools.Benchmarks.IndexLive, :app
       end
     end
   end

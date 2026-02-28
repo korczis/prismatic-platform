@@ -156,7 +156,14 @@ defmodule Prismatic.MCP.Capability do
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
-    table = :ets.new(@table_name, [:named_table, :public, :set, {:read_concurrency, true}])
+    table =
+      case :ets.whereis(@table_name) do
+        :undefined ->
+          :ets.new(@table_name, [:named_table, :public, :set, {:read_concurrency, true}])
+
+        existing ->
+          existing
+      end
 
     state = %{
       table: table
@@ -165,6 +172,12 @@ defmodule Prismatic.MCP.Capability do
     Logger.info("MCP Capability Registry started")
 
     {:ok, state}
+  end
+
+  @impl true
+  def terminate(_reason, _state) do
+    safe_delete_table(@table_name)
+    :ok
   end
 
   @impl true
@@ -239,6 +252,12 @@ defmodule Prismatic.MCP.Capability do
   end
 
   # Private Helpers
+
+  defp safe_delete_table(table) do
+    if :ets.whereis(table) != :undefined, do: :ets.delete(table)
+  rescue
+    ArgumentError -> :ok
+  end
 
   defp validate_capability(capability) do
     cond do

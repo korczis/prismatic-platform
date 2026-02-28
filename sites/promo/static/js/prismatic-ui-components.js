@@ -10,7 +10,6 @@ class PrismaticUIComponents {
   }
 
   initialize() {
-    console.log('🎯 Initializing Prismatic UI Components...');
     this.setupSecurityRatingCard();
     this.setupIntelligenceGrid();
     this.setupRiskHeatmap();
@@ -379,47 +378,38 @@ class PrismaticUIComponents {
 
   // Interactive methods
   exportSecurityReport(domain) {
-    console.log('🔒 Exporting security report for:', domain);
     this.showNotification(`Security report for ${domain} exported successfully!`, 'success');
   }
 
   scheduleRescan(domain) {
-    console.log('🔄 Scheduling rescan for:', domain);
     this.showNotification(`Rescan scheduled for ${domain}`, 'info');
   }
 
   filterIntelligenceGrid(type) {
-    console.log('🔍 Filtering intelligence grid by:', type);
     this.showNotification(`Filtering by ${type}`, 'info');
   }
 
   exportIntelligenceData() {
-    console.log('📊 Exporting intelligence data...');
     this.showNotification('Intelligence data exported!', 'success');
   }
 
   showIndicatorDetails(indicator) {
-    console.log('🔍 Showing details for:', indicator);
     this.showNotification(`Loading details for ${indicator}...`, 'info');
   }
 
   analyzeIndicator(indicator) {
-    console.log('🔬 Analyzing indicator:', indicator);
     this.showNotification(`Analysis started for ${indicator}`, 'info');
   }
 
   generateRiskReport() {
-    console.log('📋 Generating risk report...');
     this.showNotification('Risk report generated!', 'success');
   }
 
   exportGraphData() {
-    console.log('📤 Exporting graph data...');
     this.showNotification('Graph data exported!', 'success');
   }
 
   switchFramework(framework) {
-    console.log('🔄 Switching to framework:', framework);
     this.showNotification(`Switched to ${framework} examples`, 'info');
   }
 

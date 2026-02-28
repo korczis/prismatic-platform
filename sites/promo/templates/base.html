@@ -747,13 +747,20 @@
     <script src="/js/glossary-hover-system.js"></script>
 
     <!-- Flowbite JS -->
-    <script src="/js/vendor/flowbite.min.js"></script>
+    <script src="/js/vendor/flowbite.min.js" defer></script>
 
     <!-- Code Copy Buttons -->
-    <script src="/js/code-copy.js"></script>
+    <script src="/js/code-copy.js" defer></script>
 
-    <!-- Chart.js (for distribution charts on detail pages) -->
-    <script src="/js/vendor/chart.umd.min.js"></script>
+    <!-- Chart.js (loaded on-demand only when charts are present) -->
+    <script>
+        if (document.querySelector('[data-chart], .chart-container, canvas.chart')) {
+            var s = document.createElement('script');
+            s.src = '/js/vendor/chart.umd.min.js';
+            s.defer = true;
+            document.body.appendChild(s);
+        }
+    </script>
 
     <!-- Mermaid.js Initialization (on-demand) -->
     <script src="/js/mermaid-init.js" defer></script>

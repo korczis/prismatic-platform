@@ -350,6 +350,15 @@
     initializeGlossarySystem();
   }
 
+  // Fallback: retry after DOMContentLoaded in case alpine:init was missed
+  document.addEventListener('DOMContentLoaded', function () {
+    setTimeout(function () {
+      if (!initialized && window.Alpine) {
+        initializeGlossarySystem();
+      }
+    }, 100);
+  });
+
   // Expose internals for testing and debugging
   window.GlossarySystem.component = glossaryHoverComponent;
   window.GlossarySystem.reinitialize = function () {

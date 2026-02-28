@@ -148,7 +148,14 @@ defmodule Prismatic.MCP.Cache do
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
-    table = :ets.new(@table_name, [:named_table, :public, :set, {:read_concurrency, true}])
+    table =
+      case :ets.whereis(@table_name) do
+        :undefined ->
+          :ets.new(@table_name, [:named_table, :public, :set, {:read_concurrency, true}])
+
+        existing ->
+          existing
+      end
 
     # Schedule periodic cleanup
     schedule_cleanup()
@@ -247,7 +254,19 @@ defmodule Prismatic.MCP.Cache do
     {:noreply, state}
   end
 
+  @impl true
+  def terminate(_reason, _state) do
+    safe_delete_table(@table_name)
+    :ok
+  end
+
   # Private Helpers
+
+  defp safe_delete_table(table) do
+    if :ets.whereis(table) != :undefined, do: :ets.delete(table)
+  rescue
+    ArgumentError -> :ok
+  end
 
   defp get_cached(key, type) do
     case :ets.lookup(@table_name, key) do

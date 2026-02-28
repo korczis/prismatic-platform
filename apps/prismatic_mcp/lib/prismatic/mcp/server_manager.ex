@@ -69,10 +69,18 @@ defmodule Prismatic.MCP.ServerManager do
 
   # GenServer Callbacks
 
+  @table_name :mcp_servers
+
   @impl true
   def init(_opts) do
-    # Initialize ETS table for server state tracking
-    :ets.new(:mcp_servers, [:named_table, :set, :public, read_concurrency: true])
+    # Initialize ETS table for server state tracking (idempotent)
+    case :ets.whereis(@table_name) do
+      :undefined ->
+        :ets.new(@table_name, [:named_table, :set, :public, read_concurrency: true])
+
+      _existing ->
+        :ok
+    end
 
     # Load initial server configurations
     load_server_configurations()
@@ -81,9 +89,17 @@ defmodule Prismatic.MCP.ServerManager do
   end
 
   @impl true
+  def terminate(_reason, _state) do
+    if :ets.whereis(@table_name) != :undefined, do: :ets.delete(@table_name)
+    :ok
+  rescue
+    ArgumentError -> :ok
+  end
+
+  @impl true
   def handle_call(:list_servers, _from, state) do
     servers =
-      :ets.tab2list(:mcp_servers)
+      :ets.tab2list(@table_name)
       |> Enum.map(fn {name, config} ->
         Map.merge(%{name: name}, config)
       end)
@@ -93,7 +109,7 @@ defmodule Prismatic.MCP.ServerManager do
 
   @impl true
   def handle_call({:get_server_status, server_name}, _from, state) do
-    case :ets.lookup(:mcp_servers, server_name) do
+    case :ets.lookup(@table_name, server_name) do
       [{^server_name, config}] ->
         {:reply, {:ok, config}, state}
 
@@ -191,7 +207,7 @@ defmodule Prismatic.MCP.ServerManager do
                 restart_count: 0
               }
 
-              :ets.insert(:mcp_servers, {name, server_config})
+              :ets.insert(@table_name, {name, server_config})
             end)
 
             Logger.info("Loaded #{map_size(servers)} MCP server configurations")
@@ -230,7 +246,7 @@ defmodule Prismatic.MCP.ServerManager do
         restart_count: 0
       }
 
-      :ets.insert(:mcp_servers, {name, server_config})
+      :ets.insert(@table_name, {name, server_config})
     end)
 
     Logger.info("Created default MCP server configuration")
@@ -312,7 +328,7 @@ defmodule Prismatic.MCP.ServerManager do
   end
 
   defp get_server_pid(server_name) do
-    case :ets.lookup(:mcp_servers, server_name) do
+    case :ets.lookup(@table_name, server_name) do
       [{^server_name, config}] ->
         case Map.get(config, :pid) do
           nil -> {:error, :not_running}
@@ -325,14 +341,14 @@ defmodule Prismatic.MCP.ServerManager do
   end
 
   defp get_server_config(server_name) do
-    case :ets.lookup(:mcp_servers, server_name) do
+    case :ets.lookup(@table_name, server_name) do
       [{^server_name, config}] -> {:ok, config}
       [] -> {:error, :server_not_found}
     end
   end
 
   defp update_server_status(server_name, status, updates) do
-    case :ets.lookup(:mcp_servers, server_name) do
+    case :ets.lookup(@table_name, server_name) do
       [{^server_name, config}] ->
         updated_config =
           config
@@ -340,7 +356,7 @@ defmodule Prismatic.MCP.ServerManager do
           |> Map.merge(updates)
           |> Map.put(:last_updated, DateTime.utc_now())
 
-        :ets.insert(:mcp_servers, {server_name, updated_config})
+        :ets.insert(@table_name, {server_name, updated_config})
 
       [] ->
         Logger.error("Attempted to update status for unknown server: #{server_name}")

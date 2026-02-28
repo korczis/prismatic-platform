@@ -420,6 +420,12 @@ defmodule Prismatic.MCP.Context do
   end
 
   @impl true
+  def terminate(_reason, _state) do
+    safe_delete_table(@table_name)
+    :ok
+  end
+
+  @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:cleanup, state) do
     # Remove expired entries
@@ -450,6 +456,12 @@ defmodule Prismatic.MCP.Context do
   end
 
   # Private Helpers
+
+  defp safe_delete_table(table) do
+    if :ets.whereis(table) != :undefined, do: :ets.delete(table)
+  rescue
+    ArgumentError -> :ok
+  end
 
   defp expired?(%{expires_at: nil}), do: false
 
