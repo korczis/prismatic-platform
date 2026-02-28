@@ -53,4 +53,12 @@ else
     echo "[Project Synapse Hook] No relevant changes detected. Skipping sync."
 fi
 
+# GitLab issue linking: analyze commit and link to referenced issues
+# Runs in background to avoid blocking git operations
+COMMIT_HASH=$(git rev-parse HEAD)
+if command -v mix &> /dev/null; then
+    mix gitlab.link_commit "$COMMIT_HASH" &>/dev/null &
+    disown 2>/dev/null
+fi
+
 exit 0

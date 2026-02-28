@@ -18,7 +18,9 @@ defmodule Prismatic.GitLab.Supervisor do
     TokenCoordinator,
     BoundedCoordinator,
     SecureSessionStore,
-    Orchestrator
+    Orchestrator,
+    TimeTracker,
+    MilestoneAutomator
   }
 
   def start_link(opts \\ []) do
@@ -34,7 +36,11 @@ defmodule Prismatic.GitLab.Supervisor do
       {SecureSessionStore, []},
 
       # Main GitLab Orchestrator (depends on coordinators above)
-      {Orchestrator, []}
+      {Orchestrator, []},
+
+      # Time tracking and milestone automation
+      {TimeTracker, []},
+      {MilestoneAutomator, []}
     ]
 
     # :one_for_one - Independent failure isolation
