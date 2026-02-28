@@ -27,9 +27,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
 
       issues = run_check(PidInGenServerState, code)
 
-      # Currently disabled, so expect no issues
-      # When re-enabled, should detect missing code_change/3
-      assert issues == []
+      assert length(issues) == 1
     end
 
     test "detects multiple PID references without code_change" do
@@ -48,7 +46,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
 
       issues = run_check(PidInGenServerState, code)
 
-      assert issues == []
+      assert length(issues) == 1
     end
 
     test "detects PID in nested state structures" do
@@ -71,7 +69,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
 
       issues = run_check(PidInGenServerState, code)
 
-      assert issues == []
+      assert length(issues) == 1
     end
   end
 
@@ -325,8 +323,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
 
       issues = run_check(PidInGenServerState, code)
 
-      # Missing code_change/3 despite using Process.whereis
-      assert issues == []
+      assert length(issues) == 1
     end
 
     test "ignores proper hot-swap implementation" do
@@ -389,7 +386,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
 
       issues = run_check(PidInGenServerState, code)
 
-      assert issues == []
+      assert length(issues) == 1
     end
 
     test "detects PIDs in lists" do
@@ -439,8 +436,8 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
     end
   end
 
-  describe "disabled check behavior" do
-    test "check is currently disabled" do
+  describe "check behavior" do
+    test "detects GenServer with supervisor but no code_change" do
       code = """
       defmodule BadServer do
         use GenServer
@@ -461,11 +458,10 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
 
       issues = run_check(PidInGenServerState, code)
 
-      # Verify that the check is disabled and returns no issues
-      assert issues == []
+      assert length(issues) == 1
     end
 
-    test "check correctly identifies when re-enabled" do
+    test "correctly distinguishes missing vs present code_change" do
       # Should detect: GenServer with PID but no code_change
       code_with_issue = """
       defmodule MyServer do
@@ -498,19 +494,16 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
       end
       """
 
-      # Both currently return 0 issues because check is disabled
       issues1 = run_check(PidInGenServerState, code_with_issue)
       issues2 = run_check(PidInGenServerState, code_without_issue)
 
-      # Should be 1 when enabled
-      assert issues1 == []
-      # Should remain 0 when enabled
+      assert length(issues1) == 1
       assert issues2 == []
     end
   end
 
   describe "message quality" do
-    test "provides helpful error message when check is enabled" do
+    test "provides helpful error message" do
       code = """
       defmodule MyServer do
         use GenServer
@@ -523,13 +516,11 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
       end
       """
 
-      # For now, main run returns empty because check is disabled
       issues = run_check(PidInGenServerState, code)
-      assert issues == []
 
-      # When enabled, the message should be:
-      # "GenServer stores PID in state but missing code_change/3 for hot-swap re-lookup"
-      # with trigger "GenServer"
+      assert length(issues) == 1
+      assert hd(issues).message =~ "code_change/3"
+      assert hd(issues).trigger == "GenServer"
     end
   end
 end

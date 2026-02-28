@@ -18,9 +18,7 @@ defmodule Credo.Check.Regression.MissingLoggerRequireTest do
 
       issues = run_check(MissingLoggerRequire, code)
 
-      # Currently disabled, so expect no issues
-      # When re-enabled, should expect 1 issue
-      assert issues == []
+      assert length(issues) == 1
     end
 
     test "detects Logger.debug without require" do
@@ -34,7 +32,7 @@ defmodule Credo.Check.Regression.MissingLoggerRequireTest do
 
       issues = run_check(MissingLoggerRequire, code)
 
-      assert issues == []
+      assert length(issues) == 1
     end
 
     test "detects Logger.warn without require" do
@@ -48,7 +46,7 @@ defmodule Credo.Check.Regression.MissingLoggerRequireTest do
 
       issues = run_check(MissingLoggerRequire, code)
 
-      assert issues == []
+      assert length(issues) == 1
     end
 
     test "detects Logger.error without require" do
@@ -62,7 +60,7 @@ defmodule Credo.Check.Regression.MissingLoggerRequireTest do
 
       issues = run_check(MissingLoggerRequire, code)
 
-      assert issues == []
+      assert length(issues) == 1
     end
 
     test "detects multiple Logger calls without require" do
@@ -81,8 +79,8 @@ defmodule Credo.Check.Regression.MissingLoggerRequireTest do
 
       issues = run_check(MissingLoggerRequire, code)
 
-      # Should only detect one issue per module, not per Logger call
-      assert issues == []
+      # Only one issue per module, not per Logger call
+      assert length(issues) == 1
     end
   end
 
@@ -155,11 +153,10 @@ defmodule Credo.Check.Regression.MissingLoggerRequireTest do
 
       issues = run_check(MissingLoggerRequire, code)
 
-      # Should detect issue in InnerModule
-      assert issues == []
+      assert length(issues) == 1
     end
 
-    test "ignores Logger in nested modules with outer require" do
+    test "detects Logger in nested modules despite outer require" do
       code = """
       defmodule OuterModule do
         require Logger
@@ -174,8 +171,8 @@ defmodule Credo.Check.Regression.MissingLoggerRequireTest do
 
       issues = run_check(MissingLoggerRequire, code)
 
-      # Outer require should cover inner modules
-      assert issues == []
+      # InnerModule's own scope does not include OuterModule's require
+      assert length(issues) == 1
     end
 
     test "ignores Logger in nested modules with inner require" do
@@ -258,7 +255,7 @@ defmodule Credo.Check.Regression.MissingLoggerRequireTest do
 
       issues = run_check(MissingLoggerRequire, code)
 
-      assert issues == []
+      assert length(issues) == 1
     end
 
     test "detects Logger in pattern matching" do
@@ -276,7 +273,7 @@ defmodule Credo.Check.Regression.MissingLoggerRequireTest do
 
       issues = run_check(MissingLoggerRequire, code)
 
-      assert issues == []
+      assert length(issues) == 1
     end
   end
 
@@ -292,7 +289,7 @@ defmodule Credo.Check.Regression.MissingLoggerRequireTest do
 
       issues = run_check(MissingLoggerRequire, code)
 
-      assert issues == []
+      assert length(issues) == 1
     end
 
     test "detects Logger call with function result" do
@@ -308,7 +305,7 @@ defmodule Credo.Check.Regression.MissingLoggerRequireTest do
 
       issues = run_check(MissingLoggerRequire, code)
 
-      assert issues == []
+      assert length(issues) == 1
     end
 
     test "detects Logger call in pipe" do
@@ -328,13 +325,12 @@ defmodule Credo.Check.Regression.MissingLoggerRequireTest do
 
       issues = run_check(MissingLoggerRequire, code)
 
-      assert issues == []
+      assert length(issues) == 1
     end
   end
 
   describe "message quality" do
-    test "provides helpful error message when check is enabled" do
-      # Test the expected message format when check is re-enabled
+    test "provides helpful error message" do
       code = """
       defmodule MyModule do
         def test do
@@ -343,22 +339,20 @@ defmodule Credo.Check.Regression.MissingLoggerRequireTest do
       end
       """
 
-      # For now, main run returns empty because check is disabled
       issues = run_check(MissingLoggerRequire, code)
-      assert issues == []
 
-      # When enabled, the message should be:
-      # "Module uses Logger but missing `require Logger` statement"
-      # with trigger "Logger"
+      assert length(issues) == 1
+      assert hd(issues).message =~ "require Logger"
+      assert hd(issues).trigger == "Logger"
     end
   end
 
-  describe "disabled check behavior" do
-    test "check is currently disabled" do
+  describe "check behavior" do
+    test "detects Logger usage without require" do
       code = """
       defmodule MyModule do
         def bad_usage do
-          Logger.info("This should trigger when enabled")
+          Logger.info("This should trigger")
           Logger.error("Multiple calls without require")
         end
       end
@@ -366,14 +360,10 @@ defmodule Credo.Check.Regression.MissingLoggerRequireTest do
 
       issues = run_check(MissingLoggerRequire, code)
 
-      # Verify that the check is disabled and returns no issues
-      assert issues == []
+      assert length(issues) == 1
     end
 
-    test "check correctly identifies when re-enabled" do
-      # Test that the logic would work when fixed
-      # This documents the expected behavior for when the check is re-enabled
-
+    test "correctly distinguishes missing vs present require" do
       # Should detect: Logger usage without require
       code_with_issue = """
       defmodule MyModule do
@@ -394,13 +384,10 @@ defmodule Credo.Check.Regression.MissingLoggerRequireTest do
       end
       """
 
-      # Both currently return 0 issues because check is disabled
       issues1 = run_check(MissingLoggerRequire, code_with_issue)
       issues2 = run_check(MissingLoggerRequire, code_without_issue)
 
-      # Should be 1 when enabled
-      assert issues1 == []
-      # Should remain 0 when enabled
+      assert length(issues1) == 1
       assert issues2 == []
     end
   end

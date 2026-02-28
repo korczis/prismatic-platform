@@ -1,4 +1,44 @@
 defmodule SparklineWeb.AppAnalyzeController do
+  @moduledoc """
+  Primary analysis endpoint controller for Sparkline content analysis SaaS.
+
+  Handles content analysis requests including text analysis, image processing, and
+  multi-modal content evaluation. Provides the main API endpoint for Sparkline's
+  sophisticated virality analysis, engagement scoring, and security assessment
+  capabilities.
+
+  ## Supported Analysis Types
+
+  - **Text Analysis**: Epistemic analysis with Monte Carlo uncertainty quantification
+  - **Image Analysis**: Multi-provider vision analysis with security scanning
+  - **Multi-Modal Content**: Combined text + image analysis with comprehensive scoring
+  - **Security Assessment**: Content safety evaluation and risk scoring
+  - **Virality Prediction**: Engagement and viral potential scoring
+
+  ## Analysis Modes
+
+  - **Lite Mode**: Fast algorithmic analysis for high-volume use cases
+  - **Pro Mode**: Full ML analysis with Monte Carlo simulations and confidence intervals
+  - **Dual Mode**: A/B comparison analysis for content optimization
+
+  ## Request Handling
+
+  The controller supports multiple input formats:
+  - JSON-based text analysis requests
+  - Multipart form uploads for image analysis
+  - Combined text + image requests for comprehensive analysis
+  - Batch analysis requests for multiple content items
+
+  ## Authentication & Authorization
+
+  Integrates with Sparkline's multi-tenant authentication system, supporting
+  API key authentication, workspace-based authorization, and usage quota enforcement.
+
+  This controller serves as the primary entry point for all Sparkline analysis
+  operations and implements comprehensive request validation, security checks,
+  and response formatting.
+  """
+
   use SparklineWeb, :controller
 
   alias Sparkline.Analysis.{Input, Analyzer, Analysis}

@@ -58,7 +58,7 @@ defmodule Credo.Check.Regression.UnusedAlias do
 
   defp extract_aliases_and_ast(source_file) do
     aliases = Credo.Code.prewalk(source_file, &collect_aliases(&1, &2), [])
-    {:ok, ast} = SourceFile.ast(source_file)
+    ast = SourceFile.ast(source_file)
     {aliases, ast}
   end
 

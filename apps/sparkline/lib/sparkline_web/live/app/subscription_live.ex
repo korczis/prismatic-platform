@@ -1,4 +1,40 @@
 defmodule SparklineWeb.App.SubscriptionLive do
+  @moduledoc """
+  LiveView component for managing Sparkline SaaS subscriptions and billing.
+
+  Provides comprehensive subscription management interface for the Sparkline content
+  analysis SaaS platform, including plan selection, billing history, payment method
+  management, and subscription lifecycle operations (upgrade/downgrade/cancellation).
+
+  ## Features
+
+  - **Multi-Provider Billing**: Supports Stripe, LemonSqueezy, and Dodo payment providers
+  - **Real-time Updates**: Live subscription status and billing information
+  - **Plan Management**: Interactive plan comparison and subscription changes
+  - **Usage Monitoring**: Credit balance tracking and usage analytics
+  - **Invoice History**: Complete billing history with downloadable invoices
+  - **Payment Methods**: Credit card management and payment method updates
+  - **Workspace Integration**: Multi-tenant subscription management per workspace
+
+  ## Subscription States
+
+  - `active` - Subscription is current and services are available
+  - `past_due` - Payment failed, retry period active
+  - `canceled` - Subscription cancelled, services disabled at period end
+  - `unpaid` - Payment failed beyond retry period, services suspended
+  - `trialing` - Free trial period active
+
+  ## Billing Providers
+
+  The component integrates with multiple billing providers through the unified
+  `Sparkline.Billing.LedgerIntegration` interface, supporting provider-specific
+  features while maintaining a consistent user experience.
+
+  This component serves as the primary interface for subscription management,
+  handling both self-service operations and administrative billing functions
+  within the Sparkline SaaS platform.
+  """
+
   use SparklineWeb, :live_view
 
   alias Sparkline.Billing

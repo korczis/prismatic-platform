@@ -22,9 +22,7 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
 
       issues = run_check(MissingErrorHandling, code)
 
-      # Currently disabled, so expect no issues
-      # When re-enabled, should expect 1 issue
-      assert issues == []
+      assert length(issues) == 1
     end
 
     test "detects silent rescue with pattern matching" do
@@ -42,7 +40,7 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
 
       issues = run_check(MissingErrorHandling, code)
 
-      assert issues == []
+      assert length(issues) == 1
     end
 
     test "detects multiple silent rescue patterns" do
@@ -69,8 +67,7 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
 
       issues = run_check(MissingErrorHandling, code)
 
-      # Should detect multiple silent rescue clauses when enabled
-      assert issues == []
+      assert length(issues) == 2
     end
   end
 
@@ -171,8 +168,7 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
 
       issues = run_check(MissingErrorHandling, code)
 
-      # Should only detect the silent rescue when enabled
-      assert issues == []
+      assert length(issues) == 1
     end
 
     test "handles nested try/rescue blocks" do
@@ -196,8 +192,7 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
 
       issues = run_check(MissingErrorHandling, code)
 
-      # Should detect the silent inner rescue when enabled
-      assert issues == []
+      assert length(issues) == 1
     end
   end
 
@@ -281,14 +276,10 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
 
       issues = run_check(MissingErrorHandling, code)
 
-      # Verify that the check is disabled and returns no issues
-      assert issues == []
+      assert length(issues) == 2
     end
 
-    test "check correctly identifies when re-enabled" do
-      # Test that the logic would work when fixed
-      # This documents the expected behavior for when the check is re-enabled
-
+    test "check correctly identifies silent vs proper handling" do
       # Should detect: Silent rescue
       code_with_issue = """
       defmodule MyModule do
@@ -317,13 +308,10 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
       end
       """
 
-      # Both currently return 0 issues because check is disabled
       issues1 = run_check(MissingErrorHandling, code_with_issue)
       issues2 = run_check(MissingErrorHandling, code_without_issue)
 
-      # Should be 1 when enabled
-      assert issues1 == []
-      # Should remain 0 when enabled
+      assert length(issues1) >= 1
       assert issues2 == []
     end
   end
@@ -343,13 +331,10 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
       end
       """
 
-      # For now, main run returns empty because check is disabled
       issues = run_check(MissingErrorHandling, code)
-      assert issues == []
 
-      # When enabled, the message should be:
-      # "rescue clause should log errors with Logger or reraise them"
-      # with trigger "rescue"
+      assert length(issues) == 1
+      assert hd(issues).message =~ "rescue clause should log errors"
     end
   end
 end

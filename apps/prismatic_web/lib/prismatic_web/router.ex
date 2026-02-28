@@ -1,4 +1,33 @@
 defmodule PrismaticWeb.Router do
+  @moduledoc """
+  Main Phoenix router for the Prismatic Web Interface.
+
+  Defines comprehensive routing for the Prismatic Platform web interface, including:
+  - Real-time LiveView dashboards for system monitoring and analytics
+  - REST API endpoints for programmatic access to platform features
+  - OSINT toolbox interface with 127+ self-registering intelligence adapters
+  - Administrative interfaces for system management and configuration
+  - Authentication and authorization pipelines with RBAC
+  - Integration endpoints for various platform services and external systems
+
+  The router supports multiple authentication methods (session-based, API keys, tracking tokens)
+  and implements comprehensive security measures including rate limiting, CORS handling,
+  and input validation across all endpoints.
+
+  ## Key Route Groups
+
+  - `/` - Public landing pages and marketing content
+  - `/dashboard` - Real-time system monitoring with Chart.js visualizations
+  - `/admin/*` - Administrative interfaces requiring authentication
+  - `/api/*` - REST API endpoints with OpenAPI 3.0 documentation
+  - `/osint/*` - OSINT toolbox interface with dynamic tool execution
+  - `/mycelial/*` - Living intelligence system monitoring and control
+  - `/investigations/*` - Investigation report management and analysis
+  - `/perimeter/*` - External Attack Surface Management (EASM) dashboard
+  - `/hawkeye/*` - Visitor intelligence and behavioral analytics
+  - Various specialized interfaces for quality monitoring, deployment, and diagnostics
+  """
+
   use PrismaticWeb, :router
 
   alias OpenApiSpex.Plug.PutApiSpec

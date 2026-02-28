@@ -16,9 +16,7 @@ defmodule Credo.Check.Regression.MissingModuledocTest do
 
       issues = run_check(MissingModuledoc, code)
 
-      # Currently disabled due to Macro.prewalk infinite loops
-      # When re-enabled, should detect 1 issue
-      assert Enum.empty?(issues)
+      assert length(issues) == 1
     end
 
     test "detects multiple modules without @moduledoc" do
@@ -38,8 +36,7 @@ defmodule Credo.Check.Regression.MissingModuledocTest do
 
       issues = run_check(MissingModuledoc, code)
 
-      # Currently disabled, when re-enabled should detect 3 modules
-      assert Enum.empty?(issues)
+      assert length(issues) == 3
     end
 
     test "detects nested module without @moduledoc" do
@@ -51,8 +48,7 @@ defmodule Credo.Check.Regression.MissingModuledocTest do
 
       issues = run_check(MissingModuledoc, code)
 
-      # Currently disabled, when re-enabled should detect 1 module
-      assert Enum.empty?(issues)
+      assert length(issues) == 1
     end
 
     test "detects deeply nested modules without @moduledoc" do
@@ -64,8 +60,7 @@ defmodule Credo.Check.Regression.MissingModuledocTest do
 
       issues = run_check(MissingModuledoc, code)
 
-      # Currently disabled, when re-enabled should detect 1 module
-      assert Enum.empty?(issues)
+      assert length(issues) == 1
     end
   end
 
@@ -173,8 +168,7 @@ defmodule Credo.Check.Regression.MissingModuledocTest do
       source = create_source_with_path(code, "test/my_module_test.exs")
       issues = MissingModuledoc.run(source, ignore_test_files: false)
 
-      # Currently disabled, when re-enabled should detect test files when configured
-      assert Enum.empty?(issues)
+      assert length(issues) == 1
     end
 
     test "checks non-test files regardless of configuration" do
@@ -187,8 +181,7 @@ defmodule Credo.Check.Regression.MissingModuledocTest do
       source = create_source_with_path(code, "lib/my_module.ex")
       issues = MissingModuledoc.run(source, [])
 
-      # Currently disabled, when re-enabled should detect regular files
-      assert Enum.empty?(issues)
+      assert length(issues) == 1
     end
   end
 
@@ -216,8 +209,7 @@ defmodule Credo.Check.Regression.MissingModuledocTest do
 
       issues = run_check(MissingModuledoc, code)
 
-      # Currently disabled, when re-enabled should detect 2 modules
-      assert Enum.empty?(issues)
+      assert length(issues) == 2
     end
 
     test "handles nested modules with mixed documentation" do
@@ -234,8 +226,7 @@ defmodule Credo.Check.Regression.MissingModuledocTest do
 
       issues = run_check(MissingModuledoc, code)
 
-      # Currently disabled, when re-enabled should detect 1 module
-      assert Enum.empty?(issues)
+      assert length(issues) == 1
     end
   end
 
@@ -248,8 +239,7 @@ defmodule Credo.Check.Regression.MissingModuledocTest do
 
       issues = run_check(MissingModuledoc, code)
 
-      # Currently disabled, when re-enabled should detect 1 module
-      assert Enum.empty?(issues)
+      assert length(issues) == 1
     end
 
     test "handles module with only aliases" do
@@ -261,8 +251,7 @@ defmodule Credo.Check.Regression.MissingModuledocTest do
 
       issues = run_check(MissingModuledoc, code)
 
-      # Currently disabled, when re-enabled should detect 1 module
-      assert Enum.empty?(issues)
+      assert length(issues) == 1
     end
 
     test "handles module with use/import" do
@@ -275,8 +264,7 @@ defmodule Credo.Check.Regression.MissingModuledocTest do
 
       issues = run_check(MissingModuledoc, code)
 
-      # Currently disabled, when re-enabled should detect 1 module
-      assert Enum.empty?(issues)
+      assert length(issues) == 1
     end
 
     test "handles protocol implementations" do
@@ -288,8 +276,7 @@ defmodule Credo.Check.Regression.MissingModuledocTest do
 
       issues = run_check(MissingModuledoc, code)
 
-      # defimpl creates a module, so it should be detected
-      # Currently disabled, when re-enabled may detect issues
+      # defimpl does not use defmodule, so the check does not match it
       assert Enum.empty?(issues)
     end
 
@@ -302,8 +289,7 @@ defmodule Credo.Check.Regression.MissingModuledocTest do
 
       issues = run_check(MissingModuledoc, code)
 
-      # Currently disabled, when re-enabled should detect 1 module
-      assert Enum.empty?(issues)
+      assert length(issues) == 1
     end
 
     test "handles behaviour definitions" do
@@ -315,8 +301,7 @@ defmodule Credo.Check.Regression.MissingModuledocTest do
 
       issues = run_check(MissingModuledoc, code)
 
-      # Currently disabled, when re-enabled should detect 1 module
-      assert Enum.empty?(issues)
+      assert length(issues) == 1
     end
   end
 
@@ -333,8 +318,7 @@ defmodule Credo.Check.Regression.MissingModuledocTest do
 
       issues = run_check(MissingModuledoc, code)
 
-      # Currently disabled, when re-enabled should detect 1 module
-      assert Enum.empty?(issues)
+      assert length(issues) == 1
     end
 
     test "detects Supervisor without @moduledoc" do
@@ -351,8 +335,7 @@ defmodule Credo.Check.Regression.MissingModuledocTest do
 
       issues = run_check(MissingModuledoc, code)
 
-      # Currently disabled, when re-enabled should detect 1 module
-      assert Enum.empty?(issues)
+      assert length(issues) == 1
     end
 
     test "detects Phoenix controller without @moduledoc" do
@@ -364,8 +347,7 @@ defmodule Credo.Check.Regression.MissingModuledocTest do
 
       issues = run_check(MissingModuledoc, code)
 
-      # Currently disabled, when re-enabled should detect 1 module
-      assert Enum.empty?(issues)
+      assert length(issues) == 1
     end
 
     test "detects Phoenix LiveView without @moduledoc" do
@@ -377,8 +359,7 @@ defmodule Credo.Check.Regression.MissingModuledocTest do
 
       issues = run_check(MissingModuledoc, code)
 
-      # Currently disabled, when re-enabled should detect 1 module
-      assert Enum.empty?(issues)
+      assert length(issues) == 1
     end
   end
 
@@ -396,10 +377,9 @@ defmodule Credo.Check.Regression.MissingModuledocTest do
       issues_ignore = MissingModuledoc.run(source, ignore_test_files: true)
       issues_check = MissingModuledoc.run(source, ignore_test_files: false)
 
-      # Currently disabled, all should return 0
       assert issues_default == []
       assert issues_ignore == []
-      assert issues_check == []
+      assert length(issues_check) == 1
     end
   end
 
@@ -413,9 +393,9 @@ defmodule Credo.Check.Regression.MissingModuledocTest do
 
       issues = run_check(MissingModuledoc, code)
 
-      # Currently disabled, when re-enabled should have proper message
-      # Expected: "Module MyModule is missing @moduledoc documentation"
-      assert Enum.empty?(issues)
+      assert length(issues) == 1
+      assert hd(issues).message =~ "MyModule"
+      assert hd(issues).message =~ "missing @moduledoc"
     end
 
     test "includes correct line number" do
@@ -431,8 +411,7 @@ defmodule Credo.Check.Regression.MissingModuledocTest do
 
       issues = run_check(MissingModuledoc, code)
 
-      # Currently disabled, when re-enabled should detect line numbers correctly
-      assert Enum.empty?(issues)
+      assert length(issues) == 2
     end
 
     test "provides correct trigger for nested modules" do
@@ -444,8 +423,8 @@ defmodule Credo.Check.Regression.MissingModuledocTest do
 
       issues = run_check(MissingModuledoc, code)
 
-      # Currently disabled, when re-enabled should have correct trigger
-      assert Enum.empty?(issues)
+      assert length(issues) == 1
+      assert hd(issues).trigger =~ "Outer.Middle.Inner"
     end
   end
 
@@ -467,8 +446,7 @@ defmodule Credo.Check.Regression.MissingModuledocTest do
 
       issues = run_check(MissingModuledoc, code)
 
-      # Currently disabled, when re-enabled should detect 1 module
-      assert Enum.empty?(issues)
+      assert length(issues) == 1
     end
 
     test "handles test helper modules" do
@@ -480,8 +458,7 @@ defmodule Credo.Check.Regression.MissingModuledocTest do
 
       issues = run_check(MissingModuledoc, code)
 
-      # Currently disabled, when re-enabled should detect 1 module
-      assert Enum.empty?(issues)
+      assert length(issues) == 1
     end
   end
 end

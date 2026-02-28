@@ -1,4 +1,38 @@
 defmodule PrismaticWeb.OsintApiController do
+  @moduledoc """
+  REST API controller for OSINT (Open Source Intelligence) operations.
+
+  Provides comprehensive HTTP endpoints for managing and executing OSINT investigations,
+  including integration with 127+ self-registering OSINT adapters and investigation
+  orchestration across multiple intelligence sources.
+
+  ## Key Functionality
+
+  - **Investigation Management**: Create, list, and retrieve OSINT investigation reports
+  - **Report Operations**: Access detailed investigation reports with triple-verification status
+  - **Integration Bridge**: Connects web interface to backend OSINT orchestration system
+  - **Data Persistence**: Interfaces with PrismaticStorage for report storage and retrieval
+  - **Filtering & Pagination**: Advanced filtering by type, status, search terms with pagination
+  - **Error Handling**: Comprehensive error responses via FallbackController
+
+  ## Supported Investigation Types
+
+  - `legal` - Legal entity investigations with court records and regulatory filings
+  - `comprehensive` - Multi-source intelligence gathering across all available adapters
+  - `profile` - Individual person profiling with social media and public records
+  - `email` - Email address investigations with breach data and social associations
+
+  ## Investigation Statuses
+
+  - `pending` - Investigation queued for processing
+  - `running` - Investigation currently executing across adapters
+  - `completed` - Investigation finished with results available
+  - `failed` - Investigation encountered errors during execution
+
+  This controller serves as the primary HTTP API gateway for OSINT capabilities,
+  supporting both web interface interactions and programmatic API access.
+  """
+
   use PrismaticWeb, :controller
 
   alias Prismatic.OSINT.InvestigationOrchestrator

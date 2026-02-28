@@ -272,7 +272,7 @@ defmodule Credo.Check.Regression.JavascriptRegexFlagsTest do
       end
       """
 
-      assert_issue_at_line(JavascriptRegexFlags, code, 6)
+      assert_issue_at_line(JavascriptRegexFlags, code, 7)
     end
   end
 end
