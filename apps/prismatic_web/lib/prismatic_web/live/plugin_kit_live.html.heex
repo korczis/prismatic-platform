@@ -37,7 +37,7 @@
         <p class="text-lg text-gray-400">Everything you need for plugin development</p>
       </div>
 
-      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="grid lg:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for cmd <- @cli_commands do %>
           <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
             <div class="flex items-center justify-between mb-4">
@@ -72,7 +72,7 @@
         <p class="text-lg text-gray-400">Pre-built templates for common intelligence sources</p>
       </div>
 
-      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+      <div class="grid lg:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
         <%= for template <- @adapter_templates do %>
           <div
             class={"p-6 rounded-xl border-2 cursor-pointer transition-all duration-200 #{if @selected_template == template.id, do: "border-#{template.color}-500 bg-#{template.color}-500/10", else: "border-gray-700 bg-gray-800/50 hover:border-gray-600"}"}
@@ -216,7 +216,7 @@
         <p class="text-lg text-gray-400">Comprehensive testing tools built-in</p>
       </div>
 
-      <div class="grid md:grid-cols-3 gap-8">
+      <div class="grid lg:grid-cols-3 gap-8">
         <%= for category <- @testing_features do %>
           <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
             <h3 class="text-xl font-semibold text-white mb-4">{category.category}</h3>
@@ -250,7 +250,7 @@
           <code class="text-emerald-400 bg-gray-950 px-4 py-3 rounded block text-sm">
             prismatic-plugin test --coverage --compliance --performance
           </code>
-          <div class="mt-4 grid md:grid-cols-3 gap-4 text-sm">
+          <div class="mt-4 grid lg:grid-cols-3 gap-4 text-sm">
             <div class="text-gray-400">
               <span class="text-white font-medium">--coverage:</span> Code coverage analysis
             </div>

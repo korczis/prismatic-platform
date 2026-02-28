@@ -46,14 +46,8 @@ defmodule Credo.Check.Regression.PidInGenServerState do
     issue_meta = IssueMeta.for(source_file, params)
 
     if is_genserver_module?(source_file) do
-      result = Credo.Code.prewalk(source_file, {false, false}, &check_genserver(&1, &2))
-
       {has_pid_in_state, has_code_change} =
-        case result do
-          {_ast, {pid, code}} -> {pid, code}
-          [] -> {false, false}
-          _ -> {false, false}
-        end
+        Credo.Code.prewalk(source_file, &check_genserver(&1, &2), {false, false})
 
       if has_pid_in_state and not has_code_change do
         [issue_for(issue_meta)]

@@ -85,7 +85,7 @@
   <%= case @platform_health do %>
     <% %{loading: true} -> %>
       <!-- Loading State -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <%= for _ <- 1..6 do %>
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow animate-pulse">
             <div class="p-6">
@@ -99,7 +99,7 @@
 
     <% %{ok: true, result: health} -> %>
       <!-- Platform Overview Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
         <!-- Overall Score Card -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <div class="flex items-center">

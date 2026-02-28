@@ -9,11 +9,11 @@ defmodule PrismaticWeb.CoreComponents do
   them in any way you want, based on your application growth and needs.
 
   The foundation for styling is Tailwind CSS, a utility-first CSS framework,
-  augmented with daisyUI, a Tailwind CSS plugin that provides UI components
-  and themes. Here are useful references:
+  augmented with Flowbite, a Tailwind CSS component library. Here are useful
+  references:
 
-    * [daisyUI](https://daisyui.com/docs/intro/) - a good place to get
-      started and see the available components.
+    * [Flowbite](https://flowbite.com/docs/getting-started/introduction/) -
+      the component library we use for UI elements.
 
     * [Tailwind CSS](https://tailwindcss.com) - the foundational framework
       we build on. You will use it for layout, sizing, flexbox, grid, and
@@ -60,13 +60,13 @@ defmodule PrismaticWeb.CoreComponents do
       id={@id}
       phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
       role="alert"
-      class="toast toast-top toast-end z-50"
+      class="fixed top-4 right-4 z-50"
       {@rest}
     >
       <div class={[
-        "alert w-80 sm:w-96 max-w-80 sm:max-w-96 text-wrap",
-        @kind == :info && "alert-info",
-        @kind == :error && "alert-error"
+        "w-80 sm:w-96 max-w-80 sm:max-w-96 text-wrap rounded-lg border px-4 py-3 shadow-lg",
+        @kind == :info && "bg-blue-900/20 border-blue-800 text-blue-300",
+        @kind == :error && "bg-red-900/20 border-red-800 text-red-300"
       ]}>
         <.icon :if={@kind == :info} name="hero-information-circle" class="size-5 shrink-0" />
         <.icon :if={@kind == :error} name="hero-exclamation-circle" class="size-5 shrink-0" />
@@ -99,11 +99,14 @@ defmodule PrismaticWeb.CoreComponents do
 
   @spec button(term()) :: term()
   def button(%{rest: rest} = assigns) do
-    variants = %{"primary" => "btn-primary", nil => "btn-primary btn-soft"}
+    variants = %{
+      "primary" => "text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-800 font-medium rounded-lg text-sm px-5 py-2.5",
+      nil => "text-white bg-indigo-600/80 hover:bg-indigo-600 focus:ring-4 focus:ring-indigo-800 font-medium rounded-lg text-sm px-5 py-2.5"
+    }
 
     assigns =
       assign_new(assigns, :class, fn ->
-        ["btn", Map.fetch!(variants, Map.get(assigns, :variant))]
+        [Map.fetch!(variants, Map.get(assigns, :variant))]
       end)
 
     if Map.get(rest, :href) || Map.get(rest, :navigate) || Map.get(rest, :patch) do
@@ -191,23 +194,22 @@ defmodule PrismaticWeb.CoreComponents do
       end)
 
     ~H"""
-    <div class="fieldset mb-2">
-      <label>
+    <div class="mb-2">
+      <label class="flex items-center gap-2">
         <input type="hidden" name={@name} value="false" disabled={Map.get(@rest, :disabled)} />
-        <span class="label">
-          <input
-            type="checkbox"
-            id={@id}
-            name={@name}
-            value="true"
-            checked={@checked}
-            class={@class || "checkbox checkbox-sm"}
-            {@rest}
-          />{@label}
-        </span>
+        <input
+          type="checkbox"
+          id={@id}
+          name={@name}
+          value="true"
+          checked={@checked}
+          class={@class || "w-4 h-4 text-indigo-600 bg-white/5 border-white/10 rounded focus:ring-indigo-500"}
+          {@rest}
+        />
+        <span class="text-sm font-medium text-gray-300">{@label}</span>
       </label>
       <.error :for={msg <- @errors}>{msg}</.error>
-      <p :if={@help} class="mt-1.5 text-sm text-base-content/70">{@help}</p>
+      <p :if={@help} class="mt-1.5 text-sm text-gray-500">{@help}</p>
     </div>
     """
   end
@@ -215,13 +217,13 @@ defmodule PrismaticWeb.CoreComponents do
   @spec input(term()) :: term()
   def input(%{type: "select"} = assigns) do
     ~H"""
-    <div class="fieldset mb-2">
+    <div class="mb-2">
       <label>
-        <span :if={@label} class="label mb-1">{@label}</span>
+        <span :if={@label} class="block mb-1 text-sm font-medium text-gray-300">{@label}</span>
         <select
           id={@id}
           name={@name}
-          class={[@class || "w-full select", @errors != [] && (@error_class || "select-error")]}
+          class={[@class || "w-full bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 p-2.5", @errors != [] && (@error_class || "border-red-500 focus:ring-red-500 focus:border-red-500")]}
           multiple={@multiple}
           {@rest}
         >
@@ -230,7 +232,7 @@ defmodule PrismaticWeb.CoreComponents do
         </select>
       </label>
       <.error :for={msg <- @errors}>{msg}</.error>
-      <p :if={@help} class="mt-1.5 text-sm text-base-content/70">{@help}</p>
+      <p :if={@help} class="mt-1.5 text-sm text-gray-500">{@help}</p>
     </div>
     """
   end
@@ -238,21 +240,21 @@ defmodule PrismaticWeb.CoreComponents do
   @spec input(term()) :: term()
   def input(%{type: "textarea"} = assigns) do
     ~H"""
-    <div class="fieldset mb-2">
+    <div class="mb-2">
       <label>
-        <span :if={@label} class="label mb-1">{@label}</span>
+        <span :if={@label} class="block mb-1 text-sm font-medium text-gray-300">{@label}</span>
         <textarea
           id={@id}
           name={@name}
           class={[
-            @class || "w-full textarea",
-            @errors != [] && (@error_class || "textarea-error")
+            @class || "w-full bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 p-2.5",
+            @errors != [] && (@error_class || "border-red-500 focus:ring-red-500 focus:border-red-500")
           ]}
           {@rest}
         >{Phoenix.HTML.Form.normalize_value("textarea", @value)}</textarea>
       </label>
       <.error :for={msg <- @errors}>{msg}</.error>
-      <p :if={@help} class="mt-1.5 text-sm text-base-content/70">{@help}</p>
+      <p :if={@help} class="mt-1.5 text-sm text-gray-500">{@help}</p>
     </div>
     """
   end
@@ -261,23 +263,23 @@ defmodule PrismaticWeb.CoreComponents do
   @spec input(term()) :: term()
   def input(assigns) do
     ~H"""
-    <div class="fieldset mb-2">
+    <div class="mb-2">
       <label>
-        <span :if={@label} class="label mb-1">{@label}</span>
+        <span :if={@label} class="block mb-1 text-sm font-medium text-gray-300">{@label}</span>
         <input
           type={@type}
           name={@name}
           id={@id}
           value={Phoenix.HTML.Form.normalize_value(@type, @value)}
           class={[
-            @class || "w-full input",
-            @errors != [] && (@error_class || "input-error")
+            @class || "w-full bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 p-2.5",
+            @errors != [] && (@error_class || "border-red-500 focus:ring-red-500 focus:border-red-500")
           ]}
           {@rest}
         />
       </label>
       <.error :for={msg <- @errors}>{msg}</.error>
-      <p :if={@help} class="mt-1.5 text-sm text-base-content/70">{@help}</p>
+      <p :if={@help} class="mt-1.5 text-sm text-gray-500">{@help}</p>
     </div>
     """
   end
@@ -285,7 +287,7 @@ defmodule PrismaticWeb.CoreComponents do
   # Helper used by inputs to generate form errors
   defp error(assigns) do
     ~H"""
-    <p class="mt-1.5 flex gap-2 items-center text-sm text-error">
+    <p class="mt-1.5 flex gap-2 items-center text-sm text-red-400">
       <.icon name="hero-exclamation-circle" class="size-5" />
       {render_slot(@inner_block)}
     </p>
@@ -307,7 +309,7 @@ defmodule PrismaticWeb.CoreComponents do
         <h1 class="text-lg font-semibold leading-8">
           {render_slot(@inner_block)}
         </h1>
-        <p :if={@subtitle != []} class="text-sm text-base-content/70">
+        <p :if={@subtitle != []} class="text-sm text-gray-400">
           {render_slot(@subtitle)}
         </p>
       </div>
@@ -349,7 +351,7 @@ defmodule PrismaticWeb.CoreComponents do
       end
 
     ~H"""
-    <table class="table table-zebra">
+    <table class="w-full text-sm text-left text-gray-400">
       <thead>
         <tr>
           <th :for={col <- @col}>{Map.get(col, :label)}</th>
@@ -397,11 +399,11 @@ defmodule PrismaticWeb.CoreComponents do
   @spec list(term()) :: term()
   def list(assigns) do
     ~H"""
-    <ul class="list">
-      <li :for={item <- @item} class="list-row">
-        <div class="list-col-grow">
-          <div class="font-bold">{item.title}</div>
-          <div>{render_slot(item)}</div>
+    <ul class="divide-y divide-white/10">
+      <li :for={item <- @item} class="py-3 flex items-center">
+        <div class="flex-1 min-w-0">
+          <div class="font-bold text-white">{item.title}</div>
+          <div class="text-gray-400">{render_slot(item)}</div>
         </div>
       </li>
     </ul>

@@ -26,7 +26,7 @@ import Chart from 'chart.js/auto';
  */
 export const MycelialHeartbeatChart = {
   mounted() {
-    console.log('🎉 MycelialHeartbeatChart: Initializing...');
+    console.debug('🎉 MycelialHeartbeatChart: Initializing...');
 
     const ctx = this.el;
     const isDarkMode = document.documentElement.classList.contains('dark');
@@ -172,7 +172,7 @@ export const MycelialHeartbeatChart = {
       this.updateChart(payload);
     });
 
-    console.log('✅ MycelialHeartbeatChart: Initialized successfully');
+    console.debug('✅ MycelialHeartbeatChart: Initialized successfully');
   },
 
   /**
@@ -223,6 +223,6 @@ export const MycelialHeartbeatChart = {
     if (this.chart) {
       this.chart.destroy();
     }
-    console.log('🧹 MycelialHeartbeatChart: Destroyed');
+    console.debug('🧹 MycelialHeartbeatChart: Destroyed');
   }
 };

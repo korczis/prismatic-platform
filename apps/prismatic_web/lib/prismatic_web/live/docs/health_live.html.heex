@@ -35,7 +35,7 @@
         </div>
 
         <%= if @health_report do %>
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
             <div class="bg-green-50 p-4 rounded-lg">
               <div class="flex items-center">
                 <.icon name="hero-check-circle" class="h-6 w-6 text-green-600 mr-2" />
@@ -85,7 +85,7 @@
             </div>
           </div>
 
-          <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="bg-white/[0.03] p-3 rounded">
               <p class="text-sm text-gray-600">Link Success Rate</p>
               <p class="text-lg font-semibold text-white">
@@ -344,7 +344,7 @@
       <%= if @health_report.validation_summary do %>
         <div class="border-t border-white/5 px-4 py-5 sm:p-6">
           <h4 class="text-md font-medium text-white mb-3">Link Validation Details</h4>
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
             <div>
               <p class="text-gray-500">Internal Links</p>
               <p class="font-semibold">{@health_report.validation_summary.by_type.internal}</p>

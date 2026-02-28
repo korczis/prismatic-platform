@@ -18,7 +18,7 @@
       Select Demo Scenario
     </h2>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <%= for {key, scenario} <- @scenarios do %>
         <div
           phx-click="select_scenario"
@@ -211,7 +211,7 @@
       </div>
       
 <!-- Correlation Statistics Summary -->
-      <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
         <div class="text-center p-3 bg-blue-50 bg-blue-500/10/20 rounded-lg">
           <div class="text-lg font-bold text-blue-400">
             {Float.round(@correlation_stats.correlation, 3)}
@@ -258,7 +258,7 @@
 <!-- Interpretation Guide -->
       <div class="mt-4 p-4 bg-white/[0.03] rounded-lg">
         <h4 class="font-semibold text-white mb-2">📊 Interpretation Guide</h4>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-400">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-sm text-gray-400">
           <div>
             <span class="font-medium">Correlation Strength:</span>
             <ul class="mt-1 space-y-1">
@@ -298,7 +298,7 @@
         Performance Metrics
       </h2>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <%= for score <- @scores do %>
           <!-- Task Success -->
           <div class="text-center p-6 bg-green-50 bg-green-500/10/20 rounded-lg border border-green-500/20">
@@ -344,7 +344,7 @@
         Execution Timeline
       </h2>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Timeline Metadata -->
         <div>
           <h3 class="text-lg font-semibold text-white mb-4">Metadata</h3>

@@ -106,7 +106,7 @@ export const StreamingResponse = {
 
     this.channel.join()
       .receive('ok', () => {
-        console.log('[StreamingChat] Joined streaming channel:', this.sessionId);
+        console.debug('[StreamingChat] Joined streaming channel:', this.sessionId);
       })
       .receive('error', (err) => {
         console.error('[StreamingChat] Failed to join channel:', err);
@@ -377,7 +377,7 @@ export const ChatStreamingContainer = {
     // Join channel
     this.channel.join()
       .receive('ok', () => {
-        console.log('[ChatStreamingContainer] Connected to streaming channel');
+        console.debug('[ChatStreamingContainer] Connected to streaming channel');
         this.pushEvent('channel_connected', {});
       })
       .receive('error', (err) => {

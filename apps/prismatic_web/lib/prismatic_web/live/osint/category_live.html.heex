@@ -139,7 +139,7 @@
         </svg>
         Featured Tools
       </h2>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-8">
         <%= for tool <- @featured_tools do %>
           <.link
             navigate={~p"/osint/tools/#{@category_str}/#{tool.slug}"}
@@ -179,7 +179,7 @@
   <% end %>
 
   <!-- Search and Filters -->
-  <div class="mb-6 grid grid-cols-1 md:grid-cols-12 gap-4">
+  <div class="mb-6 grid grid-cols-1 lg:grid-cols-12 gap-4">
     <!-- Search Bar -->
     <div class="md:col-span-6">
       <label for="search" class="sr-only">Search {format_category_name(@category)} tools</label>
@@ -271,7 +271,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
           <%= for tool <- @filtered_tools do %>
             <.link
               navigate={~p"/osint/tools/#{@category_str}/#{tool.slug}"}

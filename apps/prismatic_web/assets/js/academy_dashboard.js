@@ -24,7 +24,7 @@ document.addEventListener('alpine:init', () => {
 
     init() {
       // Initialize dashboard
-      console.log('Academy Dashboard initialized');
+      console.debug('Academy Dashboard initialized');
       this.loadInterconnections();
       this.setupEventListeners();
     },

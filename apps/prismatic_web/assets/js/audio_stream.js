@@ -60,7 +60,7 @@ export class AudioStream {
       this.mediaRecorder.start(500);
       this.isRecording = true;
 
-      console.log('Audio streaming started');
+      console.debug('Audio streaming started');
       return { success: true };
 
     } catch (error) {
@@ -74,11 +74,11 @@ export class AudioStream {
 
   setupChannelHandlers() {
     this.channel.on("session_started", (payload) => {
-      console.log('Session started:', payload);
+      console.debug('Session started:', payload);
     });
 
     this.channel.on("transcription", (payload) => {
-      console.log('Transcription:', payload);
+      console.debug('Transcription:', payload);
       if (this.onTranscription) {
         this.onTranscription(payload);
       }
@@ -144,7 +144,7 @@ export class AudioStream {
       this.channel = null;
     }
 
-    console.log('Audio streaming stopped');
+    console.debug('Audio streaming stopped');
   }
 }
 

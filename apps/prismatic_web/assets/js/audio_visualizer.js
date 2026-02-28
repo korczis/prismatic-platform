@@ -66,7 +66,7 @@ export class AudioVisualizer {
       this.isActive = true;
       this.animate();
       
-      console.log('Audio visualizer started');
+      console.debug('Audio visualizer started');
       return { success: true };
 
     } catch (error) {
@@ -183,7 +183,7 @@ export class AudioVisualizer {
       this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     }
     
-    console.log('Audio visualizer stopped');
+    console.debug('Audio visualizer stopped');
   }
 }
 

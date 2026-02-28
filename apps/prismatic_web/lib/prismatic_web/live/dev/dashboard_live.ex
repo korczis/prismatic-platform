@@ -1,13 +1,16 @@
 defmodule PrismaticWeb.DevTools.DashboardLive do
   @moduledoc """
-  Developer Tools hub — lists all registered DevTools with summary stats.
+  Developer Tools hub — unified dashboard with summary stats, quick navigation,
+  and cross-tool overview.
 
-  Route: /dev
+  Route: /dev/tools
   """
 
   use PrismaticWeb, :live_view
 
   import PrismaticWeb.DevToolsComponents
+
+  alias PrismaticWeb.DevTools.DocBrowser
 
   @impl true
   def mount(_params, _session, socket) do
@@ -24,10 +27,13 @@ defmodule PrismaticWeb.DevTools.DashboardLive do
         Map.put(tool, :summary, summary)
       end)
 
+    doc_stats = fetch_doc_stats()
+
     socket =
       socket
       |> assign(:page_title, "Developer Tools")
       |> assign(:tools, tools_with_summaries)
+      |> assign(:doc_stats, doc_stats)
 
     {:ok, socket}
   end
@@ -41,10 +47,71 @@ defmodule PrismaticWeb.DevTools.DashboardLive do
         <p class="mt-2 text-gray-400">Build, test, and analyze the platform</p>
       </div>
 
+      <!-- Summary Stats Row -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <.dev_stat_card
+          label="Modules"
+          value={to_string(@doc_stats.total_modules)}
+          icon="hero-cube"
+          color="indigo"
+        />
+        <.dev_stat_card
+          label="Spec Coverage"
+          value={"#{@doc_stats.spec_coverage}%"}
+          icon="hero-clipboard-document-list"
+          color={spec_coverage_color(@doc_stats.spec_coverage)}
+        />
+        <.dev_stat_card
+          label="Functions"
+          value={to_string(@doc_stats.total_functions)}
+          icon="hero-code-bracket"
+          color="blue"
+        />
+        <.dev_stat_card
+          label="Apps"
+          value={to_string(@doc_stats.total_apps)}
+          icon="hero-squares-2x2"
+          color="green"
+        />
+      </div>
+
+      <!-- Quick Navigation -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+        <.link
+          navigate="/dev/docs"
+          class="flex items-center gap-3 p-4 bg-gray-800 border border-gray-700 rounded-lg hover:border-indigo-500/50 transition-colors"
+        >
+          <.icon name="hero-book-open" class="w-5 h-5 text-indigo-400" />
+          <span class="text-sm font-medium text-white">Documentation</span>
+        </.link>
+        <.link
+          navigate="/dev/coverage"
+          class="flex items-center gap-3 p-4 bg-gray-800 border border-gray-700 rounded-lg hover:border-green-500/50 transition-colors"
+        >
+          <.icon name="hero-shield-check" class="w-5 h-5 text-green-400" />
+          <span class="text-sm font-medium text-white">Coverage</span>
+        </.link>
+        <.link
+          navigate="/dev/tests"
+          class="flex items-center gap-3 p-4 bg-gray-800 border border-gray-700 rounded-lg hover:border-blue-500/50 transition-colors"
+        >
+          <.icon name="hero-beaker" class="w-5 h-5 text-blue-400" />
+          <span class="text-sm font-medium text-white">Tests</span>
+        </.link>
+        <.link
+          navigate="/dev/benchmarks"
+          class="flex items-center gap-3 p-4 bg-gray-800 border border-gray-700 rounded-lg hover:border-amber-500/50 transition-colors"
+        >
+          <.icon name="hero-bolt" class="w-5 h-5 text-amber-400" />
+          <span class="text-sm font-medium text-white">Benchmarks</span>
+        </.link>
+      </div>
+
       <div :if={@tools == []} class="text-center py-12 text-gray-500">
         No developer tools registered yet.
       </div>
 
+      <!-- Tool Cards -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <div
           :for={tool <- @tools}
@@ -79,4 +146,34 @@ defmodule PrismaticWeb.DevTools.DashboardLive do
     </div>
     """
   end
+
+  defp fetch_doc_stats do
+    try do
+      stats = DocBrowser.get_stats()
+
+      spec_coverage =
+        if stats.total_functions > 0 do
+          Float.round(stats.specs_count / stats.total_functions * 100.0, 1)
+        else
+          0.0
+        end
+
+      Map.put(stats, :spec_coverage, spec_coverage)
+    rescue
+      _ ->
+        %{
+          total_modules: 0,
+          documented_modules: 0,
+          total_functions: 0,
+          specs_count: 0,
+          total_apps: 0,
+          spec_coverage: 0.0
+        }
+    end
+  end
+
+  defp spec_coverage_color(pct) when pct >= 80, do: "green"
+  defp spec_coverage_color(pct) when pct >= 60, do: "yellow"
+  defp spec_coverage_color(pct) when pct >= 40, do: "yellow"
+  defp spec_coverage_color(_pct), do: "red"
 end

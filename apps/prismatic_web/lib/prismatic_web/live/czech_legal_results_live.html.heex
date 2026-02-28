@@ -131,7 +131,7 @@
   <%= if !@loading && @results do %>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       <!-- Summary Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <!-- Sources Queried -->
         <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
           <div class="flex items-center">
@@ -388,7 +388,7 @@
                   Comprehensive intelligence gathered from {@summary.sources_queried} Czech legal data sources.
                 </p>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
                   <%= for {source, data} <- Map.get(@results, :source_results, %{}) do %>
                     <div class="border border-white/5 rounded-lg p-4">
                       <div class="flex items-center justify-between mb-2">
@@ -476,7 +476,7 @@
               <div class="space-y-4">
                 <h3 class="text-lg font-semibold text-white">Entities</h3>
                 <%= if length(@entities) > 0 do %>
-                  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
                     <%= for entity <- @entities do %>
                       <div class="border border-white/5 rounded-lg p-4">
                         <h4 class="text-sm font-medium text-white mb-2">

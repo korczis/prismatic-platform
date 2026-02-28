@@ -43,7 +43,7 @@
       </div>
 
       <%= if @filters_expanded do %>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
           <!-- Date Range Filter -->
           <div>
             <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -196,7 +196,7 @@
           <h2 class="text-xl font-semibold text-white mb-4">
             <.icon name="hero-heart" class="w-5 h-5 inline-block mr-2 text-red-500" /> Pipeline Health
           </h2>
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
             <div class="text-center">
               <div class={"text-3xl font-bold #{health_status_color(@dashboard_data.pipeline.pipeline_health.status)}"}>
                 <.icon
@@ -309,7 +309,7 @@
           <h3 class="text-lg font-semibold text-white mb-4">
             <.icon name="hero-clock" class="w-5 h-5 inline-block mr-2 text-yellow-500" /> Rate Limiting Status
           </h3>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
             <%= for {source_name, rate_data} <- @dashboard_data.rate_limiting do %>
               <div class="p-4 bg-white/[0.03] rounded-lg">
                 <div class="flex items-center justify-between mb-2">

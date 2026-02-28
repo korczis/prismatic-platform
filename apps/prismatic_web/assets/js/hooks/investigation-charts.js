@@ -58,7 +58,7 @@ const DARK_THEME_DEFAULTS = {
  */
 export const InvestigationTimelineChart = {
   mounted() {
-    console.log('InvestigationTimelineChart: Mounting');
+    console.debug('InvestigationTimelineChart: Mounting');
 
     try {
       // Get initial data from element attribute
@@ -153,19 +153,19 @@ export const InvestigationTimelineChart = {
         }
       });
 
-      console.log('InvestigationTimelineChart: Chart initialized successfully');
+      console.debug('InvestigationTimelineChart: Chart initialized successfully');
     } catch (error) {
       console.error('InvestigationTimelineChart: Initialization error', error);
     }
   },
 
   updated() {
-    console.log('InvestigationTimelineChart: Updating');
+    console.debug('InvestigationTimelineChart: Updating');
     this.updateChart();
   },
 
   destroyed() {
-    console.log('InvestigationTimelineChart: Destroying');
+    console.debug('InvestigationTimelineChart: Destroying');
     if (this.chart) {
       this.chart.destroy();
     }
@@ -213,7 +213,7 @@ export const InvestigationTimelineChart = {
  */
 export const EvidenceStatusChart = {
   mounted() {
-    console.log('EvidenceStatusChart: Mounting');
+    console.debug('EvidenceStatusChart: Mounting');
 
     try {
       const statusData = JSON.parse(this.el.dataset.status || '{}');
@@ -267,19 +267,19 @@ export const EvidenceStatusChart = {
         }
       });
 
-      console.log('EvidenceStatusChart: Chart initialized successfully');
+      console.debug('EvidenceStatusChart: Chart initialized successfully');
     } catch (error) {
       console.error('EvidenceStatusChart: Initialization error', error);
     }
   },
 
   updated() {
-    console.log('EvidenceStatusChart: Updating');
+    console.debug('EvidenceStatusChart: Updating');
     this.updateChart();
   },
 
   destroyed() {
-    console.log('EvidenceStatusChart: Destroying');
+    console.debug('EvidenceStatusChart: Destroying');
     if (this.chart) {
       this.chart.destroy();
     }
@@ -310,7 +310,7 @@ export const EvidenceStatusChart = {
  */
 export const GraphRelationshipsChart = {
   mounted() {
-    console.log('GraphRelationshipsChart: Mounting');
+    console.debug('GraphRelationshipsChart: Mounting');
 
     try {
       const graphData = JSON.parse(this.el.dataset.graph || '{}');
@@ -372,19 +372,19 @@ export const GraphRelationshipsChart = {
         }
       });
 
-      console.log('GraphRelationshipsChart: Chart initialized successfully');
+      console.debug('GraphRelationshipsChart: Chart initialized successfully');
     } catch (error) {
       console.error('GraphRelationshipsChart: Initialization error', error);
     }
   },
 
   updated() {
-    console.log('GraphRelationshipsChart: Updating');
+    console.debug('GraphRelationshipsChart: Updating');
     this.updateChart();
   },
 
   destroyed() {
-    console.log('GraphRelationshipsChart: Destroying');
+    console.debug('GraphRelationshipsChart: Destroying');
     if (this.chart) {
       this.chart.destroy();
     }

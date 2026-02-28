@@ -71,7 +71,7 @@
   <%= if not @loading and length(@categories) > 0 do %>
     <div class="mb-8">
       <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Browse by Category</h2>
-      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+      <div class="grid grid-cols-2 lg:grid-cols-4 lg:grid-cols-7 gap-3">
         <%= for category <- @categories do %>
           <.link
             navigate={~p"/osint/tools/#{category}"}
@@ -139,7 +139,7 @@
   <% end %>
   
 <!-- Filters and Search -->
-  <div class="mb-8 grid grid-cols-1 md:grid-cols-12 gap-4">
+  <div class="mb-8 grid grid-cols-1 lg:grid-cols-12 gap-4">
     <!-- Search Bar -->
     <div class="md:col-span-5">
       <label for="search" class="sr-only">Search tools</label>
@@ -232,7 +232,7 @@
   <% else %>
     <!-- Tool Grid -->
     <%= if length(@filtered_tools) > 0 do %>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for tool <- @filtered_tools do %>
           <.link
             navigate={~p"/osint/tools/#{tool.category}/#{tool.slug}"}

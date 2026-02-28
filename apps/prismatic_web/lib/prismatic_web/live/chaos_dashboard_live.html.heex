@@ -14,7 +14,7 @@
     <h2 class="text-xl font-semibold text-white mb-4">
       System Health Gates
     </h2>
-    <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
       <%= for {gate, status} <- @health_gates do %>
         <div class="bg-white/[0.03] rounded-lg shadow p-4">
           <div class="flex items-center justify-between">
@@ -63,7 +63,7 @@
       <h2 class="text-xl font-semibold text-white mb-4">
         ResilienceScore Summary
       </h2>
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
         <div class="bg-white/[0.03] rounded-lg shadow p-4">
           <p class="text-sm font-medium text-gray-400">Mean Score</p>
           <p class="text-2xl font-bold text-white">
@@ -99,7 +99,7 @@
     </h2>
     <div class="bg-white/[0.03] rounded-lg shadow p-6">
       <form phx-submit="inject_chaos">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
           <!-- Layer Selection -->
           <div>
             <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -205,7 +205,7 @@
       <h2 class="text-xl font-semibold text-white mb-4">
         Grade Distribution
       </h2>
-      <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
         <%= for {grade, count} <- @aggregate_stats.grade_distribution do %>
           <div class={"rounded-lg shadow p-4 #{grade_color(grade)}"}>
             <p class="text-sm font-medium capitalize">{grade}</p>

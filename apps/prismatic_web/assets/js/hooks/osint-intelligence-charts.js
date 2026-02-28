@@ -58,7 +58,7 @@ const DARK_THEME_DEFAULTS = {
  */
 export const IntelligenceActivityChart = {
   mounted() {
-    console.log('IntelligenceActivityChart: Mounting');
+    console.debug('IntelligenceActivityChart: Mounting');
 
     try {
       // Get initial data from element attribute
@@ -152,7 +152,7 @@ export const IntelligenceActivityChart = {
         }
       });
 
-      console.log('IntelligenceActivityChart: Successfully mounted');
+      console.debug('IntelligenceActivityChart: Successfully mounted');
     } catch (error) {
       console.error('IntelligenceActivityChart: Mount error:', error);
     }
@@ -217,7 +217,7 @@ export const IntelligenceActivityChart = {
  */
 export const EntityDistributionChart = {
   mounted() {
-    console.log('EntityDistributionChart: Mounting');
+    console.debug('EntityDistributionChart: Mounting');
 
     try {
       // Get initial data
@@ -259,7 +259,7 @@ export const EntityDistributionChart = {
         }
       });
 
-      console.log('EntityDistributionChart: Successfully mounted');
+      console.debug('EntityDistributionChart: Successfully mounted');
     } catch (error) {
       console.error('EntityDistributionChart: Mount error:', error);
     }
@@ -278,7 +278,7 @@ export const EntityDistributionChart = {
  */
 export const MiniTrendChart = {
   mounted() {
-    console.log('MiniTrendChart: Mounting for dataset:', this.el.dataset.dataset);
+    console.debug('MiniTrendChart: Mounting for dataset:', this.el.dataset.dataset);
 
     try {
       // Generate sample trend data
@@ -329,7 +329,7 @@ export const MiniTrendChart = {
         }
       });
 
-      console.log('MiniTrendChart: Successfully mounted');
+      console.debug('MiniTrendChart: Successfully mounted');
     } catch (error) {
       console.error('MiniTrendChart: Mount error:', error);
     }
@@ -411,7 +411,7 @@ export const CSVDownload = {
         // Clean up
         URL.revokeObjectURL(url);
 
-        console.log('CSV download triggered:', filename);
+        console.debug('CSV download triggered:', filename);
       } catch (error) {
         console.error('CSV download error:', error);
       }
@@ -443,7 +443,7 @@ export const ChartThemeToggle = {
           }
         });
 
-        console.log('Chart theme updated:', enabled ? 'dark' : 'light');
+        console.debug('Chart theme updated:', enabled ? 'dark' : 'light');
       } catch (error) {
         console.error('Chart theme toggle error:', error);
       }
@@ -477,7 +477,7 @@ export const ChartPerformanceMonitor = {
 
         // Log performance metrics every 10 updates
         if (this.chartUpdateCount % 10 === 0) {
-          console.log('Chart performance:', {
+          console.debug('Chart performance:', {
             updates: this.chartUpdateCount,
             avgInterval: (now - this.mountTime) / this.chartUpdateCount,
             activeCharts: Object.keys(Chart.instances).length
@@ -489,7 +489,7 @@ export const ChartPerformanceMonitor = {
     };
 
     this.mountTime = Date.now();
-    console.log('Chart performance monitoring enabled');
+    console.debug('Chart performance monitoring enabled');
   }
 };
 

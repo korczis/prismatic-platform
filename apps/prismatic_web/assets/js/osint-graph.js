@@ -198,7 +198,7 @@ class OSINTGraph {
    * Initialize the graph visualization
    */
   init() {
-    console.log('🚀 Initializing OSINT Graph Engine');
+    console.debug('🚀 Initializing OSINT Graph Engine');
 
     // Initialize Cytoscape
     this.initCytoscape();
@@ -219,7 +219,7 @@ class OSINTGraph {
     // Setup performance monitoring
     this.initPerformanceMonitoring();
 
-    console.log('✅ OSINT Graph Engine initialized successfully');
+    console.debug('✅ OSINT Graph Engine initialized successfully');
   }
 
   /**
@@ -255,7 +255,7 @@ class OSINTGraph {
 
     // Log initialization time
     const initTime = performance.now() - startTime;
-    console.log(`⚡ Cytoscape initialized in ${initTime.toFixed(2)}ms`);
+    console.debug(`⚡ Cytoscape initialized in ${initTime.toFixed(2)}ms`);
 
     this.performanceMetrics.renderTime = initTime;
   }
@@ -408,7 +408,7 @@ class OSINTGraph {
       // Trigger custom event handlers
       this.triggerEvent('nodeSelect', { nodeId, position, node });
 
-      console.log(`📍 Node selected: ${nodeId}`);
+      console.debug(`📍 Node selected: ${nodeId}`);
     });
 
     this.cytoscape.on('unselect', 'node', (event) => {
@@ -420,7 +420,7 @@ class OSINTGraph {
       // Trigger custom event handlers
       this.triggerEvent('nodeDeselect', { nodeId, node });
 
-      console.log(`📍 Node deselected: ${nodeId}`);
+      console.debug(`📍 Node deselected: ${nodeId}`);
     });
 
     // Double-click to expand neighbors
@@ -439,7 +439,7 @@ class OSINTGraph {
     // Layout complete event
     this.cytoscape.on('layoutstop', (event) => {
       const layoutTime = performance.now() - (this.layoutStartTime || 0);
-      console.log(`🎯 Layout completed in ${layoutTime.toFixed(2)}ms`);
+      console.debug(`🎯 Layout completed in ${layoutTime.toFixed(2)}ms`);
 
       this.performanceMetrics.layoutTime = layoutTime;
       this.triggerEvent('layoutComplete', { layoutTime });
@@ -460,7 +460,7 @@ class OSINTGraph {
   initWebWorker() {
     try {
       // Note: In a real implementation, this would load an actual WebWorker file
-      console.log('🔧 WebWorker layout system would be initialized here');
+      console.debug('🔧 WebWorker layout system would be initialized here');
       // this.layoutWorker = new Worker('/assets/js/workers/layout-worker.js');
     } catch (error) {
       console.warn('⚠️ WebWorker not available, falling back to main thread:', error);
@@ -471,7 +471,7 @@ class OSINTGraph {
    * Initialize accessibility features
    */
   initAccessibility() {
-    console.log('♿ Initializing accessibility features');
+    console.debug('♿ Initializing accessibility features');
 
     // Create announcement region for screen readers
     const announcer = document.createElement('div');
@@ -579,7 +579,7 @@ class OSINTGraph {
    * Load graph data
    */
   loadData(nodes, edges) {
-    console.log(`📊 Loading graph data: ${nodes.length} nodes, ${edges.length} edges`);
+    console.debug(`📊 Loading graph data: ${nodes.length} nodes, ${edges.length} edges`);
 
     const startTime = performance.now();
 
@@ -616,7 +616,7 @@ class OSINTGraph {
     this.performanceMetrics.edgeCount = edges.length;
 
     const loadTime = performance.now() - startTime;
-    console.log(`⚡ Data loaded in ${loadTime.toFixed(2)}ms`);
+    console.debug(`⚡ Data loaded in ${loadTime.toFixed(2)}ms`);
 
     // Trigger graph update event
     this.triggerEvent('graphUpdate', { nodes, edges, loadTime });
@@ -634,7 +634,7 @@ class OSINTGraph {
    * Apply layout algorithm
    */
   applyLayout(layoutName = 'cola', options = {}) {
-    console.log(`🎯 Applying ${layoutName} layout`);
+    console.debug(`🎯 Applying ${layoutName} layout`);
 
     this.layoutStartTime = performance.now();
 
@@ -687,7 +687,7 @@ class OSINTGraph {
    * Expand node neighbors (simulate discovering new entities)
    */
   expandNodeNeighbors(nodeId) {
-    console.log(`🔍 Expanding neighbors for node: ${nodeId}`);
+    console.debug(`🔍 Expanding neighbors for node: ${nodeId}`);
 
     // This would typically make an API call to discover new entities
     // For now, we'll simulate it
@@ -747,7 +747,7 @@ class OSINTGraph {
    * Show context menu for node
    */
   showContextMenu(node, position) {
-    console.log(`📋 Showing context menu for node: ${node.id()}`);
+    console.debug(`📋 Showing context menu for node: ${node.id()}`);
 
     // This would typically show a custom context menu
     // For now, we'll just log the action
@@ -759,7 +759,7 @@ class OSINTGraph {
       'View Properties',
     ];
 
-    console.log('Available actions:', actions);
+    console.debug('Available actions:', actions);
   }
 
   /**
@@ -784,7 +784,7 @@ class OSINTGraph {
     this.cytoscape.textureOnViewport(enabled);
     this.cytoscape.motionBlur(!enabled);
 
-    console.log(`⚡ Performance mode ${enabled ? 'enabled' : 'disabled'}`);
+    console.debug(`⚡ Performance mode ${enabled ? 'enabled' : 'disabled'}`);
   }
 
   /**
@@ -797,7 +797,7 @@ class OSINTGraph {
       this.initAccessibility();
     }
 
-    console.log(`♿ Accessibility mode ${enabled ? 'enabled' : 'disabled'}`);
+    console.debug(`♿ Accessibility mode ${enabled ? 'enabled' : 'disabled'}`);
   }
 
   /**
@@ -883,7 +883,7 @@ class OSINTGraph {
    * Destroy graph instance
    */
   destroy() {
-    console.log('🧹 Destroying OSINT Graph instance');
+    console.debug('🧹 Destroying OSINT Graph instance');
 
     if (this.cytoscape) {
       this.cytoscape.destroy();

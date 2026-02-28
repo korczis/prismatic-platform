@@ -16,7 +16,7 @@
  */
 export const LineChart = {
   mounted() {
-    console.log('[HAWKEYE] Mounting LineChart:', this.el.id);
+    console.debug('[HAWKEYE] Mounting LineChart:', this.el.id);
     this.initChart();
 
     // Listen for data updates from LiveView
@@ -147,7 +147,7 @@ export const LineChart = {
  */
 export const PieChart = {
   mounted() {
-    console.log('[HAWKEYE] Mounting PieChart:', this.el.id);
+    console.debug('[HAWKEYE] Mounting PieChart:', this.el.id);
     this.initChart();
 
     this.handleEvent('update_pie_chart', (data) => {
@@ -256,7 +256,7 @@ export const PieChart = {
  */
 export const DoughnutChart = {
   mounted() {
-    console.log('[HAWKEYE] Mounting DoughnutChart:', this.el.id);
+    console.debug('[HAWKEYE] Mounting DoughnutChart:', this.el.id);
     this.initChart();
 
     this.handleEvent('update_doughnut_chart', (data) => {
@@ -378,7 +378,7 @@ export const DoughnutChart = {
  */
 export const IntentGauge = {
   mounted() {
-    console.log('[HAWKEYE] Mounting IntentGauge:', this.el.id);
+    console.debug('[HAWKEYE] Mounting IntentGauge:', this.el.id);
     this.initChart();
 
     this.handleEvent('update_intent_gauge', (data) => {
@@ -475,7 +475,7 @@ export const IntentGauge = {
  */
 export const SessionTimelineChart = {
   mounted() {
-    console.log('[HAWKEYE] Mounting SessionTimelineChart:', this.el.id);
+    console.debug('[HAWKEYE] Mounting SessionTimelineChart:', this.el.id);
     this.initChart();
 
     this.handleEvent('update_session_timeline', (data) => {

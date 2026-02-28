@@ -42,8 +42,6 @@ class ThemeManager {
 
     // Set up accessibility features
     this.setupAccessibilityFeatures();
-
-    console.log('Advanced Theme Manager initialized');
   }
 
   /**

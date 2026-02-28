@@ -328,7 +328,7 @@ const LiveTranscriptionHook = {
       });
 
       this.channel.on('session_started', (payload) => {
-        console.log('[LiveTranscription] Session started:', payload.session_id);
+        console.debug('[LiveTranscription] Session started:', payload.session_id);
       });
 
       this.channel.on('error', (payload) => {
@@ -395,7 +395,7 @@ const LiveTranscriptionHook = {
         }
       }, STATS_POLL_INTERVAL_MS);
 
-      console.log('[LiveTranscription] Recording started with provider:', this.provider);
+      console.debug('[LiveTranscription] Recording started with provider:', this.provider);
 
     } catch (error) {
       console.error('[LiveTranscription] Failed to start recording:', error);
@@ -449,7 +449,7 @@ const LiveTranscriptionHook = {
       this.socket = null;
     }
 
-    console.log('[LiveTranscription] Recording stopped');
+    console.debug('[LiveTranscription] Recording stopped');
   },
 
   // --------------------------------------------------------------------------
@@ -561,7 +561,7 @@ const LiveTranscriptionHook = {
 
     for (const mime of candidates) {
       if (MediaRecorder.isTypeSupported(mime)) {
-        console.log('[LiveTranscription] Using MIME type:', mime);
+        console.debug('[LiveTranscription] Using MIME type:', mime);
         return mime;
       }
     }

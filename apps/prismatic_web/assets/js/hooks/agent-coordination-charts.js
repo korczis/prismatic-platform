@@ -24,7 +24,7 @@ const DARK_THEME = {
  */
 export const AgentNetworkVisualization = {
   mounted() {
-    console.log('AgentNetworkVisualization: Initializing...');
+    console.debug('AgentNetworkVisualization: Initializing...');
 
     this.initializeVisualization();
     this.setupEventHandlers();
@@ -48,7 +48,7 @@ export const AgentNetworkVisualization = {
   },
 
   destroyed() {
-    console.log('AgentNetworkVisualization: Cleaning up...');
+    console.debug('AgentNetworkVisualization: Cleaning up...');
     if (this.simulation) {
       this.simulation.stop();
     }
@@ -102,7 +102,7 @@ export const AgentNetworkVisualization = {
     // Setup force simulation
     this.setupForceSimulation();
 
-    console.log('AgentNetworkVisualization: Visualization initialized');
+    console.debug('AgentNetworkVisualization: Visualization initialized');
   },
 
   setupForceSimulation() {
@@ -152,7 +152,7 @@ export const AgentNetworkVisualization = {
   },
 
   handleNetworkInitialization({ nodes, edges, metrics }) {
-    console.log('AgentNetworkVisualization: Initializing network with', nodes.length, 'nodes and', edges.length, 'edges');
+    console.debug('AgentNetworkVisualization: Initializing network with', nodes.length, 'nodes and', edges.length, 'edges');
 
     this.nodes = nodes.map(node => ({ ...node }));
     this.edges = edges.map(edge => ({ ...edge }));
@@ -185,7 +185,7 @@ export const AgentNetworkVisualization = {
   },
 
   handleTopologyUpdate({ nodes, edges }) {
-    console.log('AgentNetworkVisualization: Updating topology');
+    console.debug('AgentNetworkVisualization: Updating topology');
 
     // Update existing nodes and add new ones
     const nodeMap = new Map(this.nodes.map(n => [n.id, n]));
@@ -218,7 +218,7 @@ export const AgentNetworkVisualization = {
   },
 
   handleCoordinationEvent(event) {
-    console.log('AgentNetworkVisualization: Coordination event:', event.type);
+    console.debug('AgentNetworkVisualization: Coordination event:', event.type);
 
     // Find related nodes and highlight them briefly
     const relatedNode = this.nodes.find(n => n.id === event.agent_id);
@@ -251,7 +251,7 @@ export const AgentNetworkVisualization = {
   },
 
   handleNetworkTopologyChange(changes) {
-    console.log('AgentNetworkVisualization: Network topology changes:', changes.length);
+    console.debug('AgentNetworkVisualization: Network topology changes:', changes.length);
 
     changes.forEach(change => {
       this.applyTopologyChange(change);
@@ -261,7 +261,7 @@ export const AgentNetworkVisualization = {
   },
 
   handleNetworkFilter({ filter, visible_agents }) {
-    console.log('AgentNetworkVisualization: Applying filter:', filter);
+    console.debug('AgentNetworkVisualization: Applying filter:', filter);
 
     this.currentFilter = filter;
     this.visibleAgentIds = new Set(visible_agents);
@@ -276,7 +276,7 @@ export const AgentNetworkVisualization = {
   },
 
   handleLayoutChange({ layout }) {
-    console.log('AgentNetworkVisualization: Changing layout to:', layout);
+    console.debug('AgentNetworkVisualization: Changing layout to:', layout);
 
     this.currentLayout = layout;
     this.applyLayout(layout);
@@ -828,11 +828,7 @@ export const AgentNetworkVisualization = {
 
 // Load D3.js library if not already loaded
 if (typeof d3 === 'undefined') {
-  console.log('Loading D3.js library...');
   const script = document.createElement('script');
   script.src = 'https://d3js.org/d3.v7.min.js';
-  script.onload = () => {
-    console.log('D3.js library loaded successfully');
-  };
   document.head.appendChild(script);
 }

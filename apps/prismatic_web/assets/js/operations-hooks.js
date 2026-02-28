@@ -1290,15 +1290,10 @@ window.OperationsHooks = {
   OpsQueueManager
 };
 
-// Auto-register if Chart.js is available
-if (window.Chart) {
-  console.log('✅ Operations Chart.js hooks initialized');
-} else {
-  // Chart.js might be loading asynchronously, check again after a short delay
+// Chart.js availability check - hooks will self-initialize when Chart.js loads
+if (!window.Chart) {
   setTimeout(() => {
-    if (window.Chart) {
-      console.log('✅ Operations Chart.js hooks initialized (delayed load)');
-    } else {
+    if (!window.Chart) {
       console.debug('Chart.js not detected - charts will initialize when needed');
     }
   }, 100);

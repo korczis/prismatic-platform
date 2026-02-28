@@ -35,14 +35,8 @@ defmodule Credo.Check.Regression.MissingLoggerRequire do
   def run(source_file, params \\ []) do
     issue_meta = IssueMeta.for(source_file, params)
 
-    result = Credo.Code.prewalk(source_file, {false, false}, &check_module(&1, &2))
-
     {has_logger_call, has_require_logger} =
-      case result do
-        {_ast, {logger, require_logger}} -> {logger, require_logger}
-        [] -> {false, false}
-        _ -> {false, false}
-      end
+      Credo.Code.prewalk(source_file, &check_module(&1, &2), {false, false})
 
     if has_logger_call and not has_require_logger do
       [issue_for(issue_meta)]

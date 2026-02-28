@@ -89,7 +89,7 @@ export const CommandInput = {
       this.pushEvent("update_input", { value: matches[0] + " " });
     } else if (matches.length > 1) {
       // Show autocomplete suggestions (future enhancement)
-      console.log("Multiple matches:", matches);
+      console.debug("Multiple matches:", matches);
     }
   }
 };

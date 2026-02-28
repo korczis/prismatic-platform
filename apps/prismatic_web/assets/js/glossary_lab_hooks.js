@@ -11,7 +11,7 @@
 // Network Visualization Hook using D3.js
 export const NetworkVisualization = {
   mounted() {
-    console.log("NetworkVisualization hook mounted");
+    console.debug("NetworkVisualization hook mounted");
     this.initializeVisualization();
 
     // Listen for network data updates from LiveView
@@ -79,7 +79,7 @@ export const NetworkVisualization = {
       return;
     }
 
-    console.log(`Updating network with ${data.nodes.length} nodes and ${data.links.length} links`);
+    console.debug(`Updating network with ${data.nodes.length} nodes and ${data.links.length} links`);
 
     // Remove loading message
     this.g.selectAll('.loading-message').remove();
@@ -303,7 +303,7 @@ export const NetworkVisualization = {
 // Performance Chart Hook
 export const PerformanceChart = {
   mounted() {
-    console.log("PerformanceChart hook mounted");
+    console.debug("PerformanceChart hook mounted");
     this.initializeChart();
 
     this.handleEvent("update_performance_data", (data) => {
@@ -405,7 +405,7 @@ export const ExportDownload = {
 // Search Enhancement Hook
 export const SearchEnhancement = {
   mounted() {
-    console.log("SearchEnhancement hook mounted");
+    console.debug("SearchEnhancement hook mounted");
 
     // Add keyboard shortcuts
     this.el.addEventListener('keydown', (event) => {

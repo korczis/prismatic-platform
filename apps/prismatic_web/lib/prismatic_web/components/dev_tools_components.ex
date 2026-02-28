@@ -146,6 +146,139 @@ defmodule PrismaticWeb.DevToolsComponents do
     """
   end
 
+  # --- New components for ExDocs integration ---
+
+  attr :specs, :list, required: true
+
+  @doc "Renders @spec annotations with syntax highlighting."
+  def spec_display(assigns) do
+    ~H"""
+    <div :if={@specs != []} class="space-y-2">
+      <div
+        :for={spec <- @specs}
+        class="bg-gray-900 border border-gray-700 rounded-md px-3 py-2"
+      >
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-xs font-medium text-purple-400 uppercase tracking-wide">@spec</span>
+          <span class="text-xs text-gray-500">{spec.name}/{spec.arity}</span>
+        </div>
+        <pre class="text-sm text-green-300 font-mono whitespace-pre-wrap overflow-x-auto"><code>{spec.spec_string}</code></pre>
+      </div>
+    </div>
+    """
+  end
+
+  attr :types, :list, required: true
+
+  @doc "Renders @type definitions with kind indicators."
+  def type_display(assigns) do
+    ~H"""
+    <div :if={@types != []} class="space-y-2">
+      <div
+        :for={type_entry <- @types}
+        class="bg-gray-900 border border-gray-700 rounded-md px-3 py-2"
+      >
+        <div class="flex items-center gap-2 mb-1">
+          <span class={"text-xs font-medium uppercase tracking-wide #{type_kind_color(type_entry.kind)}"}>
+            @{type_entry.kind}
+          </span>
+          <span class="text-xs text-gray-500">{type_entry.name}/{type_entry.arity}</span>
+        </div>
+        <pre class="text-sm text-blue-300 font-mono whitespace-pre-wrap overflow-x-auto"><code>{type_entry.type_string}</code></pre>
+      </div>
+    </div>
+    """
+  end
+
+  attr :functions, :list, required: true
+  attr :types, :list, default: []
+  attr :callbacks, :list, default: []
+
+  @doc "Sidebar navigation showing module's functions, types, callbacks."
+  def module_nav(assigns) do
+    ~H"""
+    <nav class="bg-gray-800 border border-gray-700 rounded-lg p-4 space-y-4">
+      <div :if={@functions != []}>
+        <h4 class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Functions</h4>
+        <ul class="space-y-1">
+          <li :for={func <- @functions}>
+            <a
+              href={"##{func.function}-#{func.arity}"}
+              class="block text-sm text-gray-300 hover:text-indigo-400 transition-colors truncate"
+            >
+              {func.function}/{func.arity}
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div :if={@types != []}>
+        <h4 class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Types</h4>
+        <ul class="space-y-1">
+          <li :for={type_entry <- @types}>
+            <a
+              href={"#type-#{type_entry.name}"}
+              class="block text-sm text-blue-300 hover:text-blue-200 transition-colors truncate"
+            >
+              {type_entry.name}/{type_entry.arity}
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div :if={@callbacks != []}>
+        <h4 class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Callbacks</h4>
+        <ul class="space-y-1">
+          <li :for={cb <- @callbacks}>
+            <a
+              href={"#callback-#{cb.name}"}
+              class="block text-sm text-amber-300 hover:text-amber-200 transition-colors truncate"
+            >
+              {cb.name}/{cb.arity}
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+    """
+  end
+
+  attr :module, :atom, required: true
+  attr :app, :string, required: true
+
+  @doc "Shows cross-links to related coverage, tests, and benchmarks for a module."
+  def cross_links(assigns) do
+    module_slug =
+      assigns.module
+      |> Atom.to_string()
+      |> String.replace(".", "-")
+
+    assigns = assign(assigns, :module_slug, module_slug)
+
+    ~H"""
+    <div class="flex flex-wrap gap-2">
+      <.link
+        navigate={"/dev/coverage/#{@app}/#{@module_slug}"}
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-green-500/10 text-green-400 border border-green-500/30 rounded-full hover:bg-green-500/20 transition-colors"
+      >
+        <.icon name="hero-shield-check" class="w-3.5 h-3.5" /> Coverage
+      </.link>
+      <.link
+        navigate={"/dev/tests/#{@app}"}
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-blue-500/10 text-blue-400 border border-blue-500/30 rounded-full hover:bg-blue-500/20 transition-colors"
+      >
+        <.icon name="hero-beaker" class="w-3.5 h-3.5" /> Tests
+      </.link>
+      <.link
+        navigate={"/dev/benchmarks/#{@app}"}
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/30 rounded-full hover:bg-amber-500/20 transition-colors"
+      >
+        <.icon name="hero-bolt" class="w-3.5 h-3.5" /> Benchmarks
+      </.link>
+    </div>
+    """
+  end
+
   @doc "Returns a TailwindCSS color class based on coverage percentage."
   @spec coverage_color_class(number()) :: String.t()
   def coverage_color_class(pct) when pct >= 80, do: "bg-green-500"
@@ -157,6 +290,11 @@ defmodule PrismaticWeb.DevToolsComponents do
   defp coverage_text_class(pct) when pct >= 60, do: "text-yellow-400"
   defp coverage_text_class(pct) when pct >= 40, do: "text-orange-400"
   defp coverage_text_class(_pct), do: "text-red-400"
+
+  defp type_kind_color(:type), do: "text-blue-400"
+  defp type_kind_color(:typep), do: "text-gray-400"
+  defp type_kind_color(:opaque), do: "text-purple-400"
+  defp type_kind_color(_), do: "text-gray-400"
 
   defp line_bg_class(line_data, line_num) do
     case Map.get(line_data, line_num) do

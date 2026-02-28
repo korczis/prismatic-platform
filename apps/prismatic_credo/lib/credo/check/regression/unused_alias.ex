@@ -37,6 +37,8 @@ defmodule Credo.Check.Regression.UnusedAlias do
 
   use Credo.Check, category: :warning, base_priority: :low
 
+  alias Credo.SourceFile
+
   @doc false
   @impl true
   def run(source_file, params \\ []) do
@@ -55,13 +57,9 @@ defmodule Credo.Check.Regression.UnusedAlias do
   end
 
   defp extract_aliases_and_ast(source_file) do
-    result = Credo.Code.prewalk(source_file, [], &collect_aliases(&1, &2))
-
-    case result do
-      {ast, aliases} when is_list(aliases) -> {aliases, ast}
-      [] -> {[], nil}
-      _ -> {[], nil}
-    end
+    aliases = Credo.Code.prewalk(source_file, &collect_aliases(&1, &2), [])
+    {:ok, ast} = SourceFile.ast(source_file)
+    {aliases, ast}
   end
 
   defp collect_aliases({:alias, meta, [{:__aliases__, _, module_parts}]} = ast, aliases) do

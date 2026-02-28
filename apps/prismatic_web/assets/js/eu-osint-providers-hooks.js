@@ -16,7 +16,7 @@
 // Advanced Keyboard Navigation Hook
 const KeyboardNavigation = {
   mounted() {
-    console.log('[FLOWBITE-LLM] Initializing advanced keyboard navigation');
+    console.debug('[FLOWBITE-LLM] Initializing advanced keyboard navigation');
 
     this.selectedIndex = -1;
     this.items = [];
@@ -283,7 +283,7 @@ const KeyboardNavigation = {
 // Performance optimization hook
 const PerformanceOptimizer = {
   mounted() {
-    console.log('[FLOWBITE-LLM] Initializing performance optimizations');
+    console.debug('[FLOWBITE-LLM] Initializing performance optimizations');
 
     this.initializeLazyLoading();
     this.initializeVirtualScrolling();
@@ -315,7 +315,7 @@ const PerformanceOptimizer = {
     const container = this.el.querySelector('[data-virtual-scroll]');
 
     if (container && this.el.dataset.totalCount > 1000) {
-      console.log('[FLOWBITE-LLM] Implementing virtual scrolling for large dataset');
+      console.debug('[FLOWBITE-LLM] Implementing virtual scrolling for large dataset');
       // Virtual scrolling implementation would go here
     }
   },
@@ -350,7 +350,7 @@ const PerformanceOptimizer = {
 // Accessibility enhancement hook
 const AccessibilityEnhancer = {
   mounted() {
-    console.log('[FLOWBITE-LLM] Initializing accessibility enhancements');
+    console.debug('[FLOWBITE-LLM] Initializing accessibility enhancements');
 
     this.enhanceColorContrast();
     this.addAriaLabels();

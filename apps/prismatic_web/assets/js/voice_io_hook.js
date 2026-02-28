@@ -18,7 +18,7 @@ export const VoiceIO = {
   // ========== Lifecycle ==========
 
   mounted() {
-    console.log('[VoiceIO] Hook mounted', {
+    console.debug('[VoiceIO] Hook mounted', {
       sessionId: this.el.dataset.sessionId,
       autoSend: this.el.dataset.autoSend
     });
@@ -29,7 +29,7 @@ export const VoiceIO = {
   },
 
   destroyed() {
-    console.log('[VoiceIO] Hook destroyed');
+    console.debug('[VoiceIO] Hook destroyed');
     this.cleanup();
   },
 
@@ -62,7 +62,7 @@ export const VoiceIO = {
     this.dataArray = null;
     this.animationFrameId = null;
 
-    console.log('[VoiceIO] State initialized', this.state);
+    console.debug('[VoiceIO] State initialized', this.state);
   },
 
   // ========== Phoenix Socket & Channel ==========
@@ -79,7 +79,7 @@ export const VoiceIO = {
     this.socket = new Socket('/socket', {
       params: { token: window.userToken || 'dev_token' },
       logger: (kind, msg, data) => {
-        console.log(`[Socket ${kind}]`, msg, data);
+        console.debug(`[Socket ${kind}]`, msg, data);
       }
     });
 
@@ -93,7 +93,7 @@ export const VoiceIO = {
 
     this.channel.join()
       .receive('ok', (resp) => {
-        console.log('[VoiceIO] Channel joined successfully', resp);
+        console.debug('[VoiceIO] Channel joined successfully', resp);
         this.updateConnectionStatus('connected');
       })
       .receive('error', (resp) => {
@@ -113,23 +113,23 @@ export const VoiceIO = {
   setupChannelHandlers() {
     // Server confirmed recording started
     this.channel.on('mic:started', (payload) => {
-      console.log('[VoiceIO] Server confirmed mic started', payload);
+      console.debug('[VoiceIO] Server confirmed mic started', payload);
     });
 
     // Server confirmed recording stopped
     this.channel.on('mic:stopped', (payload) => {
-      console.log('[VoiceIO] Server confirmed mic stopped', payload);
+      console.debug('[VoiceIO] Server confirmed mic stopped', payload);
     });
 
     // Transcript received from STT
     this.channel.on('transcript', (payload) => {
-      console.log('[VoiceIO] Transcript received', payload);
+      console.debug('[VoiceIO] Transcript received', payload);
       this.handleTranscript(payload);
     });
 
     // TTS audio chunk (Phase 2+)
     this.channel.on('tts:chunk', (payload) => {
-      console.log('[VoiceIO] TTS chunk received', {
+      console.debug('[VoiceIO] TTS chunk received', {
         size: payload.audio?.byteLength,
         final: payload.final
       });
@@ -184,7 +184,7 @@ export const VoiceIO = {
     if (autoSendToggle) {
       autoSendToggle.addEventListener('change', (e) => {
         this.state.autoSend = e.target.checked;
-        console.log('[VoiceIO] Auto-send toggled', this.state.autoSend);
+        console.debug('[VoiceIO] Auto-send toggled', this.state.autoSend);
       });
     }
 
@@ -201,7 +201,7 @@ export const VoiceIO = {
       return;
     }
 
-    console.log('[VoiceIO] Starting recording...');
+    console.debug('[VoiceIO] Starting recording...');
 
     try {
       // Request microphone access
@@ -215,11 +215,11 @@ export const VoiceIO = {
         }
       });
 
-      console.log('[VoiceIO] Mic access granted');
+      console.debug('[VoiceIO] Mic access granted');
 
       // Get best supported MIME type
       const mimeType = this.getBestMimeType();
-      console.log('[VoiceIO] Using MIME type:', mimeType);
+      console.debug('[VoiceIO] Using MIME type:', mimeType);
 
       // Create MediaRecorder
       this.mediaRecorder = new MediaRecorder(this.audioStream, {
@@ -236,7 +236,7 @@ export const VoiceIO = {
       };
 
       this.mediaRecorder.onstop = () => {
-        console.log('[VoiceIO] MediaRecorder stopped', {
+        console.debug('[VoiceIO] MediaRecorder stopped', {
           chunks: this.audioChunks.length,
           totalSize: this.audioChunks.reduce((acc, chunk) => acc + chunk.size, 0)
         });
@@ -267,7 +267,7 @@ export const VoiceIO = {
         timestamp: this.recordingStartTime
       });
 
-      console.log('[VoiceIO] Recording started successfully');
+      console.debug('[VoiceIO] Recording started successfully');
     } catch (error) {
       console.error('[VoiceIO] Failed to start recording', error);
 
@@ -288,7 +288,7 @@ export const VoiceIO = {
       return;
     }
 
-    console.log('[VoiceIO] Stopping recording...');
+    console.debug('[VoiceIO] Stopping recording...');
 
     try {
       this.mediaRecorder.stop();
@@ -316,7 +316,7 @@ export const VoiceIO = {
         duration: Date.now() - this.recordingStartTime
       });
 
-      console.log('[VoiceIO] Recording stopped successfully');
+      console.debug('[VoiceIO] Recording stopped successfully');
     } catch (error) {
       console.error('[VoiceIO] Error stopping recording', error);
       this.showError('Failed to stop recording');
@@ -499,7 +499,7 @@ export const VoiceIO = {
   handleTranscript(payload) {
     const { text, confidence, final, source } = payload;
 
-    console.log('[VoiceIO] Processing transcript', { text, confidence, final, source });
+    console.debug('[VoiceIO] Processing transcript', { text, confidence, final, source });
 
     // Update transcript display
     const transcriptEl = this.el.querySelector('[data-voice-transcript]');
@@ -510,7 +510,7 @@ export const VoiceIO = {
 
     // Auto-send if enabled and transcript is final
     if (this.state.autoSend && final && this.state.currentChannel) {
-      console.log('[VoiceIO] Auto-sending to channel', this.state.currentChannel);
+      console.debug('[VoiceIO] Auto-sending to channel', this.state.currentChannel);
 
       // Push event to LiveView
       this.pushEvent('voice_send_message', {
@@ -551,7 +551,7 @@ export const VoiceIO = {
   // ========== Cleanup ==========
 
   cleanup() {
-    console.log('[VoiceIO] Cleaning up resources');
+    console.debug('[VoiceIO] Cleaning up resources');
 
     // Stop recording if active
     if (this.state.recording) {
@@ -589,6 +589,6 @@ export const VoiceIO = {
       cancelAnimationFrame(this.animationFrameId);
     }
 
-    console.log('[VoiceIO] Cleanup complete');
+    console.debug('[VoiceIO] Cleanup complete');
   }
 };

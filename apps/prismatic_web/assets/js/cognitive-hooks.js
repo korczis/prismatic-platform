@@ -490,7 +490,7 @@ const AnalyticsCharts = {
     // Update modality volatility chart
     if (this.charts.modalityVolatility) {
       // Add new data point and update chart
-      console.log("Modality changed:", payload);
+      console.debug("Modality changed:", payload);
     }
   },
 

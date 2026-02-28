@@ -246,14 +246,14 @@ const Hooks = {
       document.addEventListener('click', this.handleOutsideClick);
       document.addEventListener('click', this.handleDropdownToggle);
 
-      console.log('🎯 ARCHER Navigation Optimizer: Dropdown performance optimization active');
+      console.debug('🎯 ARCHER Navigation Optimizer: Dropdown performance optimization active');
     },
 
     destroyed() {
       // Critical cleanup to prevent memory leaks
       document.removeEventListener('click', this.handleOutsideClick);
       document.removeEventListener('click', this.handleDropdownToggle);
-      console.log('🎯 ARCHER Navigation Optimizer: Cleanup complete');
+      console.debug('🎯 ARCHER Navigation Optimizer: Cleanup complete');
     }
   },
 
@@ -399,7 +399,7 @@ const Hooks = {
       // Add temporal visualization overlay
       if (enabled) {
         // Show timeline slider or temporal controls
-        console.log('Temporal view enabled');
+        console.debug('Temporal view enabled');
       }
     },
 
@@ -427,7 +427,7 @@ const Hooks = {
   // OSINT Graph Visualization Hook (Cytoscape.js)
   OSINTGraph: {
     mounted() {
-      console.log('🚀 Mounting OSINTGraph hook');
+      console.debug('🚀 Mounting OSINTGraph hook');
 
       // Parse data from LiveView
       const nodes = JSON.parse(this.el.dataset.nodes || '[]');
@@ -436,7 +436,7 @@ const Hooks = {
       const performanceMode = this.el.dataset.performanceMode === 'true';
       const accessibilityMode = this.el.dataset.accessibilityMode === 'true';
 
-      console.log(`📊 Graph data: ${nodes.length} nodes, ${edges.length} edges, layout: ${layout}`);
+      console.debug(`📊 Graph data: ${nodes.length} nodes, ${edges.length} edges, layout: ${layout}`);
 
       // Initialize OSINT Graph
       this.graph = new OSINTGraph(this.el, {
@@ -452,7 +452,7 @@ const Hooks = {
 
       // Event bridges to LiveView
       this.graph.on('nodeSelect', ({ nodeId, position }) => {
-        console.log(`📍 Node selected: ${nodeId}`, position);
+        console.debug(`📍 Node selected: ${nodeId}`, position);
         this.pushEvent('node_selected', {
           node_id: nodeId,
           position: { x: position.x, y: position.y }
@@ -460,61 +460,61 @@ const Hooks = {
       });
 
       this.graph.on('nodeDeselect', ({ nodeId }) => {
-        console.log(`📍 Node deselected: ${nodeId}`);
+        console.debug(`📍 Node deselected: ${nodeId}`);
         this.pushEvent('node_deselected', { node_id: nodeId });
       });
 
       this.graph.on('graphUpdate', ({ loadTime }) => {
-        console.log(`⚡ Graph updated in ${loadTime.toFixed(2)}ms`);
+        console.debug(`⚡ Graph updated in ${loadTime.toFixed(2)}ms`);
         this.pushEvent('graph_updated', { load_time: loadTime });
       });
 
       this.graph.on('layoutComplete', ({ layoutTime }) => {
-        console.log(`🎯 Layout completed in ${layoutTime.toFixed(2)}ms`);
+        console.debug(`🎯 Layout completed in ${layoutTime.toFixed(2)}ms`);
         this.pushEvent('layout_completed', { layout_time: layoutTime });
       });
 
       // Handle LiveView events
       this.handleEvent('update_graph', ({ nodes, edges }) => {
-        console.log('🔄 Updating graph from LiveView');
+        console.debug('🔄 Updating graph from LiveView');
         this.graph.loadData(nodes, edges);
       });
 
       this.handleEvent('change_layout', ({ layout, options }) => {
-        console.log(`🎯 Changing layout to: ${layout}`);
+        console.debug(`🎯 Changing layout to: ${layout}`);
         this.graph.applyLayout(layout, options || {});
       });
 
       this.handleEvent('toggle_performance_mode', ({ enabled }) => {
-        console.log(`⚡ Performance mode: ${enabled ? 'enabled' : 'disabled'}`);
+        console.debug(`⚡ Performance mode: ${enabled ? 'enabled' : 'disabled'}`);
         this.graph.setPerformanceMode(enabled);
       });
 
       this.handleEvent('toggle_accessibility_mode', ({ enabled }) => {
-        console.log(`♿ Accessibility mode: ${enabled ? 'enabled' : 'disabled'}`);
+        console.debug(`♿ Accessibility mode: ${enabled ? 'enabled' : 'disabled'}`);
         this.graph.setAccessibilityMode(enabled);
       });
 
       this.handleEvent('fit_graph', () => {
-        console.log('🔍 Fitting graph to view');
+        console.debug('🔍 Fitting graph to view');
         this.graph.fitGraph();
       });
 
       this.handleEvent('select_all_nodes', () => {
-        console.log('📋 Selecting all nodes');
+        console.debug('📋 Selecting all nodes');
         this.graph.selectAllNodes();
       });
 
       this.handleEvent('clear_selection', () => {
-        console.log('🗑️ Clearing all selections');
+        console.debug('🗑️ Clearing all selections');
         this.graph.clearSelection();
       });
 
-      console.log('✅ OSINTGraph hook mounted successfully');
+      console.debug('✅ OSINTGraph hook mounted successfully');
     },
 
     updated() {
-      console.log('🔄 OSINTGraph hook updated');
+      console.debug('🔄 OSINTGraph hook updated');
 
       // Re-read data attributes in case they changed
       const nodes = JSON.parse(this.el.dataset.nodes || '[]');
@@ -534,7 +534,7 @@ const Hooks = {
     },
 
     destroyed() {
-      console.log('🧹 Destroying OSINTGraph hook');
+      console.debug('🧹 Destroying OSINTGraph hook');
 
       if (this.graph) {
         this.graph.destroy();
@@ -1827,7 +1827,7 @@ Hooks.SystemChart = {
 // OSINT Intelligence Graph Hook
 Hooks.IntelligenceGraph = {
   mounted() {
-    console.log('🌐 Initializing Intelligence Graph');
+    console.debug('🌐 Initializing Intelligence Graph');
 
     const graphData = JSON.parse(this.el.dataset.graph || '{}');
     const layout = this.el.dataset.layout || 'force-directed';
@@ -1870,7 +1870,7 @@ Hooks.IntelligenceGraph = {
         this.pushEvent('node_clicked', { id: node.id() });
       },
       onEdgeClick: (edge) => {
-        console.log('Edge clicked:', edge.id());
+        console.debug('Edge clicked:', edge.id());
       }
     });
 
@@ -1992,7 +1992,7 @@ Hooks.MessageStream = {
 // PromptEditor Hook - Advanced code editor for prompt engineering
 Hooks.PromptEditor = {
   mounted() {
-    console.log('🚀 Mounting PromptEditor hook v2');
+    console.debug('🚀 Mounting PromptEditor hook v2');
     try {
       this.initializeEditor();
       this.setupEventHandlers();
@@ -2003,7 +2003,7 @@ Hooks.PromptEditor = {
   },
 
   updated() {
-    console.log('🔄 PromptEditor hook updated');
+    console.debug('🔄 PromptEditor hook updated');
     try {
       this.refreshEditor();
     } catch (error) {
@@ -2179,7 +2179,7 @@ Hooks.PromptEditor = {
   setupAutoResize() {
     // Only apply auto-resize to textareas
     if (!this.isTextArea()) {
-      console.log('📏 Skipping auto-resize: element is not a textarea');
+      console.debug('📏 Skipping auto-resize: element is not a textarea');
       return;
     }
 
@@ -2208,7 +2208,7 @@ Hooks.PromptEditor = {
 
   setupSyntaxHighlighting() {
     if (!this.isValidElement()) {
-      console.log('📝 Skipping syntax highlighting: element is not valid');
+      console.debug('📝 Skipping syntax highlighting: element is not valid');
       return;
     }
 
@@ -2293,7 +2293,7 @@ Hooks.PromptEditor = {
   setupAutoCompletion() {
     // Only setup auto-completion for text inputs and textareas
     if (!this.isTextInput() && !this.isTextArea()) {
-      console.log('📝 Skipping auto-completion: element does not support cursor position');
+      console.debug('📝 Skipping auto-completion: element does not support cursor position');
       return;
     }
 
@@ -2485,7 +2485,7 @@ Hooks.PromptEditor = {
   },
 
   destroyed() {
-    console.log('🧹 Destroying PromptEditor hook');
+    console.debug('🧹 Destroying PromptEditor hook');
 
     try {
       // Clean up event handlers
@@ -2549,13 +2549,13 @@ Hooks.PromptEditor = {
 // EventsAutoScroll Hook - Auto-scroll for event streams and logs
 Hooks.EventsAutoScroll = {
   mounted() {
-    console.log('🚀 Mounting EventsAutoScroll hook');
+    console.debug('🚀 Mounting EventsAutoScroll hook');
     this.initializeAutoScroll();
     this.setupScrollBehavior();
   },
 
   updated() {
-    console.log('🔄 EventsAutoScroll hook updated');
+    console.debug('🔄 EventsAutoScroll hook updated');
     this.handleContentUpdate();
   },
 
@@ -2741,7 +2741,7 @@ Hooks.EventsAutoScroll = {
   },
 
   destroyed() {
-    console.log('🧹 Destroying EventsAutoScroll hook');
+    console.debug('🧹 Destroying EventsAutoScroll hook');
 
     // Clean up scroll button
     if (this.scrollButton) {
@@ -2894,7 +2894,7 @@ window.addEventListener('prismatic:copy-text', (e) => {
   const text = e.detail.text;
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(() => {
-      console.log('Text copied to clipboard');
+      console.debug('Text copied to clipboard');
     }).catch(err => {
       console.error('Failed to copy text:', err);
     });
@@ -2908,7 +2908,7 @@ window.addEventListener('prismatic:copy-text', (e) => {
     textarea.select();
     try {
       document.execCommand('copy');
-      console.log('Text copied to clipboard (fallback)');
+      console.debug('Text copied to clipboard (fallback)');
     } catch (err) {
       console.error('Failed to copy text:', err);
     }
@@ -2923,7 +2923,7 @@ window.addEventListener('prismatic:copy-text', (e) => {
 // Operations Chart Hook - Real-time operations per second visualization
 Hooks.OperationsChart = {
   mounted() {
-    console.log('🚀 Mounting OperationsChart with real-time updates');
+    console.debug('🚀 Mounting OperationsChart with real-time updates');
     this.initializeChart();
 
     // Listen for real-time updates from LiveView
@@ -3037,7 +3037,7 @@ Hooks.OperationsChart = {
     // Update the chart
     this.chart.update('none'); // Smooth update without animation
 
-    console.log(`📊 Operations updated: ${newValue} ops/sec`);
+    console.debug(`📊 Operations updated: ${newValue} ops/sec`);
   },
 
   destroyed() {
@@ -3050,7 +3050,7 @@ Hooks.OperationsChart = {
 // Latency Chart Hook - Real-time latency visualization
 Hooks.LatencyChart = {
   mounted() {
-    console.log('⏱️ Mounting LatencyChart with real-time updates');
+    console.debug('⏱️ Mounting LatencyChart with real-time updates');
     this.initializeChart();
 
     // Listen for real-time updates from LiveView
@@ -3178,7 +3178,7 @@ Hooks.LatencyChart = {
     // Update the chart
     this.chart.update('none'); // Smooth update without animation
 
-    console.log(`⏱️ Latency updated: ${newValue}ms`);
+    console.debug(`⏱️ Latency updated: ${newValue}ms`);
   },
 
   destroyed() {
@@ -3424,7 +3424,7 @@ const HeartbeatIndicator = {
       this.checkHeartbeatTimeout();
     }, 2000); // Check every 2 seconds
 
-    console.log(`HeartbeatIndicator mounted for society: ${this.society || 'all'}`);
+    console.debug(`HeartbeatIndicator mounted for society: ${this.society || 'all'}`);
   },
 
   // Handle heartbeat events from Phoenix
@@ -3620,7 +3620,7 @@ Hooks.SessionTimelineChart = SessionTimelineChart;
 // Billing Usage Chart Hook - Real-time billing metrics visualization
 Hooks.UsageChart = {
   mounted() {
-    console.log('💰 Mounting UsageChart for billing dashboard');
+    console.debug('💰 Mounting UsageChart for billing dashboard');
     this.initializeChart();
 
     // Listen for real-time updates from LiveView
@@ -3853,7 +3853,7 @@ Hooks.UsageChart = {
     // Update the chart
     this.chart.update('none'); // Smooth update without animation
 
-    console.log(`💰 Usage updated: API=${api_calls}, Storage=${storage_gb}GB, Investigations=${investigations}`);
+    console.debug(`💰 Usage updated: API=${api_calls}, Storage=${storage_gb}GB, Investigations=${investigations}`);
   },
 
   destroyed() {
@@ -3885,7 +3885,7 @@ Hooks.FileDownload = {
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
 
-      console.log(`📥 Downloaded file: ${filename}`);
+      console.debug(`📥 Downloaded file: ${filename}`);
     });
   }
 };
@@ -3922,7 +3922,7 @@ Hooks.PrintReport = {
         }
       }, 1000);
 
-      console.log('📄 Print dialog opened for PDF export');
+      console.debug('📄 Print dialog opened for PDF export');
     });
   }
 };
@@ -3979,7 +3979,7 @@ Hooks.VisitorTrackerHook = {
       // Start progressive data check with backoff
       this.startDataCheckSequence();
 
-      console.log('[VisitorTrackerHook] Mounted - race condition protection active');
+      console.debug('[VisitorTrackerHook] Mounted - race condition protection active');
     } catch (error) {
       console.error('[VisitorTrackerHook] Mount error:', error);
       // Attempt recovery
@@ -3989,7 +3989,7 @@ Hooks.VisitorTrackerHook = {
 
   // Handle LiveView reconnection - critical for SPA navigation
   reconnected() {
-    console.log('[VisitorTrackerHook] Reconnected - resyncing data');
+    console.debug('[VisitorTrackerHook] Reconnected - resyncing data');
     this._dataSent = false; // Allow resend on reconnect
     this._retryCount = 0;
     this.startDataCheckSequence();
@@ -4100,7 +4100,7 @@ Hooks.VisitorTrackerHook = {
 
     // Prevent duplicate sends
     if (this._dataSent && this._lastVisitorId === visitorId) {
-      console.log('[VisitorTrackerHook] Data already sent for this visitor, skipping');
+      console.debug('[VisitorTrackerHook] Data already sent for this visitor, skipping');
       return;
     }
 
@@ -4114,7 +4114,7 @@ Hooks.VisitorTrackerHook = {
       this._lastVisitorId = visitorId;
       this.clearPendingTimeouts();
 
-      console.log('[VisitorTrackerHook] Tracker data sent to LiveView:', visitorId.substring(0, 20) + '...');
+      console.debug('[VisitorTrackerHook] Tracker data sent to LiveView:', visitorId.substring(0, 20) + '...');
     } catch (error) {
       console.error('[VisitorTrackerHook] Failed to push event:', error);
       this._dataSent = false; // Allow retry
@@ -4181,7 +4181,7 @@ Hooks.VisitorTrackerHook = {
 
   // Attempt recovery from errors
   attemptRecovery() {
-    console.log('[VisitorTrackerHook] Attempting recovery...');
+    console.debug('[VisitorTrackerHook] Attempting recovery...');
     this._initialized = true;
     this._dataSent = false;
     this._retryCount = 0;
@@ -4196,7 +4196,7 @@ Hooks.VisitorTrackerHook = {
 
   // Cleanup on destroy - prevent memory leaks
   destroyed() {
-    console.log('[VisitorTrackerHook] Destroyed - cleaning up');
+    console.debug('[VisitorTrackerHook] Destroyed - cleaning up');
     this._initialized = false;
 
     // Clear all timeouts
@@ -4229,18 +4229,18 @@ Hooks.VisitorTrackerHook = {
 
 const ChartJS = {
   mounted() {
-    console.log('ChartJS hook mounted for element:', this.el.id);
+    console.debug('ChartJS hook mounted for element:', this.el.id);
     this.initChart();
   },
 
   updated() {
-    console.log('ChartJS hook updated for element:', this.el.id);
+    console.debug('ChartJS hook updated for element:', this.el.id);
     this.destroyChart();
     this.initChart();
   },
 
   destroyed() {
-    console.log('ChartJS hook destroyed for element:', this.el.id);
+    console.debug('ChartJS hook destroyed for element:', this.el.id);
     this.destroyChart();
   },
 
@@ -4250,7 +4250,7 @@ const ChartJS = {
       const chartData = JSON.parse(this.el.dataset.chartData || '{}');
       const chartOptions = JSON.parse(this.el.dataset.chartOptions || '{}');
 
-      console.log('Initializing chart:', {
+      console.debug('Initializing chart:', {
         type: chartType,
         data: chartData,
         options: chartOptions
@@ -4286,7 +4286,7 @@ const ChartJS = {
         options: finalOptions
       });
 
-      console.log('Chart created successfully:', this.chart);
+      console.debug('Chart created successfully:', this.chart);
     } catch (error) {
       console.error('Error initializing chart:', error);
     }
@@ -4367,18 +4367,18 @@ Hooks.ChartJS = ChartJS;
 
 const D3Heatmap = {
   mounted() {
-    console.log('D3Heatmap hook mounted for element:', this.el.id);
+    console.debug('D3Heatmap hook mounted for element:', this.el.id);
     this.renderHeatmap();
   },
 
   updated() {
-    console.log('D3Heatmap hook updated for element:', this.el.id);
+    console.debug('D3Heatmap hook updated for element:', this.el.id);
     this.clearHeatmap();
     this.renderHeatmap();
   },
 
   destroyed() {
-    console.log('D3Heatmap hook destroyed for element:', this.el.id);
+    console.debug('D3Heatmap hook destroyed for element:', this.el.id);
     this.clearHeatmap();
   },
 
@@ -4393,7 +4393,7 @@ const D3Heatmap = {
       const data = JSON.parse(this.el.dataset.heatmapData || '[]');
       const config = JSON.parse(this.el.dataset.heatmapConfig || '{}');
 
-      console.log('Rendering D3 heatmap:', { data, config });
+      console.debug('Rendering D3 heatmap:', { data, config });
 
       const margin = { top: 50, right: 50, bottom: 50, left: 50 };
       const width = (config.width || 600) - margin.left - margin.right;
@@ -4474,7 +4474,7 @@ const D3Heatmap = {
       g.append("g")
         .call(d3.axisLeft(yScale));
 
-      console.log('D3 heatmap rendered successfully');
+      console.debug('D3 heatmap rendered successfully');
     } catch (error) {
       console.error('Error rendering D3 heatmap:', error);
       this.renderFallback();

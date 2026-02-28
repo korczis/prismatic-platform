@@ -69,11 +69,6 @@ class PrismaticCodeHighlighter {
       this.setupThemeSelector();
     }
 
-    console.log('PrismaticCodeHighlighter initialized', {
-      prismLoaded: this.prismLoaded,
-      theme: this.options.theme,
-      features: this.options.features
-    });
   }
 
   /**
@@ -241,7 +236,7 @@ class PrismaticCodeHighlighter {
       // Show success feedback
       this.showCopyFeedback(button, true);
 
-      console.log('Code copied to clipboard', { length: text.length });
+      console.debug('Code copied to clipboard', { length: text.length });
     } catch (error) {
       console.error('Failed to copy code:', error);
       this.showCopyFeedback(button, false);
@@ -397,7 +392,7 @@ class PrismaticCodeHighlighter {
   setupThemeSelector() {
     // This would be implemented for theme switching
     // For now, we'll just log that it's available
-    console.log('Theme selector feature enabled');
+    console.debug('Theme selector feature enabled');
   }
 
   /**
@@ -452,7 +447,7 @@ class PrismaticCodeHighlighter {
       block.setAttribute('data-theme', theme);
     });
 
-    console.log(`Theme changed to: ${theme}`);
+    console.debug(`Theme changed to: ${theme}`);
   }
 }
 

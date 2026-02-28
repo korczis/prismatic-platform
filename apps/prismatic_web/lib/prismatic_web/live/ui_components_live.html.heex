@@ -38,7 +38,7 @@
         <p class="text-lg text-gray-400">All components available for React, Vue, and Web Components</p>
       </div>
 
-      <div class="grid md:grid-cols-3 gap-6">
+      <div class="grid lg:grid-cols-3 gap-6">
         <%= for framework <- @frameworks do %>
           <div
             class={"p-6 rounded-xl border-2 cursor-pointer transition-all duration-200 #{if @selected_framework == framework.id, do: "border-#{framework.color}-500 bg-#{framework.color}-500/10", else: "border-gray-700 bg-gray-800/50 hover:border-gray-600"}"}
@@ -168,7 +168,7 @@
         <p class="text-lg text-gray-400">Built-in theming system with dark/light mode support</p>
       </div>
 
-      <div class="grid md:grid-cols-5 gap-6 mb-8">
+      <div class="grid lg:grid-cols-5 gap-6 mb-8">
         <%= for theme <- @theme_options do %>
           <div
             class={"p-4 rounded-lg border-2 cursor-pointer transition-all duration-200 #{if @selected_theme == theme.id, do: "border-indigo-500 bg-indigo-500/10", else: "border-gray-700 bg-gray-800/50 hover:border-gray-600"}"}
@@ -188,7 +188,7 @@
 <!-- Theme Configuration Example -->
       <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
         <h3 class="text-lg font-semibold text-white mb-4">Theme Configuration</h3>
-        <div class="grid md:grid-cols-2 gap-6">
+        <div class="grid lg:grid-cols-2 gap-6">
           <div>
             <h4 class="text-sm font-medium text-gray-300 mb-3">CSS Variables</h4>
             <div class="bg-gray-950 rounded border border-gray-800 p-3">
@@ -215,7 +215,7 @@
         <p class="text-lg text-gray-400">Everything you need for modern intelligence dashboards</p>
       </div>
 
-      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div class="grid lg:grid-cols-2 lg:grid-cols-4 gap-8">
         <div class="text-center">
           <div class="w-16 h-16 bg-purple-500/20 rounded-lg flex items-center justify-center mx-auto mb-4">
             <.icon name="hero-sparkles" class="w-8 h-8 text-purple-400" />

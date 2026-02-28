@@ -66,7 +66,7 @@ liveSocket.on('phx:error', (error) => {
         const modal = document.getElementById(modalId);
         if (modal && modal.style) {
           modal.style.display = 'none';
-          console.log(`ARCHER: Closed modal ${modalId}`);
+          console.debug(`ARCHER: Closed modal ${modalId}`);
         }
       } catch (modalError) {
         console.warn(`ARCHER: Could not close modal ${modalId}:`, modalError.message);
@@ -104,7 +104,6 @@ window.Alpine = Alpine;
 // This works alongside LiveView for progressive enhancement
 try {
   Alpine.start();
-  console.log('Alpine.js initialized successfully');
 } catch (error) {
   console.error('Alpine.js initialization failed:', error);
 }

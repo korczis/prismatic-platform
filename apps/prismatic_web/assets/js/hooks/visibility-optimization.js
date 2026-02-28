@@ -43,7 +43,7 @@ export const VisibilityOptimization = {
       avgPauseDuration: 0
     };
 
-    console.log('VisibilityOptimization: Mounted for', this.el.id);
+    console.debug('VisibilityOptimization: Mounted for', this.el.id);
   },
 
   initPageVisibility() {
@@ -62,7 +62,7 @@ export const VisibilityOptimization = {
   initIntersectionObserver() {
     // Only observe if IntersectionObserver is supported
     if (!('IntersectionObserver' in window)) {
-      console.log('VisibilityOptimization: IntersectionObserver not supported');
+      console.debug('VisibilityOptimization: IntersectionObserver not supported');
       return;
     }
 
@@ -102,7 +102,7 @@ export const VisibilityOptimization = {
         paused_at: new Date().toISOString()
       });
 
-      console.log(`VisibilityOptimization: Paused updates for ${this.el.id}`);
+      console.debug(`VisibilityOptimization: Paused updates for ${this.el.id}`);
     } else if (shouldBeActive && this.pausedAt !== null) {
       // Transitioning to active
       const pauseDuration = Date.now() - this.pausedAt;
@@ -117,7 +117,7 @@ export const VisibilityOptimization = {
         request_delta: pauseDuration > 5000 // Request delta sync for long pauses
       });
 
-      console.log(
+      console.debug(
         `VisibilityOptimization: Resumed updates for ${this.el.id} ` +
         `(paused for ${pauseDuration}ms)`
       );
@@ -148,7 +148,7 @@ export const VisibilityOptimization = {
       ? this.totalPausedTime / this.pauseCount
       : 0;
 
-    console.log(`VisibilityOptimization: Destroyed for ${this.el.id}`, {
+    console.debug(`VisibilityOptimization: Destroyed for ${this.el.id}`, {
       totalPausedTime: `${this.totalPausedTime}ms`,
       pauseCount: this.pauseCount,
       avgPauseDuration: `${avgPause.toFixed(0)}ms`,
@@ -198,7 +198,7 @@ export const DeltaChart = {
       }
     });
 
-    console.log('DeltaChart: Mounted for', this.el.id);
+    console.debug('DeltaChart: Mounted for', this.el.id);
   },
 
   appendData(newData) {
@@ -243,7 +243,7 @@ export const DeltaChart = {
   },
 
   destroyed() {
-    console.log('DeltaChart: Destroyed for', this.el.id);
+    console.debug('DeltaChart: Destroyed for', this.el.id);
   }
 };
 
@@ -275,7 +275,7 @@ export const PerformanceMonitor = {
     // Track mount time
     this.mountTime = Date.now();
 
-    console.log('PerformanceMonitor: Mounted for', this.el.id);
+    console.debug('PerformanceMonitor: Mounted for', this.el.id);
   },
 
   updated() {
@@ -311,7 +311,7 @@ export const PerformanceMonitor = {
     // Push to server for aggregation
     this.pushEvent('performance_metrics', metrics);
 
-    console.log('PerformanceMonitor:', metrics);
+    console.debug('PerformanceMonitor:', metrics);
   },
 
   getMemoryUsage() {
@@ -327,7 +327,7 @@ export const PerformanceMonitor = {
     // Final report
     this.reportMetrics();
 
-    console.log('PerformanceMonitor: Destroyed for', this.el.id);
+    console.debug('PerformanceMonitor: Destroyed for', this.el.id);
   }
 };
 

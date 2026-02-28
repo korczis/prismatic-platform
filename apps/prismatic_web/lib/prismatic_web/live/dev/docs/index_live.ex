@@ -6,7 +6,7 @@ defmodule PrismaticWeb.DevTools.Docs.IndexLive do
   - Real-time documentation generation
   - Interactive module browser
   - Full-text search across all documentation
-  - Syntax highlighting for code examples
+  - Spec coverage indicators per app
   - Navigation breadcrumbs and filtering
   - Live updates via PubSub
   """
@@ -31,6 +31,7 @@ defmodule PrismaticWeb.DevTools.Docs.IndexLive do
       socket
       |> assign(:page_title, "Documentation Browser")
       |> assign(:apps, apps)
+      |> assign(:app_stats, compute_app_stats(apps))
       |> assign(:generation_status, status)
       |> assign(:selected_app, nil)
       |> assign(:search_query, "")
@@ -46,10 +47,14 @@ defmodule PrismaticWeb.DevTools.Docs.IndexLive do
   def handle_params(%{"app" => app_name}, _uri, socket) do
     app_docs = DocBrowser.get_app_docs(app_name)
 
+    # Group docs by type for the app view
+    module_docs = Enum.filter(app_docs, &(&1.type == :module))
+
     socket =
       socket
       |> assign(:selected_app, app_name)
       |> assign(:app_docs, app_docs)
+      |> assign(:module_docs, module_docs)
       |> assign(:page_title, "Documentation - #{app_name}")
 
     {:noreply, socket}
@@ -120,9 +125,13 @@ defmodule PrismaticWeb.DevTools.Docs.IndexLive do
 
   @impl true
   def handle_info({:doc_browser_updates, data}, socket) do
+    apps = data.apps
+    app_stats = compute_app_stats(apps)
+
     socket =
       socket
-      |> assign(:apps, data.apps)
+      |> assign(:apps, apps)
+      |> assign(:app_stats, app_stats)
       |> assign(:generation_status, data.generation_status)
 
     {:noreply, socket}
@@ -140,7 +149,12 @@ defmodule PrismaticWeb.DevTools.Docs.IndexLive do
     # Show completion flash when generation finishes
     socket =
       if not loading and socket.assigns.loading do
-        put_flash(socket, :info, "Documentation generation completed!")
+        apps = DocBrowser.list_apps()
+
+        socket
+        |> assign(:apps, apps)
+        |> assign(:app_stats, compute_app_stats(apps))
+        |> put_flash(:info, "Documentation generation completed!")
       else
         socket
       end
@@ -153,7 +167,7 @@ defmodule PrismaticWeb.DevTools.Docs.IndexLive do
     ~H"""
     <div class="max-w-7xl mx-auto px-4 py-8">
       <.dev_breadcrumb items={breadcrumb_items(@selected_app)} />
-      
+
     <!-- Header with Actions -->
       <div class="flex justify-between items-center mb-8">
         <div>
@@ -193,7 +207,7 @@ defmodule PrismaticWeb.DevTools.Docs.IndexLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Generation Progress -->
       <%= if @generation_status.status == :generating do %>
         <div class="mb-6 p-4 bg-gray-800 border border-gray-700 rounded-lg">
@@ -225,11 +239,12 @@ defmodule PrismaticWeb.DevTools.Docs.IndexLive do
 
       <%= if @selected_app do %>
         <!-- App Documentation View -->
-        <.render_app_docs app={@selected_app} docs={@app_docs} />
+        <.render_app_docs app={@selected_app} docs={assigns[:module_docs] || []} all_docs={assigns[:app_docs] || []} />
       <% else %>
         <!-- Apps Overview -->
         <.render_apps_overview
           apps={@apps}
+          app_stats={@app_stats}
           search_query={@search_query}
           search_results={@search_results}
           filter_status={@filter_status}
@@ -299,7 +314,7 @@ defmodule PrismaticWeb.DevTools.Docs.IndexLive do
         <div class="space-y-3">
           <%= for result <- @search_results do %>
             <.link
-              navigate={"/dev/docs/#{result.app}?module=#{result.module}"}
+              navigate={"/dev/docs/#{result.app}/#{module_to_param(result.module)}"}
               class="block p-4 bg-gray-800 border border-gray-700 rounded-lg hover:border-gray-600 transition-colors"
             >
               <div class="flex items-start space-x-4">
@@ -309,7 +324,7 @@ defmodule PrismaticWeb.DevTools.Docs.IndexLive do
                     {result.title} <span class="text-gray-400">({result.type})</span>
                   </h3>
                   <p class="text-sm text-gray-400 mt-1">
-                    {result.app} • {result.module}
+                    {result.app} &bull; {result.module}
                   </p>
                   <p class="text-gray-300 mt-2 line-clamp-2">
                     {result.doc}
@@ -340,6 +355,29 @@ defmodule PrismaticWeb.DevTools.Docs.IndexLive do
               <p class="text-sm text-gray-400 mt-1">
                 {length(app.modules)} modules
               </p>
+
+              <!-- Spec Coverage Indicator -->
+              <% stats = Map.get(@app_stats, app.app, %{spec_coverage: 0.0, documented_modules: 0, total_modules: 0}) %>
+              <div class="mt-2 space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-gray-500">Spec coverage</span>
+                  <span class={spec_coverage_text_class(stats.spec_coverage)}>
+                    {stats.spec_coverage}%
+                  </span>
+                </div>
+                <div class="h-1.5 bg-gray-700 rounded-full overflow-hidden">
+                  <div
+                    class={"h-full rounded-full #{spec_coverage_bar_class(stats.spec_coverage)}"}
+                    style={"width: #{min(stats.spec_coverage, 100)}%"}
+                  >
+                  </div>
+                </div>
+                <div class="flex items-center justify-between text-xs text-gray-500">
+                  <span>{stats.documented_modules}/{stats.total_modules} documented</span>
+                  <span>{stats.specs_count || 0} specs</span>
+                </div>
+              </div>
+
               <div class="mt-2">
                 <%= if app.status == :ready do %>
                   <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
@@ -384,42 +422,49 @@ defmodule PrismaticWeb.DevTools.Docs.IndexLive do
 
   defp render_app_docs(assigns) do
     ~H"""
-    <!-- Module List -->
-    <div class="space-y-6">
+    <!-- Module List for this App -->
+    <div class="space-y-4">
       <%= for doc <- @docs do %>
-        <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
+        <.link
+          navigate={"/dev/docs/#{@app}/#{module_to_param(doc.module)}"}
+          class="block p-6 bg-gray-800 border border-gray-700 rounded-lg hover:border-indigo-500/50 transition-colors group"
+        >
           <div class="flex items-start space-x-4">
             <div class="p-2 bg-indigo-600 rounded-lg flex-shrink-0">
-              <%= case doc.type do %>
-                <% :module -> %>
-                  <.icon name="hero-cube" class="w-5 h-5 text-white" />
-                <% :function -> %>
-                  <.icon name="hero-code-bracket" class="w-5 h-5 text-white" />
-                <% :type -> %>
-                  <.icon name="hero-tag" class="w-5 h-5 text-white" />
-                <% :callback -> %>
-                  <.icon name="hero-arrow-right-circle" class="w-5 h-5 text-white" />
-                <% _ -> %>
-                  <.icon name="hero-document-text" class="w-5 h-5 text-white" />
-              <% end %>
+              <.icon name="hero-cube" class="w-5 h-5 text-white" />
             </div>
             <div class="flex-1">
-              <h3 class="text-lg font-semibold text-white mb-2">
-                {doc.title}
-                <span class="text-sm text-gray-400 font-normal ml-2">
-                  ({doc.type})
-                </span>
+              <h3 class="text-lg font-semibold text-white group-hover:text-indigo-300 transition-colors mb-1">
+                {inspect(doc.module)}
               </h3>
-              <%= if doc.doc && doc.doc != "" do %>
-                <div class="prose prose-invert prose-sm max-w-none">
-                  {raw(format_doc_content(doc.doc))}
-                </div>
+
+              <!-- Spec/type counts -->
+              <div class="flex items-center gap-4 text-xs text-gray-500 mb-2">
+                <span :if={doc.metadata[:specs] && doc.metadata.specs != []}>
+                  {length(doc.metadata.specs)} specs
+                </span>
+                <span :if={doc.metadata[:types] && doc.metadata.types != []}>
+                  {length(doc.metadata.types)} types
+                </span>
+                <span :if={doc.metadata[:callbacks] && doc.metadata.callbacks != []}>
+                  {length(doc.metadata.callbacks)} callbacks
+                </span>
+                <span :if={doc.metadata[:beam_available] == false} class="text-yellow-500">
+                  No BEAM
+                </span>
+              </div>
+
+              <%= if doc.doc && doc.doc != "" && doc.doc != "No documentation available." do %>
+                <p class="text-gray-400 text-sm line-clamp-2">
+                  {doc.doc |> String.slice(0, 200)}
+                </p>
               <% else %>
-                <p class="text-gray-400 italic">No documentation available.</p>
+                <p class="text-gray-500 italic text-sm">No documentation available.</p>
               <% end %>
             </div>
+            <.icon name="hero-arrow-right" class="w-5 h-5 text-gray-600 group-hover:text-indigo-400 transition-colors" />
           </div>
-        </div>
+        </.link>
       <% end %>
     </div>
 
@@ -446,12 +491,12 @@ defmodule PrismaticWeb.DevTools.Docs.IndexLive do
   # Helper functions
 
   defp breadcrumb_items(nil) do
-    [{"Dev Tools", "/dev"}, {"Documentation", "/dev/docs"}]
+    [{"Dev Tools", "/dev/tools"}, {"Documentation", "/dev/docs"}]
   end
 
   defp breadcrumb_items(app_name) do
     [
-      {"Dev Tools", "/dev"},
+      {"Dev Tools", "/dev/tools"},
       {"Documentation", "/dev/docs"},
       {app_name, "/dev/docs/#{app_name}"}
     ]
@@ -471,12 +516,33 @@ defmodule PrismaticWeb.DevTools.Docs.IndexLive do
   defp sort_apps(apps, "modules"), do: Enum.sort_by(apps, &length(&1.modules), :desc)
   defp sort_apps(apps, "status"), do: Enum.sort_by(apps, &(&1.status == :ready))
 
-  defp format_doc_content(content) when is_binary(content) do
-    case Earmark.as_html(content) do
-      {:ok, html, _} -> html
-      {:error, _html, _messages} -> Phoenix.HTML.html_escape(content)
-    end
+  defp compute_app_stats(apps) do
+    Enum.reduce(apps, %{}, fn app, acc ->
+      stats =
+        try do
+          DocBrowser.get_app_stats(app.app)
+        rescue
+          _ -> %{spec_coverage: 0.0, documented_modules: 0, total_modules: 0, specs_count: 0}
+        end
+
+      Map.put(acc, app.app, stats)
+    end)
   end
 
-  defp format_doc_content(_), do: ""
+  defp module_to_param(module) when is_atom(module) do
+    module
+    |> Atom.to_string()
+    |> String.replace_prefix("Elixir.", "")
+    |> String.replace(".", "-")
+  end
+
+  defp spec_coverage_text_class(pct) when pct >= 80, do: "text-green-400"
+  defp spec_coverage_text_class(pct) when pct >= 60, do: "text-yellow-400"
+  defp spec_coverage_text_class(pct) when pct >= 40, do: "text-orange-400"
+  defp spec_coverage_text_class(_pct), do: "text-red-400"
+
+  defp spec_coverage_bar_class(pct) when pct >= 80, do: "bg-green-500"
+  defp spec_coverage_bar_class(pct) when pct >= 60, do: "bg-yellow-500"
+  defp spec_coverage_bar_class(pct) when pct >= 40, do: "bg-orange-500"
+  defp spec_coverage_bar_class(_pct), do: "bg-red-500"
 end

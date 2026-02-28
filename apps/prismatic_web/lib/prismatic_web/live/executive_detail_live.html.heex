@@ -69,7 +69,7 @@
 
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
     <!-- Key Metrics -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-16 -mt-8">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-16 -mt-8">
       <%= for metric <- @detail.key_metrics do %>
         <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 text-center">
           <div class="text-3xl font-bold text-white mb-2">{metric.value}</div>
@@ -121,7 +121,7 @@
 <!-- Framework & Implementation -->
     <div class="mb-16">
       <h2 class="text-3xl font-bold text-white mb-8 text-center">Implementation Framework</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <%= for framework <- @detail.frameworks do %>
           <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-6">
             <div class="flex items-center justify-between mb-4">
@@ -142,7 +142,7 @@
 <!-- Key Capabilities -->
     <div class="mb-16">
       <h2 class="text-3xl font-bold text-white mb-8 text-center">Key Capabilities</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
         <%= for {capability, index} <- Enum.with_index(@detail.capabilities) do %>
           <div class="flex items-center bg-white/5 backdrop-blur-sm border border-white/10 rounded-lg p-4">
             <div class="w-2 h-2 bg-blue-400 rounded-full mr-4 flex-shrink-0"></div>
@@ -155,7 +155,7 @@
 <!-- Business Outcomes -->
     <div class="mb-16">
       <h2 class="text-3xl font-bold text-white mb-8 text-center">Proven Business Outcomes</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
         <%= for outcome <- @detail.business_outcomes do %>
           <div class="bg-gradient-to-br from-green-900/20 via-emerald-900/20 to-green-900/20 backdrop-blur-sm border border-green-700/30 rounded-xl p-6 text-center">
             <div class="text-2xl font-bold text-green-300 mb-2">{outcome.value}</div>

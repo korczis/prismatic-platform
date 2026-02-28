@@ -21,7 +21,7 @@ import Chart from 'chart.js/auto';
  */
 export const QueueActivityChart = {
   mounted() {
-    console.log('🚀 Mounting QueueActivityChart');
+    console.debug('🚀 Mounting QueueActivityChart');
     this.initializeChart();
 
     // Listen for real-time updates from LiveView
@@ -127,7 +127,7 @@ export const QueueActivityChart = {
       }
     });
 
-    console.log('✅ QueueActivityChart initialized');
+    console.debug('✅ QueueActivityChart initialized');
   },
 
   updateChart(data) {
@@ -158,12 +158,12 @@ export const QueueActivityChart = {
     // Update without animation for smooth real-time updates
     this.chart.update('none');
 
-    console.log(`📊 Queue activity updated: ${data.stats.queued}Q ${data.stats.running}R ${data.stats.succeeded}S ${data.stats.failed}F`);
+    console.debug(`📊 Queue activity updated: ${data.stats.queued}Q ${data.stats.running}R ${data.stats.succeeded}S ${data.stats.failed}F`);
   },
 
   destroyed() {
     if (this.chart) {
-      console.log('🗑️  Destroying QueueActivityChart');
+      console.debug('🗑️  Destroying QueueActivityChart');
       this.chart.destroy();
     }
   }
@@ -179,7 +179,7 @@ export const QueueActivityChart = {
  */
 export const QueueScoreTrendingChart = {
   mounted() {
-    console.log('📈 Mounting QueueScoreTrendingChart');
+    console.debug('📈 Mounting QueueScoreTrendingChart');
     this.initializeChart();
 
     // Listen for score updates from LiveView
@@ -323,7 +323,7 @@ export const QueueScoreTrendingChart = {
       }
     });
 
-    console.log('✅ QueueScoreTrendingChart initialized');
+    console.debug('✅ QueueScoreTrendingChart initialized');
   },
 
   updateChart(data) {
@@ -348,12 +348,12 @@ export const QueueScoreTrendingChart = {
 
     // Calculate and log statistics
     const avgScore = scores.reduce((sum, s) => sum + s.score, 0) / scores.length;
-    console.log(`📈 Score trending updated: ${scores.length} executions, avg: ${avgScore.toFixed(1)}`);
+    console.debug(`📈 Score trending updated: ${scores.length} executions, avg: ${avgScore.toFixed(1)}`);
   },
 
   destroyed() {
     if (this.chart) {
-      console.log('🗑️  Destroying QueueScoreTrendingChart');
+      console.debug('🗑️  Destroying QueueScoreTrendingChart');
       this.chart.destroy();
     }
   }

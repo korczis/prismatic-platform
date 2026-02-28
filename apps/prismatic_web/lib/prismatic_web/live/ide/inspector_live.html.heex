@@ -330,7 +330,7 @@
       <!-- Mini graph will be rendered here via hook -->
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <!-- Incoming Relations -->
       <div>
         <h4 class="text-sm font-medium mb-2">Incoming</h4>
@@ -364,7 +364,7 @@
 <.function_component :let={assigns} name="telemetry_tab">
   <div class="space-y-4">
     <!-- Usage Stats -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
       <%= for {key, value} <- Map.get(assigns.telemetry_data, :usage_stats, %{}) do %>
         <div class="p-3 bg-white/[0.03] rounded-lg bg-white/[0.03]">
           <div class="text-xs text-gray-500 uppercase tracking-wide">
