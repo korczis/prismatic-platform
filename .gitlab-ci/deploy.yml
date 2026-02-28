@@ -221,6 +221,48 @@ deploy:nmnd-compliance:
   timeout: 10 minutes
 
 # -----------------------------------------------------------------------------
+# NMND Migration Safety Validation (BLOCKING)
+# -----------------------------------------------------------------------------
+# Database migration safety validation before deployment.
+# Checks reversibility, destructive operations, lock safety,
+# file integrity, and pending migration counts.
+# BLOCKS deployment if safety violations detected.
+#
+# Authority: ARCHER SUPREME | Doctrine: NO MERCY, NO DOUBTS
+# -----------------------------------------------------------------------------
+deploy:migration-safety:
+  stage: deploy
+  extends:
+    - .elixir_base
+    - .cache_all
+  variables:
+    MIX_ENV: "prod"
+  before_script:
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get --only prod
+  script:
+    - scripts/ci/migration-safety-check.sh
+  artifacts:
+    paths:
+      - .aiad/evidence/migration_safety_evidence.json
+    expire_in: 30 days
+    when: always
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: on_success
+  needs:
+    - job: "warmup:ultra"
+      artifacts: true
+      optional: true
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
+    - job: "quality:check"
+  allow_failure: false
+  timeout: 5 minutes
+
+# -----------------------------------------------------------------------------
 # Pre-Flight Validation Gate
 # -----------------------------------------------------------------------------
 # Captures current deployment state for rollback capability.
@@ -304,6 +346,7 @@ deploy:preflight:
       when: on_success
   needs:
     - job: "deploy:nmnd-compliance"
+    - job: "deploy:migration-safety"
     - job: "quality:check"
     - job: "test:unit:1"
       optional: true
