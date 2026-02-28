@@ -21,35 +21,8 @@ defmodule PrismaticLiveIntelligence.Application do
       # Central live intelligence coordinator
       PrismaticLiveIntelligence.LiveOrchestrator,
 
-      # Broadway pipeline for stream processing
-      {Broadway,
-       name: PrismaticLiveIntelligence.IntelligenceStream.Pipeline,
-       producer: [
-         module: {
-           PrismaticLiveIntelligence.IntelligenceStream.Producer,
-           [topics: intelligence_topics()]
-         },
-         stages: 2
-       ],
-       processors: [
-         default: [
-           stages: 4,
-           min_demand: 5,
-           max_demand: 20
-         ]
-       ],
-       batchers: [
-         correlation: [
-           stages: 2,
-           batch_size: 10,
-           batch_timeout: 500
-         ],
-         notification: [
-           stages: 1,
-           batch_size: 5,
-           batch_timeout: 1000
-         ]
-       ]},
+      # NOTE: Broadway pipeline requires a module with `use Broadway` callbacks.
+      # Pipeline module needs to be implemented before enabling here.
 
       # Adaptive workflow coordinator
       PrismaticLiveIntelligence.AdaptiveWorkflow,
@@ -65,33 +38,4 @@ defmodule PrismaticLiveIntelligence.Application do
     Supervisor.start_link(children, opts)
   end
 
-  defp intelligence_topics do
-    [
-      # OSINT stream events
-      "osint:tool:*",
-      "osint:run:*",
-
-      # DD pipeline events
-      "dd:pipeline",
-      "dd:entity:*",
-
-      # Academy events
-      "academy:case:*",
-      "academy:progress:*",
-
-      # Intelligence Fusion events
-      "intelligence:fusion:*",
-
-      # Security events
-      "security:threat:*",
-      "security:vulnerability:*",
-
-      # Market intelligence
-      "market:competitive:*",
-      "market:industry:*",
-
-      # Live intelligence test events
-      "live_intelligence:test_events"
-    ]
-  end
 end
