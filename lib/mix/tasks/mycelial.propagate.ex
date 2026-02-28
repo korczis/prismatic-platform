@@ -307,7 +307,7 @@ defmodule Mix.Tasks.Mycelial.Propagate do
 
   # Helper extraction functions
   defp extract_pre_commit_patterns(content) do
-    Regex.scan(~r/#!/, content) |> length() > 0
+    Regex.match?(~r/#!/, content)
   end
 
   defp extract_mix_task_patterns(content) do

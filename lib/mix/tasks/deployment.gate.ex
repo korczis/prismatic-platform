@@ -262,7 +262,7 @@ defmodule Mix.Tasks.Deployment.Gate do
     end
 
     # Blocking issues
-    if length(evaluation.blocking_issues) > 0 do
+    if evaluation.blocking_issues != [] do
       Mix.shell().info("\n🚫 Blocking Issues:")
       for issue <- evaluation.blocking_issues do
         severity_icon = case issue.severity do
@@ -278,7 +278,7 @@ defmodule Mix.Tasks.Deployment.Gate do
     end
 
     # Recommendations
-    if length(evaluation.recommendations) > 0 do
+    if evaluation.recommendations != [] do
       Mix.shell().info("\n💡 Recommendations:")
       for rec <- evaluation.recommendations do
         Mix.shell().info("  • #{rec}")

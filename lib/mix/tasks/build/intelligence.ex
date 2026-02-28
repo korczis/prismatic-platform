@@ -328,14 +328,14 @@ defmodule Mix.Tasks.Build.Intelligence do
       end
     end
 
-    if length(analysis.parallelization_opportunities) > 0 do
+    if analysis.parallelization_opportunities != [] do
       Mix.shell().info("\n⚡ Parallelization Opportunities:")
       for opportunity <- analysis.parallelization_opportunities do
         Mix.shell().info("  - #{length(opportunity.apps)} apps (#{opportunity.estimated_speedup}x speedup)")
       end
     end
 
-    if length(analysis.optimization_recommendations) > 0 do
+    if analysis.optimization_recommendations != [] do
       Mix.shell().info("\n💡 Optimization Recommendations:")
       for rec <- analysis.optimization_recommendations do
         Mix.shell().info("  - [#{String.upcase(to_string(rec.priority))}] #{rec.description}")
@@ -366,7 +366,7 @@ defmodule Mix.Tasks.Build.Intelligence do
     Mix.shell().info("Compilation Time: #{format_duration(result.compilation_time)}")
     Mix.shell().info("Cache Hit Rate: #{Float.round(result.cache_hit_rate * 100, 1)}%")
 
-    if verbose and length(result.applications_compiled) > 0 do
+    if verbose and result.applications_compiled != [] do
       Mix.shell().info("\n📦 Compiled Applications:")
       for app <- result.applications_compiled do
         Mix.shell().info("  - #{app}")
@@ -418,7 +418,7 @@ defmodule Mix.Tasks.Build.Intelligence do
         Mix.shell().info("⏭️ Cache cleanup: SKIPPED (#{cleanup_result.reason})")
     end
 
-    if length(result.suggestions) > 0 do
+    if result.suggestions != [] do
       Mix.shell().info("\n💡 Optimization Suggestions:")
       for suggestion <- result.suggestions do
         priority_icon = case suggestion.priority do
@@ -527,7 +527,7 @@ defmodule Mix.Tasks.Build.Intelligence do
 
     Mix.shell().info("Performance Trend: #{trend_icon}")
 
-    if verbose and length(performance.optimization_opportunities) > 0 do
+    if verbose and performance.optimization_opportunities != [] do
       Mix.shell().info("\n🎯 Optimization Opportunities:")
       for opportunity <- performance.optimization_opportunities do
         Mix.shell().info("  - #{String.upcase(to_string(opportunity.type))}: #{opportunity.suggestion}")
@@ -568,7 +568,7 @@ defmodule Mix.Tasks.Build.Intelligence do
     Mix.shell().info("\n🎯 Optimization Recommendations")
     Mix.shell().info(String.duplicate("-", 40))
 
-    if length(cache_suggestions) > 0 do
+    if cache_suggestions != [] do
       Mix.shell().info("💾 Cache Optimizations:")
       for suggestion <- cache_suggestions do
         priority_icon = case suggestion.priority do
@@ -680,7 +680,7 @@ defmodule Mix.Tasks.Build.Intelligence do
     ]
     |> Enum.filter(fn {step, _name} -> step.status in [:failed, :error] end)
 
-    if length(failed_steps) > 0 do
+    if failed_steps != [] do
       Mix.shell().info("\n⚠️ Warnings:")
       for {step, name} <- failed_steps do
         Mix.shell().info("  #{name}: #{Map.get(step, :reason, "Unknown error")}")

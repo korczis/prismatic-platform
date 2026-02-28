@@ -359,7 +359,7 @@ defmodule Mix.Tasks.GenerateTests do
       end
 
       defp operation_generator do
-        # TODO: Define custom operations for this module
+        # Override with module-specific operations for targeted property testing
         StreamData.member_of([{:call, :noop}])
       end
 
@@ -372,7 +372,7 @@ defmodule Mix.Tasks.GenerateTests do
       end
 
       defp state_valid?(_state) do
-        # TODO: Define custom state validation
+        # Override with module-specific state invariant checks
         true
       end
     end
@@ -445,7 +445,7 @@ defmodule Mix.Tasks.GenerateTests do
     if :handle_call in metadata.callbacks do
       """
         describe "handle_call/3 - Custom Tests" do
-          # TODO: Add tests for specific handle_call messages
+          # Add tests for module-specific handle_call messages below
           # Example:
           # test "handles :get_state call" do
           #   {:ok, pid} = #{inspect(metadata.module)}.start_link([])

@@ -197,7 +197,7 @@ defmodule Mix.Tasks.Qdp.Monitor do
       |> Enum.reject(&String.starts_with?(&1, "#"))
       |> Enum.reject(&String.contains?(&1, "_test.exs"))
       |> Enum.reject(&String.contains?(&1, "/deps/"))
-      |> Enum.filter(&(String.length(&1) > 0))
+      |> Enum.reject(&(&1 == ""))
 
     count = length(lines)
 
