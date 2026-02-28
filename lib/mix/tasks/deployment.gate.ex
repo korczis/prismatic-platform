@@ -382,13 +382,20 @@ defmodule Mix.Tasks.Deployment.Gate do
             Mix.shell().info("#{decision_icon} #{DateTime.to_string(check_entry.timestamp)} - #{evaluation.decision} (#{Float.round(evaluation.overall_score * 100, 1)}%)")
           end
 
-          # Sleep for 30 seconds between checks
-          Process.sleep(30_000)
+          # Non-blocking wait for 30 seconds between checks
+          receive do
+          after
+            30_000 -> :continue
+          end
           monitoring_loop(deployment_id, end_time, json, verbose, quiet, [check_entry | history])
 
         {:error, reason} ->
           unless quiet, do: Mix.shell().error("Health check failed: #{inspect(reason)}")
-          Process.sleep(30_000)
+          # Non-blocking wait after error
+          receive do
+          after
+            30_000 -> :continue
+          end
           monitoring_loop(deployment_id, end_time, json, verbose, quiet, history)
       end
     end

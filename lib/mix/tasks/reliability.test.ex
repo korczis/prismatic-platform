@@ -223,8 +223,11 @@ defmodule Mix.Tasks.Reliability.Test do
       # Run one test cycle
       cycle_results = run_single_test_cycle(test_state)
 
-      # Brief pause between cycles
-      Process.sleep(5000)
+      # Non-blocking pause between cycles
+      receive do
+      after
+        5000 -> :continue
+      end
 
       run_continuous_loop(test_state, end_time, accumulated_results ++ cycle_results)
     end

@@ -507,7 +507,7 @@ defmodule Mix.Tasks.GlobalExpansion do
   defp assess_compliance(region, framework, opts) do
     Mix.shell().info("⚖️  Comprehensive Compliance Assessment")
 
-    regions = if region == "all" or region == nil, do: [:europe, :apac, :americas, :mena], else: [String.to_atom(region)]
+    regions = if region == "all" or region == nil, do: [:europe, :apac, :americas, :mena], else: [safe_region_atom(region)]
 
     Enum.each(regions, fn region_atom ->
       Mix.shell().info("\n🌍 Region: #{String.upcase(to_string(region_atom))}")
@@ -561,7 +561,7 @@ defmodule Mix.Tasks.GlobalExpansion do
 
   defp configure_all_frameworks(region, opts) do
     frameworks = if region do
-      get_regional_frameworks(String.to_atom(region))
+      get_regional_frameworks(safe_region_atom(region))
     else
       [:gdpr, :nis2, :ccpa, :pdpa, :sox, :hipaa]
     end
@@ -579,7 +579,7 @@ defmodule Mix.Tasks.GlobalExpansion do
   defp support_zone_status(zone, opts) do
     Mix.shell().info("🛟 Global Support Zone Status")
 
-    zones = if zone == "all" or zone == nil, do: [:apac, :europe, :americas], else: [String.to_atom(zone)]
+    zones = if zone == "all" or zone == nil, do: [:apac, :europe, :americas], else: [safe_zone_atom(zone)]
 
     Enum.each(zones, fn zone_atom ->
       status = get_zone_status(zone_atom)
@@ -972,7 +972,7 @@ defmodule Mix.Tasks.GlobalExpansion do
     frameworks_string
     |> String.split(",")
     |> Enum.map(&String.trim/1)
-    |> Enum.map(&String.to_atom/1)
+    |> Enum.map(&safe_framework_atom/1)
   end
 
   defp format_criterion(:market_penetration), do: "Market Penetration"
@@ -1011,6 +1011,36 @@ defmodule Mix.Tasks.GlobalExpansion do
     criteria.technical_capability * (partner.technical_score / 10) +
     criteria.compliance_expertise * (partner.compliance_score / 10) +
     criteria.cultural_alignment * (partner.cultural_score / 10)
+  end
+
+  # Safe atom conversion with whitelisting for memory safety
+  defp safe_region_atom("europe"), do: :europe
+  defp safe_region_atom("apac"), do: :apac
+  defp safe_region_atom("americas"), do: :americas
+  defp safe_region_atom("mena"), do: :mena
+  defp safe_region_atom(region) when is_binary(region) do
+    raise ArgumentError, "Invalid region: #{region}. Valid regions: europe, apac, americas, mena"
+  end
+
+  defp safe_zone_atom("apac"), do: :apac
+  defp safe_zone_atom("europe"), do: :europe
+  defp safe_zone_atom("americas"), do: :americas
+  defp safe_zone_atom(zone) when is_binary(zone) do
+    raise ArgumentError, "Invalid zone: #{zone}. Valid zones: apac, europe, americas"
+  end
+
+  defp safe_framework_atom("gdpr"), do: :gdpr
+  defp safe_framework_atom("nis2"), do: :nis2
+  defp safe_framework_atom("ccpa"), do: :ccpa
+  defp safe_framework_atom("pdpa"), do: :pdpa
+  defp safe_framework_atom("sox"), do: :sox
+  defp safe_framework_atom("hipaa"), do: :hipaa
+  defp safe_framework_atom("dora"), do: :dora
+  defp safe_framework_atom("pipeda"), do: :pipeda
+  defp safe_framework_atom("privacy_act"), do: :privacy_act
+  defp safe_framework_atom("local_data_laws"), do: :local_data_laws
+  defp safe_framework_atom(framework) when is_binary(framework) do
+    raise ArgumentError, "Invalid framework: #{framework}. Valid frameworks: gdpr, nis2, ccpa, pdpa, sox, hipaa, dora, pipeda, privacy_act, local_data_laws"
   end
 
   defp get_regional_frameworks(:europe), do: [:gdpr, :nis2, :dora]

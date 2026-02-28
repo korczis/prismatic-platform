@@ -10,7 +10,7 @@ defmodule AIAD.Loader do
   - Cache loaded data for performance
   """
 
-  alias AIAD.{Builder, JSON}
+  alias AIAD.Builder
 
   @manifest_files ["manifest.toml", "manifest.yaml", "manifest.json"]
   @base_path ".aiad"
@@ -727,7 +727,7 @@ defmodule AIAD.Loader do
   defp load_json_manifest(path) do
     case File.read(path) do
       {:ok, content} ->
-        case JSON.decode(content) do
+        case Jason.decode(content) do
           {:ok, data} -> {:ok, data}
           {:error, _} -> {:error, {:invalid_json, path}}
         end

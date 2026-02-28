@@ -252,8 +252,11 @@ defmodule Mix.Tasks.Health.Monitor do
     # Update display
     display_monitoring_update(updated_state, health_results)
 
-    # Sleep before next check
-    Process.sleep(@default_thresholds.check_interval * 1000)
+    # Non-blocking wait before next check
+    receive do
+    after
+      @default_thresholds.check_interval * 1000 -> :continue
+    end
 
     # Continue monitoring
     run_continuous_monitoring(updated_state)
