@@ -560,3 +560,11 @@ artifacts/*_results.csv
 /tmp/ai_drift_evidence/
 
 .venv/
+fly_logs.txt
+test.exs
+test_children.exs
+test_intelligence_fusion_discovery.exs
+test_meta_registry.exs
+.deploy-checkpoints/
+.claude/network-diagnostics/
+apps/prismatic_storage_kuzudb/priv/test_kuzu/.lock
