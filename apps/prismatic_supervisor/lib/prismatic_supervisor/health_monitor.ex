@@ -27,7 +27,18 @@ defmodule PrismaticSupervisor.HealthMonitor do
   """
 
   use GenServer
+  use PrismaticCore.InvariantAnnotation
   require Logger
+
+  invariant :health_check_periodic,
+    level: :L1,
+    description: "Health checks must execute within configured interval — no silent failures",
+    verification: :metric
+
+  invariant :degraded_state_alerts,
+    level: :L2,
+    description: "Degraded health state must trigger alerts within 1 check cycle",
+    verification: :test
 
   @type health_status :: :healthy | :unhealthy | :degraded | :unknown
   @type check_fn :: (-> health_status())

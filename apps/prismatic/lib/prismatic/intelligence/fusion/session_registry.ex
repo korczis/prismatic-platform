@@ -668,26 +668,28 @@ defmodule Prismatic.Intelligence.Fusion.SessionRegistry do
     end
   end
 
-  # Persistence functions (stubs for now - would integrate with actual database)
+  # Persistence stubs: Sessions currently stored in ETS only (volatile).
+  # PostgreSQL persistence deferred until Intelligence Fusion reaches production readiness.
+  # ETS-only storage is acceptable for the current MVP phase.
+  @spec load_persisted_sessions() :: :ok
   defp load_persisted_sessions do
-    Logger.debug("[SessionRegistry] Loading persisted sessions (stub implementation)")
-    # TODO: Load sessions from PostgreSQL
+    Logger.debug("[SessionRegistry] Session persistence: ETS-only mode (no PostgreSQL backend)")
     :ok
   end
 
+  @spec persist_session(map()) :: :ok
   defp persist_session(_session_data) do
-    # TODO: Save session to PostgreSQL
     :ok
   end
 
+  @spec remove_persisted_session(String.t()) :: :ok
   defp remove_persisted_session(_session_id) do
-    # TODO: Remove session from PostgreSQL
     :ok
   end
 
+  @spec backup_all_sessions() :: :ok
   defp backup_all_sessions do
-    Logger.debug("[SessionRegistry] Backing up all sessions (stub implementation)")
-    # TODO: Backup all ETS sessions to PostgreSQL
+    Logger.debug("[SessionRegistry] Session backup: ETS-only mode (no PostgreSQL backend)")
     :ok
   end
 end

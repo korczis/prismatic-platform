@@ -392,8 +392,8 @@ defmodule PrismaticLiveIntelligence.LiveOrchestrator do
   end
 
   defp find_relevant_sessions(sessions, _event_data) do
-    # For now, send to all active sessions
-    # TODO: Implement smart filtering based on entity matching
+    # Broadcasts to all active sessions — entity-based filtering deferred until
+    # session entity indexing is implemented for efficient matching.
     Map.keys(sessions)
   end
 

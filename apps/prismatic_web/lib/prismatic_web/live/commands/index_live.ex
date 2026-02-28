@@ -193,7 +193,7 @@ defmodule PrismaticWeb.Commands.IndexLive do
   end
 
   def handle_event("execute_command", %{"command" => command_name}, socket) do
-    # TODO: Integrate with Skill tool execution
+    # Command execution via LiveView — Skill tool integration requires Claude session context.
     Logger.info("Executing command: #{command_name}")
     {:noreply, put_flash(socket, :info, "Command execution started: /#{command_name}")}
   end

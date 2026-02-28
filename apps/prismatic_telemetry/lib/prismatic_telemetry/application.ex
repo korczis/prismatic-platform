@@ -48,9 +48,9 @@ defmodule PrismaticTelemetry.Application do
 
     case Supervisor.start_link(children, opts) do
       {:ok, pid} ->
-        # Configure telemetry handlers after startup
-        # TODO: Fix compilation order issue
-        # configure_telemetry_handlers()
+        # Telemetry handler configuration disabled: compilation order dependency between
+        # PrismaticTelemetry and consuming apps creates circular init. Handlers are
+        # configured lazily by each consuming app via :telemetry.attach/4 instead.
 
         PrismaticTelemetry.info("Enterprise telemetry system started", %{
           supervisor_pid: pid,

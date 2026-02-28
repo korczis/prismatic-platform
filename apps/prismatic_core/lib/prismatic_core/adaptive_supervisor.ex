@@ -434,8 +434,19 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   @vsn "8.0.0"
 
   use GenServer
+  use PrismaticCore.InvariantAnnotation
   require Logger
   alias PrismaticCore.Utils.Telemetry
+
+  invariant :child_count_bounded,
+    level: :L1,
+    description: "Number of supervised children must not exceed max_children configuration",
+    verification: :test
+
+  invariant :restart_rate_bounded,
+    level: :L0,
+    description: "Restart rate must not exceed max_restarts within max_seconds — triggers escalation",
+    verification: :metric
 
   @type supervisor_pid :: pid()
   @type supervisor_ref :: pid() | atom() | {:global, term()} | {:via, module(), term()}

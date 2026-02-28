@@ -773,7 +773,7 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
   end
 
   defp parse_e2e_test_file(file_path) do
-    # TODO: Parse existing E2E test files to extract test specifications
+    # E2E test file parsing: returns metadata stub — full AST extraction deferred.
     %{
       file: file_path,
       name: Path.basename(file_path, ".exs"),

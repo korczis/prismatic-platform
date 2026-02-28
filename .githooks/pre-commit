@@ -75,6 +75,52 @@ check_result() {
 }
 
 # =============================================================================
+# PHASE 0.5: QUALITY EMERGENCY BLOCK CHECK (P0 ABSOLUTE)
+# =============================================================================
+echo -e "\n${YELLOW}🚨 PHASE 0.5: QUALITY EMERGENCY BLOCK CHECK${NC}"
+echo "────────────────────────────────────────────────"
+
+# Check for quality emergency block file created by Quality Floor Guardian
+QUALITY_EMERGENCY_FILE=".quality_emergency_block"
+if [ -f "$QUALITY_EMERGENCY_FILE" ]; then
+    echo -e "${RED}❌ COMMIT BLOCKED: Quality emergency in effect${NC}"
+    echo ""
+
+    if command -v jq >/dev/null 2>&1 && [ -s "$QUALITY_EMERGENCY_FILE" ]; then
+        BLOCK_REASON=$(cat "$QUALITY_EMERGENCY_FILE" | jq -r '.reason // "Quality below acceptable threshold"' 2>/dev/null || echo "Quality below acceptable threshold")
+        QUALITY_SCORE=$(cat "$QUALITY_EMERGENCY_FILE" | jq -r '.score // "unknown"' 2>/dev/null || echo "unknown")
+        BLOCK_TIME=$(cat "$QUALITY_EMERGENCY_FILE" | jq -r '.activated_at // "unknown"' 2>/dev/null || echo "unknown")
+
+        echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+        echo -e "${RED}  QUALITY FLOOR GUARDIAN - EMERGENCY BLOCK ACTIVE${NC}"
+        echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+        echo -e "${RED}  Reason: $BLOCK_REASON${NC}"
+        echo -e "${RED}  Score: $QUALITY_SCORE/100${NC}"
+        echo -e "${RED}  Activated: $BLOCK_TIME${NC}"
+        echo -e "${RED}  Authority: Quality Floor Guardian (ABSOLUTE SUPREME)${NC}"
+        echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+        echo ""
+        echo -e "${YELLOW}Required Actions:${NC}"
+        echo -e "${YELLOW}  1. Fix quality violations that caused score to drop below 95%${NC}"
+        echo -e "${YELLOW}  2. Run: mix quality.gates${NC}"
+        echo -e "${YELLOW}  3. Verify score >= 95%${NC}"
+        echo -e "${YELLOW}  4. Emergency block will auto-clear when quality restored${NC}"
+        echo ""
+        echo -e "${YELLOW}Manual Override (if justified):${NC}"
+        echo -e "${YELLOW}  rm $QUALITY_EMERGENCY_FILE${NC}"
+    else
+        echo -e "${RED}Quality emergency block is active (file: $QUALITY_EMERGENCY_FILE)${NC}"
+        echo -e "${RED}Fix quality issues and remove the file to proceed.${NC}"
+    fi
+
+    echo ""
+    echo -e "${RED}COMMIT REJECTED - Fix quality issues before committing${NC}"
+    exit 1
+else
+    check_result "Quality Emergency Check" "PASS" "No emergency quality blocks active"
+fi
+
+# =============================================================================
 # PHASE 1: COMPILATION (ZERO WARNINGS - ABSOLUTE ENFORCEMENT)
 # =============================================================================
 echo -e "\n${YELLOW}🔨 PHASE 1: COMPILATION (--warnings-as-errors --force)${NC}"

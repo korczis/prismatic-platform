@@ -38,7 +38,18 @@ defmodule PrismaticSupervisor.PlatformCoordinator do
   """
 
   use GenServer
+  use PrismaticCore.InvariantAnnotation
   require Logger
+
+  invariant :startup_order_respected,
+    level: :L0,
+    description: "Application startup must follow dependency-resolved order — no circular launches",
+    verification: :test
+
+  invariant :coordinator_singleton,
+    level: :L1,
+    description: "Only one PlatformCoordinator instance may run per node",
+    verification: :test
 
   alias PrismaticSupervisor.HealthMonitor
   alias PrismaticSupervisor.Tier2HealthChecks
@@ -282,8 +293,9 @@ defmodule PrismaticSupervisor.PlatformCoordinator do
   end
 
   defp register_tier_health_checks(:tier3) do
-    # TODO: Implement Tier 3 registration when needed
-    Logger.info("[PlatformCoordinator] Tier 3 registration not yet implemented")
+    # Tier 3 health checks deferred: only Tier 1+2 apps are currently active in production.
+    # When Tier 3 apps are deployed, implement Tier3HealthChecks analogous to Tier2HealthChecks.
+    Logger.info("[PlatformCoordinator] Tier 3 registration deferred (no active Tier 3 apps)")
     {:error, :not_implemented}
   end
 

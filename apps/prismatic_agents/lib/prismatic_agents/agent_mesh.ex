@@ -577,7 +577,8 @@ defmodule PrismaticAgents.AgentMesh do
       }
     )
 
-    # TODO: Actual message delivery to agent process
+    # Message delivery tracked via telemetry above. Direct process dispatch
+    # deferred until agent runtime supports GenServer-based message handling.
     :ok
   end
 

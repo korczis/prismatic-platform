@@ -52,7 +52,18 @@ defmodule Prismatic.Safety.SelfHealing.CircuitBreakerRegistry do
   """
 
   use GenServer
+  use PrismaticCore.InvariantAnnotation
   require Logger
+
+  invariant :circuit_state_bounded,
+    level: :L1,
+    description: "Circuit breaker states must be one of :closed, :open, :half_open — no invalid states",
+    verification: :test
+
+  invariant :failure_count_monotonic,
+    level: :L2,
+    description: "Failure count must increase monotonically within a window and reset on state transition",
+    verification: :metric
 
   # ETS table for circuit breaker state
   @circuits_table :self_healing_circuit_breakers

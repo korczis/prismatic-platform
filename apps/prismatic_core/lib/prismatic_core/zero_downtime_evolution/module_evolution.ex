@@ -167,6 +167,8 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.ModuleEvolution do
     # Create checkpoint before module evolution
     checkpoint_id = create_module_checkpoint(module_spec, state)
 
+    evolution_start = System.monotonic_time(:millisecond)
+
     result = case module_spec.strategy || :state_preservation do
       :state_preservation -> hot_load_with_state_preservation(module_spec, state)
       :dependency_order -> hot_load_with_dependency_order(module_spec, state)
@@ -175,6 +177,8 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.ModuleEvolution do
       _ -> {:error, :unknown_strategy}
     end
 
+    evolution_duration_ms = System.monotonic_time(:millisecond) - evolution_start
+
     case result do
       {:ok, updated_state} ->
         # Add checkpoint to state
@@ -182,7 +186,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.ModuleEvolution do
 
         Telemetry.emit(
           [:prismatic, :core, :zero_downtime_evolution, :module_evolution, :completed],
-          %{module_evolution_duration_ms: 100},  # TODO: measure actual duration
+          %{module_evolution_duration_ms: evolution_duration_ms},
           %{evolution_id: state.evolution.id, old_module: module_spec.old_module}
         )
 

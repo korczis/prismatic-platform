@@ -160,6 +160,8 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.ArchitectureEvolution do
     # Create checkpoint before step
     checkpoint_id = create_step_checkpoint(step, state)
 
+    step_start = System.monotonic_time(:millisecond)
+
     result = case step.type do
       :add_application -> add_application_step(step, state)
       :remove_application -> remove_application_step(step, state)
@@ -170,6 +172,8 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.ArchitectureEvolution do
       _ -> {:error, :unknown_step_type}
     end
 
+    step_duration_ms = System.monotonic_time(:millisecond) - step_start
+
     case result do
       {:ok, updated_state} ->
         # Add checkpoint to state
@@ -177,7 +181,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.ArchitectureEvolution do
 
         Telemetry.emit(
           [:prismatic, :core, :zero_downtime_evolution, :step, :completed],
-          %{step_duration_ms: 100},  # TODO: measure actual duration
+          %{step_duration_ms: step_duration_ms},
           %{evolution_id: state.evolution.id, step_type: step.type}
         )
 

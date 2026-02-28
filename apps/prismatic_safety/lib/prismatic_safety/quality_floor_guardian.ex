@@ -72,7 +72,23 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
   """
 
   use GenServer
+  use PrismaticCore.InvariantAnnotation
   require Logger
+
+  invariant :quality_floor_enforced,
+    level: :L0,
+    description: "Quality score must never drop below @quality_floor (95) without emergency block activation",
+    verification: :test
+
+  invariant :emergency_block_file_sync,
+    level: :L1,
+    description: "Emergency block state in GenServer must be synchronized with .quality_emergency_block file",
+    verification: :test
+
+  invariant :quality_dna_persistence,
+    level: :L2,
+    description: "Quality DNA state persisted to disk on every score change",
+    verification: :test
 
   # Quality thresholds
   # Never allow below this
@@ -355,6 +371,18 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     new_state = %{state | emergency_blocks_active: false}
 
     Logger.info("Emergency blocks cleared by manual intervention")
+
+    # REMOVE GIT HOOK BLOCKING FILE
+    emergency_block_file = ".quality_emergency_block"
+    case File.rm(emergency_block_file) do
+      :ok ->
+        Logger.info("Git hook blocking file removed: #{emergency_block_file}")
+      {:error, :enoent} ->
+        Logger.debug("Git hook blocking file already absent: #{emergency_block_file}")
+      {:error, file_error} ->
+        Logger.warning("Failed to remove git hook blocking file: #{inspect(file_error)}")
+    end
+
     save_quality_dna(new_state)
 
     {:reply, :ok, new_state}
@@ -837,6 +865,23 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
           "quality:emergency",
           {:emergency_block_activated, %{reason: reason, timestamp: DateTime.utc_now()}}
         )
+
+        # CREATE GIT HOOK INTEGRATION: Write emergency block file for pre-commit hooks
+        emergency_block_file = ".quality_emergency_block"
+        emergency_block_data = %{
+          reason: reason,
+          score: state.quality_score,
+          activated_at: DateTime.utc_now() |> DateTime.truncate(:second),
+          authority: "Quality Floor Guardian (ABSOLUTE SUPREME)",
+          instructions: "Fix quality issues and run 'mix quality.gates' to verify before committing"
+        }
+
+        case File.write(emergency_block_file, Jason.encode!(emergency_block_data, pretty: true)) do
+          :ok ->
+            Logger.critical("Git hook blocking file created: #{emergency_block_file}")
+          {:error, file_error} ->
+            Logger.error("Failed to create git hook blocking file: #{inspect(file_error)}")
+        end
 
         {:ok, new_state}
 

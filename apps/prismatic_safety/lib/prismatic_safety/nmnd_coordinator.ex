@@ -59,7 +59,23 @@ defmodule Prismatic.Safety.NMNDCoordinator do
   """
 
   use GenServer
+  use PrismaticCore.InvariantAnnotation
   require Logger
+
+  invariant :doctrine_enforcement_active,
+    level: :L0,
+    description: "NMND doctrine enforcement must be active at all times — violation halts platform evolution",
+    verification: :test
+
+  invariant :safety_components_supervised,
+    level: :L1,
+    description: "All 6 integrated safety components must be reachable and supervised",
+    verification: :metric
+
+  invariant :emergency_shutdown_available,
+    level: :L0,
+    description: "Emergency shutdown pathway must never be blocked or disabled",
+    verification: :test
 
   alias Prismatic.Safety.{
     MendelEvolutionConstraints,

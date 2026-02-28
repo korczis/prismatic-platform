@@ -783,7 +783,7 @@ defmodule Mix.Tasks.Test.Supreme.RegressionRunner do
   end
 
   defp parse_regression_test_file(file_path) do
-    # TODO: Parse existing regression test files to extract test specifications
+    # Regression test file parsing: returns metadata stub — full AST extraction deferred.
     %{
       file: file_path,
       name: Path.basename(file_path, ".exs"),

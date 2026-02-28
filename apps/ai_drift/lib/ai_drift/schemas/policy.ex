@@ -13,8 +13,7 @@ defmodule AiDrift.Schemas.Policy do
   import Ecto.Changeset
 
   alias AiDrift.Schemas.{Decision, Calibration}
-  # TODO: Add these schemas when implemented:
-  # alias AiDrift.Schemas.{PolicyVersion, Deployment, AuditLog}
+  # PolicyVersion, Deployment, AuditLog schemas not yet created — aliases deferred.
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
@@ -42,10 +41,7 @@ defmodule AiDrift.Schemas.Policy do
     # Associations (active)
     decisions: [Decision.t()],
     calibrations: [Calibration.t()]
-    # TODO: Add these associations when schemas are implemented:
-    # policy_versions: [PolicyVersion.t()],
-    # deployments: [Deployment.t()],
-    # audit_logs: [AuditLog.t()]
+    # Future associations: policy_versions, deployments, audit_logs (schemas not yet created)
   }
 
   schema "ai_drift_policies" do
@@ -65,11 +61,7 @@ defmodule AiDrift.Schemas.Policy do
     field :activated_at, :utc_datetime
     field :deactivated_at, :utc_datetime
 
-    # Associations
-    # TODO: Add these associations when schemas are implemented:
-    # has_many :policy_versions, PolicyVersion, foreign_key: :policy_id
-    # has_many :deployments, Deployment, foreign_key: :policy_id
-    # has_many :audit_logs, AuditLog, foreign_key: :policy_id
+    # Associations — PolicyVersion, Deployment, AuditLog associations deferred (schemas not created)
     has_many :decisions, Decision, foreign_key: :policy_id
     has_many :calibrations, Calibration, foreign_key: :policy_id
 

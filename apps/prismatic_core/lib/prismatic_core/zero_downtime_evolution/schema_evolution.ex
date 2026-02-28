@@ -180,6 +180,8 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.SchemaEvolution do
     # Create checkpoint before operation
     checkpoint_id = create_operation_checkpoint(operation, state)
 
+    operation_start = System.monotonic_time(:millisecond)
+
     result = case operation.type do
       :create_table -> create_table_operation(operation, state)
       :drop_table -> drop_table_operation(operation, state)
@@ -195,6 +197,8 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.SchemaEvolution do
       _ -> {:error, :unknown_operation_type}
     end
 
+    operation_duration_ms = System.monotonic_time(:millisecond) - operation_start
+
     case result do
       {:ok, updated_state} ->
         # Add checkpoint to state
@@ -202,7 +206,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.SchemaEvolution do
 
         Telemetry.emit(
           [:prismatic, :core, :zero_downtime_evolution, :schema_operation, :completed],
-          %{operation_duration_ms: 100},  # TODO: measure actual duration
+          %{operation_duration_ms: operation_duration_ms},
           %{evolution_id: state.evolution.id, operation_type: operation.type}
         )
 

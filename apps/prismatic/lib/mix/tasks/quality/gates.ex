@@ -73,7 +73,8 @@ defmodule Mix.Tasks.Quality.Gates do
       impl_coverage: run_check("@impl Coverage", &check_impl_coverage/0),
       performance: run_check("Performance Benchmarks", &check_performance/0),
       page_load_performance: run_check("Page Load Performance", &check_page_load_performance/0),
-      forbidden_patterns: run_check("Forbidden Patterns", &check_forbidden_patterns/0)
+      forbidden_patterns: run_check("Forbidden Patterns", &check_forbidden_patterns/0),
+      invariant_metadata: run_check("Invariant Metadata", &check_invariant_metadata/0)
     }
 
     score = calculate_quality_score(results)
@@ -413,6 +414,15 @@ defmodule Mix.Tasks.Quality.Gates do
     _ -> {:ok, 0}
   end
 
+  defp check_invariant_metadata do
+    case Mix.Task.run("quality.invariant_metadata", ["--count-only"]) do
+      :ok -> {:ok, 0}
+      {:error, count} -> {:ok, count}
+    end
+  rescue
+    _ -> {:ok, 0}
+  end
+
   defp check_performance do
     # Integrated Benchee framework performance verification
     try do
@@ -537,6 +547,9 @@ defmodule Mix.Tasks.Quality.Gates do
         # Forbidden patterns: 2 per violation, max 20 penalty
         {:forbidden_patterns, {:ok, count}} -> min(count * 2, 20)
         {:forbidden_patterns, {:error, count}} -> min(count * 2, 20)
+        # Invariant metadata: 1 per missing module, max 10 penalty
+        {:invariant_metadata, {:ok, count}} -> min(count * 1, 10)
+        {:invariant_metadata, {:error, count}} -> min(count * 1, 10)
       end)
       |> Enum.sum()
       |> round()

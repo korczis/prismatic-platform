@@ -70,8 +70,19 @@ defmodule PrismaticCore.Auth.RateLimiter do
   """
 
   use GenServer
+  use PrismaticCore.InvariantAnnotation
   require Logger
   alias PrismaticCore.FeatureFlags
+
+  invariant :rate_limit_non_negative,
+    level: :L1,
+    description: "Remaining request count must never go below zero",
+    verification: :test
+
+  invariant :window_expiry_bounded,
+    level: :L2,
+    description: "Rate limit windows must expire within configured TTL — no permanent blocks",
+    verification: :metric
 
   # Version for hot-swap support
   @vsn "1.0.0"
