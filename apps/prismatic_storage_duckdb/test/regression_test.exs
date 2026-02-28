@@ -17,14 +17,16 @@ defmodule PrismaticStorageDuckdb.RegressionTest do
     test "PrismaticStorageDuckdb facade module works" do
       # Test facade module creation
       adapter = PrismaticStorageDuckdb.new(database_path: ":memory:")
-      assert %PrismaticStorage.DuckDB.Adapter{} = adapter
-      assert adapter.database_path == ":memory:"
+      assert %PrismaticStorageDuckdb{adapter: inner} = adapter
+      assert %PrismaticStorage.DuckDB.Adapter{} = inner
+      assert inner.database_path == ":memory:"
 
       # Test __adapter_config__ function (for contract tests)
       config = PrismaticStorageDuckdb.__adapter_config__()
-      assert is_map(config)
-      assert config.name == "DuckDB"
-      assert is_list(config.capabilities)
+      assert is_list(config)
+      assert Keyword.get(config, :name) == "DuckDB"
+      assert is_list(Keyword.get(config, :capabilities))
+      assert is_list(Keyword.get(config, :traits))
 
       # Test __adapter_traits__ function (for contract tests)
       traits = PrismaticStorageDuckdb.__adapter_traits__()
@@ -33,6 +35,9 @@ defmodule PrismaticStorageDuckdb.RegressionTest do
     end
 
     test "RealBackends support module works" do
+      # Ensure the module is loaded before checking function exports
+      Code.ensure_loaded!(RealBackends)
+
       # Test that RealBackends module exists and has expected functions
       assert function_exported?(RealBackends, :setup_duckdb, 0)
       assert function_exported?(RealBackends, :cleanup_all, 0)
@@ -46,6 +51,9 @@ defmodule PrismaticStorageDuckdb.RegressionTest do
     end
 
     test "StorageFactory support module works" do
+      # Ensure the module is loaded before checking function exports
+      Code.ensure_loaded!(StorageFactory)
+
       # Test that StorageFactory exists and can build test data
       assert function_exported?(StorageFactory, :build, 1)
       assert function_exported?(StorageFactory, :batch_data, 1)

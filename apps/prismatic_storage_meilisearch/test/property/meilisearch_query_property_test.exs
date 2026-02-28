@@ -132,9 +132,13 @@ defmodule PrismaticStorageMeilisearch.Property.QueryPropertyTest do
         params = %{params | query: special_query}
         built = build_query(params)
 
-        # Query should be safe for Meilisearch
-        refute String.contains?(built.query, "\"") or
-                 String.ends_with?(built.query, "\\")
+        # The query builder escapes double quotes to \" and single quotes to \'
+        # Verify escaping was applied: no unescaped double quotes remain
+        # (all " chars should be preceded by \)
+        assert not Regex.match?(~r/(?<!\\)"/, built.query)
+
+        # Query should not end with a dangling backslash
+        refute String.ends_with?(built.query, "\\")
       end
     end
   end
@@ -364,7 +368,7 @@ defmodule PrismaticStorageMeilisearch.Property.QueryPropertyTest do
               max_runs: 50
             ) do
         result = %{
-          hits: Enum.map(1..returned, fn i -> %{id: i} end),
+          hits: Enum.map(1..returned//1, fn i -> %{id: i} end),
           estimatedTotalHits: total
         }
 

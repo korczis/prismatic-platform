@@ -124,7 +124,9 @@ defmodule PrismaticNexus.Resolution.CanonicalStoreTest do
       existing = create_entity("Existing Corp", %{ico: "11111111"})
       :ok = CanonicalStore.put(existing)
 
-      incoming = create_entity("New Corp", %{ico: "11111111"}, adapter: "justice")
+      # Use an additional identifier so the incoming entity gets a different
+      # deterministic ID while still sharing the ICO for candidate matching
+      incoming = create_entity("New Corp", %{ico: "11111111", domain: "newcorp.com"}, adapter: "justice")
 
       candidates = CanonicalStore.find_candidates(incoming)
       assert length(candidates) > 0

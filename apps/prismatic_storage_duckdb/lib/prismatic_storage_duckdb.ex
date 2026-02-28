@@ -29,16 +29,29 @@ defmodule PrismaticStorageDuckdb do
   # Note: Commented out until the behaviour module is properly defined
   # @behaviour PrismaticStorageCore.Adapter
 
-  # Implement adapter configuration for contract tests
+  # Define struct so that contract tests can verify is_struct(adapter, PrismaticStorageDuckdb)
+  defstruct [:adapter]
+
+  @type t :: %__MODULE__{adapter: Adapter.t()}
+
+  @doc """
+  Returns adapter configuration as a keyword list for contract test compliance.
+  """
+  @spec __adapter_config__() :: keyword()
   def __adapter_config__ do
-    %{
+    [
       name: "DuckDB",
       description: "Analytics-optimized storage adapter using DuckDB",
       version: "1.0.0",
-      capabilities: [:analytical, :columnar, :sql, :json, :fulltext_search]
-    }
+      capabilities: [:analytical, :columnar, :sql, :json, :fulltext_search],
+      traits: __adapter_traits__()
+    ]
   end
 
+  @doc """
+  Returns the list of traits implemented by this adapter.
+  """
+  @spec __adapter_traits__() :: [module()]
   def __adapter_traits__ do
     [
       PrismaticStorageCore.Traits.Storable,
@@ -61,31 +74,31 @@ defmodule PrismaticStorageDuckdb do
 
       # In-memory database
       iex> PrismaticStorageDuckdb.new()
-      %PrismaticStorage.DuckDB.Adapter{database_path: ":memory:"}
+      %PrismaticStorageDuckdb{adapter: %PrismaticStorage.DuckDB.Adapter{database_path: ":memory:"}}
 
       # File-based database
       iex> PrismaticStorageDuckdb.new(database_path: "./knowledge.duckdb")
-      %PrismaticStorage.DuckDB.Adapter{database_path: "./knowledge.duckdb"}
+      %PrismaticStorageDuckdb{adapter: %PrismaticStorage.DuckDB.Adapter{database_path: "./knowledge.duckdb"}}
   """
-  @spec new(keyword()) :: PrismaticStorage.DuckDB.Adapter.t()
+  @spec new(keyword()) :: t()
   def new(opts \\ []) do
-    Adapter.new(opts)
+    %__MODULE__{adapter: Adapter.new(opts)}
   end
 
   @doc """
   Initialize the DuckDB adapter and create necessary tables.
   """
-  @spec init(PrismaticStorage.DuckDB.Adapter.t()) :: {:ok, PrismaticStorage.DuckDB.Adapter.t()} | {:error, term()}
+  @spec init(t() | Adapter.t()) :: {:ok, t() | Adapter.t()} | {:error, term()}
   def init(adapter) do
-    Adapter.init(adapter)
+    Adapter.init(unwrap(adapter))
   end
 
   @doc """
   Store data in DuckDB with the specified key.
   """
-  @spec put(PrismaticStorage.DuckDB.Adapter.t(), String.t() | atom(), term()) :: :ok | {:error, term()}
+  @spec put(t() | Adapter.t(), String.t() | atom(), term()) :: :ok | {:error, term()}
   def put(adapter, key, data, opts \\ []) do
-    case Adapter.put(adapter, key, data, opts) do
+    case Adapter.put(unwrap(adapter), key, data, opts) do
       {:ok, _} -> :ok
       {:error, reason} -> {:error, reason}
     end
@@ -94,17 +107,17 @@ defmodule PrismaticStorageDuckdb do
   @doc """
   Retrieve data from DuckDB by key.
   """
-  @spec get(PrismaticStorage.DuckDB.Adapter.t(), String.t() | atom()) :: {:ok, term()} | {:error, term()}
+  @spec get(t() | Adapter.t(), String.t() | atom()) :: {:ok, term()} | {:error, term()}
   def get(adapter, key, opts \\ []) do
-    Adapter.get(adapter, key, opts)
+    Adapter.get(unwrap(adapter), key, opts)
   end
 
   @doc """
   Delete data from DuckDB by key.
   """
-  @spec delete(PrismaticStorage.DuckDB.Adapter.t(), String.t() | atom()) :: :ok | {:error, term()}
+  @spec delete(t() | Adapter.t(), String.t() | atom()) :: :ok | {:error, term()}
   def delete(adapter, key, opts \\ []) do
-    case Adapter.delete(adapter, key, opts) do
+    case Adapter.delete(unwrap(adapter), key, opts) do
       {:ok, _} -> :ok
       {:error, reason} -> {:error, reason}
     end
@@ -113,25 +126,27 @@ defmodule PrismaticStorageDuckdb do
   @doc """
   List all keys in the DuckDB storage.
   """
-  @spec list_keys(PrismaticStorage.DuckDB.Adapter.t()) :: {:ok, [String.t()]} | {:error, term()}
+  @spec list_keys(t() | Adapter.t()) :: {:ok, [String.t()]} | {:error, term()}
   def list_keys(adapter, pattern \\ "*") do
-    Adapter.list_keys(adapter, pattern)
+    Adapter.list_keys(unwrap(adapter), pattern)
   end
 
   @doc """
   Check if a key exists in DuckDB storage.
   """
-  @spec exists?(PrismaticStorage.DuckDB.Adapter.t(), String.t() | atom()) :: boolean()
+  @spec exists?(t() | Adapter.t(), String.t() | atom()) :: boolean()
   def exists?(adapter, key) do
-    Adapter.exists?(adapter, key)
+    Adapter.exists?(unwrap(adapter), key)
   end
 
   @doc """
   Count the number of items in storage.
   """
-  @spec count(PrismaticStorage.DuckDB.Adapter.t(), term()) :: {:ok, non_neg_integer()} | {:error, term()}
+  @spec count(t() | Adapter.t(), term()) :: {:ok, non_neg_integer()} | {:error, term()}
   def count(adapter, filter \\ :all) do
-    case Adapter.list_keys(adapter, "*") do
+    inner = unwrap(adapter)
+
+    case Adapter.list_keys(inner, "*") do
       {:ok, keys} when filter == :all ->
         {:ok, length(keys)}
       {:ok, keys} ->
@@ -150,15 +165,17 @@ defmodule PrismaticStorageDuckdb do
   @doc """
   Query the storage (simplified implementation).
   """
-  @spec query(PrismaticStorage.DuckDB.Adapter.t(), term()) :: {:ok, [term()]} | {:error, term()}
+  @spec query(t() | Adapter.t(), term()) :: {:ok, [term()]} | {:error, term()}
   def query(adapter, query_term) do
+    inner = unwrap(adapter)
+
     case query_term do
       :all ->
         # Return all data
-        case Adapter.list_keys(adapter, "*") do
+        case Adapter.list_keys(inner, "*") do
           {:ok, keys} ->
             results = Enum.map(keys, fn key ->
-              case Adapter.get(adapter, key, []) do
+              case Adapter.get(inner, key, []) do
                 {:ok, value} -> {key, value}
                 {:error, _} -> nil
               end
@@ -176,11 +193,13 @@ defmodule PrismaticStorageDuckdb do
   Stream data from storage (simplified implementation).
   """
   def stream(adapter, _opts \\ []) do
-    case Adapter.list_keys(adapter, "*") do
+    inner = unwrap(adapter)
+
+    case Adapter.list_keys(inner, "*") do
       {:ok, keys} ->
         keys
         |> Stream.map(fn key ->
-          case Adapter.get(adapter, key, []) do
+          case Adapter.get(inner, key, []) do
             {:ok, value} -> {key, value}
             {:error, _} -> nil
           end
@@ -194,9 +213,9 @@ defmodule PrismaticStorageDuckdb do
   @doc """
   Stream data into storage (simplified implementation).
   """
-  def stream_into(adapter, stream, _opts \\ []) do
+  def stream_into(adapter, stream_data, _opts \\ []) do
     try do
-      stream
+      stream_data
       |> Enum.each(fn {key, value} ->
         case put(adapter, key, value) do
           :ok -> :ok
@@ -208,6 +227,10 @@ defmodule PrismaticStorageDuckdb do
       {:stream_error, reason} -> {:error, reason}
     end
   end
+
+  # Unwrap the facade struct to get the inner adapter
+  defp unwrap(%__MODULE__{adapter: inner}), do: inner
+  defp unwrap(%Adapter{} = adapter), do: adapter
 
   # Delegate additional functions to the underlying adapter
 

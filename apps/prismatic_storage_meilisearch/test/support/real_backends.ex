@@ -1,12 +1,13 @@
-defmodule PrismaticStorage.Test.RealBackends do
+defmodule PrismaticStorageMeilisearch.Test.RealBackends do
   @moduledoc """
-  Test backend setup and teardown for real storage integrations.
+  Test backend setup and teardown for real Meilisearch integration testing.
 
-  Provides utilities for spinning up and managing real backend services
-  for integration testing (Meilisearch, PostgreSQL, Redis, etc.).
+  Provides utilities for spinning up and managing a real Meilisearch instance
+  for integration testing. This module manages Docker containers or connects
+  to a locally running Meilisearch instance.
 
-  For Meilisearch, this module manages Docker containers via testcontainers
-  or connects to a locally running Meilisearch instance.
+  Note: This module uses a Meilisearch-specific namespace to avoid conflicts
+  with identically-named modules in other storage adapter test suites.
   """
 
   require Logger

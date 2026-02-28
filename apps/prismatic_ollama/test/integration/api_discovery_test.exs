@@ -78,7 +78,11 @@ defmodule PrismaticOllama.Integration.ApiDiscoveryTest do
         {:health, 0},
         {:version, 0},
         {:supported_operations, 0},
-        {:default_model, 0}
+        {:default_model, 0},
+        {:chat_with_failover, 2},
+        {:select_optimal_model, 2},
+        {:warm_up_models, 1},
+        {:get_system_status, 0}
       ]
 
       for expected <- expected_specs do
@@ -86,7 +90,7 @@ defmodule PrismaticOllama.Integration.ApiDiscoveryTest do
                "Missing spec for #{inspect(expected)} in PrismaticOllama"
       end
 
-      assert length(spec_functions) == 10
+      assert length(spec_functions) == 14
     end
 
     test "module exports public functions accessible via __info__" do

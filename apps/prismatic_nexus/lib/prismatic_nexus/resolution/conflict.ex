@@ -215,14 +215,19 @@ defmodule PrismaticNexus.Resolution.Conflict do
     supplement_evidence = Map.get(supplement, :evidence_chain, [])
     merged_evidence = deduplicate_evidence(base_evidence ++ supplement_evidence)
 
-    merged = %{
+    # Merge tags
+    base_tags = Map.get(base, :tags, MapSet.new())
+    supplement_tags = Map.get(supplement, :tags, MapSet.new())
+    merged_tags = MapSet.union(base_tags, supplement_tags)
+
+    merged =
       base
-      | attributes: merged_attrs,
-        identifiers: merged_ids,
-        evidence_chain: merged_evidence,
-        source_count: count_unique_sources(merged_evidence),
-        last_seen: DateTime.utc_now()
-    }
+      |> Map.put(:attributes, merged_attrs)
+      |> Map.put(:identifiers, merged_ids)
+      |> Map.put(:evidence_chain, merged_evidence)
+      |> Map.put(:source_count, count_unique_sources(merged_evidence))
+      |> Map.put(:tags, merged_tags)
+      |> Map.put(:last_seen, DateTime.utc_now())
 
     {:ok, merged, resolutions}
   end
