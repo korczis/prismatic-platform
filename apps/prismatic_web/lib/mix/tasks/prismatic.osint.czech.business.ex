@@ -158,13 +158,10 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
   end
 
   defp execute_investigation(opts) do
-    import PrismaticCore.SafeAtoms
-
     target = Map.get(opts, :target)
     business = Map.get(opts, :business)
     location = Map.get(opts, :location)
-    # CASCADE: Use safe_config_atom with explicit depth whitelist
-    depth = safe_config_atom(Map.get(opts, :registry_depth, "comprehensive"), @valid_depths, :comprehensive)
+    depth = safe_atom_from_whitelist(Map.get(opts, :registry_depth, "comprehensive"), @valid_depths, :comprehensive)
     monitor = Map.get(opts, :monitor, false)
     confidence_threshold = Map.get(opts, :confidence_threshold, 0.7)
 
@@ -964,4 +961,17 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
       mix prismatic.osint.czech.business --target "Adam Vasina" --business "U Vasinu" --location "Katlarska Street, Brno" --include-financials --include-licenses --monitor
     """)
   end
+
+  defp safe_atom_from_whitelist(value, whitelist, default) when is_binary(value) do
+    atom = String.to_existing_atom(value)
+    if atom in whitelist, do: atom, else: default
+  rescue
+    ArgumentError -> default
+  end
+
+  defp safe_atom_from_whitelist(value, whitelist, default) when is_atom(value) do
+    if value in whitelist, do: value, else: default
+  end
+
+  defp safe_atom_from_whitelist(_value, _whitelist, default), do: default
 end
