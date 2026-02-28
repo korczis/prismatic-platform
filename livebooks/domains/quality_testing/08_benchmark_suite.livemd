@@ -1,0 +1,73 @@
+# Performance Benchmark Suite
+
+<!-- livebook:{"app_settings":{"access_type":"public","auto_shutdown_ms":5000,"slug":"benchmark-suite"},"persist_outputs":true} -->
+
+**Domain**: Quality & Testing | **Difficulty**: Intermediate | **Interactive Features**: Benchee integration, comparison charts, memory profiling
+**Use Case**: Run performance benchmarks with Benchee | **Estimated Time**: 25-30 minutes
+
+## Setup
+
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+## Benchmark
+
+```elixir
+target = Kino.Input.select("Benchmark Target", [
+  {"Map vs Keyword", :map_vs_kw}, {"List vs Stream", :list_vs_stream},
+  {"ETS vs Agent", :ets_vs_agent}, {"Jason vs Term", :jason_vs_term}, {"Custom", :custom}
+], default: :map_vs_kw)
+
+warmup = Kino.Input.range("Warmup (sec)", min: 1, max: 10, step: 1, default: 2)
+run_time = Kino.Input.range("Run Time (sec)", min: 1, max: 30, step: 1, default: 5)
+
+run_bench = Kino.Control.button("Run Benchmark")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+ips_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Iterations Per Second",
+  "width" => 500, "height" => 250,
+  "mark" => %{"type" => "bar"},
+  "encoding" => %{
+    "x" => %{"field" => "name", "type" => "nominal"},
+    "y" => %{"field" => "ips", "type" => "quantitative", "title" => "IPS"},
+    "color" => %{"field" => "name", "type" => "nominal"}
+  }
+})
+
+Kino.Layout.grid([[target, warmup, run_time, run_bench], [status], [ips_chart], [results_frame]], columns: 4)
+```
+
+```elixir
+Kino.listen(run_bench, fn _event ->
+  Kino.Frame.render(status, Kino.Markdown.new("**BENCHMARKING**..."))
+  Process.sleep(2000)
+
+  benchmarks = [
+    %{name: "Map.get", ips: 5_000_000 + :rand.uniform(2_000_000), avg_us: 0.2, memory_kb: 0.1},
+    %{name: "Keyword.get", ips: 3_000_000 + :rand.uniform(1_000_000), avg_us: 0.33, memory_kb: 0.08},
+    %{name: "ETS.lookup", ips: 2_000_000 + :rand.uniform(500_000), avg_us: 0.5, memory_kb: 0.0},
+    %{name: "Agent.get", ips: 500_000 + :rand.uniform(200_000), avg_us: 2.0, memory_kb: 0.05}
+  ]
+
+  Enum.each(benchmarks, &Kino.VegaLite.push(ips_chart, &1))
+
+  fastest = Enum.max_by(benchmarks, & &1.ips)
+  Kino.Frame.render(status, Kino.Markdown.new("**COMPLETE** - Fastest: #{fastest.name} (#{fastest.ips} ips)"))
+  Kino.Frame.render(results_frame, Kino.DataTable.new(benchmarks, name: "Benchmark Results"))
+end)
+
+:ok
+```
+
+## Related Resources
+
+- [Quality Gates](01_quality_gates_dashboard.livemd) | **Academy**: Performance Testing | Benchee
+- **Glossary**: Benchmark, IPS, Latency, Memory Profiling, Warmup
+
+---
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

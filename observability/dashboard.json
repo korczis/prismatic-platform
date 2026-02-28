@@ -1,0 +1,426 @@
+{
+  "dashboard": {
+    "title": "Prismatic Platform - Real-Time Intelligence",
+    "description": "Comprehensive observability dashboard for agent execution, storage operations, and real-time intelligence generation",
+    "version": "1.0.0",
+    "refresh": "5s",
+    "time_range": {
+      "from": "now-15m",
+      "to": "now"
+    },
+    "panels": [
+      {
+        "id": 1,
+        "title": "Scheduler Health",
+        "type": "graph",
+        "grid_pos": {"x": 0, "y": 0, "w": 12, "h": 8},
+        "targets": [
+          {
+            "metric": "prismatic_scheduler_tick_count",
+            "aggregation": "rate",
+            "interval": "1m",
+            "legend": "Ticks per minute",
+            "description": "Scheduler tick rate - should match configured interval (1000ms = 60 ticks/min)"
+          },
+          {
+            "metric": "prismatic_scheduler_active_timers",
+            "aggregation": "avg",
+            "interval": "1m",
+            "legend": "Active timers",
+            "description": "Number of active scheduled timers"
+          }
+        ],
+        "alert_rules": [
+          {
+            "name": "scheduler_tick_deviation",
+            "condition": "rate(prismatic_scheduler_tick_count[1m]) < 55 OR rate(prismatic_scheduler_tick_count[1m]) > 65",
+            "severity": "warning",
+            "threshold": "1.2x interval deviation",
+            "description": "Scheduler ticks deviating >20% from expected rate"
+          }
+        ],
+        "y_axis": [
+          {"label": "Ticks/min", "min": 0},
+          {"label": "Timer count", "min": 0}
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Agent Execution Performance",
+        "type": "heatmap",
+        "grid_pos": {"x": 12, "y": 0, "w": 12, "h": 8},
+        "targets": [
+          {
+            "metric": "prismatic_agents_execution_duration_µs",
+            "aggregation": "histogram",
+            "buckets": [100, 500, 1000, 5000, 10000, 30000, 60000],
+            "legend": "Execution duration (µs)",
+            "description": "Agent task execution time distribution"
+          }
+        ],
+        "alert_rules": [
+          {
+            "name": "agent_execution_p95_high",
+            "condition": "histogram_quantile(0.95, prismatic_agents_execution_duration_µs) > 30000",
+            "severity": "warning",
+            "threshold": "p95 > 30ms",
+            "description": "95th percentile agent execution time exceeds 30ms"
+          }
+        ],
+        "color_scheme": "green_yellow_red"
+      },
+      {
+        "id": 3,
+        "title": "Agent Task Result Rate",
+        "type": "stat",
+        "grid_pos": {"x": 0, "y": 8, "w": 6, "h": 4},
+        "targets": [
+          {
+            "metric": "prismatic_agents_execution_stop",
+            "aggregation": "count",
+            "filters": {"result": "ok"},
+            "interval": "1m",
+            "legend": "Success rate",
+            "description": "Successful agent executions per minute"
+          },
+          {
+            "metric": "prismatic_agents_execution_exception",
+            "aggregation": "count",
+            "interval": "1m",
+            "legend": "Error rate",
+            "description": "Failed agent executions per minute"
+          }
+        ],
+        "alert_rules": [
+          {
+            "name": "agent_error_burst",
+            "condition": "rate(prismatic_agents_execution_exception[1m]) / rate(prismatic_agents_execution_stop[1m]) > 0.05",
+            "severity": "critical",
+            "threshold": "error rate > 5%",
+            "description": "Agent execution error rate exceeds 5%"
+          }
+        ],
+        "thresholds": [
+          {"value": 0.95, "color": "green"},
+          {"value": 0.90, "color": "yellow"},
+          {"value": 0.80, "color": "red"}
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Active Timers by Type",
+        "type": "gauge",
+        "grid_pos": {"x": 6, "y": 8, "w": 6, "h": 4},
+        "targets": [
+          {
+            "metric": "prismatic_scheduler_active_timers",
+            "aggregation": "last",
+            "legend": "Active timers",
+            "description": "Current count of active scheduled timers"
+          }
+        ],
+        "alert_rules": [
+          {
+            "name": "timer_count_excessive",
+            "condition": "prismatic_scheduler_active_timers > 100",
+            "severity": "warning",
+            "threshold": ">100 active timers",
+            "description": "Excessive number of active timers may indicate timer leak"
+          }
+        ],
+        "gauge": {
+          "min": 0,
+          "max": 150,
+          "thresholds": [
+            {"value": 50, "color": "green"},
+            {"value": 100, "color": "yellow"},
+            {"value": 120, "color": "red"}
+          ]
+        }
+      },
+      {
+        "id": 5,
+        "title": "Backoff Operations",
+        "type": "graph",
+        "grid_pos": {"x": 12, "y": 8, "w": 12, "h": 8},
+        "targets": [
+          {
+            "metric": "prismatic_backoff_applied_backoff_ms",
+            "aggregation": "avg",
+            "interval": "1m",
+            "legend": "Avg backoff duration (ms)",
+            "description": "Average exponential backoff duration"
+          },
+          {
+            "metric": "prismatic_backoff_applied_count",
+            "aggregation": "rate",
+            "interval": "1m",
+            "legend": "Backoff events/min",
+            "description": "Rate of backoff operations"
+          }
+        ],
+        "alert_rules": [
+          {
+            "name": "excessive_backoff",
+            "condition": "rate(prismatic_backoff_applied_count[5m]) > 10",
+            "severity": "warning",
+            "threshold": ">10 backoffs per 5min",
+            "description": "High backoff rate indicates system stress or external service issues"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Storage Operations Throughput",
+        "type": "graph",
+        "grid_pos": {"x": 0, "y": 16, "w": 12, "h": 8},
+        "targets": [
+          {
+            "metric": "prismatic_storage_get_stop",
+            "aggregation": "rate",
+            "interval": "1m",
+            "legend": "GET ops/sec",
+            "group_by": ["adapter"]
+          },
+          {
+            "metric": "prismatic_storage_put_stop",
+            "aggregation": "rate",
+            "interval": "1m",
+            "legend": "PUT ops/sec",
+            "group_by": ["adapter"]
+          },
+          {
+            "metric": "prismatic_storage_delete_stop",
+            "aggregation": "rate",
+            "interval": "1m",
+            "legend": "DELETE ops/sec",
+            "group_by": ["adapter"]
+          }
+        ],
+        "legend": {
+          "show": true,
+          "as_table": true,
+          "to_right": false
+        }
+      },
+      {
+        "id": 7,
+        "title": "Storage Operation Latency (p50/p95/p99)",
+        "type": "graph",
+        "grid_pos": {"x": 12, "y": 16, "w": 12, "h": 8},
+        "targets": [
+          {
+            "metric": "prismatic_storage_operation_duration_µs",
+            "aggregation": "histogram_quantile",
+            "quantile": 0.50,
+            "interval": "1m",
+            "legend": "p50 latency (µs)",
+            "group_by": ["adapter"]
+          },
+          {
+            "metric": "prismatic_storage_operation_duration_µs",
+            "aggregation": "histogram_quantile",
+            "quantile": 0.95,
+            "interval": "1m",
+            "legend": "p95 latency (µs)",
+            "group_by": ["adapter"]
+          },
+          {
+            "metric": "prismatic_storage_operation_duration_µs",
+            "aggregation": "histogram_quantile",
+            "quantile": 0.99,
+            "interval": "1m",
+            "legend": "p99 latency (µs)",
+            "group_by": ["adapter"]
+          }
+        ],
+        "alert_rules": [
+          {
+            "name": "storage_p95_latency_high",
+            "condition": "histogram_quantile(0.95, prismatic_storage_operation_duration_µs{adapter='ets'}) > 1000",
+            "severity": "warning",
+            "threshold": "ETS p95 > 1ms",
+            "description": "ETS adapter p95 latency exceeds 1ms (should be <100µs)"
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "MCP Tool Executions",
+        "type": "graph",
+        "grid_pos": {"x": 0, "y": 24, "w": 12, "h": 8},
+        "targets": [
+          {
+            "metric": "prismatic_mcp_tool_execution_stop",
+            "aggregation": "rate",
+            "interval": "1m",
+            "legend": "Tool executions/min",
+            "group_by": ["tool"]
+          }
+        ],
+        "legend": {
+          "show": true,
+          "as_table": true,
+          "values": ["avg", "max", "current"],
+          "sort": "current",
+          "sort_desc": true
+        }
+      },
+      {
+        "id": 9,
+        "title": "Intelligence Frame Generation",
+        "type": "stat",
+        "grid_pos": {"x": 12, "y": 24, "w": 6, "h": 4},
+        "targets": [
+          {
+            "metric": "prismatic_intelligence_frame_generation_stop",
+            "aggregation": "rate",
+            "interval": "1m",
+            "legend": "Frames generated/min",
+            "description": "Real-time intelligence frames broadcast per minute"
+          }
+        ],
+        "alert_rules": [
+          {
+            "name": "intelligence_frame_stall",
+            "condition": "rate(prismatic_intelligence_frame_generation_stop[5m]) < 1",
+            "severity": "critical",
+            "threshold": "<1 frame per 5min",
+            "description": "Intelligence frame generation has stalled (expected: 20 frames/min @ 3s interval)"
+          }
+        ],
+        "thresholds": [
+          {"value": 18, "color": "green"},
+          {"value": 10, "color": "yellow"},
+          {"value": 5, "color": "red"}
+        ]
+      },
+      {
+        "id": 10,
+        "title": "Frame Generation Latency",
+        "type": "graph",
+        "grid_pos": {"x": 18, "y": 24, "w": 6, "h": 4},
+        "targets": [
+          {
+            "metric": "prismatic_intelligence_frame_generation_duration_µs",
+            "aggregation": "avg",
+            "interval": "1m",
+            "legend": "Avg frame generation time (µs)"
+          }
+        ],
+        "alert_rules": [
+          {
+            "name": "frame_generation_slow",
+            "condition": "avg(prismatic_intelligence_frame_generation_duration_µs) > 100000",
+            "severity": "warning",
+            "threshold": "avg > 100ms",
+            "description": "Frame generation taking >100ms (should be <50ms)"
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "title": "Event Distribution by Source",
+        "type": "pie",
+        "grid_pos": {"x": 0, "y": 32, "w": 12, "h": 8},
+        "targets": [
+          {
+            "metric": "prismatic_events_total",
+            "aggregation": "count",
+            "interval": "5m",
+            "group_by": ["event_source"],
+            "description": "Telemetry events by source component"
+          }
+        ],
+        "legend": {
+          "show": true,
+          "values": ["percent", "value"]
+        }
+      },
+      {
+        "id": 12,
+        "title": "System Resource Utilization",
+        "type": "graph",
+        "grid_pos": {"x": 12, "y": 32, "w": 12, "h": 8},
+        "targets": [
+          {
+            "metric": "beam_memory_total_bytes",
+            "aggregation": "last",
+            "legend": "Total memory (MB)",
+            "transform": "/ 1024 / 1024"
+          },
+          {
+            "metric": "beam_schedulers_online",
+            "aggregation": "last",
+            "legend": "Schedulers online"
+          },
+          {
+            "metric": "beam_process_count",
+            "aggregation": "last",
+            "legend": "Process count"
+          }
+        ],
+        "alert_rules": [
+          {
+            "name": "memory_usage_high",
+            "condition": "beam_memory_total_bytes > 4294967296",
+            "severity": "warning",
+            "threshold": ">4GB memory",
+            "description": "BEAM memory usage exceeds 4GB"
+          },
+          {
+            "name": "process_count_excessive",
+            "condition": "beam_process_count > 100000",
+            "severity": "warning",
+            "threshold": ">100k processes",
+            "description": "Excessive process count may indicate process leak"
+          }
+        ]
+      }
+    ],
+    "variables": [
+      {
+        "name": "adapter",
+        "type": "query",
+        "query": "label_values(prismatic_storage_operation_duration_µs, adapter)",
+        "multi": true,
+        "include_all": true
+      },
+      {
+        "name": "agent_id",
+        "type": "query",
+        "query": "label_values(prismatic_agents_execution_duration_µs, agent_id)",
+        "multi": true,
+        "include_all": true
+      },
+      {
+        "name": "tool",
+        "type": "query",
+        "query": "label_values(prismatic_mcp_tool_execution_stop, tool)",
+        "multi": true,
+        "include_all": true
+      }
+    ],
+    "annotations": [
+      {
+        "name": "Deployments",
+        "datasource": "events",
+        "tags": ["deployment", "release"],
+        "color": "blue"
+      },
+      {
+        "name": "Alerts",
+        "datasource": "alerts",
+        "tags": ["alert"],
+        "color": "red"
+      }
+    ],
+    "metadata": {
+      "created_by": "Observability Architect",
+      "created_at": "2025-10-19",
+      "platform": "Prismatic Platform",
+      "version": "1.0.0",
+      "compatible_with": ["Grafana 9.x+", "Prometheus", "VictoriaMetrics", "Datadog"]
+    }
+  }
+}

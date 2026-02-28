@@ -1,0 +1,347 @@
+# Comprehensive Benchee Performance Testing for GitLab CI
+#
+# Integrates with NO MERCY/NO DOUBTS doctrine for zero-tolerance
+# performance regression detection across all 120 umbrella applications.
+#
+# Pipeline Integration:
+# - include: '.gitlab/ci/benchee.yml'
+
+.benchee_base:
+  stage: performance
+  image: elixir:1.19-alpine
+  cache:
+    key: "${CI_COMMIT_REF_SLUG}-benchee"
+    paths:
+      - deps/
+      - _build/
+      - benchmark_results/
+  before_script:
+    # Install system dependencies for performance testing
+    - apk add --no-cache git build-base curl
+    - mix local.hex --force
+    - mix local.rebar --force
+    - mix deps.get --only dev
+    - mix deps.compile
+    - mix compile --warnings-as-errors
+  artifacts:
+    name: "benchee-results-${CI_COMMIT_REF_SLUG}"
+    paths:
+      - benchmark_results/
+      - .clauder/reports/performance/
+    reports:
+      junit: benchmark_results/junit.xml
+      performance: benchmark_results/performance_report.json
+    expire_in: 30 days
+    when: always
+  variables:
+    MIX_ENV: "dev"
+    BENCHEE_FORMAT: "json"
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# MERGE REQUEST PERFORMANCE VERIFICATION
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+# Critical performance budgets - BLOCKS merge if exceeded
+benchee:critical:
+  extends: .benchee_base
+  script:
+    - echo "🚨 Running CRITICAL performance verification (NO MERCY/NO DOUBTS)"
+    - echo "This job will BLOCK the merge if critical budgets are exceeded"
+    - |
+      if ! mix benchee.verify --level critical --strict; then
+        echo "💥 CRITICAL PERFORMANCE VIOLATIONS - MERGE BLOCKED"
+        exit 1
+      fi
+    - echo "✅ All critical performance budgets met"
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  allow_failure: false  # BLOCKING - must pass for merge
+
+# Fast verification for merge requests - core performance only
+benchee:mr:fast:
+  extends: .benchee_base
+  script:
+    - echo "⚡ Running fast performance verification for MR"
+    - mix benchee --profile ci --category core --format json --output benchmark_results/mr_fast.json
+    - mix benchee.verify --level warning --quick --verbose
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  allow_failure: true   # Warning-level only
+
+# Storage performance for storage-related changes
+benchee:storage:
+  extends: .benchee_base
+  script:
+    - echo "💾 Running storage performance benchmarks"
+    - mix benchee --profile ci --category storage --format html --output benchmark_results/storage.html
+    - mix benchee --profile ci --category storage --format json --output benchmark_results/storage.json
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - "apps/prismatic_storage_*/**/*"
+        - "apps/prismatic_blackboard/**/*"
+        - "apps/prismatic_deduction/**/*"
+  allow_failure: true
+
+# Web performance for web-related changes
+benchee:web:
+  extends: .benchee_base
+  script:
+    - echo "🌐 Running web performance benchmarks"
+    - mix benchee --profile ci --category web --format html --output benchmark_results/web.html
+    - mix benchee --profile ci --category web --format json --output benchmark_results/web.json
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - "apps/prismatic_web/**/*"
+        - "apps/*_web/**/*"
+        - "apps/prismatic_api/**/*"
+  allow_failure: true
+
+# OSINT performance for OSINT-related changes
+benchee:osint:
+  extends: .benchee_base
+  script:
+    - echo "🔍 Running OSINT performance benchmarks"
+    - mix benchee --profile ci --category osint --format html --output benchmark_results/osint.html
+    - mix benchee --profile ci --category osint --format json --output benchmark_results/osint.json
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - "apps/prismatic_osint_*/**/*"
+        - "apps/prismatic_czech_*/**/*"
+  allow_failure: true
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# SCHEDULED COMPREHENSIVE BENCHMARKS
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+# Full platform performance analysis (nightly)
+benchee:comprehensive:
+  extends: .benchee_base
+  script:
+    - echo "🚀 Running comprehensive platform benchmarks"
+    - echo "This may take 15-30 minutes for complete analysis"
+    - mix benchee --profile production --format html --output benchmark_results/comprehensive.html
+    - mix benchee --profile production --format json --output benchmark_results/comprehensive.json
+    - mix benchee --save-baseline
+    - echo "📊 Generating performance dashboard"
+    - mix benchee.report.dashboard --input benchmark_results/comprehensive.json
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: true
+
+# Performance regression analysis
+benchee:regression:
+  extends: .benchee_base
+  script:
+    - echo "🔍 Analyzing performance regressions"
+    - mix benchee --profile ci --check-regression --format json --output benchmark_results/regression.json
+    - |
+      if [ -f benchmark_results/regression.json ]; then
+        echo "📈 Performance regression analysis complete"
+        # Parse results and comment on MR if regressions detected
+        mix benchee.analyze.regressions --input benchmark_results/regression.json
+      fi
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  allow_failure: true
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# SPECIALIZED PERFORMANCE TESTING
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+# Memory usage profiling
+benchee:memory:
+  extends: .benchee_base
+  script:
+    - echo "🧠 Running memory usage benchmarks"
+    - mix benchee --profile ci --category memory --format json --output benchmark_results/memory.json
+    - echo "📊 Analyzing memory patterns"
+    - mix benchee.analyze.memory --input benchmark_results/memory.json
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: manual
+  allow_failure: true
+
+# Concurrency and load testing
+benchee:concurrency:
+  extends: .benchee_base
+  script:
+    - echo "⚡ Running concurrency benchmarks"
+    - mix benchee.concurrency --max-processes 100 --duration 60 --format json --output benchmark_results/concurrency.json
+    - echo "📈 Analyzing concurrency patterns"
+    - mix benchee.analyze.concurrency --input benchmark_results/concurrency.json
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+  allow_failure: true
+
+# Agent coordination performance
+benchee:agents:
+  extends: .benchee_base
+  script:
+    - echo "🤖 Running agent coordination benchmarks"
+    - mix benchee --profile ci --category agents --format html --output benchmark_results/agents.html
+    - mix benchee --profile ci --category agents --format json --output benchmark_results/agents.json
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - "apps/prismatic_agents/**/*"
+        - "apps/prismatic_claude/**/*"
+        - ".aiad/agents/**/*"
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+  allow_failure: true
+
+# Graph database performance
+benchee:graph:
+  extends: .benchee_base
+  script:
+    - echo "📊 Running graph database benchmarks"
+    - mix benchee --profile ci --category graph --format html --output benchmark_results/graph.html
+    - mix benchee --profile ci --category graph --format json --output benchmark_results/graph.json
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - "apps/prismatic_storage_kuzudb/**/*"
+        - "apps/prismatic_deduction/**/*"
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+  allow_failure: true
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# PERFORMANCE DASHBOARD AND REPORTING
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+# Generate performance dashboard
+benchee:dashboard:
+  stage: deploy
+  image: node:18-alpine
+  dependencies:
+    - benchee:comprehensive
+    - benchee:regression
+  script:
+    - echo "📊 Generating performance dashboard"
+    - npm install -g http-server
+    - |
+      if [ -d benchmark_results ]; then
+        echo "🎯 Performance reports available:"
+        find benchmark_results -name "*.html" -exec echo "  📄 {}" \;
+
+        # Serve reports for review
+        echo "🌐 Starting performance report server"
+        http-server benchmark_results -p 8080 &
+
+        echo "📈 Performance dashboard: http://localhost:8080"
+        echo "Reports will be available in GitLab artifacts"
+      fi
+  artifacts:
+    name: "performance-dashboard-${CI_COMMIT_REF_SLUG}"
+    paths:
+      - benchmark_results/
+    expose_as: "Performance Dashboard"
+    expire_in: 7 days
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  allow_failure: true
+
+# Performance budget enforcement report
+benchee:budget:report:
+  extends: .benchee_base
+  stage: deploy
+  script:
+    - echo "💰 Generating performance budget report"
+    - mix benchee.budget.report --format html --output benchmark_results/budget_report.html
+    - mix benchee.budget.report --format json --output benchmark_results/budget_report.json
+    - echo "📋 Budget report generated"
+  dependencies:
+    - benchee:critical
+    - benchee:comprehensive
+  artifacts:
+    name: "budget-report-${CI_COMMIT_REF_SLUG}"
+    paths:
+      - benchmark_results/budget_report.*
+    reports:
+      performance: benchmark_results/budget_report.json
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  allow_failure: true
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# EMERGENCY AND MAINTENANCE
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+# Emergency performance verification (manual trigger)
+benchee:emergency:
+  extends: .benchee_base
+  script:
+    - echo "🚨 EMERGENCY PERFORMANCE VERIFICATION"
+    - echo "Running critical-only benchmarks for emergency analysis"
+    - mix benchee.verify --level critical --verbose --strict
+    - echo "Emergency verification complete"
+  rules:
+    - when: manual
+      allow_failure: false
+
+# Baseline reset (manual trigger only)
+benchee:baseline:reset:
+  extends: .benchee_base
+  script:
+    - echo "🔄 RESETTING PERFORMANCE BASELINES"
+    - echo "WARNING: This will reset all performance regression baselines"
+    - mix benchee --profile production --save-baseline --format json
+    - echo "✅ Performance baselines reset"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: true
+  environment:
+    name: performance-baselines
+    action: prepare
+
+# Performance debugging (manual trigger)
+benchee:debug:
+  extends: .benchee_base
+  script:
+    - echo "🐛 PERFORMANCE DEBUGGING SESSION"
+    - mix benchee --profile dev --verbose --format html --output benchmark_results/debug.html
+    - mix benchee.analyze.bottlenecks
+    - echo "📊 Debug report available in artifacts"
+  rules:
+    - when: manual
+      allow_failure: true
+  artifacts:
+    paths:
+      - benchmark_results/debug.html
+    expire_in: 1 day
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# PERFORMANCE QUALITY GATES
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+# NO MERCY/NO DOUBTS final gate
+benchee:quality:gate:
+  extends: .benchee_base
+  stage: quality
+  script:
+    - echo "🛡️  FINAL PERFORMANCE QUALITY GATE"
+    - echo "NO MERCY/NO DOUBTS: Zero tolerance for performance regressions"
+    - |
+      if ! mix quality.gates; then
+        echo "💥 QUALITY GATES FAILED - Performance component failed"
+        exit 1
+      fi
+    - echo "✅ All performance quality gates passed"
+  dependencies:
+    - benchee:critical
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  allow_failure: false  # BLOCKING - final gate

@@ -1,0 +1,543 @@
+# Browser Scout Deep Knowledge Chunk
+# Comprehensive analysis of browser-scout - Playwright Integration
+
+id: browser-scout-deep-knowledge
+version: "1.0.0"
+type: knowledge_chunk
+category: repository_deep_dive
+repository: browser-scout
+priority: medium
+
+# ═══════════════════════════════════════════════════════════════
+# OVERVIEW
+# ═══════════════════════════════════════════════════════════════
+
+overview:
+  name: "Browser Scout - Playwright Browser Automation"
+  path: "garden/browser-scout"
+  files: 4
+  lines_of_code: ~400
+  language: "Elixir"
+  status: "beta"
+  tier: 2
+
+  primary_purposes:
+    - "Browser Pool Management"
+    - "Playwright Integration"
+    - "Headless Automation"
+    - "Dynamic Content Scraping"
+
+# ═══════════════════════════════════════════════════════════════
+# ARCHITECTURE
+# ═══════════════════════════════════════════════════════════════
+
+architecture:
+  style: "GenServer Pool Pattern"
+
+  components:
+    - name: "BrowserPool"
+      type: "Pool Manager"
+      purpose: "Manage browser instances"
+
+    - name: "Browser"
+      type: "Worker"
+      purpose: "Individual browser control"
+
+    - name: "Page"
+      type: "Resource"
+      purpose: "Page automation"
+
+  dependencies:
+    - playwright: "External (Node.js)"
+    - poolboy: "~> 1.5"
+
+# ═══════════════════════════════════════════════════════════════
+# BROWSER POOL IMPLEMENTATION
+# ═══════════════════════════════════════════════════════════════
+
+browser_pool:
+  location: "lib/browser_scout/pool.ex"
+
+  configuration: |
+    defmodule BrowserScout.Pool do
+      use Supervisor
+
+      @pool_name :browser_pool
+
+      def start_link(opts) do
+        Supervisor.start_link(__MODULE__, opts, name: __MODULE__)
+      end
+
+      @impl true
+      def init(opts) do
+        pool_opts = [
+          name: {:local, @pool_name},
+          worker_module: BrowserScout.Browser,
+          size: Keyword.get(opts, :pool_size, 5),
+          max_overflow: Keyword.get(opts, :max_overflow, 2)
+        ]
+
+        children = [
+          :poolboy.child_spec(@pool_name, pool_opts, opts)
+        ]
+
+        Supervisor.init(children, strategy: :one_for_one)
+      end
+
+      def checkout(timeout \\ 5000) do
+        :poolboy.checkout(@pool_name, true, timeout)
+      end
+
+      def checkin(worker) do
+        :poolboy.checkin(@pool_name, worker)
+      end
+
+      def with_browser(fun, timeout \\ 30_000) do
+        worker = checkout(timeout)
+        try do
+          fun.(worker)
+        after
+          checkin(worker)
+        end
+      end
+    end
+
+  usage_pattern: |
+    # Checkout/checkin pattern
+    browser = BrowserScout.Pool.checkout()
+    try do
+      BrowserScout.Browser.navigate(browser, url)
+      BrowserScout.Browser.screenshot(browser)
+    after
+      BrowserScout.Pool.checkin(browser)
+    end
+
+    # With-browser pattern (preferred)
+    BrowserScout.Pool.with_browser(fn browser ->
+      browser
+      |> BrowserScout.Browser.navigate(url)
+      |> BrowserScout.Browser.wait_for_selector(".content")
+      |> BrowserScout.Browser.get_content()
+    end)
+
+# ═══════════════════════════════════════════════════════════════
+# BROWSER WORKER
+# ═══════════════════════════════════════════════════════════════
+
+browser_worker:
+  location: "lib/browser_scout/browser.ex"
+
+  implementation: |
+    defmodule BrowserScout.Browser do
+      use GenServer
+
+      defstruct [:port, :browser_id, :page_id, :status]
+
+      def start_link(opts) do
+        GenServer.start_link(__MODULE__, opts)
+      end
+
+      @impl true
+      def init(opts) do
+        case launch_browser(opts) do
+          {:ok, state} -> {:ok, state}
+          {:error, reason} -> {:stop, reason}
+        end
+      end
+
+      # Public API
+      def navigate(browser, url) do
+        GenServer.call(browser, {:navigate, url}, 30_000)
+      end
+
+      def get_content(browser) do
+        GenServer.call(browser, :get_content, 30_000)
+      end
+
+      def screenshot(browser, opts \\ []) do
+        GenServer.call(browser, {:screenshot, opts}, 30_000)
+      end
+
+      def wait_for_selector(browser, selector, opts \\ []) do
+        GenServer.call(browser, {:wait_for_selector, selector, opts}, 30_000)
+      end
+
+      def evaluate(browser, script) do
+        GenServer.call(browser, {:evaluate, script}, 30_000)
+      end
+
+      def click(browser, selector) do
+        GenServer.call(browser, {:click, selector}, 30_000)
+      end
+
+      def type(browser, selector, text) do
+        GenServer.call(browser, {:type, selector, text}, 30_000)
+      end
+
+      # Implementation
+      @impl true
+      def handle_call({:navigate, url}, _from, state) do
+        result = send_command(state, "page.goto", %{url: url})
+        {:reply, result, state}
+      end
+
+      def handle_call(:get_content, _from, state) do
+        result = send_command(state, "page.content", %{})
+        {:reply, result, state}
+      end
+
+      def handle_call({:screenshot, opts}, _from, state) do
+        params = %{
+          path: Keyword.get(opts, :path),
+          full_page: Keyword.get(opts, :full_page, false)
+        }
+        result = send_command(state, "page.screenshot", params)
+        {:reply, result, state}
+      end
+
+      def handle_call({:wait_for_selector, selector, opts}, _from, state) do
+        params = %{
+          selector: selector,
+          timeout: Keyword.get(opts, :timeout, 30_000),
+          state: Keyword.get(opts, :state, "visible")
+        }
+        result = send_command(state, "page.waitForSelector", params)
+        {:reply, result, state}
+      end
+
+      def handle_call({:evaluate, script}, _from, state) do
+        result = send_command(state, "page.evaluate", %{expression: script})
+        {:reply, result, state}
+      end
+
+      # Private
+      defp launch_browser(opts) do
+        headless = Keyword.get(opts, :headless, true)
+        browser_type = Keyword.get(opts, :browser, "chromium")
+
+        # Launch via Playwright port
+        port = Port.open({:spawn, playwright_command(browser_type, headless)}, [:binary, :exit_status])
+
+        receive do
+          {^port, {:data, data}} ->
+            case Jason.decode(data) do
+              {:ok, %{"browserId" => browser_id, "pageId" => page_id}} ->
+                {:ok, %__MODULE__{port: port, browser_id: browser_id, page_id: page_id, status: :ready}}
+              _ ->
+                {:error, :invalid_response}
+            end
+        after
+          30_000 -> {:error, :timeout}
+        end
+      end
+
+      defp playwright_command(browser_type, headless) do
+        "node #{playwright_script()} #{browser_type} #{headless}"
+      end
+
+      defp playwright_script do
+        Path.join(:code.priv_dir(:browser_scout), "playwright_bridge.js")
+      end
+
+      defp send_command(state, method, params) do
+        message = Jason.encode!(%{method: method, params: params})
+        Port.command(state.port, message <> "\n")
+
+        receive do
+          {_port, {:data, data}} ->
+            case Jason.decode(data) do
+              {:ok, %{"result" => result}} -> {:ok, result}
+              {:ok, %{"error" => error}} -> {:error, error}
+              _ -> {:error, :invalid_response}
+            end
+        after
+          30_000 -> {:error, :timeout}
+        end
+      end
+    end
+
+# ═══════════════════════════════════════════════════════════════
+# PLAYWRIGHT BRIDGE (Node.js)
+# ═══════════════════════════════════════════════════════════════
+
+playwright_bridge:
+  location: "priv/playwright_bridge.js"
+
+  implementation: |
+    // priv/playwright_bridge.js
+    const { chromium, firefox, webkit } = require('playwright');
+    const readline = require('readline');
+
+    async function main() {
+      const browserType = process.argv[2] || 'chromium';
+      const headless = process.argv[3] !== 'false';
+
+      const browsers = { chromium, firefox, webkit };
+      const browser = await browsers[browserType].launch({ headless });
+      const page = await browser.newPage();
+
+      // Send ready signal
+      console.log(JSON.stringify({
+        browserId: browser._guid,
+        pageId: page._guid
+      }));
+
+      const rl = readline.createInterface({
+        input: process.stdin,
+        output: process.stdout,
+        terminal: false
+      });
+
+      rl.on('line', async (line) => {
+        try {
+          const { method, params } = JSON.parse(line);
+
+          let result;
+          switch (method) {
+            case 'page.goto':
+              await page.goto(params.url, { waitUntil: 'networkidle' });
+              result = { url: page.url() };
+              break;
+
+            case 'page.content':
+              result = await page.content();
+              break;
+
+            case 'page.screenshot':
+              result = await page.screenshot(params);
+              break;
+
+            case 'page.waitForSelector':
+              await page.waitForSelector(params.selector, {
+                timeout: params.timeout,
+                state: params.state
+              });
+              result = { found: true };
+              break;
+
+            case 'page.evaluate':
+              result = await page.evaluate(params.expression);
+              break;
+
+            case 'page.click':
+              await page.click(params.selector);
+              result = { clicked: true };
+              break;
+
+            case 'page.type':
+              await page.type(params.selector, params.text);
+              result = { typed: true };
+              break;
+
+            default:
+              throw new Error(`Unknown method: ${method}`);
+          }
+
+          console.log(JSON.stringify({ result }));
+        } catch (error) {
+          console.log(JSON.stringify({ error: error.message }));
+        }
+      });
+
+      process.on('exit', () => browser.close());
+    }
+
+    main().catch(console.error);
+
+# ═══════════════════════════════════════════════════════════════
+# SCRAPING PATTERNS
+# ═══════════════════════════════════════════════════════════════
+
+scraping_patterns:
+  dynamic_content:
+    description: "Wait for JavaScript-rendered content"
+    pattern: |
+      def scrape_dynamic(url, content_selector) do
+        BrowserScout.Pool.with_browser(fn browser ->
+          browser
+          |> Browser.navigate(url)
+          |> Browser.wait_for_selector(content_selector, timeout: 10_000)
+          |> Browser.get_content()
+        end)
+      end
+
+  spa_navigation:
+    description: "Navigate Single Page Applications"
+    pattern: |
+      def scrape_spa(base_url, pages) do
+        BrowserScout.Pool.with_browser(fn browser ->
+          Browser.navigate(browser, base_url)
+
+          Enum.map(pages, fn page ->
+            Browser.click(browser, page.link_selector)
+            Browser.wait_for_selector(browser, page.content_selector)
+            content = Browser.get_content(browser)
+            {page.name, content}
+          end)
+        end)
+      end
+
+  infinite_scroll:
+    description: "Handle infinite scroll pages"
+    pattern: |
+      def scrape_infinite_scroll(url, item_selector, max_items) do
+        BrowserScout.Pool.with_browser(fn browser ->
+          Browser.navigate(browser, url)
+
+          Stream.unfold(0, fn count ->
+            if count >= max_items do
+              nil
+            else
+              # Get current items
+              {:ok, items} = Browser.evaluate(browser, """
+                Array.from(document.querySelectorAll('#{item_selector}'))
+                  .map(el => el.outerHTML)
+              """)
+
+              # Scroll to bottom
+              Browser.evaluate(browser, "window.scrollTo(0, document.body.scrollHeight)")
+
+              # Wait for new content
+              Process.sleep(1000)
+
+              {items, count + length(items)}
+            end
+          end)
+          |> Enum.to_list()
+          |> List.flatten()
+        end)
+      end
+
+  authenticated_scraping:
+    description: "Handle login-protected pages"
+    pattern: |
+      def scrape_authenticated(url, credentials, content_selector) do
+        BrowserScout.Pool.with_browser(fn browser ->
+          # Navigate to login
+          Browser.navigate(browser, credentials.login_url)
+
+          # Fill credentials
+          Browser.type(browser, credentials.username_selector, credentials.username)
+          Browser.type(browser, credentials.password_selector, credentials.password)
+          Browser.click(browser, credentials.submit_selector)
+
+          # Wait for login to complete
+          Browser.wait_for_selector(browser, credentials.success_selector)
+
+          # Navigate to target
+          Browser.navigate(browser, url)
+          Browser.wait_for_selector(browser, content_selector)
+          Browser.get_content(browser)
+        end)
+      end
+
+# ═══════════════════════════════════════════════════════════════
+# EXTRACTION GUIDE
+# ═══════════════════════════════════════════════════════════════
+
+extraction:
+  target: "prismatic_crawlers"
+  priority: "MEDIUM"
+  complexity: "medium"
+
+  steps:
+    1: "Copy lib/browser_scout/ → apps/prismatic_crawlers/lib/prismatic_crawlers/browser/"
+    2: "Copy priv/playwright_bridge.js"
+    3: "Add poolboy dependency to mix.exs"
+    4: "Install Playwright: npm install playwright"
+    5: "Configure pool size in runtime.exs"
+    6: "Add to supervision tree"
+    7: "Create higher-level scraping modules"
+
+  namespace_map:
+    "BrowserScout": "PrismaticCrawlers.Browser"
+    "BrowserScout.Pool": "PrismaticCrawlers.Browser.Pool"
+    "BrowserScout.Browser": "PrismaticCrawlers.Browser.Worker"
+
+  mix_exs_additions: |
+    defp deps do
+      [
+        {:poolboy, "~> 1.5"},
+        {:jason, "~> 1.4"}
+      ]
+    end
+
+  runtime_config: |
+    # config/runtime.exs
+    config :prismatic_crawlers, PrismaticCrawlers.Browser.Pool,
+      pool_size: String.to_integer(System.get_env("BROWSER_POOL_SIZE") || "5"),
+      max_overflow: String.to_integer(System.get_env("BROWSER_POOL_OVERFLOW") || "2"),
+      headless: System.get_env("BROWSER_HEADLESS") != "false"
+
+# ═══════════════════════════════════════════════════════════════
+# INTEGRATION WITH CRISSTAL
+# ═══════════════════════════════════════════════════════════════
+
+crisstal_integration:
+  description: "Browser-scout complements crisstal's static scraping"
+
+  hybrid_approach: |
+    defmodule Prismatic.Scraper.Hybrid do
+      @doc """
+      First attempt static scraping with crisstal,
+      fall back to browser-scout for dynamic content.
+      """
+      def scrape(url, opts \\ []) do
+        case Crisstal.fetch(url) do
+          {:ok, html} ->
+            if dynamic_content_needed?(html, opts) do
+              scrape_dynamic(url, opts)
+            else
+              {:ok, html}
+            end
+
+          {:error, _} ->
+            scrape_dynamic(url, opts)
+        end
+      end
+
+      defp dynamic_content_needed?(html, opts) do
+        required_selector = Keyword.get(opts, :required_selector)
+        required_selector && not Floki.find(html, required_selector) |> Enum.any?()
+      end
+
+      defp scrape_dynamic(url, opts) do
+        selector = Keyword.get(opts, :wait_for, "body")
+        BrowserScout.Pool.with_browser(fn browser ->
+          browser
+          |> BrowserScout.Browser.navigate(url)
+          |> BrowserScout.Browser.wait_for_selector(selector)
+          |> BrowserScout.Browser.get_content()
+        end)
+      end
+    end
+
+# ═══════════════════════════════════════════════════════════════
+# LESSONS LEARNED
+# ═══════════════════════════════════════════════════════════════
+
+lessons_learned:
+  pooling:
+    - "Browser instances are expensive - pool them"
+    - "Set reasonable pool sizes (5-10 typically enough)"
+    - "Handle pool exhaustion gracefully"
+
+  reliability:
+    - "Always set timeouts on browser operations"
+    - "Implement retry logic for flaky pages"
+    - "Clean up browser instances on crash"
+
+  performance:
+    - "Headless is faster than headed"
+    - "Reuse browser instances when possible"
+    - "Batch operations to reduce context switches"
+
+  security:
+    - "Run in sandboxed environment"
+    - "Be careful with evaluate() - can execute arbitrary JS"
+    - "Don't store credentials in code"
+
+metadata:
+  generated: "2025-12-15"
+  depth_level: "deep"
+  maintainer: "GARDENER SUPREME"

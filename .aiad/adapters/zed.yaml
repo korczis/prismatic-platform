@@ -1,0 +1,23 @@
+# Zed Adapter Configuration
+# Maps .aiad/ to .zed/ runtime
+
+export:
+  file: ".zed/aiad-index.json"
+  include:
+    - agents
+    - commands
+    - pipelines
+  format: "json"
+
+runtime:
+  debrief: true
+  activation_list: true
+  auto_integrate: true
+
+integration:
+  extensions_dir: ".zed/extensions"
+  settings_file: ".zed/settings.json"
+
+capabilities:
+  - "lsp"
+  - "extensions"

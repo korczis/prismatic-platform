@@ -1,0 +1,53 @@
+{
+  "target": "agent-llm-interaction_prompt",
+  "origin": [
+    "apps/prismatic_web/lib/prismatic_web/live/multi_agent_chat_live.ex",
+    "apps/prismatic_web/lib/prismatic_web/live/llm_irc_demo_live.ex"
+  ],
+  "domain": "ui/ai",
+  "type": "prompt+liveview",
+  "purpose": "Productizes and prismatizes multi-agent chat and LLM provider interaction in real-time IRC/Slack style. Enables both users and agents to collaborate with LLMs (Claude, ChatGPT, Ollama, LM Studio, etc.) and societies via a highly interactive, audit-ready conversational interface.",
+  "dependencies": [
+    "Prismatic.LLM.Provider (Claude, ChatGPT, Ollama, LM Studio, etc.)",
+    "Prismatic.Agents.Registry/Runtime (agent orchestration & memory)",
+    "Phoenix.PubSub (real-time streaming)",
+    "Prismatic.Blackboard (session memory sharing)",
+    "PrismaticWeb.Components.LlmIrcComponents (UI reuse)",
+    "event and artifact persister: priv/artifacts/agent_llm_chat/"
+  ],
+  "phases": [
+    "Discovery & Metadata — chat/interaction module(s) registered, indexed for prismatization",
+    "Integration Scaffold — route mounted, AI dropdown integration, Flowbite navigation ready",
+    "Introspection — summary of live agent, society, and message state, evidence of agent/bot actions",
+    "Evidence — all messages, session artifacts, LLM responses and agent chats logged (JSON, UI session, PubSub)",
+    "UI Registration — AI dropdown: 'Multi-Agent Chat', 'LLM IRC Demo', live menu access",
+    "Testing — LiveView tests: input, presence, society switching, property-based (agents/LLM mix)",
+    "Documentation — examples, user instructions, coverage notes",
+    "Registry — present and tracked in docs/prismatization/registry.json",
+    "Singularity Verification — visible, self-aware, and featured in main interface"
+  ],
+  "expected_evidence": [
+    "docs/prismatization/metadata/agent-llm-interaction_prompt.json (this file)",
+    "Registry entry in docs/prismatization/registry.json",
+    "Session logs and artifacts in priv/artifacts/agent_llm_chat/",
+    "UI live transcript/history in /multi_agent_chat and /llm-irc-demo (menu: AI)",
+    "Test/coverage reports for main agent/LLM session flows"
+  ],
+  "outputs": {
+    "ui_paths": ["/multi_agent_chat", "/llm-irc-demo"],
+    "artifact_types": [
+      "multi-agent session and LLM transcript (priv/artifacts/agent_llm_chat/*.json)",
+      "agent messages, LLM responses, society coordination (persisted per session/run)",
+      "UI and telemetry logs for all chat events"
+    ]
+  },
+  "ui_visibility": "Main navigation: AI → Multi-Agent Chat, AI → LLM IRC Demo. Fully interactive LiveViews available in one click.",
+  "coverage": "Full LiveView and agent orchestrator coverage: send, receive, property (agent<->LLM), guest/session routing.",
+  "self_awareness_hook": "Each chat session reports agent/society status, LLM provider health, and self-test through UI and telemetry hooks.",
+  "last_updated": "2024-06-10T00:00:00Z",
+  "notes": [
+    "This is the canonical interface for demonstrating and auditing real-time agent/LLM collaboration in Prismatic.",
+    "If any message, interaction, or system event is NOT audit-evident in UI and artifacts it is NOT prismatized.",
+    "All agent/llm/society functions are introspectively available and telemetered for governance and singularity verification."
+  ]
+}

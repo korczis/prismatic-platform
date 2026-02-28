@@ -1,0 +1,1 @@
+../../../../.aiad/agents/corporate-governance-analyst.agent.md

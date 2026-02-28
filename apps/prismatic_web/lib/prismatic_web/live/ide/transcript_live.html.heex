@@ -1,0 +1,381 @@
+<!-- Transcript Component -->
+<div
+  class="flex flex-col h-full bg-white/[0.03]"
+  id="transcript"
+  phx-hook="IdeTranscript"
+>
+  
+<!-- Transcript Header -->
+  <div class="flex items-center justify-between p-3 border-b border-white/5">
+    <div class="flex items-center space-x-2">
+      <h3 class="text-sm font-medium">Transcript</h3>
+      <span class="px-2 py-1 text-xs bg-gray-100 text-gray-300 rounded bg-white/5 text-gray-300">
+        {length(Map.get(assigns, :filtered_events, []))} events
+      </span>
+    </div>
+
+    <div class="flex items-center space-x-1">
+      <!-- Auto-scroll Toggle -->
+      <button
+        type="button"
+        class={"p-1 rounded #{if @auto_scroll, do: "text-blue-600 bg-blue-500/10 text-blue-300", else: "text-gray-400 hover:text-gray-600 hover:text-gray-300"}"}
+        phx-click="auto_scroll:toggle"
+        phx-target={@myself}
+        title="Auto-scroll"
+      >
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+          <path
+            fill-rule="evenodd"
+            d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+            clip-rule="evenodd"
+          />
+        </svg>
+      </button>
+      
+<!-- Export Menu -->
+      <div class="relative" x-data="{ open: false }">
+        <button
+          type="button"
+          class="p-1 text-gray-400 hover:text-gray-600 hover:text-gray-300"
+          @click="open = !open"
+          title="Export"
+        >
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+            <path
+              fill-rule="evenodd"
+              d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z"
+              clip-rule="evenodd"
+            />
+          </svg>
+        </button>
+
+        <div
+          x-show="open"
+          @click.away="open = false"
+          x-transition
+          class="absolute right-0 mt-1 w-32 bg-white/[0.03] rounded-md shadow-lg bg-white/5 z-10"
+        >
+          <div class="py-1">
+            <button
+              type="button"
+              class="block w-full px-4 py-2 text-left text-sm text-gray-300 hover:bg-white/5 text-gray-300 hover:bg-white/5"
+              phx-click="export"
+              phx-value-format="markdown"
+              phx-target={@myself}
+              @click="open = false"
+            >
+              Export MD
+            </button>
+            <button
+              type="button"
+              class="block w-full px-4 py-2 text-left text-sm text-gray-300 hover:bg-white/5 text-gray-300 hover:bg-white/5"
+              phx-click="export"
+              phx-value-format="ndjson"
+              phx-target={@myself}
+              @click="open = false"
+            >
+              Export NDJSON
+            </button>
+          </div>
+        </div>
+      </div>
+      
+<!-- Clear Button -->
+      <button
+        type="button"
+        class="p-1 text-gray-400 hover:text-red-600 hover:text-red-400"
+        phx-click="clear"
+        phx-target={@myself}
+        title="Clear transcript"
+      >
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" clip-rule="evenodd" />
+          <path
+            fill-rule="evenodd"
+            d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+            clip-rule="evenodd"
+          />
+        </svg>
+      </button>
+    </div>
+  </div>
+  
+<!-- Filters -->
+  <div class="p-3 bg-white/[0.03] border-b border-white/5 bg-white/5 border-white/5">
+    <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-2">
+      <!-- Type Filter -->
+      <select
+        class="text-xs border border-white/10 rounded px-2 py-1 border-white/5 bg-white/[0.03] text-white"
+        phx-change="filter:update"
+        phx-value-field="type"
+        phx-target={@myself}
+      >
+        <option value="all" selected={@filters.type == "all"}>All Types</option>
+        <option value="stream_started" selected={@filters.type == "stream_started"}>
+          Stream Started
+        </option>
+        <option value="stream_chunk" selected={@filters.type == "stream_chunk"}>
+          Stream Chunks
+        </option>
+        <option value="stream_done" selected={@filters.type == "stream_done"}>Stream Done</option>
+        <option value="agent_run" selected={@filters.type == "agent_run"}>Agent Runs</option>
+        <option value="error" selected={@filters.type == "error"}>Errors</option>
+      </select>
+      
+<!-- Provider Filter -->
+      <select
+        class="text-xs border border-white/10 rounded px-2 py-1 border-white/5 bg-white/[0.03] text-white"
+        phx-change="filter:update"
+        phx-value-field="provider"
+        phx-target={@myself}
+      >
+        <option value="all" selected={@filters.provider == "all"}>All Providers</option>
+        <option value="openai" selected={@filters.provider == "openai"}>OpenAI</option>
+        <option value="anthropic" selected={@filters.provider == "anthropic"}>Anthropic</option>
+        <option value="ollama" selected={@filters.provider == "ollama"}>Ollama</option>
+        <option value="lm_studio" selected={@filters.provider == "lm_studio"}>LM Studio</option>
+      </select>
+      
+<!-- Model Filter -->
+      <select
+        class="text-xs border border-white/10 rounded px-2 py-1 border-white/5 bg-white/[0.03] text-white"
+        phx-change="filter:update"
+        phx-value-field="model"
+        phx-target={@myself}
+      >
+        <option value="all" selected={@filters.model == "all"}>All Models</option>
+        <option value="gpt-4" selected={@filters.model == "gpt-4"}>GPT-4</option>
+        <option value="gpt-3.5-turbo" selected={@filters.model == "gpt-3.5-turbo"}>
+          GPT-3.5 Turbo
+        </option>
+        <option
+          value="claude-3-sonnet-20240229"
+          selected={@filters.model == "claude-3-sonnet-20240229"}
+        >
+          Claude 3 Sonnet
+        </option>
+        <option
+          value="claude-3-haiku-20240307"
+          selected={@filters.model == "claude-3-haiku-20240307"}
+        >
+          Claude 3 Haiku
+        </option>
+      </select>
+      
+<!-- Cost Filter -->
+      <input
+        type="number"
+        class="text-xs border border-white/10 rounded px-2 py-1 border-white/5 bg-white/[0.03] text-white"
+        placeholder="Min cost ($)"
+        step="0.001"
+        value={@filters.min_cost}
+        phx-change="filter:update"
+        phx-value-field="min_cost"
+        phx-target={@myself}
+      />
+    </div>
+    
+<!-- Search -->
+    <div class="mt-2">
+      <input
+        type="text"
+        class="w-full text-xs border border-white/10 rounded px-2 py-1 border-white/5 bg-white/[0.03] text-white"
+        placeholder="Search events... (Press F to focus)"
+        value={@search_query}
+        phx-change="search:update"
+        phx-target={@myself}
+      />
+    </div>
+  </div>
+  
+<!-- Event List -->
+  <div class="flex-1 overflow-auto" id="transcript-events">
+    <%= if Enum.empty?(Map.get(assigns, :filtered_events, [])) do %>
+      <div class="flex items-center justify-center h-32 text-gray-400">
+        <div class="text-center">
+          <svg class="w-8 h-8 mx-auto mb-2 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+            <path
+              fill-rule="evenodd"
+              d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+              clip-rule="evenodd"
+            />
+          </svg>
+          <p class="text-sm">No events to display</p>
+          <p class="text-xs text-gray-400">
+            Events will appear here as you interact with the IDE
+          </p>
+        </div>
+      </div>
+    <% else %>
+      <div class="space-y-1 p-2">
+        <%= for event <- Map.get(assigns, :filtered_events, []) do %>
+          <.event_item
+            event={event}
+            expanded={MapSet.member?(@expanded_events, event.id)}
+            myself={@myself}
+          />
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<!-- Event Item Component -->
+<.function_component :let={assigns} name="event_item">
+  <% is_expanded = assigns.expanded
+  icon = get_event_icon(assigns.event.type)
+  color_class = get_event_color_class(assigns.event.type) %>
+
+  <div class="event-item border border-white/5 rounded-lg p-2 hover:bg-white/[0.03] border-white/5 hover:bg-white/5">
+    <!-- Event Header -->
+    <div class="flex items-start justify-between">
+      <div class="flex items-start space-x-2 flex-1">
+        <!-- Icon & Type -->
+        <div class="flex items-center space-x-1 mt-0.5">
+          <span class={"text-sm #{color_class}"}>{icon}</span>
+          <span class={"text-xs font-medium #{color_class}"}>
+            {String.replace(assigns.event.type, "_", " ") |> String.upcase()}
+          </span>
+        </div>
+        
+<!-- Content -->
+        <div class="flex-1 min-w-0">
+          <p class="text-sm text-gray-300 truncate">
+            {assigns.event.content}
+          </p>
+          
+<!-- Quick Metadata -->
+          <div class="flex items-center space-x-3 mt-1 text-xs text-gray-500">
+            <span>{format_timestamp(assigns.event.timestamp)}</span>
+
+            <%= if provider = get_in(assigns.event, [:metadata, :provider]) do %>
+              <span class="px-1 bg-white/5 rounded bg-white/5">
+                {provider}
+              </span>
+            <% end %>
+
+            <%= if model = get_in(assigns.event, [:metadata, :model]) do %>
+              <span class="px-1 bg-white/5 rounded bg-white/5">
+                {model}
+              </span>
+            <% end %>
+
+            <%= if cost = get_in(assigns.event, [:metadata, :cost]) do %>
+              <span class="text-green-400">
+                ${:erlang.float_to_binary(cost, decimals: 4)}
+              </span>
+            <% end %>
+
+            <%= if tokens = get_in(assigns.event, [:metadata, :total_tokens]) do %>
+              <span class="text-blue-400">
+                {tokens} tokens
+              </span>
+            <% end %>
+          </div>
+        </div>
+      </div>
+      
+<!-- Expand/Collapse Button -->
+      <%= if map_size(Map.get(assigns.event, :metadata, %{})) > 0 do %>
+        <button
+          type="button"
+          class="ml-2 p-1 text-gray-400 hover:text-gray-600 hover:text-gray-300"
+          phx-click={if is_expanded, do: "event:collapse", else: "event:expand"}
+          phx-value-event_id={assigns.event.id}
+          phx-target={assigns.myself}
+        >
+          <%= if is_expanded do %>
+            <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+              <path
+                fill-rule="evenodd"
+                d="M14.707 12.707a1 1 0 01-1.414 0L10 9.414l-3.293 3.293a1 1 0 01-1.414-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 010 1.414z"
+                clip-rule="evenodd"
+              />
+            </svg>
+          <% else %>
+            <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+              <path
+                fill-rule="evenodd"
+                d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                clip-rule="evenodd"
+              />
+            </svg>
+          <% end %>
+        </button>
+      <% end %>
+    </div>
+    
+<!-- Expanded Details -->
+    <%= if is_expanded and map_size(Map.get(assigns.event, :metadata, %{})) > 0 do %>
+      <div class="mt-3 pt-3 border-t border-white/5">
+        <h4 class="text-xs font-medium text-gray-300 mb-2">Event Details</h4>
+        <div class="space-y-1">
+          <%= for {key, value} <- assigns.event.metadata do %>
+            <div class="flex justify-between text-xs">
+              <span class="text-gray-400 font-mono">
+                {key}:
+              </span>
+              <span class="text-gray-300 font-mono ml-2 break-all">
+                {format_metadata_value(value)}
+              </span>
+            </div>
+          <% end %>
+        </div>
+        
+<!-- Full Content (if different from truncated) -->
+        <%= if String.length(assigns.event.content) > 60 do %>
+          <div class="mt-3 pt-3 border-t border-white/5">
+            <h4 class="text-xs font-medium text-gray-300 mb-2">
+              Full Content
+            </h4>
+            <pre class="text-xs text-gray-400 whitespace-pre-wrap bg-white/[0.03] p-2 rounded"><%= assigns.event.content %></pre>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</.function_component>
+
+<script>
+  // Helper functions for Transcript component
+  function get_event_icon(type) {
+    const icons = {
+      'stream_started': '▶',
+      'stream_chunk': '📝',
+      'stream_done': '✅',
+      'agent_run': '🤖',
+      'prompt_run': '📋',
+      'thread_continue': '💬',
+      'error': '❌',
+      'cost_update': '💰',
+      'blackboard_extract': '🧠'
+    };
+    return icons[type] || '📄';
+  }
+
+  function get_event_color_class(type) {
+    const colors = {
+      'stream_started': 'text-blue-400',
+      'stream_chunk': 'text-gray-400',
+      'stream_done': 'text-green-400',
+      'agent_run': 'text-purple-400',
+      'prompt_run': 'text-indigo-400',
+      'thread_continue': 'text-cyan-600 text-cyan-400',
+      'error': 'text-red-400',
+      'cost_update': 'text-yellow-400',
+      'blackboard_extract': 'text-pink-600 text-pink-400'
+    };
+    return colors[type] || 'text-gray-400';
+  }
+
+  function format_timestamp(timestamp) {
+    return new Date(timestamp).toLocaleTimeString().slice(0, 8);
+  }
+
+  function format_metadata_value(value) {
+    if (typeof value === 'object') {
+      return JSON.stringify(value);
+    }
+    return String(value).slice(0, 50) + (String(value).length > 50 ? '...' : '');
+  }
+</script>

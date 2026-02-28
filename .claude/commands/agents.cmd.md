@@ -1,0 +1,1 @@
+../../.aiad/commands/agents.cmd.md

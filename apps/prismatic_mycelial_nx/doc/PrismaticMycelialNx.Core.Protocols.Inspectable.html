@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.0">
+    <meta name="project" content="Prismatic Mycelial NX v0.1.0">
+
+
+    <title>PrismaticMycelialNx.Core.Protocols.Inspectable — Prismatic Mycelial NX v0.1.0</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-PEPNOX6A.css" />
+
+    <script defer src="dist/sidebar_items-1117A065.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-E23W6NAF.js"></script>
+<style>
+  /* Custom Mycelial NX Documentation Styles */
+  .content-inner {
+    max-width: 900px;
+  }
+  .sidebar-projectVersion {
+    color: #7c3aed;
+    font-weight: bold;
+  }
+  code.inline {
+    background-color: #f3f4f6;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .performance-table td:nth-child(2),
+  .performance-table td:nth-child(3) {
+    font-family: monospace;
+    text-align: right;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(() => {
+  // js/constants.js
+  var t = "ex_doc:settings", e = "dark";
+  var o = "dark", s = "light";
+
+  // js/sidebar/constants.js
+  var E = "sidebar_state", n = "closed";
+  var r = "sidebar_width";
+  var a = "sidebar-open";
+
+  // js/entry/inline_html.js
+  var i = new URLSearchParams(window.location.search), S = i.get("theme") || JSON.parse(localStorage.getItem(t) || "{}").theme;
+  (S === o || S !== s && window.matchMedia("(prefers-color-scheme: dark)").matches) && document.body.classList.add(e);
+  var d = sessionStorage.getItem(E), A = d !== n && !window.matchMedia(`screen and (max-width: ${768}px)`).matches;
+  document.body.classList.toggle(a, A);
+  var c = sessionStorage.getItem(r);
+  c && document.body.style.setProperty("--sidebarWidth", `${c}px`);
+  var p = /(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);
+  document.documentElement.classList.toggle("apple-os", p);
+})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="readme.html" class="sidebar-projectName" translate="no">
+Prismatic Mycelial NX
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.1.0
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-protocol" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Prismatic Mycelial NX</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">PrismaticMycelialNx.Core.Protocols.Inspectable</span> <small>protocol</small>
+      <small class="app-vsn" translate="no">(Prismatic Mycelial NX v0.1.0)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/core/protocols/inspectable.ex#L1" title="View Source" class="icon-action" rel="help">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Protocol for runtime introspection.</p><p>Provides standardized introspection capabilities for entities,
+enabling runtime validation, capability discovery, and debugging.</p><h2 id="module-usage" class="section-heading"><a href="#module-usage" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Usage</span></h2><pre><code class="makeup elixir" translate="no"><span class="kd">defimpl</span><span class="w"> </span><span class="nc">PrismaticMycelialNx.Core.Protocols.Inspectable</span><span class="p">,</span><span class="w"> </span><span class="ss">for</span><span class="p">:</span><span class="w"> </span><span class="nc">MyApp.Pipeline</span><span class="w"> </span><span class="k" data-group-id="0158365590-1">do</span><span class="w">
+  </span><span class="kd">def</span><span class="w"> </span><span class="nf">info</span><span class="p" data-group-id="0158365590-2">(</span><span class="n">pipeline</span><span class="p" data-group-id="0158365590-2">)</span><span class="w"> </span><span class="k" data-group-id="0158365590-3">do</span><span class="w">
+    </span><span class="p" data-group-id="0158365590-4">%{</span><span class="w">
+      </span><span class="ss">name</span><span class="p">:</span><span class="w"> </span><span class="n">pipeline</span><span class="o">.</span><span class="n">name</span><span class="p">,</span><span class="w">
+      </span><span class="ss">stages</span><span class="p">:</span><span class="w"> </span><span class="n">length</span><span class="p" data-group-id="0158365590-5">(</span><span class="n">pipeline</span><span class="o">.</span><span class="n">stages</span><span class="p" data-group-id="0158365590-5">)</span><span class="p">,</span><span class="w">
+      </span><span class="ss">status</span><span class="p">:</span><span class="w"> </span><span class="n">pipeline</span><span class="o">.</span><span class="n">status</span><span class="p">,</span><span class="w">
+      </span><span class="ss">throughput</span><span class="p">:</span><span class="w"> </span><span class="n">pipeline</span><span class="o">.</span><span class="n">metrics</span><span class="o">.</span><span class="n">throughput</span><span class="w">
+    </span><span class="p" data-group-id="0158365590-4">}</span><span class="w">
+  </span><span class="k" data-group-id="0158365590-3">end</span><span class="w">
+
+  </span><span class="kd">def</span><span class="w"> </span><span class="nf">validate</span><span class="p" data-group-id="0158365590-6">(</span><span class="n">pipeline</span><span class="p" data-group-id="0158365590-6">)</span><span class="w"> </span><span class="k" data-group-id="0158365590-7">do</span><span class="w">
+    </span><span class="n">errors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p" data-group-id="0158365590-8">[</span><span class="p" data-group-id="0158365590-8">]</span><span class="w">
+    </span><span class="n">errors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">pipeline</span><span class="o">.</span><span class="n">name</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="no">nil</span><span class="p">,</span><span class="w"> </span><span class="ss">do</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="0158365590-9">[</span><span class="p" data-group-id="0158365590-10">{</span><span class="ss">:missing</span><span class="p">,</span><span class="w"> </span><span class="ss">:name</span><span class="p" data-group-id="0158365590-10">}</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">errors</span><span class="p" data-group-id="0158365590-9">]</span><span class="p">,</span><span class="w"> </span><span class="ss">else</span><span class="p">:</span><span class="w"> </span><span class="n">errors</span><span class="w">
+    </span><span class="n">errors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">pipeline</span><span class="o">.</span><span class="n">stages</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="p" data-group-id="0158365590-11">[</span><span class="p" data-group-id="0158365590-11">]</span><span class="p">,</span><span class="w"> </span><span class="ss">do</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="0158365590-12">[</span><span class="p" data-group-id="0158365590-13">{</span><span class="ss">:empty</span><span class="p">,</span><span class="w"> </span><span class="ss">:stages</span><span class="p" data-group-id="0158365590-13">}</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">errors</span><span class="p" data-group-id="0158365590-12">]</span><span class="p">,</span><span class="w"> </span><span class="ss">else</span><span class="p">:</span><span class="w"> </span><span class="n">errors</span><span class="w">
+
+    </span><span class="k">case</span><span class="w"> </span><span class="n">errors</span><span class="w"> </span><span class="k" data-group-id="0158365590-14">do</span><span class="w">
+      </span><span class="p" data-group-id="0158365590-15">[</span><span class="p" data-group-id="0158365590-15">]</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="ss">:ok</span><span class="w">
+      </span><span class="bp">_</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p" data-group-id="0158365590-16">{</span><span class="ss">:error</span><span class="p">,</span><span class="w"> </span><span class="n">errors</span><span class="p" data-group-id="0158365590-16">}</span><span class="w">
+    </span><span class="k" data-group-id="0158365590-14">end</span><span class="w">
+  </span><span class="k" data-group-id="0158365590-7">end</span><span class="w">
+
+  </span><span class="kd">def</span><span class="w"> </span><span class="nf">capabilities</span><span class="p" data-group-id="0158365590-17">(</span><span class="n">pipeline</span><span class="p" data-group-id="0158365590-17">)</span><span class="w"> </span><span class="k" data-group-id="0158365590-18">do</span><span class="w">
+    </span><span class="n">base</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p" data-group-id="0158365590-19">[</span><span class="ss">:process</span><span class="p">,</span><span class="w"> </span><span class="ss">:batch</span><span class="p" data-group-id="0158365590-19">]</span><span class="w">
+    </span><span class="k">if</span><span class="w"> </span><span class="n">pipeline</span><span class="o">.</span><span class="n">cacheable?</span><span class="p">,</span><span class="w"> </span><span class="ss">do</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="0158365590-20">[</span><span class="ss">:cache</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">base</span><span class="p" data-group-id="0158365590-20">]</span><span class="p">,</span><span class="w"> </span><span class="ss">else</span><span class="p">:</span><span class="w"> </span><span class="n">base</span><span class="w">
+  </span><span class="k" data-group-id="0158365590-18">end</span><span class="w">
+</span><span class="k" data-group-id="0158365590-1">end</span></code></pre><h2 id="module-flow-integration" class="section-heading"><a href="#module-flow-integration" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Flow Integration</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">pipelines</span><span class="w">
+</span><span class="o">|&gt;</span><span class="w"> </span><span class="nc">Flow</span><span class="o">.</span><span class="n">from_enumerable</span><span class="p" data-group-id="9782790567-1">(</span><span class="p" data-group-id="9782790567-1">)</span><span class="w">
+</span><span class="o">|&gt;</span><span class="w"> </span><span class="nc">Flow</span><span class="o">.</span><span class="n">filter</span><span class="p" data-group-id="9782790567-2">(</span><span class="k" data-group-id="9782790567-3">fn</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Inspectable</span><span class="o">.</span><span class="n">validate</span><span class="p" data-group-id="9782790567-4">(</span><span class="n">p</span><span class="p" data-group-id="9782790567-4">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="ss">:ok</span><span class="w"> </span><span class="k" data-group-id="9782790567-3">end</span><span class="p" data-group-id="9782790567-2">)</span><span class="w">
+</span><span class="o">|&gt;</span><span class="w"> </span><span class="nc">Flow</span><span class="o">.</span><span class="n">map</span><span class="p" data-group-id="9782790567-5">(</span><span class="o">&amp;</span><span class="nc">Inspectable</span><span class="o">.</span><span class="n">info</span><span class="o">/</span><span class="mi">1</span><span class="p" data-group-id="9782790567-5">)</span></code></pre>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h1>
+<div class="summary-types summary">
+  <h2>
+    <a href="#types">Types</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:t/0" data-no-tooltip="" translate="no">t()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>All the types that implement this protocol.</p></div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h2>
+    <a href="#functions">Functions</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#capabilities/1" data-no-tooltip="" translate="no">capabilities(entity)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Returns the capabilities of this entity.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#info/1" data-no-tooltip="" translate="no">info(entity)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Returns detailed information about the entity.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#validate/1" data-no-tooltip="" translate="no">validate(entity)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Validates the entity configuration.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h1>
+
+    <div class="types-list">
+<section class="detail" id="t:t/0">
+
+  <div class="detail-header">
+    <a href="#t:t/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">t()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/core/protocols/inspectable.ex#L1" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> t() :: <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()</pre>
+
+      </div>
+
+<p>All the types that implement this protocol.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h1>
+
+    <div class="functions-list">
+<section class="detail" id="capabilities/1">
+
+  <div class="detail-header">
+    <a href="#capabilities/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">capabilities(entity)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/core/protocols/inspectable.ex#L96" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> capabilities(<a href="#t:t/0">t</a>()) :: [<a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">atom</a>()]</pre>
+
+      </div>
+
+<p>Returns the capabilities of this entity.</p><p>Capabilities indicate what operations the entity supports.</p><h2 id="capabilities/1-returns" class="section-heading"><a href="#capabilities/1-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><p>List of capability atoms.</p><h2 id="capabilities/1-examples" class="section-heading"><a href="#capabilities/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">Inspectable</span><span class="o">.</span><span class="n">capabilities</span><span class="p" data-group-id="0624490537-1">(</span><span class="p" data-group-id="0624490537-2">%</span><span class="nc" data-group-id="0624490537-2">CachingPipeline</span><span class="p" data-group-id="0624490537-2">{</span><span class="p" data-group-id="0624490537-2">}</span><span class="p" data-group-id="0624490537-1">)</span><span class="w">
+</span><span class="p" data-group-id="0624490537-3">[</span><span class="ss">:process</span><span class="p">,</span><span class="w"> </span><span class="ss">:batch</span><span class="p">,</span><span class="w"> </span><span class="ss">:cache</span><span class="p" data-group-id="0624490537-3">]</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="info/1">
+
+  <div class="detail-header">
+    <a href="#info/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">info(entity)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/core/protocols/inspectable.ex#L60" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> info(<a href="#t:t/0">t</a>()) :: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()</pre>
+
+      </div>
+
+<p>Returns detailed information about the entity.</p><p>Useful for debugging, monitoring, and telemetry.</p><h2 id="info/1-returns" class="section-heading"><a href="#info/1-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><p>Map containing relevant information about the entity.</p><h2 id="info/1-examples" class="section-heading"><a href="#info/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">Inspectable</span><span class="o">.</span><span class="n">info</span><span class="p" data-group-id="3093157464-1">(</span><span class="p" data-group-id="3093157464-2">%</span><span class="nc" data-group-id="3093157464-2">Pipeline</span><span class="p" data-group-id="3093157464-2">{</span><span class="ss">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;my_pipe&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">stages</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p" data-group-id="3093157464-2">}</span><span class="p" data-group-id="3093157464-1">)</span><span class="w">
+</span><span class="p" data-group-id="3093157464-3">%{</span><span class="ss">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;my_pipe&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">stages</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="ss">status</span><span class="p">:</span><span class="w"> </span><span class="ss">:running</span><span class="p" data-group-id="3093157464-3">}</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="validate/1">
+
+  <div class="detail-header">
+    <a href="#validate/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">validate(entity)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/core/protocols/inspectable.ex#L79" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> validate(<a href="#t:t/0">t</a>()) :: :ok | {:error, [<a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()]}</pre>
+
+      </div>
+
+<p>Validates the entity configuration.</p><h2 id="validate/1-returns" class="section-heading"><a href="#validate/1-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><ul><li><code class="inline">:ok</code> if valid</li><li><code class="inline">{:error, errors}</code> with list of validation errors</li></ul><h2 id="validate/1-examples" class="section-heading"><a href="#validate/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">Inspectable</span><span class="o">.</span><span class="n">validate</span><span class="p" data-group-id="5421420487-1">(</span><span class="p" data-group-id="5421420487-2">%</span><span class="nc" data-group-id="5421420487-2">Pipeline</span><span class="p" data-group-id="5421420487-2">{</span><span class="ss">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;test&quot;</span><span class="p" data-group-id="5421420487-2">}</span><span class="p" data-group-id="5421420487-1">)</span><span class="w">
+</span><span class="ss">:ok</span><span class="w">
+
+</span><span class="gp unselectable">iex&gt; </span><span class="nc">Inspectable</span><span class="o">.</span><span class="n">validate</span><span class="p" data-group-id="5421420487-3">(</span><span class="p" data-group-id="5421420487-4">%</span><span class="nc" data-group-id="5421420487-4">Pipeline</span><span class="p" data-group-id="5421420487-4">{</span><span class="ss">name</span><span class="p">:</span><span class="w"> </span><span class="no">nil</span><span class="p" data-group-id="5421420487-4">}</span><span class="p" data-group-id="5421420487-3">)</span><span class="w">
+</span><span class="p" data-group-id="5421420487-5">{</span><span class="ss">:error</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="5421420487-6">[</span><span class="p" data-group-id="5421420487-7">{</span><span class="ss">:missing</span><span class="p">,</span><span class="w"> </span><span class="ss">:name</span><span class="p" data-group-id="5421420487-7">}</span><span class="p" data-group-id="5421420487-6">]</span><span class="p" data-group-id="5421420487-5">}</span></code></pre>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.0) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  // Add copy buttons to code blocks
+  document.querySelectorAll('pre code').forEach(function(codeBlock) {
+    var button = document.createElement('button');
+    button.className = 'copy-button';
+    button.textContent = 'Copy';
+    button.addEventListener('click', function() {
+      navigator.clipboard.writeText(codeBlock.textContent);
+      button.textContent = 'Copied!';
+      setTimeout(function() { button.textContent = 'Copy'; }, 2000);
+    });
+    codeBlock.parentNode.insertBefore(button, codeBlock);
+  });
+</script>
+
+  </body>
+</html>

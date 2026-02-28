@@ -1,0 +1,1 @@
+{"id":"evt_7d40168938a5fdc8","message":"orchestrator.session_started","node":"nonode@nohost","level":"info","metadata":{"seq":1,"component":"Prismatic.Orchestrator","event_type":"session_started","event_data":{"valid":true}},"session_id":"test-session-55396","ts":"2025-11-26T15:03:36Z"}

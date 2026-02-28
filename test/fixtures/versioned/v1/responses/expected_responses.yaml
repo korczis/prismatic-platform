@@ -1,0 +1,296 @@
+# Expected Response Test Fixtures
+# Version: 1.0.0
+# Purpose: Expected responses for validation against actual query results
+# Format: Machine-readable YAML with human-readable comments
+
+version: "1.0.0"
+description: "Expected response fixtures for validating OSINT and sanctions query outputs"
+created: "2026-01-30"
+author: "Claude Opus 4.5"
+
+fixtures:
+  # ===========================================================================
+  # ARES Response Fixtures
+  # ===========================================================================
+
+  - id: "response-ares-001"
+    fixture_id: "osint-ares-001"
+    name: "Expected ARES company response"
+    description: |
+      Expected response structure for successful ARES company lookup.
+      Contains company details from Czech business registry.
+    status: "success"
+    data:
+      company_name: "Test Company s.r.o."
+      ico: "12345678"
+      dic: "CZ12345678"
+      address:
+        street: "Testovaci 123"
+        city: "Praha"
+        postal_code: "11000"
+        country: "CZ"
+      legal_form: "spolecnost s rucenim omezenym"
+      legal_form_code: "112"
+      registration_date: "2020-01-15"
+      status: "active"
+      capital: 200000
+      capital_currency: "CZK"
+    validation_rules:
+      - field: "ico"
+        rule: "exact_match"
+        value: "12345678"
+      - field: "status"
+        rule: "one_of"
+        values: ["active", "inactive", "liquidation"]
+      - field: "address.country"
+        rule: "exact_match"
+        value: "CZ"
+    metadata:
+      source: "ares.gov.cz"
+      confidence: 0.98
+      last_updated: "2026-01-30"
+
+  - id: "response-ares-002"
+    fixture_id: "osint-ares-002"
+    name: "Expected ARES validation error response"
+    description: |
+      Expected error response for invalid ICO format.
+      Should indicate validation failure before API call.
+    status: "error"
+    data:
+      error_code: "VALIDATION_ERROR"
+      error_type: "invalid_input"
+      error_message: "ICO must be exactly 8 digits"
+      field: "ico"
+      provided_value: "123"
+      expected_format: "XXXXXXXX (8 digits)"
+    validation_rules:
+      - field: "error_code"
+        rule: "exact_match"
+        value: "VALIDATION_ERROR"
+    metadata:
+      requires_api_call: false
+      validation_stage: "pre-request"
+
+  # ===========================================================================
+  # Email Intelligence Response Fixtures
+  # ===========================================================================
+
+  - id: "response-email-001"
+    fixture_id: "osint-email-001"
+    name: "Expected email breach response"
+    description: |
+      Expected response for email breach check with positive results.
+      Contains breach details from aggregated sources.
+    status: "success"
+    data:
+      email: "test@example.com"
+      breaches:
+        - name: "LinkedIn"
+          date: "2021-06-22"
+          records_affected: 700000000
+          data_types:
+            - "email"
+            - "password"
+            - "name"
+          severity: "high"
+        - name: "Adobe"
+          date: "2013-10-04"
+          records_affected: 153000000
+          data_types:
+            - "email"
+            - "password_hint"
+          severity: "medium"
+      first_breach_date: "2013-10-04"
+      total_breach_count: 2
+      risk_score: 0.75
+      recommendations:
+        - "Change passwords on all affected services"
+        - "Enable multi-factor authentication"
+        - "Monitor for unauthorized access"
+    validation_rules:
+      - field: "email"
+        rule: "exact_match"
+        value: "test@example.com"
+      - field: "total_breach_count"
+        rule: "greater_than"
+        value: 0
+      - field: "breaches"
+        rule: "is_array"
+        min_length: 1
+    metadata:
+      source: "haveibeenpwned"
+      api_version: "3"
+      confidence: 0.95
+
+  # ===========================================================================
+  # Sanctions Response Fixtures
+  # ===========================================================================
+
+  - id: "response-sanctions-eu-001"
+    fixture_id: "sanctions-eu-001"
+    name: "Expected EU sanctions positive match"
+    description: |
+      Expected response for EU sanctions search with positive match.
+      Contains sanctioned entity details from EU consolidated list.
+    status: "success"
+    data:
+      matches:
+        - entity_name: "Test Sanctioned Entity"
+          match_score: 0.95
+          entity_type: "organization"
+          list_id: "EU-2024-1234"
+          designation_date: "2024-03-15"
+          programs:
+            - "EU-RUSSIA"
+            - "EU-TERRORISM"
+          reasons:
+            - "Support for unauthorized activities"
+          identifiers:
+            - type: "registration_number"
+              value: "RU123456789"
+          addresses:
+            - country: "RU"
+              city: "Moscow"
+      search_timestamp: "2026-01-30T10:00:00Z"
+      list_version: "2026-01-28"
+      total_matches: 1
+    validation_rules:
+      - field: "matches"
+        rule: "is_array"
+        min_length: 1
+      - field: "matches[0].match_score"
+        rule: "greater_than"
+        value: 0.80
+      - field: "list_version"
+        rule: "is_present"
+    metadata:
+      source: "EU Consolidated Financial Sanctions List"
+      confidence: 0.98
+      regulatory_requirement: "EU Regulation 2024/XXX"
+
+  - id: "response-sanctions-negative"
+    fixture_id: "sanctions-eu-002"
+    name: "Expected sanctions negative result"
+    description: |
+      Expected response when no sanctions matches are found.
+      Clean result for compliant entity.
+    status: "success"
+    data:
+      matches: []
+      search_timestamp: "2026-01-30T10:00:00Z"
+      list_version: "2026-01-28"
+      total_matches: 0
+      clear_status: true
+      message: "No matches found on EU sanctions list"
+    validation_rules:
+      - field: "total_matches"
+        rule: "exact_match"
+        value: 0
+      - field: "clear_status"
+        rule: "exact_match"
+        value: true
+    metadata:
+      source: "EU Consolidated Financial Sanctions List"
+      confidence: 1.0
+
+  - id: "response-sanctions-combined"
+    fixture_id: "sanctions-combined-001"
+    name: "Expected combined sanctions response"
+    description: |
+      Expected response for multi-list sanctions screening.
+      Aggregates results from EU, UN, and OFAC lists.
+    status: "success"
+    data:
+      eu_results:
+        matches: []
+        list_checked: true
+        list_date: "2026-01-28"
+      un_results:
+        matches: []
+        list_checked: true
+        list_date: "2026-01-27"
+      ofac_results:
+        matches: []
+        list_checked: true
+        list_date: "2026-01-29"
+      combined_risk_score: 0.0
+      overall_status: "clear"
+      lists_checked: 3
+      total_matches: 0
+      screening_timestamp: "2026-01-30T10:00:00Z"
+    validation_rules:
+      - field: "lists_checked"
+        rule: "exact_match"
+        value: 3
+      - field: "combined_risk_score"
+        rule: "less_than_or_equal"
+        value: 1.0
+      - field: "overall_status"
+        rule: "one_of"
+        values: ["clear", "potential_match", "confirmed_match"]
+    metadata:
+      source: "combined_screening"
+      lists_sources:
+        - "EU Consolidated List"
+        - "UN Security Council"
+        - "OFAC SDN"
+
+  # ===========================================================================
+  # Error Response Fixtures
+  # ===========================================================================
+
+  - id: "response-timeout"
+    fixture_id: "generic-timeout"
+    name: "Expected timeout error response"
+    description: |
+      Expected response when external API call times out.
+      Standard error format for timeout scenarios.
+    status: "error"
+    data:
+      error_code: "TIMEOUT"
+      error_type: "external_service"
+      error_message: "Request timed out after 30000ms"
+      service: "external_api"
+      timeout_ms: 30000
+      retry_possible: true
+      suggested_action: "retry_with_backoff"
+    validation_rules:
+      - field: "error_code"
+        rule: "exact_match"
+        value: "TIMEOUT"
+      - field: "retry_possible"
+        rule: "exact_match"
+        value: true
+    metadata:
+      error_category: "transient"
+      auto_retry_recommended: true
+
+  - id: "response-rate-limit"
+    fixture_id: "generic-rate-limit"
+    name: "Expected rate limit error response"
+    description: |
+      Expected response when API rate limit is exceeded.
+      Includes retry-after information.
+    status: "error"
+    data:
+      error_code: "RATE_LIMIT_EXCEEDED"
+      error_type: "external_service"
+      error_message: "API rate limit exceeded"
+      service: "external_api"
+      retry_after_seconds: 60
+      rate_limit_info:
+        limit: 100
+        remaining: 0
+        reset_time: "2026-01-30T10:01:00Z"
+    validation_rules:
+      - field: "error_code"
+        rule: "exact_match"
+        value: "RATE_LIMIT_EXCEEDED"
+      - field: "retry_after_seconds"
+        rule: "greater_than"
+        value: 0
+    metadata:
+      error_category: "transient"
+      auto_retry_recommended: true
+      backoff_strategy: "exponential"

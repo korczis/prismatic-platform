@@ -1,0 +1,9 @@
+[target.'cfg(target_os = "macos")']
+rustflags = [
+    "-C", "link-arg=-undefined",
+    "-C", "link-arg=dynamic_lookup",
+    "-C", "lto=off",
+]
+
+[build]
+rustflags = ["-C", "lto=off"]

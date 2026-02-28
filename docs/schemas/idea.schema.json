@@ -1,0 +1,397 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sig.dev/schemas/idea.schema.json",
+  "title": "Sig Ideas System Schema",
+  "description": "JSON schema for Sig project innovation ideas with multi-agent development support",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "idea_id",
+    "title",
+    "summary",
+    "owner",
+    "status",
+    "created_at",
+    "problem",
+    "hypothesis"
+  ],
+  "properties": {
+    "idea_id": {
+      "description": "Unique numbered identifier for the idea like ADRs",
+      "type": "string",
+      "pattern": "^IDEA-[0-9]{4}$",
+      "examples": ["IDEA-0001", "IDEA-0042", "IDEA-0123"]
+    },
+    "title": {
+      "description": "Brief descriptive title for the idea",
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 140
+    },
+    "summary": {
+      "description": "One-paragraph overview of the idea",
+      "type": "string",
+      "minLength": 20
+    },
+    "owner": {
+      "description": "Owner responsible for the idea (username with @)",
+      "type": "string",
+      "pattern": "^@[a-zA-Z0-9_-]+$"
+    },
+    "status": {
+      "description": "Current lifecycle status of the idea",
+      "type": "string",
+      "enum": [
+        "Draft",
+        "In Brainstorm",
+        "Validated",
+        "Approved",
+        "In Development",
+        "Implemented",
+        "Archived"
+      ]
+    },
+    "created_at": {
+      "description": "ISO-8601 datetime when idea was created",
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "description": "ISO-8601 datetime when idea was last updated",
+      "type": "string",
+      "format": "date-time"
+    },
+    "problem": {
+      "description": "Observable problem statement that this idea addresses",
+      "type": "string",
+      "minLength": 20
+    },
+    "hypothesis": {
+      "description": "Testable hypothesis: If <change>, then <impact> measured by <metrics>",
+      "type": "string",
+      "minLength": 30
+    },
+    "scope": {
+      "description": "What is included and excluded from this idea",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "in": {
+          "description": "What is explicitly included in scope",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "out": {
+          "description": "What is explicitly excluded from scope",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "kpi_effects": {
+      "description": "Expected effects on key performance indicators",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["metric", "direction", "rationale"],
+        "additionalProperties": false,
+        "properties": {
+          "metric": {
+            "description": "KPI metric name from Sig-specific set",
+            "type": "string",
+            "enum": [
+              "development_velocity",
+              "code_quality_score",
+              "test_coverage",
+              "documentation_completeness",
+              "pipeline_success_rate",
+              "agent_effectiveness",
+              "system_reliability",
+              "innovation_throughput",
+              "user_satisfaction",
+              "other"
+            ]
+          },
+          "direction": {
+            "description": "Expected direction of change",
+            "type": "string",
+            "enum": ["+", "-", "≈"]
+          },
+          "magnitude": {
+            "description": "Expected magnitude of change",
+            "type": "string",
+            "enum": ["small", "medium", "large"],
+            "default": "medium"
+          },
+          "rationale": {
+            "description": "Explanation of why this metric will be affected",
+            "type": "string",
+            "minLength": 10
+          }
+        }
+      }
+    },
+    "risks": {
+      "description": "Identified risks and mitigation strategies",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 10
+      }
+    },
+    "tags": {
+      "description": "Categorization tags for filtering and organization",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]{2,30}$"
+      },
+      "uniqueItems": true,
+      "maxItems": 10
+    },
+    "links": {
+      "description": "References to related artifacts and documentation",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "value"],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "description": "Type of link reference",
+            "type": "string",
+            "enum": ["adr", "issue", "commit", "doc", "url", "mix-task", "agent", "feature"]
+          },
+          "value": {
+            "description": "Reference value (path, URL, identifier, etc.)",
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "description": "Optional description of the link relationship",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "agent_impact": {
+      "description": "How this idea affects agent behavior and capabilities",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "affects_agents": {
+          "description": "Types of agents affected by this idea",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "development",
+              "testing",
+              "documentation",
+              "deployment",
+              "monitoring",
+              "analysis",
+              "coordination",
+              "all"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "compatibility": {
+          "description": "Human-agent compatibility level",
+          "type": "string",
+          "enum": ["human-only", "agent-only", "hybrid"],
+          "default": "hybrid"
+        },
+        "complexity": {
+          "description": "Implementation complexity level",
+          "type": "string",
+          "enum": ["low", "medium", "high"],
+          "default": "medium"
+        },
+        "agent_benefits": {
+          "description": "Specific benefits this idea provides to agents",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 10
+          }
+        }
+      }
+    },
+    "implementation_approach": {
+      "description": "High-level implementation approach using alpine-climbing methodology",
+      "type": "string",
+      "minLength": 50
+    },
+    "success_criteria": {
+      "description": "Measurable outcomes that define success",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 10
+      },
+      "minItems": 1
+    },
+    "context_snapshot": {
+      "description": "Contextual information from when idea was created",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "branch": {
+          "description": "Git branch when idea was created",
+          "type": "string"
+        },
+        "commit": {
+          "description": "Git commit hash when idea was created",
+          "type": "string",
+          "pattern": "^[a-f0-9]{7,40}$"
+        },
+        "files": {
+          "description": "Key files relevant to this idea",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "related_work": {
+          "description": "Related work or features in progress",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "votes": {
+      "description": "Community voting on idea priority/value",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "up": {
+          "description": "Positive votes",
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        },
+        "down": {
+          "description": "Negative votes",
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        }
+      }
+    },
+    "effort_estimate": {
+      "description": "Estimated effort using alpine-climbing methodology",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "complexity": {
+          "description": "Overall complexity assessment",
+          "type": "string",
+          "enum": ["simple", "moderate", "complex", "very-complex"]
+        },
+        "time_estimate": {
+          "description": "Estimated time to implement",
+          "type": "string",
+          "enum": ["1-day", "1-week", "2-weeks", "1-month", "3-months", "6-months+"]
+        },
+        "dependencies": {
+          "description": "Dependencies that affect implementation timeline",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "blockers": {
+          "description": "Current blockers preventing implementation",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "validation": {
+      "description": "Validation information and approvals",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "evidence_quality": {
+          "description": "Quality of supporting evidence",
+          "type": "string",
+          "enum": ["insufficient", "adequate", "strong", "excellent"]
+        },
+        "stakeholder_input": {
+          "description": "Input from relevant stakeholders",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["stakeholder", "feedback"],
+            "properties": {
+              "stakeholder": {
+                "type": "string"
+              },
+              "feedback": {
+                "type": "string"
+              },
+              "approval": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "validation_tests": {
+          "description": "Tests or experiments that validate the hypothesis",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "metadata": {
+      "description": "Additional metadata for idea management",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "priority": {
+          "description": "Priority level for implementation",
+          "type": "string",
+          "enum": ["low", "medium", "high", "critical"],
+          "default": "medium"
+        },
+        "category": {
+          "description": "Category of idea for organization",
+          "type": "string",
+          "enum": [
+            "feature",
+            "improvement",
+            "architecture",
+            "tooling",
+            "agent-capability",
+            "process",
+            "quality",
+            "performance",
+            "security",
+            "documentation"
+          ]
+        },
+        "source": {
+          "description": "Source of the idea",
+          "type": "string",
+          "enum": ["human", "agent", "collaboration", "external"]
+        }
+      }
+    }
+  }
+}

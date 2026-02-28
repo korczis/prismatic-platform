@@ -1,0 +1,1 @@
+../../.aiad/commands/benchmark.cmd.md

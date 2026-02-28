@@ -1,0 +1,71 @@
+defmodule PrismaticOsintCore.Application do
+  @moduledoc """
+  OTP Application for PrismaticOsintCore.
+
+  This application provides the core OSINT investigation infrastructure including:
+  - Universal circuit breaker for fault tolerance
+  - Investigation orchestration and coordination
+  - Rate limiting for external API calls
+  - Source behaviour definitions
+  - Finding schema management
+
+  ## Supervision Tree
+
+  ```
+  PrismaticOsintCore.Supervisor
+  ├── Registry (CircuitBreakerRegistry) - Global circuit breaker registry
+  ├── CircuitBreakerSupervisor - Dynamic supervisor for circuit breakers
+  └── Investigation.Supervisor
+      ├── Registry (investigation_registry)
+      ├── Registry (rate_limiter_registry)
+      ├── DynamicSupervisor (investigation_dynamic)
+      └── Task.Supervisor (investigation_tasks)
+  ```
+  """
+
+  use Application
+
+  require Logger
+
+  @impl true
+  def start(_type, _args) do
+    # ARCHER SUPREME HAWKEYE_MODE: Skip OSINT in lightweight mode
+    if System.get_env("PRISMATIC_MODE") == "hawkeye" do
+      Logger.debug(
+        "HAWKEYE_MODE: Skipping PrismaticOsintCore - not needed for Visitor Intelligence"
+      )
+
+      # Return minimal supervisor instead of :ignore to keep Mix happy
+      Supervisor.start_link([], strategy: :one_for_one, name: PrismaticOsintCore.Supervisor)
+    else
+      children = [
+        # PubSub for tool execution streaming
+        {Phoenix.PubSub, name: PrismaticOsintCore.PubSub},
+
+        # Task supervisor for async tool execution
+        {Task.Supervisor, name: PrismaticOsintCore.TaskSupervisor},
+
+        # Tool Registry - Self-registering OSINT tool metadata store
+        PrismaticOsintCore.ToolRegistry,
+
+        # Tool Run Store - Execution history tracking
+        PrismaticOsintCore.ToolRunStore,
+
+        # Circuit Breaker Registry - Global process registry for circuit breakers
+        {Registry,
+         keys: :unique, name: PrismaticOsintCore.CircuitBreakerRegistry, meta: [breakers: []]},
+
+        # Circuit Breaker Supervisor - Dynamic supervisor for all circuit breakers
+        PrismaticOsintCore.CircuitBreakerSupervisor,
+
+        # Investigation subsystem supervisor - manages investigation orchestration
+        PrismaticOsintCore.Investigation.Supervisor
+      ]
+
+      Logger.debug("Starting PrismaticOsintCore application with #{length(children)} children")
+
+      opts = [strategy: :one_for_one, name: PrismaticOsintCore.Supervisor]
+      Supervisor.start_link(children, opts)
+    end
+  end
+end

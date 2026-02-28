@@ -1,0 +1,72 @@
+# CSV/JSON Transformer
+<!-- livebook:{"persist_outputs":true} -->
+**Domain**: Data Analysis & Visualization | **Difficulty**: Beginner
+**Use Case**: Transform data between CSV, JSON, and Elixir formats | **Estimated Time**: 15-20 minutes
+
+## Setup
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+```elixir
+input_format = Kino.Input.select("Input Format", [{"JSON", :json}, {"CSV", :csv}, {"Elixir Map", :map}], default: :json)
+output_format = Kino.Input.select("Output Format", [{"JSON", :json}, {"CSV", :csv}, {"Elixir Map", :map}], default: :csv)
+sample_data = Kino.Input.textarea("Sample Data", default: ~s([{"name":"Agent-1","score":95},{"name":"Agent-2","score":87}]))
+transform = Kino.Control.button("Transform")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+format_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Transformation Statistics",
+  "width" => 400, "height" => 200,
+  "mark" => %{"type" => "bar", "color" => "#10B981"},
+  "encoding" => %{
+    "x" => %{"field" => "metric", "type" => "nominal"},
+    "y" => %{"field" => "value", "type" => "quantitative"}
+  }
+})
+
+Kino.Layout.grid([[input_format, output_format], [sample_data, transform], [status], [format_chart], [results_frame]], columns: 2)
+```
+
+```elixir
+Kino.listen(transform, fn _event ->
+  inf = Kino.Input.read(input_format)
+  outf = Kino.Input.read(output_format)
+  data = Kino.Input.read(sample_data)
+
+  records = case inf do
+    :json -> case Jason.decode(data) do
+      {:ok, parsed} when is_list(parsed) -> parsed
+      _ -> [%{"error" => "Invalid JSON"}]
+    end
+    :csv -> data |> String.split("\n") |> Enum.map(&String.split(&1, ",")) |> Enum.map(fn [k | v] -> %{"key" => k, "value" => Enum.join(v, ",")} end)
+    :map -> [%{"raw" => data}]
+  end
+
+  output = case outf do
+    :json -> Jason.encode!(records, pretty: true)
+    :csv -> records |> Enum.map(fn r -> r |> Map.values() |> Enum.join(",") end) |> Enum.join("\n")
+    :map -> inspect(records, pretty: true)
+  end
+
+  stats = [
+    %{metric: "Records", value: length(records)},
+    %{metric: "Fields", value: records |> List.first(%{}) |> map_size()},
+    %{metric: "Input Size", value: byte_size(data)},
+    %{metric: "Output Size", value: byte_size(output)}
+  ]
+  Enum.each(stats, &Kino.VegaLite.push(format_chart, &1))
+
+  Kino.Frame.render(status, Kino.Markdown.new("**#{inf} → #{outf}** | #{length(records)} records transformed"))
+  Kino.Frame.render(results_frame, Kino.Markdown.new("```\n#{output}\n```"))
+end)
+:ok
+```
+
+## Related Resources
+- [Data Visualization Builder](02_data_visualization_builder.livemd) | **Glossary**: CSV, JSON, ETL, Transform, Schema
+
+---
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

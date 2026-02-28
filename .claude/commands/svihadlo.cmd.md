@@ -1,0 +1,1 @@
+../../.aiad/commands/svihadlo.cmd.md

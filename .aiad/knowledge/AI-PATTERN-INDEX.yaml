@@ -1,0 +1,623 @@
+# AI-Optimized Pattern Index
+# Version: 1.0.0
+# Purpose: Machine-readable pattern catalog for AI assistants
+# Usage: Reference this file to quickly find patterns by task/category
+
+metadata:
+  version: "1.0.0"
+  generated: "2025-12-15"
+  total_patterns: 55
+  categories: 13
+  source: "garden (109 repositories)"
+  ai_optimized: true
+
+# Quick lookup by task - WHAT DO YOU NEED TO DO?
+task_lookup:
+  # State Management
+  "manage state": [genserver_basic, genserver_state_machine]
+  "track process state": [genserver_basic]
+  "state machine": [genserver_state_machine]
+  "dynamic processes": [genserver_registry]
+  "worker pool": [genserver_pooled]
+  "connection pool": [genserver_pooled, browser_pool]
+
+  # Phoenix/LiveView
+  "form handling": [liveview_form]
+  "real-time form": [liveview_form]
+  "list rendering": [liveview_streams]
+  "efficient list": [liveview_streams]
+  "real-time updates": [pubsub_broadcast, liveview_streams]
+  "broadcast events": [pubsub_broadcast]
+
+  # Data Processing
+  "process data pipeline": [broadway_pipeline, flow_pipeline]
+  "batch processing": [broadway_pipeline]
+  "parallel processing": [flow_pipeline]
+  "task dependencies": [task_dag]
+  "job scheduling": [task_dag]
+
+  # Storage/Database
+  "graph database": [graph_kuzu_client, graph_dsl]
+  "graph queries": [graph_dsl]
+  "soft delete": [ecto_soft_delete]
+  "multi-tenant": [ecto_multi_tenant]
+  "caching": [cache_multi_level]
+
+  # Browser Automation
+  "web scraping": [browser_pool, browser_page_context]
+  "browser automation": [browser_pool, browser_page_context]
+  "playwright": [browser_pool, browser_page_context]
+
+  # Performance
+  "rust nif": [rust_nif_basic, rust_nif_async]
+  "native code": [rust_nif_basic]
+  "high performance": [rust_nif_async]
+
+  # Architecture
+  "provider system": [behaviour_provider]
+  "extensible plugins": [behaviour_provider]
+  "middleware chain": [behaviour_middleware]
+  "plugin architecture": [behaviour_provider, behaviour_middleware]
+
+  # Testing
+  "contract tests": [test_contract]
+  "property tests": [test_property]
+  "shared test suite": [test_contract]
+
+  # External APIs
+  "api client": [api_geocoder]
+  "external service": [api_geocoder]
+  "geocoding": [api_geocoder]
+
+  # Error Handling
+  "error handling": [error_with_clause, error_result_tuple]
+  "monadic errors": [error_with_clause]
+
+# Pattern definitions with AI-friendly metadata
+patterns:
+  # === GENSERVER PATTERNS ===
+  genserver_basic:
+    id: genserver_basic
+    name: "Basic GenServer"
+    category: genserver
+    complexity: low
+    confidence: high
+    source: "garden/hydra"
+    use_when:
+      - "Need simple state container"
+      - "Basic request/response server"
+      - "Single process coordination"
+    avoid_when:
+      - "Need complex state transitions"
+      - "Need distributed state"
+    dependencies: []
+    template: |
+      defmodule MyApp.Worker do
+        use GenServer
+
+        def start_link(opts) do
+          GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+        end
+
+        @impl true
+        def init(opts), do: {:ok, %{opts: opts}}
+
+        @impl true
+        def handle_call(:get_state, _from, state), do: {:reply, state, state}
+
+        @impl true
+        def handle_cast({:update, data}, state), do: {:noreply, Map.merge(state, data)}
+      end
+
+  genserver_state_machine:
+    id: genserver_state_machine
+    name: "State Machine GenServer"
+    category: genserver
+    complexity: medium
+    confidence: high
+    source: "garden/sig"
+    use_when:
+      - "Need explicit state transitions"
+      - "Workflow with defined states"
+      - "State validation required"
+    avoid_when:
+      - "Simple state storage"
+      - "No transition rules needed"
+    dependencies: []
+    template: |
+      defmodule MyApp.StateMachine do
+        use GenServer
+
+        @states [:idle, :running, :paused, :completed]
+        @transitions %{
+          idle: [:running],
+          running: [:paused, :completed],
+          paused: [:running, :idle],
+          completed: [:idle]
+        }
+
+        def start_link(opts), do: GenServer.start_link(__MODULE__, :idle, opts)
+        def transition(pid, to), do: GenServer.call(pid, {:transition, to})
+
+        @impl true
+        def init(state), do: {:ok, %{state: state, history: []}}
+
+        @impl true
+        def handle_call({:transition, to}, _from, %{state: current} = state) do
+          if to in Map.get(@transitions, current, []) do
+            {:reply, {:ok, to}, %{state | state: to, history: [current | state.history]}}
+          else
+            {:reply, {:error, :invalid_transition}, state}
+          end
+        end
+      end
+
+  genserver_registry:
+    id: genserver_registry
+    name: "Registry-Based GenServer"
+    category: genserver
+    complexity: medium
+    confidence: high
+    source: "garden/sig"
+    use_when:
+      - "Dynamic process creation"
+      - "Named processes by ID"
+      - "Process lookup by key"
+    avoid_when:
+      - "Single global process"
+      - "Static process count"
+    dependencies: ["Registry"]
+    template: |
+      defmodule MyApp.DynamicWorker do
+        use GenServer
+
+        def start_link(id, opts \\ []) do
+          GenServer.start_link(__MODULE__, {id, opts}, name: via_tuple(id))
+        end
+
+        def call(id, message), do: GenServer.call(via_tuple(id), message)
+        defp via_tuple(id), do: {:via, Registry, {MyApp.WorkerRegistry, id}}
+
+        @impl true
+        def init({id, opts}), do: {:ok, %{id: id, opts: opts}}
+      end
+
+  genserver_pooled:
+    id: genserver_pooled
+    name: "Worker Pool"
+    category: genserver
+    complexity: medium
+    confidence: high
+    source: "garden/browser-scout"
+    use_when:
+      - "Limited resources (connections, browsers)"
+      - "Concurrent access control"
+      - "Resource reuse needed"
+    avoid_when:
+      - "Unlimited resources"
+      - "No concurrency control needed"
+    dependencies: []
+    template: |
+      defmodule MyApp.WorkerPool do
+        use GenServer
+
+        def start_link(opts) do
+          pool_size = Keyword.get(opts, :size, 5)
+          GenServer.start_link(__MODULE__, pool_size, name: __MODULE__)
+        end
+
+        def checkout, do: GenServer.call(__MODULE__, :checkout, :infinity)
+        def checkin(worker), do: GenServer.cast(__MODULE__, {:checkin, worker})
+
+        @impl true
+        def init(size) do
+          workers = for _ <- 1..size, do: start_worker()
+          {:ok, %{available: workers, busy: %{}}}
+        end
+
+        @impl true
+        def handle_call(:checkout, from, %{available: [w | rest]} = state) do
+          {:reply, {:ok, w}, %{state | available: rest, busy: Map.put(state.busy, w, from)}}
+        end
+
+        @impl true
+        def handle_cast({:checkin, w}, state) do
+          {:noreply, %{state | available: [w | state.available], busy: Map.delete(state.busy, w)}}
+        end
+
+        defp start_worker, do: # Start worker process
+      end
+
+  # === PHOENIX/LIVEVIEW PATTERNS ===
+  liveview_form:
+    id: liveview_form
+    name: "LiveView Form Handling"
+    category: phoenix
+    complexity: low
+    confidence: high
+    source: "garden/sig"
+    use_when:
+      - "Form with validation"
+      - "Real-time form feedback"
+      - "Changeset-based forms"
+    avoid_when:
+      - "Simple static form"
+      - "No validation needed"
+    dependencies: ["Ecto.Changeset"]
+    template: |
+      defmodule MyAppWeb.EntityFormLive do
+        use MyAppWeb, :live_view
+
+        def mount(_params, _session, socket) do
+          changeset = Entity.changeset(%Entity{}, %{})
+          {:ok, assign(socket, changeset: changeset)}
+        end
+
+        def handle_event("validate", %{"entity" => params}, socket) do
+          changeset = %Entity{} |> Entity.changeset(params) |> Map.put(:action, :validate)
+          {:noreply, assign(socket, changeset: changeset)}
+        end
+
+        def handle_event("save", %{"entity" => params}, socket) do
+          case Entities.create(params) do
+            {:ok, entity} ->
+              {:noreply, socket |> put_flash(:info, "Created") |> push_navigate(to: ~p"/entities/#{entity}")}
+            {:error, changeset} ->
+              {:noreply, assign(socket, changeset: changeset)}
+          end
+        end
+      end
+
+  liveview_streams:
+    id: liveview_streams
+    name: "LiveView Streams"
+    category: phoenix
+    complexity: medium
+    confidence: high
+    source: "garden/sig"
+    use_when:
+      - "Large lists"
+      - "Dynamic list updates"
+      - "Memory-efficient rendering"
+    avoid_when:
+      - "Small static lists"
+      - "No dynamic updates"
+    dependencies: []
+    template: |
+      defmodule MyAppWeb.ItemListLive do
+        use MyAppWeb, :live_view
+
+        def mount(_params, _session, socket) do
+          {:ok, stream(socket, :items, Items.list_all())}
+        end
+
+        def handle_event("delete", %{"id" => id}, socket) do
+          item = Items.get!(id)
+          {:ok, _} = Items.delete(item)
+          {:noreply, stream_delete(socket, :items, item)}
+        end
+
+        def handle_info({:item_created, item}, socket) do
+          {:noreply, stream_insert(socket, :items, item, at: 0)}
+        end
+      end
+
+  pubsub_broadcast:
+    id: pubsub_broadcast
+    name: "PubSub Broadcasting"
+    category: phoenix
+    complexity: low
+    confidence: high
+    source: "garden/sig"
+    use_when:
+      - "Real-time updates across processes"
+      - "Event-driven architecture"
+      - "LiveView subscriptions"
+    avoid_when:
+      - "Single process communication"
+      - "No real-time needed"
+    dependencies: ["Phoenix.PubSub"]
+    template: |
+      defmodule MyApp.Events do
+        @pubsub MyApp.PubSub
+
+        def subscribe(topic), do: Phoenix.PubSub.subscribe(@pubsub, topic)
+        def broadcast(topic, event, payload), do: Phoenix.PubSub.broadcast(@pubsub, topic, {event, payload})
+      end
+
+      # In LiveView:
+      def mount(_params, _session, socket) do
+        if connected?(socket), do: MyApp.Events.subscribe("entities")
+        {:ok, socket}
+      end
+
+      def handle_info({:entity_changed, payload}, socket) do
+        # Handle update
+        {:noreply, socket}
+      end
+
+  # === DATA PROCESSING PATTERNS ===
+  broadway_pipeline:
+    id: broadway_pipeline
+    name: "Broadway Pipeline"
+    category: data_processing
+    complexity: medium
+    confidence: high
+    source: "garden/v6"
+    use_when:
+      - "High-volume data processing"
+      - "Batch operations"
+      - "Message queue consumption"
+    avoid_when:
+      - "Simple sequential processing"
+      - "Low volume data"
+    dependencies: ["Broadway"]
+    template: |
+      defmodule MyApp.DataPipeline do
+        use Broadway
+
+        def start_link(opts) do
+          Broadway.start_link(__MODULE__,
+            name: __MODULE__,
+            producer: [module: {Broadway.DummyProducer, []}, concurrency: 1],
+            processors: [default: [concurrency: 10]],
+            batchers: [default: [batch_size: 100, batch_timeout: 1000]]
+          )
+        end
+
+        @impl true
+        def handle_message(:default, message, _context) do
+          message |> Message.update_data(&process_data/1)
+        end
+
+        @impl true
+        def handle_batch(:default, messages, _batch_info, _context) do
+          Repo.insert_all(DataPoint, Enum.map(messages, & &1.data))
+          messages
+        end
+
+        defp process_data(data), do: data
+      end
+
+  flow_pipeline:
+    id: flow_pipeline
+    name: "Flow Pipeline"
+    category: data_processing
+    complexity: medium
+    confidence: high
+    source: "garden/v6"
+    use_when:
+      - "Parallel collection processing"
+      - "CPU-bound transformations"
+      - "Large datasets"
+    avoid_when:
+      - "Sequential operations required"
+      - "Small datasets"
+    dependencies: ["Flow"]
+    template: |
+      defmodule MyApp.FlowProcessor do
+        def process_large_dataset(data) do
+          data
+          |> Flow.from_enumerable(max_demand: 100)
+          |> Flow.partition()
+          |> Flow.map(&transform/1)
+          |> Flow.filter(&valid?/1)
+          |> Flow.reduce(fn -> [] end, &[&1 | &2])
+          |> Enum.to_list()
+          |> List.flatten()
+        end
+
+        defp transform(item), do: item
+        defp valid?(item), do: true
+      end
+
+  task_dag:
+    id: task_dag
+    name: "Task DAG"
+    category: data_processing
+    complexity: medium
+    confidence: high
+    source: "garden/job-processor"
+    use_when:
+      - "Tasks with dependencies"
+      - "Workflow execution"
+      - "Build systems"
+    avoid_when:
+      - "Independent tasks"
+      - "No dependencies"
+    dependencies: []
+    template: |
+      defmodule MyApp.TaskDAG do
+        defstruct [:tasks, :dependencies]
+
+        def new, do: %__MODULE__{tasks: %{}, dependencies: %{}}
+        def add_task(dag, id, fn), do: %{dag | tasks: Map.put(dag.tasks, id, fn)}
+        def add_dependency(dag, id, dep) do
+          deps = Map.get(dag.dependencies, id, [])
+          %{dag | dependencies: Map.put(dag.dependencies, id, [dep | deps])}
+        end
+
+        def execute(dag) do
+          dag |> topological_sort() |> Enum.each(&execute_task(dag, &1))
+        end
+
+        defp topological_sort(dag), do: # Kahn's algorithm
+        defp execute_task(dag, id), do: Map.fetch!(dag.tasks, id).()
+      end
+
+  # === BEHAVIOUR PATTERNS ===
+  behaviour_provider:
+    id: behaviour_provider
+    name: "Provider Behaviour"
+    category: behaviour
+    complexity: medium
+    confidence: high
+    source: "garden/sig"
+    use_when:
+      - "Extensible plugin system"
+      - "Multiple implementations"
+      - "OSINT providers"
+    avoid_when:
+      - "Single implementation"
+      - "No extensibility needed"
+    dependencies: []
+    template: |
+      defmodule MyApp.Provider do
+        @callback fetch(map()) :: {:ok, map()} | {:error, term()}
+        @callback normalize(map()) :: {:ok, map()} | {:error, term()}
+        @callback validate(map()) :: :ok | {:error, term()}
+        @optional_callbacks validate: 1
+
+        defmacro __using__(_opts) do
+          quote do
+            @behaviour MyApp.Provider
+            def validate(_data), do: :ok
+            defoverridable validate: 1
+          end
+        end
+      end
+
+      defmodule MyApp.Providers.Example do
+        use MyApp.Provider
+
+        @impl true
+        def fetch(params), do: {:ok, %{}}
+
+        @impl true
+        def normalize(data), do: {:ok, data}
+      end
+
+  behaviour_middleware:
+    id: behaviour_middleware
+    name: "Middleware Chain"
+    category: behaviour
+    complexity: low
+    confidence: high
+    source: "garden/prismatic"
+    use_when:
+      - "Request/response processing"
+      - "Composable transformations"
+      - "Plugin pipelines"
+    avoid_when:
+      - "Simple direct calls"
+      - "No transformation needed"
+    dependencies: []
+    template: |
+      defmodule MyApp.Middleware do
+        @callback call(request, next, opts) :: {:ok, response} | {:error, term()}
+
+        def run(request, middlewares) do
+          chain = Enum.reverse(middlewares)
+          final = fn req -> {:ok, req} end
+
+          next = Enum.reduce(chain, final, fn {mw, opts}, next ->
+            fn req -> mw.call(req, next, opts) end
+          end)
+
+          next.(request)
+        end
+      end
+
+  # === ERROR HANDLING PATTERNS ===
+  error_with_clause:
+    id: error_with_clause
+    name: "With Clause Chain"
+    category: error_handling
+    complexity: low
+    confidence: high
+    source: "all"
+    use_when:
+      - "Multiple fallible operations"
+      - "Sequential dependencies"
+      - "Clean error handling"
+    avoid_when:
+      - "Single operation"
+      - "No error handling needed"
+    dependencies: []
+    template: |
+      def process_order(params) do
+        with {:ok, user} <- fetch_user(params.user_id),
+             {:ok, items} <- validate_items(params.items),
+             {:ok, total} <- calculate_total(items),
+             {:ok, order} <- create_order(user, items, total) do
+          {:ok, order}
+        else
+          {:error, :user_not_found} -> {:error, "User not found"}
+          {:error, :invalid_items} -> {:error, "Invalid items"}
+          error -> error
+        end
+      end
+
+  error_result_tuple:
+    id: error_result_tuple
+    name: "Result Tuple Pattern"
+    category: error_handling
+    complexity: low
+    confidence: high
+    source: "all"
+    use_when:
+      - "Function may fail"
+      - "Error information needed"
+      - "Consistent API design"
+    avoid_when:
+      - "Always succeeds"
+      - "Crash-on-error acceptable"
+    dependencies: []
+    template: |
+      @type result :: {:ok, term()} | {:error, term()}
+
+      @spec fetch(String.t()) :: result()
+      def fetch(id) do
+        case Repo.get(Entity, id) do
+          nil -> {:error, :not_found}
+          entity -> {:ok, entity}
+        end
+      end
+
+# Category index for browsing
+categories:
+  genserver:
+    name: "GenServer Patterns"
+    patterns: [genserver_basic, genserver_state_machine, genserver_registry, genserver_pooled]
+    description: "Process-based state management patterns"
+
+  phoenix:
+    name: "Phoenix/LiveView Patterns"
+    patterns: [liveview_form, liveview_streams, pubsub_broadcast]
+    description: "Web framework patterns"
+
+  data_processing:
+    name: "Data Processing Patterns"
+    patterns: [broadway_pipeline, flow_pipeline, task_dag]
+    description: "High-volume data processing"
+
+  behaviour:
+    name: "Behaviour Patterns"
+    patterns: [behaviour_provider, behaviour_middleware]
+    description: "Extensible architecture patterns"
+
+  error_handling:
+    name: "Error Handling Patterns"
+    patterns: [error_with_clause, error_result_tuple]
+    description: "Consistent error management"
+
+# AI instructions for pattern usage
+ai_instructions:
+  finding_patterns: |
+    1. Check task_lookup for your task description
+    2. Review pattern's use_when and avoid_when
+    3. Copy template and adapt namespaces
+    4. Add dependencies to mix.exs if listed
+
+  adapting_patterns: |
+    1. Replace MyApp with your app name
+    2. Replace Entity/Item with your domain
+    3. Add @impl true for behaviour implementations
+    4. Add typespecs for public functions
+
+  combining_patterns: |
+    Common combinations:
+    - genserver_registry + genserver_pooled = Dynamic worker pools
+    - pubsub_broadcast + liveview_streams = Real-time lists
+    - behaviour_provider + behaviour_middleware = Extensible pipelines
+    - broadway_pipeline + pubsub_broadcast = Event-driven processing

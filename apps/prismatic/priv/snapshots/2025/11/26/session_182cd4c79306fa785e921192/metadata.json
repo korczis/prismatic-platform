@@ -1,0 +1,13 @@
+{
+  "version": "1.0",
+  "started_at": "2025-11-26T00:34:54.056810Z",
+  "user_id": "e2e_test_user",
+  "session_id": "session_182cd4c79306fa785e921192",
+  "session_type": "e2e_error_test",
+  "custom_metadata": {},
+  "platform_info": {
+    "elixir_version": "1.19.0",
+    "otp_version": "28",
+    "prismatic_version": "1.0.0"
+  }
+}

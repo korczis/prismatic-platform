@@ -1,0 +1,95 @@
+# =============================================================================
+# Prismatic Platform - Staging Environment (Fly.io)
+# =============================================================================
+# Deploy: fly deploy --config fly.staging.toml
+# Purpose: Pre-production validation and testing
+# Features:
+# - Single instance (cost optimization)
+# - Comprehensive health checks
+# - Automatic SSL/TLS
+# - EU region (Frankfurt)
+# =============================================================================
+
+app = 'prismatic-staging'
+primary_region = 'fra'
+kill_signal = 'SIGTERM'
+kill_timeout = '30s'
+
+[build]
+  dockerfile = 'Dockerfile'
+  [build.args]
+    MIX_ENV = "prod"
+    NODE_ENV = "production"
+
+[deploy]
+  strategy = 'rolling'
+  release_command = '/app/bin/migrate'
+  wait_timeout = '5m'
+
+[env]
+  # Core Configuration
+  ECTO_IPV6 = 'true'
+  MIX_ENV = 'prod'
+  PHX_HOST = 'prismatic-staging.fly.dev'
+  PORT = '8080'
+  
+  # Database Pool
+  POOL_SIZE = '10'
+  DB_POOL_SIZE = '10'
+  DB_QUEUE_TARGET = '5000'
+  DB_TIMEOUT = '30000'
+  
+  # Phoenix Server
+  PHOENIX_SERVE_ENDPOINTS = 'true'
+  PHX_SERVER = 'true'
+  
+  # Erlang Clustering
+  RELEASE_DISTRIBUTION = 'name'
+  DNS_CLUSTER_QUERY = 'prismatic-staging.internal'
+  
+  # Monitoring
+  TELEMETRY_ENABLED = 'true'
+  METRICS_ENABLED = 'true'
+  LOG_LEVEL = 'info'
+
+[[mounts]]
+  source = 'prismatic_staging_data'
+  destination = '/app/data'
+  initial_size = '5gb'
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ['app']
+  
+  [http_service.concurrency]
+    type = 'connections'
+    hard_limit = 500
+    soft_limit = 300
+  
+  [[http_service.checks]]
+    interval = '15s'
+    timeout = '5s'
+    grace_period = '120s'
+    method = 'GET'
+    path = '/health/live'
+    protocol = 'http'
+  
+  [[http_service.checks]]
+    interval = '30s'
+    timeout = '10s'
+    grace_period = '120s'
+    method = 'GET'
+    path = '/health/ready'
+    protocol = 'http'
+
+[processes]
+  app = '/app/bin/prismatic start'
+
+[[vm]]
+  memory = '4gb'
+  cpu_kind = 'shared'
+  cpus = 2

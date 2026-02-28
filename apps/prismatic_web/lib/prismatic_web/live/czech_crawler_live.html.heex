@@ -1,0 +1,459 @@
+<div class="p-6 bg-gray-950 min-h-screen">
+  <!-- Header Section -->
+  <div class="mb-8">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-3xl font-bold text-white">
+          <.icon name="hero-flag" class="w-8 h-8 inline-block mr-2 text-blue-600" /> Czech Crawler Dashboard
+        </h1>
+        <p class="mt-2 text-gray-400">
+          Monitor Czech public data sources: Justice, ARES, Tax Admin, ČÚZK
+        </p>
+      </div>
+      <div class="flex space-x-3">
+        <button
+          phx-click="trigger_all_discovery"
+          class="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-200 focus:ring-blue-500/30"
+        >
+          <.icon name="hero-play" class="w-4 h-4 inline-block mr-1" /> Trigger All Discovery
+        </button>
+        <button
+          phx-click="monitor_pipeline"
+          class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:ring-4 focus:ring-blue-200 bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+        >
+          <.icon name="hero-chart-bar" class="w-4 h-4 inline-block mr-1" /> Monitor Pipeline
+        </button>
+      </div>
+    </div>
+  </div>
+  
+<!-- Advanced Filters Section -->
+  <div class="mb-6">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-semibold text-white">
+          <.icon name="hero-funnel" class="w-5 h-5 inline-block mr-2 text-blue-600" /> Filters
+        </h2>
+        <button
+          phx-click="toggle_filters"
+          class="text-sm text-blue-600 hover:text-blue-700 text-blue-400"
+        >
+          {if @filters_expanded, do: "Hide", else: "Show"}
+        </button>
+      </div>
+
+      <%= if @filters_expanded do %>
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Date Range Filter -->
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">
+              Date Range
+            </label>
+            <select
+              phx-change="filter_date_range"
+              name="date_range"
+              class="w-full px-3 py-2 text-sm text-gray-300 border border-white/10 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 text-white"
+            >
+              <option value="1h" selected={@date_range == "1h"}>Last Hour</option>
+              <option value="6h" selected={@date_range == "6h"}>Last 6 Hours</option>
+              <option value="24h" selected={@date_range == "24h"}>Last 24 Hours</option>
+              <option value="7d" selected={@date_range == "7d"}>Last 7 Days</option>
+              <option value="30d" selected={@date_range == "30d"}>Last 30 Days</option>
+              <option value="custom">Custom Range</option>
+            </select>
+          </div>
+          
+<!-- Source Filter -->
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">
+              Data Sources
+            </label>
+            <div class="space-y-2">
+              <%= for source <- ["justice", "ares", "tax_admin", "cuzk"] do %>
+                <label class="flex items-center">
+                  <input
+                    type="checkbox"
+                    phx-click="toggle_source"
+                    phx-value-source={source}
+                    checked={source in @selected_sources}
+                    class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500 bg-white/5 border-white/5"
+                  />
+                  <span class="ml-2 text-sm text-gray-300">
+                    {source_display_name(source)}
+                  </span>
+                </label>
+              <% end %>
+            </div>
+          </div>
+          
+<!-- Entity Type Filter -->
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">
+              Entity Types
+            </label>
+            <div class="space-y-2">
+              <%= for type <- ["legal", "corporate", "financial", "real_estate"] do %>
+                <label class="flex items-center">
+                  <input
+                    type="checkbox"
+                    phx-click="toggle_entity_type"
+                    phx-value-type={type}
+                    checked={type in @selected_entity_types}
+                    class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500 bg-white/5 border-white/5"
+                  />
+                  <span class="ml-2 text-sm text-gray-300">
+                    {String.capitalize(String.replace(type, "_", " "))}
+                  </span>
+                </label>
+              <% end %>
+            </div>
+          </div>
+          
+<!-- IČO Search -->
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">
+              IČO Search
+            </label>
+            <input
+              type="text"
+              phx-change="filter_ico"
+              phx-debounce="500"
+              name="ico"
+              value={@ico_filter}
+              placeholder="Enter Czech business ID"
+              class="w-full px-3 py-2 text-sm text-gray-300 border border-white/10 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 text-white"
+            />
+            <p class="mt-1 text-xs text-gray-400">
+              8-digit Czech business identifier
+            </p>
+          </div>
+        </div>
+        
+<!-- Filter Actions -->
+        <div class="flex items-center justify-between mt-4 pt-4 border-t border-white/5">
+          <div class="text-sm text-gray-400">
+            <%= if @filters_active do %>
+              <span class="inline-flex items-center px-2 py-1 bg-blue-100 text-blue-800 rounded-md bg-blue-500/10 text-blue-300">
+                <.icon name="hero-check-circle" class="w-4 h-4 mr-1" /> Filters Active
+              </span>
+            <% else %>
+              <span class="text-gray-500">No filters applied</span>
+            <% end %>
+          </div>
+          <div class="flex space-x-2">
+            <button
+              phx-click="apply_filters"
+              class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-200"
+            >
+              Apply Filters
+            </button>
+            <button
+              phx-click="reset_filters"
+              class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:ring-4 focus:ring-gray-200 bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+  
+<!-- Error Banner -->
+  <%= if @error do %>
+    <div class="mb-6 bg-red-50 bg-red-500/10/20 border-l-4 border-red-500 p-4 rounded-lg">
+      <div class="flex items-start">
+        <.icon name="hero-exclamation-triangle" class="w-6 h-6 text-red-500 mr-3 flex-shrink-0" />
+        <div class="flex-1">
+          <h3 class="text-sm font-semibold text-red-300">Dashboard Error</h3>
+          <p class="mt-1 text-sm text-red-700 text-red-400">{@error}</p>
+          <%= if @last_error_time do %>
+            <p class="mt-1 text-xs text-red-600 text-red-500">
+              Last error: {Calendar.strftime(@last_error_time, "%H:%M:%S")}
+            </p>
+          <% end %>
+        </div>
+        <button
+          phx-click="dismiss_error"
+          class="ml-4 text-red-500 hover:text-red-700 text-red-400 hover:text-red-300"
+        >
+          <.icon name="hero-x-mark" class="w-5 h-5" />
+        </button>
+      </div>
+    </div>
+  <% end %>
+
+  <%= if @loading do %>
+    <div class="flex items-center justify-center py-12">
+      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <span class="ml-3 text-gray-400">Loading dashboard data...</span>
+    </div>
+  <% else %>
+    <!-- Pipeline Health Overview -->
+    <div class="mb-8">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+        <div class="p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">
+            <.icon name="hero-heart" class="w-5 h-5 inline-block mr-2 text-red-500" /> Pipeline Health
+          </h2>
+          <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            <div class="text-center">
+              <div class={"text-3xl font-bold #{health_status_color(@dashboard_data.pipeline.pipeline_health.status)}"}>
+                <.icon
+                  name={health_status_icon(@dashboard_data.pipeline.pipeline_health.status)}
+                  class="w-8 h-8 mx-auto mb-2"
+                />
+                {format_health_score(@dashboard_data.pipeline.pipeline_health.score)}
+              </div>
+              <p class="text-sm text-gray-400">Health Score</p>
+            </div>
+            <div class="text-center">
+              <div class="text-3xl font-bold text-blue-600">
+                {@dashboard_data.summary.total_sources}
+              </div>
+              <p class="text-sm text-gray-400">Data Sources</p>
+            </div>
+            <div class="text-center">
+              <div class="text-3xl font-bold text-green-600">
+                {@dashboard_data.summary.active_jobs}
+              </div>
+              <p class="text-sm text-gray-400">Active Jobs</p>
+            </div>
+            <div class="text-center">
+              <div class="text-3xl font-bold text-gray-600">
+                {Calendar.strftime(@dashboard_data.last_updated, "%H:%M:%S")}
+              </div>
+              <p class="text-sm text-gray-400">Last Updated</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <!-- Sources Status -->
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+        <div class="p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">
+            <.icon name="hero-server-stack" class="w-5 h-5 inline-block mr-2 text-blue-500" /> Data Sources
+          </h3>
+          <div class="space-y-4">
+            <%= for {source_name, source_data} <- @dashboard_data.sources do %>
+              <div class="flex items-center justify-between p-4 bg-white/[0.03] rounded-lg">
+                <div class="flex items-center">
+                  <div class="w-3 h-3 rounded-full bg-green-500 mr-3"></div>
+                  <div>
+                    <h4 class="font-medium text-white">
+                      {source_display_name(source_name)}
+                    </h4>
+                    <p class="text-sm text-gray-400">
+                      Last crawl: {if source_data.last_activity,
+                        do: Calendar.strftime(source_data.last_activity, "%m/%d %H:%M"),
+                        else: "Never"}
+                    </p>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div class="text-lg font-semibold text-white">
+                    {source_data.evidence_count || 0}
+                  </div>
+                  <button
+                    phx-click="trigger_discovery"
+                    phx-value-source={source_name}
+                    class="text-sm text-blue-600 hover:text-blue-700 text-blue-400"
+                  >
+                    Trigger
+                  </button>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+      
+<!-- Queue Status -->
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+        <div class="p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">
+            <.icon name="hero-queue-list" class="w-5 h-5 inline-block mr-2 text-green-500" /> Job Queues
+          </h3>
+          <div class="space-y-4">
+            <%= for {queue_type, queue_data} <- @dashboard_data.pipeline.queues do %>
+              <div class="flex items-center justify-between p-4 bg-white/[0.03] rounded-lg">
+                <div>
+                  <h4 class="font-medium text-white">
+                    {queue_type_display(to_string(queue_type))}
+                  </h4>
+                  <p class="text-sm text-gray-400">
+                    Available: {queue_data.available || 0} |
+                    Executing: {queue_data.executing || 0}
+                  </p>
+                </div>
+                <div class="text-right">
+                  <div class="text-lg font-semibold text-blue-600">
+                    {queue_data.scheduled || 0}
+                  </div>
+                  <p class="text-sm text-gray-400">Scheduled</p>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+<!-- Rate Limiting Status -->
+    <div class="mt-8">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+        <div class="p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">
+            <.icon name="hero-clock" class="w-5 h-5 inline-block mr-2 text-yellow-500" /> Rate Limiting Status
+          </h3>
+          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
+            <%= for {source_name, rate_data} <- @dashboard_data.rate_limiting do %>
+              <div class="p-4 bg-white/[0.03] rounded-lg">
+                <div class="flex items-center justify-between mb-2">
+                  <h4 class="font-medium text-white">
+                    {source_display_name(source_name)}
+                  </h4>
+                  <span class={"text-sm font-medium #{rate_limit_status_color(rate_data.backing_off)}"}>
+                    {rate_limit_status_text(rate_data.backing_off)}
+                  </span>
+                </div>
+                <div class="space-y-2">
+                  <div class="flex justify-between text-sm">
+                    <span class="text-gray-400">Tokens:</span>
+                    <span class="text-white">
+                      {rate_data.available_tokens || 0}/{rate_data.max_tokens || 0}
+                    </span>
+                  </div>
+                  <div class="flex justify-between text-sm">
+                    <span class="text-gray-400">Errors:</span>
+                    <span class="text-white">
+                      {rate_data.error_count || 0}
+                    </span>
+                  </div>
+                  <!-- Token availability progress bar -->
+                  <div class="w-full bg-white/10 rounded-full h-2 bg-white/5">
+                    <div
+                      class="bg-blue-600 h-2 rounded-full"
+                      style={"width: #{if rate_data.max_tokens && rate_data.max_tokens > 0, do: trunc((rate_data.available_tokens || 0) / rate_data.max_tokens * 100), else: 0}%"}
+                    >
+                    </div>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+<!-- Recent Activities -->
+    <!-- Data Visualization Charts -->
+    <div class="mt-8">
+      <h2 class="text-2xl font-semibold text-white mb-6">
+        <.icon name="hero-chart-bar-square" class="w-6 h-6 inline-block mr-2 text-blue-600" /> Real-Time Analytics
+      </h2>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        <!-- Entity Timeline Chart -->
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6 relative">
+          <%= if @chart_loading do %>
+            <div class="absolute inset-0 bg-white/80 bg-white/[0.03]/80 flex items-center justify-center rounded-lg z-10">
+              <div class="flex flex-col items-center">
+                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                <span class="mt-2 text-sm text-gray-400">
+                  Updating chart...
+                </span>
+              </div>
+            </div>
+          <% end %>
+          <canvas
+            id="entity-timeline-chart"
+            phx-hook="EntityTimelineChart"
+            data-chart-data={Jason.encode!(@chart_data.timeline)}
+            style="height: 300px;"
+          >
+          </canvas>
+        </div>
+        
+<!-- Source Activity Chart -->
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6 relative">
+          <%= if @chart_loading do %>
+            <div class="absolute inset-0 bg-white/80 bg-white/[0.03]/80 flex items-center justify-center rounded-lg z-10">
+              <div class="flex flex-col items-center">
+                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                <span class="mt-2 text-sm text-gray-400">
+                  Updating chart...
+                </span>
+              </div>
+            </div>
+          <% end %>
+          <canvas
+            id="source-activity-chart"
+            phx-hook="SourceActivityChart"
+            data-chart-data={Jason.encode!(@chart_data.activity)}
+            style="height: 300px;"
+          >
+          </canvas>
+        </div>
+        
+<!-- Rate Limit Gauge Chart -->
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <canvas
+            id="rate-limit-gauge-chart"
+            phx-hook="RateLimitGaugeChart"
+            data-chart-data={Jason.encode!(@chart_data.gauge)}
+            style="height: 300px;"
+          >
+          </canvas>
+        </div>
+        
+<!-- Processing Performance Chart -->
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <canvas
+            id="processing-performance-chart"
+            phx-hook="ProcessingPerformanceChart"
+            data-chart-data={Jason.encode!(@chart_data.performance)}
+            style="height: 300px;"
+          >
+          </canvas>
+        </div>
+      </div>
+    </div>
+
+    <%= if length(@dashboard_data.recent_activities) > 0 do %>
+      <div class="mt-8">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+          <div class="p-6">
+            <h3 class="text-lg font-semibold text-white mb-4">
+              <.icon name="hero-clock" class="w-5 h-5 inline-block mr-2 text-purple-500" /> Recent Activities
+            </h3>
+            <div class="space-y-3">
+              <%= for activity <- Enum.take(@dashboard_data.recent_activities, 10) do %>
+                <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
+                  <div class="flex items-center">
+                    <div class={"w-2 h-2 rounded-full mr-3 #{if activity.status == :success, do: "bg-green-500", else: "bg-red-500"}"}>
+                    </div>
+                    <div>
+                      <span class="text-sm font-medium text-white">
+                        {activity.action}
+                      </span>
+                      <span class="text-sm text-gray-400 ml-2">
+                        - {source_display_name(activity.source)}
+                      </span>
+                    </div>
+                  </div>
+                  <span class="text-sm text-gray-400">
+                    {Calendar.strftime(activity.timestamp, "%H:%M:%S")}
+                  </span>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+</div>

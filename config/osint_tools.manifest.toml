@@ -1,0 +1,370 @@
+# ============================================================================
+# PRISMATIC OSINT TOOLS MANIFEST
+# ============================================================================
+# Version: 1.0.0
+# Purpose: Pinned versions for all MVP-20 OSINT tools
+# Usage: Used by scripts/bootstrap_osint_tools.sh
+#
+# IMPORTANT: This file is the SOURCE OF TRUTH for tool versions.
+# All tools are installed to bin/external/ (git-ignored)
+# ============================================================================
+
+[manifest]
+version = "1.0.0"
+updated = "2025-12-16"
+description = "MVP-20 OSINT tools for Prismatic Weak Signal Engine"
+
+# ============================================================================
+# CORE REALITY PROBES
+# ============================================================================
+
+[[tool]]
+name = "whois"
+version = "system"
+binary = "whois"
+category = "core_reality"
+install = "system"
+description = "WHOIS domain registration lookup"
+platforms = ["linux_amd64", "darwin_amd64", "darwin_arm64"]
+provides = ["whois"]
+
+[[tool]]
+name = "dig"
+version = "system"
+binary = "dig"
+category = "core_reality"
+install = "system"
+description = "DNS lookup utility"
+platforms = ["linux_amd64", "darwin_amd64", "darwin_arm64"]
+provides = ["dig"]
+
+[[tool]]
+name = "httpx"
+version = "1.6.9"
+binary = "httpx"
+category = "core_reality"
+install = "github_release"
+repo = "projectdiscovery/httpx"
+asset_template = "httpx_{version}_{os}_{arch}.zip"
+platforms = ["linux_amd64", "darwin_amd64", "darwin_arm64"]
+provides = ["httpx"]
+description = "Fast HTTP probe with multiple features"
+
+[[tool]]
+name = "waybackurls"
+version = "0.1.0"
+binary = "waybackurls"
+category = "core_reality"
+install = "github_release"
+repo = "tomnomnom/waybackurls"
+asset_template = "waybackurls-{os}-{arch}-{version}.tgz"
+platforms = ["linux_amd64", "darwin_amd64", "darwin_arm64"]
+provides = ["waybackurls"]
+description = "Fetch URLs from Wayback Machine"
+
+[[tool]]
+name = "theHarvester"
+version = "4.6.0"
+binary = "theHarvester"
+category = "core_reality"
+install = "manual_required"
+manual_hint = "pip install theHarvester"
+platforms = ["linux_amd64", "darwin_amd64", "darwin_arm64"]
+provides = ["theHarvester"]
+description = "OSINT gathering tool for emails, subdomains, hosts"
+
+# ============================================================================
+# INFRASTRUCTURE RECONNAISSANCE
+# ============================================================================
+
+[[tool]]
+name = "amass"
+version = "4.2.0"
+binary = "amass"
+category = "infrastructure"
+install = "github_release"
+repo = "owasp-amass/amass"
+asset_template = "amass_{os}_{arch}.zip"
+platforms = ["linux_amd64", "darwin_amd64", "darwin_arm64"]
+provides = ["amass"]
+description = "In-depth Attack Surface Mapping and Asset Discovery"
+
+[[tool]]
+name = "subfinder"
+version = "2.6.7"
+binary = "subfinder"
+category = "infrastructure"
+install = "github_release"
+repo = "projectdiscovery/subfinder"
+asset_template = "subfinder_{version}_{os}_{arch}.zip"
+platforms = ["linux_amd64", "darwin_amd64", "darwin_arm64"]
+provides = ["subfinder"]
+description = "Fast passive subdomain enumeration"
+
+[[tool]]
+name = "nmap"
+version = "7.95"
+binary = "nmap"
+category = "infrastructure"
+install = "manual_required"
+manual_hint = "brew install nmap (macOS) or apt install nmap (Linux)"
+platforms = ["linux_amd64", "darwin_amd64", "darwin_arm64"]
+provides = ["nmap"]
+description = "Network exploration and security auditing"
+
+[[tool]]
+name = "nuclei"
+version = "3.3.6"
+binary = "nuclei"
+category = "infrastructure"
+install = "github_release"
+repo = "projectdiscovery/nuclei"
+asset_template = "nuclei_{version}_{os}_{arch}.zip"
+platforms = ["linux_amd64", "darwin_amd64", "darwin_arm64"]
+provides = ["nuclei"]
+description = "Fast and customizable vulnerability scanner"
+
+[[tool]]
+name = "naabu"
+version = "2.3.2"
+binary = "naabu"
+category = "infrastructure"
+install = "github_release"
+repo = "projectdiscovery/naabu"
+asset_template = "naabu_{version}_{os}_{arch}.zip"
+platforms = ["linux_amd64", "darwin_amd64", "darwin_arm64"]
+provides = ["naabu"]
+description = "Fast port scanner"
+
+# ============================================================================
+# IDENTITY VERIFICATION
+# ============================================================================
+
+[[tool]]
+name = "sherlock"
+version = "0.14.4"
+binary = "sherlock"
+category = "identity"
+install = "manual_required"
+manual_hint = "pip install sherlock-project"
+platforms = ["linux_amd64", "darwin_amd64", "darwin_arm64"]
+provides = ["sherlock"]
+description = "Hunt down social media accounts by username"
+
+[[tool]]
+name = "maigret"
+version = "0.4.4"
+binary = "maigret"
+category = "identity"
+install = "manual_required"
+manual_hint = "pip install maigret"
+platforms = ["linux_amd64", "darwin_amd64", "darwin_arm64"]
+provides = ["maigret"]
+description = "Collect person OSINT from usernames"
+
+[[tool]]
+name = "holehe"
+version = "1.61"
+binary = "holehe"
+category = "identity"
+install = "manual_required"
+manual_hint = "pip install holehe"
+platforms = ["linux_amd64", "darwin_amd64", "darwin_arm64"]
+provides = ["holehe"]
+description = "Check if email is attached to accounts"
+
+[[tool]]
+name = "gh"
+version = "2.62.0"
+binary = "gh"
+category = "identity"
+install = "github_release"
+repo = "cli/cli"
+asset_template = "gh_{version}_{os}_{arch}.tar.gz"
+platforms = ["linux_amd64", "darwin_amd64", "darwin_arm64"]
+provides = ["gh"]
+description = "GitHub CLI for repository and user intelligence"
+
+# ============================================================================
+# ARTIFACT ANALYSIS
+# ============================================================================
+
+[[tool]]
+name = "exiftool"
+version = "12.76"
+binary = "exiftool"
+category = "artifacts"
+install = "manual_required"
+manual_hint = "brew install exiftool (macOS) or apt install libimage-exiftool-perl (Linux)"
+platforms = ["linux_amd64", "darwin_amd64", "darwin_arm64"]
+provides = ["exiftool"]
+description = "Read, write and edit metadata in files"
+
+[[tool]]
+name = "pdftotext"
+version = "system"
+binary = "pdftotext"
+category = "artifacts"
+install = "manual_required"
+manual_hint = "brew install poppler (macOS) or apt install poppler-utils (Linux)"
+platforms = ["linux_amd64", "darwin_amd64", "darwin_arm64"]
+provides = ["pdftotext", "pdfgrep"]
+description = "PDF text extraction utilities"
+
+# ============================================================================
+# NOISY COLLECTORS
+# ============================================================================
+
+[[tool]]
+name = "spiderfoot"
+version = "4.0"
+binary = "spiderfoot"
+category = "noisy_collectors"
+install = "manual_required"
+manual_hint = "pip install spiderfoot"
+platforms = ["linux_amd64", "darwin_amd64", "darwin_arm64"]
+provides = ["sf", "sfcli"]
+description = "OSINT automation tool"
+
+[[tool]]
+name = "recon-ng"
+version = "5.1.2"
+binary = "recon-ng"
+category = "noisy_collectors"
+install = "manual_required"
+manual_hint = "pip install recon-ng"
+platforms = ["linux_amd64", "darwin_amd64", "darwin_arm64"]
+provides = ["recon-ng"]
+description = "Web reconnaissance framework"
+
+# ============================================================================
+# GLUE UTILITIES
+# ============================================================================
+
+[[tool]]
+name = "jq"
+version = "1.7.1"
+binary = "jq"
+category = "glue"
+install = "github_release"
+repo = "jqlang/jq"
+asset_template = "jq-{os}-{arch}"
+platforms = ["linux_amd64", "darwin_amd64", "darwin_arm64"]
+provides = ["jq"]
+description = "Command-line JSON processor"
+
+[[tool]]
+name = "yq"
+version = "4.44.6"
+binary = "yq"
+category = "glue"
+install = "github_release"
+repo = "mikefarah/yq"
+asset_template = "yq_{os}_{arch}"
+platforms = ["linux_amd64", "darwin_amd64", "darwin_arm64"]
+provides = ["yq"]
+description = "Command-line YAML/JSON/XML processor"
+
+[[tool]]
+name = "ripgrep"
+version = "14.1.1"
+binary = "rg"
+category = "glue"
+install = "github_release"
+repo = "BurntSushi/ripgrep"
+asset_template = "ripgrep-{version}-{arch}-{os}.tar.gz"
+platforms = ["linux_amd64", "darwin_amd64", "darwin_arm64"]
+provides = ["rg"]
+description = "Recursively search directories for regex pattern"
+
+# ============================================================================
+# ADDITIONAL WEB TOOLS
+# ============================================================================
+
+[[tool]]
+name = "dnsx"
+version = "1.2.1"
+binary = "dnsx"
+category = "infrastructure"
+install = "github_release"
+repo = "projectdiscovery/dnsx"
+asset_template = "dnsx_{version}_{os}_{arch}.zip"
+platforms = ["linux_amd64", "darwin_amd64", "darwin_arm64"]
+provides = ["dnsx"]
+description = "Fast and multi-purpose DNS toolkit"
+
+[[tool]]
+name = "katana"
+version = "1.1.0"
+binary = "katana"
+category = "infrastructure"
+install = "github_release"
+repo = "projectdiscovery/katana"
+asset_template = "katana_{version}_{os}_{arch}.zip"
+platforms = ["linux_amd64", "darwin_amd64", "darwin_arm64"]
+provides = ["katana"]
+description = "Next-generation web crawler"
+
+[[tool]]
+name = "gau"
+version = "2.2.4"
+binary = "gau"
+category = "core_reality"
+install = "github_release"
+repo = "lc/gau"
+asset_template = "gau_{version}_{os}_{arch}.tar.gz"
+platforms = ["linux_amd64", "darwin_amd64", "darwin_arm64"]
+provides = ["gau"]
+description = "Get All URLs - fetch known URLs from multiple sources"
+
+[[tool]]
+name = "ffuf"
+version = "2.1.0"
+binary = "ffuf"
+category = "infrastructure"
+install = "github_release"
+repo = "ffuf/ffuf"
+asset_template = "ffuf_{version}_{os}_{arch}.tar.gz"
+platforms = ["linux_amd64", "darwin_amd64", "darwin_arm64"]
+provides = ["ffuf"]
+description = "Fast web fuzzer"
+
+[[tool]]
+name = "gowitness"
+version = "3.0.5"
+binary = "gowitness"
+category = "infrastructure"
+install = "github_release"
+repo = "sensepost/gowitness"
+asset_template = "gowitness-{version}-{os}-{arch}"
+platforms = ["linux_amd64", "darwin_amd64", "darwin_arm64"]
+provides = ["gowitness"]
+description = "Web screenshot utility"
+
+[[tool]]
+name = "tlsx"
+version = "1.1.7"
+binary = "tlsx"
+category = "infrastructure"
+install = "github_release"
+repo = "projectdiscovery/tlsx"
+asset_template = "tlsx_{version}_{os}_{arch}.zip"
+platforms = ["linux_amd64", "darwin_amd64", "darwin_arm64"]
+provides = ["tlsx"]
+description = "Fast TLS scanner"
+
+[[tool]]
+name = "uncover"
+version = "1.0.9"
+binary = "uncover"
+category = "infrastructure"
+install = "github_release"
+repo = "projectdiscovery/uncover"
+asset_template = "uncover_{version}_{os}_{arch}.zip"
+platforms = ["linux_amd64", "darwin_amd64", "darwin_arm64"]
+provides = ["uncover"]
+description = "Quickly discover exposed hosts using multiple search engines"
+
+# ============================================================================
+# END OF MANIFEST
+# ============================================================================

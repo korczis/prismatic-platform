@@ -1,0 +1,1 @@
+../../.aiad/commands/fix.cmd.md

@@ -1,0 +1,1 @@
+../../../.aiad/agents/discord-intelligence-specialist.agent.md

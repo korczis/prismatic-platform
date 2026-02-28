@@ -1,0 +1,43 @@
+{
+  "scope": "nutrient_flows",
+  "value": {
+    "started_at": "2025-10-31T06:14:29.851671Z",
+    "metadata": {},
+    "request_id": "req_pattern_001",
+    "completed_at": "2025-10-31T06:14:29.851695Z",
+    "flow_id": "flow_req_pattern_001_135",
+    "entry_point": "unknown",
+    "pathway": [
+      {
+        "metadata": {},
+        "completed_at": "2025-10-31T06:14:29.851679Z",
+        "component": "blackboard",
+        "energy_cost": 0.5,
+        "transformation": {},
+        "entered_at": "2025-10-31T06:14:29.851679Z"
+      },
+      {
+        "metadata": {},
+        "completed_at": "2025-10-31T06:14:29.851687Z",
+        "component": "mendel",
+        "energy_cost": 1.0,
+        "transformation": {},
+        "entered_at": "2025-10-31T06:14:29.851687Z"
+      },
+      {
+        "metadata": {},
+        "completed_at": "2025-10-31T06:14:29.851690Z",
+        "component": "runtime",
+        "energy_cost": 8.0,
+        "transformation": {},
+        "entered_at": "2025-10-31T06:14:29.851690Z"
+      }
+    ],
+    "total_energy_cost": 9.5,
+    "final_state": "success",
+    "offspring": []
+  },
+  "key": "flow_req_pattern_001_135",
+  "storage_type": "disk_fallback",
+  "stored_at": "2025-10-31T06:14:29.851742Z"
+}

@@ -1,0 +1,292 @@
+# AIAD Runtime: Reasoning Workflow
+#
+# Orchestrates continuous inference and knowledge integration across
+# Blackboard, Intermediate Representation (IR), and MCP tools.
+#
+# Execution model: Event loop with configurable interval
+#
+# Version: 1.0.0
+# Status: Production Ready
+
+version: 1
+name: "AIAD Reasoning Loop"
+description: "Continuous inference and knowledge integration"
+author: "AIAD Core Team"
+slo:
+  max_cycle_duration_ms: 5000  # Each iteration must complete within 5s
+  min_throughput_per_min: 12   # At least 12 iterations/minute
+  max_p95_latency_ms: 300      # P95 IR turnaround ≤ 300ms
+
+# Execution mode
+mode: loop
+interval_ms: 5000  # Execute every 5 seconds
+condition: "system.running == true"  # Stop loop when system shutting down
+
+# Loop control
+loop_control:
+  max_iterations: null  # Infinite loop
+  backoff_on_error:
+    enabled: true
+    initial_ms: 1000
+    max_ms: 30000
+    factor: 2.0
+  circuit_breaker:
+    enabled: true
+    failure_threshold: 5  # Open after 5 consecutive failures
+    timeout_ms: 60000     # Half-open after 60s
+    success_threshold: 3  # Close after 3 consecutive successes
+
+# Telemetry events
+telemetry:
+  cycle_start: [:prismatic, :aiad, :reasoning, :cycle, :start]
+  cycle_complete: [:prismatic, :aiad, :reasoning, :cycle, :complete]
+  conflict_detected: [:prismatic, :ir, :conflict, :detected]
+  repair_triggered: [:prismatic, :ir, :repair, :triggered]
+
+# Workflow steps (each iteration)
+steps:
+  # Step 1: Pull frames from Blackboard
+  - id: "pull_frames"
+    name: "Pull Blackboard Frames"
+    action: "Query shared_knowledge frame for new/updated entries"
+    module: "Prismatic.MCP.Blackboard"
+    function: "query"
+    args:
+      - frame: "shared_knowledge"
+      - filter:
+          updated_since: "$last_cycle.timestamp"
+      - limit: 100  # Process max 100 frames per cycle
+    outputs:
+      - name: "frames"
+        type: "list"
+        description: "Blackboard entries for inference"
+    slo:
+      max_duration_ms: 100
+    on_error: "skip_cycle"  # Skip this cycle on Blackboard errors
+    logging:
+      level: :debug
+      message: "Pulled %{frame_count} frames from Blackboard"
+
+  # Step 2: Perform IR inference
+  - id: "ir_infer"
+    name: "Intermediate Representation Inference"
+    action: "Run inference engine on pulled frames"
+    module: "Prismatic.Agents.IR"
+    function: "infer"
+    args:
+      - frames: "$pull_frames.frames"
+      - context:
+          trace_id: "$workflow.trace_id"
+          previous_state: "$last_cycle.ir_state"
+    outputs:
+      - name: "hypotheses"
+        type: "list"
+        description: "New hypotheses generated"
+      - name: "confidence_deltas"
+        type: "map"
+        description: "Confidence changes for existing nodes"
+      - name: "contradictions"
+        type: "list"
+        description: "Detected contradictions"
+    slo:
+      max_duration_ms: 300  # P95 target
+    on_error: "skip_cycle"
+    logging:
+      level: :info
+      message: "IR inference: %{hypothesis_count} hypotheses, %{contradiction_count} contradictions"
+
+  # Step 3: Merge results into Epistemic Graph
+  - id: "merge_epistemic_graph"
+    name: "Merge into Epistemic Graph"
+    action: "Apply inference results to global knowledge graph"
+    module: "Prismatic.EpistemicGraph"
+    function: "merge"
+    args:
+      - hypotheses: "$ir_infer.hypotheses"
+      - confidence_deltas: "$ir_infer.confidence_deltas"
+      - merge_strategy: "conflict_aware"  # Detect contradictions
+    outputs:
+      - name: "merge_result"
+        type: "map"
+        description: "Merge outcome and conflicts"
+      - name: "coherence_delta"
+        type: "float"
+        description: "Change in global coherence index"
+    slo:
+      max_duration_ms: 200
+    on_error: "abort_cycle"  # Graph merge failures are critical
+    logging:
+      level: :info
+      message: "Merged %{hypothesis_count} hypotheses, coherence_delta: %{coherence_delta}"
+
+  # Step 4: Emit telemetry update
+  - id: "emit_ir_update"
+    name: "Emit IR Update Event"
+    action: "Broadcast inference results to subscribers"
+    module: "AIAD.Runtime.TelemetryBus"
+    function: "emit"
+    args:
+      - event: [:prismatic, :ir, :update]
+      - measurements:
+          hypothesis_count: "$ir_infer.hypotheses.length"
+          contradiction_count: "$ir_infer.contradictions.length"
+          coherence_delta: "$merge_epistemic_graph.coherence_delta"
+          latency_ms: "$ir_infer.duration_ms"
+      - metadata:
+          trace_id: "$workflow.trace_id"
+          context_id: "$workflow.context_id"
+          frame_count: "$pull_frames.frames.length"
+    slo:
+      max_duration_ms: 50
+    on_error: "continue"  # Telemetry is best-effort
+    logging:
+      level: :debug
+      message: "Emitted IR update telemetry"
+
+  # Step 5: Check for conflicts (conditional)
+  - id: "check_conflicts"
+    name: "Conflict Detection"
+    action: "Evaluate if contradictions require audit"
+    condition: "$ir_infer.contradictions.length > 0"
+    module: "Prismatic.CoherenceAudit"
+    function: "evaluate_conflicts"
+    args:
+      - contradictions: "$ir_infer.contradictions"
+      - threshold:
+          severity: "medium"  # Only audit medium+ severity
+          count: 3            # At least 3 contradictions
+    outputs:
+      - name: "requires_audit"
+        type: "boolean"
+        description: "Whether to trigger coherence audit"
+    slo:
+      max_duration_ms: 100
+    on_error: "continue"  # Non-critical
+    logging:
+      level: :warn
+      condition: "requires_audit == true"
+      message: "Conflict detected: %{contradiction_count} contradictions require audit"
+
+  # Step 6: Emit conflict event (conditional)
+  - id: "emit_conflict"
+    name: "Emit Conflict Event"
+    condition: "$check_conflicts.requires_audit == true"
+    action: "Broadcast conflict detection to subscribers"
+    module: "AIAD.Runtime.TelemetryBus"
+    function: "emit"
+    args:
+      - event: [:prismatic, :ir, :conflict]
+      - measurements:
+          contradiction_count: "$ir_infer.contradictions.length"
+          coherence_index: "$merge_epistemic_graph.coherence_index"
+      - metadata:
+          trace_id: "$workflow.trace_id"
+          contradictions: "$ir_infer.contradictions"
+    slo:
+      max_duration_ms: 50
+    on_error: "continue"
+    logging:
+      level: :warn
+      message: "Emitted conflict event"
+
+  # Step 7: Schedule coherence audit (conditional)
+  - id: "schedule_audit"
+    name: "Schedule Coherence Audit"
+    condition: "$check_conflicts.requires_audit == true"
+    action: "Trigger audit workflow asynchronously"
+    module: "AIAD.Runtime.WorkflowEngine"
+    function: "schedule"
+    args:
+      - workflow: "audit"
+      - priority: "high"
+      - context:
+          trigger: "reasoning_conflict"
+          contradictions: "$ir_infer.contradictions"
+    outputs:
+      - name: "audit_job_id"
+        type: "string"
+        description: "Scheduled audit job ID"
+    slo:
+      max_duration_ms: 50
+    on_error: "continue"  # Audit scheduling is best-effort
+    logging:
+      level: :info
+      message: "Scheduled coherence audit: job_id=%{audit_job_id}"
+
+# Post-cycle hooks
+post_cycle:
+  # Update registry with cycle metrics
+  - action: "update_registry_metrics"
+    module: "AIAD.Runtime.Registry"
+    function: "update_metrics"
+    args:
+      - agent_id: "tactical.reconciler"
+      - metrics:
+          last_cycle: "$workflow.end_time"
+          cycle_duration_ms: "$workflow.duration_ms"
+          frames_processed: "$pull_frames.frames.length"
+          coherence_delta: "$merge_epistemic_graph.coherence_delta"
+
+  # Persist state for next cycle
+  - action: "persist_cycle_state"
+    module: "AIAD.Runtime.ContextManager"
+    function: "update"
+    args:
+      - key: "last_cycle"
+      - value:
+          timestamp: "$workflow.end_time"
+          ir_state: "$merge_epistemic_graph.state"
+          coherence_index: "$merge_epistemic_graph.coherence_index"
+
+# Success criteria (per cycle)
+success_criteria:
+  - "frames != nil"  # Blackboard must respond
+  - "merge_result.status == :ok"  # Merge must succeed
+  - "duration_ms <= 5000"  # Cycle latency target
+
+# Failure modes
+failure_modes:
+  - step: "pull_frames"
+    reason: "Blackboard unavailable"
+    recovery: "Skip cycle, retry next interval"
+    severity: :degraded
+
+  - step: "ir_infer"
+    reason: "Inference engine crashed"
+    recovery: "Restart IR agent, backoff interval"
+    severity: :high
+
+  - step: "merge_epistemic_graph"
+    reason: "Graph merge conflict"
+    recovery: "Trigger immediate coherence audit"
+    severity: :critical
+
+  - condition: "cycle_duration_ms > 10000"
+    reason: "Cycle exceeded 2x SLO"
+    recovery: "Reduce frame batch size, increase interval"
+    severity: :high
+
+# Performance tuning
+performance:
+  adaptive_batching:
+    enabled: true
+    min_batch_size: 10
+    max_batch_size: 100
+    target_latency_ms: 3000  # Adjust batch to stay under 3s
+
+  backpressure:
+    enabled: true
+    strategy: "drop_oldest_frames"  # If inference backlog builds
+    threshold: 500  # Drop frames if queue > 500
+
+# Documentation
+documentation:
+  runbook: ".aiad/docs/runbooks/REASONING-DEGRADED.md"
+  diagram: ".aiad/docs/diagrams/reasoning-loop.mermaid"
+
+# Metadata
+metadata:
+  created: "2025-11-11"
+  updated: "2025-11-11"
+  version: "1.0.0"
+  tags: ["reasoning", "inference", "continuous"]

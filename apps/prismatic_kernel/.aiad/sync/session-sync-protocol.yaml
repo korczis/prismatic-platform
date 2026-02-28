@@ -1,0 +1,73 @@
+# AIAD Multiuser Session Sync Protocol
+# Specification for cross-provider and multi-instance coordination
+
+version: "1.0.0"
+protocol: "aiad-multiuser-sync"
+
+# Protocol Overview
+description: |
+  The AIAD Multiuser Session Sync Protocol enables safe coordination between
+  multiple AI assistant instances working on the same codebase. It prevents
+  conflicts, ensures context preservation, and enables seamless handoffs.
+
+# Sync Operations
+operations:
+  start_session:
+    steps:
+      - action: "check_existing_sessions"
+      - action: "acquire_lock"
+        timeout_ms: 5000
+      - action: "load_context"
+      - action: "register_session"
+      - action: "start_heartbeat"
+    on_conflict:
+      strategy: "coordinate_or_wait"
+      max_wait_ms: 30000
+
+  end_session:
+    steps:
+      - action: "save_context"
+      - action: "update_session_file"
+      - action: "release_lock"
+      - action: "deregister_session"
+      - action: "stop_heartbeat"
+
+  heartbeat:
+    interval_ms: 5000
+    timeout_ms: 15000
+
+  acquire_lock:
+    strategy: "optimistic"
+    timeout_ms: 5000
+    retry_count: 3
+
+  handoff:
+    steps:
+      - action: "prepare_checkpoint"
+      - action: "generate_handoff_instructions"
+      - action: "update_sync_state"
+      - action: "notify_completion"
+
+# Session States
+states:
+  idle: { transitions: ["starting"] }
+  starting: { transitions: ["active", "waiting", "failed"] }
+  active: { transitions: ["ending", "handoff", "stale"] }
+  waiting: { transitions: ["active", "failed", "cancelled"] }
+  handoff: { transitions: ["idle"] }
+  ending: { transitions: ["idle"] }
+  stale: { transitions: ["idle", "recovered"] }
+
+# Provider Adapters
+providers:
+  claude: { adapter: "claude-session-adapter", context_format: "markdown" }
+  gemini: { adapter: "gemini-session-adapter", context_format: "yaml" }
+  zed: { adapter: "zed-session-adapter", context_format: "json" }
+
+# Enforcement Rules
+enforcement:
+  mandatory_context_save: true
+  mandatory_lock_check: true
+  block_parallel_writes: true
+  require_unique_session_ids: true
+  validate_context_integrity: true

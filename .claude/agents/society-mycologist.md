@@ -1,0 +1,1 @@
+../../.aiad/agents/society-mycologist.agent.md

@@ -1,0 +1,369 @@
+{
+  "framework": {
+    "id": "zkb_264_2025",
+    "name": "Zákon o kybernetické bezpečnosti",
+    "version": "264/2025 Sb.",
+    "effective_date": "2025-01-01",
+    "description": "Czech Cybersecurity Act implementing NIS2 Directive"
+  },
+  "requirements": [
+    {
+      "id": "ZKB-7",
+      "section": "7",
+      "name": "Správa aktiv",
+      "name_en": "Asset Management",
+      "category": "asset_management",
+      "priority": "critical",
+      "description": "Identifikace a evidence informačních a komunikačních systémů",
+      "controls": [
+        {
+          "id": "ZKB-7.1",
+          "name": "Evidence aktiv",
+          "description": "Vedení evidence všech ICT aktiv",
+          "verification": "Aktuální inventář hardware a software"
+        },
+        {
+          "id": "ZKB-7.2",
+          "name": "Klasifikace aktiv",
+          "description": "Klasifikace aktiv podle důležitosti",
+          "verification": "Dokumentovaná klasifikace a označení aktiv"
+        },
+        {
+          "id": "ZKB-7.3",
+          "name": "Vlastnictví aktiv",
+          "description": "Přiřazení vlastníků k aktivům",
+          "verification": "CMDB s definovanými vlastníky"
+        }
+      ]
+    },
+    {
+      "id": "ZKB-8",
+      "section": "8",
+      "name": "Řízení rizik",
+      "name_en": "Risk Management",
+      "category": "risk_management",
+      "priority": "critical",
+      "description": "Zavedení systému řízení bezpečnostních rizik",
+      "controls": [
+        {
+          "id": "ZKB-8.1",
+          "name": "Analýza rizik",
+          "description": "Pravidelná analýza rizik",
+          "verification": "Dokumentovaná analýza rizik ne starší 1 rok"
+        },
+        {
+          "id": "ZKB-8.2",
+          "name": "Hodnocení rizik",
+          "description": "Metodika hodnocení rizik",
+          "verification": "Schválená metodika a matice rizik"
+        },
+        {
+          "id": "ZKB-8.3",
+          "name": "Ošetření rizik",
+          "description": "Plán ošetření identifikovaných rizik",
+          "verification": "Risk register s termíny a odpovědnostmi"
+        },
+        {
+          "id": "ZKB-8.4",
+          "name": "Zbytkové riziko",
+          "description": "Akceptace zbytkového rizika",
+          "verification": "Dokumentované rozhodnutí vedení"
+        }
+      ]
+    },
+    {
+      "id": "ZKB-9",
+      "section": "9",
+      "name": "Bezpečnost dodavatelského řetězce",
+      "name_en": "Supply Chain Security",
+      "category": "supply_chain",
+      "priority": "high",
+      "description": "Řízení bezpečnosti dodavatelů a třetích stran",
+      "controls": [
+        {
+          "id": "ZKB-9.1",
+          "name": "Hodnocení dodavatelů",
+          "description": "Bezpečnostní hodnocení dodavatelů",
+          "verification": "Vyplněné bezpečnostní dotazníky dodavatelů"
+        },
+        {
+          "id": "ZKB-9.2",
+          "name": "Smluvní zajištění",
+          "description": "Bezpečnostní požadavky ve smlouvách",
+          "verification": "SLA a bezpečnostní klauzule ve smlouvách"
+        },
+        {
+          "id": "ZKB-9.3",
+          "name": "Monitoring dodavatelů",
+          "description": "Průběžné monitorování dodavatelů",
+          "verification": "Pravidelné audity a reporty dodavatelů"
+        }
+      ]
+    },
+    {
+      "id": "ZKB-10",
+      "section": "10",
+      "name": "Kontinuita činností",
+      "name_en": "Business Continuity",
+      "category": "business_continuity",
+      "priority": "critical",
+      "description": "Zajištění kontinuity činností a obnovy",
+      "controls": [
+        {
+          "id": "ZKB-10.1",
+          "name": "BIA",
+          "description": "Analýza dopadů na činnost organizace",
+          "verification": "Aktuální Business Impact Analysis"
+        },
+        {
+          "id": "ZKB-10.2",
+          "name": "Plán kontinuity",
+          "description": "Plán zajištění kontinuity činností",
+          "verification": "Schválený a testovaný BCP"
+        },
+        {
+          "id": "ZKB-10.3",
+          "name": "Plán obnovy",
+          "description": "Havarijní plán a plán obnovy",
+          "verification": "DRP s definovanými RTO a RPO"
+        },
+        {
+          "id": "ZKB-10.4",
+          "name": "Testování plánů",
+          "description": "Pravidelné testování plánů",
+          "verification": "Záznamy z testování min. 1x ročně"
+        }
+      ]
+    },
+    {
+      "id": "ZKB-11",
+      "section": "11",
+      "name": "Hlášení kybernetických bezpečnostních incidentů",
+      "name_en": "Incident Reporting",
+      "category": "incident_reporting",
+      "priority": "critical",
+      "description": "Hlášení incidentů na NÚKIB",
+      "controls": [
+        {
+          "id": "ZKB-11.1",
+          "name": "Detekce incidentů",
+          "description": "Schopnost detekce incidentů",
+          "verification": "SIEM/SOC implementace a monitoring"
+        },
+        {
+          "id": "ZKB-11.2",
+          "name": "Včasné varování",
+          "description": "Hlášení do 24 hodin",
+          "verification": "Proces eskalace a kontakty na NÚKIB"
+        },
+        {
+          "id": "ZKB-11.3",
+          "name": "Hlášení incidentu",
+          "description": "Hlášení do 72 hodin",
+          "verification": "Šablony hlášení a komunikační kanál"
+        },
+        {
+          "id": "ZKB-11.4",
+          "name": "Závěrečná zpráva",
+          "description": "Závěrečná zpráva do 1 měsíce",
+          "verification": "Proces post-incident review"
+        }
+      ]
+    },
+    {
+      "id": "ZKB-16",
+      "section": "16",
+      "name": "Řízení zranitelností",
+      "name_en": "Vulnerability Management",
+      "category": "vulnerability_management",
+      "priority": "high",
+      "description": "Identifikace a řízení zranitelností",
+      "controls": [
+        {
+          "id": "ZKB-16.1",
+          "name": "Skenování zranitelností",
+          "description": "Pravidelné skenování zranitelností",
+          "verification": "Vulnerability assessment min. čtvrtletně"
+        },
+        {
+          "id": "ZKB-16.2",
+          "name": "Penetrační testy",
+          "description": "Provádění penetračních testů",
+          "verification": "Pentest report min. 1x ročně"
+        },
+        {
+          "id": "ZKB-16.3",
+          "name": "Patch management",
+          "description": "Řízení bezpečnostních záplat",
+          "verification": "Patch management proces a metriky"
+        },
+        {
+          "id": "ZKB-16.4",
+          "name": "Náprava zranitelností",
+          "description": "Plán nápravy zranitelností",
+          "verification": "SLA pro opravu dle kritičnosti"
+        }
+      ]
+    },
+    {
+      "id": "ZKB-17",
+      "section": "17",
+      "name": "Spolupráce s NÚKIB",
+      "name_en": "NUKIB Cooperation",
+      "category": "regulatory_compliance",
+      "priority": "high",
+      "description": "Povinná spolupráce s Národním úřadem pro kybernetickou a informační bezpečnost",
+      "controls": [
+        {
+          "id": "ZKB-17.1",
+          "name": "Kontaktní údaje",
+          "description": "Aktuální kontaktní údaje pro NÚKIB",
+          "verification": "Registrace v systému NÚKIB"
+        },
+        {
+          "id": "ZKB-17.2",
+          "name": "Poskytování informací",
+          "description": "Poskytování požadovaných informací",
+          "verification": "Evidence komunikace s NÚKIB"
+        },
+        {
+          "id": "ZKB-17.3",
+          "name": "Reaktivní opatření",
+          "description": "Implementace reaktivních opatření",
+          "verification": "Plnění opatření vydaných NÚKIB"
+        },
+        {
+          "id": "ZKB-17.4",
+          "name": "Varování a doporučení",
+          "description": "Reakce na varování NÚKIB",
+          "verification": "Proces zpracování varování NÚKIB"
+        }
+      ]
+    },
+    {
+      "id": "ZKB-18",
+      "section": "18",
+      "name": "Bezpečnost sítí",
+      "name_en": "Network Security",
+      "category": "network_security",
+      "priority": "critical",
+      "description": "Zajištění bezpečnosti síťové infrastruktury",
+      "controls": [
+        {
+          "id": "ZKB-18.1",
+          "name": "Segmentace sítě",
+          "description": "Logická segmentace sítě",
+          "verification": "Implementované VLANy a firewall zóny"
+        },
+        {
+          "id": "ZKB-18.2",
+          "name": "Perimetrová ochrana",
+          "description": "Ochrana perimetru sítě",
+          "verification": "Firewall, IDS/IPS implementace"
+        },
+        {
+          "id": "ZKB-18.3",
+          "name": "Monitoring sítě",
+          "description": "Kontinuální monitoring síťového provozu",
+          "verification": "NetFlow/packet capture a analýza"
+        },
+        {
+          "id": "ZKB-18.4",
+          "name": "Bezpečná konfigurace",
+          "description": "Hardening síťových zařízení",
+          "verification": "CIS benchmarks compliance"
+        }
+      ]
+    },
+    {
+      "id": "ZKB-19",
+      "section": "19",
+      "name": "Řízení přístupů",
+      "name_en": "Access Control",
+      "category": "access_control",
+      "priority": "critical",
+      "description": "Řízení fyzického a logického přístupu",
+      "controls": [
+        {
+          "id": "ZKB-19.1",
+          "name": "Identifikace a autentizace",
+          "description": "Jednoznačná identifikace uživatelů",
+          "verification": "Centrální IdM systém"
+        },
+        {
+          "id": "ZKB-19.2",
+          "name": "Vícefaktorová autentizace",
+          "description": "MFA pro privilegované účty",
+          "verification": "MFA implementace a pokrytí"
+        },
+        {
+          "id": "ZKB-19.3",
+          "name": "Privilegované přístupy",
+          "description": "Řízení privilegovaných přístupů",
+          "verification": "PAM řešení implementováno"
+        },
+        {
+          "id": "ZKB-19.4",
+          "name": "Pravidelné revize",
+          "description": "Revize přístupových práv",
+          "verification": "Čtvrtletní access review reporty"
+        }
+      ]
+    },
+    {
+      "id": "ZKB-20",
+      "section": "20",
+      "name": "Kryptografická ochrana",
+      "name_en": "Cryptographic Protection",
+      "category": "cryptography",
+      "priority": "high",
+      "description": "Použití kryptografických prostředků",
+      "controls": [
+        {
+          "id": "ZKB-20.1",
+          "name": "Šifrování dat",
+          "description": "Šifrování citlivých dat",
+          "verification": "Encryption at rest a in transit"
+        },
+        {
+          "id": "ZKB-20.2",
+          "name": "Správa klíčů",
+          "description": "Bezpečná správa kryptografických klíčů",
+          "verification": "Key management system/HSM"
+        },
+        {
+          "id": "ZKB-20.3",
+          "name": "Kvalifikované certifikáty",
+          "description": "Použití kvalifikovaných certifikátů",
+          "verification": "Certifikáty od kvalifikované CA"
+        },
+        {
+          "id": "ZKB-20.4",
+          "name": "Kryptografické standardy",
+          "description": "Dodržování schválených standardů",
+          "verification": "Compliance s NÚKIB doporučeními"
+        }
+      ]
+    }
+  ],
+  "assessment_criteria": {
+    "compliant": {
+      "score_range": [90, 100],
+      "description": "Plně v souladu se ZKB 264/2025 Sb."
+    },
+    "partial": {
+      "score_range": [60, 89],
+      "description": "Částečná shoda, nutná zlepšení"
+    },
+    "non_compliant": {
+      "score_range": [0, 59],
+      "description": "Nedostatečná shoda, významné nedostatky"
+    }
+  },
+  "nukib_reference": {
+    "website": "https://nukib.gov.cz",
+    "incident_reporting": "https://www.nukib.cz/cs/infoservis/hlaseni-incidentu/",
+    "contact": "incident@nukib.cz",
+    "emergency_line": "+420 226 251 150"
+  }
+}

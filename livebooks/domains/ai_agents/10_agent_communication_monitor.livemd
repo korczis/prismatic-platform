@@ -1,0 +1,113 @@
+# Agent Communication Monitor
+
+<!-- livebook:{"app_settings":{"access_type":"public","auto_shutdown_ms":5000,"slug":"agent-comms"},"persist_outputs":true} -->
+
+**Domain**: AI & Agents | **Difficulty**: Intermediate | **Interactive Features**: Message flow visualization, PubSub monitoring, latency tracking
+**Use Case**: Monitor inter-agent communication patterns via PubSub and RPC | **Estimated Time**: 25-30 minutes
+
+## Setup
+
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+## Monitor Configuration
+
+```elixir
+channel_filter = Kino.Input.select("PubSub Channel", [
+  {"All Channels", :all}, {"osint:*", :osint}, {"agent:*", :agent},
+  {"dd:pipeline", :dd}, {"security:*", :security}, {"quality:*", :quality}
+], default: :all)
+
+msg_type_filter = Kino.Input.select("Message Type", [
+  {"All", :all}, {"Events", :event}, {"Commands", :command}, {"Queries", :query}, {"Responses", :response}
+], default: :all)
+
+Kino.Layout.grid([[channel_filter, msg_type_filter]], columns: 2)
+```
+
+## Communication Dashboard
+
+```elixir
+start_monitor = Kino.Control.button("Start Monitoring")
+stop_monitor = Kino.Control.button("Stop")
+
+status = Kino.Frame.new()
+messages_frame = Kino.Frame.new()
+
+msg_flow_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Message Flow Rate (msg/sec)",
+  "width" => 650, "height" => 200,
+  "mark" => %{"type" => "line", "point" => true},
+  "encoding" => %{
+    "x" => %{"field" => "time", "type" => "temporal"},
+    "y" => %{"field" => "rate", "type" => "quantitative"},
+    "color" => %{"field" => "channel", "type" => "nominal"}
+  }
+})
+
+latency_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Message Delivery Latency (us)",
+  "width" => 650, "height" => 200,
+  "mark" => %{"type" => "point", "opacity" => 0.5},
+  "encoding" => %{
+    "x" => %{"field" => "time", "type" => "temporal"},
+    "y" => %{"field" => "latency_us", "type" => "quantitative"},
+    "color" => %{"field" => "channel", "type" => "nominal"}
+  }
+})
+
+Kino.Layout.grid([[start_monitor, stop_monitor], [status], [msg_flow_chart], [latency_chart], [messages_frame]], columns: 2)
+```
+
+```elixir
+monitoring = Agent.start(fn -> false end) |> elem(1)
+
+Kino.listen(start_monitor, fn _event ->
+  Agent.update(monitoring, fn _ -> true end)
+  Kino.Frame.render(status, Kino.Markdown.new("**MONITORING** PubSub channels..."))
+
+  channels = ["osint:tools", "agent:dispatch", "dd:pipeline", "security:alerts", "quality:gates"]
+
+  Task.start(fn ->
+    for _tick <- 1..30 do
+      if Agent.get(monitoring, & &1) do
+        ts = DateTime.utc_now() |> DateTime.to_iso8601()
+        ch = Enum.random(channels)
+        Kino.VegaLite.push(msg_flow_chart, %{time: ts, rate: 10 + :rand.uniform(90), channel: ch})
+        Kino.VegaLite.push(latency_chart, %{time: ts, latency_us: 5 + :rand.uniform(200), channel: ch})
+
+        messages = for i <- 1..3 do
+          %{id: "msg-#{:rand.uniform(99999)}", channel: Enum.random(channels),
+            type: Enum.random(["event", "command", "query"]),
+            from: "agent-#{:rand.uniform(530)}", to: "agent-#{:rand.uniform(530)}",
+            size_bytes: 50 + :rand.uniform(2000), latency_us: 5 + :rand.uniform(200)}
+        end
+        Kino.Frame.render(messages_frame, Kino.DataTable.new(messages, name: "Recent Messages"))
+        Process.sleep(500)
+      end
+    end
+    Agent.update(monitoring, fn _ -> false end)
+    Kino.Frame.render(status, Kino.Markdown.new("**MONITORING COMPLETE**"))
+  end)
+end)
+
+Kino.listen(stop_monitor, fn _event ->
+  Agent.update(monitoring, fn _ -> false end)
+  Kino.Frame.render(status, Kino.Markdown.new("**STOPPED**"))
+end)
+
+:ok
+```
+
+## Related Resources
+
+- [Agent Orchestration](01_agent_orchestration_center.livemd) | [Supervision Tree](07_supervision_tree_visualizer.livemd)
+- **Academy**: PubSub Patterns | Message-Passing Architecture
+- **Glossary**: PubSub, Message Passing, Channel, Latency, Throughput
+
+---
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

@@ -1,0 +1,1 @@
+../../.aiad/commands/gitlab-enforce.cmd.md

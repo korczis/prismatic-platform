@@ -1,0 +1,1 @@
+../../.aiad/commands/check.cmd.md

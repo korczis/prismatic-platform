@@ -1,0 +1,72 @@
+# Report Generator
+<!-- livebook:{"persist_outputs":true} -->
+**Domain**: Data Analysis & Visualization | **Difficulty**: Intermediate
+**Use Case**: Generate structured analytical reports with charts and tables | **Estimated Time**: 20-25 minutes
+
+## Setup
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+```elixir
+report_type = Kino.Input.select("Report Type", [
+  {"Platform Health", :health}, {"Security Posture", :security},
+  {"OSINT Operations", :osint}, {"Quality Metrics", :quality}
+], default: :health)
+period = Kino.Input.select("Period", [{"Daily", :daily}, {"Weekly", :weekly}, {"Monthly", :monthly}], default: :weekly)
+generate = Kino.Control.button("Generate Report")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+summary_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Report Summary KPIs",
+  "width" => 600, "height" => 250,
+  "mark" => %{"type" => "bar"},
+  "encoding" => %{
+    "x" => %{"field" => "kpi", "type" => "nominal"},
+    "y" => %{"field" => "value", "type" => "quantitative"},
+    "color" => %{"condition" => %{"test" => "datum.status == 'good'", "value" => "#10B981"}, "value" => "#F59E0B"}
+  }
+})
+
+Kino.Layout.grid([[report_type, period], [generate], [status], [summary_chart], [results_frame]], columns: 2)
+```
+
+```elixir
+Kino.listen(generate, fn _event ->
+  rt = Kino.Input.read(report_type)
+  p = Kino.Input.read(period)
+
+  kpis = case rt do
+    :health -> [
+      %{kpi: "Uptime", value: 99.95, status: "good"}, %{kpi: "Avg Latency", value: 25, status: "good"},
+      %{kpi: "Error Rate", value: 0.1, status: "good"}, %{kpi: "Active Users", value: 45, status: "good"}
+    ]
+    :security -> [
+      %{kpi: "Security Score", value: 92, status: "good"}, %{kpi: "Vulnerabilities", value: 3, status: "warning"},
+      %{kpi: "Compliance", value: 95, status: "good"}, %{kpi: "Incidents", value: 0, status: "good"}
+    ]
+    :osint -> [
+      %{kpi: "Signals Collected", value: 1250, status: "good"}, %{kpi: "Sources Active", value: 127, status: "good"},
+      %{kpi: "Alerts Generated", value: 18, status: "warning"}, %{kpi: "Accuracy", value: 94, status: "good"}
+    ]
+    :quality -> [
+      %{kpi: "Quality Score", value: 100, status: "good"}, %{kpi: "Test Coverage", value: 95, status: "good"},
+      %{kpi: "Warnings", value: 0, status: "good"}, %{kpi: "Credo Issues", value: 0, status: "good"}
+    ]
+  end
+
+  Enum.each(kpis, &Kino.VegaLite.push(summary_chart, &1))
+
+  Kino.Frame.render(status, Kino.Markdown.new("**#{rt} Report** (#{p}) | Generated: #{DateTime.utc_now() |> DateTime.to_iso8601()} | #{length(kpis)} KPIs"))
+  Kino.Frame.render(results_frame, Kino.DataTable.new(kpis, name: "Report KPIs"))
+end)
+:ok
+```
+
+## Related Resources
+- [Data Visualization Builder](02_data_visualization_builder.livemd) | **Glossary**: Report, KPI, Dashboard, Metrics, Analytics
+
+---
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

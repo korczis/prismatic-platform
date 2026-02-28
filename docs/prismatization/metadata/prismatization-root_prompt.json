@@ -1,0 +1,53 @@
+{
+  "target": "prismatization-root_prompt",
+  "origin": ".zed/prompts/prismatic/prismatization-root.md",
+  "domain": "core/prompt",
+  "type": "prompt",
+  "purpose": "Defines the core philosophy, laws, and operational pipeline for all prismatization processes in the Prismatic ecosystem.",
+  "dependencies": [
+    "Prismatic.Core.SelfTestAdapter (for runtime adherence verification)",
+    "docs/prismatization/registry.json",
+    "Auto-Prismatizer, Self-Heal, ADR Runner (downstream consumer prompts)"
+  ],
+  "phases": [
+    "Identification — formalizes target origin, domain, and intent",
+    "Integration — drives all adapters, orchestrators, and UI registry",
+    "Introspection — mandates self-verification and registry entry",
+    "Evidence — all downstream must produce logs, registry, artifacts",
+    "UI Visibility — base is reflected in /prismatization/<target> vision",
+    "Testing — all children must enable ≥95% coverage and error gates",
+    "Documentation — all steps are referenceable from this prompt",
+    "Registry — ensures prompt presence in registry.json",
+    "Singularity Verification — system-wide self_awareness propagation"
+  ],
+  "expected_evidence": [
+    "docs/prismatization/metadata/prismatization-root_prompt.json (this file)",
+    "Registry entry in docs/prismatization/registry.json",
+    "Reference in all prismatization pipeline artifact logs",
+    "Self-awareness reflected via Prismatic.System.SelfAwareness"
+  ],
+  "outputs": {
+    "laws": [
+      "What is not introspectable does not exist.",
+      "What is not in UI is invisible.",
+      "What is not covered by tests cannot be trusted.",
+      "What has no evidence cannot be verified.",
+      "Prismatization is recursive — even the system prismatizes itself."
+    ],
+    "artifact_types": [
+      "metadata/*.json",
+      "registry.json",
+      "reports/*.md",
+      "logs from all prismatized entities"
+    ]
+  },
+  "ui_visibility": "bootstrap for all /prismatization/<target> dashboards in UI",
+  "coverage": "n/a (prompt, but all downstream must ≥95%)",
+  "self_awareness_hook": "All downstream: Prismatic.System.SelfAwareness + SelfTestAdapter",
+  "last_updated": "2024-06-10T00:00:00Z",
+  "notes": [
+    "This prompt serves as the DNA for all system prismatization.",
+    "Any missing evidence, registry, or UI mapping here is a system nonconformity.",
+    "Downstream pipelines (auto-prismatizer, runner, self-heal) are validated against this standard."
+  ]
+}

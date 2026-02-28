@@ -1,0 +1,547 @@
+#!/bin/bash
+# =============================================================================
+# AIAD QUALITY GATES Pre-Push Hook
+# =============================================================================
+#
+# Part of the Mycelial Quality Organism (MQO) - Phase 5 Integration
+#
+# This hook executes `mix aiad.quality.run --mode prepush` with 3 minute timeout.
+# It enforces the NO MERCY, NO DOUBTS doctrine by:
+# - Detecting all 17+ banned bypass environment variables
+# - Validating evidence bundles and checking chain integrity
+# - Two-phase compliance: DETECT + VERIFY
+# - Logging all operations to the audit trail
+# - Blocking pushes that fail quality gates
+#
+# Authority: AIAD Six Sigma PSYCHO MODE
+# Doctrine: NO MERCY, NO DOUBTS
+# Timeout: 3 minutes (180 seconds)
+#
+# =============================================================================
+
+set -e
+
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+CYAN='\033[0;36m'
+MAGENTA='\033[0;35m'
+NC='\033[0m' # No Color
+
+# Configuration
+HOOK_NAME="pre-push-quality-gates"
+MODE="prepush"
+TIMEOUT_SECONDS=180
+AUDIT_DIR=".aiad/audit"
+EVIDENCE_DIR=".aiad/evidence"
+REPORTS_DIR=".aiad/reports"
+
+# =============================================================================
+# Banner
+# =============================================================================
+
+echo ""
+echo -e "${MAGENTA}============================================================================${NC}"
+echo -e "${MAGENTA}AIAD QUALITY GATES | PRE-PUSH ENFORCEMENT (PSYCHO MODE)${NC}"
+echo -e "${MAGENTA}============================================================================${NC}"
+echo -e "${CYAN}Mode: ${MODE} | Timeout: ${TIMEOUT_SECONDS}s | Doctrine: NO MERCY, NO DOUBTS${NC}"
+echo -e "${CYAN}Two-Phase Compliance: DETECT + VERIFY${NC}"
+echo ""
+
+# =============================================================================
+# Verify we're in the project root
+# =============================================================================
+
+if [ ! -f "mix.exs" ]; then
+    echo -e "${RED}ERROR: Not in project root directory (mix.exs not found)${NC}"
+    exit 1
+fi
+
+# =============================================================================
+# BANNED BYPASS ENVIRONMENT VARIABLES (17 total + additional patterns)
+# =============================================================================
+
+BANNED_VARS=(
+    "SKIP_QUALITY_GATES"
+    "NO_VERIFY"
+    "BYPASS_QUALITY"
+    "SKIP_PRE_COMMIT"
+    "SKIP_QUALITY"
+    "ALLOW_QUALITY_BYPASS"
+    "SKIP_HOOKS"
+    "SKIP_ALL_CHECKS"
+    "DISABLE_QUALITY"
+    "QUALITY_BYPASS"
+    "NO_QUALITY_GATES"
+    "BYPASS_GATES"
+    "SKIP_GATES"
+    "DISABLE_GATES"
+    "NO_GATES"
+    "QUALITY_SKIP"
+    "GATES_SKIP"
+)
+
+# =============================================================================
+# Bypass Detection
+# =============================================================================
+
+detect_bypass_attempts() {
+    local BYPASS_DETECTED=false
+    local BYPASS_VARS=""
+
+    for VAR in "${BANNED_VARS[@]}"; do
+        VALUE="${!VAR}"
+        if [[ -n "$VALUE" ]] && [[ "$VALUE" != "0" ]] && [[ "$VALUE" != "false" ]]; then
+            BYPASS_DETECTED=true
+            BYPASS_VARS="$BYPASS_VARS $VAR=$VALUE"
+        fi
+    done
+
+    # Additional bypass patterns (more strict for pre-push)
+    if [[ "$SKIP_SIX_SIGMA" == "true" ]] || [[ "$SKIP_SIX_SIGMA" == "1" ]]; then
+        BYPASS_DETECTED=true
+        BYPASS_VARS="$BYPASS_VARS SKIP_SIX_SIGMA=$SKIP_SIX_SIGMA"
+    fi
+
+    if [[ "$EMERGENCY_BYPASS" == "true" ]] || [[ "$EMERGENCY_BYPASS" == "1" ]]; then
+        BYPASS_DETECTED=true
+        BYPASS_VARS="$BYPASS_VARS EMERGENCY_BYPASS=$EMERGENCY_BYPASS"
+    fi
+
+    if [[ "$FORCE_PUSH" == "true" ]] || [[ "$FORCE_PUSH" == "1" ]]; then
+        BYPASS_DETECTED=true
+        BYPASS_VARS="$BYPASS_VARS FORCE_PUSH=$FORCE_PUSH"
+    fi
+
+    if [[ "$SKIP_CREDO" == "true" ]] || [[ "$SKIP_CREDO" == "1" ]]; then
+        BYPASS_DETECTED=true
+        BYPASS_VARS="$BYPASS_VARS SKIP_CREDO=$SKIP_CREDO"
+    fi
+
+    if [[ "$SKIP_DIALYZER" == "true" ]] || [[ "$SKIP_DIALYZER" == "1" ]]; then
+        BYPASS_DETECTED=true
+        BYPASS_VARS="$BYPASS_VARS SKIP_DIALYZER=$SKIP_DIALYZER"
+    fi
+
+    if [[ "$SKIP_TESTS" == "true" ]] || [[ "$SKIP_TESTS" == "1" ]]; then
+        BYPASS_DETECTED=true
+        BYPASS_VARS="$BYPASS_VARS SKIP_TESTS=$SKIP_TESTS"
+    fi
+
+    if [ "$BYPASS_DETECTED" = true ]; then
+        echo ""
+        echo -e "${RED}============================================================================${NC}"
+        echo -e "${RED}BYPASS ATTEMPT DETECTED - PUSH BLOCKED${NC}"
+        echo -e "${RED}============================================================================${NC}"
+        echo ""
+        echo -e "${YELLOW}Detected banned environment variables:${NC}"
+        echo -e "${YELLOW}  ${BYPASS_VARS}${NC}"
+        echo ""
+
+        # Log to audit trail
+        log_bypass_attempt "$BYPASS_VARS"
+
+        echo -e "${RED}NO MERCY, NO DOUBTS doctrine prohibits all bypass attempts.${NC}"
+        echo -e "${RED}Fix the quality violations instead.${NC}"
+        echo ""
+        echo -e "${RED}============================================================================${NC}"
+        exit 1
+    fi
+}
+
+# =============================================================================
+# Audit Logging
+# =============================================================================
+
+log_bypass_attempt() {
+    local BYPASS_VARS="$1"
+
+    mkdir -p "$AUDIT_DIR"
+
+    local TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+    local USER=$(whoami)
+    local BRANCH=$(git branch --show-current 2>/dev/null || echo 'unknown')
+    local COMMIT_SHA=$(git rev-parse HEAD 2>/dev/null || echo 'unknown')
+    local REMOTE=$(git remote get-url origin 2>/dev/null || echo 'unknown')
+
+    local LOG_ENTRY=$(cat <<EOF
+{"type":"bypass_attempt","hook":"${HOOK_NAME}","user":"${USER}","timestamp":"${TIMESTAMP}","branch":"${BRANCH}","commit":"${COMMIT_SHA}","remote":"${REMOTE}","env":"${BYPASS_VARS}","mode":"${MODE}","psycho_mode":true}
+EOF
+)
+
+    echo "$LOG_ENTRY" >> "$AUDIT_DIR/bypass-attempts.jsonl"
+    echo -e "${YELLOW}Bypass attempt logged to audit trail${NC}"
+}
+
+log_gate_execution() {
+    local STATUS="$1"
+    local EXIT_CODE="$2"
+    local DURATION_MS="$3"
+    local PHASE="$4"
+
+    mkdir -p "$AUDIT_DIR"
+
+    local TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+    local USER=$(whoami)
+    local BRANCH=$(git branch --show-current 2>/dev/null || echo 'unknown')
+    local COMMIT_SHA=$(git rev-parse HEAD 2>/dev/null || echo 'unknown')
+    local REMOTE=$(git remote get-url origin 2>/dev/null || echo 'unknown')
+
+    local LOG_ENTRY=$(cat <<EOF
+{"type":"gate_execution","hook":"${HOOK_NAME}","status":"${STATUS}","exit_code":${EXIT_CODE},"duration_ms":${DURATION_MS},"phase":"${PHASE}","user":"${USER}","timestamp":"${TIMESTAMP}","branch":"${BRANCH}","commit":"${COMMIT_SHA}","remote":"${REMOTE}","mode":"${MODE}"}
+EOF
+)
+
+    echo "$LOG_ENTRY" >> "$AUDIT_DIR/gate-executions.jsonl"
+}
+
+# =============================================================================
+# Evidence Chain Validation
+# =============================================================================
+
+validate_evidence_chain() {
+    echo -e "${CYAN}Validating evidence chain integrity...${NC}"
+
+    local EVIDENCE_FILE="$EVIDENCE_DIR/quality_evidence.json"
+    local CHAIN_FILE="$EVIDENCE_DIR/chain.json"
+    local DIGEST_FILE="$EVIDENCE_DIR/evidence.sha256"
+
+    # Check evidence file exists
+    if [ ! -f "$EVIDENCE_FILE" ]; then
+        echo -e "${YELLOW}No evidence file found. Running full DETECT + VERIFY cycle.${NC}"
+        return 1
+    fi
+
+    # Check evidence age (max 1 hour for prepush)
+    local MAX_AGE=3600  # 1 hour in seconds
+
+    if [ "$(uname)" = "Darwin" ]; then
+        EVIDENCE_AGE=$(( $(date +%s) - $(stat -f %m "$EVIDENCE_FILE") ))
+    else
+        EVIDENCE_AGE=$(( $(date +%s) - $(stat -c %Y "$EVIDENCE_FILE") ))
+    fi
+
+    if [ $EVIDENCE_AGE -gt $MAX_AGE ]; then
+        echo -e "${YELLOW}Evidence is stale (${EVIDENCE_AGE}s old, max ${MAX_AGE}s). Running fresh scan.${NC}"
+        return 1
+    fi
+
+    # Validate digest
+    if [ -f "$DIGEST_FILE" ]; then
+        if ! sha256sum -c "$DIGEST_FILE" > /dev/null 2>&1; then
+            echo -e "${RED}TAMPER DETECTED: Evidence digest mismatch!${NC}"
+            log_bypass_attempt "EVIDENCE_TAMPERING"
+            return 2
+        fi
+        echo -e "${GREEN}Evidence digest verified.${NC}"
+    else
+        echo -e "${YELLOW}No digest file found. Running fresh scan.${NC}"
+        return 1
+    fi
+
+    # Validate chain integrity
+    if [ -f "$CHAIN_FILE" ]; then
+        # Check chain hash continuity
+        local CHAIN_VALID=$(jq -e '.chain_valid // false' "$CHAIN_FILE" 2>/dev/null)
+        if [ "$CHAIN_VALID" != "true" ]; then
+            echo -e "${YELLOW}Chain integrity check failed. Running fresh scan.${NC}"
+            return 1
+        fi
+        echo -e "${GREEN}Evidence chain integrity verified.${NC}"
+    fi
+
+    echo -e "${GREEN}Evidence validation passed. Age: ${EVIDENCE_AGE}s${NC}"
+    return 0
+}
+
+# =============================================================================
+# Contract Integrity Check
+# =============================================================================
+
+verify_contract_integrity() {
+    echo -e "${CYAN}Verifying contract integrity...${NC}"
+
+    local CONTRACT_DIGEST=".aiad/quality/contract.sha256"
+
+    if [ -f "$CONTRACT_DIGEST" ]; then
+        if sha256sum -c "$CONTRACT_DIGEST" > /dev/null 2>&1; then
+            echo -e "${GREEN}Contract integrity verified.${NC}"
+            return 0
+        else
+            echo -e "${RED}CONTRACT TAMPER DETECTED!${NC}"
+            echo -e "${RED}The quality contract has been modified.${NC}"
+            log_bypass_attempt "CONTRACT_TAMPERING"
+            return 1
+        fi
+    else
+        echo -e "${YELLOW}No contract digest found. Skipping contract verification.${NC}"
+        return 0
+    fi
+}
+
+# =============================================================================
+# Quality Gate Execution
+# =============================================================================
+
+run_detect_phase() {
+    echo ""
+    echo -e "${BLUE}Phase 1: DETECT${NC}"
+    echo -e "${BLUE}=================${NC}"
+    echo ""
+
+    local START_TIME=$(date +%s%N)
+
+    # Run with timeout
+    if command -v timeout &> /dev/null; then
+        timeout ${TIMEOUT_SECONDS}s mix aiad.six_sigma --mode ${MODE} --phase detect --emit-evidence --audit 2>&1
+        local EXIT_CODE=$?
+    elif command -v gtimeout &> /dev/null; then
+        gtimeout ${TIMEOUT_SECONDS}s mix aiad.six_sigma --mode ${MODE} --phase detect --emit-evidence --audit 2>&1
+        local EXIT_CODE=$?
+    else
+        mix aiad.six_sigma --mode ${MODE} --phase detect --emit-evidence --audit 2>&1
+        local EXIT_CODE=$?
+    fi
+
+    local END_TIME=$(date +%s%N)
+    local DURATION_MS=$(( (END_TIME - START_TIME) / 1000000 ))
+
+    log_gate_execution "detect_complete" $EXIT_CODE $DURATION_MS "detect"
+
+    return $EXIT_CODE
+}
+
+run_verify_phase() {
+    echo ""
+    echo -e "${BLUE}Phase 2: VERIFY${NC}"
+    echo -e "${BLUE}=================${NC}"
+    echo ""
+
+    local START_TIME=$(date +%s%N)
+
+    # Run verification phase
+    if command -v timeout &> /dev/null; then
+        timeout 60s mix aiad.six_sigma --mode ${MODE} --phase verify --verify-chain --audit 2>&1
+        local EXIT_CODE=$?
+    elif command -v gtimeout &> /dev/null; then
+        gtimeout 60s mix aiad.six_sigma --mode ${MODE} --phase verify --verify-chain --audit 2>&1
+        local EXIT_CODE=$?
+    else
+        mix aiad.six_sigma --mode ${MODE} --phase verify --verify-chain --audit 2>&1
+        local EXIT_CODE=$?
+    fi
+
+    local END_TIME=$(date +%s%N)
+    local DURATION_MS=$(( (END_TIME - START_TIME) / 1000000 ))
+
+    log_gate_execution "verify_complete" $EXIT_CODE $DURATION_MS "verify"
+
+    return $EXIT_CODE
+}
+
+run_full_compliance_cycle() {
+    echo -e "${CYAN}Running full DETECT + VERIFY compliance cycle...${NC}"
+    echo -e "${CYAN}This may take up to ${TIMEOUT_SECONDS} seconds.${NC}"
+
+    mkdir -p "$REPORTS_DIR"
+
+    local TIMESTAMP=$(date +%Y%m%d-%H%M%S)
+    local REPORT_FILE="$REPORTS_DIR/prepush-${TIMESTAMP}.json"
+    local START_TIME=$(date +%s%N)
+
+    # Run full compliance
+    if command -v timeout &> /dev/null; then
+        timeout ${TIMEOUT_SECONDS}s mix aiad.six_sigma --mode ${MODE} --strict --audit --output json --file "$REPORT_FILE" 2>&1
+        local EXIT_CODE=$?
+    elif command -v gtimeout &> /dev/null; then
+        gtimeout ${TIMEOUT_SECONDS}s mix aiad.six_sigma --mode ${MODE} --strict --audit --output json --file "$REPORT_FILE" 2>&1
+        local EXIT_CODE=$?
+    else
+        mix aiad.six_sigma --mode ${MODE} --strict --audit --output json --file "$REPORT_FILE" 2>&1
+        local EXIT_CODE=$?
+    fi
+
+    local END_TIME=$(date +%s%N)
+    local DURATION_MS=$(( (END_TIME - START_TIME) / 1000000 ))
+
+    # Handle timeout
+    if [ $EXIT_CODE -eq 124 ]; then
+        echo ""
+        echo -e "${RED}============================================================================${NC}"
+        echo -e "${RED}QUALITY GATE TIMEOUT${NC}"
+        echo -e "${RED}============================================================================${NC}"
+        echo ""
+        echo -e "${YELLOW}Quality gates exceeded ${TIMEOUT_SECONDS}s timeout.${NC}"
+        echo ""
+        log_gate_execution "timeout" $EXIT_CODE $DURATION_MS "full"
+        return 1
+    fi
+
+    if [ $EXIT_CODE -eq 0 ]; then
+        echo ""
+        echo -e "${GREEN}Report saved to: ${REPORT_FILE}${NC}"
+    fi
+
+    log_gate_execution "full_cycle" $EXIT_CODE $DURATION_MS "full"
+
+    return $EXIT_CODE
+}
+
+# =============================================================================
+# Show Failure Message
+# =============================================================================
+
+show_failure_message() {
+    local EXIT_CODE=$1
+    local DURATION_MS=$2
+
+    echo ""
+    echo -e "${RED}============================================================================${NC}"
+    echo -e "${RED}PUSH BLOCKED - Compliance Check Failed${NC}"
+    echo -e "${RED}============================================================================${NC}"
+    echo ""
+
+    case $EXIT_CODE in
+        1)
+            echo -e "${YELLOW}Exit Code 1: One or more quality gates failed${NC}"
+            ;;
+        2)
+            echo -e "${YELLOW}Exit Code 2: Critical gate failure${NC}"
+            ;;
+        3)
+            echo -e "${YELLOW}Exit Code 3: Verification failure (chain integrity, git tree, taint)${NC}"
+            ;;
+        4)
+            echo -e "${YELLOW}Exit Code 4: Evidence mismatch (detect/verify discrepancy)${NC}"
+            ;;
+        5)
+            echo -e "${YELLOW}Exit Code 5: Contract integrity failure${NC}"
+            ;;
+        *)
+            echo -e "${YELLOW}Exit Code $EXIT_CODE: Unknown error${NC}"
+            ;;
+    esac
+
+    echo ""
+    echo -e "${CYAN}Duration: ${DURATION_MS}ms${NC}"
+    echo ""
+    echo -e "${CYAN}To fix:${NC}"
+    echo -e "  1. Run 'mix aiad.six_sigma --mode ${MODE} --verbose' for details"
+    echo -e "  2. Run 'mix aiad.gates.explain' for remediation guidance"
+    echo -e "  3. Fix all violations before pushing"
+    echo ""
+    echo -e "${RED}NO MERCY, NO DOUBTS - Fix violations or don't push${NC}"
+    echo ""
+    echo -e "${RED}============================================================================${NC}"
+    echo ""
+}
+
+# =============================================================================
+# Main Execution
+# =============================================================================
+
+main() {
+    local TOTAL_START_TIME=$(date +%s%N)
+
+    # Step 1: Detect bypass attempts
+    echo -e "${CYAN}Step 1: Bypass Detection${NC}"
+    detect_bypass_attempts
+    echo -e "${GREEN}No bypass attempts detected.${NC}"
+    echo ""
+
+    # Step 1.5: ZERO WARNINGS ENFORCEMENT (--warnings-as-errors --force)
+    echo -e "${CYAN}Step 1.5: Zero Warnings Enforcement${NC}"
+    echo -e "${BLUE}Running: mix compile --warnings-as-errors --force${NC}"
+    if ! mix compile --warnings-as-errors --force 2>&1 | tail -10; then
+        echo ""
+        echo -e "${RED}============================================================================${NC}"
+        echo -e "${RED}PUSH BLOCKED - Compilation Warnings Detected${NC}"
+        echo -e "${RED}============================================================================${NC}"
+        echo ""
+        echo -e "${YELLOW}Zero warnings policy enforced. Fix ALL warnings before pushing.${NC}"
+        echo -e "${CYAN}Run: mix compile --warnings-as-errors --force${NC}"
+        echo ""
+        echo -e "${RED}NO MERCY, NO DOUBTS - Zero warnings = zero tolerance${NC}"
+        echo -e "${RED}============================================================================${NC}"
+        exit 1
+    fi
+    echo -e "${GREEN}Compilation passed: zero warnings${NC}"
+    echo ""
+
+    # Step 2: Verify contract integrity
+    echo -e "${CYAN}Step 2: Contract Integrity${NC}"
+    if ! verify_contract_integrity; then
+        show_failure_message 5 0
+        exit 5
+    fi
+    echo ""
+
+    # Step 3: Validate evidence chain
+    echo -e "${CYAN}Step 3: Evidence Chain Validation${NC}"
+    local EVIDENCE_STATUS
+    validate_evidence_chain
+    EVIDENCE_STATUS=$?
+
+    if [ $EVIDENCE_STATUS -eq 2 ]; then
+        # Tampering detected - fatal error
+        show_failure_message 3 0
+        exit 3
+    fi
+    echo ""
+
+    # Step 4: Run quality gates
+    echo -e "${CYAN}Step 4: Quality Gate Execution${NC}"
+
+    if [ $EVIDENCE_STATUS -eq 0 ]; then
+        # Evidence is valid - run verify only
+        echo -e "${GREEN}Valid evidence found. Running VERIFY phase only.${NC}"
+
+        if run_verify_phase; then
+            local TOTAL_END_TIME=$(date +%s%N)
+            local TOTAL_DURATION_MS=$(( (TOTAL_END_TIME - TOTAL_START_TIME) / 1000000 ))
+
+            echo ""
+            echo -e "${GREEN}============================================================================${NC}"
+            echo -e "${GREEN}PRE-PUSH COMPLIANCE VERIFIED${NC}"
+            echo -e "${GREEN}============================================================================${NC}"
+            echo ""
+            echo -e "${GREEN}Push authorized with verified evidence chain.${NC}"
+            echo -e "${CYAN}Total Duration: ${TOTAL_DURATION_MS}ms${NC}"
+            echo ""
+
+            exit 0
+        else
+            # Verification failed - run full cycle
+            echo -e "${YELLOW}VERIFY phase failed. Running full compliance cycle...${NC}"
+        fi
+    fi
+
+    # Run full DETECT + VERIFY cycle
+    if run_full_compliance_cycle; then
+        local TOTAL_END_TIME=$(date +%s%N)
+        local TOTAL_DURATION_MS=$(( (TOTAL_END_TIME - TOTAL_START_TIME) / 1000000 ))
+
+        echo ""
+        echo -e "${GREEN}============================================================================${NC}"
+        echo -e "${GREEN}FULL COMPLIANCE CYCLE PASSED${NC}"
+        echo -e "${GREEN}============================================================================${NC}"
+        echo ""
+        echo -e "${GREEN}Push authorized with full quality verification.${NC}"
+        echo -e "${CYAN}Total Duration: ${TOTAL_DURATION_MS}ms${NC}"
+        echo ""
+
+        exit 0
+    else
+        local EXIT_CODE=$?
+        local TOTAL_END_TIME=$(date +%s%N)
+        local TOTAL_DURATION_MS=$(( (TOTAL_END_TIME - TOTAL_START_TIME) / 1000000 ))
+
+        show_failure_message $EXIT_CODE $TOTAL_DURATION_MS
+        exit $EXIT_CODE
+    fi
+}
+
+# Run main
+main

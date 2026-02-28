@@ -1,0 +1,1 @@
+../../../.aiad/agents/healthcare-intelligence-platform.agent.md

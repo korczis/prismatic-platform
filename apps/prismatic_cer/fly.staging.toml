@@ -1,0 +1,116 @@
+# =============================================================================
+# CER Platform - Staging Environment Configuration
+# =============================================================================
+# Deploy with: fly deploy --config apps/prismatic_cer/fly.staging.toml --app prismatic-cer-staging
+#
+# Critical Entity Resilience (CER) Compliance Platform
+# Enables compliance with:
+# - Law 266/2025 Sb. - Critical infrastructure protection
+# - Law 264/2025 Sb. - Cybersecurity requirements (NIS2 transposition)
+#
+# Target Market: 500-6,000 Czech companies (mandatory compliance)
+# =============================================================================
+
+app = 'prismatic-cer-staging'
+primary_region = 'fra'
+
+[experimental]
+  auto_stop_machines = true
+  machine_restart_policy = "on-fail"
+
+[build]
+  dockerfile = 'Dockerfile'
+  [build.args]
+    MIX_ENV = "prod"
+    NODE_ENV = "production"
+
+[deploy]
+  strategy = 'immediate'
+  kill_signal = 'SIGTERM'
+  kill_timeout = '30s'
+  wait_timeout = '2m'
+  release_command = '/app/bin/migrate'
+
+[env]
+  # Core Configuration
+  ECTO_IPV6 = 'true'
+  MIX_ENV = 'prod'
+  PHX_HOST = 'prismatic-cer-staging.fly.dev'
+  PORT = '8080'
+
+  # Database Connection Pool (staging-sized)
+  POOL_SIZE = '10'
+  DB_POOL_SIZE = '10'
+
+  # Phoenix
+  PHOENIX_SERVE_ENDPOINTS = 'true'
+
+  # Clustering
+  RELEASE_DISTRIBUTION = 'name'
+  RELEASE_COOKIE = 'prismatic-cer-staging-cluster-cookie-secure'
+  DNS_CLUSTER_QUERY = 'prismatic-cer-staging.internal'
+  LIBCLUSTER_DEBUG = 'false'
+
+  # CER-Specific Configuration
+  CER_ENVIRONMENT = 'staging'
+  CER_DEMO_MODE = 'true'
+  CER_CACHE_TTL_HOURS = '1'
+
+  # External Services (staging instances)
+  MEILISEARCH_URL = 'http://prismatic-meilisearch-staging.internal:7700'
+
+  # Security
+  SECRET_KEY_BASE_REQUIRED = 'true'
+  CER_API_AUTH_ENABLED = 'true'
+
+  # Monitoring (verbose for staging)
+  TELEMETRY_ENABLED = 'true'
+  METRICS_ENABLED = 'true'
+  ERROR_TRACKER_ENABLED = 'true'
+  LOG_LEVEL = 'debug'
+
+# Persistent Volume (staging-sized)
+[[mounts]]
+  source = 'prismatic_cer_staging_data'
+  destination = '/app/data'
+  initial_size = '2gb'
+  add_size_gb = 1
+  snapshot_retention = 3
+
+# HTTP Service
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = true
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ['app']
+
+  [http_service.concurrency]
+    type = 'connections'
+    hard_limit = 300
+    soft_limit = 200
+
+  # Health check for CER API
+  [[http_service.checks]]
+    interval = '30s'
+    timeout = '10s'
+    grace_period = '60s'
+    method = 'GET'
+    path = '/api/cer/health'
+    protocol = 'http'
+
+  # General health check
+  [[http_service.checks]]
+    interval = '30s'
+    timeout = '10s'
+    grace_period = '60s'
+    method = 'GET'
+    path = '/health'
+    protocol = 'http'
+
+# VM Configuration (staging-sized)
+[[vm]]
+  memory = '2gb'
+  cpu_kind = 'shared'
+  cpus = 2

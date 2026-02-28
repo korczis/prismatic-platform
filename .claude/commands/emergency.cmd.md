@@ -1,0 +1,1 @@
+../../.aiad/commands/emergency.cmd.md

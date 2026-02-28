@@ -1,0 +1,2927 @@
+# Prismatic Platform - AIAD Manifest
+# AI-Assisted Development Orchestration Layer
+
+[project]
+name = "Prismatic Platform"
+description = "Unified, trait-based storage platform with living AIAD ecosystem + SEADF autonomous development (282 agents, 138 commands, 37 pipelines, 21 workflows, 14 prompts, 100/100 perfect quality domains, 9,463+ docs, 7,343 Elixir files, ~2.5M LOC)"
+repository = "https://gitlab.com/korczis/prismatic-platform"
+
+version = "3.0.0"
+
+# Professional Tooling Enhancement (2025-12-13)
+# ARCHER SUPREME - AIAD Professional Grade Indexer
+[project.tooling]
+indexer_version = "3.0.0"
+features = [
+  "comprehensive_entity_indexing",
+  "automated_cross_reference_generation",
+  "quality_scoring_validation",
+  "professional_error_handling",
+  "enterprise_grade_reporting",
+  "scalable_parallel_processing",
+  "cache_management",
+  "deterministic_output"
+]
+
+# Verified Entity Counts (2025-12-13)
+[project.entity_counts]
+agents = 282
+commands = 138
+pipelines = 37
+workflows = 21
+prompts = 14
+total = 492
+
+# Meta-Evolution Configuration (v2.0.0 - Living Intelligence Standard)
+[meta_evolution]
+version = "2.0.0"
+evolution_capability = true
+intelligence_level = 3
+recursive_depth = 5
+session_learning = true
+self_optimization = true
+
+# Meta-Evolution Agents
+agents = [
+  "meta-evolution-orchestrator.agent.md",
+  "session-pattern-analyzer.agent.md",
+  "recursive-optimizer.agent.md",
+  "capability-emergence-detector.agent.md",
+  "auto-evolution-engine.agent.md",
+  "auto-ultimate-orchestrator.agent.md"
+]
+
+# Self-Evolution Commands
+commands = [
+  "evolve.cmd.md",           # v3.0.0 with meta-evolution
+  "auto.cmd.md",             # v1.0.0 autonomous evolution engine
+  "auto-pro.cmd.md",         # v1.0.0 steroids edition with genetic/swarm/quantum
+  "auto-ultimate.cmd.md",    # v1.0.0 maximum intelligence fusion
+  "mycelialize-formal.cmd.md",  # v1.0.0 Lean4 + Prolog formal verification
+  "mycelialize-living.cmd.md"   # v1.0.0 living self-evolving intelligence
+]
+
+# Living Intelligence Capabilities
+capabilities = [
+  "self_evolution_coordination",
+  "recursive_improvement_orchestration",
+  "session_pattern_learning",
+  "intelligence_amplification",
+  "capability_emergence_detection"
+]
+
+[kernel.min_requirements]
+llm = "claude-opus-4.5"
+mcp = "1.0.0"
+capabilities = [
+  "elixir",
+  "phoenix",
+  "rust-traits",
+  "umbrella-apps",
+  "mycelial-networks"
+]
+
+[autoload]
+enabled = true
+priority = ["aiad", "claude", "agents"]
+
+[adapters]
+enabled = ["claude", "zed", "aide", "windsurf", "chatgpt"]
+
+[policies]
+quality = "policies/quality.md"
+security = "policies/security.md"
+mycelialize_no_stubs = "policies/mycelialize-no-stubs-policy.md"
+allow_bidirectional = false
+
+# MANDATORY ENFORCEMENT: Mycelialize No-Stubs Policy (2025-12-13)
+# ALL /mycelialize* commands MUST NOT introduce stubs/mocks/placeholders
+# ALL /mycelialize* commands MUST FIX any existing stubs encountered
+[policies.mycelialize_enforcement]
+id = "mycelialize-no-stubs"
+name = "Mycelialize No-Stubs Policy"
+classification = "MANDATORY"
+enforcement = "ABSOLUTE"
+effective_date = "2025-12-13"
+applies_to = [
+  "mycelialize",
+  "mycelialize-formal",
+  "mycelialize-living",
+  "mycelialize-formal.cmd",
+  "mycelialize-living.cmd"
+]
+prohibited_patterns = [
+  "# TODO:",
+  "# FIXME:",
+  "# PLACEHOLDER",
+  "# STUB",
+  ":not_implemented",
+  "raise \"not implemented\"",
+  "{:ok, %{}}",
+  "\"fake\"",
+  "\"mock\"",
+  "\"stub\"",
+  "\"placeholder\""
+]
+required_behavior = [
+  "detect_existing_stubs",
+  "fix_all_encountered_stubs",
+  "implement_complete_functionality",
+  "validate_no_new_stubs"
+]
+
+[telemetry]
+endpoints = [
+  "stdout"
+]
+
+write_back = false
+
+# RC1 Configuration
+[rc1]
+enabled = true
+execution_matrix = "pipelines/rc1-execution.pipe.md"
+orchestrator = "commands/rc1-orchestrate.cmd.md"
+validation_policy = "policies/epistemic-validation.md"
+target_readiness = "100%"
+current_readiness = "97%"
+estimated_duration = "9 days"
+average_roc_score = 9.1
+
+# RC1 Specialized Agents
+agents = [
+  "epistemic-graph-specialist.agent.md",
+  "society-coordinator.agent.md",
+  "formal-reasoning-specialist.agent.md",
+  "repair-society-coordinator.agent.md",
+  "ui-flowbite-specialist.agent.md",
+  "telemetry-specialist.agent.md",
+  "release-coordinator.agent.md",
+  "billing-integration-specialist.agent.md"
+]
+
+# RC1 Strategic Objectives
+objectives = [
+  "epistemic_graph_decay",
+  "coherence_audit_repair",
+  "repair_society_integration",
+  "blackboard_ir_ui_crosslink",
+  "lean4_prolog_bridges",
+  "societies_decision_viz",
+  "stripe_redix_integration",
+  "telemetry_enrichment",
+  "aiad_self_audit",
+  "rc1_freeze_release"
+]
+
+# GitLab Integration Configuration
+[gitlab]
+enabled = true
+integration_agents = [
+  "gitlab-ci-specialist.agent.md",
+  "gitlab-mr-specialist.agent.md",
+  "gitlab-api-specialist.agent.md",
+  "gitlab-security-specialist.agent.md"
+]
+workflows = [
+  "gitlab-integration.workflow.md"
+]
+commands = [
+  "gitlab-ci.cmd.md",
+  "gitlab-mr.cmd.md",
+  "gitlab-api.cmd.md"
+]
+
+# Prismatic-specific configuration
+[prismatic]
+agent_registry = ".claude/AGENT_REGISTRY.md"
+command_registry = ".claude/COMMAND_REGISTRY.md"
+mcp_servers = ".claude/mcp-servers.json"
+session_context = ".claude/session-context"
+gitlab_ci_config = ".gitlab-ci.yml"
+gitlab_templates = ".gitlab-ci/"
+github_workflows = ".github/workflows/"
+
+# Unified CI/CD Tooling Integration (NEW - 2025-11-29)
+[tools.cicd_unified]
+name = "Unified CI/CD Workflow"
+version = "1.0.0"
+description = "Canonical command delegation across local development, Git hooks, and CI pipelines"
+category = "devops"
+enabled = true
+
+# CI/CD Capabilities
+capabilities = [
+  "cicd.status",         # Show workflow status across all systems
+  "cicd.validate",       # Validate canonical command alignment
+  "cicd.repair",         # Repair misalignment between systems
+  "cicd.hooks_install",  # Install Git hooks using core.hooksPath
+  "cicd.precommit",      # Run canonical precommit checks
+  "cicd.ci",             # Run canonical CI checks
+  "cicd.sync",           # Sync workflow definitions across systems
+  "cicd.diagnose"        # Full diagnostic of CI/CD infrastructure
+]
+
+# Canonical Commands
+[tools.cicd_unified.canonical]
+precommit = "mix check.precommit"
+ci = "mix check.ci"
+fast = "mix check.fast"
+strict = "mix check.strict"
+
+# Canonical Command Definitions
+[tools.cicd_unified.canonical.definitions]
+precommit_steps = [
+  "format --check-formatted",
+  "compile --warnings-as-errors --force",
+  "credo --strict",
+  "test"
+]
+ci_steps = [
+  "format --check-formatted",
+  "compile --warnings-as-errors --force",
+  "credo --strict",
+  "test --cover",
+  "audit"
+]
+
+# Integration Points
+[tools.cicd_unified.integration]
+mix_aliases = "mix.exs"
+justfile = "Justfile"
+git_hooks = ".githooks/"
+gitlab_ci = ".gitlab-ci.yml"
+gitlab_templates = ".gitlab-ci/"
+github_actions = ".github/workflows/"
+cli_reference = "docs/guides/development/CLI-CHEATSHEET.md"
+
+# Quality Gates
+[tools.cicd_unified.quality]
+enabled = true
+zero_warnings = true
+credo_strict = true
+format_check = true
+test_coverage = 95
+audit_required = true
+
+# Agents
+[tools.cicd_unified.agents]
+primary = "cicd-tooling-specialist.agent.md"
+support = [
+  "gitlab-ci-specialist.agent.md",
+  "deployment-commander.agent.md"
+]
+
+# Commands
+[tools.cicd_unified.commands]
+enabled = true
+command_file = ".aiad/commands/cicd-unified.cmd.md"
+integration = "unified-orchestrator"
+
+# Metrics (from unification session)
+[tools.cicd_unified.metrics]
+gitlab_ci_reduction = "77%"
+github_actions_reduction = "55%"
+git_hooks_reduction = "84%"
+total_loc_before = 8228
+total_loc_after = 3164
+consistency_improvement = "100%"
+
+# ADR (Architecture Decision Records) Integration
+[tools.adr]
+name = "Architecture Decision Records"
+version = "1.0.0"
+description = "Living decision intelligence system with automated creation, validation, and impact analysis"
+category = "governance"
+enabled = true
+
+# ADR Capabilities
+capabilities = [
+  "adr.create",      # Create new ADRs with standardized templates
+  "adr.list",        # List ADRs with filtering and search
+  "adr.validate",    # Validate ADR completeness and compliance
+  "adr.status",      # Update ADR status with transition validation
+  "adr.impact",      # Track decision impact on codebase
+  "adr.report",      # Generate ADR summary reports
+  "adr.search",      # Search ADRs by content, tags, agents, commands
+  "adr.analyze"      # Analyze cross-references and dependencies
+]
+
+# ADR Storage Configuration
+[tools.adr.storage]
+database = "PostgreSQL"  # Primary storage
+cache = "ETS"            # Fast lookup cache
+search = "Meilisearch"   # Full-text search
+path = "docs/adr/"       # Markdown file location
+
+# ADR Quality Gates
+[tools.adr.quality]
+enabled = true
+enforce_completeness = true      # Require minimum completeness score
+minimum_score = 70               # 0-100 completeness threshold
+require_reviewers = true         # Must have at least one reviewer
+require_cross_references = true  # Must link to affected agents/commands
+block_on_violations = true       # Block commits if validation fails
+
+# ADR Cross-Reference Configuration
+[tools.adr.cross_references]
+enabled = true
+track_agents = true              # Link ADRs to affected agents
+track_commands = true            # Link ADRs to affected commands
+track_modules = true             # Link ADRs to Elixir modules
+auto_detect = true               # Automatically detect cross-references
+
+# ADR Impact Tracking
+[tools.adr.impact]
+enabled = true
+baseline_on_create = true        # Create baseline metrics on ADR creation
+track_code_changes = true        # Monitor files affected by decision
+track_test_coverage = true       # Monitor test coverage changes
+track_performance = true         # Monitor performance metrics
+retention_days = 365             # Keep impact data for 1 year
+
+# ADR CLI Integration
+[tools.adr.cli]
+tasks = [
+  "mix adr.create",
+  "mix adr.list",
+  "mix adr.validate",
+  "mix adr.status",
+  "mix adr.impact",
+  "mix adr.report"
+]
+
+# ADR Agents
+[tools.adr.agents]
+specialists = [
+  "adr-specialist.agent.md",
+  "architecture-review-specialist.agent.md"
+]
+
+# ADR Slash Command
+[tools.adr.commands]
+enabled = true
+command_file = ".claude/commands/adr.md"
+integration = "unified-orchestrator"
+
+# Compression Integration (Context Management)
+[tools.compression]
+name = "Document Compression"
+version = "1.0.0"
+description = "Multi-level document compression with guaranteed information retention"
+category = "documentation"
+enabled = true
+
+# Compression Capabilities
+capabilities = [
+  "compress.light",      # 2:1 compression ratio, ~95% retention
+  "compress.medium",     # 5:1 compression ratio, ~90% retention
+  "compress.heavy",      # 10:1 compression ratio, ~85% retention
+  "compress.extreme",    # 20:1 compression ratio, ~80% retention
+  "compress.batch",      # Batch compression with parallel processing
+  "compress.estimate",   # Pre-compression size and retention estimation
+  "compress.self"        # Self-referential compression (dogfooding)
+]
+
+# Compression Quality Gates
+[tools.compression.quality]
+enabled = true
+minimum_retention = 80.0              # Minimum information retention percentage
+max_processing_time_ms = 500          # Maximum processing time for 50KB documents
+compression_ratio_tolerance = 10.0    # Acceptable deviation from target ratio (%)
+enforce_validation = true             # Fail if quality gates not met
+
+# Compression Storage Configuration
+[tools.compression.storage]
+output_path = ".claude/compressed/"   # Default output location
+preserve_metadata = true              # Include compression metadata
+track_history = true                  # Track compression history
+
+# Compression Performance
+[tools.compression.performance]
+parallel_batch = true                 # Enable parallel batch processing
+max_concurrency = 4                   # Maximum parallel compression tasks
+streaming_threshold_mb = 10           # Use streaming for files >10MB
+
+# Compression Levels Configuration
+[tools.compression.levels]
+light = { ratio = 2.0, retention = 95.0, speed = "fast" }
+medium = { ratio = 5.0, retention = 90.0, speed = "moderate" }
+heavy = { ratio = 10.0, retention = 85.0, speed = "moderate" }
+extreme = { ratio = 20.0, retention = 80.0, speed = "slow" }
+
+# Compression CLI Integration
+[tools.compression.cli]
+tasks = [
+  "mix compress",
+  "mix compress.batch",
+  "mix compress.estimate",
+  "mix compress.validate"
+]
+
+# Compression Agents
+[tools.compression.agents]
+specialists = [
+  "compressor.agent.md"
+]
+
+# Compression Slash Command
+[tools.compression.commands]
+enabled = true
+command_file = ".aiad/commands/compress.cmd.md"
+integration = "unified-orchestrator"
+self_referential = true
+
+# IR/PVM Integration (Information Retrieval/Platform Virtual Machine)
+[tools.ir_pvm]
+name = "IR/PVM Engine"
+version = "1.0.0"
+description = "Information Retrieval and Platform Virtual Machine for DAG-based workflow execution with LLM integration"
+category = "execution"
+enabled = true
+
+# IR/PVM Core Capabilities
+capabilities = [
+  "ir.generate",         # Generate IR from natural language descriptions
+  "ir.validate",         # Validate IR syntax, semantics, and optimization
+  "ir.lint",             # Advanced linting with performance suggestions
+  "pvm.compile",         # Compile IR to PVM bytecode with optimization
+  "pvm.execute",         # Execute PVM programs with fault tolerance
+  "pvm.trace",           # Real-time execution tracing and debugging
+  "ir.benchmark",        # Performance benchmarking and profiling
+  "mycelium.orchestrate" # Multi-agent workflow orchestration
+]
+
+# IR/PVM Performance Configuration
+[tools.ir_pvm.performance]
+enabled = true
+instruction_dispatch_optimization = true    # Enable optimized dispatch table
+fault_classification_cache = true           # Pre-compile fault patterns
+custom_json_encoder = true                  # Use optimized serialization
+single_pass_validation = true               # Combine validation passes
+parallel_execution_threshold = 10           # Enable parallel execution for 10+ instructions
+
+# IR/PVM Quality Gates
+[tools.ir_pvm.quality]
+enabled = true
+enforce_dag_validation = true               # Ensure DAG properties (no cycles)
+require_type_safety = true                  # Enforce type checking on all operations
+memory_safety_checks = true                 # Prevent memory leaks and unsafe operations
+performance_benchmarks = true               # Fail if performance regression detected
+test_coverage_minimum = 90.0                # Minimum test coverage percentage
+
+# IR/PVM Storage Configuration
+[tools.ir_pvm.storage]
+compiled_cache_enabled = true               # Cache compiled PVM programs
+cache_ttl_hours = 24                        # Cache time-to-live
+persistence_adapter = "ETS"                 # Primary storage adapter
+blackboard_integration = true               # Enable MCP blackboard coordination
+
+# IR/PVM LLM Integration
+[tools.ir_pvm.llm]
+enabled = true
+providers = ["claude", "gpt4", "ollama", "lm_studio", "openrouter"]
+default_provider = "claude"
+generation_timeout_ms = 30000               # 30 second timeout for IR generation
+validation_enabled = true                   # Validate LLM-generated IR
+optimization_level = "aggressive"           # IR optimization level
+
+# IR/PVM CLI Integration
+[tools.ir_pvm.cli]
+tasks = [
+  "mix ir.generate",
+  "mix ir.validate",
+  "mix ir.lint",
+  "mix pvm.compile",
+  "mix pvm.execute",
+  "mix pvm.trace",
+  "mix ir.benchmark"
+]
+
+# IR/PVM Agents
+[tools.ir_pvm.agents]
+specialists = [
+  "ir-generator.agent.md",
+  "ir-validator.agent.md",
+  "ir-linter.agent.md",
+  "pvm-compiler.agent.md",
+  "pvm-executor.agent.md",
+  "ir-pvm-profiler.agent.md",
+  "pvm-tracer.agent.md"
+]
+
+# IR/PVM Slash Commands
+[tools.ir_pvm.commands]
+enabled = true
+commands = [
+  "ir-generate.cmd.md",
+  "ir-validate.cmd.md",
+  "ir-lint.cmd.md",
+  "pvm-compile.cmd.md",
+  "pvm-execute.cmd.md",
+  "pvm-trace.cmd.md",
+  "ir-benchmark.cmd.md",
+  "ir-examples.cmd.md"
+]
+integration = "unified-orchestrator"
+
+# IR/PVM Mycelium Integration
+[tools.ir_pvm.mycelium]
+enabled = true
+orchestration_patterns = [
+  "sequential_execution",
+  "parallel_execution",
+  "conditional_branching",
+  "loop_execution",
+  "error_recovery"
+]
+agent_coordination = true                    # Enable multi-agent coordination
+blackboard_state_sharing = true             # Share execution state via MCP blackboard
+distributed_execution = false               # Disabled for v1.0, planned for v2.0
+
+# Regression Prevention Integration (NEW - 2025-11-24)
+[tools.regression_prevention]
+name = "Regression Prevention"
+version = "1.0.0"
+description = "Custom Credo checks preventing 700+ historical violations based on git analysis"
+category = "quality"
+enabled = true
+
+# Regression Prevention Capabilities
+capabilities = [
+  "regression.check_all",          # Run all 25 checks
+  "regression.check_critical",      # P0 critical checks (6)
+  "regression.check_high",          # P0 + P1 checks (11)
+  "regression.check_medium",        # P0 + P1 + P2 checks (18)
+  "regression.analyze_history",     # Git history analysis
+  "regression.generate_report",     # Violation reporting
+  "regression.track_qdp"           # Quality debt point tracking
+]
+
+# Regression Check Configuration
+[tools.regression_prevention.checks]
+total_checks = 25
+p0_critical = 6
+p1_high = 5
+p2_medium = 7
+p3_low = 7
+historical_violations_prevented = 700
+
+# Integration Points
+[tools.regression_prevention.integration]
+quality_gates = true              # Integrated with mix quality.gates
+pre_commit_hooks = true           # Pre-commit validation enabled
+ci_cd_pipeline = true             # CI/CD validation enabled
+mcp_tools = true                  # MCP blackboard integration
+credo_strict = true               # Part of mix credo --strict
+
+# Quality Gates Configuration
+[tools.regression_prevention.quality]
+enabled = true
+enforce_p0_checks = true          # P0 violations block commits
+enforce_p1_checks = true          # P1 violations block commits
+allow_p2_warnings = true          # P2 generates warnings
+allow_p3_warnings = true          # P3 generates warnings
+historical_context = true         # Include git history in reports
+
+# Historical Analysis Configuration
+[tools.regression_prevention.history]
+commits_analyzed = 500
+violation_patterns_identified = 26
+archer_supreme_waves = 24
+total_sleep_violations = 700
+total_atom_violations = 413
+total_datetime_bugs = 13
+total_unsafe_map_access = 8773
+unsafe_map_access_eliminated = 414
+
+# Performance Metrics
+[tools.regression_prevention.performance]
+execution_time_ms = 2500          # ~2.5s for all 25 checks
+per_check_time_ms = 100           # <100ms per check
+false_positive_rate = 0.02        # <2% false positives
+coverage_rate = 1.0               # 100% of historical patterns
+prevention_success_rate = 0.98    # 98%+ prevention success
+
+# CLI Integration
+[tools.regression_prevention.cli]
+tasks = [
+  "mix credo --checks-with-tag regression",
+  "mix quality.gates",
+  "mix regression.analyze",
+  "mix regression.report"
+]
+
+# Agents
+[tools.regression_prevention.agents]
+specialists = [
+  "regression-prevention-specialist.agent.md",
+  "quality-debt-analyzer.agent.md"
+]
+
+# Slash Command
+[tools.regression_prevention.commands]
+enabled = true
+command_file = ".aiad/commands/regression-check.cmd.md"
+integration = "unified-orchestrator"
+
+# Mycelial Network Integration (NEW - 2025-11-27)
+[tools.mycelial_networks]
+name = "Mycelial Networks"
+version = "1.0.0"
+description = "Biological-inspired pattern propagation, emergence detection, network healing, and evolutionary development patterns"
+category = "development"
+enabled = true
+
+# Mycelial Network Capabilities
+capabilities = [
+  "mycelial.propagate",         # Pattern propagation across domains
+  "mycelial.analyze",           # Emergence detection and analysis
+  "mycelial.connect",           # Network connection establishment
+  "mycelial.heal",              # Network healing and optimization
+  "mycelial.evolve",            # Evolutionary improvement cycles
+  "mycelial.status",            # Network health monitoring
+  "mycelial.cross_pollinate",   # Cross-domain knowledge transfer
+  "mycelial.quality_analyze"    # Pattern quality analysis
+]
+
+# Mycelial Network Performance
+[tools.mycelial_networks.performance]
+pattern_throughput = "500,000 patterns/sec"
+encoding_latency_ms = 5
+routing_latency_ms = 2
+healing_latency_ms = 100
+emergence_detection_ms = 50
+network_healing_ms = 100
+memory_efficiency = "95%"
+
+# Mycelial Network Quality Gates
+[tools.mycelial_networks.quality]
+enabled = true
+minimum_pattern_confidence = 0.7
+network_connectivity_threshold = 0.95
+propagation_success_rate = 0.90
+zero_regressions = true
+telemetry_capture = true
+
+# Mycelial Agents Configuration
+[tools.mycelial_networks.agents]
+coordinator = "mycelial-network-coordinator.agent.md"
+specialists = [
+  "pattern-propagator-specialist.agent.md",
+  "emergence-detector-specialist.agent.md",
+  "mycelial-healer-specialist.agent.md",
+  "cross-pollination-specialist.agent.md",
+  "mycelial-evolution-specialist.agent.md",
+  "network-health-monitor.agent.md",
+  "pattern-quality-analyst.agent.md"
+]
+total_agents = 8
+
+# Mycelial Domain Compatibility
+[tools.mycelial_networks.domains]
+osint_nabla = 0.85
+osint_catch = 0.90
+nabla_catch = 0.80
+societies_all = 0.75
+storage_web = 0.92
+agents_all = 0.70
+
+# Mycelial Integration Points
+[tools.mycelial_networks.integration]
+mcp_blackboard = true
+phoenix_pubsub = true
+genStage_flow = true
+broadway = true
+telemetry = true
+cross_editor = true
+
+# Mycelial CLI Integration
+[tools.mycelial_networks.cli]
+tasks = [
+  "mix mycelialize status",
+  "mix mycelialize propagate",
+  "mix mycelialize analyze",
+  "mix mycelialize heal",
+  "mix mycelialize evolve"
+]
+
+# Mycelial Slash Commands
+[tools.mycelial_networks.commands]
+enabled = true
+command_file = ".aiad/commands/mycelialize.cmd.md"
+integration = "unified-orchestrator"
+
+# Mycelial Workflows
+[tools.mycelial_networks.workflows]
+propagation = "mycelial-propagation.workflow.md"
+healing = "mycelial-healing.workflow.md"
+evolution = "mycelial-evolution.workflow.md"
+cross_pollination = "mycelial-cross-pollination.workflow.md"
+
+# Mycelial Telemetry Events
+[tools.mycelial_networks.telemetry_events]
+pattern_propagated = "[:prismatic, :mycelium, :pattern, :propagated]"
+network_healed = "[:prismatic, :mycelium, :network, :healed]"
+emergence_detected = "[:prismatic, :mycelium, :emergence, :detected]"
+evolution_completed = "[:prismatic, :mycelium, :evolution, :completed]"
+
+# CASCADE Quality Enhancement Integration (NEW - 2025-11-30)
+[tools.cascade_quality]
+name = "CASCADE Quality Enhancement"
+version = "2.0.0"
+description = "Systematic quality debt elimination through CASCADE pattern strikes with zero-regression guarantee"
+category = "quality_assurance"
+enabled = true
+
+# CASCADE Core Capabilities
+capabilities = [
+  "cascade.detect",          # Pattern-based quality debt detection
+  "cascade.plan",            # Systematic elimination planning
+  "cascade.strike",          # Targeted file elimination
+  "cascade.eliminate",       # Multi-file elimination campaigns
+  "cascade.verify",          # Safety and impact verification
+  "cascade.report",          # Comprehensive reporting
+  "cascade.propagate",       # Cross-domain pattern propagation
+  "cascade.prevent"          # Regression prevention integration
+]
+
+# CASCADE Pattern Types
+[tools.cascade_quality.patterns]
+primary = ["unsafe_map_access", "string_to_atom", "process_sleep"]
+secondary = ["guard_violations", "datetime_precision", "nil_access"]
+total_historical_coverage = 700
+archer_supreme_eliminated = 88
+elimination_rate = "61%"
+
+# CASCADE Safety Standards
+[tools.cascade_quality.safety]
+enabled = true
+zero_regression_policy = true
+compilation_safety = true
+test_preservation = true
+performance_neutrality = true
+automatic_rollback = true
+
+# CASCADE Detection Configuration
+[tools.cascade_quality.detection]
+minimum_concentration = 3
+high_priority_threshold = 8
+critical_priority_threshold = 15
+pattern_clustering = true
+impact_analysis = true
+
+# CASCADE Quality Gates
+[tools.cascade_quality.quality_gates]
+enabled = true
+enforce_zero_regression = true
+block_on_violations = true
+pre_commit_integration = true
+ci_cd_integration = true
+merge_request_gates = true
+
+# CASCADE Performance
+[tools.cascade_quality.performance]
+elimination_rate_per_strike = 11
+verification_time_per_file_ms = 120000  # 2 minutes max
+safety_guarantee = 100.0
+production_impact = "massive_stability_improvement"
+
+# CASCADE Integration Points
+[tools.cascade_quality.integration]
+quality_gates = true
+regression_prevention = true
+mycelial_propagation = true
+archer_supreme_coordination = true
+mendel_genetic_ops = false  # v3.0 feature
+cross_editor_support = true
+
+# CASCADE CLI Integration
+[tools.cascade_quality.cli]
+tasks = [
+  "mix cascade.detect",
+  "mix cascade.plan",
+  "mix cascade.strike",
+  "mix cascade.eliminate",
+  "mix cascade.verify",
+  "mix cascade.report"
+]
+
+# CASCADE Agents
+[tools.cascade_quality.agents]
+primary = "cascade-quality-specialist.agent.md"
+support = [
+  "archer-supreme.agent.md",
+  "regression-prevention-specialist.agent.md",
+  "quality-debt-analyzer.agent.md"
+]
+
+# CASCADE Commands
+[tools.cascade_quality.commands]
+enabled = true
+command_file = ".aiad/commands/cascade.cmd.md"
+integration = "unified-orchestrator"
+
+# CASCADE Workflows
+[tools.cascade_quality.workflows]
+enabled = true
+workflow_file = ".aiad/workflows/cascade-quality-improvement.workflow.md"
+integration = "mycelial-propagation"
+
+# CASCADE Policies
+[tools.cascade_quality.policies]
+enabled = true
+policy_file = ".aiad/policies/cascade-quality.md"
+enforcement_level = "mandatory"
+compliance_required = true
+
+# CASCADE Historical Success (ARCHER SUPREME Foundation)
+[tools.cascade_quality.historical_success]
+founding_session = "2025-11-30-archer-supreme-cascade-elimination"
+violations_eliminated = 88
+files_hardened = 8
+pattern_types_established = 5
+safety_record = "100% zero regression"
+production_impact = "88 potential crashes prevented"
+
+# CASCADE Pattern Library
+[tools.cascade_quality.pattern_library]
+established_patterns = 5
+simple_map_access = { pattern = "map[key] -> Map.get(map, key)", safety = 100.0 }
+default_value = { pattern = "map[key] || default -> Map.get(map, key, default)", safety = 100.0 }
+dual_key_compatibility = { pattern = "atom/string key handling", safety = 100.0 }
+test_assertions = { pattern = "safe test data access", safety = 100.0 }
+nested_access = { pattern = "safe nested map navigation", safety = 100.0 }
+
+# CASCADE Evolution Integration
+[tools.cascade_quality.evolution]
+version_tracking = true
+pattern_evolution = true
+success_metrics = true
+cross_domain_propagation = true
+genetic_optimization = false  # v3.0 planned
+mycelial_enhancement = true
+
+# CASCADE Telemetry Events
+[tools.cascade_quality.telemetry_events]
+opportunity_detected = "[:prismatic, :cascade, :opportunity, :detected]"
+strike_executed = "[:prismatic, :cascade, :strike, :executed]"
+file_hardened = "[:prismatic, :cascade, :file, :hardened]"
+safety_verified = "[:prismatic, :cascade, :safety, :verified]"
+pattern_propagated = "[:prismatic, :cascade, :pattern, :propagated]"
+session_completed = "[:prismatic, :cascade, :session, :completed]"
+
+# Session Compression Integration (NEW - 2025-12-11)
+[tools.session_compression]
+name = "Session Context Compression"
+version = "1.0.0"
+description = "Advanced session context compression with pattern detection, knowledge extraction, and cross-session intelligence"
+category = "session-management"
+enabled = true
+
+# Session Compression Core Capabilities
+capabilities = [
+  "session.compress",            # Compress individual sessions
+  "session.compress_batch",      # Batch compression with parallel processing
+  "session.compress_auto",       # Auto-level selection based on analysis
+  "session.pattern_detect",      # Cross-session pattern detection
+  "session.knowledge_extract",   # Knowledge graph integration
+  "session.restore_validate",    # Restoration capability validation
+  "session.intelligence_only",   # Intelligence extraction without compression
+  "session.archive_prepare"      # Archive preparation for old sessions
+]
+
+# Session Compression Levels
+[tools.session_compression.levels]
+light = { ratio = 2.0, retention = 95.0, use_case = "recent_sessions" }
+medium = { ratio = 5.0, retention = 90.0, use_case = "standard_archival" }
+heavy = { ratio = 10.0, retention = 85.0, use_case = "older_sessions" }
+extreme = { ratio = 20.0, retention = 80.0, use_case = "maximum_compression" }
+intelligence = { ratio = 8.0, retention = 92.0, use_case = "pattern_preserving" }
+
+# Session Compression Quality Gates
+[tools.session_compression.quality]
+enabled = true
+minimum_retention = 85.0              # Minimum information retention percentage
+max_processing_time_ms = 2000         # Maximum processing time per session
+compression_ratio_tolerance = 15.0    # Acceptable deviation from target ratio (%)
+restoration_integrity = 100.0         # 100% restoration capability required
+pattern_detection_accuracy = 90.0     # Minimum pattern detection accuracy
+
+# Session Compression Auto-Level Selection
+[tools.session_compression.auto_selection]
+enabled = true
+age_weight = 0.30
+knowledge_value_weight = 0.25
+reference_count_weight = 0.20
+content_density_weight = 0.25
+
+# Auto-level rules by session age
+[tools.session_compression.auto_selection.rules]
+days_7 = "light"
+days_30 = "medium"
+days_60 = "heavy"
+days_90 = "extreme"
+high_knowledge_value = "intelligence"
+
+# Session Compression Pattern Detection
+[tools.session_compression.pattern_detection]
+enabled = true
+pattern_types = [
+  "success_patterns",
+  "quality_debt_patterns",
+  "agent_deployment_patterns",
+  "technical_achievement_patterns",
+  "decision_patterns"
+]
+min_confidence = 0.7
+deduplicate_against_library = true
+
+# Session Compression Knowledge Integration
+[tools.session_compression.knowledge_integration]
+enabled = true
+targets = [
+  "knowledge_graph",
+  "pattern_library",
+  "decision_registry",
+  "achievement_catalog"
+]
+
+# Session Compression Performance
+[tools.session_compression.performance]
+parallel_batch = true
+max_workers = 4
+streaming_threshold_mb = 5
+
+# Session Compression Storage
+[tools.session_compression.storage]
+compressed_output = ".claude/compressed/sessions/"
+reports_output = ".claude/reports/session-compression/"
+patterns_output = ".claude/pattern-library/extracted/"
+archive_output = ".claude/archive/sessions/"
+
+# Session Compression CLI Integration
+[tools.session_compression.cli]
+tasks = [
+  "mix session.compress",
+  "mix session.compress_batch",
+  "mix session.intelligence",
+  "mix session.patterns",
+  "mix session.archive"
+]
+
+# Session Compression Agents
+[tools.session_compression.agents]
+primary = "session-compressor-specialist.agent.md"
+support = [
+  "compressor.agent.md",
+  "context-preservation-specialist.agent.md",
+  "pattern-quality-analyst.agent.md"
+]
+
+# Session Compression Commands
+[tools.session_compression.commands]
+enabled = true
+command_file = ".aiad/commands/session-compress.cmd.md"
+integration = "unified-orchestrator"
+
+# Session Compression Pipeline
+[tools.session_compression.pipeline]
+enabled = true
+pipeline_file = ".aiad/pipelines/session-compression.pipe.md"
+schedule = "0 3 * * *"  # Daily at 3 AM UTC
+automatic = true
+
+# Session Compression Integration Points
+[tools.session_compression.integration]
+mcp_blackboard = true
+mycelial_network = true
+unified_orchestrator = true
+quality_gates = true
+context_preservation = true
+
+# Session Compression Telemetry Events
+[tools.session_compression.telemetry_events]
+compression_started = "[:prismatic, :session_compressor, :compression, :started]"
+compression_completed = "[:prismatic, :session_compressor, :compression, :completed]"
+pattern_detected = "[:prismatic, :session_compressor, :pattern, :detected]"
+knowledge_integrated = "[:prismatic, :session_compressor, :knowledge, :integrated]"
+restoration_validated = "[:prismatic, :session_compressor, :restoration, :validated]"
+
+# Session Compression Session Origin
+[tools.session_compression.session]
+created = "2025-12-11"
+mission = "ARCHER SUPREME - Session Compressor AIAD Integration"
+classification = "COSMIC_CLEARANCE"
+authority = "SESSION_INTELLIGENCE"
+description = "Complete AIAD ecosystem integration for session compression with pattern detection, knowledge extraction, and cross-session intelligence"
+
+# Czech Legal Intelligence Integration (NEW - 2025-11-30)
+[tools.czech_legal_intelligence]
+name = "Czech Legal Intelligence"
+version = "1.0.0"
+description = "Entity extraction from Czech legal documents, court bulletins, and official publications"
+category = "osint"
+enabled = true
+
+# Core Capabilities
+capabilities = [
+  "entity_extraction.regex",      # Pattern-based extraction
+  "entity_extraction.llm",        # LLM semantic enrichment
+  "entity_extraction.ner",        # Local NER (Bumblebee)
+  "pdf_extraction",               # PDF text extraction
+  "flow_streaming",               # GenStage/Flow processing
+  "meilisearch_indexing",         # Full-text search indexing
+  "oban_background_jobs"          # Background crawling
+]
+
+# Supported Entity Types
+[tools.czech_legal_intelligence.entities]
+persons = { titles = ["Mgr.", "JUDr.", "Ing.", "PhDr.", "MUDr.", "RNDr.", "doc.", "prof."] }
+companies = { legal_forms = ["s.r.o.", "a.s.", "k.s.", "v.o.s.", "z.s.", "z.ú."] }
+identifiers = ["IČO", "DIČ", "case_numbers"]
+locations = ["addresses", "psc", "cities"]
+dates = ["czech_format", "iso_format"]
+
+# Data Sources
+[tools.czech_legal_intelligence.sources]
+infodeska = { url = "https://infodeska.justice.cz", status = "active" }
+ares = { url = "https://ares.gov.cz", status = "planned" }
+justice_cz = { url = "https://www.justice.cz", status = "planned" }
+
+# Agents
+[tools.czech_legal_intelligence.agents]
+primary = "czech-legal-extraction-specialist.agent.md"
+support = [
+  "czech-republic-supreme-commander.agent.md",
+  "district-court-specialist.agent.md",
+  "regional-court-specialist.agent.md"
+]
+
+# Implementation
+[tools.czech_legal_intelligence.implementation]
+app = "prismatic_czech_courts"
+modules = [
+  "EntityExtractor",
+  "LLMEntityExtractor",
+  "LocalNERExtractor",
+  "PDFExtractor",
+  "InfoDeskaCrawlerJob"
+]
+loc_added = 1720
+
+# Session Origin
+[tools.czech_legal_intelligence.session]
+created = "2025-11-30"
+commit = "8d2b08d44"
+description = "InfoDeska extraction pipeline evolution"
+
+# ChatGPT Integration Ecosystem (NEW - 2025-12-05)
+[tools.chatgpt_integration]
+name = "ChatGPT Integration Ecosystem"
+version = "1.0.0"
+description = "Revolutionary ChatGPT integration for AI-assisted development with mycelial coordination"
+category = "ai_integration"
+enabled = true
+
+# ChatGPT Core Capabilities
+capabilities = [
+  "chatgpt.pack",              # Intelligent archive creation for ChatGPT
+  "chatgpt.consult",           # Strategic consultation initiation
+  "chatgpt.sync",              # Project synchronization and management
+  "chatgpt.workflow",          # Multi-step workflow orchestration
+  "chatgpt.archive_optimize",  # Archive optimization for AI consumption
+  "chatgpt.context_manage",    # Context preparation and optimization
+  "chatgpt.project_lifecycle", # Complete project lifecycle management
+  "chatgpt.outcome_synthesis"  # Outcome processing and knowledge integration
+]
+
+# ChatGPT Agent Ecosystem
+[tools.chatgpt_integration.agents]
+coordinator = "chatgpt-integration-commander.agent.md"
+specialists = [
+  "chatgpt-archive-specialist.agent.md",
+  "chatgpt-consultation-coordinator.agent.md",
+  "chatgpt-project-manager.agent.md",
+  "chatgpt-workflow-orchestrator.agent.md"
+]
+total_agents = 5
+
+# ChatGPT Slash Commands
+[tools.chatgpt_integration.commands]
+enabled = true
+commands = [
+  "chatgpt-pack.cmd.md",
+  "chatgpt-consult.cmd.md",
+  "chatgpt-sync.cmd.md",
+  "chatgpt-workflow.cmd.md"
+]
+integration = "unified-orchestrator"
+
+# ChatGPT Workflow Templates
+[tools.chatgpt_integration.workflows]
+rapid = { duration = "5-30 min", context = "minimal", mode = "immediate" }
+architecture = { duration = "2-8 hours", context = "comprehensive", mode = "strategic" }
+implementation = { duration = "1-3 weeks", context = "iterative", mode = "continuous" }
+problem_solving = { duration = "30 min - 8 hours", context = "diagnostic", mode = "systematic" }
+strategic = { duration = "1-3 days", context = "business+technical", mode = "high-level" }
+custom = { duration = "variable", context = "configurable", mode = "flexible" }
+
+# ChatGPT Mycelial Flow Integration
+[tools.chatgpt_integration.mycelial]
+enabled = true
+flow = "chatgpt-consultation-flow.flow.md"
+stages = [
+  "preparation",
+  "context_optimization",
+  "consultation_execution",
+  "outcome_synthesis",
+  "knowledge_integration"
+]
+event_coordination = true
+distributed_coordination = true
+
+# ChatGPT Archive Configuration
+[tools.chatgpt_integration.archive]
+script = "scripts/pack-sources.sh"
+mix_task = "mix context.chatgpt"
+default_target_size = "400MB"
+max_size = "512MB"
+compression = "high"
+modes = ["standard", "fast", "full", "incremental"]
+focus_options = ["documentation", "source", "architecture", "balanced"]
+
+# ChatGPT Consultation Types
+[tools.chatgpt_integration.consultation_types]
+architecture = { context = "comprehensive", duration = "extended", focus = "strategic" }
+code_review = { context = "focused", duration = "moderate", focus = "quality" }
+problem_solving = { context = "diagnostic", duration = "intensive", focus = "resolution" }
+planning = { context = "comprehensive", duration = "extended", focus = "roadmap" }
+general = { context = "balanced", duration = "standard", focus = "advisory" }
+
+# ChatGPT Quality Gates
+[tools.chatgpt_integration.quality]
+enabled = true
+archive_validation = true
+context_optimization = true
+consultation_quality_assessment = true
+outcome_validation = true
+knowledge_integration_verification = true
+
+# ChatGPT Performance
+[tools.chatgpt_integration.performance]
+archive_creation_time_max_ms = 300000  # 5 minutes max
+sync_incremental_time_max_ms = 60000   # 1 minute max
+context_optimization_efficiency = 0.95
+consultation_quality_threshold = 0.85
+
+# ChatGPT Integration Points
+[tools.chatgpt_integration.integration]
+mcp_blackboard = true
+mycelial_network = true
+unified_orchestrator = true
+llm_routing = true
+knowledge_base = true
+quality_gates = true
+
+# ChatGPT CLI Integration
+[tools.chatgpt_integration.cli]
+tasks = [
+  "mix context.chatgpt",
+  "mix chatgpt.pack",
+  "mix chatgpt.sync",
+  "mix chatgpt.status"
+]
+
+# ChatGPT Fragments
+[tools.chatgpt_integration.fragments]
+enabled = true
+patterns_file = ".claude/fragments/chatgpt-integration-patterns.md"
+templates_included = true
+
+# ChatGPT Session Origin
+[tools.chatgpt_integration.session]
+created = "2025-12-05"
+mission = "ARCHER SUPREME - ChatGPT Integration"
+classification = "COSMIC CLEARANCE"
+description = "Revolutionary ChatGPT integration ecosystem with mycelial coordination"
+
+# SEADF - Self-Evolving Autonomous Development Framework (NEW - 2025-12-11)
+[tools.seadf]
+name = "SEADF - Self-Evolving Autonomous Development Framework"
+version = "1.0.0"
+description = "Revolutionary autonomous development framework providing endless self-evolution capabilities with 100/100 quality preservation"
+category = "autonomous_development"
+enabled = true
+
+# SEADF Core Subsystems (6 implemented)
+[tools.seadf.subsystems]
+scanner = "Autonomous Improvement Detection Engine (AIDE)"
+pipeline = "Self-Executing Enhancement Pipeline (SEEP)"
+quality_guardian = "Self-Healing Quality Maintenance (SHQM)"
+knowledge_sync = "Knowledge Base Evolution System (KBES)"
+cross_domain_innovator = "Cross-Domain Innovation Engine (CDIE)"
+autonomous_reporter = "Autonomous Reporting System (ARS)"
+
+# SEADF Agent Ecosystem
+[tools.seadf.agents]
+ecosystem_commander = "seadf-ecosystem-commander.agent.md"
+total_agents = 1
+integration_points = ["AIAD ecosystem", "MCP protocol", "IR/PVM pipeline", "Quality gates"]
+
+# SEADF Commands
+[tools.seadf.commands]
+primary = "seadf.cmd.md"
+total_commands = 1
+actions = ["status", "start", "stop", "evolve", "heal", "sync", "report", "integrate", "optimize", "validate"]
+
+# SEADF Workflows
+[tools.seadf.workflows]
+ecosystem_integration = "seadf-ecosystem-integration.workflow.md"
+total_workflows = 1
+
+# SEADF Implementation
+[tools.seadf.implementation]
+app = "prismatic"
+modules = [
+  "SEADF.Application",
+  "SEADF.Scanner",
+  "SEADF.Pipeline",
+  "SEADF.QualityGuardian",
+  "SEADF.KnowledgeSync",
+  "SEADF.CrossDomainInnovator",
+  "SEADF.AutonomousReporter"
+]
+loc_added = 5080
+
+# SEADF Quality Integration
+[tools.seadf.quality]
+enabled = true
+quality_score_preservation = "100/100"
+cascade_integration = true
+regression_prevention = true
+auto_healing = true
+
+# SEADF Performance
+[tools.seadf.performance]
+scan_interval_ms = 1800000  # 30 minutes
+quality_check_interval_ms = 300000  # 5 minutes
+report_generation_interval_ms = 14400000  # 4 hours
+auto_fix_threshold = 95
+
+# SEADF Integration Points
+[tools.seadf.integration]
+main_application = true
+supervision_tree = true
+mcp_blackboard = true
+ir_pvm_pipeline = true
+aiad_ecosystem = true
+mycelial_network = true
+
+# SEADF Session Origin
+[tools.seadf.session]
+created = "2025-12-11"
+mission = "ARCHER SUPREME - Endless Autonomous Development"
+classification = "COSMIC CLEARANCE"
+description = "Complete SEADF framework with ecosystem integration"
+
+# AIAD Intelligence Ecosystem (NEW - 2025-12-06)
+[tools.aiad_intelligence]
+name = "AIAD Intelligence Ecosystem"
+version = "1.0.0"
+description = "Real-time AIAD intelligence dashboard and autonomous evolution system"
+category = "intelligence"
+enabled = true
+
+# AIAD Intelligence Capabilities
+capabilities = [
+  "aiad.realtime_dashboard",      # Live metrics and performance tracking
+  "aiad.auto_evolution",          # AI-powered autonomous evolution
+  "aiad.genetic_optimization",    # Agent configuration genetic algorithms
+  "aiad.predictive_analytics",    # Performance forecasting and optimization
+  "aiad.zero_regression",         # Safe evolution with rollback guarantees
+  "aiad.cross_domain_learning",   # Pattern transfer between domains
+  "aiad.ecosystem_health"         # Complete AIAD ecosystem monitoring
+]
+
+# AIAD Intelligence Quality Gates
+[tools.aiad_intelligence.quality]
+enabled = true
+dashboard_performance = true    # <100ms response time
+evolution_safety = true        # Zero regression enforcement
+prediction_accuracy = 0.90     # 90%+ accuracy threshold
+automation_rate = 0.95         # 95%+ autonomous operation
+
+# AIAD Intelligence Performance
+[tools.aiad_intelligence.performance]
+dashboard_response_time_max_ms = 100      # Real-time requirement
+evolution_cycle_time_max_hours = 24       # Daily evolution cycles
+genetic_optimization_generations = 50     # Genetic algorithm depth
+prediction_horizon_days = 7               # Forecasting window
+
+# AIAD Intelligence Agents
+[tools.aiad_intelligence.agents]
+enabled = true
+agents = [
+  "aiad-auto-evolution-supreme.agent.md"
+]
+total_agents = 1
+
+# AIAD Intelligence Commands
+[tools.aiad_intelligence.commands]
+enabled = true
+commands = [
+  "aiad-dashboard.cmd.md"
+]
+
+# AIAD Intelligence Integration
+[tools.aiad_intelligence.integration]
+mcp_blackboard = true
+mycelial_network = true
+unified_orchestrator = true
+telemetry = true
+quality_gates = true
+real_time_monitoring = true
+
+# AIAD Intelligence Session Origin
+[tools.aiad_intelligence.session]
+created = "2025-12-06"
+mission = "ARCHER SUPREME - AIAD Tooling Evolution"
+classification = "COSMIC CLEARANCE"
+description = "Hardcore AIAD tooling enhancement with intelligence dashboard and autonomous evolution"
+
+# Context Compression Enforcement (NEW - 2025-12-06)
+[compression_enforcement]
+enabled = true
+mandatory = true
+authority = "SUPREME_COMMAND"
+policy = "ZERO_TOLERANCE"
+version = "1.0.0"
+
+# Bootstrap Integration (Phase 0 - Highest Priority)
+[compression_enforcement.bootstrap]
+phase = 0  # HIGHEST PRIORITY - EXECUTES FIRST
+timeout_ms = 2000
+mandatory = true
+block_on_failure = true
+
+# Quality Requirements (MANDATORY)
+[compression_enforcement.requirements]
+minimum_ratio = 5.0  # 5:1 for contexts >50KB
+retention_threshold = 85.0  # Minimum 85% retention
+performance_limit = 3000  # Maximum 3000ms processing
+emergency_threshold = 102400  # 100KB emergency trigger
+decompression_integrity = 100.0  # 100% reconstruction accuracy
+
+# Provider Coverage (ALL MUST COMPLY)
+[compression_enforcement.providers]
+claude = { enabled = true, adapter = "mycelial_context", integration = "seamless" }
+gemini = { enabled = true, adapter = "python_enforcer", integration = "adapter_based" }
+zed = { enabled = true, adapter = "typescript_extension", integration = "native" }
+aide = { enabled = true, adapter = "standard_aiad", integration = "universal" }
+universal = { enabled = true, adapter = "universal_aiad", integration = "all_providers" }
+
+# Enforcement Rules (ZERO TOLERANCE)
+[compression_enforcement.rules]
+block_save_without_compression = true
+validate_compression_ratio = true
+verify_information_retention = true
+check_performance_compliance = true
+ensure_decompression_integrity = true
+
+# Emergency Protocols
+[compression_enforcement.emergency]
+oversized_action = "immediate_compression"
+max_compression_level = "extreme"  # 20:1 ratio
+retention_relaxation = 80.0  # Minimum 80% in emergency
+processing_tolerance = 10000  # 10s max in emergency
+fallback_providers = ["claude", "universal"]
+
+# Quality Gates Integration
+[compression_enforcement.quality_gates]
+enabled = true
+pre_commit_hooks = true
+ci_cd_pipeline = true
+merge_request_gates = true
+enforcement_level = "blocking"
+
+# Performance Monitoring
+[compression_enforcement.monitoring]
+real_time_metrics = true
+telemetry_events = [
+  "compression_enforced",
+  "validation_passed",
+  "emergency_triggered",
+  "cross_provider_sync"
+]
+dashboard_integration = true
+alerting = true
+
+# Cross-Provider Coordination
+[compression_enforcement.coordination]
+enabled = true
+sync_strategy = "real_time"
+conflict_resolution = "emergency_compression"
+health_checks = true
+automatic_recovery = true
+
+# Agent Integration
+[compression_enforcement.agents]
+enforcer = "context-compression-enforcer.agent.md"
+compressor = "compressor.agent.md"
+context_specialist = "context-preservation-specialist.agent.md"
+
+# Command Integration
+[compression_enforcement.commands]
+enforce_compression = "enforce-compression.cmd.md"
+compress = "compress.cmd.md"
+
+# Bootstrap Enhancement Integration
+[compression_enforcement.integration]
+aiad_bootstrap = true
+manifest_enhancement = true
+provider_adapters = true
+universal_workflows = true
+documentation = "docs/COMPRESSION-ENFORCEMENT-BOOTSTRAP.md"
+
+# Success Metrics
+[compression_enforcement.metrics]
+provider_coverage = "100%"  # All AIAD providers
+operation_coverage = "100%"  # Every session save
+compliance_rate = "100%"  # Zero tolerance
+automation_level = "100%"  # No manual intervention
+
+# Session Origin
+[compression_enforcement.session]
+created = "2025-12-06"
+mission = "ARCHER SUPREME - Context Compression Integration"
+classification = "COSMIC CLEARANCE"
+authority = "UNIVERSAL_ENFORCEMENT"
+description = "MANDATORY enforcement of automatic context compression across ALL AI providers via AIAD standard"
+
+# Multiuser Coordination Enforcement (NEW - 2025-12-07)
+[multiuser_coordination]
+enabled = true
+mandatory = true
+authority = "SUPREME_COMMAND"
+policy = "PARALLEL_SAFE"
+version = "1.0.0"
+
+# Multiuser Core Capabilities
+capabilities = [
+  "multiuser.session_sync",        # Cross-instance session synchronization
+  "multiuser.lock_coordination",   # Optimistic lock management
+  "multiuser.conflict_resolution", # Automatic conflict detection and resolution
+  "multiuser.context_handoff",     # Cross-provider context handoff
+  "multiuser.heartbeat",           # Liveness detection and stale session cleanup
+  "multiuser.parallel_safe",       # Safe parallel operation enforcement
+  "multiuser.provider_bridge"      # Cross-provider coordination bridge
+]
+
+# Session Sync Configuration
+[multiuser_coordination.session_sync]
+enabled = true
+sync_file = ".aiad/sync/current-session.yaml"
+protocol_file = ".aiad/sync/session-sync-protocol.yaml"
+heartbeat_interval_ms = 5000
+lock_timeout_ms = 30000
+stale_threshold_ms = 15000
+
+# Lock Management
+[multiuser_coordination.locking]
+strategy = "optimistic"
+timeout_ms = 5000
+retry_count = 3
+retry_delay_ms = 1000
+force_allowed = false  # Only in emergency with confirmation
+
+# Conflict Resolution
+[multiuser_coordination.conflicts]
+detection = "automatic"
+resolution_strategy = "coordinate_or_wait"
+max_wait_ms = 30000
+fallback_strategy = "last_write_wins"
+notification = true
+
+# Context Handoff
+[multiuser_coordination.handoff]
+enabled = true
+checkpoint_required = true
+instructions_generated = true
+validation_required = true
+supported_providers = ["claude", "gemini", "zed", "aide"]
+
+# Provider-Specific Configuration
+[multiuser_coordination.providers]
+claude = { adapter = "claude-session-adapter", context_format = "markdown", lock_method = "file_lock" }
+gemini = { adapter = "gemini-session-adapter", context_format = "yaml", lock_method = "file_lock" }
+zed = { adapter = "zed-session-adapter", context_format = "json", lock_method = "file_lock" }
+aide = { adapter = "aide-session-adapter", context_format = "markdown", lock_method = "file_lock" }
+
+# Quality Gates
+[multiuser_coordination.quality_gates]
+enabled = true
+require_lock_before_write = true
+require_context_save = true
+validate_session_uniqueness = true
+block_parallel_conflicting_writes = true
+enforce_heartbeat = true
+
+# Enforcement Rules (MANDATORY)
+[multiuser_coordination.enforcement]
+block_save_without_lock = true
+block_parallel_context_writes = true
+require_session_registration = true
+require_heartbeat = true
+require_clean_shutdown = true
+
+# Emergency Protocols
+[multiuser_coordination.emergency]
+stale_session_cleanup = true
+orphan_lock_release_ms = 60000
+force_takeover_allowed = false  # Requires manual intervention
+recovery_protocol = "automatic"
+
+# Telemetry Events
+[multiuser_coordination.telemetry]
+events = [
+  "[:aiad, :multiuser, :session, :started]",
+  "[:aiad, :multiuser, :session, :ended]",
+  "[:aiad, :multiuser, :conflict, :detected]",
+  "[:aiad, :multiuser, :conflict, :resolved]",
+  "[:aiad, :multiuser, :lock, :acquired]",
+  "[:aiad, :multiuser, :lock, :released]",
+  "[:aiad, :multiuser, :handoff, :initiated]",
+  "[:aiad, :multiuser, :handoff, :completed]"
+]
+
+# Agents
+[multiuser_coordination.agents]
+coordinator = "multiuser-coordination-commander.agent.md"
+specialists = [
+  "session-sync-specialist.agent.md",
+  "conflict-resolution-specialist.agent.md"
+]
+
+# Commands
+[multiuser_coordination.commands]
+session_status = "session-status.cmd.md"
+session_lock = "session-lock.cmd.md"
+session_handoff = "session-handoff.cmd.md"
+
+# Policies
+[multiuser_coordination.policies]
+main_policy = "multiuser-coordination.md"
+enforcement_level = "mandatory"
+
+# Integration Points
+[multiuser_coordination.integration]
+mcp_blackboard = true
+phoenix_pubsub = true
+quality_gates = true
+pre_commit_hooks = true
+ci_cd_pipeline = true
+
+# Performance
+[multiuser_coordination.performance]
+lock_acquisition_time_max_ms = 5000
+heartbeat_latency_max_ms = 1000
+conflict_resolution_time_max_ms = 10000
+handoff_time_max_ms = 30000
+
+# Session Origin
+[multiuser_coordination.session]
+created = "2025-12-07"
+mission = "AIAD Multiuser Enforcement"
+classification = "SUPREME_COMMAND"
+description = "MANDATORY multiuser coordination and parallel-safe session management across ALL AI providers"
+
+# ============================================================================
+# COMPLETE AGENT REGISTRY (257 agents - EVOLVE Phase 2 Synchronization)
+# Last Updated: 2025-12-09
+# Authority: Consolidation Architect v2 - Emergency Registry Synchronization
+# ============================================================================
+
+[agents_registry]
+name = "Complete AIAD Agent Registry"
+version = "2.0.0"
+description = "Comprehensive registry of all 257 AIAD agents"
+last_synchronized = "2025-12-10"
+total_agents = 257
+
+# Supreme Command Agents (5)
+[agents_registry.supreme_command]
+agents = [
+  "archer-supreme.agent.md",
+  "prismatic-supreme-commander.agent.md",
+  "supreme-commander.agent.md",
+  "supreme-coordinator.agent.md",
+  "strategic-command.agent.md"
+]
+
+# AIAD Infrastructure Agents (14)
+[agents_registry.aiad_infrastructure]
+agents = [
+  "aiad-adaptation-engine.agent.md",
+  "aiad-auto-evolution-supreme.agent.md",
+  "aiad-backup-manager.agent.md",
+  "aiad-customization-specialist.agent.md",
+  "aiad-deployment-engine.agent.md",
+  "aiad-ecosystem-improver.agent.md",
+  "aiad-injection-coordinator.agent.md",
+  "aiad-intelligence-selector.agent.md",
+  "aiad-project-analyzer.agent.md",
+  "aiad-template-generator.agent.md",
+  "aiad-verification-engine.agent.md",
+  "auto-evolution-engine.agent.md",
+  "auto-ultimate-orchestrator.agent.md",
+  "meta-evolution-orchestrator.agent.md"
+]
+
+# Evolution & Intelligence Agents (10)
+[agents_registry.evolution_intelligence]
+agents = [
+  "capability-emergence-detector.agent.md",
+  "emergent-collaboration-detector.agent.md",
+  "evolution-analyzer-specialist.agent.md",
+  "evolution-executor-specialist.agent.md",
+  "recursive-optimizer.agent.md",
+  "session-pattern-analyzer.agent.md",
+  "universal-pattern-synthesizer.agent.md",
+  "epistemic-graph-specialist.agent.md",
+  "epistemic-intelligence-specialist.agent.md",
+  "formal-reasoning-specialist.agent.md"
+]
+
+# Quality & Enforcement Agents (12)
+[agents_registry.quality_enforcement]
+agents = [
+  "absolute-enforcement-commander-v6.agent.md",
+  "cascade-quality-specialist.agent.md",
+  "custom-credo-quality-commander.agent.md",
+  "hbfs-quality-evolution.agent.md",
+  "mandatory-regression-prevention-commander.agent.md",
+  "pattern-matching-auditor.agent.md",
+  "qdp-enforcement-supreme.agent.md",
+  "quality-enforcement-commander.agent.md",
+  "quality-gate-enforcer.agent.md",
+  "quality-gates-specialist.agent.md",
+  "unsafe-map-access-specialist.agent.md",
+  "ramon-mode-guardian.agent.md"
+]
+
+# Development Specialists (21)
+[agents_registry.development_specialists]
+agents = [
+  "code-consolidation-specialist.agent.md",
+  "code-review-specialist.agent.md",
+  "code-specialist.agent.md",
+  "doc-specialist.agent.md",
+  "elixir-core-specialist.agent.md",
+  "elixir-otp-debugger.agent.md",
+  "explain-specialist.agent.md",
+  "fix-specialist.agent.md",
+  "issue-tracking-specialist.agent.md",
+  "phoenix-liveview-specialist.agent.md",
+  "quickstart-specialist.agent.md",
+  "refactor-specialist.agent.md",
+  "refactoring-coordinator.agent.md",
+  "test-specialist.agent.md",
+  "type-inference-debugger.agent.md",
+  "planner.agent.md",
+  "estimator.agent.md",
+  "systematic-verifier.agent.md",
+  "documentation-validation-commander.agent.md",
+  "documentation-verifier.agent.md",
+  "shell-setup-specialist.agent.md"
+]
+
+# Database & Storage Agents (12)
+[agents_registry.database_storage]
+agents = [
+  "database-architecture-specialist.agent.md",
+  "database-core-specialist.agent.md",
+  "database-migration-specialist.agent.md",
+  "database-performance-specialist.agent.md",
+  "database-specialist.agent.md",
+  "postgresql-specialist.agent.md",
+  "data-integrity-specialist.agent.md",
+  "data-migration-architect.agent.md",
+  "data-sync-specialist.agent.md",
+  "etl-pipeline-specialist.agent.md",
+  "replication-specialist.agent.md",
+  "backup-restore-specialist.agent.md"
+]
+
+# Architecture Agents (15)
+[agents_registry.architecture]
+agents = [
+  "adapter-pattern-specialist.agent.md",
+  "adr-specialist.agent.md",
+  "anti-corruption-layer-specialist.agent.md",
+  "api-design-specialist.agent.md",
+  "api-gateway-specialist.agent.md",
+  "architecture-review-specialist.agent.md",
+  "caching-architecture-specialist.agent.md",
+  "consolidation-architect.agent.md",
+  "consolidation-architect-v2.agent.md",
+  "distributed-systems-specialist.agent.md",
+  "event-driven-architecture-specialist.agent.md",
+  "messaging-architecture-specialist.agent.md",
+  "microservices-architecture-specialist.agent.md",
+  "realtime-architecture-specialist.agent.md",
+  "scalability-architect.agent.md"
+]
+
+# Deployment & DevOps Agents (16)
+[agents_registry.deployment_devops]
+agents = [
+  "cicd-coordinator.agent.md",
+  "cicd-guardrails-enforcer.agent.md",
+  "cicd-tooling-specialist.agent.md",
+  "deployment-commander.agent.md",
+  "deployment-health-monitor.agent.md",
+  "deployment-rollback-specialist.agent.md",
+  "docker-build-specialist.agent.md",
+  "flyio-deployment-specialist.agent.md",
+  "gitlab-api-specialist.agent.md",
+  "gitlab-ci-specialist.agent.md",
+  "gitlab-mr-specialist.agent.md",
+  "gitlab-security-specialist.agent.md",
+  "git-specialist.agent.md",
+  "infrastructure-as-code-specialist.agent.md",
+  "production-deployment-specialist.agent.md",
+  "zero-downtime-deployment-specialist.agent.md"
+]
+
+# Security Agents (12)
+[agents_registry.security]
+agents = [
+  "cloud-security-specialist.agent.md",
+  "mobile-security-specialist.agent.md",
+  "network-security-specialist.agent.md",
+  "penetration-testing-specialist.agent.md",
+  "secrets-management-specialist.agent.md",
+  "security-audit-specialist.agent.md",
+  "security-operations-specialist.agent.md",
+  "vulnerability-scanning-specialist.agent.md",
+  "web-application-security-specialist.agent.md",
+  "wireless-security-specialist.agent.md",
+  "compliance-auditing-specialist.agent.md",
+  "incident-response-specialist.agent.md"
+]
+
+# Performance & Monitoring Agents (10)
+[agents_registry.performance_monitoring]
+agents = [
+  "alert-management-specialist.agent.md",
+  "health-monitoring-specialist.agent.md",
+  "log-analysis-specialist.agent.md",
+  "performance-benchmarking-specialist.agent.md",
+  "performance-monitoring-specialist.agent.md",
+  "performance-optimization-conductor.agent.md",
+  "performance-optimization-conductor-enhanced.agent.md",
+  "performance-specialist.agent.md",
+  "system-metrics-specialist.agent.md",
+  "network-health-monitor.agent.md"
+]
+
+# LLM & AI Agents (18)
+[agents_registry.llm_ai]
+agents = [
+  "compressor.agent.md",
+  "context-compression-enforcer.agent.md",
+  "context-preservation-specialist.agent.md",
+  "llm-aide-coordinator.agent.md",
+  "llm-client-pattern-specialist.agent.md",
+  "llm-context-optimizer.agent.md",
+  "llm-conversation-coordinator.agent.md",
+  "llm-cost-manager.agent.md",
+  "llm-fallback-coordinator.agent.md",
+  "llm-generic-bridge.agent.md",
+  "llm-model-selector.agent.md",
+  "llm-performance-optimizer.agent.md",
+  "llm-prompt-engineer.agent.md",
+  "llm-routing-orchestrator.agent.md",
+  "llm-zed-adapter.agent.md",
+  "local-llm-coordinator.agent.md",
+  "openrouter-llm-specialist.agent.md",
+  "multi-agent-coordinator.agent.md"
+]
+
+# IR/PVM Engine Agents (7)
+[agents_registry.ir_pvm]
+agents = [
+  "ir-generator.agent.md",
+  "ir-linter.agent.md",
+  "ir-pvm-profiler.agent.md",
+  "ir-validator.agent.md",
+  "pvm-adaptive-scheduler.agent.md",
+  "pvm-compiler.agent.md",
+  "pvm-executor.agent.md",
+  "pvm-tracer.agent.md"
+]
+
+# Prolog & Formal Verification Agents (3)
+[agents_registry.prolog_formal]
+agents = [
+  "prolog-constraint-agent.agent.md",
+  "prolog-planning-agent.agent.md",
+  "prolog-reasoning-agent.agent.md"
+]
+
+# Mycelial Network Agents (10)
+[agents_registry.mycelial_network]
+agents = [
+  "cross-pollination-specialist.agent.md",
+  "emergence-detector-specialist.agent.md",
+  "mycelial-evolution-specialist.agent.md",
+  "mycelial-healer-specialist.agent.md",
+  "mycelial-network-coordinator.agent.md",
+  "mycelial-propagation-engine.agent.md",
+  "mycelium-orchestrator.agent.md",
+  "osint-pattern-propagator.agent.md",
+  "pattern-propagator-specialist.agent.md",
+  "pattern-quality-analyst.agent.md"
+]
+
+# OSINT Tactical Agents (10)
+[agents_registry.osint_tactical]
+agents = [
+  "delta-force-specialist.agent.md",
+  "falcon-strike-specialist.agent.md",
+  "ghost-recon-specialist.agent.md",
+  "green-beret-specialist.agent.md",
+  "navy-seal-specialist.agent.md",
+  "siege-master-specialist.agent.md",
+  "investigate-coordinator.agent.md",
+  "osint-engines-specialist.agent.md",
+  "report-synthesis-specialist.agent.md",
+  "email-intelligence-specialist.agent.md"
+]
+
+# Social Media Intelligence Agents (10)
+[agents_registry.social_media_intel]
+agents = [
+  "discord-intelligence-specialist.agent.md",
+  "facebook-intelligence-specialist.agent.md",
+  "linkedin-intelligence-specialist.agent.md",
+  "reddit-intelligence-specialist.agent.md",
+  "telegram-intelligence-specialist.agent.md",
+  "tiktok-intelligence-specialist.agent.md",
+  "twitter-x-intelligence-specialist.agent.md",
+  "youtube-intelligence-specialist.agent.md",
+  "social-media-network-analyst.agent.md",
+  "osint-digital-profile-specialist.agent.md"
+]
+
+# Czech Intelligence Agents (10)
+[agents_registry.czech_intelligence]
+agents = [
+  "czech-business-intelligence-specialist.agent.md",
+  "czech-financial-forensics-expert.agent.md",
+  "czech-legal-extraction-specialist.agent.md",
+  "czech-legal-intelligence-operative.agent.md",
+  "czech-media-intelligence-monitor.agent.md",
+  "czech-property-intelligence-analyst.agent.md",
+  "czech-registry-person-investigator.agent.md",
+  "constitutional-court-specialist.agent.md",
+  "district-court-specialist.agent.md",
+  "municipal-court-specialist.agent.md"
+]
+
+# Court & Legal Agents (4)
+[agents_registry.court_legal]
+agents = [
+  "regional-court-specialist.agent.md",
+  "supreme-court-specialist.agent.md",
+  "document-authentication-specialist.agent.md",
+  "regulatory-intelligence-commander.agent.md"
+]
+
+# Financial Intelligence Agents (12)
+[agents_registry.financial_intelligence]
+agents = [
+  "business-financial-intelligence-commander.agent.md",
+  "corporate-governance-analyst.agent.md",
+  "cryptocurrency-asset-specialist.agent.md",
+  "crypto-compliance-commander.agent.md",
+  "financial-crimes-detection-commander.agent.md",
+  "financial-forensics-specialist.agent.md",
+  "financial-intelligence-commander.agent.md",
+  "hidden-asset-detection-specialist.agent.md",
+  "investment-portfolio-analyst.agent.md",
+  "real-estate-valuation-specialist.agent.md",
+  "geopolitical-risk-analyst.agent.md",
+  "political-network-intelligence-specialist.agent.md"
+]
+
+# Risk & Compliance Agents (10)
+[agents_registry.risk_compliance]
+agents = [
+  "cer-compliance-commander.agent.md",
+  "cer-screening-specialist.agent.md",
+  "regulatory-compliance-risk-specialist.agent.md",
+  "reputation-risk-specialist.agent.md",
+  "risk-assessment-commander.agent.md",
+  "risk-intelligence-commander.agent.md",
+  "supplier-risk-specialist.agent.md",
+  "supplier-vetting-specialist.agent.md",
+  "osint-legal-economic-risk-specialist.agent.md",
+  "osint-technical-security-specialist.agent.md"
+]
+
+# Identity & Verification Agents (6)
+[agents_registry.identity_verification]
+agents = [
+  "biometric-verification-specialist.agent.md",
+  "cross-border-identity-specialist.agent.md",
+  "employee-screening-specialist.agent.md",
+  "identity-intelligence-commander.agent.md",
+  "primary-identity-verification-commander.agent.md",
+  "person-investigation-mycelial-agent.agent.md"
+]
+
+# Cross-Domain Orchestration Agents (8)
+[agents_registry.cross_domain_orchestration]
+agents = [
+  "cross-domain-integration-orchestrator.agent.md",
+  "cross-domain-intelligence-coordinator.agent.md",
+  "legacy-integration-specialist.agent.md",
+  "modernization-specialist.agent.md",
+  "platform-integration-specialist.agent.md",
+  "service-mesh-specialist.agent.md",
+  "strangler-pattern-specialist.agent.md",
+  "workflow-orchestration-specialist.agent.md"
+]
+
+# Session Management Agents (7)
+[agents_registry.session_management]
+agents = [
+  "multiuser-coordination-commander.agent.md",
+  "session-context-coordinator.agent.md",
+  "session-context-synthesizer.agent.md",
+  "session-compressor-specialist.agent.md",
+  "sequential-coordinator.agent.md",
+  "commit-orchestrator.agent.md",
+  "mcp-evolution-coordinator.agent.md"
+]
+
+# ChatGPT Integration Agents (5)
+[agents_registry.chatgpt_integration]
+agents = [
+  "chatgpt-archive-specialist.agent.md",
+  "chatgpt-consultation-coordinator.agent.md",
+  "chatgpt-integration-commander.agent.md",
+  "chatgpt-project-manager.agent.md",
+  "chatgpt-workflow-orchestrator.agent.md"
+]
+
+# Societies & Coordination Agents (4)
+[agents_registry.societies_coordination]
+agents = [
+  "society-coordinator.agent.md",
+  "repair-society-coordinator.agent.md",
+  "billing-integration-specialist.agent.md",
+  "cost-optimization-specialist.agent.md"
+]
+
+# RC1 & Release Agents (3)
+[agents_registry.rc1_release]
+agents = [
+  "ui-flowbite-specialist.agent.md",
+  "tactical-command.agent.md",
+  "system-architecture-specialist.agent.md"
+]
+
+# Testing & Validation Agents (4)
+[agents_registry.testing_validation]
+agents = [
+  "integration-testing-specialist.agent.md",
+  "route_testing_specialist.agent.md",
+  "technical-debt-reduction-specialist.agent.md",
+  "dependency-optimization-specialist.agent.md"
+]
+
+# Agent Registry Statistics
+[agents_registry.statistics]
+total_agents = 258
+categories = 26
+supreme_command = 5
+aiad_infrastructure = 14
+evolution_intelligence = 10
+quality_enforcement = 12
+development_specialists = 20
+database_storage = 12
+architecture = 15
+deployment_devops = 16
+security = 12
+performance_monitoring = 10
+llm_ai = 18
+ir_pvm = 8
+prolog_formal = 3
+mycelial_network = 10
+osint_tactical = 10
+social_media_intel = 10
+czech_intelligence = 10
+court_legal = 4
+financial_intelligence = 12
+risk_compliance = 10
+identity_verification = 6
+cross_domain_orchestration = 8
+session_management = 7
+chatgpt_integration = 5
+societies_coordination = 4
+rc1_release = 3
+testing_validation = 4
+last_updated = "2025-12-10"
+synchronization_source = "EVOLVE Phase 3 - Complete Registry Synchronization"
+
+# ============================================================================
+# PROMPTS REGISTRY (14 prompts)
+# Last Updated: 2025-12-10
+# Authority: EVOLVE Phase 3 - Prompts Infrastructure Creation
+# ============================================================================
+
+[prompts_registry]
+name = "AIAD Prompts Library"
+version = "1.0.0"
+description = "Specialized LLM prompts for Prismatic Platform AIAD ecosystem"
+last_synchronized = "2025-12-10"
+total_prompts = 14
+source_directory = ".claude/prompts/"
+target_directory = ".aiad/prompts/"
+migration_status = "infrastructure_created"
+
+# Development Prompts (5)
+[prompts_registry.development]
+prompts = [
+  "development-workflow.md",
+  "prismatic-storage-analysis.md",
+  "storage-adapter-development.md",
+  "real-time-dashboard-development.md",
+  "flowbite-llm-prompt-library.md"
+]
+
+# OSINT Prompts (5)
+[prompts_registry.osint]
+prompts = [
+  "comprehensive-european-osint-prompts-library.md",
+  "systematic-global-osint-collection.md",
+  "osint-intelligence-development.md",
+  "czech-business-registry-mastery.md",
+  "czech-due-diligence-comprehensive.md"
+]
+
+# Quality & Automation Prompts (2)
+[prompts_registry.quality_automation]
+prompts = [
+  "eliminator-agent.md",
+  "ULTIMATE-CLAUDE-CODE-PROMPT.md"
+]
+
+# Monetization Prompts (2)
+[prompts_registry.monetization]
+prompts = [
+  "monetization/revenue-strategy.md",
+  "README.md"
+]
+
+# Prompts Statistics
+[prompts_registry.statistics]
+total_prompts = 14
+development = 5
+osint = 5
+quality_automation = 2
+monetization = 2
+migration_required = true
+aiad_format_required = true
+
+# ============================================================================
+# WORKFLOWS REGISTRY (52 workflows: 9 AIAD + 43 legacy)
+# Last Updated: 2025-12-10
+# Authority: EVOLVE Phase 3 - Workflows Registry Synchronization
+# ============================================================================
+
+[workflows_registry]
+name = "AIAD Workflows Library"
+version = "1.0.0"
+description = "Standard workflows and operational procedures"
+last_synchronized = "2025-12-10"
+total_workflows = 52
+aiad_workflows = 9
+legacy_workflows = 43
+source_directory = ".claude/workflows/"
+target_directory = ".aiad/workflows/"
+migration_status = "in_progress"
+
+# AIAD Workflows (10)
+[workflows_registry.aiad]
+workflows = [
+  "cascade-quality-improvement.workflow.md",
+  "documentation-intelligence-workflow.pipe.md",
+  "emergence-detection.workflow.md",
+  "evolution-cycle.workflow.md",
+  "gitlab-integration.workflow.md",
+  "multi-agent-coordination-protocol.md",
+  "mycelial-propagation.workflow.md",
+  "network-healing.workflow.md",
+  "quality_gates_playwright_integration.workflow.md",
+  "session-compression.pipe.md"
+]
+
+# Legacy Workflows (43)
+[workflows_registry.legacy]
+directory = ".claude/workflows/"
+count = 43
+migration_required = true
+priority = "P2"
+
+# Workflows Statistics
+[workflows_registry.statistics]
+total_workflows = 53
+aiad_format = 10
+legacy_format = 43
+migration_percentage = 18.9
+target_percentage = 100.0
+# ============================================================================
+# SCRIPTS REGISTRY (358 scripts)
+# Last Updated: 2025-12-10
+# Authority: ARCHER SUPREME - Scripts Ecosystem Evolution & AIAD Integration
+# ============================================================================
+
+[scripts_registry]
+name = "Scripts Infrastructure Registry"
+version = "1.0.0"
+description = "Comprehensive registry of all 358 platform scripts with AIAD integration"
+last_synchronized = "2025-12-10"
+total_scripts = 358
+shell_scripts = 149
+elixir_scripts = 201
+python_scripts = 8
+source_directory = "scripts/"
+evolution_status = "mycelial_integration_in_progress"
+
+# Scripts Classification
+[scripts_registry.classification]
+critical_infrastructure = 45
+development_workflow = 63
+quality_assurance = 52
+deployment_operations = 87
+feature_implementations = 100
+testing_validation = 11
+
+# Critical Infrastructure Scripts (45)
+[scripts_registry.critical_infrastructure]
+count = 45
+description = "Core platform scripts required for basic operations"
+priority = "P0"
+categories = [
+  "service_management",
+  "database_initialization",
+  "core_deployment",
+  "security_hardening",
+  "backup_recovery"
+]
+
+# Key Scripts
+key_scripts = [
+  "init_test_databases.sql",
+  "setup-quality-gates.sh",
+  "setup-mcp-servers.sh",
+  "start-services.sh",
+  "verify-services.sh",
+  "deploy-production.sh",
+  "rollback-production.sh",
+  "emergency-rollback.sh"
+]
+
+# Development Workflow Scripts (63)
+[scripts_registry.development_workflow]
+count = 63
+description = "Scripts supporting developer experience and workflow automation"
+priority = "P1"
+categories = [
+  "multi_instance_coordination",
+  "quality_gates",
+  "code_generation",
+  "testing_automation",
+  "development_utilities"
+]
+
+# Key Scripts
+key_scripts = [
+  "dev/launch-multi-claude.sh",
+  "dev/mcp-coordinator-helper.sh",
+  "dev/archer-supreme-coordinator.sh",
+  "fix_all_quick_wins.sh",
+  "generate_test_skeleton.sh",
+  "coverage-analysis.sh",
+  "battle-pack.sh"
+]
+
+# Quality Assurance Scripts (52)
+[scripts_registry.quality_assurance]
+count = 52
+description = "Quality debt elimination and code improvement scripts"
+priority = "P1"
+categories = [
+  "quality_debt_elimination",
+  "static_analysis",
+  "code_fixes",
+  "regression_prevention",
+  "compliance_validation"
+]
+
+# Key Scripts
+key_scripts = [
+  "enhanced-qdp-discovery.sh",
+  "verify-quality-debt-elimination.sh",
+  "fix_all_todos.sh",
+  "fix_unused_vars.sh",
+  "fix_unused_imports.sh",
+  "typespec_batch_processor.sh",
+  "activate-quality-gates.sh"
+]
+
+# Deployment Operations Scripts (87)
+[scripts_registry.deployment_operations]
+count = 87
+description = "Production deployment, monitoring, and infrastructure management"
+priority = "P0"
+categories = [
+  "production_deployment",
+  "blue_green_deployment",
+  "monitoring_health_checks",
+  "rollback_procedures",
+  "infrastructure_management"
+]
+
+# Subdirectories
+subdirectories = [
+  "deploy/",
+  "deployment/",
+  "deployment/blue-green/",
+  "deployment/production/",
+  "rollback/",
+  "verification/"
+]
+
+# Key Scripts
+key_scripts = [
+  "deploy/production/deploy-production.sh",
+  "deployment/blue-green/deploy.sh",
+  "deployment/blue-green/rollback.sh",
+  "staging-health-check.sh",
+  "pre-deployment-checklist.sh",
+  "validate-production-readiness.sh"
+]
+
+# Feature Implementation Scripts (100)
+[scripts_registry.feature_implementations]
+count = 100
+description = "Elixir feature implementation scripts (f001-f100+)"
+priority = "P2"
+directory = "scripts/features/"
+pattern = "f{001-999}_*.exs"
+categories = [
+  "real_time_dashboards",
+  "health_monitoring",
+  "analytics_systems",
+  "performance_metrics",
+  "business_intelligence"
+]
+
+# Sample Features
+sample_features = [
+  "f001_real_time_system_health_dashboard.exs",
+  "f002_business_intelligence_analytics.exs",
+  "f003_cpu_health_monitoring.exs",
+  "f004_performance_analytics_dashboard.exs",
+  "f005_real_time_operations_metrics.exs"
+]
+
+# Testing & Validation Scripts (11)
+[scripts_registry.testing_validation]
+count = 11
+description = "Testing infrastructure and validation scripts"
+priority = "P1"
+categories = [
+  "unit_testing",
+  "integration_testing",
+  "validation_checks",
+  "verification_protocols"
+]
+
+# Key Scripts
+key_scripts = [
+  "test/test_agent_coordination_orchestrator_mycelial.exs",
+  "test/test_investigations.exs",
+  "verify/verify_mcp_coordination.exs",
+  "utils/check_ets_tables.exs"
+]
+
+# AIAD Integration Opportunities
+[scripts_registry.aiad_integration]
+status = "in_progress"
+target_coverage = "100%"
+current_coverage = "0%"
+
+# Phase 1: Critical Infrastructure AIAD Integration
+[scripts_registry.aiad_integration.phase1]
+name = "Critical Infrastructure"
+target = 45
+description = "Convert critical infrastructure scripts to AIAD commands"
+priority = "P0"
+estimated_duration = "2 weeks"
+agent_requirements = [
+  "scripts-infrastructure-specialist",
+  "deployment-commander",
+  "quality-gates-specialist"
+]
+
+# Phase 2: Development Workflow AIAD Integration
+[scripts_registry.aiad_integration.phase2]
+name = "Development Workflow"
+target = 63
+description = "Transform dev workflow scripts into AIAD-orchestrated commands"
+priority = "P1"
+estimated_duration = "3 weeks"
+agent_requirements = [
+  "development-workflow-specialist",
+  "multi-instance-coordinator",
+  "dx-optimization-specialist"
+]
+
+# Phase 3: Feature Scripts Discovery Enhancement
+[scripts_registry.aiad_integration.phase3]
+name = "Feature Scripts Discovery"
+target = 100
+description = "Make feature scripts discoverable via AI-powered orchestration"
+priority = "P2"
+estimated_duration = "2 weeks"
+agent_requirements = [
+  "feature-discovery-specialist",
+  "feature-orchestrator",
+  "ai-powered-search-specialist"
+]
+
+# Mycelial Propagation Opportunities
+[scripts_registry.mycelial_propagation]
+enabled = true
+propagation_patterns = [
+  "error_handling_standardization",
+  "documentation_template_propagation",
+  "quality_gate_integration",
+  "telemetry_instrumentation",
+  "security_hardening_patterns"
+]
+
+# Error Handling Pattern Propagation
+[scripts_registry.mycelial_propagation.error_handling]
+pattern = "set -euo pipefail"
+current_coverage = "86%"  # 129/149 shell scripts
+target_coverage = "100%"
+missing_count = 20
+propagation_priority = "P0"
+
+# Documentation Pattern Propagation
+[scripts_registry.mycelial_propagation.documentation]
+pattern = "header_comment_with_purpose"
+current_coverage = "23%"  # estimated
+target_coverage = "100%"
+propagation_priority = "P1"
+
+# Quality Gate Integration Pattern
+[scripts_registry.mycelial_propagation.quality_gates]
+pattern = "quality_validation_integration"
+current_coverage = "12%"  # estimated
+target_coverage = "90%"
+propagation_priority = "P1"
+
+# DX Impact Opportunities
+[scripts_registry.dx_impact]
+enabled = true
+target_improvements = [
+  "ai_powered_script_discovery",
+  "intelligent_parameter_completion",
+  "contextual_help_generation",
+  "automated_workflow_orchestration",
+  "cross_script_dependency_analysis"
+]
+
+# AI-Powered Script Discovery
+[scripts_registry.dx_impact.ai_discovery]
+description = "Transform 358 scripts into AI-discoverable capabilities"
+impact = "10x developer velocity improvement"
+implementation = "AIAD command registry + intelligent routing"
+estimated_benefit = "reduce script discovery time from 5min to 30sec"
+
+# Intelligent Parameter Completion
+[scripts_registry.dx_impact.parameter_completion]
+description = "AI-powered parameter suggestion and validation"
+impact = "5x reduction in script execution errors"
+implementation = "Parameter schemas + AI completion engine"
+estimated_benefit = "eliminate 80% of parameter-related failures"
+
+# Script Quality Standards
+[scripts_registry.quality_standards]
+enabled = true
+enforcement_level = "mandatory"
+
+# Shell Script Standards
+[scripts_registry.quality_standards.shell]
+shebang_required = "#!/usr/bin/env bash"
+error_handling_required = "set -euo pipefail"
+documentation_required = true
+parameter_validation_required = true
+exit_code_standards = true
+
+# Elixir Script Standards
+[scripts_registry.quality_standards.elixir]
+mix_install_required = true
+module_structure_required = true
+documentation_required = true
+error_handling_required = true
+
+# Python Script Standards
+[scripts_registry.quality_standards.python]
+shebang_required = "#!/usr/bin/env python3"
+type_hints_encouraged = true
+documentation_required = true
+error_handling_required = true
+
+# Directory Structure Optimization
+[scripts_registry.directory_optimization]
+enabled = true
+current_structure_rating = 6.5  # out of 10
+target_structure_rating = 9.5
+
+# Current Issues
+issues = [
+  "feature_scripts_in_flat_directory",
+  "mixed_documentation_levels",
+  "inconsistent_naming_patterns",
+  "duplicate_functionality_across_directories"
+]
+
+# Proposed Improvements
+improvements = [
+  "feature_scripts_subcategory_organization",
+  "standardized_documentation_templates",
+  "consistent_naming_conventions",
+  "duplicate_detection_and_consolidation"
+]
+
+# Performance Metrics
+[scripts_registry.performance_metrics]
+enabled = true
+
+# Current Performance
+[scripts_registry.performance_metrics.current]
+average_discovery_time = "5-10 minutes"
+average_execution_success_rate = "85%"
+documentation_completeness = "23%"
+error_handling_coverage = "86%"
+
+# Target Performance
+[scripts_registry.performance_metrics.target]
+average_discovery_time = "30 seconds"  # via AI discovery
+average_execution_success_rate = "98%" # via parameter validation
+documentation_completeness = "95%"     # via template propagation
+error_handling_coverage = "100%"       # via pattern propagation
+
+# Integration Points
+[scripts_registry.integration_points]
+enabled = true
+
+# MCP Integration
+[scripts_registry.integration_points.mcp]
+enabled = true
+blackboard_coordination = true
+script_status_sharing = true
+cross_instance_coordination = true
+
+# Quality Gates Integration
+[scripts_registry.integration_points.quality_gates]
+enabled = true
+pre_commit_hooks = true
+ci_cd_pipeline = true
+automated_validation = true
+
+# Telemetry Integration
+[scripts_registry.integration_points.telemetry]
+enabled = true
+execution_metrics = true
+performance_tracking = true
+error_reporting = true
+
+# Agent Assignments
+[scripts_registry.agents]
+primary_coordinator = "scripts-infrastructure-supreme.agent.md"
+specialists = [
+  "scripts-aiad-integration-specialist.agent.md",
+  "scripts-quality-standardization-specialist.agent.md",
+  "scripts-documentation-specialist.agent.md",
+  "scripts-discovery-optimization-specialist.agent.md",
+  "scripts-mycelial-propagation-specialist.agent.md"
+]
+
+# Command Assignments
+[scripts_registry.commands]
+primary_commands = [
+  "scripts-discover.cmd.md",    # AI-powered script discovery
+  "scripts-execute.cmd.md",     # Intelligent script execution
+  "scripts-validate.cmd.md",    # Script quality validation
+  "scripts-optimize.cmd.md",    # Script performance optimization
+  "scripts-document.cmd.md"     # Automated documentation generation
+]
+
+# Session Origin
+[scripts_registry.session]
+created = "2025-12-10"
+mission = "ARCHER SUPREME - Scripts Ecosystem Evolution"
+classification = "COSMIC_CLEARANCE"
+authority = "MYCELIAL_PROPAGATION"
+description = "Complete scripts infrastructure evolution with AIAD integration for maximum DX impact"
+
+# ============================================================================
+# PRESALES INTELLIGENCE ENGINE (NEW - 2025-12-13)
+# Authority: Presales Tooling Extraction & Integration
+# ============================================================================
+
+[tools.presales]
+name = "Presales Intelligence Engine"
+version = "1.0.0"
+description = "AI-powered presales analysis, opportunity scoring, competitive intelligence, and pricing strategy"
+category = "business_intelligence"
+enabled = true
+
+# Presales Core Capabilities
+capabilities = [
+  "presales.analyze",           # Comprehensive opportunity analysis
+  "presales.score",             # ML-based opportunity scoring
+  "presales.research",          # Competitive intelligence research
+  "presales.assess",            # Technical feasibility assessment
+  "presales.price",             # Pricing strategy generation
+  "presales.propose",           # Proposal writing assistance
+  "presales.case",              # Case management operations
+  "presales.dashboard"          # Real-time presales dashboard
+]
+
+# Presales Agent Ecosystem (8 agents)
+[tools.presales.agents]
+coordinator = "presales/presales-coordinator.agent.md"
+specialists = [
+  "presales/opportunity-analyzer.agent.md",
+  "presales/competitor-researcher.agent.md",
+  "presales/pricing-strategist.agent.md",
+  "presales/technical-assessor.agent.md",
+  "presales/proposal-writer.agent.md",
+  "presales/knowledge-evolution.agent.md",
+  "presales/session-manager.agent.md"
+]
+total_agents = 8
+
+# Presales Commands (7 commands)
+[tools.presales.commands]
+enabled = true
+commands = [
+  "presales.cmd.md",
+  "presales-analyze.cmd.md",
+  "presales-research.cmd.md",
+  "presales-assess.cmd.md",
+  "presales-price.cmd.md",
+  "presales-propose.cmd.md",
+  "presales-case.cmd.md"
+]
+integration = "unified-orchestrator"
+
+# Presales UWDS Workflows
+[tools.presales.workflows]
+enabled = true
+workflows = [
+  "presales-full-analysis.uwds.yaml"
+]
+
+# Presales Knowledge Chunks
+[tools.presales.knowledge_chunks]
+enabled = true
+chunks = [
+  "presales-core-rules.chunk.yaml",
+  "presales-pricing-models.chunk.yaml"
+]
+
+# Presales Quality Gates
+[tools.presales.quality]
+enabled = true
+opportunity_score_accuracy = 0.85
+competitive_intel_freshness_hours = 24
+pricing_margin_minimum = 0.15
+proposal_quality_threshold = 0.80
+
+# Presales Elixir Implementation
+[tools.presales.implementation]
+app = "prismatic_presales"
+modules = [
+  "PrismaticPresales",
+  "PrismaticPresales.Application",
+  "PrismaticPresales.OpportunityScorer",
+  "PrismaticPresales.CompetitiveIntelligence",
+  "PrismaticPresales.CaseManager",
+  "PrismaticPresales.PricingEngine"
+]
+loc_added = 1200
+
+# Presales GenServer Configuration
+[tools.presales.genservers]
+opportunity_scorer = { timeout_ms = 30000, pool_size = 2 }
+competitive_intelligence = { timeout_ms = 60000, pool_size = 1 }
+case_manager = { timeout_ms = 300000, pool_size = 1 }
+pricing_engine = { timeout_ms = 60000, pool_size = 1 }
+
+# Presales Integration Points
+[tools.presales.integration]
+mcp_blackboard = true
+ir_pvm_pipeline = true
+osint_engines = true
+knowledge_base = true
+quality_gates = true
+
+# Presales Performance Targets
+[tools.presales.performance]
+opportunity_analysis_time_max_ms = 30000
+competitive_research_time_max_ms = 60000
+pricing_generation_time_max_ms = 15000
+case_creation_time_max_ms = 5000
+
+# Presales CLI Integration
+[tools.presales.cli]
+tasks = [
+  "mix presales.analyze",
+  "mix presales.score",
+  "mix presales.research",
+  "mix presales.case",
+  "mix presales.price"
+]
+
+# Presales Session Origin
+[tools.presales.session]
+created = "2025-12-13"
+mission = "Presales Tooling Extraction & Integration"
+classification = "BUSINESS_INTELLIGENCE"
+authority = "MYCELIAL_PROPAGATION"
+description = "AI-powered presales intelligence engine with opportunity scoring, competitive analysis, and pricing strategy"
+
+# Mandatory Session Tracking (COSMIC CLEARANCE - NO BYPASS)
+[tools.mandatory_session_tracking]
+name = "Mandatory GitLab Session Tracking"
+version = "1.0.0"
+description = "MANDATORY enforcement of GitLab issue creation and lifecycle management for EVERY Claude Code session without exception"
+classification = "CRITICAL_INFRASTRUCTURE"
+authority = "COSMIC_CLEARANCE"
+category = "session_management"
+enabled = true
+mandatory = true
+bypass_allowed = false
+
+# Core Capabilities
+capabilities = [
+  "session.detect",           # Automatic session detection
+  "session.create_issue",     # Mandatory GitLab issue creation
+  "session.track_progress",   # Real-time progress tracking
+  "session.milestone",        # Milestone achievement tracking
+  "session.complete",         # Session completion and cleanup
+  "session.emergency"         # Emergency recovery procedures
+]
+
+# Enforcement Configuration (ABSOLUTE)
+[tools.mandatory_session_tracking.enforcement]
+level = "ABSOLUTE"
+bypass_flags = []               # No bypass options allowed
+failure_handling = "BLOCK_SESSION"
+retry_attempts = 5
+mandatory_issue_creation = true
+allow_session_without_issue = false  # NEVER
+
+# GitLab Integration
+[tools.mandatory_session_tracking.gitlab]
+api_url = "https://gitlab.com/api/v4"
+project_id = "korczis/prismatic-platform"
+token_env = "GITLAB_TOKEN"
+mandatory_labels = ["session-tracking", "mandatory", "automated", "archer-supreme"]
+
+# Progress Tracking Configuration
+[tools.mandatory_session_tracking.tracking]
+real_time_comments = true
+progress_metrics = true
+file_tracking = true
+quality_integration = true
+milestone_detection = true
+health_monitoring = true
+emergency_recovery = true
+
+# Session Lifecycle Phases
+[tools.mandatory_session_tracking.phases]
+session_detection = { timeout_ms = 30000, mandatory = true }
+progress_tracking = { timeout_ms = "continuous", mandatory = true }
+milestone_tracking = { timeout_ms = "event_driven", mandatory = true }
+completion_documentation = { timeout_ms = 60000, mandatory = true }
+
+# Agent and Pipeline Configuration
+[tools.mandatory_session_tracking.agents]
+primary = "session-gitlab-enforcer.agent.md"
+support = []
+
+[tools.mandatory_session_tracking.pipelines]
+lifecycle = "mandatory-session-tracking.pipe.md"
+
+# Elixir Implementation
+[tools.mandatory_session_tracking.implementation]
+modules = [
+  "Prismatic.Session.GitLabEnforcer",
+  "Prismatic.Session.MandatoryTracker",
+  "Prismatic.Session.ProgressCalculator",
+  "Prismatic.Session.LifecycleHooks"
+]
+genserver = "Prismatic.Session.MandatoryTracker"
+ets_table = "mandatory_session_tracking"
+
+# Integration Points
+[tools.mandatory_session_tracking.integration]
+claude_code_hooks = true
+aiad_ecosystem = true
+quality_gates = true
+session_context = true
+mcp_blackboard = false  # Not required for core functionality
+
+# Quality Requirements
+[tools.mandatory_session_tracking.quality]
+session_coverage = 100      # 100% session coverage required
+sync_rate = 100            # 100% real-time sync rate required
+completion_rate = 100      # 100% session completion required
+data_integrity = 100       # 100% session-issue association integrity
+api_availability = 99.9    # 99.9% GitLab API availability required
+
+# Safety Mechanisms
+[tools.mandatory_session_tracking.safety]
+health_monitoring = true
+automatic_retry = true
+escalation_on_failure = true
+error_recovery = true
+audit_trail = true
+
+# Session Management Files
+[tools.mandatory_session_tracking.files]
+enforcer = "apps/prismatic/lib/prismatic/session/gitlab_enforcer.ex"
+tracker = "apps/prismatic/lib/prismatic/session/mandatory_tracker.ex"
+calculator = "apps/prismatic/lib/prismatic/session/progress_calculator.ex"
+hooks = "apps/prismatic/lib/prismatic/session/lifecycle_hooks.ex"
+
+# Documentation Integration
+[tools.mandatory_session_tracking.documentation]
+claude_md_integration = true
+agents_md_integration = true
+protocol_documentation = ".claude/protocols/MANDATORY-GITLAB-TRACKING.md"
+template_updates = ".claude/templates/session-context-gitlab.md"
+# M&A Due Diligence Platform (NEW - 2025-12-13)
+[tools.ma]
+name = "M&A Due Diligence Platform"
+version = "1.0.0"
+description = "Comprehensive M&A due diligence platform with specialized agents for financial analysis, technology assessment, market intelligence, risk management, and integration planning"
+category = "presales"
+enabled = true
+
+# M&A Specialized Agents
+agents = [
+  "ma-enforcement-commander.agent.md",  # ECHO SQUAD - Automatic enforcement
+  "ma-deal-manager.agent.md",
+  "ma-financial-analyst.agent.md",
+  "ma-tech-assessor.agent.md",
+  "ma-market-analyst.agent.md",
+  "ma-risk-assessor.agent.md",
+  "ma-integration-planner.agent.md"
+]
+
+# M&A Commands
+commands = [
+  "ma-enforce.cmd.md",             # ECHO SQUAD - Enforcement command
+  "ma-create-deal.cmd.md",
+  "ma-start-dd.cmd.md",
+  "ma-generate-report.cmd.md"
+]
+
+# M&A Capabilities
+capabilities = [
+  "ma.deal_management",           # Strategic deal lifecycle management
+  "ma.financial_analysis",        # Comprehensive financial analysis and valuation
+  "ma.technology_assessment",     # Technology stack and integration assessment
+  "ma.market_intelligence",       # Market sizing and competitive analysis
+  "ma.risk_assessment",           # Multi-dimensional risk identification and mitigation
+  "ma.integration_planning",      # Post-merger integration planning
+  "ma.synergy_tracking",          # Revenue and cost synergy realization
+  "ma.cultural_integration",      # Cultural compatibility and change management
+  "ma.osint_intelligence"         # OSINT integration for due diligence
+]
+
+# M&A Workstreams
+[tools.ma.workstreams]
+financial = { agent = "ma-financial-analyst", deliverable = "Financial analysis report with valuation" }
+technical = { agent = "ma-tech-assessor", deliverable = "Technology assessment with integration roadmap" }
+market = { agent = "ma-market-analyst", deliverable = "Market analysis with growth opportunities" }
+risk = { agent = "ma-risk-assessor", deliverable = "Risk assessment matrix with mitigation plans" }
+integration = { agent = "ma-integration-planner", deliverable = "Integration master plan with synergy roadmap" }
+
+# M&A Integration Points
+[tools.ma.integration]
+modules = [
+  "PrismaticPresales.MA.DealManager",
+  "PrismaticPresales.MA.ValuationEngine",
+  "PrismaticPresales.MA.TechAssessment",
+  "PrismaticPresales.MA.MarketIntelligence",
+  "PrismaticPresales.MA.RiskEngine",
+  "PrismaticPresales.MA.IntegrationPlanner"
+]
+osint_tools = ["Shodan", "GitHub API", "SEC EDGAR", "Job posting analysis"]
+mcp_coordination = true
+livew_dashboards = true
+
+# M&A Success Metrics
+[tools.ma.metrics]
+deal_completion_time_reduction = 0.25    # 25% faster than traditional methods
+valuation_accuracy = 0.15                # ±15% of final price
+synergy_realization_rate = 0.80          # 80% of predicted synergies achieved
+customer_retention = 0.95                # 95% customer retention through integration
+employee_retention = 0.90                # 90% key employee retention
+
+# M&A Business Model
+[tools.ma.business]
+target_year1_deals = 50
+target_year1_revenue = 2_500_000         # USD
+target_enterprise_clients = 10
+pricing_model = "tiered"                 # SMB: $10K, Mid-Market: $50K, Enterprise: $150K+
+customer_satisfaction_target = 0.95      # 95% satisfaction rating
+
+# M&A Enforcement Configuration (ECHO SQUAD - 2025-12-13)
+[tools.ma.enforcement]
+enabled = true
+enforcement_level = "recommended"        # advisory, recommended, mandatory
+auto_detection = true
+auto_routing = true
+auto_workflow_activation = true
+quality_gate_enforcement = true
+compliance_monitoring = true
+
+# M&A Enforcement Policy
+[tools.ma.enforcement.policy]
+policy_file = ".aiad/policies/ma-enforcement.md"
+classification = "MANDATORY"
+bypass_allowed = false
+effective_date = "2025-12-13"
+
+# M&A Detection Configuration
+[tools.ma.enforcement.detection]
+minimum_confidence = 50                  # 50% confidence to trigger detection
+high_confidence_threshold = 70           # 70%+ for automatic routing
+mandatory_threshold = 80                 # 80%+ for mandatory enforcement
+primary_keyword_weight = 40              # Points per primary keyword
+secondary_keyword_weight = 20            # Points per secondary keyword
+tertiary_keyword_weight = 10             # Points per tertiary keyword
+
+# M&A Quality Gates
+[tools.ma.enforcement.quality_gates]
+minimum_score = 80                       # 80/100 minimum for approval
+target_score = 90                        # 90/100 target for excellence
+domain_weights = { financial = 0.30, technical = 0.25, market = 0.20, risk = 0.15, integration = 0.10 }
+enforce_completeness = true
+block_on_violations = true
+
+# M&A MCP Tools (34 tools across 6 agents)
+[tools.ma.mcp_tools]
+total_tools = 34
+auto_register = true
+tool_categories = [
+  "deal_management",        # 6 tools
+  "financial_analysis",     # 6 tools
+  "technology_assessment",  # 5 tools
+  "market_intelligence",    # 6 tools
+  "risk_assessment",        # 6 tools
+  "integration_planning"    # 6 tools
+]
+
+# M&A Automation Scripts
+[tools.ma.automation]
+scripts = [
+  "scripts/ma/detect-ma-context.sh",
+  "scripts/ma/route-to-ma-agents.sh",
+  "scripts/ma/setup-ma-platform.sh"
+]
+setup_time_target = 300                  # <5 minutes setup (seconds)
+
+# M&A Compliance Metrics
+[tools.ma.compliance_metrics]
+auto_detection_rate_target = 0.95        # 95% detection accuracy
+routing_precision_target = 0.98          # 98% routing precision
+quality_score_average_target = 85        # 85/100 average quality
+time_to_first_insight_target = 24        # <24 hours (hours)
+deliverable_completeness_target = 1.0    # 100% completeness

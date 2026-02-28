@@ -1,0 +1,1 @@
+../../.aiad/commands/reconnaissance.cmd.md

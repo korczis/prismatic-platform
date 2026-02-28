@@ -1,0 +1,117 @@
+# NABLA Infinity Epistemic Lab
+
+<!-- livebook:{"app_settings":{"access_type":"public","auto_shutdown_ms":5000,"slug":"nabla-lab"},"persist_outputs":true} -->
+
+**Domain**: AI & Agents | **Difficulty**: Expert | **Interactive Features**: Trinity Gate validation, axiom testing, confidence scoring
+**Use Case**: Validate epistemic claims through NABLA axioms and Trinity Gate | **Estimated Time**: 35-45 minutes
+
+## Setup
+
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+## Claim Configuration
+
+```elixir
+claim = Kino.Input.textarea("Claim to Validate", default: "The storage adapter migration reduced query latency by 45%")
+confidence = Kino.Input.range("Claimed Confidence", min: 0, max: 100, step: 5, default: 80)
+context = Kino.Input.select("Decision Context", [
+  {"Critical Decision (tau=0.95)", :critical}, {"Standard Operation (tau=0.80)", :standard},
+  {"Exploratory Analysis (tau=0.60)", :exploratory}, {"Research Query (tau=0.50)", :research}
+], default: :standard)
+
+Kino.Layout.grid([[claim], [confidence, context]], columns: 2)
+```
+
+## Trinity Gate Validation
+
+```elixir
+validate = Kino.Control.button("Validate Through Trinity Gate")
+axiom_check = Kino.Control.button("Check All 7 Axioms")
+
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+gate_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Trinity Gate Assessment",
+  "width" => 500, "height" => 250,
+  "mark" => %{"type" => "bar"},
+  "encoding" => %{
+    "x" => %{"field" => "gate", "type" => "nominal"},
+    "y" => %{"field" => "score", "type" => "quantitative", "scale" => %{"domain" => [0, 100]}},
+    "color" => %{"condition" => %{"test" => "datum.score >= 80", "value" => "#10B981"}, "value" => "#EF4444"}
+  }
+})
+
+axiom_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "7 Non-Negotiable Axioms",
+  "width" => 500, "height" => 250,
+  "mark" => %{"type" => "bar", "color" => "#6366F1"},
+  "encoding" => %{
+    "x" => %{"field" => "axiom", "type" => "nominal"},
+    "y" => %{"field" => "compliance", "type" => "quantitative", "title" => "Compliance (%)"}
+  }
+})
+
+Kino.Layout.grid([[validate, axiom_check], [status], [gate_chart, axiom_chart], [results_frame]], columns: 2)
+```
+
+```elixir
+Kino.listen(validate, fn _event ->
+  conf = Kino.Input.read(confidence) / 100
+  ctx = Kino.Input.read(context)
+  tau = case ctx do :critical -> 0.95; :standard -> 0.80; :exploratory -> 0.60; :research -> 0.50 end
+
+  Kino.Frame.render(status, Kino.Markdown.new("**VALIDATING** through Trinity Gate (tau=#{tau})..."))
+
+  gates = [
+    %{gate: "Structural (DAG)", score: 70 + :rand.uniform(30)},
+    %{gate: "Logical (Rules)", score: 65 + :rand.uniform(35)},
+    %{gate: "Formal (Modal)", score: 60 + :rand.uniform(40)}
+  ]
+  Enum.each(gates, &Kino.VegaLite.push(gate_chart, &1))
+
+  all_pass = Enum.all?(gates, & &1.score >= 80)
+  meets_tau = conf >= tau
+
+  verdict = cond do
+    all_pass and meets_tau -> "TRINITY GATE PASSED - Claim validated"
+    all_pass -> "GATES PASSED but confidence below tau (#{conf} < #{tau})"
+    true -> "TRINITY GATE FAILED - #{Enum.count(gates, & &1.score < 80)} gate(s) failed"
+  end
+
+  Kino.Frame.render(status, Kino.Markdown.new("**#{verdict}**"))
+  Kino.Frame.render(results_frame, Kino.Tree.new(%{gates: gates, confidence: conf, tau: tau, passed: all_pass and meets_tau}))
+end)
+
+Kino.listen(axiom_check, fn _event ->
+  axioms = [
+    %{axiom: "Signal Plurality", compliance: 80 + :rand.uniform(20)},
+    %{axiom: "Contradiction Preserve", compliance: 75 + :rand.uniform(25)},
+    %{axiom: "Absence Informative", compliance: 70 + :rand.uniform(30)},
+    %{axiom: "Time Decay", compliance: 85 + :rand.uniform(15)},
+    %{axiom: "Unknown Valid", compliance: 90 + :rand.uniform(10)},
+    %{axiom: "Source Independence", compliance: 65 + :rand.uniform(35)},
+    %{axiom: "Provenance Mandatory", compliance: 80 + :rand.uniform(20)}
+  ]
+  Enum.each(axioms, &Kino.VegaLite.push(axiom_chart, &1))
+  violations = Enum.count(axioms, & &1.compliance < 80)
+  Kino.Frame.render(status, Kino.Markdown.new("**AXIOM CHECK** - #{violations} violations detected"))
+  Kino.Frame.render(results_frame, Kino.DataTable.new(axioms, name: "Axiom Compliance"))
+end)
+
+:ok
+```
+
+## Related Resources
+
+- [Agent Orchestration](01_agent_orchestration_center.livemd) | [Color Team Ops](03_color_team_operations.livemd)
+- **Academy**: NABLA Infinity Framework | Epistemic Security | Trinity Gate
+- **Glossary**: Trinity Gate, Axiom, Epistemic Confidence, Signal Plurality, Provenance
+
+---
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

@@ -1,0 +1,277 @@
+<div class="p-6 max-w-7xl mx-auto">
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-8">
+    <div>
+      <h1 class="text-3xl font-bold text-white">
+        Billing Analytics
+      </h1>
+      <p class="mt-2 text-sm text-gray-400">
+        Comprehensive revenue and subscription metrics
+      </p>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <!-- Refresh Button -->
+      <button
+        phx-click="refresh"
+        class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+      >
+        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+          />
+        </svg>
+        Refresh
+      </button>
+      
+<!-- Export Dropdown -->
+      <div class="relative inline-block text-left">
+        <button
+          id="export-button"
+          type="button"
+          class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
+          data-dropdown-toggle="export-dropdown"
+        >
+          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+            />
+          </svg>
+          Export
+          <svg class="w-4 h-4 ml-2" fill="currentColor" viewBox="0 0 20 20">
+            <path
+              fill-rule="evenodd"
+              d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+              clip-rule="evenodd"
+            />
+          </svg>
+        </button>
+
+        <div
+          id="export-dropdown"
+          class="hidden z-10 w-44 bg-white/[0.03] rounded-lg shadow bg-white/5"
+        >
+          <ul class="py-2 text-sm text-gray-200">
+            <li>
+              <a
+                phx-click="export_csv"
+                class="block px-4 py-2 hover:bg-white/5 hover:text-white cursor-pointer"
+              >
+                Export to CSV
+              </a>
+            </li>
+            <li>
+              <a
+                phx-click="export_json"
+                class="block px-4 py-2 hover:bg-white/5 hover:text-white cursor-pointer"
+              >
+                Export to JSON
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%= if @loading do %>
+    <!-- Loading State -->
+    <div class="flex items-center justify-center h-64">
+      <div class="text-center">
+        <div class="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-blue-600 border-r-transparent">
+        </div>
+        <p class="mt-4 text-sm text-gray-400">Loading analytics...</p>
+      </div>
+    </div>
+  <% else %>
+    <!-- Revenue Metrics -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+      <!-- MRR Card -->
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-gray-400">
+              Monthly Recurring Revenue
+            </p>
+            <p class="mt-2 text-3xl font-bold text-white">
+              {format_currency(@analytics.revenue.mrr)}
+            </p>
+          </div>
+          <div class="p-3 bg-blue-500/10 rounded-lg">
+            <svg
+              class="w-8 h-8 text-blue-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+          </div>
+        </div>
+        <div class="mt-4 flex items-center text-sm">
+          <span class={"text-#{if @analytics.revenue.growth_rate >= 0, do: "green", else: "red"}-600 text-#{if @analytics.revenue.growth_rate >= 0, do: "green", else: "red"}-400 font-medium"}>
+            {if @analytics.revenue.growth_rate >= 0, do: "↑", else: "↓"}
+            {format_percentage(@analytics.revenue.growth_rate)}
+          </span>
+          <span class="ml-2 text-gray-400">vs last month</span>
+        </div>
+      </div>
+      
+<!-- ARR Card -->
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-gray-400">
+              Annual Recurring Revenue
+            </p>
+            <p class="mt-2 text-3xl font-bold text-white">
+              {format_currency(@analytics.revenue.arr)}
+            </p>
+          </div>
+          <div class="p-3 bg-green-500/10 rounded-lg">
+            <svg
+              class="w-8 h-8 text-green-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
+              />
+            </svg>
+          </div>
+        </div>
+        <div class="mt-4 flex items-center text-sm">
+          <span class="text-gray-400">MRR × 12</span>
+        </div>
+      </div>
+      
+<!-- Customer LTV Card -->
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-gray-400">
+              Customer Lifetime Value
+            </p>
+            <p class="mt-2 text-3xl font-bold text-white">
+              {format_currency(trunc(@analytics.customer_metrics.ltv))}
+            </p>
+          </div>
+          <div class="p-3 bg-purple-500/10 rounded-lg">
+            <svg
+              class="w-8 h-8 text-purple-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+              />
+            </svg>
+          </div>
+        </div>
+        <div class="mt-4 flex items-center text-sm">
+          <span class="text-gray-400">Estimated avg. LTV</span>
+        </div>
+      </div>
+    </div>
+    
+<!-- Subscription Metrics -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+      <!-- Active Subscriptions -->
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">
+          Active Subscriptions
+        </h3>
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-medium text-gray-400">Active</span>
+            <span class="text-2xl font-bold text-green-400">
+              {@analytics.subscriptions.total_active}
+            </span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-medium text-gray-400">Trialing</span>
+            <span class="text-2xl font-bold text-blue-400">
+              {@analytics.subscriptions.total_trialing}
+            </span>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-white/5">
+            <span class="text-sm font-medium text-gray-400">Churn Rate</span>
+            <span class="text-lg font-bold text-red-400">
+              {format_percentage(@analytics.customer_metrics.churn_rate)}
+            </span>
+          </div>
+        </div>
+      </div>
+      
+<!-- Tier Distribution -->
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">
+          Tier Distribution
+        </h3>
+        <div class="space-y-4">
+          <%= for {tier, count} <- @analytics.subscriptions.distribution do %>
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-medium text-gray-300 capitalize">
+                  {tier}
+                </span>
+                <span class="text-sm text-gray-400">
+                  {count}
+                </span>
+              </div>
+              <div class="w-full bg-white/10 rounded-full h-2 bg-white/5">
+                <% total = Enum.sum(Map.values(@analytics.subscriptions.distribution)) %>
+                <% percentage = if total > 0, do: count / total * 100, else: 0 %>
+                <div
+                  class={"w-full h-2 rounded-full bg-#{case tier do "starter" -> "blue"; "professional" -> "purple"; "enterprise" -> "yellow"; _ -> "gray" end}-600"}
+                  style={"width: #{percentage}%"}
+                >
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    
+<!-- Last Updated -->
+    <div class="text-center text-sm text-gray-400">
+      Last updated: {Calendar.strftime(@last_updated, "%Y-%m-%d %H:%M:%S UTC")}
+    </div>
+  <% end %>
+</div>
+
+<script>
+  // Download handler for exports
+  window.addEventListener('phx:download', (e) => {
+    const { filename, content, mime_type } = e.detail;
+    const blob = new Blob([content], { type: mime_type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+</script>

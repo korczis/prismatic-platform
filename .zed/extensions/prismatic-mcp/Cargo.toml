@@ -1,0 +1,43 @@
+[package]
+name = "prismatic-mcp-extension"
+version = "1.0.0"
+edition = "2021"
+description = "Direct HTTP integration with Prismatic Platform MCP server for Zed Editor"
+authors = ["Prismatic Platform Team <team@prismatic.dev>"]
+license = "MIT"
+repository = "https://github.com/korczis/prismatic-platform"
+homepage = "https://prismatic.dev"
+keywords = ["zed", "mcp", "prismatic", "elixir", "ai"]
+categories = ["development-tools", "api-bindings"]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+zed_extension_api = "0.1.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[profile.release]
+lto = true
+opt-level = "z"  # Optimize for size
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[profile.dev]
+debug = true
+opt-level = 0
+
+[features]
+default = []
+debug = []
+
+[[example]]
+name = "tool_request"
+path = "examples/tool_request.rs"
+
+[package.metadata.zed]
+extension_id = "prismatic-mcp"
+extension_name = "Prismatic Platform MCP"
+min_zed_version = "0.157.0"

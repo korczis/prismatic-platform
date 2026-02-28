@@ -1,0 +1,1 @@
+../../.aiad/commands/tech-debt.cmd.md

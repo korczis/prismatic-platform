@@ -1,0 +1,286 @@
+#!/bin/bash
+
+# =============================================================================
+# FORBIDDEN PATTERNS ENFORCEMENT: Pre-commit hook
+# =============================================================================
+#
+# Detects forbidden code patterns in staged .ex/.exs files:
+# - Mocks (Mox.defmock in lib/)
+# - Stubs (raise "not implemented" in lib/)
+# - Placeholder comments (# PLACEHOLDER, # STUB, # MOCK, # FIXME, # HACK, etc.)
+# - Naive markers (# naive, # temporary, # quick and dirty in lib/)
+# - Hardcoded localhost (http://localhost in lib/) - WARNING only
+# - Test skips (@tag :skip without issue reference in test/) - WARNING only
+#
+# Authority: ABSOLUTE SUPREME | Doctrine: NO MERCY, NO DOUBTS
+# Bypass: NONE | Enforcement: NON-BYPASSABLE
+# =============================================================================
+
+set -e
+
+# Color codes
+RED='\033[0;31m'
+YELLOW='\033[1;33m'
+GREEN='\033[0;32m'
+NC='\033[0m'
+
+BLOCK_COUNT=0
+WARN_COUNT=0
+
+# Get staged Elixir files (added, copied, modified)
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(ex|exs)$' || true)
+
+if [ -z "$STAGED_FILES" ]; then
+    echo -e "${GREEN}✅ Forbidden Patterns: No Elixir files staged${NC}"
+    exit 0
+fi
+
+echo -e "${YELLOW}🔍 FORBIDDEN PATTERNS CHECK${NC}"
+echo "────────────────────────────────────────────────"
+
+# =============================================================================
+# WHITELIST: Files/paths excluded from scanning
+# =============================================================================
+is_whitelisted_path() {
+    local file="$1"
+    case "$file" in
+        */lib/mix/tasks/quality/*)      return 0 ;;
+        */prismatic_credo/*)            return 0 ;;
+        */adapters/global/*)            return 0 ;;
+        */sdk/*)                        return 0 ;;
+        config/*)                       return 0 ;;
+        garden/*)                       return 0 ;;
+        deps/*)                         return 0 ;;
+        _build/*)                       return 0 ;;
+        *)                              return 1 ;;
+    esac
+}
+
+# Check if a line is in a documentation context (moduledoc, doc, comment-only)
+is_doc_context() {
+    local line="$1"
+    if echo "$line" | grep -qE '^\s*(@moduledoc|@doc|#|iex>|System\.get_env|@base_url)'; then
+        return 0
+    fi
+    return 1
+}
+
+# Determine if file is in lib/ or test/
+is_lib_file() {
+    echo "$1" | grep -q '/lib/'
+}
+
+is_test_file() {
+    echo "$1" | grep -qE '(_test\.exs$|/test/)'
+}
+
+# =============================================================================
+# CATEGORY 1: MOCKS (lib/ only) - BLOCK
+# =============================================================================
+check_mocks() {
+    local file="$1"
+    is_lib_file "$file" || return 0
+
+    local matches
+    matches=$(grep -n 'Mox\.defmock' "$file" 2>/dev/null || true)
+    if [ -n "$matches" ]; then
+        while IFS= read -r match; do
+            local line_content
+            line_content=$(echo "$match" | sed 's/^[0-9]*://')
+            is_doc_context "$line_content" && continue
+            echo -e "  ${RED}BLOCK${NC} [mock] $file:$(echo "$match" | cut -d: -f1)"
+            echo -e "    $line_content"
+            BLOCK_COUNT=$((BLOCK_COUNT + 1))
+        done <<< "$matches"
+    fi
+}
+
+# =============================================================================
+# CATEGORY 2: STUBS (lib/ only) - BLOCK
+# =============================================================================
+check_stubs() {
+    local file="$1"
+    is_lib_file "$file" || return 0
+
+    local matches
+    matches=$(grep -n -E 'raise\s+"not implemented"|raise\s+:not_implemented' "$file" 2>/dev/null || true)
+    if [ -n "$matches" ]; then
+        while IFS= read -r match; do
+            local line_content
+            line_content=$(echo "$match" | sed 's/^[0-9]*://')
+            is_doc_context "$line_content" && continue
+            echo -e "  ${RED}BLOCK${NC} [stub] $file:$(echo "$match" | cut -d: -f1)"
+            echo -e "    $line_content"
+            BLOCK_COUNT=$((BLOCK_COUNT + 1))
+        done <<< "$matches"
+    fi
+}
+
+# =============================================================================
+# CATEGORY 3: PLACEHOLDER COMMENTS - BLOCK
+# PLACEHOLDER/STUB/MOCK: case-sensitive, lib/ only (ALL-CAPS markers)
+# FIXME/HACK/WORKAROUND/XXX: case-insensitive, all files
+# =============================================================================
+check_placeholder_comments() {
+    local file="$1"
+
+    # Check case-sensitive ALL-CAPS markers (PLACEHOLDER, STUB, MOCK) - lib/ only
+    if is_lib_file "$file"; then
+        local cs_matches
+        cs_matches=$(grep -n -E '#\s*(PLACEHOLDER|STUB|MOCK)\b' "$file" 2>/dev/null || true)
+        if [ -n "$cs_matches" ]; then
+            while IFS= read -r match; do
+                local line_content
+                line_content=$(echo "$match" | sed 's/^[0-9]*://')
+                if echo "$line_content" | grep -qE '^\s*(@moduledoc|@doc)'; then
+                    continue
+                fi
+                # Skip regex pattern definitions
+                if echo "$line_content" | grep -qE '~r\{'; then
+                    continue
+                fi
+                echo -e "  ${RED}BLOCK${NC} [placeholder] $file:$(echo "$match" | cut -d: -f1)"
+                echo -e "    $line_content"
+                BLOCK_COUNT=$((BLOCK_COUNT + 1))
+            done <<< "$cs_matches"
+        fi
+    fi
+
+    # Check case-insensitive markers (FIXME, HACK, WORKAROUND, XXX) - all files
+    local ci_matches
+    ci_matches=$(grep -n -i -E '#\s*(FIXME|HACK|WORKAROUND|XXX)\b' "$file" 2>/dev/null || true)
+    if [ -n "$ci_matches" ]; then
+        while IFS= read -r match; do
+            local line_content
+            line_content=$(echo "$match" | sed 's/^[0-9]*://')
+            if echo "$line_content" | grep -qE '^\s*(@moduledoc|@doc)'; then
+                continue
+            fi
+            # Skip Czech case number format patterns (KSXX ## XXX ####/YYYY)
+            if echo "$line_content" | grep -qE '(KSXX|XXX\s*[0-9]|[0-9]\s*XXX|Format:.*XXX|expected:.*XXX|hint:.*XXX|issues/x)'; then
+                continue
+            fi
+            # Skip regex pattern definitions
+            if echo "$line_content" | grep -qE '~r\{'; then
+                continue
+            fi
+            echo -e "  ${RED}BLOCK${NC} [placeholder] $file:$(echo "$match" | cut -d: -f1)"
+            echo -e "    $line_content"
+            BLOCK_COUNT=$((BLOCK_COUNT + 1))
+        done <<< "$ci_matches"
+    fi
+}
+
+# =============================================================================
+# CATEGORY 4: NAIVE MARKERS (lib/ only) - BLOCK
+# =============================================================================
+check_naive_markers() {
+    local file="$1"
+    is_lib_file "$file" || return 0
+
+    local matches
+    matches=$(grep -n -i -E '#\s*(naive|temporary|quick and dirty)\b' "$file" 2>/dev/null || true)
+    if [ -n "$matches" ]; then
+        while IFS= read -r match; do
+            local line_content
+            line_content=$(echo "$match" | sed 's/^[0-9]*://')
+            if echo "$line_content" | grep -qE '^\s*(@moduledoc|@doc)'; then
+                continue
+            fi
+            # Skip technical terms (e.g., "Naive Bayesian", "Naive Bayes")
+            if echo "$line_content" | grep -qi 'Naive Bayes'; then
+                continue
+            fi
+            echo -e "  ${RED}BLOCK${NC} [naive] $file:$(echo "$match" | cut -d: -f1)"
+            echo -e "    $line_content"
+            BLOCK_COUNT=$((BLOCK_COUNT + 1))
+        done <<< "$matches"
+    fi
+}
+
+# =============================================================================
+# CATEGORY 5: HARDCODED LOCALHOST (lib/ only) - WARN
+# =============================================================================
+check_hardcoded_localhost() {
+    local file="$1"
+    is_lib_file "$file" || return 0
+
+    local matches
+    matches=$(grep -n '"http://localhost' "$file" 2>/dev/null || true)
+    if [ -n "$matches" ]; then
+        while IFS= read -r match; do
+            local line_content
+            line_content=$(echo "$match" | sed 's/^[0-9]*://')
+            is_doc_context "$line_content" && continue
+            # Skip if using System.get_env or @base_url pattern
+            if echo "$line_content" | grep -qE '(System\.get_env|@base_url|@default_|Application\.get_env)'; then
+                continue
+            fi
+            echo -e "  ${YELLOW}WARN${NC}  [localhost] $file:$(echo "$match" | cut -d: -f1)"
+            echo -e "    $line_content"
+            WARN_COUNT=$((WARN_COUNT + 1))
+        done <<< "$matches"
+    fi
+}
+
+# =============================================================================
+# CATEGORY 6: TEST SKIPS WITHOUT ISSUE (test/ only) - WARN
+# =============================================================================
+check_test_skips() {
+    local file="$1"
+    is_test_file "$file" || return 0
+
+    local matches
+    matches=$(grep -n '@tag :skip' "$file" 2>/dev/null || true)
+    if [ -n "$matches" ]; then
+        while IFS= read -r match; do
+            local line_num
+            line_num=$(echo "$match" | cut -d: -f1)
+            local line_content
+            line_content=$(echo "$match" | sed 's/^[0-9]*://')
+            # Check if line contains issue reference (e.g., #1234, GH-123, JIRA-123)
+            if echo "$line_content" | grep -qE '(#[0-9]+|GH-[0-9]+|[A-Z]+-[0-9]+)'; then
+                continue
+            fi
+            echo -e "  ${YELLOW}WARN${NC}  [skip] $file:$line_num"
+            echo -e "    $line_content (missing issue reference)"
+            WARN_COUNT=$((WARN_COUNT + 1))
+        done <<< "$matches"
+    fi
+}
+
+# =============================================================================
+# MAIN: Scan all staged files
+# =============================================================================
+for file in $STAGED_FILES; do
+    # Skip whitelisted paths
+    is_whitelisted_path "$file" && continue
+
+    # Skip if file doesn't exist (deleted)
+    [ -f "$file" ] || continue
+
+    check_mocks "$file"
+    check_stubs "$file"
+    check_placeholder_comments "$file"
+    check_naive_markers "$file"
+    check_hardcoded_localhost "$file"
+    check_test_skips "$file"
+done
+
+# =============================================================================
+# RESULT
+# =============================================================================
+echo "────────────────────────────────────────────────"
+
+if [ $BLOCK_COUNT -gt 0 ]; then
+    echo -e "${RED}❌ FORBIDDEN PATTERNS: $BLOCK_COUNT blocking violation(s), $WARN_COUNT warning(s)${NC}"
+    echo -e "${RED}   Fix all BLOCK violations before committing.${NC}"
+    echo -e "${RED}   Authority: NO MERCY, NO DOUBTS - ABSOLUTE SUPREME${NC}"
+    exit 1
+elif [ $WARN_COUNT -gt 0 ]; then
+    echo -e "${YELLOW}⚠️  FORBIDDEN PATTERNS: $WARN_COUNT warning(s) (non-blocking)${NC}"
+    exit 0
+else
+    echo -e "${GREEN}✅ FORBIDDEN PATTERNS: No violations${NC}"
+    exit 0
+fi

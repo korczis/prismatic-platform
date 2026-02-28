@@ -1,0 +1,1 @@
+../../.aiad/agents/registry-syncer.agent.md

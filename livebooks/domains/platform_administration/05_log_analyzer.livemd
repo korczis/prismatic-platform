@@ -1,0 +1,81 @@
+# Log Analyzer
+<!-- livebook:{"persist_outputs":true} -->
+**Domain**: Platform Administration | **Difficulty**: Intermediate
+**Use Case**: Analyze structured logs with filtering and pattern detection | **Estimated Time**: 25-30 minutes
+
+## Setup
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+```elixir
+log_level = Kino.Input.select("Min Level", [
+  {"Debug", :debug}, {"Info", :info}, {"Warning", :warning}, {"Error", :error}
+], default: :info)
+source = Kino.Input.select("Source", [
+  {"All", :all}, {"Web", :web}, {"API", :api}, {"Agents", :agents}, {"OSINT", :osint}
+], default: :all)
+analyze = Kino.Control.button("Analyze Logs")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+level_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Log Level Distribution",
+  "width" => 600, "height" => 250,
+  "mark" => %{"type" => "bar"},
+  "encoding" => %{
+    "x" => %{"field" => "level", "type" => "nominal", "sort" => ["debug", "info", "warning", "error"]},
+    "y" => %{"field" => "count", "type" => "quantitative"},
+    "color" => %{"field" => "level", "type" => "nominal", "scale" => %{
+      "domain" => ["debug", "info", "warning", "error"],
+      "range" => ["#6B7280", "#3B82F6", "#F59E0B", "#EF4444"]
+    }}
+  }
+})
+
+Kino.Layout.grid([[log_level, source], [analyze], [status], [level_chart], [results_frame]], columns: 2)
+```
+
+```elixir
+Kino.listen(analyze, fn _event ->
+  min_level = Kino.Input.read(log_level)
+  src = Kino.Input.read(source)
+
+  levels = [
+    %{level: "debug", count: 2500 + :rand.uniform(5000)},
+    %{level: "info", count: 8000 + :rand.uniform(4000)},
+    %{level: "warning", count: 50 + :rand.uniform(100)},
+    %{level: "error", count: 5 + :rand.uniform(20)}
+  ]
+  Enum.each(levels, &Kino.VegaLite.push(level_chart, &1))
+
+  logs = Enum.map(1..15, fn i ->
+    %{
+      timestamp: "2026-02-23 14:#{String.pad_leading("#{rem(i * 3, 60)}", 2, "0")}:00",
+      level: Enum.random(["info", "info", "info", "warning", "error"]),
+      source: Enum.random(["web", "api", "agents", "osint"]),
+      message: Enum.random([
+        "Request completed in 25ms",
+        "Agent workflow dispatched",
+        "OSINT search completed",
+        "Rate limit approaching",
+        "Connection pool exhausted"
+      ]),
+      request_id: "req-#{:rand.uniform(99999)}"
+    }
+  end)
+
+  total = levels |> Enum.map(& &1.count) |> Enum.sum()
+  errors = Enum.find(levels, & &1.level == "error") |> Map.get(:count)
+  Kino.Frame.render(status, Kino.Markdown.new("**#{total} log entries** | #{errors} errors | Source: #{src} | Min level: #{min_level}"))
+  Kino.Frame.render(results_frame, Kino.DataTable.new(logs, name: "Recent Logs"))
+end)
+:ok
+```
+
+## Related Resources
+- [Audit Log Viewer](09_audit_log_viewer.livemd) | **Glossary**: Logging, Structured Log, Log Level, Trace, Request ID
+
+---
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

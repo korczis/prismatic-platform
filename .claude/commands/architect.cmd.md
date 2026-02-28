@@ -1,0 +1,1 @@
+../../.aiad/commands/architect.cmd.md

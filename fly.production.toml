@@ -1,0 +1,123 @@
+# =============================================================================
+# Prismatic Platform - Production Environment (Fly.io)
+# =============================================================================
+# Deploy: fly deploy --config fly.production.toml
+# Purpose: Production cybersecurity SaaS platform
+# Features:
+# - High availability (2+ instances)
+# - Zero-downtime deployments
+# - Comprehensive health checks
+# - Auto-scaling
+# - Multi-region ready
+# =============================================================================
+
+app = 'prismatic-prod'
+primary_region = 'fra'
+kill_signal = 'SIGTERM'
+kill_timeout = '30s'
+
+# Optional: Enable multi-region for HA
+# [regions]
+#   primary = 'fra'
+#   fallback = ['ams', 'lhr']
+
+[build]
+  dockerfile = 'Dockerfile'
+  [build.args]
+    MIX_ENV = "prod"
+    NODE_ENV = "production"
+
+[deploy]
+  strategy = 'rolling'
+  release_command = '/app/bin/migrate'
+  wait_timeout = '5m'
+
+[env]
+  # Core Configuration
+  ECTO_IPV6 = 'true'
+  MIX_ENV = 'prod'
+  PHX_HOST = 'prismatic-prod.fly.dev'
+  PORT = '8080'
+  
+  # Database Connection Pool (Production Optimized)
+  POOL_SIZE = '20'
+  DB_POOL_SIZE = '20'
+  DB_QUEUE_TARGET = '5000'
+  DB_TIMEOUT = '30000'
+  
+  # Phoenix Server
+  PHOENIX_SERVE_ENDPOINTS = 'true'
+  PHX_SERVER = 'true'
+  
+  # Erlang Clustering (Fly.io Private Networking)
+  RELEASE_DISTRIBUTION = 'name'
+  DNS_CLUSTER_QUERY = 'prismatic-prod.internal'
+  LIBCLUSTER_DEBUG = 'false'
+  
+  # Security
+  SECRET_KEY_BASE_REQUIRED = 'true'
+  FORCE_SSL = 'true'
+  
+  # Monitoring & Observability
+  TELEMETRY_ENABLED = 'true'
+  METRICS_ENABLED = 'true'
+  ERROR_TRACKER_ENABLED = 'true'
+  LOG_LEVEL = 'info'
+  APM_ENABLED = 'true'
+  
+  # Performance Tuning
+  ERL_MAX_PORTS = '65536'
+
+[[mounts]]
+  source = 'prismatic_production_data'
+  destination = '/app/data'
+  initial_size = '20gb'
+  snapshot_retention = 14
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 2  # High Availability
+  processes = ['app']
+  
+  [http_service.concurrency]
+    type = 'connections'
+    hard_limit = 1000
+    soft_limit = 750
+  
+  # Liveness Check - Fast basic responsiveness
+  [[http_service.checks]]
+    interval = '15s'
+    timeout = '5s'
+    grace_period = '180s'
+    method = 'GET'
+    path = '/health/live'
+    protocol = 'http'
+  
+  # Readiness Check - Comprehensive health including DB
+  [[http_service.checks]]
+    interval = '30s'
+    timeout = '10s'
+    grace_period = '120s'
+    method = 'GET'
+    path = '/health/ready'
+    protocol = 'http'
+
+[metrics]
+  port = 8080
+  path = "/metrics"
+
+[processes]
+  app = '/app/bin/prismatic start'
+
+[[vm]]
+  memory = '8gb'
+  cpu_kind = 'performance'
+  cpus = 4
+
+# Auto-scaling configuration (optional)
+# [scaling]
+#   min_count = 2
+#   max_count = 10

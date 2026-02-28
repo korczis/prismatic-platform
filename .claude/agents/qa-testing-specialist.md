@@ -1,0 +1,1 @@
+../../.aiad/agents/qa-testing-specialist.agent.md

@@ -1,0 +1,64 @@
+// Trinity Bridge KuzuDB Graph Schema
+// Entity: tactical-command
+// Type: Agent
+// Generated: 2025-12-28T02:14:45.633727Z
+//
+// This file contains graph validation schema for the tactical-command agent.
+// Part of AIAD Holy Trinity verification framework.
+
+// Node: Agent entity
+CREATE NODE TABLE IF NOT EXISTS Agent (
+    id STRING PRIMARY KEY,
+    name STRING,
+    version STRING,
+    entity_type STRING DEFAULT 'agent',
+    verification_level STRING,
+    authority_level INT64,
+    capabilities STRING[],
+    status STRING DEFAULT 'active',
+    created_at TIMESTAMP DEFAULT current_timestamp(),
+    updated_at TIMESTAMP DEFAULT current_timestamp()
+);
+
+// Relationship: Dependencies
+CREATE REL TABLE IF NOT EXISTS DEPENDS_ON (
+    FROM Agent TO Agent,
+    dependency_type STRING,
+    strength DOUBLE DEFAULT 1.0,
+    verified BOOLEAN DEFAULT false
+);
+
+// Relationship: Verification chain
+CREATE REL TABLE IF NOT EXISTS VERIFIES (
+    FROM Agent TO Agent,
+    verification_type STRING,
+    verified_at TIMESTAMP,
+    confidence DOUBLE
+);
+
+// Relationship: Capability mapping
+CREATE REL TABLE IF NOT EXISTS HAS_CAPABILITY (
+    FROM Agent TO Capability,
+    granted_at TIMESTAMP DEFAULT current_timestamp(),
+    level INT64 DEFAULT 1
+);
+
+// Insert entity data for tactical-command
+MERGE (e:Agent {id: 'tactical-command'})
+SET e.name = 'Tactical Command',
+    e.version = '1.0.0',
+    e.verification_level = 'high',
+    e.authority_level = 5,
+    e.capabilities = ['core_operation', 'trinity_bridge_compliance', 'verification'];
+
+// Validation query: Check entity integrity
+// MATCH (e:Agent {id: 'tactical-command'})
+// WHERE e.verification_level IS NOT NULL
+//   AND e.authority_level >= 0
+//   AND e.authority_level <= 10
+// RETURN e.id, e.verification_level, e.authority_level;
+
+// Cross-reference validation query
+// MATCH (e1:Agent)-[r:DEPENDS_ON]->(e2:Agent)
+// WHERE e1.id = 'tactical-command'
+// RETURN e1.id, r.dependency_type, e2.id, r.verified;

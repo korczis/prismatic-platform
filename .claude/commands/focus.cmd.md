@@ -1,0 +1,1 @@
+../../.aiad/commands/focus.cmd.md

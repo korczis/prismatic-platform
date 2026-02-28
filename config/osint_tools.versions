@@ -1,0 +1,46 @@
+# ============================================================================
+# OSINT TOOLS VERSION FILE
+# ============================================================================
+# Simple line-based format for POSIX shell parsing
+# Format: TOOL_NAME=VERSION
+# Used by: scripts/bootstrap_osint_tools.sh
+# ============================================================================
+
+# Core Reality Probes
+HTTPX_VERSION=1.6.9
+WAYBACKURLS_VERSION=0.1.0
+GAU_VERSION=2.2.4
+
+# Infrastructure Reconnaissance
+AMASS_VERSION=4.2.0
+SUBFINDER_VERSION=2.6.7
+NUCLEI_VERSION=3.3.6
+NAABU_VERSION=2.3.2
+DNSX_VERSION=1.2.1
+KATANA_VERSION=1.1.0
+FFUF_VERSION=2.1.0
+TLSX_VERSION=1.1.7
+UNCOVER_VERSION=1.0.9
+GOWITNESS_VERSION=3.0.5
+
+# Identity
+GH_VERSION=2.62.0
+
+# Glue Utilities
+JQ_VERSION=1.7.1
+YQ_VERSION=4.44.6
+RIPGREP_VERSION=14.1.1
+
+# ============================================================================
+# MANUAL INSTALL TOOLS (not auto-downloaded)
+# ============================================================================
+# theHarvester: pip install theHarvester
+# sherlock: pip install sherlock-project
+# maigret: pip install maigret
+# holehe: pip install holehe
+# spiderfoot: pip install spiderfoot
+# recon-ng: pip install recon-ng
+# nmap: brew install nmap / apt install nmap
+# exiftool: brew install exiftool / apt install libimage-exiftool-perl
+# pdftotext: brew install poppler / apt install poppler-utils
+# ============================================================================

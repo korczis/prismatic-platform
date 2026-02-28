@@ -1,0 +1,339 @@
+# =============================================================================
+# AlertManager Configuration - DevOps Excellence
+# =============================================================================
+# Advanced alerting with:
+# - Intelligent alert routing
+# - Escalation management
+# - Noise reduction
+# - Multi-channel notifications
+#
+# Authority: COSMIC CLEARANCE DevOps Excellence
+# Doctrine: NO MERCY, NO DOUBTS
+# =============================================================================
+
+global:
+  # SMTP configuration for email alerts
+  smtp_smarthost: 'localhost:587'
+  smtp_from: 'alerts@prismatic-reality.com'
+  smtp_require_tls: true
+
+# Templates for alert messages
+templates:
+  - '/etc/alertmanager/templates/*.tmpl'
+
+# The directory from which notification templates are read.
+route:
+  group_by: ['alertname', 'cluster', 'service']
+  group_wait: 30s          # How long to wait before sending initial notification
+  group_interval: 5m       # How long to wait before sending updates for the same group
+  repeat_interval: 4h      # How often to resend the same alert
+  receiver: 'web.hook'     # Default receiver
+
+  routes:
+    # Critical infrastructure alerts - immediate escalation
+    - match:
+        severity: critical
+      receiver: 'critical-alerts'
+      group_wait: 10s
+      group_interval: 1m
+      repeat_interval: 30m
+      routes:
+        # Database critical alerts
+        - match:
+            service: database
+          receiver: 'database-critical'
+          group_wait: 5s
+          repeat_interval: 15m
+
+        # Application critical alerts
+        - match:
+            service: application
+          receiver: 'application-critical'
+          group_wait: 5s
+          repeat_interval: 15m
+
+    # DevOps Excellence specific alerts
+    - match:
+        category: devops-excellence
+      receiver: 'devops-team'
+      routes:
+        # CI/CD pipeline failures
+        - match:
+            alertname: PipelineFailure
+          receiver: 'cicd-alerts'
+          group_wait: 30s
+
+        # Deployment failures
+        - match:
+            alertname: DeploymentFailure
+          receiver: 'deployment-alerts'
+          group_wait: 10s
+          repeat_interval: 30m
+
+        # Performance regressions
+        - match:
+            alertname: PerformanceRegression
+          receiver: 'performance-alerts'
+          group_wait: 60s
+
+    # Business hours vs after hours routing
+    - match:
+        severity: warning
+      receiver: 'business-hours'
+      active_time_intervals:
+        - business-hours
+
+    - match:
+        severity: warning
+      receiver: 'after-hours'
+      active_time_intervals:
+        - after-hours
+
+    # Auto-scaling alerts
+    - match:
+        component: auto-scaling
+      receiver: 'scaling-alerts'
+      group_wait: 120s  # Allow time for scaling to complete
+
+    # Disaster recovery alerts
+    - match:
+        component: disaster-recovery
+      receiver: 'dr-alerts'
+      group_wait: 30s
+      repeat_interval: 2h
+
+# Time intervals
+time_intervals:
+  - name: business-hours
+    time_intervals:
+      - times:
+          - start_time: '09:00'
+            end_time: '17:00'
+        weekdays: ['monday:friday']
+        location: 'UTC'
+
+  - name: after-hours
+    time_intervals:
+      - times:
+          - start_time: '17:01'
+            end_time: '08:59'
+        weekdays: ['monday:sunday']
+        location: 'UTC'
+      - weekdays: ['saturday:sunday']
+
+# Inhibition rules to reduce noise
+inhibit_rules:
+  - source_match:
+      severity: 'critical'
+    target_match:
+      severity: 'warning'
+    equal: ['alertname', 'cluster', 'service']
+
+  # Inhibit deployment alerts during maintenance windows
+  - source_match:
+      alertname: 'MaintenanceWindow'
+    target_match_re:
+      alertname: '(DeploymentFailure|ServiceDown|HighErrorRate)'
+    equal: ['cluster']
+
+  # Inhibit performance alerts during known scaling events
+  - source_match:
+      component: 'auto-scaling'
+      status: 'scaling'
+    target_match:
+      category: 'performance'
+    equal: ['cluster', 'service']
+
+# Receivers define where alerts are sent
+receivers:
+  # Default webhook receiver
+  - name: 'web.hook'
+    webhook_configs:
+      - url: 'http://localhost:5001/'
+        send_resolved: true
+
+  # Critical alerts - multi-channel immediate notification
+  - name: 'critical-alerts'
+    email_configs:
+      - to: '${email_to}'
+        subject: '🚨 CRITICAL ALERT: {{ range .Alerts }}{{ .Annotations.summary }}{{ end }}'
+        body: |
+          CRITICAL INFRASTRUCTURE ALERT
+
+          {{ range .Alerts }}
+          Alert: {{ .Annotations.summary }}
+          Description: {{ .Annotations.description }}
+          Severity: {{ .Labels.severity }}
+          Instance: {{ .Labels.instance }}
+          Time: {{ .StartsAt.Format "2006-01-02 15:04:05 UTC" }}
+          {{ end }}
+
+          Dashboard: https://grafana.prismatic-reality.com
+          Runbook: https://docs.prismatic-reality.com/runbooks/{{ .GroupLabels.alertname }}
+
+    slack_configs:
+      - api_url: '${slack_webhook_url}'
+        channel: '#critical-alerts'
+        color: 'danger'
+        title: 'CRITICAL: {{ .GroupLabels.alertname }}'
+        text: |
+          🚨 *CRITICAL INFRASTRUCTURE ALERT* 🚨
+
+          {{ range .Alerts }}
+          • *Alert:* {{ .Annotations.summary }}
+          • *Instance:* {{ .Labels.instance }}
+          • *Severity:* {{ .Labels.severity }}
+          • *Time:* {{ .StartsAt.Format "15:04:05" }}
+          {{ end }}
+
+          <https://grafana.prismatic-reality.com|📊 Dashboard> | <https://docs.prismatic-reality.com/runbooks/{{ .GroupLabels.alertname }}|📖 Runbook>
+        send_resolved: true
+
+    webhook_configs:
+      - url: 'https://events.pagerduty.com/v2/enqueue'
+        http_config:
+          bearer_token: '${pagerduty_token}'
+        send_resolved: true
+
+  # Database critical alerts
+  - name: 'database-critical'
+    email_configs:
+      - to: 'dba@prismatic-reality.com'
+        subject: '🗄️ DATABASE CRITICAL: {{ .GroupLabels.alertname }}'
+        body: |
+          DATABASE CRITICAL ALERT
+
+          {{ range .Alerts }}
+          Alert: {{ .Annotations.summary }}
+          Database: {{ .Labels.database }}
+          Instance: {{ .Labels.instance }}
+          Query: {{ .Annotations.query }}
+          {{ end }}
+
+  # Application critical alerts
+  - name: 'application-critical'
+    slack_configs:
+      - api_url: '${slack_webhook_url}'
+        channel: '#app-critical'
+        color: 'danger'
+        title: 'APP CRITICAL: {{ .GroupLabels.alertname }}'
+
+  # DevOps team alerts
+  - name: 'devops-team'
+    slack_configs:
+      - api_url: '${slack_webhook_url}'
+        channel: '#devops-excellence'
+        color: 'warning'
+        title: 'DevOps Alert: {{ .GroupLabels.alertname }}'
+        text: |
+          🔧 *DevOps Excellence Alert*
+
+          {{ range .Alerts }}
+          • *Alert:* {{ .Annotations.summary }}
+          • *Environment:* {{ .Labels.environment }}
+          • *Component:* {{ .Labels.component }}
+          • *Time:* {{ .StartsAt.Format "15:04:05" }}
+          {{ end }}
+
+  # CI/CD pipeline alerts
+  - name: 'cicd-alerts'
+    slack_configs:
+      - api_url: '${slack_webhook_url}'
+        channel: '#cicd-pipeline'
+        color: '#ff9500'
+        title: 'CI/CD Alert: {{ .GroupLabels.alertname }}'
+        text: |
+          ⚡ *CI/CD Pipeline Alert*
+
+          {{ range .Alerts }}
+          • *Pipeline:* {{ .Labels.pipeline }}
+          • *Stage:* {{ .Labels.stage }}
+          • *Duration:* {{ .Annotations.duration }}
+          • *Branch:* {{ .Labels.branch }}
+          {{ end }}
+
+          <https://gitlab.com/korczis/prismatic-platform/-/pipelines|🔗 View Pipeline>
+
+  # Deployment alerts
+  - name: 'deployment-alerts'
+    email_configs:
+      - to: '${email_to}'
+        subject: '🚀 DEPLOYMENT ALERT: {{ .GroupLabels.alertname }}'
+    slack_configs:
+      - api_url: '${slack_webhook_url}'
+        channel: '#deployments'
+        color: 'danger'
+        title: 'Deployment Alert: {{ .GroupLabels.alertname }}'
+
+  # Performance alerts
+  - name: 'performance-alerts'
+    slack_configs:
+      - api_url: '${slack_webhook_url}'
+        channel: '#performance'
+        color: '#ff9500'
+        title: 'Performance Alert: {{ .GroupLabels.alertname }}'
+        text: |
+          📈 *Performance Regression Detected*
+
+          {{ range .Alerts }}
+          • *Metric:* {{ .Annotations.metric }}
+          • *Current Value:* {{ .Annotations.current_value }}
+          • *Threshold:* {{ .Annotations.threshold }}
+          • *Impact:* {{ .Annotations.impact }}
+          {{ end }}
+
+  # Business hours alerts
+  - name: 'business-hours'
+    email_configs:
+      - to: 'team@prismatic-reality.com'
+        subject: 'Alert: {{ .GroupLabels.alertname }}'
+    slack_configs:
+      - api_url: '${slack_webhook_url}'
+        channel: '#alerts'
+
+  # After hours alerts (reduced frequency)
+  - name: 'after-hours'
+    slack_configs:
+      - api_url: '${slack_webhook_url}'
+        channel: '#alerts-after-hours'
+
+  # Auto-scaling alerts
+  - name: 'scaling-alerts'
+    slack_configs:
+      - api_url: '${slack_webhook_url}'
+        channel: '#infrastructure'
+        title: 'Auto-scaling: {{ .GroupLabels.alertname }}'
+        text: |
+          📊 *Auto-scaling Event*
+
+          {{ range .Alerts }}
+          • *Application:* {{ .Labels.app }}
+          • *Action:* {{ .Labels.scaling_action }}
+          • *Instances:* {{ .Labels.current_instances }} → {{ .Labels.target_instances }}
+          • *Trigger:* {{ .Annotations.trigger_reason }}
+          {{ end }}
+
+  # Disaster recovery alerts
+  - name: 'dr-alerts'
+    email_configs:
+      - to: 'emergency@prismatic-reality.com'
+        subject: '🛡️ DR ALERT: {{ .GroupLabels.alertname }}'
+    slack_configs:
+      - api_url: '${slack_webhook_url}'
+        channel: '#disaster-recovery'
+        color: 'danger'
+        title: 'DR Alert: {{ .GroupLabels.alertname }}'
+    webhook_configs:
+      - url: 'https://emergency.pagerduty.com/v2/enqueue'
+        http_config:
+          bearer_token: '${pagerduty_emergency_token}'
+
+# Mute/silence management
+mute_time_intervals:
+  - name: maintenance-window
+    time_intervals:
+      - times:
+          - start_time: '02:00'
+            end_time: '04:00'
+        weekdays: ['sunday']
+        location: 'UTC'

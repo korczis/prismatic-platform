@@ -1,0 +1,1 @@
+../../.aiad/commands/analyze-gaps.cmd.md

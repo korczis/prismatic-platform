@@ -1,0 +1,13 @@
+FROM hashicorp/vault:1.21
+
+# Add configuration file
+COPY vault-config.hcl /vault/config/vault.hcl
+
+# Create vault file directory
+RUN mkdir -p /vault/file
+
+# Ensure proper permissions
+USER vault
+
+# Start Vault server
+ENTRYPOINT ["vault", "server", "-config=/vault/config/vault.hcl"]

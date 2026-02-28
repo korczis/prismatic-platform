@@ -1,0 +1,1 @@
+../../.aiad/commands/cer-screen.cmd.md

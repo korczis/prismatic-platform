@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% import "macros/sidebar.html" as sidebar %}
+{% import "macros/breadcrumbs.html" as breadcrumbs %}
+
+{% block title %}Blog - Prismatic Platform{% endblock %}
+
+{% block meta %}
+<meta name="description" content="Engineering insights, platform updates, intelligence methodology, and community news from the Prismatic Platform team.">
+<meta property="og:title" content="Blog - Prismatic Platform">
+<meta property="og:description" content="Engineering insights, platform updates, and community news from the Prismatic Platform team.">
+<meta property="og:type" content="blog">
+{% endblock meta %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="py-16 lg:py-20 border-b border-white/5">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        {{ breadcrumbs::section(section_title=section.title) }}
+        <div class="mb-8">
+            <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-green-400 bg-green-900/30 rounded-full uppercase border border-green-700/30">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
+                </svg>
+                Platform Blog
+            </div>
+            <h1 class="text-4xl md:text-6xl font-black text-white mb-6 tracking-tight">
+                {{ section.title }}
+            </h1>
+            <div class="prose prose-invert prose-lg max-w-3xl leading-relaxed text-gray-400">
+                {{ section.content | safe }}
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if section.pages %}
+<section class="py-12 lg:py-16">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <div class="grid gap-8 lg:grid-cols-4">
+            <!-- Main Content (3/4) -->
+            <div class="lg:col-span-3">
+                <!-- Featured Posts -->
+                {% set featured = section.pages | filter(attribute="extra.featured", value=true) %}
+                {% if featured | length > 0 %}
+                <div class="mb-12">
+                    <h2 class="text-lg font-semibold text-white mb-6 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                        </svg>
+                        Featured
+                    </h2>
+                    <div class="grid gap-6 md:grid-cols-2">
+                        {% for page in featured %}
+                        <a href="{{ page.permalink }}"
+                           class="group p-6 bg-gradient-to-br from-green-900/20 to-gray-800 rounded-xl border border-green-700/30 hover:border-green-500/50 transition-all duration-200">
+                            <div class="flex items-center gap-2 mb-3">
+                                {% if page.extra.category %}
+                                <span class="px-2 py-0.5 text-xs font-medium rounded bg-green-900/50 text-green-400">{{ page.extra.category }}</span>
+                                {% endif %}
+                                {% if page.extra.reading_time %}
+                                <span class="text-xs text-gray-500">{{ page.extra.reading_time }}</span>
+                                {% endif %}
+                            </div>
+                            <h3 class="text-lg font-bold text-white group-hover:text-green-400 transition-colors mb-2">{{ page.title }}</h3>
+                            {% if page.description %}
+                            <p class="text-sm text-gray-400 leading-relaxed line-clamp-3">{{ page.description }}</p>
+                            {% endif %}
+                            {% if page.date %}
+                            <p class="text-xs text-gray-600 mt-4">{{ page.date | date(format="%B %d, %Y") }}</p>
+                            {% endif %}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- All Posts -->
+                <h2 class="text-lg font-semibold text-white mb-6">All Posts</h2>
+                <div class="grid gap-4">
+                    {% for page in section.pages %}
+                    <a href="{{ page.permalink }}"
+                       class="group flex flex-col sm:flex-row sm:items-start gap-4 p-5 bg-gray-800 rounded-xl border border-gray-700 hover:border-green-700/50 hover:bg-gray-800/80 transition-all duration-200">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2 mb-2">
+                                {% if page.extra.category %}
+                                <span class="px-2 py-0.5 text-xs font-medium rounded
+                                    {% if page.extra.category == 'announcement' %}bg-blue-900/50 text-blue-400
+                                    {% elif page.extra.category == 'engineering' %}bg-purple-900/50 text-purple-400
+                                    {% elif page.extra.category == 'tutorial' %}bg-green-900/50 text-green-400
+                                    {% elif page.extra.category == 'product' %}bg-orange-900/50 text-orange-400
+                                    {% else %}bg-gray-700 text-gray-300
+                                    {% endif %}">{{ page.extra.category }}</span>
+                                {% endif %}
+                                {% if page.extra.reading_time %}
+                                <span class="text-xs text-gray-500">{{ page.extra.reading_time }}</span>
+                                {% endif %}
+                            </div>
+                            <h3 class="text-base font-semibold text-white group-hover:text-green-400 transition-colors mb-1">{{ page.title }}</h3>
+                            {% if page.description %}
+                            <p class="text-sm text-gray-400 leading-relaxed line-clamp-2">{{ page.description }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="flex-shrink-0 text-right">
+                            {% if page.date %}
+                            <p class="text-xs text-gray-500">{{ page.date | date(format="%b %d, %Y") }}</p>
+                            {% endif %}
+                            {% if page.extra.tags %}
+                            <div class="flex flex-wrap gap-1 mt-2 justify-end">
+                                {% for tag in page.extra.tags | slice(end=3) %}
+                                <span class="px-1.5 py-0.5 text-xs text-gray-600 bg-white/5 rounded">{{ tag }}</span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                {% if paginator %}
+                <div class="flex items-center justify-center gap-4 mt-12">
+                    {% if paginator.previous %}
+                    <a href="{{ paginator.previous }}" class="px-4 py-2 text-sm text-gray-300 border border-white/10 rounded-lg hover:bg-white/5 transition-colors">Previous</a>
+                    {% endif %}
+                    <span class="text-sm text-gray-500">Page {{ paginator.current_index }} of {{ paginator.number_pagers }}</span>
+                    {% if paginator.next %}
+                    <a href="{{ paginator.next }}" class="px-4 py-2 text-sm text-gray-300 border border-white/10 rounded-lg hover:bg-white/5 transition-colors">Next</a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Right Sidebar (1/4) -->
+            <div class="hidden lg:block sticky top-20 space-y-6 self-start">
+                <!-- Categories -->
+                <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
+                    <div class="p-4 border-b border-gray-700">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+                            </svg>
+                            <span class="font-semibold text-white text-sm">Categories</span>
+                        </div>
+                    </div>
+                    <div class="p-4 space-y-2">
+                        <a href="/blog/" class="block px-3 py-2 text-sm text-blue-400 hover:bg-gray-700/50 rounded-lg transition-colors">Announcements</a>
+                        <a href="/blog/" class="block px-3 py-2 text-sm text-purple-400 hover:bg-gray-700/50 rounded-lg transition-colors">Engineering</a>
+                        <a href="/blog/" class="block px-3 py-2 text-sm text-green-400 hover:bg-gray-700/50 rounded-lg transition-colors">Tutorials</a>
+                        <a href="/blog/" class="block px-3 py-2 text-sm text-orange-400 hover:bg-gray-700/50 rounded-lg transition-colors">Product</a>
+                    </div>
+                </div>
+
+                <!-- Related Sections -->
+                <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
+                    <div class="p-4 border-b border-gray-700">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+                            </svg>
+                            <span class="font-semibold text-white text-sm">Explore</span>
+                        </div>
+                    </div>
+                    <div class="p-4 space-y-1">
+                        <a href="/developers/sdk/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                            <span class="text-sm font-medium text-gray-300 group-hover:text-white">SDK Documentation</span>
+                            <p class="text-xs text-gray-500 mt-0.5">Type-safe client libraries</p>
+                        </a>
+                        <a href="/lab/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                            <span class="text-sm font-medium text-gray-300 group-hover:text-white">Interactive Labs</span>
+                            <p class="text-xs text-gray-500 mt-0.5">Hands-on experiments</p>
+                        </a>
+                        <a href="/academy/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                            <span class="text-sm font-medium text-gray-300 group-hover:text-white">Academy</span>
+                            <p class="text-xs text-gray-500 mt-0.5">Structured learning paths</p>
+                        </a>
+                        <a href="/osint/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                            <span class="text-sm font-medium text-gray-300 group-hover:text-white">OSINT Sources</span>
+                            <p class="text-xs text-gray-500 mt-0.5">121+ intelligence sources</p>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- RSS Feed -->
+                <div class="bg-gray-800 rounded-xl border border-gray-700 p-4">
+                    <a href="/atom.xml" class="flex items-center gap-3 text-sm text-gray-300 hover:text-green-400 transition-colors">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M6.18 15.64a2.18 2.18 0 010 4.36 2.18 2.18 0 010-4.36M4 4.44A15.56 15.56 0 0119.56 20h-2.83A12.73 12.73 0 004 7.27V4.44m0 5.66a9.9 9.9 0 019.9 9.9h-2.83A7.07 7.07 0 004 12.93v-2.83z"/>
+                        </svg>
+                        Subscribe via RSS
+                    </a>
+                </div>
+
+                {{ sidebar::full_sidebar(current_path=current_path) }}
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- SEO Cross-links -->
+<section class="py-12 border-t border-white/5">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <h3 class="text-lg font-semibold text-white mb-6">Related Resources</h3>
+        <div class="grid md:grid-cols-4 gap-4">
+            <a href="{{ config.base_url }}/developers/sdk/" class="p-5 bg-gray-800 rounded-xl border border-gray-700 hover:border-blue-700/50 transition-all">
+                <p class="text-xs text-gray-500 uppercase tracking-wider mb-2">Blog &rarr; SDK</p>
+                <p class="text-sm text-gray-400">Build with the open-source SDK</p>
+            </a>
+            <a href="{{ config.base_url }}/lab/" class="p-5 bg-gray-800 rounded-xl border border-gray-700 hover:border-emerald-700/50 transition-all">
+                <p class="text-xs text-gray-500 uppercase tracking-wider mb-2">Blog &rarr; Lab</p>
+                <p class="text-sm text-gray-400">Try concepts in a sandbox</p>
+            </a>
+            <a href="{{ config.base_url }}/academy/" class="p-5 bg-gray-800 rounded-xl border border-gray-700 hover:border-purple-700/50 transition-all">
+                <p class="text-xs text-gray-500 uppercase tracking-wider mb-2">Blog &rarr; Academy</p>
+                <p class="text-sm text-gray-400">Structured learning paths</p>
+            </a>
+            <a href="{{ config.base_url }}/developers/" class="p-5 bg-gray-800 rounded-xl border border-gray-700 hover:border-cyan-700/50 transition-all">
+                <p class="text-xs text-gray-500 uppercase tracking-wider mb-2">Blog &rarr; Developers</p>
+                <p class="text-sm text-gray-400">Full developer portal</p>
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock content %}

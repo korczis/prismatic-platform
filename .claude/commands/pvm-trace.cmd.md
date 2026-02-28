@@ -1,0 +1,1 @@
+../../.aiad/commands/pvm-trace.cmd.md

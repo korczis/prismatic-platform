@@ -1,0 +1,1 @@
+../../.aiad/agents/svihadlo-rapid-specialist.agent.md

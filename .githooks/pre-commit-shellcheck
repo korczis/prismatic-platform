@@ -1,0 +1,69 @@
+#!/bin/bash
+# =============================================================================
+# Pre-commit Hook: ShellCheck
+# =============================================================================
+#
+# Validates staged shell scripts with shellcheck before commit.
+# Runs quickly on changed files only.
+#
+# Authority: ARCHER SUPREME Quality Enforcement
+# Doctrine: NO MERCY, NO DOUBTS
+# Version: 1.0.0
+# =============================================================================
+
+set -e
+
+# Colors
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m'
+
+echo -e "${YELLOW}ShellCheck${NC}: Checking staged shell scripts..."
+
+# Check if shellcheck is installed
+if ! command -v shellcheck &>/dev/null; then
+  echo -e "${YELLOW}Warning: shellcheck not installed, skipping${NC}"
+  echo "Install with: brew install shellcheck (macOS) or apt-get install shellcheck (Linux)"
+  exit 0
+fi
+
+# Get staged shell scripts
+STAGED_SCRIPTS=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(sh)$|/pre-|/post-|commit-msg$' || true)
+
+if [ -z "$STAGED_SCRIPTS" ]; then
+  echo -e "${GREEN}No shell scripts staged${NC}"
+  exit 0
+fi
+
+FAILED=0
+SCRIPT_COUNT=0
+
+for script in $STAGED_SCRIPTS; do
+  if [ -f "$script" ]; then
+    SCRIPT_COUNT=$((SCRIPT_COUNT + 1))
+
+    # Check shebang to confirm it's a shell script
+    SHEBANG=$(head -1 "$script" 2>/dev/null || true)
+    case "$SHEBANG" in
+      *bash*|*sh*|"")
+        if ! shellcheck --severity=warning "$script" 2>&1 | head -20; then
+          FAILED=$((FAILED + 1))
+          echo ""
+        fi
+        ;;
+    esac
+  fi
+done
+
+if [ $FAILED -gt 0 ]; then
+  echo ""
+  echo -e "${RED}ShellCheck FAILED: $FAILED of $SCRIPT_COUNT script(s) have issues${NC}"
+  echo ""
+  echo "Fix issues or bypass with: git commit --no-verify"
+  echo "Run full check: ./scripts/shellcheck-lint.sh --fix"
+  exit 1
+fi
+
+echo -e "${GREEN}ShellCheck PASSED: $SCRIPT_COUNT script(s) checked${NC}"
+exit 0

@@ -1,0 +1,63 @@
+{
+  "target": "prismatization-self-monitoring-adr-runner_prompt",
+  "origin": ".zed/prompts/prismatic-selfheal-adr-final.md",
+  "domain": "core/prompt",
+  "type": "prompt",
+  "purpose": "Defines and enforces the complete self-monitoring (SelfTest, Health UI, SelfAwareness) and ADR Runner architecture, evidence, and quality gates for the Prismatic platform. Ensures all system health logic and ADR executions are prismatized, tested, and observable.",
+  "dependencies": [
+    "prismatization-root_prompt (core prismatization laws)",
+    "auto-prismatizer-final_prompt (pipeline executor and registry enforcement)",
+    "prismatization-enforcer-final_prompt (merge/test gatekeeper)",
+    "Prismatic.System.SelfTest",
+    "Prismatic.System.SelfAwareness",
+    "Prismatic.ADR.Orchestrator",
+    "Prismatic.Policy.MCPPrefer",
+    "LiveView: /system/health, /adrs/run"
+  ],
+  "phases": [
+    "Self-test kernel — periodic and on-demand health checks, Blackboard/event storage, Telemetry",
+    "SelfAwareness API — verdict propagation with system-wide 'green/yellow/red'",
+    "Health LiveView — traffic lights, detailed check history, run controls",
+    "ADR Runner — LiveView for manual/automated ADR orchestration and audit artifact generation",
+    "Evidence Generation — writes test results, ADR runs, logs, artifacts, and audit reports",
+    "Test suite — ≥ 95% coverage, LiveView/Unit/Integration/Policy/Edge cases",
+    "Quality gates — compile, test, Credo, Dialyzer, format all clean",
+    "Documentation update — README, CLAUDE, AGENTS, ADR docs and links",
+    "Registry & Reports — registry.json, per-run/validation report artifacts"
+  ],
+  "expected_evidence": [
+    "docs/prismatization/metadata/prismatization-self-monitoring-adr-runner_prompt.json (this file)",
+    "Registry entry in docs/prismatization/registry.json",
+    "Persistent artifact: priv/artifacts/Prismatic.System.SelfTest/<timestamp>.json",
+    "ADR Runner: priv/artifacts/adr_runner_run/<run_id>.json",
+    "Coverage report (test --cover ≥95%)",
+    "LiveViewTest + unit test pass/fail",
+    "docs/prismatization/reports/self_monitoring_adr_runner_<timestamp>.md"
+  ],
+  "outputs": {
+    "status": [
+      "All health/ADR features visible and real-time in UI",
+      "Self-test, health, and ADR runner logic are test-covered and zero-warning",
+      "Evidence artifacts and registry updated automatically"
+    ],
+    "artifact_types": [
+      "metadata/*.json",
+      "registry.json",
+      "priv/artifacts/Prismatic.System.SelfTest/*.json",
+      "priv/artifacts/adr_runner_run/*.json",
+      "reports/*.md"
+    ]
+  },
+  "ui_visibility": [
+    "/system/health — traffic lights, results, run-now control",
+    "/adrs/run — ADR flow with artifact and status links"
+  ],
+  "coverage": "≥ 95% (all health/ADR modules, tests, LiveView)",
+  "self_awareness_hook": "Prismatic.System.SelfAwareness.self_awareness?/0, Prismatic.ADR.Orchestrator status",
+  "last_updated": "2024-06-10T00:00:00Z",
+  "notes": [
+    "Self-monitoring/ADR Runner prompt formalizes quality and evidence enforcement for the platform.",
+    "Test-missing or UI-invisible status means prismatization is incomplete.",
+    "Artifacts and telemetry are required for both self-test and ADR runner executions."
+  ]
+}

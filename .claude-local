@@ -1,0 +1,20 @@
+# Claude Code Local AI Environment
+# Source this file: source .claude-local
+
+export ANTHROPIC_BASE_URL="http://localhost:8001"
+export ANTHROPIC_AUTH_TOKEN="local"
+export CLAUDE_LOCAL_MODE="true"
+
+# Aliases for convenience
+alias claude-local='claude --model qwen3-coder'
+alias claude-deep='claude --model deepseek-coder'
+alias claude-fast='claude --model llama3'
+
+echo "🏹 Claude Code Local AI Environment Loaded"
+echo "💰 Cost Savings: 100% Local Execution - NO EXTERNAL FEES!"
+echo ""
+echo "Usage:"
+echo "  claude --model qwen3-coder 'Write Elixir code'"
+echo "  claude-local 'Your prompt here'"
+echo "  claude-deep 'Complex coding task'"
+echo ""

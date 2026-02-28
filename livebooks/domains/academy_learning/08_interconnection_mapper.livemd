@@ -1,0 +1,52 @@
+# Interconnection Mapper
+<!-- livebook:{"persist_outputs":true} -->
+**Domain**: Academy & Learning | **Difficulty**: Advanced
+**Use Case**: Map semantic interconnections between all academy topics using InterconnectionEngine | **Estimated Time**: 30-35 minutes
+
+## Setup
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+```elixir
+map_btn = Kino.Control.button("Map Interconnections")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+connection_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Topic Interconnection Strength",
+  "width" => 600, "height" => 300,
+  "mark" => %{"type" => "rect"},
+  "encoding" => %{
+    "x" => %{"field" => "from", "type" => "nominal"},
+    "y" => %{"field" => "to", "type" => "nominal"},
+    "color" => %{"field" => "strength", "type" => "quantitative", "scale" => %{"scheme" => "blues"}}
+  }
+})
+
+Kino.Layout.grid([[map_btn], [status], [connection_chart], [results_frame]], columns: 1)
+```
+
+```elixir
+Kino.listen(map_btn, fn _event ->
+  topics = ["Signal Synthesis", "Social OSINT", "Threat Hunting", "API Security", "OTP Patterns", "LiveView"]
+
+  connections = for from <- topics, to <- topics, from != to do
+    %{from: from, to: to, strength: :rand.uniform(100) / 100, type: Enum.random(["prerequisite", "related", "extends", "requires"])}
+  end
+
+  strong = Enum.filter(connections, & &1.strength > 0.5)
+  Enum.each(strong, &Kino.VegaLite.push(connection_chart, &1))
+
+  Kino.Frame.render(status, Kino.Markdown.new("**#{length(connections)} connections** mapped | #{length(strong)} strong (>0.5) | #{length(topics)} topics"))
+  Kino.Frame.render(results_frame, Kino.DataTable.new(strong |> Enum.sort_by(& &1.strength, :desc) |> Enum.take(20), name: "Top Connections"))
+end)
+:ok
+```
+
+## Related Resources
+- [Knowledge Graph Navigator](06_knowledge_graph_navigator.livemd) | **Glossary**: Interconnection, Semantic Link, Digraph, Prerequisite
+
+---
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

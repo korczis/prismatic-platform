@@ -1,0 +1,1 @@
+../../../.aiad/agents/european-osint-supreme-commander.agent.md

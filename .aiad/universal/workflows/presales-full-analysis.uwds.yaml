@@ -1,0 +1,445 @@
+# Full Presales Analysis Workflow
+# Complete presales opportunity analysis pipeline
+# UWDS v1.0.0 compliant
+
+uwds_version: "1.0.0"
+
+workflow:
+  id: "presales-full-analysis"
+  name: "Full Presales Analysis Workflow"
+  classification: "P0-MANDATORY"
+  version: "1.0.0"
+  description: |
+    Complete presales opportunity analysis pipeline for Prismatic Platform.
+    Orchestrates all specialist agents through structured phases to produce
+    comprehensive case documentation, competitive intelligence, technical assessment,
+    pricing strategy, and client-ready proposals.
+  trigger:
+    type: "command"
+    command: "/presales"
+
+knowledge_requirements:
+  mandatory:
+    - chunk_id: "presales-core-rules"
+      path: ".aiad/knowledge-chunks/presales-core-rules.chunk.yaml"
+      purpose: "Core presales methodology and quality requirements"
+
+    - chunk_id: "platform-capabilities"
+      path: ".aiad/knowledge-chunks/platform-capabilities.chunk.yaml"
+      purpose: "Platform service offerings and expertise"
+
+    - chunk_id: "pricing-models"
+      path: ".aiad/knowledge-chunks/presales-pricing-models.chunk.yaml"
+      purpose: "Pricing frameworks and margin targets"
+
+  optional:
+    - chunk_id: "latest-session-context"
+      path: ".claude/session-context/LATEST_SESSION.md"
+      condition: "file_exists('.claude/session-context/LATEST_SESSION.md')"
+
+    - chunk_id: "similar-cases"
+      path: "dynamic"
+      condition: "similar_cases_exist(case_industry, case_size)"
+
+phases:
+  - id: "phase-0"
+    name: "Input Intake & Case Creation"
+    description: "Parse input and create case structure"
+    timeout_ms: 30000
+    actions:
+      - type: "validate"
+        description: "Validate input format"
+        params:
+          check: "input_not_empty"
+          accepted_formats: ["text", "url", "file_path"]
+        on_failure: "fail"
+
+      - type: "execute-command"
+        description: "Generate case slug from input"
+        params:
+          universal_expression: "generate_case_slug(INPUT)"
+        output_var: "CASE_SLUG"
+
+      - type: "execute-command"
+        description: "Create case directory structure"
+        params:
+          command: |
+            YEAR=$(date +%Y)
+            QUARTER=Q$((( $(date +%-m) - 1) / 3 + 1))
+            mkdir -p "cases/${YEAR}/${QUARTER}/${CASE_SLUG}/{01-inputs,02-analysis,03-research,04-pricing,05-proposals,06-communications,07-contracts,08-outcome}"
+        output_var: "CASE_PATH"
+
+      - type: "generate-output"
+        description: "Create case README"
+        params:
+          template: |
+            # ${CASE_NAME}
+
+            **Case ID**: ${CASE_SLUG}
+            **Created**: ${DATE}
+            **Status**: analyzing
+            **Owner**: presales-coordinator
+
+            ## Overview
+            ${CASE_SUMMARY}
+
+            ## Quick Links
+            - [Initial Assessment](02-analysis/initial-assessment.md)
+            - [Technical Fit](02-analysis/technical-fit.md)
+            - [Competitive Landscape](03-research/competitive-landscape.md)
+            - [Pricing Options](04-pricing/pricing-options.md)
+          output_file: "${CASE_PATH}/README.md"
+
+      - type: "generate-output"
+        description: "Create case metadata"
+        params:
+          template: |
+            case_id: "${CASE_SLUG}"
+            case_name: "${CASE_NAME}"
+            client: "${CLIENT_NAME}"
+            created_at: "${DATE}"
+            status: "analyzing"
+            owner: "presales-coordinator"
+            industry: "${INDUSTRY}"
+            estimated_value: null
+            confidence_score: null
+          output_file: "${CASE_PATH}/_metadata.yaml"
+
+  - id: "phase-1"
+    name: "Initial Assessment"
+    description: "Analyze opportunity scope and fit"
+    timeout_ms: 300000  # 5 minutes
+    dependencies: ["phase-0"]
+    actions:
+      - type: "call-agent"
+        description: "Invoke opportunity analyzer"
+        params:
+          agent: "opportunity-analyzer"
+          input: "${INPUT}"
+          context:
+            case_path: "${CASE_PATH}"
+            knowledge_chunks: ["platform-capabilities", "pricing-models"]
+        output_var: "INITIAL_ASSESSMENT"
+
+      - type: "generate-output"
+        description: "Save initial assessment"
+        params:
+          content: "${INITIAL_ASSESSMENT}"
+          output_file: "${CASE_PATH}/02-analysis/initial-assessment.md"
+
+      - type: "validate"
+        description: "Check assessment quality"
+        params:
+          check: "assessment_score >= 0.6"
+          extract: "opportunity_score"
+        output_var: "OPPORTUNITY_SCORE"
+        on_failure: "continue"
+
+  - id: "phase-2a"
+    name: "Technical Assessment"
+    description: "Evaluate technical fit and complexity"
+    timeout_ms: 600000  # 10 minutes
+    dependencies: ["phase-1"]
+    parallel_with: ["phase-2b"]
+    actions:
+      - type: "call-agent"
+        description: "Invoke technical assessor"
+        params:
+          agent: "technical-assessor"
+          input: "${INITIAL_ASSESSMENT}"
+          context:
+            case_path: "${CASE_PATH}"
+            focus_areas: ["architecture", "technology_stack", "complexity", "resources"]
+        output_var: "TECHNICAL_ASSESSMENT"
+
+      - type: "generate-output"
+        description: "Save technical assessment"
+        params:
+          content: "${TECHNICAL_ASSESSMENT}"
+          output_file: "${CASE_PATH}/02-analysis/technical-fit.md"
+
+  - id: "phase-2b"
+    name: "Competitive Research"
+    description: "Analyze competitive landscape"
+    timeout_ms: 900000  # 15 minutes
+    dependencies: ["phase-1"]
+    parallel_with: ["phase-2a"]
+    actions:
+      - type: "call-agent"
+        description: "Invoke competitor researcher"
+        params:
+          agent: "competitor-researcher"
+          input: "${INITIAL_ASSESSMENT}"
+          context:
+            case_path: "${CASE_PATH}"
+            research_depth: "comprehensive"
+            include_battlecard: true
+        output_var: "COMPETITIVE_ANALYSIS"
+
+      - type: "generate-output"
+        description: "Save competitive analysis"
+        params:
+          content: "${COMPETITIVE_ANALYSIS}"
+          output_file: "${CASE_PATH}/03-research/competitive-landscape.md"
+
+      - type: "call-agent"
+        description: "Update knowledge base with competitor intel"
+        params:
+          agent: "knowledge-evolution"
+          input: "${COMPETITIVE_ANALYSIS}"
+          action: "extract_and_update_competitors"
+        on_failure: "continue"
+
+  - id: "phase-3"
+    name: "Pricing Strategy"
+    description: "Develop pricing options and ROI model"
+    timeout_ms: 600000  # 10 minutes
+    dependencies: ["phase-2a", "phase-2b"]
+    actions:
+      - type: "call-agent"
+        description: "Invoke pricing strategist"
+        params:
+          agent: "pricing-strategist"
+          input:
+            technical: "${TECHNICAL_ASSESSMENT}"
+            competitive: "${COMPETITIVE_ANALYSIS}"
+            initial: "${INITIAL_ASSESSMENT}"
+          context:
+            case_path: "${CASE_PATH}"
+            pricing_models: ["T&M", "Fixed", "Value-Based", "Hybrid"]
+            margin_targets: "standard"
+        output_var: "PRICING_STRATEGY"
+
+      - type: "generate-output"
+        description: "Save pricing strategy"
+        params:
+          content: "${PRICING_STRATEGY}"
+          output_file: "${CASE_PATH}/04-pricing/pricing-options.md"
+
+  - id: "phase-4"
+    name: "Proposal Generation"
+    description: "Create client-ready proposal documents"
+    timeout_ms: 900000  # 15 minutes
+    dependencies: ["phase-3"]
+    actions:
+      - type: "call-agent"
+        description: "Invoke proposal writer"
+        params:
+          agent: "proposal-writer"
+          input:
+            assessment: "${INITIAL_ASSESSMENT}"
+            technical: "${TECHNICAL_ASSESSMENT}"
+            competitive: "${COMPETITIVE_ANALYSIS}"
+            pricing: "${PRICING_STRATEGY}"
+          context:
+            case_path: "${CASE_PATH}"
+            template: "executive-proposal"
+            include_sections:
+              - "executive_summary"
+              - "technical_approach"
+              - "project_timeline"
+              - "investment_roi"
+              - "team_credentials"
+              - "next_steps"
+        output_var: "PROPOSAL"
+
+      - type: "generate-output"
+        description: "Save proposal draft"
+        params:
+          content: "${PROPOSAL}"
+          output_file: "${CASE_PATH}/05-proposals/proposal-draft.md"
+
+  - id: "phase-5"
+    name: "Quality Validation & Summary"
+    description: "Validate analysis quality and generate summary"
+    timeout_ms: 120000  # 2 minutes
+    dependencies: ["phase-4"]
+    actions:
+      - type: "validate"
+        description: "Check all required sections exist"
+        params:
+          checks:
+            - "file_exists('${CASE_PATH}/02-analysis/initial-assessment.md')"
+            - "file_exists('${CASE_PATH}/02-analysis/technical-fit.md')"
+            - "file_exists('${CASE_PATH}/03-research/competitive-landscape.md')"
+            - "file_exists('${CASE_PATH}/04-pricing/pricing-options.md')"
+            - "file_exists('${CASE_PATH}/05-proposals/proposal-draft.md')"
+        on_failure: "warn"
+
+      - type: "execute-command"
+        description: "Calculate overall quality score"
+        params:
+          universal_expression: |
+            calculate_quality_score({
+              opportunity_score: OPPORTUNITY_SCORE,
+              technical_depth: TECHNICAL_ASSESSMENT.depth_score,
+              competitive_coverage: COMPETITIVE_ANALYSIS.coverage_score,
+              pricing_completeness: PRICING_STRATEGY.completeness_score
+            })
+        output_var: "QUALITY_SCORE"
+
+      - type: "generate-output"
+        description: "Update case metadata with results"
+        params:
+          template: |
+            case_id: "${CASE_SLUG}"
+            case_name: "${CASE_NAME}"
+            client: "${CLIENT_NAME}"
+            created_at: "${CREATED_DATE}"
+            updated_at: "${DATE}"
+            status: "analysis_complete"
+            owner: "presales-coordinator"
+            industry: "${INDUSTRY}"
+            estimated_value: ${PRICING_STRATEGY.recommended_price}
+            confidence_score: ${QUALITY_SCORE}
+            opportunity_score: ${OPPORTUNITY_SCORE}
+            technical_fit: ${TECHNICAL_ASSESSMENT.fit_score}
+            competitive_position: "${COMPETITIVE_ANALYSIS.position}"
+            recommendation: "${RECOMMENDATION}"
+          output_file: "${CASE_PATH}/_metadata.yaml"
+
+      - type: "generate-output"
+        description: "Create analysis summary"
+        params:
+          template: |
+            # Analysis Summary: ${CASE_NAME}
+
+            **Quality Score**: ${QUALITY_SCORE}/100
+            **Recommendation**: ${RECOMMENDATION}
+            **Estimated Value**: ${PRICING_STRATEGY.recommended_price}
+
+            ## Key Findings
+
+            ### Opportunity Assessment
+            ${INITIAL_ASSESSMENT.summary}
+
+            ### Technical Fit
+            ${TECHNICAL_ASSESSMENT.summary}
+
+            ### Competitive Position
+            ${COMPETITIVE_ANALYSIS.summary}
+
+            ### Pricing Strategy
+            ${PRICING_STRATEGY.summary}
+
+            ## Next Steps
+            1. Review proposal draft with team
+            2. Schedule client presentation
+            3. Prepare negotiation parameters
+
+            ---
+            *Analysis completed by Prismatic Presales workflow*
+          output_file: "${CASE_PATH}/02-analysis/ANALYSIS-SUMMARY.md"
+
+      - type: "display-message"
+        description: "Show completion summary"
+        params:
+          format: "markdown"
+          message: |
+            ## Full Analysis Complete
+
+            **Case**: ${CASE_NAME}
+            **Quality Score**: ${QUALITY_SCORE}/100
+            **Recommendation**: ${RECOMMENDATION}
+            **Estimated Value**: ${PRICING_STRATEGY.recommended_price}
+
+            **Files Created**:
+            - ${CASE_PATH}/README.md
+            - ${CASE_PATH}/02-analysis/initial-assessment.md
+            - ${CASE_PATH}/02-analysis/technical-fit.md
+            - ${CASE_PATH}/02-analysis/ANALYSIS-SUMMARY.md
+            - ${CASE_PATH}/03-research/competitive-landscape.md
+            - ${CASE_PATH}/04-pricing/pricing-options.md
+            - ${CASE_PATH}/05-proposals/proposal-draft.md
+
+            **Next**: Review proposal and schedule client presentation.
+
+outputs:
+  required:
+    - name: "CASE_PATH"
+      type: "text"
+      description: "Path to created case directory"
+    - name: "QUALITY_SCORE"
+      type: "number"
+      description: "Overall analysis quality score (0-100)"
+    - name: "RECOMMENDATION"
+      type: "text"
+      description: "Go/No-Go recommendation"
+
+  optional:
+    - name: "OPPORTUNITY_SCORE"
+      type: "number"
+    - name: "INITIAL_ASSESSMENT"
+      type: "json"
+    - name: "TECHNICAL_ASSESSMENT"
+      type: "json"
+    - name: "COMPETITIVE_ANALYSIS"
+      type: "json"
+    - name: "PRICING_STRATEGY"
+      type: "json"
+    - name: "PROPOSAL"
+      type: "text"
+
+quality_gates:
+  minimum_scores:
+    opportunity_score: 0.6
+    technical_fit: 0.5
+    competitive_coverage: 0.7
+    overall_quality: 0.7
+
+  required_sections:
+    - "initial_assessment"
+    - "technical_fit"
+    - "competitive_landscape"
+    - "pricing_options"
+    - "proposal_draft"
+
+  validation_rules:
+    - "no_placeholder_text"
+    - "all_cross_references_valid"
+    - "metadata_complete"
+
+provider_hints:
+  claude:
+    tool_mapping:
+      read-file: "Read"
+      execute-command: "Bash"
+      call-agent: "Task"
+      generate-output: "Write"
+      display-message: "direct output"
+    optimizations:
+      parallel_phases: true
+      batch_agent_calls: false
+
+  gemini:
+    tool_mapping:
+      read-file: "file_read"
+      execute-command: "code_execution"
+    limitations:
+      parallel_phases: false
+      agent_calls: "sequential"
+    notes: "Gemini requires sequential phase execution"
+
+  zed:
+    tool_mapping:
+      read-file: "workspace.open_file"
+      execute-command: "terminal.execute"
+    limitations:
+      agent_calls: "not_supported"
+    notes: "Zed requires manual agent invocation"
+
+metrics:
+  expected_duration: "60-90 minutes"
+  typical_quality_score: "80-95"
+  success_rate: "92%"
+
+mycelial_propagation:
+  pattern_id: "sequential-agent-analysis"
+  cross_domain_applicability:
+    osint: "investigation_workflow"
+    catch: "case_analysis_workflow"
+    nabla: "cognitive_processing_workflow"
+  adaptation_notes: |
+    Core pattern: Sequential specialist agent invocation with parallel optimization.
+    Adapt agent names and phase content for target domain.
+    Maintain quality gate structure for consistency.

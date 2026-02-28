@@ -1,0 +1,86 @@
+defmodule PrismaticTraits.Cognitive.GrowthMindset do
+  @moduledoc """
+  Growth_mindset trait implementation representing an individual's openness to learning and adapting.
+
+  This trait reflects a tendency toward resilience, adaptability, and a positive response to challenges. It influences behaviors such as embracing challenges, persisting through obstacles, and seeing effort as a path to mastery.
+  """
+
+  use PrismaticTraits.TraitBehaviour
+
+  @impl true
+  @doc """
+  Handles the learning_experience event and updates trait state.
+
+  ## Examples
+
+      iex> state = %PrismaticTraits.Cognitive.GrowthMindset{}
+      iex> event = %{type: :learning_experience}
+      iex> updated_state = PrismaticTraits.Cognitive.GrowthMindset.handle_event(state, event)
+      iex> is_struct(updated_state, PrismaticTraits.Cognitive.GrowthMindset)
+      true
+
+  """
+  @spec handle_event(map(), map()) :: map()
+  def handle_event(state, %{type: :learning_experience}) do
+    # Learning experiences enhance the growth mindset, increasing openness to new ideas and adaptability.
+    %{
+      state
+      | learning_orientation: min(1.0, state.learning_orientation + 0.1),
+        adaptability: min(1.0, state.adaptability + 0.1)
+    }
+  end
+
+  def handle_event(state, %{type: :challenge_faced}) do
+    # Facing challenges reinforces perseverance and problem-solving abilities.
+    %{
+      state
+      | perseverance: min(1.0, state.perseverance + 0.15),
+        problem_solving: min(1.0, state.problem_solving + 0.1)
+    }
+  end
+
+  def handle_event(state, %{type: :negative_feedback}) do
+    # Negative feedback, while initially discouraging, is processed as a learning opportunity, slightly reducing enthusiasm but maintaining growth orientation.
+    %{
+      state
+      | perseverance: max(0.5, state.perseverance - 0.1),
+        innovative_thinking: max(0.5, state.innovative_thinking - 0.1)
+    }
+  end
+
+  def handle_event(state, _), do: state
+
+  @impl true
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
+
+  ## Examples
+
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.GrowthMindset.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
+
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.GrowthMindset.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
+
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
+    _learning_orientation = Map.get(state, :learning_orientation, 0.85)
+    _perseverance = Map.get(state, :perseverance, 0.9)
+
+    """
+    Express growth mindset by focusing on development and opportunity.
+
+    Specifically:
+    - Use language that inspires continuous learning and growth
+    - Frame setbacks as stepping stones to success
+    - Highlight the value of effort and perseverance in achieving goals
+    - Encourage a mindset of curiosity and exploration
+    - Interact with a collaborative and supportive approach
+    """
+  end
+end

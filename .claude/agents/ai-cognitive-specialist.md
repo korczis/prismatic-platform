@@ -1,0 +1,1 @@
+../../.aiad/agents/ai-cognitive-specialist.agent.md

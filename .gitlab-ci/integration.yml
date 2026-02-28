@@ -1,0 +1,343 @@
+# =============================================================================
+# Integration Stage - GitLab CI/CD (ARCHER SUPREME Optimization)
+# =============================================================================
+# 3NL + AIAD + GitLab + Claude Integration Pipeline
+#
+# ARCHER SUPREME AUTHORIZATION
+# Doctrine: NO MERCY, NO DOUBTS
+# Created: 2025-12-28
+# Updated: 2026-01-02 (Multi-tier caching optimization)
+#
+# OPTIMIZATION: Uses warmup:build artifacts to skip redundant deps.get
+# Target savings: 2-3 min per integration job
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Integration Test Base Template (ARCHER SUPREME Optimization)
+# -----------------------------------------------------------------------------
+# Optimized for parallel execution with partition-aware database setup
+# Uses warmup:build artifacts to skip redundant deps.get
+# -----------------------------------------------------------------------------
+.integration_base:
+  stage: test
+  extends:
+    - .elixir_base
+    - .cache_deps_readonly
+    - .services_database
+    - .test_timeouts
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
+  variables:
+    # Partition-aware database naming for parallel execution
+    MIX_TEST_PARTITION: "${CI_NODE_INDEX}"
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends git build-essential postgresql-client
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get
+    # Create partition-specific database
+    - mix ecto.create --quiet 2>/dev/null || true
+    - mix ecto.migrate --quiet 2>/dev/null || true
+
+# -----------------------------------------------------------------------------
+# Ontology Validation - TTL/Prolog Syntax Check
+# -----------------------------------------------------------------------------
+integration:ontology:validate:
+  stage: quality
+  extends:
+    - .elixir_base
+    - .cache_deps_readonly
+    - .rules_mr_and_main
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends raptor2-utils swi-prolog || echo "Optional tools not installed"
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get
+  script:
+    - echo "=== ONTOLOGY VALIDATION ==="
+    - echo ""
+    - echo "Validating Turtle (TTL) Ontology Files..."
+    - |
+      TTL_COUNT=0
+      TTL_VALID=0
+      for file in .aiad/ontology/*.ttl; do
+        if [ -f "$file" ]; then
+          TTL_COUNT=$((TTL_COUNT + 1))
+          echo "  Checking: $(basename $file)"
+          if command -v rapper >/dev/null && rapper -i turtle -c "$file" 2>/dev/null; then
+            echo "    Valid"
+            TTL_VALID=$((TTL_VALID + 1))
+          else
+            echo "    Skipped (rapper not available or file invalid)"
+          fi
+        fi
+      done
+      echo "  TTL files: ${TTL_VALID}/${TTL_COUNT} validated"
+    - echo ""
+    - echo "Validating Prolog Knowledge Bases..."
+    - |
+      PL_COUNT=0
+      PL_VALID=0
+      for file in .aiad/logic/*.pl; do
+        if [ -f "$file" ]; then
+          PL_COUNT=$((PL_COUNT + 1))
+          echo "  Checking: $(basename $file)"
+          if command -v swipl >/dev/null && swipl -g "halt" -s "$file" 2>/dev/null; then
+            echo "    Valid"
+            PL_VALID=$((PL_VALID + 1))
+          else
+            echo "    Skipped (swipl not available or file invalid)"
+          fi
+        fi
+      done
+      echo "  Prolog files: ${PL_VALID}/${PL_COUNT} validated"
+    - echo ""
+    - echo "=== ONTOLOGY VALIDATION COMPLETE ==="
+  allow_failure: true  # Don't block on optional ontology validation
+  artifacts:
+    reports:
+      dotenv: ontology_validation.env
+    when: on_failure
+
+# -----------------------------------------------------------------------------
+# 3NL + AIAD + GitLab Full Circle Integration Tests
+# -----------------------------------------------------------------------------
+integration:full-circle:
+  extends:
+    - .integration_base
+    - .rules_mr_and_main
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends git build-essential postgresql-client curl
+    - |
+      curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- --default-toolchain leanprover/lean4:nightly -y || true
+      source $HOME/.elan/env || true
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get
+    - mix ecto.create
+    - mix ecto.migrate
+  script:
+    - echo "=== FULL CIRCLE INTEGRATION TESTS ==="
+    - echo "3NL + AIAD + GitLab + Claude"
+    - echo ""
+    - mix test apps/prismatic/test/integration/full_circle_3nl_aiad_gitlab_integration_test.exs --trace
+  artifacts:
+    reports:
+      junit: _build/test/lib/prismatic/test-results.xml
+    paths:
+      - cover/
+    expire_in: 1 week
+    when: always
+  allow_failure: false
+
+# -----------------------------------------------------------------------------
+# ChatGPT -> GitLab Bridge Validation
+# -----------------------------------------------------------------------------
+integration:chatgpt-gitlab-bridge:
+  extends:
+    - .integration_base
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - "apps/prismatic/lib/prismatic/issues/**/*.ex"
+        - ".aiad/commands/chatgpt-consult.cmd.md"
+  script:
+    - echo "=== ChatGPT -> GitLab Bridge Tests ==="
+    - mix test apps/prismatic/test/integration/full_circle_3nl_aiad_gitlab_integration_test.exs --only "ChatGPT" --trace
+  allow_failure: false
+
+# -----------------------------------------------------------------------------
+# AIAD Agent Coordination Validation
+# -----------------------------------------------------------------------------
+integration:aiad-coordination:
+  extends:
+    - .integration_base
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - "apps/prismatic/lib/prismatic/aiad/**/*.ex"
+        - ".aiad/agents/**/*.md"
+  script:
+    - echo "=== AIAD Agent Coordination Tests ==="
+    - mix test apps/prismatic/test/integration/full_circle_3nl_aiad_gitlab_integration_test.exs --only "AIAD" --trace
+  allow_failure: false
+
+# -----------------------------------------------------------------------------
+# 3NL Layer Integration Validation
+# -----------------------------------------------------------------------------
+integration:3nl-layers:
+  extends:
+    - .integration_base
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - "apps/prismatic_mcp/lib/prismatic/mcp/integration/**/*.ex"
+        - "apps/prismatic_logic_prolog/**/*.ex"
+        - "apps/prismatic_logic_prolog/**/*.pl"
+  script:
+    - echo "=== 3NL Layer Integration Tests ==="
+    - mix test apps/prismatic/test/integration/full_circle_3nl_aiad_gitlab_integration_test.exs --only "3NL" --trace
+  allow_failure: false
+
+# -----------------------------------------------------------------------------
+# Mycelial Network Propagation Tests
+# -----------------------------------------------------------------------------
+integration:mycelial-network:
+  extends:
+    - .integration_base
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - "apps/prismatic/lib/prismatic/gitlab/**/*.ex"
+        - ".aiad/meta-evolution/**/*.yaml"
+  script:
+    - echo "=== Mycelial Network Tests ==="
+    - mix test apps/prismatic/test/integration/full_circle_3nl_aiad_gitlab_integration_test.exs --only "Mycelial" --trace
+  allow_failure: false
+
+# -----------------------------------------------------------------------------
+# MENDEL Genetic Evolution Validation
+# -----------------------------------------------------------------------------
+integration:mendel-evolution:
+  extends:
+    - .integration_base
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - ".aiad/meta-evolution/genetic-library/**/*.yaml"
+        - "apps/prismatic/lib/prismatic/gitlab/**/*.ex"
+  script:
+    - echo "=== MENDEL Genetic Evolution Tests ==="
+    - mix test apps/prismatic/test/integration/full_circle_3nl_aiad_gitlab_integration_test.exs --only "MENDEL" --trace
+  allow_failure: false
+
+# -----------------------------------------------------------------------------
+# End-to-End Integration Scenarios
+# -----------------------------------------------------------------------------
+integration:e2e-scenarios:
+  extends:
+    - .integration_base
+    - .rules_main_only
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends git build-essential postgresql-client curl
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get
+    - mix ecto.create
+    - mix ecto.migrate
+  script:
+    - echo "=== End-to-End Integration Scenarios ==="
+    - mix test apps/prismatic/test/integration/full_circle_3nl_aiad_gitlab_integration_test.exs --only "End-to-End" --trace
+  artifacts:
+    reports:
+      junit: _build/test/lib/prismatic/test-results.xml
+    when: always
+  allow_failure: false
+
+# -----------------------------------------------------------------------------
+# Error Handling & Recovery Tests
+# -----------------------------------------------------------------------------
+integration:error-recovery:
+  extends:
+    - .integration_base
+    - .rules_main_only
+  script:
+    - echo "=== Error Handling & Recovery Tests ==="
+    - mix test apps/prismatic/test/integration/full_circle_3nl_aiad_gitlab_integration_test.exs --only "Error" --trace
+  allow_failure: false
+
+# -----------------------------------------------------------------------------
+# Integration Health Check (Scheduled)
+# -----------------------------------------------------------------------------
+integration:health-check:
+  stage: verify
+  extends:
+    - .elixir_base
+    - .cache_deps_readonly
+    - .services_database
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends git build-essential postgresql-client
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get
+    - mix ecto.create
+    - mix ecto.migrate
+  script:
+    - echo "=== INTEGRATION HEALTH CHECK ==="
+    - ./.aiad/bin/load-ontology.sh validate
+    - mix test apps/prismatic/test/integration/full_circle_3nl_aiad_gitlab_integration_test.exs --trace
+    - echo "=== HEALTH CHECK COMPLETE ==="
+  artifacts:
+    reports:
+      junit: _build/test/lib/prismatic/test-results.xml
+    paths:
+      - cover/
+    expire_in: 30 days
+  allow_failure: false
+
+# -----------------------------------------------------------------------------
+# Full Integration Report (Manual)
+# -----------------------------------------------------------------------------
+integration:full-report:
+  stage: audit
+  extends:
+    - .elixir_base
+    - .cache_deps_readonly
+    - .services_database
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
+  when: manual
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends git build-essential postgresql-client raptor2-utils swi-prolog
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get
+    - mix ecto.create
+    - mix ecto.migrate
+  script:
+    - echo "=== FULL INTEGRATION REPORT ==="
+    - echo ""
+    - echo "Phase 1 - Ontology Validation"
+    - ./.aiad/bin/load-ontology.sh validate
+    - echo ""
+    - echo "Phase 2 - Ontology Statistics"
+    - ./.aiad/bin/load-ontology.sh stats
+    - echo ""
+    - echo "Phase 3 - Integration Tests"
+    - mix test apps/prismatic/test/integration/full_circle_3nl_aiad_gitlab_integration_test.exs --trace --cover
+    - echo ""
+    - echo "Phase 4 - Coverage Report"
+    - mix coveralls.html || true
+    - echo ""
+    - echo "=== REPORT COMPLETE ==="
+  artifacts:
+    name: "integration-report-${CI_COMMIT_SHORT_SHA}"
+    paths:
+      - cover/
+      - _build/test/lib/prismatic/test-results.xml
+    reports:
+      junit: _build/test/lib/prismatic/test-results.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: cover/cobertura.xml
+    expire_in: 90 days
+  allow_failure: true

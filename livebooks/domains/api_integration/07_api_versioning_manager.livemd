@@ -1,0 +1,52 @@
+# API Versioning Manager
+<!-- livebook:{"persist_outputs":true} -->
+**Domain**: API & Integration | **Difficulty**: Advanced
+**Use Case**: Manage API version lifecycle and compatibility | **Estimated Time**: 25-30 minutes
+
+## Setup
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+```elixir
+analyze = Kino.Control.button("Analyze API Versions")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+version_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "API Version Traffic Distribution",
+  "width" => 600, "height" => 250,
+  "mark" => %{"type" => "bar"},
+  "encoding" => %{
+    "x" => %{"field" => "version", "type" => "nominal"},
+    "y" => %{"field" => "traffic_pct", "type" => "quantitative", "title" => "Traffic (%)"},
+    "color" => %{"field" => "status", "type" => "nominal", "scale" => %{"domain" => ["active", "deprecated", "sunset"], "range" => ["#10B981", "#F59E0B", "#EF4444"]}}
+  }
+})
+
+Kino.Layout.grid([[analyze], [status], [version_chart], [results_frame]], columns: 1)
+```
+
+```elixir
+Kino.listen(analyze, fn _event ->
+  versions = [
+    %{version: "v1", status: "sunset", released: "2025-01-15", endpoints: 12, traffic_pct: 5, breaking_changes: 0},
+    %{version: "v1.1", status: "deprecated", released: "2025-06-01", endpoints: 18, traffic_pct: 15, breaking_changes: 2},
+    %{version: "v2", status: "active", released: "2025-11-01", endpoints: 24, traffic_pct: 55, breaking_changes: 5},
+    %{version: "v2.1", status: "active", released: "2026-01-15", endpoints: 28, traffic_pct: 25, breaking_changes: 1}
+  ]
+
+  Enum.each(versions, &Kino.VegaLite.push(version_chart, &1))
+  active = Enum.count(versions, & &1.status == "active")
+  Kino.Frame.render(status, Kino.Markdown.new("**#{length(versions)} versions** (#{active} active) | Latest: v2.1 with #{28} endpoints"))
+  Kino.Frame.render(results_frame, Kino.DataTable.new(versions, name: "Version Registry"))
+end)
+:ok
+```
+
+## Related Resources
+- [OpenAPI Spec Builder](02_openapi_spec_builder.livemd) | **Glossary**: API Versioning, Deprecation, Sunset, Backward Compatibility
+
+---
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

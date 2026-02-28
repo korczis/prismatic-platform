@@ -1,0 +1,187 @@
+name: Feature-a-Day Quality Gates
+
+on:
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'apps/prismatic_web/lib/prismatic_web/live/**'
+      - 'apps/prismatic/lib/mix/tasks/feature/**'
+      - 'docs/features/**'
+  push:
+    branches: [main]
+    paths:
+      - 'apps/prismatic_web/lib/prismatic_web/live/**'
+
+  workflow_dispatch:
+    inputs:
+      feature_slug:
+        description: 'Feature slug to verify (leave empty for all)'
+        required: false
+        type: string
+
+jobs:
+  feature-verification:
+    name: Verify Features
+    runs-on: ubuntu-latest
+
+    env:
+      MIX_ENV: test
+      ELIXIR_VERSION: '1.19'
+      OTP_VERSION: '28'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Elixir
+        uses: erlef/setup-beam@v1
+        with:
+          elixir-version: ${{ env.ELIXIR_VERSION }}
+          otp-version: ${{ env.OTP_VERSION }}
+
+      - name: Cache dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            deps
+            _build
+          key: ${{ runner.os }}-mix-${{ hashFiles('**/mix.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-mix-
+
+      - name: Install dependencies
+        run: mix deps.get
+
+      - name: Compile
+        run: mix compile --warnings-as-errors
+
+      - name: Verify single feature
+        if: ${{ github.event.inputs.feature_slug != '' }}
+        run: |
+          echo "🔍 Verifying feature: ${{ github.event.inputs.feature_slug }}"
+          mix feature.verify --slug ${{ github.event.inputs.feature_slug }}
+
+      - name: Verify all features
+        if: ${{ github.event.inputs.feature_slug == '' }}
+        run: |
+          echo "🔍 Verifying all features..."
+          mix feature.verify --all
+
+      - name: Generate feature report
+        if: always()
+        run: |
+          echo "📊 Generating feature reports..."
+          if [ -n "${{ github.event.inputs.feature_slug }}" ]; then
+            mix feature.report --slug ${{ github.event.inputs.feature_slug }} --format markdown > feature-report.md
+          else
+            mix feature.report --all --format markdown > feature-report.md
+          fi
+
+      - name: Upload feature report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: feature-report
+          path: feature-report.md
+          retention-days: 30
+
+      - name: Comment PR with report
+        if: github.event_name == 'pull_request' && always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const report = fs.readFileSync('feature-report.md', 'utf8');
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `## 📊 Feature-a-Day Report\n\n${report}`
+            });
+
+  feature-quality-gates:
+    name: Quality Gates
+    runs-on: ubuntu-latest
+    needs: feature-verification
+    if: always()
+
+    steps:
+      - name: Download feature report
+        uses: actions/download-artifact@v4
+        with:
+          name: feature-report
+
+      - name: Check quality gates
+        run: |
+          echo "🎯 Checking quality gates..."
+
+          # Parse report for failures
+          if grep -q "❌" feature-report.md; then
+            echo "::error::Quality gates failed. See feature report for details."
+            exit 1
+          else
+            echo "✅ All quality gates passed!"
+          fi
+
+  daily-feature-check:
+    name: Daily Feature Check
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    env:
+      MIX_ENV: test
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Set up Elixir
+        uses: erlef/setup-beam@v1
+        with:
+          elixir-version: '1.18.4'
+          otp-version: '27.0'
+
+      - name: Check for new features today
+        run: |
+          TODAY=$(date +%Y-%m-%d)
+          echo "📅 Checking for features created today: $TODAY"
+
+          # Check TODO files created today
+          if ls .claude/todos/*/$TODAY*.md 1> /dev/null 2>&1; then
+            echo "✅ Found feature(s) created today!"
+            ls -la .claude/todos/*/$TODAY*.md
+          else
+            echo "⚠️ No features created today. Remember: feature a day keeps fuck-ups farther away!"
+          fi
+
+      - name: Generate daily summary
+        run: |
+          echo "## 📈 Daily Feature Summary" > daily-summary.md
+          echo "" >> daily-summary.md
+          echo "**Date**: $(date +%Y-%m-%d)" >> daily-summary.md
+          echo "" >> daily-summary.md
+
+          # Count features created today
+          TODAY=$(date +%Y-%m-%d)
+          FEATURE_COUNT=$(ls .claude/todos/*/$TODAY*.md 2>/dev/null | wc -l)
+          echo "**Features created today**: $FEATURE_COUNT" >> daily-summary.md
+          echo "" >> daily-summary.md
+
+          # List features
+          if [ $FEATURE_COUNT -gt 0 ]; then
+            echo "### Features:" >> daily-summary.md
+            for file in .claude/todos/*/$TODAY*.md; do
+              SLUG=$(basename "$file" | sed 's/.*-\(.*\)\.md/\1/')
+              echo "- \`$SLUG\`" >> daily-summary.md
+            done
+          fi
+
+      - name: Upload daily summary
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-summary
+          path: daily-summary.md
+          retention-days: 365

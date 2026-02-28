@@ -1,0 +1,127 @@
+# =============================================================================
+# Documentation Enforcement CI Pipeline
+# =============================================================================
+#
+# Part of the Prismatic Platform Documentation Enforcement System
+#
+# This pipeline ensures documentation completeness across all umbrella apps.
+# It integrates with the NO MERCY, NO DOUBTS quality doctrine.
+#
+# Authority: ARCHER SUPREME Infrastructure
+# Doctrine: NO MERCY, NO DOUBTS - Zero Documentation Debt
+#
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Documentation Validation Job
+# -----------------------------------------------------------------------------
+docs:validate:
+  stage: quality
+  extends:
+    - .elixir_base
+    - .cache_all
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
+  before_script:
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get --only dev
+  script:
+    - echo "================================================================="
+    - echo "DOCUMENTATION ENFORCEMENT - NO MERCY, NO DOUBTS"
+    - echo "================================================================="
+    - mix docs.validate --format json > .aiad/reports/docs-validation.json || true
+    - mix docs.stats --format json > .aiad/reports/docs-stats.json
+    - mix docs.enforce --quick
+  artifacts:
+    paths:
+      - .aiad/reports/docs-*.json
+    reports:
+      junit: .aiad/reports/docs-validation.json
+    expire_in: 7 days
+    when: always
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  allow_failure: false
+  timeout: 5 minutes
+
+# -----------------------------------------------------------------------------
+# Documentation Link Checker Job
+# -----------------------------------------------------------------------------
+docs:links:
+  stage: quality
+  extends:
+    - .elixir_base
+    - .cache_all
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
+  before_script:
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get --only dev
+  script:
+    - echo "================================================================="
+    - echo "DOCUMENTATION LINK VALIDATION"
+    - echo "================================================================="
+    - mix docs.links --hierarchy --format json > .aiad/reports/docs-links.json || true
+    - mix docs.links
+  artifacts:
+    paths:
+      - .aiad/reports/docs-links.json
+    expire_in: 7 days
+    when: always
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  allow_failure: true
+  timeout: 10 minutes
+
+# -----------------------------------------------------------------------------
+# Documentation Coverage Report (Scheduled)
+# -----------------------------------------------------------------------------
+docs:coverage-report:
+  stage: audit
+  extends:
+    - .elixir_base
+    - .cache_all
+  before_script:
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get --only dev
+  script:
+    - echo "================================================================="
+    - echo "DOCUMENTATION COVERAGE REPORT"
+    - echo "================================================================="
+    - mix docs.stats --verbose
+    - mix docs.stats --quality-dna > .claude/quality-dna/docs-coverage.json
+    - mix docs.enforce --report .aiad/reports/docs-enforcement-report.md
+  artifacts:
+    paths:
+      - .aiad/reports/docs-enforcement-report.md
+      - .claude/quality-dna/docs-coverage.json
+    expire_in: 30 days
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes:
+        - "apps/*/README.md"
+        - "apps/*/CLAUDE.md"
+  timeout: 10 minutes
+
+# -----------------------------------------------------------------------------
+# Auto-Generate Missing Documentation (Manual)
+# DISABLED: Causing CI validation errors due to deep nesting
+# -----------------------------------------------------------------------------
+# docs:generate:
+#   stage: build
+#   image: elixir:1.17-otp-27
+#   script:
+#     - 'mix docs.generate --dry-run'
+#   rules:
+#     - if: '$CI_PIPELINE_SOURCE == "web"'
+#       when: manual
+#   allow_failure: true

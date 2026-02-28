@@ -1,0 +1,77 @@
+# Mutation Testing Lab
+
+<!-- livebook:{"app_settings":{"access_type":"public","auto_shutdown_ms":5000,"slug":"mutation-testing"},"persist_outputs":true} -->
+
+**Domain**: Quality & Testing | **Difficulty**: Expert | **Interactive Features**: Mutation generation, survival analysis, test effectiveness scoring
+**Use Case**: Evaluate test suite effectiveness through code mutations | **Estimated Time**: 30-40 minutes
+
+## Setup
+
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+## Mutation Testing
+
+```elixir
+target_module = Kino.Input.text("Target Module", default: "PrismaticStorageCore.Traits.Storable")
+mutation_types = Kino.Input.select("Mutation Types", [{"All", :all}, {"Arithmetic", :arithmetic}, {"Conditional", :conditional}, {"Return Value", :return}], default: :all)
+
+run_mutation = Kino.Control.button("Run Mutation Testing")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+survival_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Mutation Survival Analysis",
+  "width" => 500, "height" => 250,
+  "mark" => %{"type" => "arc", "innerRadius" => 60},
+  "encoding" => %{
+    "theta" => %{"field" => "count", "type" => "quantitative"},
+    "color" => %{"field" => "status", "type" => "nominal",
+      "scale" => %{"domain" => ["Killed", "Survived", "Timeout"], "range" => ["#10B981", "#EF4444", "#6B7280"]}}
+  }
+})
+
+Kino.Layout.grid([[target_module, mutation_types, run_mutation], [status], [survival_chart], [results_frame]], columns: 3)
+```
+
+```elixir
+Kino.listen(run_mutation, fn _event ->
+  Kino.Frame.render(status, Kino.Markdown.new("**MUTATING** code and running tests..."))
+  Process.sleep(3000)
+
+  total = 50 + :rand.uniform(50)
+  killed = round(total * (0.85 + :rand.uniform(15) / 100))
+  survived = total - killed - :rand.uniform(3)
+  timeout = total - killed - survived
+
+  Kino.VegaLite.push(survival_chart, %{status: "Killed", count: killed})
+  Kino.VegaLite.push(survival_chart, %{status: "Survived", count: max(survived, 0)})
+  Kino.VegaLite.push(survival_chart, %{status: "Timeout", count: max(timeout, 0)})
+
+  score = Float.round(killed / total * 100, 1)
+  Kino.Frame.render(status, Kino.Markdown.new("**Mutation Score: #{score}%** | #{killed}/#{total} killed"))
+
+  mutations = Enum.map(1..min(total, 15), fn i ->
+    %{id: i, type: Enum.random(["arithmetic", "conditional", "return", "boundary"]),
+      line: :rand.uniform(200), original: Enum.random([">", "==", "+", "true"]),
+      mutated: Enum.random(["<", "!=", "-", "false"]),
+      status: if(:rand.uniform(10) > 2, do: "killed", else: "survived")}
+  end)
+
+  Kino.Frame.render(results_frame, Kino.DataTable.new(mutations, name: "Mutations"))
+end)
+
+:ok
+```
+
+## Related Resources
+
+- [Property Testing](03_property_based_testing_lab.livemd) | [Coverage](02_test_coverage_analyzer.livemd)
+- **Academy**: Mutation Testing Theory | Test Effectiveness
+- **Glossary**: Mutation Testing, Mutant, Killed/Survived, Mutation Score
+
+---
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

@@ -1,0 +1,570 @@
+# ==============================================================================
+# ELIXIR/PHOENIX UMBRELLA PROJECT .GITIGNORE
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# EXTERNAL OSINT TOOLS (installed by scripts/bootstrap_osint_tools.sh)
+# ------------------------------------------------------------------------------
+
+# External OSINT tool binaries (generated, not committed)
+/bin/external/
+/bin/external/**
+
+# Tool download cache
+/bin/external/.cache/
+
+# ------------------------------------------------------------------------------
+# ELIXIR/ERLANG BUILD ARTIFACTS
+# ------------------------------------------------------------------------------
+
+# The directory Mix will write compiled artifacts to
+/_build/
+
+# If you run "mix test --cover", coverage assets end up here
+/cover/
+
+# The directory Mix downloads your dependencies sources to
+/deps/
+
+# Where 3rd-party dependencies like ExDoc output generated docs
+/doc/
+
+# Ignore .fetch files in case you like to edit your project deps locally
+/.fetch
+
+# If the VM crashes, it generates a dump, let's ignore it too
+erl_crash.dump
+
+# Also ignore archive artifacts (built via "mix archive.build")
+*.ez
+
+# Ignore package tarball (built via "mix hex.build")
+*.tar
+
+# Temporary files, for example, from tests
+/tmp/
+
+# PLT files for dialyzer
+*.plt
+*.plt.hash
+
+# ------------------------------------------------------------------------------
+# PHOENIX FRAMEWORK SPECIFIC
+# ------------------------------------------------------------------------------
+
+# Phoenix static assets cache
+/apps/*/priv/static/
+
+# Phoenix LiveDashboard local data
+/apps/*/tmp/live_dashboard_*
+
+# Secret key files - these may contain sensitive data
+/apps/*/config/*.secret.exs
+
+# Static assets compiled by esbuild/tailwind
+/apps/*/priv/static/assets/
+/apps/*/priv/static/cache_manifest.json
+
+# Upload files
+/apps/*/priv/uploads/
+
+# ------------------------------------------------------------------------------
+# NODE.JS / NPM (for Phoenix assets)
+# ------------------------------------------------------------------------------
+
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage directory used by tools like istanbul
+coverage/
+
+# Webpack bundle analyzer report
+bundle-report.html
+
+# Asset compilation cache
+.cache/
+
+# Parcel cache
+.parcel-cache/
+
+# ------------------------------------------------------------------------------
+# ENVIRONMENT & CONFIGURATION
+# ------------------------------------------------------------------------------
+
+# Environment files - COMPREHENSIVE SECURITY BLOCK
+# ALL .env files with secrets MUST be excluded
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.envrc.local
+
+# CRITICAL: Production and sensitive environment files
+.env.production
+.env.gitlab
+.env.mcp
+.env.m3.production
+.env.blue-green
+.env.vault
+.env.maxmind
+.env.secret
+.env.secrets
+
+# Allow only template/example files (no real credentials)
+!.env.example
+!.env.*.example
+!.env.*.template
+!.env.local.example
+!.env.production.template
+!.env.mcp.template
+!.envrc.example
+
+# Private configuration files (may contain secrets)
+config/dev.secret.exs
+config/prod.secret.exs
+config/test.secret.exs
+**/config/*.secret.exs
+
+# Runtime configuration files that may contain secrets
+config/runtime.exs.backup
+
+# ------------------------------------------------------------------------------
+# DATABASE & STORAGE
+# ------------------------------------------------------------------------------
+
+# SQLite database files
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# PostgreSQL dumps
+*.sql
+*.dump
+
+# Database backup files
+backup_*
+
+# ETS table dumps
+*.tab
+
+# KuzuDB files
+*.kuzudb/
+kuzu_temp/
+# KuzuDB test catalog files (auto-regenerated during tests)
+**/test_kuzu_*/catalog.kz
+# KuzuDB runtime catalog files (auto-generated during operations)
+**/priv/kuzudb/catalog.kz
+**/priv/kuzudb/*.wal
+**/priv/kuzudb/lock
+
+# Write-Ahead Log files (database transaction logs)
+*.wal
+**/*.wal
+.wal
+
+# In-memory database files (SQLite :memory: temp files)
+:memory:*
+**/:memory:*
+
+# Meilisearch data directory
+meili_data/
+data.ms/
+
+# Redis dumps
+dump.rdb
+
+# ------------------------------------------------------------------------------
+# DEVELOPMENT TOOLS
+# ------------------------------------------------------------------------------
+
+# Editor and IDE files
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# LSP (Language Server Protocol) cache
+.elixir_ls/
+
+# Dialyzer PLT files
+priv/plts/
+
+# ------------------------------------------------------------------------------
+# LOGS & DEBUGGING
+# ------------------------------------------------------------------------------
+
+# Log files
+*.log
+logs/
+/var/log/
+
+# Phoenix logs
+phoenix.log
+
+# Debug files
+debug.log
+error.log
+
+# Crashdump files
+crashdump_*
+
+# Core dumps (Unix) - exclude root directory only to avoid blocking core.ex files
+/core
+/core.*
+
+# ------------------------------------------------------------------------------
+# AIAD SIX SIGMA ENFORCEMENT
+# ------------------------------------------------------------------------------
+
+# Bypass markers (temporary, should not be committed)
+.aiad/audit/.bypass_marker
+
+# Runtime reports (regenerated by CI)
+.aiad/reports/six-sigma/*.json
+.aiad/reports/six-sigma/*.log
+
+# ------------------------------------------------------------------------------
+# TESTING & CI/CD
+# ------------------------------------------------------------------------------
+
+# Test coverage reports
+cover_db/
+coverage.html
+lcov.info
+
+# ExUnit formatter output
+.formatter_output
+
+# Test artifacts
+test/tmp/
+test_results/
+
+# JUnit test results (for CI)
+junit.xml
+test-results.xml
+
+# ------------------------------------------------------------------------------
+# DEPLOYMENT & PACKAGING
+# ------------------------------------------------------------------------------
+
+# Release artifacts
+_build/prod/rel/
+_build/dev/rel/
+_build/test/rel/
+
+# Docker build context files
+.dockerignore.bak
+
+# Deployment files
+deploy.log
+deployment/
+
+# Kubernetes manifests with secrets
+k8s-secrets.yaml
+secrets.yaml
+
+# Terraform state files
+*.tfstate
+*.tfstate.backup
+.terraform/
+
+# ------------------------------------------------------------------------------
+# MONITORING & TELEMETRY
+# ------------------------------------------------------------------------------
+
+# Prometheus data
+prometheus_data/
+
+# Grafana data
+grafana_data/
+
+# Application performance monitoring
+apm_data/
+
+# ------------------------------------------------------------------------------
+# SECURITY & SECRETS
+# ------------------------------------------------------------------------------
+
+# SSL certificates and keys
+*.pem
+*.key
+*.crt
+*.csr
+*.p12
+*.pfx
+
+# SSH keys
+id_rsa
+id_rsa.pub
+*.ssh
+
+# API keys and tokens
+.env.secret
+api_keys.txt
+tokens.txt
+
+# Vault files
+.vault_pass
+
+# ------------------------------------------------------------------------------
+# BACKUP & TEMPORARY FILES
+# ------------------------------------------------------------------------------
+
+# Backup files
+*.bak
+*.backup
+*.old
+*.orig
+
+# Temporary files
+*.tmp
+*.temp
+.tmp/
+tmp/
+
+# Archive files
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# ------------------------------------------------------------------------------
+# CUSTOM PROJECT FILES
+# ------------------------------------------------------------------------------
+
+# Analysis and profiling outputs
+analyze_ui.exs
+/UI_IMPROVEMENTS_SUMMARY.md
+
+# Local scripts and notes
+local_scripts/
+notes.md
+TODO.md
+SCRATCH.md
+
+# Development data files
+dev_data/
+sample_data/
+
+# Performance benchmarks (output files only, app benchmark sources tracked)
+/benchmarks/
+bench_results/
+
+# ------------------------------------------------------------------------------
+# UMBRELLA APP SPECIFIC EXCLUSIONS
+# ------------------------------------------------------------------------------
+
+# App-specific build artifacts
+/apps/*/ebin/
+/apps/*/_build/
+/apps/*/deps/
+
+# App-specific logs
+/apps/*/logs/
+/apps/*/*.log
+
+# App-specific temporary files
+/apps/*/tmp/
+/apps/*/.tmp/
+
+# ------------------------------------------------------------------------------
+# ELIXIR LS (Language Server)
+# ------------------------------------------------------------------------------
+
+# Elixir LS working directory
+.elixir_ls/
+
+# VS Code Elixir extension files
+.vscode/elixir_ls_cache/
+
+# ------------------------------------------------------------------------------
+# RUST NIF ARTIFACTS
+# ------------------------------------------------------------------------------
+
+# Rust NIF artifacts
+**/native/**/target/
+**/native/**/Cargo.lock
+**/*.so
+**/*.dll
+**/*.dylib
+
+# ------------------------------------------------------------------------------
+# RUNTIME DATA & EPHEMERAL FILES (2026-02-18 Hardening)
+# ------------------------------------------------------------------------------
+
+# Lean4 verification proofs (auto-generated, 1300+ files)
+**/priv/deduction_verification/
+
+# Metrics history files (ephemeral, regenerated every 5 minutes)
+**/metrics-history-*.json
+
+# Power graph runtime data (generated during operations)
+**/priv/power_graph/
+**/priv/power_graph_kuzu/
+
+# DD case data (runtime investigation data)
+**/priv/data/cases/
+
+# DETS files (Erlang Disk-based ETS, runtime state)
+*.dets
+
+# DuckDB files (runtime analytics database)
+*.duckdb
+*.duckdb.wal
+
+# App-level session context (ephemeral per-app metrics)
+apps/*/.claude/session-context/
+
+# Promo site build artifacts
+sites/promo/test-build/
+sites/promo/package-lock.json
+
+# ==============================================================================
+# END OF .GITIGNORE
+# ==============================================================================
+# Error logs (automatically generated)
+logs/*.log
+logs/**/*.log
+apps/*/cover/
+# Ignore BEAM crash dumps
+erl_crash.dump
+**/erl_crash.dump
+*.dump
+
+# Keep crash archive directory structure but ignore dumps
+.crash_archive/**/*.dump
+
+# BEAM crash dumps
+erl_crash.dump
+**/erl_crash.dump
+
+# Backup files
+*.bak
+*.bak2
+*.bak3
+*.bak4
+*.bak5
+*.bak6
+*.bak7
+*.bak8
+*.bak9
+*.bak*
+*.broken
+*.disabled
+
+# Misplaced app directories
+apps/*/apps/
+
+# BEAM compiled files in source directories (should be in _build only)
+*.beam
+!_build/**/*.beam
+!deps/**/*.beam
+
+.aider*
+
+# CER generated reports (test artifacts)
+apps/prismatic_cer/priv/reports/
+.env.vault
+vault-config.hcl
+
+
+# Garden directories without submodule configuration
+garden/GHT/
+garden/code-weaver/
+garden/comtesse/
+garden/crisstal/
+garden/hydra/
+garden/keybase-test/
+garden/korczis.com/
+garden/platform/
+garden/prismatic-legacy/
+garden/prismatic-platform-aiad/
+garden/prismatic-scrapper/
+garden/prismatic/
+garden/sig/
+garden/simple_geocoder/
+garden/the-rock/
+
+# Garden cloned content (use git submodules for these)
+garden/gists/
+garden/gists-by-language/
+garden/github/
+.env.maxmind
+
+# Hawkeye development logs and temporary files
+.hawkeye/
+
+# SQLite in-memory database artifacts
+:memory:_*
+
+# ------------------------------------------------------------------------------
+# BENCHMARK GENERATED ARTIFACTS
+# ------------------------------------------------------------------------------
+
+# Benchee HTML reports (auto-generated, not source code)
+apps/*/test/benchmarks/**/*.html
+apps/*/bench/**/*.html
+
+# Benchmark result files
+*.benchee
+benchmark_results/
+
+# Archive manifests
+prismatic-platform-*.tar.manifest.json
+
+# AI Drift test case data (regeneratable)
+artifacts/ai_drift_cases.jsonl
+artifacts/ai_drift_failures/
+artifacts/*_results.csv
+
+# ------------------------------------------------------------------------------
+# AI DRIFT - PRIVATE REPOSITORY (Submodule at https://gitlab.com/nguyen43/ai-drift)
+# ------------------------------------------------------------------------------
+
+# AI Drift standalone application now as SUBMODULE (not ignored)
+# /ai_drift_standalone/ - REMOVED from gitignore, now tracked as submodule
+
+# AI Drift umbrella apps (removed from public repo)
+/apps/app_ai_drift/
+/apps/app_ai_drift_web/
+
+# AI Drift scripts and artifacts
+/scripts/ai_drift/
+/artifacts/ai_drift_failures/
+/artifacts/ai_drift_testing/
+/tmp/ai_drift_ci/
+/tmp/ai_drift_evidence/
+
+.venv/
+fly_logs.txt
+test.exs
+test_children.exs
+test_intelligence_fusion_discovery.exs
+test_meta_registry.exs
+.deploy-checkpoints/
+.claude/network-diagnostics/
+apps/prismatic_storage_kuzudb/priv/test_kuzu/.lock

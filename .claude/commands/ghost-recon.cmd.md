@@ -1,0 +1,1 @@
+../../.aiad/commands/ghost-recon.cmd.md

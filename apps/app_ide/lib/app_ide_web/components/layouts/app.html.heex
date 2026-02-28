@@ -1,0 +1,10 @@
+<main class="h-screen flex flex-col overflow-hidden" role="main">
+  <div
+    aria-live="assertive"
+    class="fixed top-3 right-3 z-50 flex flex-col gap-2 pointer-events-none"
+  >
+    <AppIdeWeb.CoreComponents.ide_flash flash={@flash} kind={:info} />
+    <AppIdeWeb.CoreComponents.ide_flash flash={@flash} kind={:error} />
+  </div>
+  {@inner_content}
+</main>

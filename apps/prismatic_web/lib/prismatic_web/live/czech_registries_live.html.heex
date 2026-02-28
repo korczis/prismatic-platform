@@ -1,0 +1,204 @@
+<div class="min-h-screen bg-gray-950">
+  <!-- Page Header -->
+  <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-white">
+            Czech Registry Search
+          </h1>
+          <p class="mt-2 text-sm text-gray-400">
+            Direct access to ARES, Justice.cz, ČÚZK, and unified registry search
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+<!-- Tab Navigation -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+    <div class="border-b border-white/5">
+      <nav class="-mb-px flex space-x-8" aria-label="Registry Tabs">
+        <button
+          phx-click="switch_tab"
+          phx-value-tab="ares"
+          class={[
+            "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors",
+            if(@active_tab == "ares",
+              do: "border-blue-500 text-blue-400",
+              else:
+                "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
+            )
+          ]}
+        >
+          ARES
+        </button>
+
+        <button
+          phx-click="switch_tab"
+          phx-value-tab="justice"
+          class={[
+            "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors",
+            if(@active_tab == "justice",
+              do: "border-blue-500 text-blue-400",
+              else:
+                "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
+            )
+          ]}
+        >
+          Justice.cz
+        </button>
+
+        <button
+          phx-click="switch_tab"
+          phx-value-tab="cuzk"
+          class={[
+            "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors",
+            if(@active_tab == "cuzk",
+              do: "border-blue-500 text-blue-400",
+              else:
+                "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
+            )
+          ]}
+        >
+          ČÚZK
+        </button>
+
+        <button
+          phx-click="switch_tab"
+          phx-value-tab="unified"
+          class={[
+            "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors",
+            if(@active_tab == "unified",
+              do: "border-blue-500 text-blue-400",
+              else:
+                "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
+            )
+          ]}
+        >
+          Unified Search
+        </button>
+      </nav>
+    </div>
+  </div>
+  
+<!-- Search Form -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+      <form phx-submit="search" class="space-y-4">
+        <div>
+          <label
+            for="search-query"
+            class="block text-sm font-medium text-gray-300 mb-2"
+          >
+            <%= case @active_tab do %>
+              <% "ares" -> %>
+                Search by Company Name or IČO (8 digits)
+              <% "justice" -> %>
+                Search Commercial Register by Name or IČO
+              <% "cuzk" -> %>
+                Search Property Registry by Owner Name or Address
+              <% "unified" -> %>
+                Comprehensive Search Across All Registries
+            <% end %>
+          </label>
+          <div class="flex gap-2">
+            <input
+              type="text"
+              id="search-query"
+              name="query"
+              value={@search_query}
+              placeholder={
+                case @active_tab do
+                  "ares" -> "e.g., Padeliky Brno or 26168685"
+                  "justice" -> "e.g., Company Name or 26168685"
+                  "cuzk" -> "e.g., Martin Pavlik or Katlářská, Brno"
+                  "unified" -> "e.g., Martin Pavlik"
+                end
+              }
+              class="flex-1 rounded-lg border-white/10 bg-white/5 text-white shadow-sm focus:border-blue-500 focus:ring-blue-500"
+            />
+            <button
+              type="submit"
+              disabled={@loading}
+              class="inline-flex items-center px-6 py-2.5 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <%= if @loading do %>
+                <svg
+                  class="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    class="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    stroke-width="4"
+                  >
+                  </circle>
+                  <path
+                    class="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  >
+                  </path>
+                </svg>
+                Searching...
+              <% else %>
+                Search
+              <% end %>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+<!-- Error Display -->
+  <%= if @error do %>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+      <div class="bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg p-4">
+        <div class="flex">
+          <div class="flex-shrink-0">
+            <svg
+              class="h-5 w-5 text-red-400"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                clip-rule="evenodd"
+              />
+            </svg>
+          </div>
+          <div class="ml-3">
+            <p class="text-sm font-medium text-red-800 text-red-300">
+              {@error}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% end %>
+  
+<!-- Results Display -->
+  <%= if @results do %>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 mb-12">
+      <%= case @active_tab do %>
+        <% "ares" -> %>
+          <.ares_results results={@results} />
+        <% "justice" -> %>
+          <.justice_results results={@results} />
+        <% "cuzk" -> %>
+          <.cuzk_results results={@results} />
+        <% "unified" -> %>
+          <.unified_results results={@results} />
+      <% end %>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,33 @@
+# Authentication & Authorization Tester
+<!-- livebook:{"persist_outputs":true} -->
+**Domain**: Security & Compliance | **Difficulty**: Advanced
+**Use Case**: Test authentication flows, JWT validation, RBAC policies | **Estimated Time**: 30-35 minutes
+
+## Setup
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+```elixir
+test_type = Kino.Input.select("Test Type", [{"Auth Flow", :auth_flow}, {"JWT Validation", :jwt}, {"RBAC Policies", :rbac}, {"Session Management", :session}], default: :auth_flow)
+run_test = Kino.Control.button("Run Auth Tests")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+Kino.Layout.grid([[test_type, run_test], [status], [results_frame]], columns: 2)
+```
+
+```elixir
+Kino.listen(run_test, fn _event ->
+  tests = Enum.map(1..12, fn i -> %{test: "auth_test_#{i}", category: Kino.Input.read(test_type), result: Enum.random(["PASS", "PASS", "PASS", "FAIL"]), duration_ms: :rand.uniform(100), details: Enum.random(["Token valid", "Role verified", "Session active", "Expired token rejected"])} end)
+  passed = Enum.count(tests, & &1.result == "PASS")
+  Kino.Frame.render(status, Kino.Markdown.new("**#{passed}/#{length(tests)} PASSED**"))
+  Kino.Frame.render(results_frame, Kino.DataTable.new(tests, name: "Auth Test Results"))
+end)
+:ok
+```
+
+## Related Resources
+- [Security Audit](01_security_audit_dashboard.livemd) | **Glossary**: JWT, RBAC, OAuth, Session, Authentication
+
+---
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

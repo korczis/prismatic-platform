@@ -1,0 +1,69 @@
+# Windsurf Adapter Configuration
+# Maps .aiad/ to .windsurf/ runtime with specialized rule activation modes
+
+export:
+  file: ".windsurf/aiad-index.json"
+  include:
+    - agents
+    - commands
+    - pipelines
+  format: "json"
+
+runtime:
+  debrief: true
+  activation_modes:
+    - "Always On"    # Rules active for specific file patterns
+    - "Manual"       # User-triggered via @command
+    - "Model Decision" # AI decides when to activate
+  auto_integrate: true
+  memory_persistence: true
+
+integration:
+  rules_dir: ".windsurf/rules"
+  memories_dir: ".windsurf/memories"
+  main_rules: ".windsurfrules"
+  documentation: ".windsurf/README.md"
+
+capabilities:
+  - "specialized_rules"
+  - "context_memories"
+  - "activation_modes"
+  - "model_decision_support"
+  - "session_persistence"
+
+# Rule activation command mapping for manual triggers
+activation_mapping:
+  "@quality-gates": "quality-enforcement.md"
+  "@archer-supreme": "archer-supreme.md"
+  "@investigate": "investigation-osint.md"
+  "@deploy": "deployment-operations.md"
+  "@elixir": "elixir-development.md"
+  "@liveview": "liveview-development.md"
+  "@test": "testing-specialist.md"
+
+# Memory persistence and context bridge configuration
+memory_types:
+  - context_persistence   # Long-term project context
+  - session_tracking     # Cross-session continuity
+  - cross_session_learning # Pattern learning
+
+# Cross-editor compatibility configuration
+compatibility:
+  zed:
+    shared_rules: [".rules"]
+    profile_mapping: "agent_profiles -> specialized_rules"
+    context_bridge: true
+  claude_code:
+    shared_context: true
+    session_bridge: true
+    native_integration: true
+  aide:
+    basic_rules: true
+    limited_compatibility: true
+
+# Mycelial propagation configuration
+mycelial:
+  propagation_enabled: true
+  source_patterns: [".windsurf/rules/*.md", ".windsurf/memories/*.md"]
+  target_adapters: ["zed", "claude", "aide"]
+  cross_pollination: true

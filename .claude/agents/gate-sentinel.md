@@ -1,0 +1,1 @@
+../../.aiad/agents/gate-sentinel.agent.md

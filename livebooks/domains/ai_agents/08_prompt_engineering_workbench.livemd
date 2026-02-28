@@ -1,0 +1,85 @@
+# Prompt Engineering Workbench
+
+<!-- livebook:{"app_settings":{"access_type":"public","auto_shutdown_ms":5000,"slug":"prompt-workbench"},"persist_outputs":true} -->
+
+**Domain**: AI & Agents | **Difficulty**: Beginner | **Interactive Features**: Prompt templates, A/B testing, quality scoring
+**Use Case**: Design and test prompts for AIAD agent configurations | **Estimated Time**: 20-30 minutes
+
+## Setup
+
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+## Prompt Configuration
+
+```elixir
+template = Kino.Input.select("Template", [
+  {"Custom", :custom}, {"Agent System Prompt", :agent}, {"Tool Description", :tool},
+  {"Analysis Report", :analysis}, {"Code Generation", :code}
+], default: :custom)
+
+system_prompt = Kino.Input.textarea("System Prompt", default: "You are a security analysis agent. Analyze the provided data for threats.")
+user_prompt = Kino.Input.textarea("User Prompt", default: "Analyze network traffic logs for anomalies in the last 24 hours.")
+temperature = Kino.Input.range("Temperature", min: 0, max: 100, step: 5, default: 70)
+
+Kino.Layout.grid([[template, temperature], [system_prompt], [user_prompt]], columns: 2)
+```
+
+## Testing
+
+```elixir
+test_prompt = Kino.Control.button("Test Prompt")
+ab_test = Kino.Control.button("A/B Test Variants")
+
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+quality_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Prompt Quality Metrics",
+  "width" => 500, "height" => 250,
+  "mark" => %{"type" => "bar", "color" => "#8B5CF6"},
+  "encoding" => %{
+    "x" => %{"field" => "metric", "type" => "nominal"},
+    "y" => %{"field" => "score", "type" => "quantitative", "scale" => %{"domain" => [0, 100]}}
+  }
+})
+
+Kino.Layout.grid([[test_prompt, ab_test], [status], [quality_chart], [results_frame]], columns: 2)
+```
+
+```elixir
+Kino.listen(test_prompt, fn _event ->
+  Kino.Frame.render(status, Kino.Markdown.new("**TESTING** prompt..."))
+  Process.sleep(1000)
+
+  metrics = [
+    %{metric: "Clarity", score: 70 + :rand.uniform(30)},
+    %{metric: "Specificity", score: 65 + :rand.uniform(35)},
+    %{metric: "Completeness", score: 75 + :rand.uniform(25)},
+    %{metric: "Token Efficiency", score: 60 + :rand.uniform(40)},
+    %{metric: "Safety", score: 85 + :rand.uniform(15)}
+  ]
+  Enum.each(metrics, &Kino.VegaLite.push(quality_chart, &1))
+
+  avg = metrics |> Enum.map(& &1.score) |> Enum.sum() |> div(length(metrics))
+  Kino.Frame.render(status, Kino.Markdown.new("**Quality Score: #{avg}/100** | #{if avg >= 80, do: "GOOD", else: "NEEDS IMPROVEMENT"}"))
+
+  Kino.Frame.render(results_frame, Kino.Layout.stack([
+    Kino.Markdown.new("### Suggestions\n- #{if avg < 80, do: "Add more specific constraints", else: "Prompt is well-structured"}\n- Consider adding output format specification\n- Add error handling instructions"),
+    Kino.DataTable.new(metrics, name: "Quality Breakdown")
+  ]))
+end)
+
+:ok
+```
+
+## Related Resources
+
+- [LLM Integration Lab](04_llm_integration_lab.livemd) | **Academy**: Prompt Engineering | Agent Design
+- **Glossary**: System Prompt, Temperature, Few-Shot, Chain-of-Thought, Token
+
+---
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

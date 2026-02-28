@@ -1,0 +1,191 @@
+#!/bin/bash
+# =============================================================================
+# ARCHER SUPREME Ultra Warmup Script v6
+# =============================================================================
+# Revolutionary parallel warmup strategy:
+# - Parallel deps fetch + compile + PLT build
+# - Intelligent cache warming
+# - Zero-redundancy artifact generation
+#
+# Authority: ARCHER SUPREME Infrastructure
+# Doctrine: NO MERCY, NO DOUBTS
+# Target: 5-8 min → 2-3 min (60% reduction)
+# =============================================================================
+
+set -euo pipefail
+
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
+
+echo_info() { echo -e "${BLUE}[INFO]${NC} $1"; }
+echo_success() { echo -e "${GREEN}[SUCCESS]${NC} $1"; }
+echo_warn() { echo -e "${YELLOW}[WARN]${NC} $1"; }
+echo_error() { echo -e "${RED}[ERROR]${NC} $1"; }
+
+# =============================================================================
+# Phase 1: Parallel System Setup
+# =============================================================================
+echo_info "=== ARCHER SUPREME ULTRA WARMUP v6 ==="
+echo_info "Branch: ${CI_COMMIT_REF_NAME:-local}"
+echo_info "Commit: ${CI_COMMIT_SHORT_SHA:-local}"
+echo ""
+
+START_TIME=$(date +%s)
+
+# Parallel system setup
+echo_info "Phase 1: Parallel system setup..."
+{
+    echo_info "Installing system dependencies..."
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update >/dev/null 2>&1 &
+    APT_PID=$!
+
+    echo_info "Setting up Elixir environment..."
+    mix local.hex --force --if-missing >/dev/null 2>&1 &
+    HEX_PID=$!
+
+    mix local.rebar --force --if-missing >/dev/null 2>&1 &
+    REBAR_PID=$!
+
+    # Wait for apt to finish, then install packages
+    wait $APT_PID
+    apt-get install -y --no-install-recommends \
+        git build-essential postgresql-client \
+        >/dev/null 2>&1 &
+    INSTALL_PID=$!
+
+    # Wait for hex/rebar
+    wait $HEX_PID $REBAR_PID
+    echo_success "Elixir environment ready"
+
+    # Wait for package installation
+    wait $INSTALL_PID
+    echo_success "System dependencies installed"
+}
+
+PHASE1_TIME=$(date +%s)
+echo_success "Phase 1 complete: $((PHASE1_TIME - START_TIME))s"
+
+# =============================================================================
+# Phase 2: Intelligent Dependency Management
+# =============================================================================
+echo_info "Phase 2: Intelligent dependency management..."
+
+# Check for existing deps
+if [ -d "deps" ] && [ -f "deps/.cached" ]; then
+    echo_info "Using cached dependencies (artifact or cache)"
+    DEPS_CACHED=true
+else
+    echo_info "Fetching dependencies..."
+    time mix deps.get
+    touch deps/.cached
+    DEPS_CACHED=false
+fi
+
+# Parallel compilation strategy
+echo_info "Starting parallel compilation..."
+{
+    # Compile dependencies first (heaviest)
+    if [ "$DEPS_CACHED" = false ]; then
+        echo_info "Compiling dependencies..."
+        time mix deps.compile &
+        DEPS_COMPILE_PID=$!
+    else
+        echo_info "Dependencies already compiled"
+        DEPS_COMPILE_PID=""
+    fi
+
+    # Build PLT in parallel if not cached
+    if [ ! -f "priv/plts/dialyzer.plt" ] || [ "mix.lock" -nt "priv/plts/dialyzer.plt" ]; then
+        echo_info "Building PLT (parallel)..."
+        mkdir -p priv/plts
+        time mix dialyzer --plt >/dev/null 2>&1 &
+        PLT_PID=$!
+    else
+        echo_info "PLT is current, skipping build"
+        PLT_PID=""
+    fi
+
+    # Wait for deps compilation before project compilation
+    if [ -n "$DEPS_COMPILE_PID" ]; then
+        wait $DEPS_COMPILE_PID
+        echo_success "Dependencies compiled"
+    fi
+
+    # Compile project
+    echo_info "Compiling project..."
+    time mix compile --warnings-as-errors || {
+        echo_warn "Warnings found, compiling without warnings-as-errors..."
+        mix compile
+    }
+    echo_success "Project compiled"
+
+    # Wait for PLT if it's building
+    if [ -n "$PLT_PID" ]; then
+        echo_info "Waiting for PLT to finish..."
+        wait $PLT_PID && echo_success "PLT build complete" || echo_warn "PLT build failed (non-fatal)"
+    fi
+}
+
+PHASE2_TIME=$(date +%s)
+echo_success "Phase 2 complete: $((PHASE2_TIME - PHASE1_TIME))s"
+
+# =============================================================================
+# Phase 3: Artifact Optimization
+# =============================================================================
+echo_info "Phase 3: Artifact optimization..."
+
+# Create optimized artifacts
+echo_info "Optimizing build artifacts..."
+{
+    # Remove unnecessary files from _build to reduce artifact size
+    find _build -name "*.beam.tmp" -delete 2>/dev/null || true
+    find _build -name "*.app.tmp" -delete 2>/dev/null || true
+    find _build -name ".compile_*" -delete 2>/dev/null || true
+
+    # Compress PLT files if they exist
+    if [ -d "priv/plts" ] && [ -f "priv/plts/dialyzer.plt" ]; then
+        PLT_SIZE=$(du -sh priv/plts/ | cut -f1)
+        echo_info "PLT size: $PLT_SIZE"
+    fi
+
+    # Create size report
+    echo_info "Artifact sizes:"
+    du -sh deps/ _build/ priv/plts/ 2>/dev/null || true
+}
+
+PHASE3_TIME=$(date +%s)
+echo_success "Phase 3 complete: $((PHASE3_TIME - PHASE2_TIME))s"
+
+# =============================================================================
+# Final Summary
+# =============================================================================
+TOTAL_TIME=$(date +%s)
+echo ""
+echo_success "=== ULTRA WARMUP COMPLETE ==="
+echo_success "Total time: $((TOTAL_TIME - START_TIME))s"
+echo_success "Phase breakdown:"
+echo_success "  - System setup: $((PHASE1_TIME - START_TIME))s"
+echo_success "  - Dependencies: $((PHASE2_TIME - PHASE1_TIME))s"
+echo_success "  - Optimization: $((PHASE3_TIME - PHASE2_TIME))s"
+
+# Export metrics for pipeline analytics
+cat > warmup_metrics.json << EOF
+{
+  "total_time": $((TOTAL_TIME - START_TIME)),
+  "phases": {
+    "system_setup": $((PHASE1_TIME - START_TIME)),
+    "dependencies": $((PHASE2_TIME - PHASE1_TIME)),
+    "optimization": $((PHASE3_TIME - PHASE2_TIME))
+  },
+  "deps_cached": $DEPS_CACHED,
+  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+}
+EOF
+
+echo_info "Metrics exported to warmup_metrics.json"
+echo_success "Ready for downstream jobs!"

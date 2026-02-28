@@ -1,0 +1,130 @@
+{
+  "aws_deployment_config": {
+    "description": "AWS deployment configuration template for Prismatic Platform",
+    "version": "1.0.0",
+    "regions": {
+      "primary": "us-east-1",
+      "secondary": "us-west-2",
+      "europe": "eu-central-1"
+    },
+    "environments": {
+      "development": {
+        "vpc_cidr": "10.0.0.0/16",
+        "instance_types": {
+          "app": "t3.micro",
+          "database": "db.t3.micro"
+        },
+        "scaling": {
+          "min_instances": 1,
+          "max_instances": 3,
+          "desired_instances": 1
+        },
+        "storage": {
+          "database_size": "20",
+          "database_type": "gp2",
+          "backup_retention": 7
+        }
+      },
+      "staging": {
+        "vpc_cidr": "10.1.0.0/16",
+        "instance_types": {
+          "app": "t3.small",
+          "database": "db.t3.small"
+        },
+        "scaling": {
+          "min_instances": 1,
+          "max_instances": 5,
+          "desired_instances": 2
+        },
+        "storage": {
+          "database_size": "50",
+          "database_type": "gp2",
+          "backup_retention": 14
+        }
+      },
+      "production": {
+        "vpc_cidr": "10.2.0.0/16",
+        "instance_types": {
+          "app": "t3.medium",
+          "database": "db.t3.medium"
+        },
+        "scaling": {
+          "min_instances": 2,
+          "max_instances": 20,
+          "desired_instances": 3
+        },
+        "storage": {
+          "database_size": "100",
+          "database_type": "gp3",
+          "backup_retention": 30,
+          "multi_az": true,
+          "deletion_protection": true
+        }
+      }
+    },
+    "security": {
+      "allowed_cidr_blocks": [
+        "0.0.0.0/0"
+      ],
+      "ssl_certificate_arn": "arn:aws:acm:REGION:ACCOUNT:certificate/CERT_ID",
+      "security_groups": {
+        "app": {
+          "ingress": [
+            {
+              "protocol": "tcp",
+              "port": 80,
+              "source": "0.0.0.0/0"
+            },
+            {
+              "protocol": "tcp",
+              "port": 443,
+              "source": "0.0.0.0/0"
+            },
+            {
+              "protocol": "tcp",
+              "port": 4000,
+              "source": "0.0.0.0/0"
+            }
+          ]
+        },
+        "database": {
+          "ingress": [
+            {
+              "protocol": "tcp",
+              "port": 5432,
+              "source_security_group": "app"
+            }
+          ]
+        }
+      }
+    },
+    "monitoring": {
+      "cloudwatch_logs": {
+        "retention_days": 14
+      },
+      "alarms": {
+        "cpu_utilization": {
+          "threshold": 80,
+          "period": 300,
+          "evaluation_periods": 2
+        },
+        "memory_utilization": {
+          "threshold": 80,
+          "period": 300,
+          "evaluation_periods": 2
+        },
+        "database_connections": {
+          "threshold": 80,
+          "period": 300,
+          "evaluation_periods": 2
+        }
+      }
+    },
+    "tags": {
+      "Project": "prismatic-platform",
+      "Owner": "korczis",
+      "Environment": "${ENVIRONMENT}",
+      "ManagedBy": "terraform"
+    }
+  }
+}

@@ -1,0 +1,175 @@
+# Prismatic Visitor Intelligence
+## Abstract
+
+[PROMPT: Describe this application.]
+
+
+
+> High-throughput visitor data ingestion and intelligence platform for behavioral analysis and profiling.
+
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
+[![Status](https://img.shields.io/badge/Status-production-green.svg)]()
+[![Domain](https://img.shields.io/badge/Domain-intelligence-blue.svg)]()
+
+---
+
+## Navigation
+
+| Level | Document | Description |
+|-------|----------|-------------|
+| **Platform** | [CLAUDE.md](../../CLAUDE.md) | Complete platform documentation |
+| **Repository** | [README.md](../../README.md) | Development setup and quick start |
+| **Agents** | [AGENTS.md](../../AGENTS.md) | Platform agent ecosystem |
+
+### App Documentation
+
+| Document | Purpose |
+|----------|---------|
+| [README.md](./README.md) | User-facing overview (this file) |
+| [CLAUDE.md](./CLAUDE.md) | Development and architecture guide |
+| [AGENTS.md](./AGENTS.md) | Agent deployment patterns |
+
+### Related Applications
+
+| App | Relationship | Description |
+|-----|--------------|-------------|
+| [prismatic](../prismatic/) | Dependency | Main application |
+| [prismatic_core](../prismatic_core/) | Dependency | Core utilities |
+| [prismatic_storage](../prismatic_storage/) | Dependency | Storage abstraction |
+| [prismatic_hawkeye](../prismatic_hawkeye/) | Sibling | Visitor intelligence UI |
+
+---
+
+## Overview
+
+`prismatic_visitor_intelligence` provides high-throughput visitor data processing using Broadway for ingestion and Flow for parallel analysis.
+
+### Key Features
+
+- **High-Throughput Ingestion** - Broadway-based event processing
+- **Behavioral Analysis** - Pattern detection and profiling
+- **Real-Time Processing** - GenStage streaming architecture
+- **Visitor Profiling** - Identity resolution and enrichment
+- **Intelligence Generation** - Actionable visitor insights
+
+---
+
+## Quick Start
+
+### Ingest Visitor Event
+
+```elixir
+{:ok, event_id} = PrismaticVisitorIntelligence.ingest(%{
+  visitor_id: "v_123",
+  event_type: :page_view,
+  url: "https://example.com/products",
+  timestamp: DateTime.utc_now()
+})
+```elixir
+
+### Get Visitor Profile
+
+```elixir
+{:ok, profile} = PrismaticVisitorIntelligence.get_profile("v_123")
+# => %{sessions: 15, pages_viewed: 45, interests: [:tech, :finance], ...}
+```text
+
+### Analyze Behavior
+
+```elixir
+{:ok, analysis} = PrismaticVisitorIntelligence.analyze("v_123")
+# => %{engagement: :high, intent: :purchase, score: 85}
+```text
+
+### Stream Processing
+
+```elixir
+PrismaticVisitorIntelligence.stream_events(fn event ->
+  process_event(event)
+end)
+```text
+
+---
+
+## Architecture
+
+```elixir
+lib/prismatic_visitor_intelligence/
+├── application.ex      # OTP Application
+├── broadway/
+│   └── ingestion.ex    # Broadway pipeline
+├── profile/
+│   └── builder.ex      # Profile construction
+├── analysis/
+│   └── behavioral.ex   # Behavior analysis
+└── intelligence/
+    └── generator.ex    # Intelligence output
+```text
+
+---
+
+## Performance
+
+| Metric | Target |
+|--------|--------|
+| Events/second | 10,000+ |
+| Latency P99 | <100ms |
+| Profile Build | <500ms |
+
+---
+
+
+---
+
+## 5. Platform Integration
+
+This application is deeply integrated into the Prismatic Platform ecosystem:
+
+- **[Glossary (docs/PLATFORM_GLOSSARY.md)]**: Technical terminology used in this application is defined in the centralized platform glossary.
+- **[Prismatic Academy (/academy)]**: Interactive learning paths and tutorials for this component are available in the Academy.
+- **[Prismatic Labs (/labs)]**: Experimental configurations and stress-testing scenarios for this application can be launched in the Labs.
+- **[Prismatic IDE (/ide)]**: Open this application's source code in the integrated development environment for live modification.
+
+## Testing
+
+```bash
+cd apps/prismatic_visitor_intelligence
+mix test
+mix test --cover
+```
+
+---
+
+## Dependencies
+
+- `prismatic` - Main application
+- `prismatic_core` - Core utilities
+- `prismatic_storage` - Storage abstraction
+- `broadway` - High-throughput ingestion
+- `gen_stage` / `flow` - Streaming
+
+---
+
+## Links
+
+- **[Development Guide](./CLAUDE.md)** - Architecture and development details
+- **[Agent Deployment](./AGENTS.md)** - Agent coordination patterns
+- **[Platform Documentation](../../CLAUDE.md)** - Main platform docs
+
+---
+
+**Part of the [Prismatic Platform](../../README.md)** - Enterprise-grade unified intelligence operations platform.
+
+---
+---
+---
+---
+---
+
+## Connect & Contribute
+
+**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

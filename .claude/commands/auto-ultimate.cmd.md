@@ -1,0 +1,1 @@
+../../.aiad/commands/auto-ultimate.cmd.md

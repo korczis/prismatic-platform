@@ -1,0 +1,1 @@
+../../.aiad/commands/rollback.cmd.md

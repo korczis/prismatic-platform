@@ -1,0 +1,378 @@
+<div class="prompt-ide-container h-screen flex flex-col bg-gray-950">
+  <%!-- Top Navigation Bar --%>
+  <div class="ide-topbar flex items-center justify-between px-4 py-2 bg-white/[0.03] border-b border-white/5">
+    <div class="flex items-center space-x-4">
+      <h1 class="text-lg font-semibold text-white">
+        {@prompt.name}
+      </h1>
+      <span class="text-sm text-gray-400">
+        {if @execution, do: "Execution: #{@execution.id}", else: "No active execution"}
+      </span>
+    </div>
+
+    <div class="flex items-center space-x-2">
+      <%!-- K1: LLM Runtime Selection --%>
+      <div class="flex items-center space-x-2">
+        <label for="runtime-select" class="text-xs font-medium text-gray-300">
+          Runtime:
+        </label>
+        <select
+          id="runtime-select"
+          data-testid="runtime-select"
+          phx-change="select_runtime"
+          class="text-xs px-2 py-1 border border-white/10 rounded-md bg-white/5 border-white/5 text-gray-300"
+        >
+          <option value="auto" selected={@llm_runtime == :auto}>Auto</option>
+          <option value="ollama" selected={@llm_runtime == :ollama}>Ollama</option>
+          <option value="llamacpp" selected={@llm_runtime == :llamacpp}>Llama.cpp</option>
+          <option value="lmstudio" selected={@llm_runtime == :lmstudio}>LM Studio</option>
+        </select>
+      </div>
+
+      <%!-- K1: Model Selection --%>
+      <%= if @llm_models != [] do %>
+        <div class="flex items-center space-x-2">
+          <label for="model-select" class="text-xs font-medium text-gray-300">
+            Model:
+          </label>
+          <select
+            id="model-select"
+            data-testid="model-select"
+            phx-change="select_model"
+            class="text-xs px-2 py-1 border border-white/10 rounded-md bg-white/5 border-white/5 text-gray-300"
+          >
+            <%= for model <- @llm_models do %>
+              <option value={model.id} selected={@selected_model == model.id}>
+                {model.name}
+              </option>
+            <% end %>
+          </select>
+        </div>
+      <% end %>
+
+      <%!-- K1: Health Pills --%>
+      <div class="flex items-center space-x-1">
+        <div
+          data-testid="health-pill-ollama"
+          class={[
+            "px-2 py-0.5 text-xs rounded-full",
+            case @llm_health.ollama do
+              :healthy -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+              :degraded -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+              :unhealthy -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+              _ -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+            end
+          ]}
+          title="Ollama Health"
+        >
+          O
+        </div>
+        <div
+          data-testid="health-pill-llamacpp"
+          class={[
+            "px-2 py-0.5 text-xs rounded-full",
+            case @llm_health.llamacpp do
+              :healthy -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+              :degraded -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+              :unhealthy -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+              _ -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+            end
+          ]}
+          title="Llama.cpp Health"
+        >
+          L
+        </div>
+        <div
+          data-testid="health-pill-lmstudio"
+          class={[
+            "px-2 py-0.5 text-xs rounded-full",
+            case @llm_health.lmstudio do
+              :healthy -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+              :degraded -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+              :unhealthy -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+              _ -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+            end
+          ]}
+          title="LM Studio Health"
+        >
+          S
+        </div>
+        <button
+          type="button"
+          phx-click="refresh_health"
+          class="ml-1 p-1 text-gray-500 hover:text-gray-400 hover:text-gray-300"
+          title="Refresh Health"
+        >
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+            >
+            </path>
+          </svg>
+        </button>
+      </div>
+
+      <%!-- Heartbeat Indicator --%>
+      <%= if @last_heartbeat do %>
+        <div class="flex items-center space-x-2 text-green-400">
+          <span class="relative flex h-3 w-3">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+          </span>
+          <span class="text-xs">Connected</span>
+        </div>
+      <% end %>
+
+      <%!-- Action Buttons --%>
+      <button
+        type="button"
+        phx-click="analyze_plan"
+        class="px-3 py-1.5 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+      >
+        Analyze Plan
+      </button>
+
+      <%= if @execution && @execution.status == :running do %>
+        <button
+          type="button"
+          phx-click="cancel_execution"
+          class="px-3 py-1.5 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700"
+        >
+          Cancel
+        </button>
+      <% else %>
+        <button
+          type="button"
+          phx-click="execute_prompt"
+          class="px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700"
+        >
+          Execute
+        </button>
+      <% end %>
+
+      <%!-- K1: Stop Stream Button --%>
+      <button
+        type="button"
+        data-testid="stop"
+        phx-click="stop_stream"
+        disabled={not @streaming_active}
+        class={[
+          "px-3 py-1.5 text-sm font-medium rounded-lg transition-colors",
+          if(@streaming_active,
+            do: "text-white bg-orange-600 hover:bg-orange-700",
+            else: "text-gray-400 bg-gray-200 cursor-not-allowed bg-white/5 text-gray-500"
+          )
+        ]}
+        title="Stop streaming response"
+      >
+        <svg class="w-4 h-4 inline-block mr-1" fill="currentColor" viewBox="0 0 20 20">
+          <path
+            fill-rule="evenodd"
+            d="M10 18a8 8 0 100-16 8 8 0 000 16zM8 7a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1V8a1 1 0 00-1-1H8z"
+            clip-rule="evenodd"
+          >
+          </path>
+        </svg>
+        Stop
+      </button>
+
+      <button
+        type="button"
+        phx-click="command_palette_open"
+        class="px-3 py-1.5 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+        title="Command Palette (Cmd+K)"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+          >
+          </path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <%!-- K1: Fallback Banner --%>
+  <%= if @fallback_banner do %>
+    <div
+      data-testid="fallback-banner"
+      class="bg-yellow-50 border-l-4 border-yellow-400 p-4 bg-yellow-500/10/20 border-yellow-600"
+    >
+      <div class="flex items-center">
+        <div class="flex-shrink-0">
+          <svg
+            class="h-5 w-5 text-yellow-400"
+            fill="currentColor"
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z"
+              clip-rule="evenodd"
+            >
+            </path>
+          </svg>
+        </div>
+        <div class="ml-3 flex-1">
+          <p class="text-sm text-yellow-700 text-yellow-300">
+            {@fallback_banner}
+          </p>
+        </div>
+        <div class="ml-auto pl-3">
+          <button
+            type="button"
+            phx-click="dismiss_banner"
+            class="inline-flex rounded-md bg-yellow-50 p-1.5 text-yellow-500 hover:bg-yellow-100 focus:outline-none bg-yellow-500/10/20 hover:bg-yellow-900/40"
+          >
+            <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z">
+              </path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+  <%!-- Main Content Area --%>
+  <div class="ide-main flex-1 flex overflow-hidden">
+    <%!-- Left Panel: Editor (65%) --%>
+    <div class="editor-panel w-[65%] flex flex-col border-r border-white/5">
+      <%!-- Editor Header --%>
+      <div class="editor-header flex items-center justify-between px-4 py-2 bg-white/[0.03] border-b border-white/5">
+        <h2 class="text-sm font-medium text-white">Prompt Editor</h2>
+        <div class="flex items-center space-x-2 text-xs text-gray-400">
+          <span>Lines: {String.split(@prompt.content, "\n") |> length()}</span>
+          <span>|</span>
+          <span>Characters: {String.length(@prompt.content)}</span>
+        </div>
+      </div>
+
+      <%!-- Editor Component --%>
+      <div class="flex-1 overflow-hidden">
+        <.live_component
+          module={EditorComponent}
+          id="prompt-editor"
+          content={@prompt.content}
+          theme={@ui_state.editor_theme}
+          font_size={@ui_state.editor_font_size}
+        />
+      </div>
+
+      <%!-- Context Attachments Panel - Temporarily disabled --%>
+    </div>
+
+    <%!-- Right Panel: Plan/Result/Diff + Events (35%) --%>
+    <div class="right-panel sticky top-16 w-[35%] flex flex-col h-[calc(100vh-4rem)]">
+      <%!-- Tabbed Panels: Plan/Result/Diff --%>
+      <div class="tabbed-panels flex-1 flex flex-col">
+        <%!-- Tab Navigation --%>
+        <div class="tabs-nav flex border-b border-white/5 bg-white/[0.03]">
+          <%= for panel <- [:plan, :result, :diff] do %>
+            <button
+              type="button"
+              phx-click="switch_right_panel"
+              phx-value-panel={panel}
+              class={[
+                "flex-1 px-4 py-2 text-sm font-medium transition-colors",
+                if(@active_right_panel == panel,
+                  do: "text-blue-600 border-b-2 border-blue-600 text-blue-400 border-blue-400",
+                  else: "text-gray-500 hover:text-gray-400 hover:text-gray-300"
+                )
+              ]}
+            >
+              {String.capitalize(to_string(panel))}
+            </button>
+          <% end %>
+        </div>
+
+        <%!-- Tab Content --%>
+        <div class="tab-content flex-1 overflow-hidden">
+          <%= case @active_right_panel do %>
+            <% :plan -> %>
+              <.live_component
+                module={PlanPanelComponent}
+                id="plan-panel"
+                plan={@execution_plan}
+              />
+            <% :result -> %>
+              <.live_component
+                module={ResultPanelComponent}
+                id="result-panel"
+                execution={@execution}
+              />
+            <% :diff -> %>
+              <.live_component
+                module={DiffPanelComponent}
+                id="diff-panel"
+                execution={@execution}
+              />
+          <% end %>
+        </div>
+      </div>
+
+      <%!-- Events Stream Panel --%>
+      <div class="events-panel h-64 border-t border-white/5">
+        <.live_component
+          module={EventsStreamComponent}
+          id="events-stream"
+          events={@events_stream}
+          filter={@ui_state.events_filter}
+        />
+      </div>
+    </div>
+  </div>
+
+  <%!-- Bottom Timeline Drawer (Collapsible) --%>
+  <%= if @ui_state.timeline_visible do %>
+    <div class="timeline-drawer h-48 border-t border-white/5 bg-white/[0.03]">
+      <.live_component
+        module={TimelineComponent}
+        id="timeline"
+        executions={@timeline.executions}
+        selected={@timeline.selected}
+      />
+    </div>
+  <% end %>
+
+  <%!-- Command Palette Modal --%>
+  <%= if @command_palette_open do %>
+    <div
+      class="command-palette-overlay fixed inset-0 bg-black bg-opacity-50 flex items-start justify-center pt-20 z-50"
+      phx-click="command_palette_close"
+    >
+      <div
+        class="command-palette bg-white/[0.03] rounded-lg shadow-xl w-full max-w-2xl"
+        phx-click-away="command_palette_close"
+      >
+        <%!-- Temporarily disabled: <.command_palette /> --%>
+        <p class="p-4 text-gray-500">Command palette coming soon...</p>
+      </div>
+    </div>
+  <% end %>
+
+  <%!-- Timeline Toggle Button (Fixed Bottom Right) --%>
+  <button
+    type="button"
+    phx-click="toggle_timeline"
+    class="fixed bottom-4 right-4 p-3 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-700 transition-colors z-10"
+    title="Toggle Timeline"
+  >
+    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+      >
+      </path>
+    </svg>
+  </button>
+</div>

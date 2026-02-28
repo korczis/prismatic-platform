@@ -1,0 +1,280 @@
+<div class="p-6">
+  <!-- Header -->
+  <div class="mb-8">
+    <h1 class="text-3xl font-bold text-white mb-2">
+      Chaos Engineering Dashboard
+    </h1>
+    <p class="text-gray-400">
+      Monitor and control Epistemic Chaos Monkey operations
+    </p>
+  </div>
+  
+<!-- System Health Gates -->
+  <div class="mb-6">
+    <h2 class="text-xl font-semibold text-white mb-4">
+      System Health Gates
+    </h2>
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+      <%= for {gate, status} <- @health_gates do %>
+        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-medium text-gray-400 capitalize">
+                {gate}
+              </p>
+              <p class={"text-2xl font-bold #{gate_status_color(status)}"}>
+                <%= case status do %>
+                  <% :healthy -> %>
+                    <span class="text-green-600">✓</span>
+                  <% :warning -> %>
+                    <span class="text-yellow-600">⚠</span>
+                  <% :critical -> %>
+                    <span class="text-red-600">✕</span>
+                  <% _ -> %>
+                    <span class="text-gray-400">?</span>
+                <% end %>
+              </p>
+            </div>
+            <div class="text-3xl opacity-50">
+              <%= case gate do %>
+                <% :cpu -> %>
+                  🖥️
+                <% :memory -> %>
+                  💾
+                <% :error_rate -> %>
+                  ⚠️
+                <% :latency -> %>
+                  ⏱️
+                <% :gc_pressure -> %>
+                  🔄
+                <% _ -> %>
+                  📊
+              <% end %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+  
+<!-- ResilienceScore Summary -->
+  <%= if @aggregate_stats != %{} and map_size(@aggregate_stats) > 0 do %>
+    <div class="mb-6">
+      <h2 class="text-xl font-semibold text-white mb-4">
+        ResilienceScore Summary
+      </h2>
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+          <p class="text-sm font-medium text-gray-400">Mean Score</p>
+          <p class="text-2xl font-bold text-white">
+            {Float.round(Map.get(@aggregate_stats, :mean, 0.0), 2)}
+          </p>
+        </div>
+        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+          <p class="text-sm font-medium text-gray-400">Median Score</p>
+          <p class="text-2xl font-bold text-white">
+            {Float.round(Map.get(@aggregate_stats, :median, 0.0), 2)}
+          </p>
+        </div>
+        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+          <p class="text-sm font-medium text-gray-400">Std Dev</p>
+          <p class="text-2xl font-bold text-white">
+            {Float.round(Map.get(@aggregate_stats, :std_dev, 0.0), 2)}
+          </p>
+        </div>
+        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+          <p class="text-sm font-medium text-gray-400">95th Percentile</p>
+          <p class="text-2xl font-bold text-white">
+            {Float.round(Map.get(@aggregate_stats, :percentile_95, 0.0), 2)}
+          </p>
+        </div>
+      </div>
+    </div>
+  <% end %>
+  
+<!-- Manual Chaos Injection -->
+  <div class="mb-6">
+    <h2 class="text-xl font-semibold text-white mb-4">
+      Manual Chaos Injection
+    </h2>
+    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <form phx-submit="inject_chaos">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+          <!-- Layer Selection -->
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">
+              Chaos Layer
+            </label>
+            <select
+              name="layer"
+              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white"
+              required
+            >
+              <option value="process">Process Kill</option>
+              <option value="data">Data Corruption</option>
+              <option value="semantic">Semantic Deform</option>
+              <%= if Mix.env() != :prod do %>
+                <option value="social">Social Disguise (DEV ONLY)</option>
+                <option value="ethical">Ethical Dilemma (DEV ONLY)</option>
+              <% end %>
+            </select>
+          </div>
+          
+<!-- Severity Selection -->
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">
+              Severity
+            </label>
+            <select
+              name="severity"
+              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white"
+              required
+            >
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+          
+<!-- Strategy Selection -->
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">
+              Strategy
+            </label>
+            <select
+              name="strategy"
+              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white"
+              required
+            >
+              <option value="graceful_shutdown">Graceful Shutdown</option>
+              <option value="supervised_restart">Supervised Restart</option>
+              <option value="field_mutation">Field Mutation</option>
+              <option value="timezone_shift">Timezone Shift</option>
+            </select>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-red-600 hover:bg-red-700 focus:ring-red-800"
+        >
+          Inject Chaos 💥
+        </button>
+      </form>
+
+      <%= if @injection_result do %>
+        <div class="mt-4 p-4 bg-blue-50 bg-blue-500/10 rounded-lg">
+          <div class="flex justify-between items-start mb-2">
+            <h3 class="text-lg font-semibold text-blue-900 text-blue-300">
+              Injection Result
+            </h3>
+            <button
+              phx-click="clear_result"
+              class="text-blue-600 hover:text-blue-400 hover:text-blue-200"
+            >
+              ✕
+            </button>
+          </div>
+          <pre class="text-sm text-blue-800 text-blue-300 overflow-x-auto"><%= inspect(@injection_result, pretty: true) %></pre>
+        </div>
+      <% end %>
+    </div>
+  </div>
+  
+<!-- ResilienceScore Trend Chart -->
+  <%= if length(@recent_scores) > 0 do %>
+    <div class="mb-6">
+      <h2 class="text-xl font-semibold text-white mb-4">
+        ResilienceScore Trend (Last 50)
+      </h2>
+      <div class="bg-white/[0.03] rounded-lg shadow p-4">
+        <canvas
+          id="resilience-chart"
+          phx-hook="ResilienceChart"
+          data-scores={Jason.encode!(@recent_scores)}
+          height="100"
+        >
+        </canvas>
+      </div>
+    </div>
+  <% end %>
+  
+<!-- Grade Distribution -->
+  <%= if @aggregate_stats[:grade_distribution] do %>
+    <div class="mb-6">
+      <h2 class="text-xl font-semibold text-white mb-4">
+        Grade Distribution
+      </h2>
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+        <%= for {grade, count} <- @aggregate_stats.grade_distribution do %>
+          <div class={"rounded-lg shadow p-4 #{grade_color(grade)}"}>
+            <p class="text-sm font-medium capitalize">{grade}</p>
+            <p class="text-3xl font-bold">{count}</p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+  
+<!-- Active Injections -->
+  <%= if length(@active_injections) > 0 do %>
+    <div class="mb-6">
+      <h2 class="text-xl font-semibold text-white mb-4">
+        Active Chaos Injections
+      </h2>
+      <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+        <table class="w-full text-sm text-left text-gray-400">
+          <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+            <tr>
+              <th scope="col" class="px-6 py-3">ID</th>
+              <th scope="col" class="px-6 py-3">Layer</th>
+              <th scope="col" class="px-6 py-3">Severity</th>
+              <th scope="col" class="px-6 py-3">Strategy</th>
+              <th scope="col" class="px-6 py-3">Status</th>
+              <th scope="col" class="px-6 py-3">Started</th>
+            </tr>
+          </thead>
+          <tbody>
+            <%= for injection <- Enum.take(@active_injections, 10) do %>
+              <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5">
+                <td class="px-6 py-4 font-mono text-xs">
+                  {String.slice(injection.id, 0..7)}
+                </td>
+                <td class="px-6 py-4 capitalize">
+                  {injection.data.layer}
+                </td>
+                <td class="px-6 py-4">
+                  <span class={
+                    case injection.data.severity do
+                      :low ->
+                        "bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded bg-green-500/10 text-green-300"
+
+                      :medium ->
+                        "bg-yellow-100 text-yellow-800 text-xs font-medium px-2.5 py-0.5 rounded bg-yellow-500/10 text-yellow-300"
+
+                      :high ->
+                        "bg-red-100 text-red-800 text-xs font-medium px-2.5 py-0.5 rounded bg-red-500/10 text-red-300"
+                    end
+                  }>
+                    {injection.data.severity}
+                  </span>
+                </td>
+                <td class="px-6 py-4 capitalize">
+                  {injection.data.strategy}
+                </td>
+                <td class="px-6 py-4">
+                  <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded bg-blue-500/10 text-blue-300">
+                    Active
+                  </span>
+                </td>
+                <td class="px-6 py-4 text-xs">
+                  {Calendar.strftime(injection.timestamp, "%H:%M:%S")}
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% end %>
+</div>

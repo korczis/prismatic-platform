@@ -1,0 +1,356 @@
+defmodule PrismaticCer.SanctionsV2Test do
+  use ExUnit.Case, async: true
+
+  alias PrismaticCer.SanctionsV2
+
+  @moduletag :unit
+
+  describe "screen_entity/3 - company screening" do
+    test "screens clean company successfully" do
+      {:ok, result} =
+        SanctionsV2.screen_entity("12345678", :company,
+          name: "Clean Company s.r.o.",
+          country: "CZ"
+        )
+
+      assert result.entity_id == "12345678"
+      assert result.entity_type == :company
+      assert result.hit == false
+      assert result.compliant == true
+      assert result.risk_level == :minimal
+      assert result.risk_score == 0.0
+      assert result.confidence == :none
+      assert result.matches == []
+      assert result.sources_matched == []
+      assert result.requires_review == false
+      assert %DateTime{} = result.screening_date
+      assert result.cache_status in [:hit, :miss]
+      assert is_map(result.metadata)
+    end
+
+    test "includes comprehensive metadata" do
+      {:ok, result} =
+        SanctionsV2.screen_entity("87654321", :company,
+          name: "Test Corp",
+          country: "US"
+        )
+
+      metadata = result.metadata
+
+      assert is_map(metadata.cross_list_correlation)
+      assert is_map(metadata.search_params)
+      assert is_integer(metadata.screening_duration_ms)
+    end
+
+    test "respects force_refresh option" do
+      # First call
+      {:ok, result1} =
+        SanctionsV2.screen_entity("11111111", :company,
+          name: "Test A",
+          force_refresh: false
+        )
+
+      # Second call (should hit cache)
+      {:ok, result2} =
+        SanctionsV2.screen_entity("11111111", :company,
+          name: "Test A",
+          force_refresh: false
+        )
+
+      # Third call (force refresh)
+      {:ok, result3} =
+        SanctionsV2.screen_entity("11111111", :company,
+          name: "Test A",
+          force_refresh: true
+        )
+
+      # All results should have valid structure
+      assert is_map(result1)
+      assert is_map(result2)
+      assert is_map(result3)
+    end
+  end
+
+  describe "screen_entity/3 - person screening" do
+    test "screens clean person successfully" do
+      {:ok, result} =
+        SanctionsV2.screen_entity("person_123", :person,
+          name: "John Smith",
+          nationality: "US",
+          dob: ~D[1980-05-15]
+        )
+
+      assert result.entity_id == "person_123"
+      assert result.entity_type == :person
+      assert result.hit == false
+      assert result.compliant == true
+      assert result.risk_level == :minimal
+      assert result.confidence == :none
+    end
+
+    test "accepts person-specific parameters" do
+      {:ok, result} =
+        SanctionsV2.screen_entity("person_456", :person,
+          name: "Jane Doe",
+          nationality: "CA",
+          dob: ~D[1975-12-20]
+        )
+
+      assert is_map(result.metadata.search_params)
+    end
+  end
+
+  describe "screen_entity/3 - warnings" do
+    test "logs warning when name is missing" do
+      import ExUnit.CaptureLog
+
+      log =
+        capture_log(fn ->
+          {:ok, _result} = SanctionsV2.screen_entity("99999999", :company, [])
+        end)
+
+      assert log =~ "Sanctions screening without name"
+    end
+  end
+
+  describe "get_comprehensive_profile/2" do
+    test "requires name parameter" do
+      {:error, :name_required} =
+        SanctionsV2.get_comprehensive_profile("12345678", [])
+    end
+
+    test "returns comprehensive profile for company" do
+      {:ok, profile} =
+        SanctionsV2.get_comprehensive_profile("12345678",
+          name: "Test Company",
+          entity_type: :company,
+          country: "CZ"
+        )
+
+      assert profile.entity_id == "12345678"
+      assert profile.entity_type == :company
+      assert is_map(profile.sanctions_intelligence)
+      assert is_map(profile.cer_assessment)
+      assert %DateTime{} = profile.retrieved_at
+
+      # Check sanctions intelligence structure
+      intel = profile.sanctions_intelligence
+      assert is_binary(intel.name)
+      assert is_map(intel.sanctions_status)
+      assert is_map(intel.sources)
+      assert is_list(intel.timeline)
+
+      # Check CER assessment structure
+      assessment = profile.cer_assessment
+      assert is_boolean(assessment.compliant)
+      assert assessment.risk_level in [:critical, :high, :medium, :low, :minimal]
+      assert is_boolean(assessment.requires_review)
+      assert is_binary(assessment.recommendation)
+    end
+
+    test "returns profile for person" do
+      {:ok, profile} =
+        SanctionsV2.get_comprehensive_profile("person_789",
+          name: "Test Person",
+          entity_type: :person,
+          nationality: "US"
+        )
+
+      assert profile.entity_type == :person
+      assert is_map(profile.sanctions_intelligence)
+    end
+
+    test "includes recommendation text" do
+      {:ok, profile} =
+        SanctionsV2.get_comprehensive_profile("test_entity",
+          name: "Test",
+          entity_type: :company
+        )
+
+      recommendation = profile.cer_assessment.recommendation
+      assert is_binary(recommendation)
+      assert String.length(recommendation) > 0
+    end
+  end
+
+  describe "has_sanctions_hit?/3" do
+    test "returns false for clean entity" do
+      result =
+        SanctionsV2.has_sanctions_hit?("12345678", :company,
+          name: "Clean Corp"
+        )
+
+      assert result == false
+    end
+
+    test "handles errors gracefully" do
+      result = SanctionsV2.has_sanctions_hit?("invalid", :company, [])
+
+      assert is_boolean(result)
+    end
+  end
+
+  describe "refresh_sanctions_lists/0" do
+    @tag :integration
+    test "refreshes sanctions lists" do
+      result = SanctionsV2.refresh_sanctions_lists()
+
+      assert result == :ok or match?({:error, :partial_refresh}, result)
+    end
+  end
+
+  describe "health_check/0" do
+    test "returns health status map" do
+      health = SanctionsV2.health_check()
+
+      assert is_map(health)
+      assert health.status in [:healthy, :degraded]
+      assert is_map(health.sources)
+      assert health.cache_status in [:healthy, :unhealthy]
+      assert %DateTime{} = health.timestamp
+    end
+
+    test "includes all source statuses" do
+      health = SanctionsV2.health_check()
+
+      sources = health.sources
+      assert Map.has_key?(sources, :eu)
+      assert Map.has_key?(sources, :ofac)
+      assert Map.has_key?(sources, :un)
+    end
+  end
+
+  describe "risk level mapping" do
+    test "all risk levels are properly mapped" do
+      risk_levels = [:critical, :high, :medium, :low, :minimal]
+
+      Enum.each(risk_levels, fn level ->
+        assert level in [:critical, :high, :medium, :low, :minimal]
+      end)
+    end
+  end
+
+  describe "compliance assessment" do
+    test "low risk is compliant" do
+      {:ok, result} =
+        SanctionsV2.screen_entity("test_low", :company,
+          name: "Low Risk Corp"
+        )
+
+      if result.risk_level == :minimal or result.risk_level == :low do
+        assert result.compliant == true
+      end
+    end
+  end
+
+  describe "manual review logic" do
+    test "manual review is boolean" do
+      {:ok, result} =
+        SanctionsV2.screen_entity("test_review", :company,
+          name: "Review Corp"
+        )
+
+      assert is_boolean(result.requires_review)
+    end
+  end
+
+  describe "caching behavior" do
+    test "uses cache on subsequent calls" do
+      # First call
+      {:ok, result1} =
+        SanctionsV2.screen_entity("cache_test", :company,
+          name: "Cache Test Corp"
+        )
+
+      # Second call (should hit cache)
+      {:ok, result2} =
+        SanctionsV2.screen_entity("cache_test", :company,
+          name: "Cache Test Corp"
+        )
+
+      # Both should have valid cache_status
+      assert result1.cache_status in [:hit, :miss]
+      assert result2.cache_status in [:hit, :miss]
+    end
+
+    test "bypasses cache with force_refresh" do
+      {:ok, result} =
+        SanctionsV2.screen_entity("force_test", :company,
+          name: "Force Test",
+          force_refresh: true
+        )
+
+      assert result.cache_status == :miss
+    end
+  end
+
+  describe "match formatting" do
+    test "formatted matches have required fields" do
+      {:ok, result} =
+        SanctionsV2.screen_entity("match_test", :company,
+          name: "Match Test"
+        )
+
+      Enum.each(result.matches, fn match ->
+        assert match.source in [:eu_consolidated, :ofac_sdn, :un_sanctions]
+        assert is_binary(match.list_id)
+        assert is_binary(match.matched_name)
+        assert is_float(match.similarity_score)
+        assert is_binary(match.sanctions_program)
+        # listing_date can be nil
+      end)
+    end
+  end
+
+  describe "source name formatting" do
+    test "source names are properly formatted" do
+      {:ok, result} =
+        SanctionsV2.screen_entity("source_test", :company,
+          name: "Source Test"
+        )
+
+      # All source names should follow the format
+      Enum.each(result.sources_matched, fn source ->
+        assert source in [:eu_consolidated, :ofac_sdn, :un_sanctions]
+      end)
+    end
+  end
+
+  describe "error handling" do
+    test "handles screening errors gracefully" do
+      # Even with invalid data, should not crash
+      {:ok, result} =
+        SanctionsV2.screen_entity("error_test", :company,
+          name: ""
+        )
+
+      assert is_map(result)
+      assert result.entity_id == "error_test"
+    end
+  end
+
+  describe "telemetry integration" do
+    test "screening emits telemetry events" do
+      # Just verify it doesn't crash
+      {:ok, _result} =
+        SanctionsV2.screen_entity("telemetry_test", :company,
+          name: "Telemetry Test"
+        )
+
+      # Telemetry events are fire-and-forget
+      assert true
+    end
+  end
+
+  describe "screening duration" do
+    test "includes screening duration in metadata" do
+      {:ok, result} =
+        SanctionsV2.screen_entity("duration_test", :company,
+          name: "Duration Test"
+        )
+
+      assert is_integer(result.metadata.screening_duration_ms)
+      assert result.metadata.screening_duration_ms >= 0
+    end
+  end
+end

@@ -1,0 +1,213 @@
+# GitLab Automation Configuration
+# Version: 1.0.0
+# Purpose: Central configuration for AIAD GitLab automation system
+
+# System Configuration
+system:
+  name: "GitLab Auto-Sync"
+  version: "1.0.0"
+  environment: "production"
+  debug: false
+
+# GitLab Configuration
+gitlab:
+  api:
+    base_url: "https://gitlab.com/api/v4"
+    timeout: 30
+    retry_count: 3
+    retry_delay: 2
+    rate_limit:
+      requests_per_hour: 300
+      burst_limit: 10
+
+  project:
+    # Configure via environment variables:
+    # GITLAB_TOKEN: Personal access token
+    # GITLAB_PROJECT_ID: Project ID (e.g., "korczis/prismatic-platform")
+    default_labels:
+      - "automated"
+      - "aiad-generated"
+
+    issue_templates:
+      completion:
+        title_prefix: "[COMPLETED]"
+        labels: ["type::implementation", "status::done"]
+        close_immediately: true
+
+      todo:
+        title_prefix: "[TODO]"
+        labels: ["type::task", "status::open"]
+        assign_to_domain_expert: true
+
+      bug_resolution:
+        title_prefix: "[RESOLVED]"
+        labels: ["type::bug", "status::resolved"]
+        close_immediately: true
+
+      quality:
+        title_prefix: "[QMP]"
+        labels: ["type::quality", "domain::quality-gates"]
+        assign_to_qa_team: true
+
+    wiki:
+      enable: true
+      auto_create: true
+      navigation_update: true
+      search_optimization: true
+
+# File Monitoring Configuration
+monitoring:
+  session_context:
+    path: ".claude/session-context"
+    patterns:
+      - "*.md"
+    debounce_ms: 5000  # Wait 5 seconds after file changes
+    batch_processing: false
+
+  brainstorms:
+    commands: ["/brainstorm", "/ideate", "/design"]
+    trigger_delay_ms: 10000  # Wait 10 seconds after command completion
+
+  quality_gates:
+    commands: ["mix quality.gates", "mix credo"]
+    auto_sync: true
+    create_issues_on_violations: true
+
+# Processing Configuration
+processing:
+  session_to_issue:
+    enabled: true
+    classification_rules:
+      completion_keywords: ["completed", "implemented", "fixed", "done", "✅"]
+      todo_keywords: ["TODO", "next steps", "remaining", "follow-up"]
+      bug_keywords: ["fixed", "resolved", "bug", "error", "issue"]
+      quality_keywords: ["quality", "qmp", "violations", "credo", "dialyzer"]
+
+    min_session_size: 100  # Minimum characters for processing
+    max_issues_per_session: 20
+    auto_link_related: true
+
+  brainstorm_to_wiki:
+    enabled: true
+    min_content_size: 500  # Minimum characters for wiki creation
+    auto_categorize: true
+    extract_action_items: true
+
+  cross_references:
+    enabled: true
+    deep_linking: true
+    semantic_similarity: true
+    update_existing_issues: true
+
+# Notification Configuration
+notifications:
+  channels:
+    slack:
+      enabled: false  # Configure webhook URL to enable
+      webhook_url: ""
+      real_time: true
+
+    email:
+      enabled: false  # Configure SMTP to enable
+      digest_frequency: "daily"
+
+    dashboard:
+      enabled: true
+      live_updates: true
+
+  content:
+    include_session_summary: true
+    include_issue_links: true
+    include_progress_metrics: true
+    include_quality_impact: true
+
+# Health Monitoring Configuration
+health:
+  checks:
+    gitlab_api: true
+    file_monitoring: true
+    queue_processing: true
+
+  intervals:
+    health_check_ms: 30000  # Every 30 seconds
+    metric_collection_ms: 60000  # Every minute
+    cleanup_old_logs_hours: 24  # Daily cleanup
+
+  thresholds:
+    max_queue_depth: 10
+    max_processing_time_ms: 60000
+    max_error_rate_percent: 5
+
+# Automation Rules
+automation:
+  real_time:
+    session_completion: true
+    brainstorm_finish: true
+    quality_gate_execution: true
+
+  batch:
+    enabled: false
+    schedule: "0 */6 * * *"  # Every 6 hours
+    max_items_per_batch: 50
+
+  retry:
+    max_attempts: 3
+    backoff_strategy: "exponential"
+    base_delay_ms: 1000
+
+# Security Configuration
+security:
+  api_tokens:
+    encrypt_at_rest: false  # Use environment variables instead
+    mask_in_logs: true
+
+  rate_limiting:
+    respect_gitlab_limits: true
+    burst_protection: true
+
+  content_filtering:
+    sanitize_sensitive_data: true
+    redact_api_keys: true
+    redact_passwords: true
+
+# Performance Configuration
+performance:
+  parallel_processing:
+    max_concurrent_requests: 5
+    max_concurrent_parsing: 3
+
+  caching:
+    template_cache_ttl: 3600  # 1 hour
+    stakeholder_cache_ttl: 300  # 5 minutes
+
+  optimization:
+    compress_logs: true
+    archive_old_sessions: true
+    cleanup_temp_files: true
+
+# Logging Configuration
+logging:
+  level: "info"  # debug, info, warn, error
+  format: "structured"
+
+  files:
+    automation_log: ".aiad/automation/logs/automation.log"
+    error_log: ".aiad/automation/logs/errors.log"
+    performance_log: ".aiad/automation/logs/performance.log"
+
+  rotation:
+    max_size_mb: 100
+    max_files: 10
+    compress_old: true
+
+# Development Configuration (for testing)
+development:
+  dry_run: false
+  mock_gitlab_api: false
+  skip_notifications: false
+  verbose_logging: false
+
+  test_mode:
+    enabled: false
+    use_test_project: false
+    prefix_test_issues: true

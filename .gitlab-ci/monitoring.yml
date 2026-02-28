@@ -1,0 +1,296 @@
+# =============================================================================
+# Monitoring & Observability Stage - GitLab CI/CD (ARCHER SUPREME Optimization)
+# =============================================================================
+# Comprehensive monitoring, alerting, and performance tracking
+#
+# UNIVERSE ECHO ENHANCEMENT - Production Infrastructure Excellence
+# Updated: 2026-01-02 (Multi-tier caching optimization)
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Performance Benchmark Job
+# -----------------------------------------------------------------------------
+# Runs performance benchmarks and tracks regression
+# -----------------------------------------------------------------------------
+performance:benchmark:
+  stage: quality
+  extends:
+    - .elixir_base
+    - .cache_deps_readonly
+    - .services_database
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends git build-essential postgresql-client curl
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get
+    - mix ecto.create
+    - mix ecto.migrate
+  script:
+    - echo "=== PERFORMANCE BENCHMARKS ==="
+    - |
+      # Run benchmark suite with JSON output
+      mix run --no-start -e '
+        alias Prismatic.Benchmark
+
+        results = %{
+          timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+          commit_sha: System.get_env("CI_COMMIT_SHA"),
+          branch: System.get_env("CI_COMMIT_BRANCH"),
+          benchmarks: []
+        }
+
+        # Storage operations benchmark
+        storage_bench = Benchmark.Storage.run([
+          iterations: 1000,
+          operations: [:get, :put, :delete, :batch]
+        ])
+
+        # Agent execution benchmark
+        agent_bench = Benchmark.Agents.run([
+          iterations: 100,
+          timeout: 30_000
+        ])
+
+        results = %{results |
+          benchmarks: [
+            %{name: "storage_ops", results: storage_bench},
+            %{name: "agent_execution", results: agent_bench}
+          ]
+        }
+
+        File.write!("benchmark_results.json", Jason.encode!(results, pretty: true))
+      ' || echo "Benchmark module not available, skipping"
+  artifacts:
+    paths:
+      - benchmark_results.json
+    expire_in: 30 days
+    when: always
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+
+# -----------------------------------------------------------------------------
+# Memory Analysis Job
+# -----------------------------------------------------------------------------
+# Detects memory leaks and analyzes memory usage patterns
+# -----------------------------------------------------------------------------
+quality:memory-analysis:
+  stage: quality
+  extends:
+    - .elixir_base
+    - .cache_deps_readonly
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
+  before_script:
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get
+  script:
+    - echo "=== MEMORY ANALYSIS ==="
+    - |
+      # Static analysis for memory safety
+      mix quality.memory_safety || true
+
+      # Check for String.to_atom usage
+      ATOM_VIOLATIONS=$(grep -rn "String.to_atom" apps/*/lib --include="*.ex" | grep -v "to_existing_atom" | wc -l)
+      if [ "$ATOM_VIOLATIONS" -gt 0 ]; then
+        echo "WARNING: Found $ATOM_VIOLATIONS String.to_atom violations (memory leak risk)"
+        grep -rn "String.to_atom" apps/*/lib --include="*.ex" | grep -v "to_existing_atom"
+      fi
+
+      # Check for large binary handling
+      BINARY_ISSUES=$(grep -rn "binary_to_" apps/*/lib --include="*.ex" | wc -l)
+      echo "Binary handling calls: $BINARY_ISSUES"
+
+      echo "Memory analysis complete"
+  artifacts:
+    reports:
+      codequality: memory_analysis.json
+    when: always
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  allow_failure: true
+
+# -----------------------------------------------------------------------------
+# Security Scan Job
+# -----------------------------------------------------------------------------
+# Runs security analysis and dependency audit
+# -----------------------------------------------------------------------------
+security:audit:
+  stage: quality
+  extends:
+    - .elixir_base
+    - .cache_deps_readonly
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
+  before_script:
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get
+  script:
+    - echo "=== SECURITY AUDIT ==="
+    - |
+      # Check for outdated dependencies with known vulnerabilities
+      mix hex.audit || echo "Some dependencies may have vulnerabilities"
+
+      # Analyze secrets exposure
+      SECRETS_FOUND=$(grep -rn "password\|api_key\|secret\|token" apps/*/lib --include="*.ex" | grep -v "@doc\|#\|test" | wc -l)
+      if [ "$SECRETS_FOUND" -gt 5 ]; then
+        echo "WARNING: Potential hardcoded secrets detected ($SECRETS_FOUND occurrences)"
+      fi
+
+      # Check for unsafe HTTP
+      HTTP_UNSAFE=$(grep -rn "http://" apps/*/lib --include="*.ex" | grep -v "localhost\|127.0.0.1\|@doc\|#" | wc -l)
+      if [ "$HTTP_UNSAFE" -gt 0 ]; then
+        echo "WARNING: Found $HTTP_UNSAFE non-HTTPS URLs"
+      fi
+
+      echo "Security audit complete"
+  artifacts:
+    paths:
+      - security_report.json
+    expire_in: 7 days
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  allow_failure: true
+
+# -----------------------------------------------------------------------------
+# Coverage Tracking Job
+# -----------------------------------------------------------------------------
+# Tracks test coverage over time with thresholds
+# -----------------------------------------------------------------------------
+coverage:track:
+  stage: test
+  extends:
+    - .test_fast
+    - .rules_mr_and_main
+  script:
+    - echo "=== COVERAGE ANALYSIS ==="
+    - mix test --cover --export-coverage default
+    - mix test.coverage
+    - |
+      # Extract coverage percentage
+      COVERAGE=$(mix test.coverage 2>&1 | grep "Total coverage" | grep -o '[0-9]*\.[0-9]*' | head -1 || echo "0")
+      echo "Total coverage: ${COVERAGE}%"
+
+      # Fail if coverage below threshold
+      THRESHOLD=50
+      if [ "$(echo "$COVERAGE < $THRESHOLD" | bc -l)" -eq 1 ]; then
+        echo "Coverage ${COVERAGE}% is below threshold ${THRESHOLD}%"
+        exit 1
+      fi
+  coverage: '/Total coverage: \d+\.\d+%/'
+  artifacts:
+    paths:
+      - cover/
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: cover/cobertura.xml
+    expire_in: 7 days
+  allow_failure: true
+
+# -----------------------------------------------------------------------------
+# Production Health Check Job
+# -----------------------------------------------------------------------------
+# Runs after deployment to verify production health
+# -----------------------------------------------------------------------------
+verify:production-health:
+  stage: deploy
+  image: alpine:3.20
+  before_script:
+    - apk add --no-cache curl jq bash
+  script:
+    - echo "=== PRODUCTION HEALTH VERIFICATION ==="
+    - |
+      FAILED=0
+
+      for endpoint in "https://${FLY_APP_NAME:-prismatic-prod}.fly.dev/health" "https://${FLY_APP_NAME:-prismatic-prod}.fly.dev/api/health"; do
+        echo "Checking $endpoint..."
+
+        # Retry up to 5 times with exponential backoff
+        for i in 1 2 3 4 5; do
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "$endpoint" || echo "000")
+
+          if [ "$HTTP_CODE" = "200" ]; then
+            echo "  OK ($HTTP_CODE)"
+            break
+          else
+            echo "  Attempt $i failed ($HTTP_CODE)"
+            sleep $((i * 5))
+          fi
+
+          if [ "$i" -eq 5 ]; then
+            echo "  FAILED after 5 attempts"
+            FAILED=$((FAILED + 1))
+          fi
+        done
+      done
+
+      if [ "$FAILED" -gt 0 ]; then
+        echo "Production health check failed - $FAILED endpoints unhealthy"
+        exit 1
+      fi
+
+      echo "All production health checks passed"
+  environment:
+    name: production
+    url: https://${FLY_APP_NAME:-prismatic-prod}.fly.dev
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: on_success
+  needs: ["deploy:production"]
+
+# -----------------------------------------------------------------------------
+# Metrics Export Job
+# -----------------------------------------------------------------------------
+# Exports metrics to external monitoring system
+# -----------------------------------------------------------------------------
+metrics:export:
+  stage: deploy
+  image: alpine:3.20
+  before_script:
+    - apk add --no-cache curl jq
+  script:
+    - echo "=== METRICS EXPORT ==="
+    - |
+      # Collect pipeline metrics
+      METRICS=$(cat <<EOF
+      {
+        "pipeline_id": "${CI_PIPELINE_ID}",
+        "commit_sha": "${CI_COMMIT_SHA}",
+        "branch": "${CI_COMMIT_BRANCH}",
+        "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+        "duration_seconds": "${CI_PIPELINE_DURATION:-0}",
+        "status": "${CI_JOB_STATUS}",
+        "environment": "${CI_ENVIRONMENT_NAME:-production}"
+      }
+      EOF
+      )
+
+      echo "$METRICS" > pipeline_metrics.json
+      echo "Metrics exported: $(cat pipeline_metrics.json)"
+
+      # Send to metrics endpoint if configured
+      if [ -n "${METRICS_WEBHOOK_URL:-}" ]; then
+        curl -X POST "$METRICS_WEBHOOK_URL" \
+          -H "Content-Type: application/json" \
+          -d "$METRICS" || echo "Metrics webhook failed (non-fatal)"
+      fi
+  artifacts:
+    paths:
+      - pipeline_metrics.json
+    expire_in: 90 days
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: always

@@ -1,0 +1,110 @@
+# Multi-Adapter Query Studio
+
+<!-- livebook:{"app_settings":{"access_type":"public","auto_shutdown_ms":5000,"slug":"query-studio"},"persist_outputs":true} -->
+
+**Domain**: Storage & Data | **Difficulty**: Intermediate | **Interactive Features**: Query builder, cross-adapter comparison, execution plans
+**Use Case**: Build and compare queries across ETS, PostgreSQL, Meilisearch, KuzuDB | **Estimated Time**: 30-40 minutes
+
+## Setup
+
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+## Query Configuration
+
+```elixir
+adapter = Kino.Input.select("Target Adapter", [
+  {"PostgreSQL (SQL)", :postgres}, {"ETS (Match Spec)", :ets},
+  {"Meilisearch (Full-Text)", :meili}, {"KuzuDB (Cypher)", :kuzu}, {"Compare All", :compare}
+], default: :postgres)
+
+query_input = Kino.Input.textarea("Query", default: "SELECT * FROM entities WHERE status = 'active' LIMIT 10;")
+result_limit = Kino.Input.number("Result Limit", default: 50, min: 1, max: 1000)
+show_plan = Kino.Input.checkbox("Show Execution Plan", default: true)
+
+Kino.Layout.grid([[adapter, result_limit], [query_input], [show_plan]], columns: 2)
+```
+
+## Query Execution
+
+```elixir
+execute = Kino.Control.button("Execute Query")
+compare_all = Kino.Control.button("Compare Across Adapters")
+
+status = Kino.Frame.new()
+plan_frame = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+exec_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Query Execution Time by Adapter",
+  "width" => 500, "height" => 250,
+  "mark" => %{"type" => "bar", "color" => "#6366F1"},
+  "encoding" => %{
+    "x" => %{"field" => "adapter", "type" => "nominal"},
+    "y" => %{"field" => "ms", "type" => "quantitative", "title" => "Execution (ms)"}
+  }
+})
+
+Kino.Layout.grid([[execute, compare_all], [status], [exec_chart], [plan_frame], [results_frame]], columns: 2)
+```
+
+```elixir
+defmodule QuerySim do
+  def run(adapter, limit) do
+    {time, rows_scanned} = case adapter do
+      :postgres -> {5 + :rand.uniform(45), limit * (2 + :rand.uniform(8))}
+      :ets -> {0.1 + :rand.uniform(10) / 10.0, limit + :rand.uniform(limit)}
+      :meili -> {15 + :rand.uniform(85), limit * (5 + :rand.uniform(15))}
+      :kuzu -> {20 + :rand.uniform(60), limit * (3 + :rand.uniform(10))}
+    end
+
+    results = Enum.map(1..min(limit, 20), fn i ->
+      %{id: "ent-#{1000 + i}", name: "Entity #{i}", status: Enum.random(["active", "inactive"]), score: :rand.uniform(100)}
+    end)
+
+    %{adapter: adapter, ms: Float.round(time * 1.0, 2), rows_scanned: rows_scanned, rows_returned: min(limit, 20), results: results,
+      plan: plan(adapter)}
+  end
+
+  defp plan(:postgres), do: "Seq Scan on entities (cost=0.00..35.50)\n  Filter: status = 'active'\nExecution Time: 12.34 ms"
+  defp plan(:ets), do: "ETS Match Spec: {:'$1', :'$2', :active, :'$3'}\nReturn: [:$1, :$2, :$3]"
+  defp plan(:meili), do: "Meilisearch: full-text ranking\nRules: [words, typo, proximity, exactness]"
+  defp plan(:kuzu), do: "KuzuDB: NodeScan(e:Entity) -> Filter -> Projection -> Limit(10)"
+end
+
+Kino.listen(execute, fn _event ->
+  a = Kino.Input.read(adapter)
+  limit = Kino.Input.read(result_limit)
+
+  targets = if a == :compare, do: [:postgres, :ets, :meili, :kuzu], else: [a]
+
+  results = Enum.map(targets, fn t ->
+    Process.sleep(300)
+    QuerySim.run(t, limit)
+  end)
+
+  Enum.each(results, fn r -> Kino.VegaLite.push(exec_chart, %{adapter: to_string(r.adapter), ms: r.ms}) end)
+
+  if Kino.Input.read(show_plan) do
+    plans = results |> Enum.map(fn r -> "### #{r.adapter}\n```\n#{r.plan}\n```" end) |> Enum.join("\n\n")
+    Kino.Frame.render(plan_frame, Kino.Markdown.new("## Execution Plans\n\n" <> plans))
+  end
+
+  primary = List.first(results)
+  Kino.Frame.render(status, Kino.Markdown.new("**COMPLETE** - #{length(results)} adapter(s) queried"))
+  Kino.Frame.render(results_frame, Kino.DataTable.new(primary.results, name: "Query Results"))
+end)
+
+:ok
+```
+
+## Related Resources
+
+- [Storage Benchmark](01_storage_adapter_benchmark.livemd) | **Academy**: SQL Optimization, ETS Match Specs
+- **Glossary**: Query Plan, Match Specification, Full-Text Index, Cypher
+
+---
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

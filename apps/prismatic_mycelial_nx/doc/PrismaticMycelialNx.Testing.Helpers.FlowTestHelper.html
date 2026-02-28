@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.0">
+    <meta name="project" content="Prismatic Mycelial NX v0.1.0">
+
+
+    <title>PrismaticMycelialNx.Testing.Helpers.FlowTestHelper — Prismatic Mycelial NX v0.1.0</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-PEPNOX6A.css" />
+
+    <script defer src="dist/sidebar_items-1117A065.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-E23W6NAF.js"></script>
+<style>
+  /* Custom Mycelial NX Documentation Styles */
+  .content-inner {
+    max-width: 900px;
+  }
+  .sidebar-projectVersion {
+    color: #7c3aed;
+    font-weight: bold;
+  }
+  code.inline {
+    background-color: #f3f4f6;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .performance-table td:nth-child(2),
+  .performance-table td:nth-child(3) {
+    font-family: monospace;
+    text-align: right;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(() => {
+  // js/constants.js
+  var t = "ex_doc:settings", e = "dark";
+  var o = "dark", s = "light";
+
+  // js/sidebar/constants.js
+  var E = "sidebar_state", n = "closed";
+  var r = "sidebar_width";
+  var a = "sidebar-open";
+
+  // js/entry/inline_html.js
+  var i = new URLSearchParams(window.location.search), S = i.get("theme") || JSON.parse(localStorage.getItem(t) || "{}").theme;
+  (S === o || S !== s && window.matchMedia("(prefers-color-scheme: dark)").matches) && document.body.classList.add(e);
+  var d = sessionStorage.getItem(E), A = d !== n && !window.matchMedia(`screen and (max-width: ${768}px)`).matches;
+  document.body.classList.toggle(a, A);
+  var c = sessionStorage.getItem(r);
+  c && document.body.style.setProperty("--sidebarWidth", `${c}px`);
+  var p = /(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);
+  document.documentElement.classList.toggle("apple-os", p);
+})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="readme.html" class="sidebar-projectName" translate="no">
+Prismatic Mycelial NX
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.1.0
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Prismatic Mycelial NX</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">PrismaticMycelialNx.Testing.Helpers.FlowTestHelper</span> 
+      <small class="app-vsn" translate="no">(Prismatic Mycelial NX v0.1.0)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/helpers/flow_test_helper.ex#L1" title="View Source" class="icon-action" rel="help">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Utilities for testing Flow-based components.</p><p>Provides helpers for:</p><ul><li>Creating test flows with predictable data</li><li>Asserting flow output</li><li>Measuring flow performance</li><li>Capturing flow errors</li></ul><h2 id="module-usage" class="section-heading"><a href="#module-usage" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Usage</span></h2><pre><code class="makeup elixir" translate="no"><span class="kn">use</span><span class="w"> </span><span class="nc">ExUnit.Case</span><span class="w">
+</span><span class="kn">import</span><span class="w"> </span><span class="nc">PrismaticMycelialNx.Testing.Helpers.FlowTestHelper</span><span class="w">
+
+</span><span class="n">test</span><span class="w"> </span><span class="s">&quot;flow processes all items&quot;</span><span class="w"> </span><span class="k" data-group-id="2408732948-1">do</span><span class="w">
+  </span><span class="n">flow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">test_flow</span><span class="p" data-group-id="2408732948-2">(</span><span class="p" data-group-id="2408732948-3">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p" data-group-id="2408732948-3">]</span><span class="p" data-group-id="2408732948-2">)</span><span class="w">
+  </span><span class="o">|&gt;</span><span class="w"> </span><span class="nc">Flow</span><span class="o">.</span><span class="n">map</span><span class="p" data-group-id="2408732948-4">(</span><span class="o">&amp;</span><span class="p" data-group-id="2408732948-5">(</span><span class="ni">&amp;1</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p" data-group-id="2408732948-5">)</span><span class="p" data-group-id="2408732948-4">)</span><span class="w">
+
+  </span><span class="n">assert_flow_produces</span><span class="p" data-group-id="2408732948-6">(</span><span class="n">flow</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="2408732948-7">[</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p" data-group-id="2408732948-7">]</span><span class="p" data-group-id="2408732948-6">)</span><span class="w">
+</span><span class="k" data-group-id="2408732948-1">end</span><span class="w">
+
+</span><span class="n">test</span><span class="w"> </span><span class="s">&quot;flow performance&quot;</span><span class="w"> </span><span class="k" data-group-id="2408732948-8">do</span><span class="w">
+  </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Enum</span><span class="o">.</span><span class="n">to_list</span><span class="p" data-group-id="2408732948-9">(</span><span class="mi">1</span><span class="o">..</span><span class="mi">10_000</span><span class="p" data-group-id="2408732948-9">)</span><span class="w">
+  </span><span class="n">flow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">test_flow</span><span class="p" data-group-id="2408732948-10">(</span><span class="n">items</span><span class="p" data-group-id="2408732948-10">)</span><span class="w"> </span><span class="o">|&gt;</span><span class="w"> </span><span class="nc">Flow</span><span class="o">.</span><span class="n">map</span><span class="p" data-group-id="2408732948-11">(</span><span class="o">&amp;</span><span class="n">process</span><span class="o">/</span><span class="mi">1</span><span class="p" data-group-id="2408732948-11">)</span><span class="w">
+
+  </span><span class="n">metrics</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">measure_throughput</span><span class="p" data-group-id="2408732948-12">(</span><span class="n">flow</span><span class="p">,</span><span class="w"> </span><span class="n">length</span><span class="p" data-group-id="2408732948-13">(</span><span class="n">items</span><span class="p" data-group-id="2408732948-13">)</span><span class="p" data-group-id="2408732948-12">)</span><span class="w">
+  </span><span class="n">assert</span><span class="w"> </span><span class="n">metrics</span><span class="o">.</span><span class="n">throughput_per_second</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1000</span><span class="w">
+</span><span class="k" data-group-id="2408732948-8">end</span></code></pre>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h1>
+<div class="summary-functions summary">
+  <h2>
+    <a href="#functions">Functions</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#assert_flow_all/2" data-no-tooltip="" translate="no">assert_flow_all(flow, predicate)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Asserts that a flow produces results matching a predicate.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#assert_flow_any/2" data-no-tooltip="" translate="no">assert_flow_any(flow, predicate)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Asserts that a flow produces at least one result matching a predicate.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#assert_flow_count/2" data-no-tooltip="" translate="no">assert_flow_count(flow, expected_count)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Asserts that a flow produces exactly N results.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#assert_flow_produces/2" data-no-tooltip="" translate="no">assert_flow_produces(flow, expected)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Asserts that a flow produces expected results.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#capture_errors/1" data-no-tooltip="" translate="no">capture_errors(flow)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Captures errors from a flow.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#collect_results/2" data-no-tooltip="" translate="no">collect_results(flow, timeout \\ 5000)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Collects flow results with timeout.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#collect_results!/2" data-no-tooltip="" translate="no">collect_results!(flow, timeout \\ 5000)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Collects flow results or raises on timeout.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#measure_latency/1" data-no-tooltip="" translate="no">measure_latency(flow)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Measures latency distribution.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#measure_throughput/2" data-no-tooltip="" translate="no">measure_throughput(flow, item_count)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Measures flow throughput.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#partitioned_test_flow/3" data-no-tooltip="" translate="no">partitioned_test_flow(items, key_fn, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Creates a test flow with partitioning.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#random_data/2" data-no-tooltip="" translate="no">random_data(count, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Generates random test data.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#sequential_data/2" data-no-tooltip="" translate="no">sequential_data(count, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Generates sequential test data.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#test_flow/2" data-no-tooltip="" translate="no">test_flow(items, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Creates a test flow from a list of items.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="functions" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h1>
+
+    <div class="functions-list">
+<section class="detail" id="assert_flow_all/2">
+
+  <div class="detail-header">
+    <a href="#assert_flow_all/2" class="detail-link" data-no-tooltip="" aria-label="Link to this macro">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">assert_flow_all(flow, predicate)</h1>
+
+        <span class="note">(macro)</span>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/helpers/flow_test_helper.ex#L165" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Asserts that a flow produces results matching a predicate.</p><h2 id="assert_flow_all/2-examples" class="section-heading"><a href="#assert_flow_all/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">assert_flow_all</span><span class="p" data-group-id="9943256171-1">(</span><span class="n">flow</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="p" data-group-id="9943256171-2">(</span><span class="ni">&amp;1</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p" data-group-id="9943256171-2">)</span><span class="p" data-group-id="9943256171-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="assert_flow_any/2">
+
+  <div class="detail-header">
+    <a href="#assert_flow_any/2" class="detail-link" data-no-tooltip="" aria-label="Link to this macro">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">assert_flow_any(flow, predicate)</h1>
+
+        <span class="note">(macro)</span>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/helpers/flow_test_helper.ex#L181" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Asserts that a flow produces at least one result matching a predicate.</p><h2 id="assert_flow_any/2-examples" class="section-heading"><a href="#assert_flow_any/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">assert_flow_any</span><span class="p" data-group-id="8458253160-1">(</span><span class="n">flow</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="p" data-group-id="8458253160-2">(</span><span class="ni">&amp;1</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="ss">:special</span><span class="p" data-group-id="8458253160-2">)</span><span class="p" data-group-id="8458253160-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="assert_flow_count/2">
+
+  <div class="detail-header">
+    <a href="#assert_flow_count/2" class="detail-link" data-no-tooltip="" aria-label="Link to this macro">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">assert_flow_count(flow, expected_count)</h1>
+
+        <span class="note">(macro)</span>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/helpers/flow_test_helper.ex#L197" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Asserts that a flow produces exactly N results.</p><h2 id="assert_flow_count/2-examples" class="section-heading"><a href="#assert_flow_count/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">assert_flow_count</span><span class="p" data-group-id="0752535761-1">(</span><span class="n">flow</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p" data-group-id="0752535761-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="assert_flow_produces/2">
+
+  <div class="detail-header">
+    <a href="#assert_flow_produces/2" class="detail-link" data-no-tooltip="" aria-label="Link to this macro">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">assert_flow_produces(flow, expected)</h1>
+
+        <span class="note">(macro)</span>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/helpers/flow_test_helper.ex#L149" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Asserts that a flow produces expected results.</p><p>Order is ignored - results are sorted before comparison.</p><h2 id="assert_flow_produces/2-examples" class="section-heading"><a href="#assert_flow_produces/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">assert_flow_produces</span><span class="p" data-group-id="4754284729-1">(</span><span class="n">flow</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="4754284729-2">[</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p" data-group-id="4754284729-2">]</span><span class="p" data-group-id="4754284729-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="capture_errors/1">
+
+  <div class="detail-header">
+    <a href="#capture_errors/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">capture_errors(flow)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/helpers/flow_test_helper.ex#L310" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> capture_errors(<a href="https://hexdocs.pm/flow/1.2.4/Flow.html#t:t/0">Flow.t</a>()) :: {<a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">list</a>(), <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">list</a>()}</pre>
+
+      </div>
+
+<p>Captures errors from a flow.</p><h2 id="capture_errors/1-returns" class="section-heading"><a href="#capture_errors/1-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><p>Tuple of <code class="inline">{successes, errors}</code>.</p><h2 id="capture_errors/1-examples" class="section-heading"><a href="#capture_errors/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="p" data-group-id="0240654201-1">{</span><span class="n">ok_results</span><span class="p">,</span><span class="w"> </span><span class="n">errors</span><span class="p" data-group-id="0240654201-1">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">capture_errors</span><span class="p" data-group-id="0240654201-2">(</span><span class="n">flow</span><span class="p" data-group-id="0240654201-2">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="collect_results/2">
+
+    <span id="collect_results/1"></span>
+
+  <div class="detail-header">
+    <a href="#collect_results/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">collect_results(flow, timeout \\ 5000)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/helpers/flow_test_helper.ex#L109" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> collect_results(<a href="https://hexdocs.pm/flow/1.2.4/Flow.html#t:t/0">Flow.t</a>(), <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">non_neg_integer</a>()) ::
+  {:ok, <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">list</a>()} | {:error, :timeout}</pre>
+
+      </div>
+
+<p>Collects flow results with timeout.</p><h2 id="collect_results/2-parameters" class="section-heading"><a href="#collect_results/2-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">flow</code> - The flow to collect</li><li><code class="inline">timeout</code> - Timeout in ms (default: 5000)</li></ul><h2 id="collect_results/2-returns" class="section-heading"><a href="#collect_results/2-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><ul><li><code class="inline">{:ok, results}</code> - List of results</li><li><code class="inline">{:error, :timeout}</code> - Collection timed out</li></ul><h2 id="collect_results/2-examples" class="section-heading"><a href="#collect_results/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="p" data-group-id="0838371127-1">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">results</span><span class="p" data-group-id="0838371127-1">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">collect_results</span><span class="p" data-group-id="0838371127-2">(</span><span class="n">flow</span><span class="p" data-group-id="0838371127-2">)</span><span class="w">
+</span><span class="p" data-group-id="0838371127-3">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">results</span><span class="p" data-group-id="0838371127-3">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">collect_results</span><span class="p" data-group-id="0838371127-4">(</span><span class="n">flow</span><span class="p">,</span><span class="w"> </span><span class="mi">10_000</span><span class="p" data-group-id="0838371127-4">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="collect_results!/2">
+
+    <span id="collect_results!/1"></span>
+
+  <div class="detail-header">
+    <a href="#collect_results!/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">collect_results!(flow, timeout \\ 5000)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/helpers/flow_test_helper.ex#L129" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> collect_results!(<a href="https://hexdocs.pm/flow/1.2.4/Flow.html#t:t/0">Flow.t</a>(), <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">non_neg_integer</a>()) :: <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">list</a>()</pre>
+
+      </div>
+
+<p>Collects flow results or raises on timeout.</p><h2 id="collect_results!/2-examples" class="section-heading"><a href="#collect_results!/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">results</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">collect_results!</span><span class="p" data-group-id="8754144134-1">(</span><span class="n">flow</span><span class="p" data-group-id="8754144134-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="measure_latency/1">
+
+  <div class="detail-header">
+    <a href="#measure_latency/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">measure_latency(flow)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/helpers/flow_test_helper.ex#L267" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> measure_latency(<a href="https://hexdocs.pm/flow/1.2.4/Flow.html#t:t/0">Flow.t</a>()) :: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()</pre>
+
+      </div>
+
+<p>Measures latency distribution.</p><p>Wraps each item with timing and collects latency stats.</p><h2 id="measure_latency/1-returns" class="section-heading"><a href="#measure_latency/1-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><p>Map with:</p><ul><li><code class="inline">:min_us</code> - Minimum latency</li><li><code class="inline">:max_us</code> - Maximum latency</li><li><code class="inline">:avg_us</code> - Average latency</li><li><code class="inline">:p50_us</code> - 50th percentile</li><li><code class="inline">:p99_us</code> - 99th percentile</li></ul>
+  </section>
+</section>
+<section class="detail" id="measure_throughput/2">
+
+  <div class="detail-header">
+    <a href="#measure_throughput/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">measure_throughput(flow, item_count)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/helpers/flow_test_helper.ex#L231" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> measure_throughput(<a href="https://hexdocs.pm/flow/1.2.4/Flow.html#t:t/0">Flow.t</a>(), <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">non_neg_integer</a>()) :: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()</pre>
+
+      </div>
+
+<p>Measures flow throughput.</p><h2 id="measure_throughput/2-parameters" class="section-heading"><a href="#measure_throughput/2-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">flow</code> - The flow to measure</li><li><code class="inline">item_count</code> - Number of items in the flow</li></ul><h2 id="measure_throughput/2-returns" class="section-heading"><a href="#measure_throughput/2-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><p>Map with:</p><ul><li><code class="inline">:duration_ms</code> - Total duration</li><li><code class="inline">:items</code> - Item count</li><li><code class="inline">:throughput_per_second</code> - Items processed per second</li></ul><h2 id="measure_throughput/2-examples" class="section-heading"><a href="#measure_throughput/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">metrics</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">measure_throughput</span><span class="p" data-group-id="1555007153-1">(</span><span class="n">flow</span><span class="p">,</span><span class="w"> </span><span class="mi">10_000</span><span class="p" data-group-id="1555007153-1">)</span><span class="w">
+</span><span class="n">assert</span><span class="w"> </span><span class="n">metrics</span><span class="o">.</span><span class="n">throughput_per_second</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1000</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="partitioned_test_flow/3">
+
+    <span id="partitioned_test_flow/2"></span>
+
+  <div class="detail-header">
+    <a href="#partitioned_test_flow/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">partitioned_test_flow(items, key_fn, opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/helpers/flow_test_helper.ex#L78" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> partitioned_test_flow(<a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">list</a>(), (<a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>() -&gt; <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()), <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()) :: <a href="https://hexdocs.pm/flow/1.2.4/Flow.html#t:t/0">Flow.t</a>()</pre>
+
+      </div>
+
+<p>Creates a test flow with partitioning.</p><h2 id="partitioned_test_flow/3-parameters" class="section-heading"><a href="#partitioned_test_flow/3-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">items</code> - List of items</li><li><code class="inline">key_fn</code> - Partition key function</li><li><code class="inline">opts</code> - Additional options</li></ul><h2 id="partitioned_test_flow/3-examples" class="section-heading"><a href="#partitioned_test_flow/3-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">flow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">partitioned_test_flow</span><span class="p" data-group-id="0770566302-1">(</span><span class="n">items</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">rem</span><span class="p" data-group-id="0770566302-2">(</span><span class="ni">&amp;1</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p" data-group-id="0770566302-2">)</span><span class="p" data-group-id="0770566302-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="random_data/2">
+
+    <span id="random_data/1"></span>
+
+  <div class="detail-header">
+    <a href="#random_data/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">random_data(count, opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/helpers/flow_test_helper.ex#L361" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> random_data(
+  <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">non_neg_integer</a>(),
+  <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()
+) :: <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">list</a>()</pre>
+
+      </div>
+
+<p>Generates random test data.</p><h2 id="random_data/2-examples" class="section-heading"><a href="#random_data/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">random_data</span><span class="p" data-group-id="1376272587-1">(</span><span class="mi">1000</span><span class="p" data-group-id="1376272587-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="sequential_data/2">
+
+    <span id="sequential_data/1"></span>
+
+  <div class="detail-header">
+    <a href="#sequential_data/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">sequential_data(count, opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/helpers/flow_test_helper.ex#L341" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> sequential_data(
+  <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">non_neg_integer</a>(),
+  <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()
+) :: <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">list</a>()</pre>
+
+      </div>
+
+<p>Generates sequential test data.</p><h2 id="sequential_data/2-examples" class="section-heading"><a href="#sequential_data/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sequential_data</span><span class="p" data-group-id="4923300406-1">(</span><span class="mi">1000</span><span class="p" data-group-id="4923300406-1">)</span><span class="w">
+</span><span class="c1"># =&gt; [%{id: 1, value: ...}, %{id: 2, value: ...}, ...]</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="test_flow/2">
+
+    <span id="test_flow/1"></span>
+
+  <div class="detail-header">
+    <a href="#test_flow/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">test_flow(items, opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/helpers/flow_test_helper.ex#L56" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> test_flow(
+  <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">list</a>(),
+  <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()
+) :: <a href="https://hexdocs.pm/flow/1.2.4/Flow.html#t:t/0">Flow.t</a>()</pre>
+
+      </div>
+
+<p>Creates a test flow from a list of items.</p><h2 id="test_flow/2-parameters" class="section-heading"><a href="#test_flow/2-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">items</code> - List of items to process</li><li><code class="inline">opts</code> - Options:<ul><li><code class="inline">:stages</code> - Number of stages (default: 4)</li><li><code class="inline">:max_demand</code> - Maximum demand (default: 100)</li></ul></li></ul><h2 id="test_flow/2-examples" class="section-heading"><a href="#test_flow/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">flow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">test_flow</span><span class="p" data-group-id="3701820942-1">(</span><span class="p" data-group-id="3701820942-2">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p" data-group-id="3701820942-2">]</span><span class="p" data-group-id="3701820942-1">)</span><span class="w">
+</span><span class="n">flow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">test_flow</span><span class="p" data-group-id="3701820942-3">(</span><span class="n">items</span><span class="p">,</span><span class="w"> </span><span class="ss">stages</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="ss">max_demand</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="p" data-group-id="3701820942-3">)</span></code></pre>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.0) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  // Add copy buttons to code blocks
+  document.querySelectorAll('pre code').forEach(function(codeBlock) {
+    var button = document.createElement('button');
+    button.className = 'copy-button';
+    button.textContent = 'Copy';
+    button.addEventListener('click', function() {
+      navigator.clipboard.writeText(codeBlock.textContent);
+      button.textContent = 'Copied!';
+      setTimeout(function() { button.textContent = 'Copy'; }, 2000);
+    });
+    codeBlock.parentNode.insertBefore(button, codeBlock);
+  });
+</script>
+
+  </body>
+</html>

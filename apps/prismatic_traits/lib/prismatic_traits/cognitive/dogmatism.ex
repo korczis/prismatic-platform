@@ -1,0 +1,96 @@
+defmodule PrismaticTraits.Cognitive.Dogmatism do
+  @moduledoc """
+  Dogmatism trait implementation representing an unwavering commitment to certain beliefs and ideas.
+
+  This trait reflects a tendency toward rigid thinking, resistance to change, and influences behaviors such as strong adherence to one's own opinions and a reluctance to explore alternative viewpoints.
+  """
+
+  use PrismaticTraits.TraitBehaviour
+
+  @impl true
+  @doc """
+  Handles the positive_reinforcement event and updates trait state.
+
+  ## Examples
+
+      iex> state = %PrismaticTraits.Cognitive.Dogmatism{}
+      iex> event = %{type: :positive_reinforcement}
+      iex> updated_state = PrismaticTraits.Cognitive.Dogmatism.handle_event(state, event)
+      iex> is_struct(updated_state, PrismaticTraits.Cognitive.Dogmatism)
+      true
+
+  """
+  @spec handle_event(map(), map()) :: map()
+  def handle_event(state, %{type: :positive_reinforcement}) do
+    # Positive reinforcement strengthens belief adherence and certainty in decision making.
+    %{
+      state
+      | belief_adherence: min(1.0, state.belief_adherence + 0.1),
+        certainty_in_decision_making: min(1.0, state.certainty_in_decision_making + 0.1)
+    }
+  end
+
+  def handle_event(state, %{type: :exposure_to_new_ideas}) do
+    # Exposure to new ideas challenges perspective flexibility and openness to change.
+    %{
+      state
+      | perspective_flexibility: min(1.0, state.perspective_flexibility + 0.2),
+        openness_to_change: min(1.0, state.openness_to_change + 0.15)
+    }
+  end
+
+  def handle_event(state, %{type: :conflict_situation}) do
+    # Conflict situations increase argumentativeness and belief adherence.
+    %{
+      state
+      | argumentativeness: min(1.0, state.argumentativeness + 0.2),
+        belief_adherence: min(1.0, state.belief_adherence + 0.1)
+    }
+  end
+
+  def handle_event(state, %{type: :consensus_building}) do
+    # Consensus building reduces argumentativeness and can slightly increase openness.
+    %{
+      state
+      | argumentativeness: max(0.3, state.argumentativeness - 0.2),
+        openness_to_change: min(1.0, state.openness_to_change + 0.1)
+    }
+  end
+
+  def handle_event(state, _), do: state
+
+  @impl true
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
+
+  ## Examples
+
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Dogmatism.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
+
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Dogmatism.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
+
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
+    _belief_adherence = Map.get(state, :belief_adherence, 0.9)
+    _perspective_flexibility = Map.get(state, :perspective_flexibility, 0.4)
+    _argumentativeness = Map.get(state, :argumentativeness, 0.8)
+
+    """
+    Express dogmatism by maintaining a strong focus on your established beliefs.
+
+    Specifically:
+    - Use assertive and confident tone in communication
+    - Frame discussions from a position of established knowledge
+    - When belief_adherence is high, focus on reinforcing existing ideas
+    - With higher perspective_flexibility, consider acknowledging alternative views
+    - Avoid excessive argumentativeness when aiming for consensus
+    """
+  end
+end

@@ -1,0 +1,218 @@
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+  <%!-- Left Column - Key Metrics --%>
+  <div class="lg:col-span-2 space-y-6">
+    <%!-- Transcendence Progress Card --%>
+    <div class="bg-black/40 backdrop-blur rounded-lg border border-purple-500/30 p-6">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-xl font-semibold text-white">Transcendence Progress</h3>
+        <%= if @transcendence_progress.current_fitness >= 0.99999 do %>
+          <div class="px-3 py-1 bg-emerald-500/20 border border-emerald-500 rounded-full text-emerald-400 text-sm font-medium">
+            🌟 TRANSCENDED
+          </div>
+        <% else %>
+          <div class="px-3 py-1 bg-purple-500/20 border border-purple-500 rounded-full text-purple-400 text-sm font-medium">
+            🧬 EVOLVING
+          </div>
+        <% end %>
+      </div>
+
+      <%!-- Fitness Chart Container --%>
+      <div class="h-64 mb-6">
+        <canvas id="fitness-chart" class="w-full h-full"></canvas>
+      </div>
+
+      <%!-- Progress Statistics --%>
+      <div class="grid grid-cols-2 gap-4">
+        <div class="text-center">
+          <div class="text-2xl font-bold text-purple-400">
+            {:erlang.float_to_binary(@transcendence_progress.completion_percentage, decimals: 1)}%
+          </div>
+          <div class="text-sm text-purple-300">Completion</div>
+        </div>
+        <div class="text-center">
+          <div class="text-2xl font-bold text-blue-400">
+            Gen {if @transcendence_progress.current_fitness >= 0.99999, do: "20+", else: "19"}
+          </div>
+          <div class="text-sm text-purple-300">Current Generation</div>
+        </div>
+      </div>
+    </div>
+
+    <%!-- System Health Overview --%>
+    <div class="bg-black/40 backdrop-blur rounded-lg border border-purple-500/30 p-6">
+      <h3 class="text-xl font-semibold text-white mb-6">System Health</h3>
+
+      <div class="grid grid-cols-3 gap-4 mb-6">
+        <%= for {metric, value, label} <- [
+            {"cpu", @system_health.cpu_usage, "CPU"},
+            {"memory", @system_health.memory_usage, "Memory"},
+            {"disk", @system_health.disk_usage, "Storage"}
+          ] do %>
+          <div class="text-center">
+            <div class="w-16 h-16 mx-auto mb-2 relative">
+              <svg class="w-16 h-16 transform -rotate-90" viewBox="0 0 36 36">
+                <circle cx="18" cy="18" r="16" fill="none" stroke="currentColor" stroke-width="2" class="text-gray-600">
+                </circle>
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  class={"text-#{if value < 80, do: "green", else: "red"}-400"}
+                  stroke-dasharray={value <> " 100"}
+                  stroke-linecap="round"
+                >
+                </circle>
+              </svg>
+              <div class="absolute inset-0 flex items-center justify-center text-sm font-medium text-white">
+                {trunc(value)}%
+              </div>
+            </div>
+            <div class="text-sm text-purple-300">{label}</div>
+          </div>
+        <% end %>
+      </div>
+
+      <%!-- Component Status --%>
+      <div class="space-y-2">
+        <%= for {component, status} <- [
+            {"Evolution Engine", @system_health.evolution_engine},
+            {"Capability Discoverer", @system_health.capability_discoverer},
+            {"Transcendent Integrator", @system_health.integrator}
+          ] do %>
+          <div class="flex items-center justify-between p-3 bg-gray-800/50 rounded-lg">
+            <span class="text-purple-300">{component}</span>
+            <div class={"px-2 py-1 rounded-full text-xs font-medium bg-#{status_color(status)}-500/20 text-#{status_color(status)}-400 border border-#{status_color(status)}-500"}>
+              {String.upcase(to_string(status))}
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <%!-- Right Column - Quick Actions & Status --%>
+  <div class="space-y-6">
+    <%!-- Evolution Controls --%>
+    <div class="bg-black/40 backdrop-blur rounded-lg border border-purple-500/30 p-6">
+      <h3 class="text-lg font-semibold text-white mb-4">Evolution Control</h3>
+
+      <div class="space-y-3">
+        <%= if @evolution_status.active do %>
+          <button
+            phx-click="pause_evolution"
+            class="w-full px-4 py-3 bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg font-medium transition-colors flex items-center justify-center space-x-2"
+          >
+            <span>⏸️</span>
+            <span>Pause Evolution</span>
+          </button>
+          <button
+            phx-click="stop_evolution"
+            class="w-full px-4 py-3 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors flex items-center justify-center space-x-2"
+          >
+            <span>⏹️</span>
+            <span>Stop Evolution</span>
+          </button>
+        <% else %>
+          <button
+            phx-click="start_evolution"
+            disabled={@loading}
+            class="w-full px-4 py-3 bg-purple-600 hover:bg-purple-700 disabled:bg-gray-600 text-white rounded-lg font-medium transition-colors flex items-center justify-center space-x-2"
+          >
+            <%= if @loading do %>
+              <svg
+                class="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                >
+                </path>
+              </svg>
+            <% else %>
+              <span>🚀</span>
+            <% end %>
+            <span>Start Evolution</span>
+          </button>
+        <% end %>
+
+        <button
+          phx-click="trigger_capability_discovery"
+          disabled={@loading}
+          class="w-full px-4 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 text-white rounded-lg font-medium transition-colors flex items-center justify-center space-x-2"
+        >
+          <span>🔍</span>
+          <span>Discover Capabilities</span>
+        </button>
+
+        <%= if @transcendence_progress.current_fitness >= 0.99999 do %>
+          <button
+            phx-click="achieve_transcendence"
+            class="w-full px-4 py-3 bg-gradient-to-r from-emerald-600 to-blue-600 hover:from-emerald-700 hover:to-blue-700 text-white rounded-lg font-medium transition-colors flex items-center justify-center space-x-2 shadow-lg shadow-emerald-500/25"
+          >
+            <span>🌟</span>
+            <span>ACHIEVE TRANSCENDENCE</span>
+          </button>
+        <% end %>
+      </div>
+    </div>
+
+    <%!-- Quick Stats --%>
+    <div class="bg-black/40 backdrop-blur rounded-lg border border-purple-500/30 p-6">
+      <h3 class="text-lg font-semibold text-white mb-4">Quick Stats</h3>
+
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="text-purple-300">Capabilities Discovered</span>
+          <span class="text-white font-semibold">{length(@capabilities.discovered)}</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-purple-300">Active Integrations</span>
+          <span class="text-white font-semibold">
+            {length(@integrations.ai_bridges) + length(@integrations.quantum_interfaces) +
+              length(@integrations.blockchain_bridges) + length(@integrations.iot_meshes)}
+          </span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-purple-300">Pending Approvals</span>
+          <span class={"text-white font-semibold #{if length(@pending_approvals) > 0, do: "text-yellow-400"}"}>
+            {length(@pending_approvals)}
+          </span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-purple-300">Safety Snapshots</span>
+          <span class="text-white font-semibold">{length(@snapshots)}</span>
+        </div>
+      </div>
+    </div>
+
+    <%!-- Autonomous Mode Toggle --%>
+    <div class="bg-black/40 backdrop-blur rounded-lg border border-purple-500/30 p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold text-white">Autonomous Mode</h3>
+        <button
+          phx-click="toggle_autonomous_mode"
+          class={"relative inline-flex h-6 w-11 items-center rounded-full transition-colors #{if @autonomous_mode, do: "bg-purple-600", else: "bg-gray-600"}"}
+        >
+          <span class={"inline-block h-4 w-4 transform rounded-full bg-white transition-transform #{if @autonomous_mode, do: "translate-x-6", else: "translate-x-1"}"}>
+          </span>
+        </button>
+      </div>
+
+      <p class="text-sm text-purple-300">
+        <%= if @autonomous_mode do %>
+          🤖 Autonomous evolution enabled. System can self-modify with human approval.
+        <% else %>
+          🔒 Manual mode only. All evolution requires explicit commands.
+        <% end %>
+      </p>
+    </div>
+  </div>
+</div>

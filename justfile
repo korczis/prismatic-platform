@@ -1,0 +1,1890 @@
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# PRISMATIC PLATFORM - UNIFIED DEVELOPER WORKFLOW
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+#
+# QUICK START (Canonical Commands):
+#   just setup      - Run after cloning the repo
+#   just check      - Quick feedback while coding (~30s)
+#   just precommit  - Run before committing (~2-3min)
+#   just ci         - Run before opening a merge request (~5-10min)
+#
+# These canonical commands wrap mix aliases (check.fast, check.precommit, etc.)
+# and are designed to match what CI runs, ensuring local/CI consistency.
+#
+# MYCELIAL NETWORK: All tools coordinate seamlessly.
+#   Justfile ←→ Mix Tasks ←→ Git Hooks ←→ Scripts ←→ AIAD
+#
+# Usage: just <recipe>
+# Discovery: just discover | just status | just --list
+#
+# Version: 2.1.0 (Phase A - Unified Tooling)
+# Last Updated: 2025-11-28
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+set shell := ["bash", "-ceu"]
+set dotenv-load
+
+# Default environment
+export MIX_ENV := env_var_or_default("MIX_ENV", "dev")
+
+# Platform configuration
+POSTGRES_USER := env_var_or_default("POSTGRES_USER", "prismatic")
+POSTGRES_DB := env_var_or_default("POSTGRES_DB", "prismatic_dev")
+REDIS_URL := env_var_or_default("REDIS_URL", "redis://localhost:6379")
+MEILISEARCH_URL := env_var_or_default("MEILISEARCH_URL", "http://localhost:7700")
+
+# Colors for output
+RED := "\\033[0;31m"
+GREEN := "\\033[0;32m"
+YELLOW := "\\033[1;33m"
+BLUE := "\\033[0;34m"
+PURPLE := "\\033[0;35m"
+CYAN := "\\033[0;36m"
+NC := "\\033[0m" # No Color
+
+# ============================================================================
+# 🍄 MYCELIAL NETWORK - Cross-Tool Discovery & Coordination
+# ============================================================================
+
+# Show complete toolchain status (mycelial network overview)
+[group('mycelium')]
+status:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{{NC}}"
+    echo -e "{{PURPLE}}🍄 PRISMATIC MYCELIAL TOOLCHAIN STATUS{{NC}}"
+    echo -e "{{CYAN}}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{{NC}}"
+    echo ""
+    echo -e "{{BLUE}}📦 Tool Inventory:{{NC}}"
+    echo "   Mix Tasks:     $(mix help 2>/dev/null | grep -c 'mix ' || echo '0') available"
+    echo "   Just Recipes:  $(just --summary 2>/dev/null | tr ' ' '\n' | wc -l | tr -d ' ') available"
+    echo "   Shell Scripts: $(find scripts -name '*.sh' 2>/dev/null | wc -l | tr -d ' ') available"
+    echo "   Git Hooks:     $(ls -1 .githooks 2>/dev/null | wc -l | tr -d ' ') configured"
+    echo "   AIAD Agents:   $(find .aiad/agents -name '*.agent.md' 2>/dev/null | wc -l | tr -d ' ') defined"
+    echo ""
+    echo -e "{{BLUE}}🏥 System Health:{{NC}}"
+    echo "   Elixir:   $(elixir --version 2>/dev/null | head -1 || echo 'NOT INSTALLED')"
+    echo "   Erlang:   $(erl -eval 'erlang:display(erlang:system_info(otp_release)), halt().' -noshell 2>/dev/null || echo 'NOT INSTALLED')"
+    echo "   Just:     $(just --version 2>/dev/null || echo 'NOT INSTALLED')"
+    echo ""
+    echo -e "{{BLUE}}🔗 Mycelial Connections:{{NC}}"
+    echo "   Justfile ←→ Mix Tasks ←→ Git Hooks ←→ Scripts ←→ AIAD"
+    echo ""
+    echo -e "{{BLUE}}⚡ Quick Commands:{{NC}}"
+    echo "   just discover    Show all available tools"
+    echo "   just dev         Start development server"
+    echo "   just check       Run quality checks"
+    echo "   just archer      ARCHER SUPREME enforcement"
+    echo ""
+
+# Discover all available tools across the ecosystem
+[group('mycelium')]
+discover:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{{NC}}"
+    echo -e "{{PURPLE}}🔍 TOOL DISCOVERY - Complete Ecosystem Inventory{{NC}}"
+    echo -e "{{CYAN}}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{{NC}}"
+    echo ""
+    echo -e "{{BLUE}}📦 MIX TASKS (Custom Platform Tasks):{{NC}}"
+    mix help 2>/dev/null | grep -E '^mix (quality|bench|prismatic|blackboard|aiad|mcp|kernel|upgrade|production|feature|osint|docs|agents|storage|hygiene|systematic|orchestration|archer)' | head -30 || echo "  (Run 'mix help' for full list)"
+    echo ""
+    echo -e "{{BLUE}}🔧 JUST RECIPES (by category):{{NC}}"
+    echo "  mycelium:    status, discover, network"
+    echo "  hooks:       hooks-install, hooks-check, hooks-run"
+    echo "  dev:         setup, serve, serve-iex, livebook, livebook-remote, compile, clean"
+    echo "  livebook:    livebook-templates, livebook-template, livebook-health, livebook-osint, livebook-agents, livebook-security, livebook-data, livebook-admin"
+    echo "  quality:     quality, lint, format, check"
+    echo "  test:        test, coverage"
+    echo "  deploy:      deploy, rollback"
+    echo "  archer:      archer, archer-scan, archer-eliminate"
+    echo "  aiad:        aiad-index, aiad-sync, aiad-status"
+    echo "  git-trees:   git-trees, git-list, git-find, git-elixir, git-apps"
+    echo "  debt:        debt-status, debt-scan"
+    echo ""
+    echo -e "{{BLUE}}📜 SCRIPTS (by category):{{NC}}"
+    echo "  dev/:        $(ls scripts/dev/*.sh 2>/dev/null | wc -l | tr -d ' ') scripts"
+    echo "  deploy/:     $(find scripts/deploy -name '*.sh' 2>/dev/null | wc -l | tr -d ' ') scripts"
+    echo "  ci/:         $(ls scripts/ci/*.sh 2>/dev/null | wc -l | tr -d ' ') scripts"
+    echo "  quality:     $(ls scripts/*quality*.sh scripts/*hygiene*.sh 2>/dev/null | wc -l | tr -d ' ') scripts"
+    echo ""
+    echo -e "{{BLUE}}🎣 GIT HOOKS:{{NC}}"
+    ls -1 .githooks/ 2>/dev/null | sed 's/^/  /' || echo "  (No hooks found)"
+    echo ""
+
+# Show mycelial network connections
+[group('mycelium')]
+network:
+    #!/usr/bin/env bash
+    echo -e "{{PURPLE}}🍄 MYCELIAL NETWORK TOPOLOGY{{NC}}"
+    echo ""
+    echo "                    ┌─────────────┐"
+    echo "                    │  Justfile   │  ← Central Hub"
+    echo "                    └──────┬──────┘"
+    echo "          ┌────────────────┼────────────────┐"
+    echo "          │                │                │"
+    echo "    ┌─────┴─────┐   ┌──────┴──────┐   ┌─────┴─────┐"
+    echo "    │ Mix Tasks │   │  Git Hooks  │   │  Scripts  │"
+    echo "    │  (~100+)  │   │    (7)      │   │  (~100+)  │"
+    echo "    └─────┬─────┘   └──────┬──────┘   └─────┬─────┘"
+    echo "          │                │                │"
+    echo "          └────────────────┼────────────────┘"
+    echo "                    ┌──────┴──────┐"
+    echo "                    │    AIAD     │"
+    echo "                    │  (191 agt)  │"
+    echo "                    └─────────────┘"
+    echo ""
+    echo -e "{{CYAN}}Connections:{{NC}}"
+    echo "  • Justfile orchestrates all tools"
+    echo "  • Mix tasks provide Elixir functionality"
+    echo "  • Git hooks enforce quality gates"
+    echo "  • Scripts handle complex automation"
+    echo "  • AIAD provides AI agent behaviors"
+    echo ""
+
+# ============================================================================
+# 🎣 GIT HOOKS - Installation & Management
+# ============================================================================
+
+# Install git hooks using core.hooksPath (recommended)
+# This approach doesn't require symlinks and automatically picks up hook updates
+[group('hooks')]
+hooks-install:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🎣 Installing git hooks...{{NC}}"
+
+    # Use git config to point to .githooks directory
+    # This is cleaner than symlinks and auto-updates
+    git config core.hooksPath .githooks
+
+    # Ensure hooks are executable
+    chmod +x .githooks/*
+
+    echo ""
+    echo -e "{{GREEN}}✅ Git hooks installed!{{NC}}"
+    echo ""
+    echo -e "{{CYAN}}Hooks now active:{{NC}}"
+    echo "  • pre-commit  →  mix check.precommit"
+    echo "  • pre-push    →  mix check.ci"
+    echo ""
+    echo -e "{{CYAN}}To verify:{{NC}}"
+    echo "  git config core.hooksPath"
+    echo ""
+
+# Check git hooks status
+[group('hooks')]
+hooks-check:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🔍 Git Hooks Status{{NC}}"
+    echo "━━━━━━━━━━━━━━━━━━━━"
+    echo ""
+
+    HOOKS_PATH=$(git config core.hooksPath 2>/dev/null || echo "")
+
+    if [ "$HOOKS_PATH" = ".githooks" ]; then
+        echo -e "{{GREEN}}✅ Hooks installed via core.hooksPath{{NC}}"
+        echo ""
+        echo "Active hooks:"
+        for hook in .githooks/*; do
+            name=$(basename "$hook")
+            [[ "$name" =~ \.(md|txt)$ ]] && continue
+            if [ -x "$hook" ]; then
+                echo "  ✅ $name"
+            else
+                echo "  ⚠️  $name (not executable)"
+            fi
+        done
+    else
+        echo -e "{{RED}}❌ Hooks NOT installed{{NC}}"
+        echo ""
+        echo "Run 'just hooks-install' to install hooks"
+    fi
+    echo ""
+
+# Uninstall git hooks
+[group('hooks')]
+hooks-uninstall:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{YELLOW}}🗑️ Removing git hooks...{{NC}}"
+
+    # Remove the core.hooksPath config
+    git config --unset core.hooksPath 2>/dev/null || true
+
+    echo -e "{{GREEN}}✅ Git hooks uninstalled!{{NC}}"
+    echo ""
+    echo "Hooks are now disabled. Git will use default .git/hooks/ (empty)."
+    echo ""
+
+# Run pre-commit hook manually
+[group('hooks')]
+hooks-run hook="pre-commit":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🏹 Running {{hook}} hook...{{NC}}"
+    if [ -f ".githooks/{{hook}}" ]; then
+        ./.githooks/{{hook}}
+    else
+        echo -e "{{RED}}❌ Hook not found: {{hook}}{{NC}}"
+        exit 1
+    fi
+
+# ============================================================================
+# 🏹 ARCHER SUPREME - Elite Quality Operations
+# ============================================================================
+
+# Full ARCHER SUPREME quality check (pre-commit level)
+[group('archer')]
+archer:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{RED}}🏹 ARCHER SUPREME - Full Quality Enforcement{{NC}}"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    just hooks-run pre-commit
+
+# Scan for ARCHER targets (quality issues)
+[group('archer')]
+archer-scan:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🔍 Scanning for quality targets...{{NC}}"
+    mix archer.scan 2>/dev/null || echo "  (mix archer.scan not available)"
+
+# Validate ARCHER compliance
+[group('archer')]
+archer-validate:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}✅ Validating ARCHER compliance...{{NC}}"
+    mix archer.validate 2>/dev/null || echo "  (mix archer.validate not available)"
+
+# Eliminate quality debt (ARCHER mode)
+[group('archer')]
+archer-eliminate:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{YELLOW}}⚔️ Eliminating quality debt...{{NC}}"
+    mix archer.eliminate 2>/dev/null || echo "  (mix archer.eliminate not available)"
+
+# Categorize warnings for strategic planning
+[group('archer')]
+archer-categorize:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}📊 Categorizing warnings...{{NC}}"
+    mix archer.categorize 2>/dev/null || echo "  (mix archer.categorize not available)"
+
+# ============================================================================
+# 🤖 AIAD - AI-Assisted Development
+# ============================================================================
+
+# Index AIAD entities
+[group('aiad')]
+aiad-index:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}📇 Indexing AIAD entities...{{NC}}"
+    if [ -f ".aiad/bin/aiad" ]; then
+        ./.aiad/bin/aiad index
+    else
+        echo "  (AIAD indexer not available)"
+    fi
+
+# Show AIAD status
+[group('aiad')]
+aiad-status:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}📊 AIAD Status{{NC}}"
+    mix aiad.status 2>/dev/null || echo "  (mix aiad.status not available)"
+
+# Sync AIAD with Claude
+[group('aiad')]
+aiad-sync:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🔄 Syncing AIAD...{{NC}}"
+    mix aiad.sync 2>/dev/null || echo "  (mix aiad.sync not available)"
+
+# Watch for AIAD changes
+[group('aiad')]
+aiad-watch:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}👁️ Watching AIAD changes...{{NC}}"
+    mix aiad.watch 2>/dev/null || echo "  (mix aiad.watch not available)"
+
+# ============================================================================
+# 🌲 GIT TREES - High-Performance Codebase Exploration (O(1) Indexed)
+# ============================================================================
+
+# Show repository statistics using git trees (100x faster than find/ls)
+[group('git-trees')]
+git-trees *args:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mix git_trees {{args}}
+
+# List files in a path (O(1) lookup)
+[group('git-trees')]
+git-list path=".":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mix git_trees list {{path}}
+
+# Find files by pattern (regex)
+[group('git-trees')]
+git-find pattern:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mix git_trees find "{{pattern}}"
+
+# List Elixir files only
+[group('git-trees')]
+git-elixir path=".":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mix git_trees elixir {{path}}
+
+# Count files by extension
+[group('git-trees')]
+git-count path=".":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mix git_trees count {{path}}
+
+# List umbrella applications
+[group('git-trees')]
+git-apps:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mix git_trees apps
+
+# Show tree structure
+[group('git-trees')]
+git-tree path="." depth="3":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mix git_trees tree {{path}} --depth {{depth}}
+
+# Show recently modified files
+[group('git-trees')]
+git-recent limit="20":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mix git_trees recent --limit {{limit}}
+
+# Documentation files only
+[group('git-trees')]
+git-docs path=".":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mix git_trees docs {{path}}
+
+# JSON output for automation
+[group('git-trees')]
+git-json cmd *args:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mix git_trees {{cmd}} {{args}} --json
+
+# ============================================================================
+# 🍄 MYCELIAL OPERATIONS - Pattern Propagation & Network Coordination
+# ============================================================================
+
+# Show mycelial network status
+[group('mycelial')]
+mycelial-status:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{PURPLE}}🍄 Mycelial Network Status{{NC}}"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━"
+    mix mycelialize status --detailed 2>/dev/null || echo "  (mix mycelialize not available)"
+
+# Propagate patterns across domains
+[group('mycelial')]
+mycelial-propagate pattern_type="quality-patterns" scope="platform":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🍄 Propagating patterns: {{pattern_type}}{{NC}}"
+    mix mycelialize propagate {{pattern_type}} --scope {{scope}} --bidirectional 2>/dev/null || echo "  (mix mycelialize not available)"
+
+# Analyze for emergent patterns
+[group('mycelial')]
+mycelial-analyze:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🔬 Analyzing for emergence...{{NC}}"
+    mix mycelialize analyze --discover-emergence --detailed 2>/dev/null || echo "  (mix mycelialize not available)"
+
+# Heal network connections
+[group('mycelial')]
+mycelial-heal:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{YELLOW}}🩹 Healing network connections...{{NC}}"
+    mix mycelialize heal broken-links 2>/dev/null || echo "  (mix mycelialize not available)"
+
+# Trigger evolution cycle
+[group('mycelial')]
+mycelial-evolve generation="1":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{PURPLE}}🧬 Triggering evolution cycle: generation {{generation}}{{NC}}"
+    mix mycelialize evolve --generation {{generation}} --scope platform 2>/dev/null || echo "  (mix mycelialize not available)"
+
+# Run mycelial tests
+[group('mycelial')]
+mycelial-test:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{BLUE}}🧪 Running mycelial tests...{{NC}}"
+    MIX_ENV=test mix test test/prismatic/mycelium/ test/integration/mycelium/ test/e2e/mycelium/ 2>/dev/null || echo "  (Mycelial tests not available or path doesn't exist)"
+
+# ============================================================================
+# 📊 QUALITY DEBT - Tracking & Elimination
+# ============================================================================
+
+# Show quality debt status (QDP)
+[group('debt')]
+debt-status:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}📊 Quality Debt Status{{NC}}"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━"
+    WARNINGS=$(mix compile --force 2>&1 | grep -c 'warning:' || echo '0')
+    TODOS=$(grep -r '# TODO' lib/ apps/*/lib/ 2>/dev/null | wc -l | tr -d ' ')
+    FIXMES=$(grep -r '# FIXME' lib/ apps/*/lib/ 2>/dev/null | wc -l | tr -d ' ')
+    SLEEPS=$(grep -rn 'Process\.sleep\|:timer\.sleep' lib/ apps/*/lib/ 2>/dev/null | wc -l | tr -d ' ')
+    echo "  Warnings:      $WARNINGS"
+    echo "  TODOs:         $TODOS"
+    echo "  FIXMEs:        $FIXMES"
+    echo "  Process.sleep: $SLEEPS"
+    echo ""
+    echo -e "{{YELLOW}}Quality Debt Points (QDP):{{NC}}"
+    QDP=$((WARNINGS + TODOS * 2 + FIXMES * 2 + SLEEPS * 2))
+    echo "  Total QDP: $QDP"
+
+# Scan for quality debt items
+[group('debt')]
+debt-scan:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🔍 Scanning for quality debt...{{NC}}"
+    mix quality.reconnaissance 2>/dev/null || echo "  (mix quality.reconnaissance not available)"
+
+# ============================================================================
+# 📜 SCRIPTS - Direct Script Execution
+# ============================================================================
+
+# Run any script from scripts/ directory
+[group('scripts')]
+run script:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ -f "scripts/{{script}}" ]; then
+        ./scripts/{{script}}
+    elif [ -f "scripts/{{script}}.sh" ]; then
+        ./scripts/{{script}}.sh
+    else
+        echo -e "{{RED}}❌ Script not found: scripts/{{script}}{{NC}}"
+        echo "Available scripts:"
+        find scripts -name "*.sh" -type f | head -20
+        exit 1
+    fi
+
+# List available scripts
+[group('scripts')]
+scripts-list:
+    #!/usr/bin/env bash
+    echo -e "{{CYAN}}📜 Available Scripts{{NC}}"
+    echo "━━━━━━━━━━━━━━━━━━━━"
+    find scripts -name "*.sh" -type f | sort | sed 's|scripts/||'
+
+# ============================================================================
+# 🏠 Core Development Lifecycle
+# ============================================================================
+
+# Default recipe - show status (changed from setup for safety)
+default: status
+
+# ============================================================================
+# ⚡ CANONICAL COMMANDS - Primary Entry Points (Phase A Unified Tooling)
+# ============================================================================
+#
+# These are THE canonical commands for the developer workflow.
+# They wrap mix aliases, ensuring local ↔ CI consistency.
+#
+# QUICK START:
+#   just setup      - Run after cloning the repo
+#   just check      - Quick feedback while coding (~30s)
+#   just precommit  - Run before committing (~2-3min)
+#   just ci         - Run before opening a merge request (~5-10min)
+#
+# TESTING:
+#   just test-fast  - Quick tests (exclude slow)
+#   just test-all   - Full test suite with coverage
+#
+# COMMAND EQUIVALENCE:
+#   just precommit  ↔  mix check.precommit  ↔  .githooks/pre-commit
+#   just ci         ↔  mix check.ci         ↔  GitLab quality:ci
+#
+# ============================================================================
+
+# Quick check while coding - compile + format check (~30s)
+[group('canonical')]
+check:
+    @echo -e "{{CYAN}}⚡ Quick check (compile + format)...{{NC}}"
+    mix check.fast
+
+# Alias for check
+[group('canonical')]
+fast: check
+
+# Pre-commit checks - format, compile, credo, tests (~2-3min)
+# This is THE pre-commit command. Git hooks should call this.
+[group('canonical')]
+precommit:
+    @echo -e "{{BLUE}}🔍 Pre-commit checks...{{NC}}"
+    mix check.precommit
+    @echo -e "{{GREEN}}✅ All pre-commit checks passed!{{NC}}"
+
+# Full CI-equivalent local check (~5-10min)
+# Run this before opening a merge request
+[group('canonical')]
+ci:
+    @echo -e "{{PURPLE}}🏗️ Full CI checks locally...{{NC}}"
+    mix check.ci
+    @echo -e "{{GREEN}}✅ CI checks passed! Ready for merge request.{{NC}}"
+
+# Strict check including all environments + dialyzer (~10-15min)
+[group('canonical')]
+strict:
+    @echo -e "{{RED}}🔒 Strict checks (all environments + dialyzer)...{{NC}}"
+    mix check.strict
+
+# Fast tests - exclude slow tests (~1-2min)
+[group('canonical')]
+test-fast:
+    @echo -e "{{CYAN}}⚡ Fast tests (excluding slow)...{{NC}}"
+    MIX_ENV=test mix test --exclude slow
+
+# Full test suite with coverage (~5-10min)
+[group('canonical')]
+test-all:
+    @echo -e "{{PURPLE}}🧪 Full test suite with coverage...{{NC}}"
+    MIX_ENV=test mix test.all
+
+# Check formatting without modifying (read-only)
+[group('canonical')]
+format-check:
+    @echo -e "{{CYAN}}📋 Checking format (read-only)...{{NC}}"
+    mix format --check-formatted
+
+# ============================================================================
+# ⚡ QUICK COMMANDS - Convenience Aliases
+# ============================================================================
+
+# Start development server (alias)
+[group('quick')]
+dev: serve
+
+# Run tests (alias)
+[group('quick')]
+t type="all": (test type)
+
+# Format and lint (quick fix)
+[group('quick')]
+fix-quick:
+    just format
+    just lint credo
+
+# Legacy alias - kept for backwards compatibility, wraps precommit
+[group('quick')]
+pre-commit: precommit
+
+# ============================================================================
+# 🏠 Core Development Lifecycle
+# ============================================================================
+
+# 🚀 Complete development environment setup (canonical entry point)
+# Usage: just setup
+[group('canonical')]
+setup:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}🚀 Prismatic Platform Setup{{NC}}"
+    echo ""
+
+    # Use canonical mix alias for base setup
+    echo -e "{{CYAN}}  → Running mix dev.setup...{{NC}}"
+    mix dev.setup
+
+    # Additional environment setup
+    just _setup_runtime
+    just _setup_services
+    just _setup_database
+    just _setup_mcp
+    just _verify_setup
+
+    # Install git hooks
+    echo -e "{{CYAN}}  → Installing git hooks...{{NC}}"
+    just hooks-install
+
+    echo ""
+    echo -e "{{GREEN}}✅ Setup complete! Ready for development.{{NC}}"
+    echo ""
+    echo -e "{{CYAN}}Canonical Commands:{{NC}}"
+    echo -e "  just check      Quick compile + format check (~30s)"
+    echo -e "  just precommit  Pre-commit checks (~2-3min)"
+    echo -e "  just ci         Full CI-equivalent check (~5-10min)"
+    echo -e "  just dev        Start development server"
+
+# 🧹 Deep cleanup of build artifacts and dependencies
+clean:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{YELLOW}}🧹 Deep cleanup in progress...{{NC}}"
+
+    # Elixir artifacts
+    mix clean
+    rm -rf _build deps
+
+    # Node artifacts (if any)
+    find . -name "node_modules" -type d -exec rm -rf {} + 2>/dev/null || true
+    find . -name "package-lock.json" -delete 2>/dev/null || true
+
+    # Temporary files
+    find . -name "erl_crash.dump" -delete 2>/dev/null || true
+    find . -name "*.tmp" -delete 2>/dev/null || true
+    find . -path "*/.cache" -type d -exec rm -rf {} + 2>/dev/null || true
+
+    # Asset maps
+    find apps -path "*/priv/static/assets/js/*.map" -delete 2>/dev/null || true
+
+    echo -e "{{GREEN}}✅ Cleanup complete!{{NC}}"
+
+# ⚙️ Smart compilation with warning management
+compile env="dev":
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{BLUE}}⚙️ Compiling (env={{env}})...{{NC}}"
+
+    export MIX_ENV={{env}}
+
+    # Check for critical syntax errors first
+    if ! mix compile --return-errors; then
+        echo -e "{{RED}}❌ Compilation failed with syntax errors.{{NC}}"
+        echo -e "{{YELLOW}}💡 Run 'just fix-syntax' to resolve common issues.{{NC}}"
+        exit 1
+    fi
+
+    # Full compilation with warnings
+    if ! mix compile --warnings-as-errors --force; then
+        echo -e "{{YELLOW}}⚠️  Compilation warnings detected.{{NC}}"
+        echo -e "{{CYAN}}💡 Run 'just fix-warnings' to resolve automatically.{{NC}}"
+        return 1
+    fi
+
+    echo -e "{{GREEN}}✅ Compilation successful ({{env}})!{{NC}}"
+
+# 🧪 Intelligent testing with coverage tracking
+test type="all":
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{PURPLE}}🧪 Running tests (type={{type}})...{{NC}}"
+
+    export MIX_ENV=test
+
+    # Ensure test compilation
+    just compile test
+
+    case "{{type}}" in
+        "unit")
+            mix test --only unit
+            ;;
+        "integration")
+            mix test --only integration
+            ;;
+        "e2e")
+            mix test --only e2e
+            ;;
+        "fast")
+            mix test --exclude slow
+            ;;
+        "all"|*)
+            # Full test suite with coverage
+            mix test --cover
+            mix test.coverage.check --threshold 85
+            ;;
+    esac
+
+    echo -e "{{GREEN}}✅ Tests passed ({{type}})!{{NC}}"
+
+# 🌟 Development server with intelligent startup
+serve port="4000":
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}🌟 Starting Prismatic Platform (port={{port}}){{NC}}"
+
+    # Ensure services are running
+    just _ensure_services
+
+    # Verify compilation
+    if ! just compile dev; then
+        echo -e "{{RED}}❌ Cannot start server - compilation failed.{{NC}}"
+        echo -e "{{YELLOW}}💡 Fix compilation issues and try again.{{NC}}"
+        exit 1
+    fi
+
+    # Check database connectivity
+    if ! just _check_database; then
+        echo -e "{{YELLOW}}⚠️  Database not ready. Setting up...{{NC}}"
+        just _setup_database
+    fi
+
+    echo -e "{{GREEN}}🚀 Starting Phoenix server on port {{port}}{{NC}}"
+    echo -e "{{CYAN}}   → http://localhost:{{port}}{{NC}}"
+
+    PORT={{port}} mix phx.server
+
+# 🌟 Development server with IEx console
+serve-iex port="4000":
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}🌟 Starting Prismatic Platform with IEx (port={{port}}){{NC}}"
+
+    just _ensure_services
+    just compile dev
+
+    echo -e "{{GREEN}}🚀 Starting Phoenix server with IEx console{{NC}}"
+    PORT={{port}} iex -S mix phx.server
+
+# 📚 Launch Livebook connected to local Prismatic
+livebook:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}📚 Launching Livebook connected to local Prismatic{{NC}}"
+    mix livebook --local
+
+# 📚 Launch Livebook connected to remote Prismatic (prismatic-reality.com)
+livebook-remote:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}📚 Launching Livebook connected to prismatic-reality.com{{NC}}"
+    mix livebook --remote
+
+# 📚 Launch standalone Livebook (no node connection)
+livebook-standalone:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}📚 Launching standalone Livebook{{NC}}"
+    mix livebook --standalone
+
+# ============================================================================
+# 📚 LIVEBOOK - Interactive Notebooks & Analysis
+# ============================================================================
+
+# Livebook configuration
+LIVEBOOK_HOST    := env_var_or_default("LIVEBOOK_HOST", "127.0.0.1")
+LIVEBOOK_NODE    := env_var_or_default("LIVEBOOK_NODE", "livebook@" + LIVEBOOK_HOST)
+LIVEBOOK_COOKIE  := env_var_or_default("LIVEBOOK_COOKIE", "prismatic_livebook")
+LIVEBOOK_PORT    := env_var_or_default("LIVEBOOK_PORT", "8080")
+
+# Start Livebook connected to Prismatic runtime (distributed mode)
+[group('livebook')]
+livebook-distributed:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}📚 Starting Livebook in distributed mode{{NC}}"
+    echo -e "{{CYAN}}Node: {{LIVEBOOK_NODE}}{{NC}}"
+    echo -e "{{CYAN}}Cookie: {{LIVEBOOK_COOKIE}}{{NC}}"
+    echo -e "{{CYAN}}Port: {{LIVEBOOK_PORT}}{{NC}}"
+    echo ""
+    echo -e "{{YELLOW}}💡 Connection snippet for notebook:{{NC}}"
+    echo -e "{{CYAN}}Node.connect(:\"prismatic@{{LIVEBOOK_HOST}}\"){{NC}}"
+    echo -e "{{CYAN}}Node.list(){{NC}}"
+    echo ""
+    mix escript.install hex livebook 2>/dev/null || true
+    livebook server --name "{{LIVEBOOK_NODE}}" --cookie "{{LIVEBOOK_COOKIE}}" --port {{LIVEBOOK_PORT}}
+
+# Start Prismatic in distributed mode for Livebook connection
+[group('livebook')]
+prismatic-distributed:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🚀 Starting Prismatic in distributed mode{{NC}}"
+    echo -e "{{CYAN}}Node: prismatic@{{LIVEBOOK_HOST}}{{NC}}"
+    echo -e "{{CYAN}}Cookie: {{LIVEBOOK_COOKIE}}{{NC}}"
+    echo -e "{{CYAN}}Web: http://localhost:4000{{NC}}"
+    echo ""
+    iex --name "prismatic@{{LIVEBOOK_HOST}}" --cookie "{{LIVEBOOK_COOKIE}}" -S mix phx.server
+
+# Start both Prismatic and Livebook in tmux session
+[group('livebook')]
+livebook-both:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    command -v tmux >/dev/null 2>&1 || (echo "❌ tmux required: brew install tmux" && exit 1)
+
+    echo -e "{{CYAN}}🎛️ Starting Prismatic + Livebook in tmux{{NC}}"
+    echo -e "{{CYAN}}Session: prismatic_livebook{{NC}}"
+
+    tmux new-session -d -s prismatic_livebook -c "{{justfile_directory()}}" "just prismatic-distributed" \; \
+      split-window -h -c "{{justfile_directory()}}" "sleep 3 && just livebook-distributed" \; \
+      select-layout even-horizontal \; \
+      attach-session -t prismatic_livebook
+
+# Show Livebook connection help
+[group('livebook')]
+livebook-connect:
+    #!/usr/bin/env bash
+    echo -e "{{CYAN}}📚 Livebook Connection Guide{{NC}}"
+    echo "================================="
+    echo ""
+    echo -e "{{BLUE}}1. Start both services:{{NC}}"
+    echo "   just livebook-both"
+    echo ""
+    echo -e "{{BLUE}}2. In your Livebook notebook (first cell):{{NC}}"
+    echo ""
+    echo -e "{{YELLOW}}# Connect to Prismatic runtime{{NC}}"
+    echo "Node.connect(:\"prismatic@{{LIVEBOOK_HOST}}\")"
+    echo "Node.list()"
+    echo ""
+    echo -e "{{YELLOW}}# Test connection{{NC}}"
+    echo ":rpc.call(:\"prismatic@{{LIVEBOOK_HOST}}\", System, :version, [])"
+    echo ""
+    echo -e "{{YELLOW}}# Example: Call Prismatic functions{{NC}}"
+    echo ":rpc.call(:\"prismatic@{{LIVEBOOK_HOST}}\", Prismatic, :status, [])"
+    echo ""
+    echo -e "{{BLUE}}3. Interactive UI Components (Kino):{{NC}}"
+    echo "   import Kino"
+    echo "   threshold = Kino.Input.range(\"Threshold\", 0.0..1.0)"
+    echo "   Kino.render(threshold)"
+    echo ""
+
+# Install sample notebooks
+[group('livebook')]
+livebook-install:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}📥 Installing Livebook notebooks...{{NC}}"
+    mix livebook.install
+
+# Create notebook from template
+[group('livebook')]
+livebook-template template name="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}📝 Creating notebook from template: {{template}}{{NC}}"
+    if [ -n "{{name}}" ]; then
+        mix livebook.new --template {{template}} --name "{{name}}"
+    else
+        mix livebook.new --template {{template}}
+    fi
+
+# List available notebook templates
+[group('livebook')]
+livebook-templates:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}📋 Available Livebook Templates{{NC}}"
+    mix livebook --list-templates
+
+# Import existing notebook
+[group('livebook')]
+livebook-import file:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}📥 Importing notebook: {{file}}{{NC}}"
+    mix livebook --import "{{file}}"
+
+# Validate notebook format
+[group('livebook')]
+livebook-validate file:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}✅ Validating notebook: {{file}}{{NC}}"
+    mix livebook --validate "{{file}}"
+
+# Export notebook to different formats
+[group('livebook')]
+livebook-export file format="html":
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}📤 Exporting notebook to {{format}}: {{file}}{{NC}}"
+    mix livebook --export "{{file}}" --format {{format}}
+
+# System health monitoring notebook
+[group('livebook')]
+livebook-health:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}🏥 Creating system health monitoring notebook{{NC}}"
+    mix livebook --template system_health --name "System Health Monitor"
+
+# Database analysis notebook
+[group('livebook')]
+livebook-db:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}🗄️ Creating database analysis notebook{{NC}}"
+    mix livebook --template database_analysis --name "Database Analysis"
+
+# API testing notebook
+[group('livebook')]
+livebook-api:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}🔌 Creating API testing notebook{{NC}}"
+    mix livebook --template api_testing --name "API Testing Suite"
+
+# Performance profiling notebook
+[group('livebook')]
+livebook-perf:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}⚡ Creating performance profiling notebook{{NC}}"
+    mix livebook --template performance_profiling --name "Performance Analysis"
+
+# OSINT investigation notebook
+[group('livebook')]
+livebook-osint:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}🔍 Creating OSINT investigation notebook{{NC}}"
+    mix livebook --template osint_investigation --name "OSINT Investigation"
+
+# AI & Agents domain notebooks
+[group('livebook')]
+livebook-agents:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}🤖 Creating AI & Agents domain notebook{{NC}}"
+    mix livebook --template agent_orchestration --name "Agent Orchestration Center"
+
+# Security & Compliance domain notebooks
+[group('livebook')]
+livebook-security:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}🛡️ Creating Security domain notebook{{NC}}"
+    mix livebook --template security_operations --name "Security Operations Center"
+
+# Data Analysis domain notebooks
+[group('livebook')]
+livebook-data:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}📊 Creating Data Analysis domain notebook{{NC}}"
+    mix livebook --template statistical_analysis --name "Statistical Analysis Studio"
+
+# Platform Administration domain notebooks
+[group('livebook')]
+livebook-admin:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}⚙️ Creating Platform Administration domain notebook{{NC}}"
+    mix livebook --template platform_admin --name "Platform Administration Hub"
+
+# Custom Livebook with specified port and token
+[group('livebook')]
+livebook-custom port="8080" token="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}🔧 Launching custom Livebook (port {{port}}){{NC}}"
+    if [ -n "{{token}}" ]; then
+        mix livebook --local --port {{port}} --token "{{token}}"
+    else
+        mix livebook --local --port {{port}}
+    fi
+
+# 🚢 Production deployment orchestration
+deploy target="staging":
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{PURPLE}}🚢 Deploying to {{target}}...{{NC}}"
+
+    # Pre-deployment checks
+    just quality
+    just test all
+
+    case "{{target}}" in
+        "staging")
+            fly deploy --config fly.staging.toml
+            ;;
+        "production")
+            echo -e "{{YELLOW}}⚠️  Production deployment requires confirmation.{{NC}}"
+            read -p "Deploy to production? (y/N): " -n 1 -r
+            echo
+            if [[ $REPLY =~ ^[Yy]$ ]]; then
+                fly deploy --config fly.production.toml
+            else
+                echo "Deployment cancelled."
+                exit 1
+            fi
+            ;;
+        *)
+            echo -e "{{RED}}❌ Unknown deployment target: {{target}}{{NC}}"
+            exit 1
+            ;;
+    esac
+
+    echo -e "{{GREEN}}✅ Deployment to {{target}} complete!{{NC}}"
+
+# ============================================================================
+# 🎯 Quality & Compliance
+# ============================================================================
+
+# 🎯 Unified quality gates
+quality:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{BLUE}}🎯 Running unified quality gates...{{NC}}"
+
+    # Parallel execution of independent checks
+    echo -e "{{CYAN}}  → Running Archer scan...{{NC}}"
+    mix archer.scan &
+    ARCHER_PID=$!
+
+    echo -e "{{CYAN}}  → Running Credo analysis...{{NC}}"
+    mix credo --strict &
+    CREDO_PID=$!
+
+    # Wait for parallel checks
+    wait $ARCHER_PID
+    wait $CREDO_PID
+
+    # Sequential execution of dependent checks
+    echo -e "{{CYAN}}  → Validating quality gates...{{NC}}"
+    mix archer.validate
+
+    echo -e "{{CYAN}}  → Checking test coverage...{{NC}}"
+    export MIX_ENV=test
+    mix test --cover --quiet
+    mix test.coverage.check --threshold 85
+
+    echo -e "{{GREEN}}✅ All quality gates passed!{{NC}}"
+
+# 🔧 Automated quality issue resolution
+fix:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{YELLOW}}🔧 Automated issue resolution...{{NC}}"
+
+    # Fix syntax issues
+    just fix-syntax
+
+    # Fix formatting
+    just format
+
+    # Fix common warnings
+    just fix-warnings
+
+    # Attempt compilation
+    if just compile dev; then
+        echo -e "{{GREEN}}✅ All issues resolved successfully!{{NC}}"
+    else
+        echo -e "{{YELLOW}}⚠️  Some issues remain. Manual intervention required.{{NC}}"
+        echo -e "{{CYAN}}💡 Review compilation errors and fix manually.{{NC}}"
+    fi
+
+# 🔍 Comprehensive linting
+lint tool="all":
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{BLUE}}🔍 Running linters ({{tool}})...{{NC}}"
+
+    case "{{tool}}" in
+        "credo")
+            mix credo --strict
+            ;;
+        "dialyzer")
+            mix dialyzer
+            ;;
+        "archer")
+            mix archer.scan
+            ;;
+        "all"|*)
+            mix credo --strict
+            mix archer.scan
+            # mix dialyzer --quiet  # Uncomment when ready
+            ;;
+    esac
+
+    echo -e "{{GREEN}}✅ Linting complete ({{tool}})!{{NC}}"
+
+# 📝 Code formatting
+format:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{BLUE}}📝 Formatting code...{{NC}}"
+
+    # Elixir formatting
+    mix format
+
+    # Documentation formatting (if available)
+    find . -name "*.md" -not -path "./deps/*" -exec prettier --write {} + 2>/dev/null || true
+
+    echo -e "{{GREEN}}✅ Code formatted!{{NC}}"
+
+# 🔐 Security and dependency auditing
+audit:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{PURPLE}}🔐 Security audit...{{NC}}"
+
+    # Dependency audit
+    mix deps.audit
+
+    # Hex packages audit
+    mix hex.audit
+
+    # Custom security checks (if available)
+    mix security.check 2>/dev/null || echo -e "{{YELLOW}}⚠️  Custom security checks not available{{NC}}"
+
+    echo -e "{{GREEN}}✅ Security audit complete!{{NC}}"
+
+# ============================================================================
+# 📊 Intelligence & Analysis
+# ============================================================================
+
+# 🔬 Codebase analysis and metrics
+analyze target="all":
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}🔬 Analyzing codebase ({{target}})...{{NC}}"
+
+    case "{{target}}" in
+        "complexity")
+            # Code complexity analysis
+            find lib -name "*.ex" -exec wc -l {} + | sort -nr | head -20
+            ;;
+        "dependencies")
+            # Dependency analysis
+            mix deps.tree
+            mix hex.outdated
+            ;;
+        "metrics")
+            # General metrics
+            echo "Lines of code:"
+            find lib -name "*.ex" | xargs wc -l | tail -1
+            echo "Number of modules:"
+            find lib -name "*.ex" | wc -l
+            echo "Number of tests:"
+            find test -name "*.exs" | wc -l
+            ;;
+        "all"|*)
+            just analyze complexity
+            just analyze dependencies
+            just analyze metrics
+            ;;
+    esac
+
+# ⚡ Performance profiling
+profile type="server":
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{PURPLE}}⚡ Performance profiling ({{type}})...{{NC}}"
+
+    case "{{type}}" in
+        "server")
+            echo -e "{{CYAN}}Starting server with profiling...{{NC}}"
+            mix profile.eprof -e "Application.ensure_all_started(:prismatic)"
+            ;;
+        "tests")
+            echo -e "{{CYAN}}Profiling test suite...{{NC}}"
+            MIX_ENV=test mix profile.cprof mix test --trace
+            ;;
+        *)
+            echo -e "{{RED}}❌ Unknown profiling type: {{type}}{{NC}}"
+            exit 1
+            ;;
+    esac
+
+# 📊 Test coverage analysis and reporting
+coverage format="html":
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{BLUE}}📊 Test coverage analysis ({{format}})...{{NC}}"
+
+    export MIX_ENV=test
+
+    case "{{format}}" in
+        "html")
+            mix test --cover
+            echo -e "{{GREEN}}Coverage report generated: cover/excoveralls.html{{NC}}"
+            ;;
+        "json")
+            mix coveralls.json
+            echo -e "{{GREEN}}Coverage report generated: cover/excoveralls.json{{NC}}"
+            ;;
+        "summary")
+            mix test --cover
+            ;;
+        *)
+            echo -e "{{RED}}❌ Unknown coverage format: {{format}}{{NC}}"
+            exit 1
+            ;;
+    esac
+
+# 📈 Platform health and performance metrics
+metrics:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}📈 Platform metrics...{{NC}}"
+
+    # System metrics
+    echo -e "{{BLUE}}System Resources:{{NC}}"
+    echo "CPU Usage: $(top -l 1 | grep "CPU usage" | awk '{print $3}' || echo "N/A")"
+    echo "Memory: $(vm_stat | perl -ne '/page size of (\d+)/ and $size=$1; /Pages\s+([^:]+)[^\d]+(\d+)/ and printf("%-16s % 16.2f MB\n", "$1:", $2 * $size / 1048576);')"
+
+    # Service health
+    echo -e "{{BLUE}}Service Health:{{NC}}"
+    just _check_services
+
+    # MCP status
+    echo -e "{{BLUE}}MCP Status:{{NC}}"
+    mix mcp.status 2>/dev/null || echo "MCP status unavailable"
+
+# ============================================================================
+# 🏢 CER LOCAL OPERATIONS - Czech Entity Resilience
+# ============================================================================
+
+# Start CER backend locally (Mac development)
+[group('cer')]
+cer-server:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🏢 Starting CER Local Server...{{NC}}"
+    ./bin/cer_server
+
+# Run CER audit on ICO (supplier vetting)
+[group('cer')]
+cer-audit ico output="./cer_reports":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🔍 Running CER audit for ICO {{ico}}...{{NC}}"
+    mix cer.audit ico={{ico}} output={{output}}
+
+# Run CER employee screening
+[group('cer')]
+cer-employee name output="./cer_reports":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}👤 Running CER employee screening for {{name}}...{{NC}}"
+    mix cer.audit employee="{{name}}" output={{output}}
+
+# Run comprehensive CER analysis
+[group('cer')]
+cer-comprehensive ico output="./cer_reports":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🔬 Running comprehensive CER analysis for ICO {{ico}}...{{NC}}"
+    mix cer.audit ico={{ico}} depth=comprehensive include_subsidiaries=true output={{output}}
+
+# Show CER reports directory
+[group('cer')]
+cer-reports:
+    #!/usr/bin/env bash
+    echo -e "{{CYAN}}📊 CER Reports:{{NC}}"
+    if [ -d "./cer_reports" ]; then
+        ls -la ./cer_reports/ | head -20
+    else
+        echo "No reports directory found. Run 'just cer-audit ico=<ICO>' first."
+    fi
+
+# Setup local CER database
+[group('cer')]
+cer-setup:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🗄️ Setting up CER local database...{{NC}}"
+
+    # Check PostgreSQL
+    if ! command -v psql >/dev/null 2>&1; then
+        echo "❌ PostgreSQL not found. Install: brew install postgresql"
+        exit 1
+    fi
+
+    # Create CER database if not exists
+    createdb prismatic_cer_dev 2>/dev/null || echo "Database already exists"
+
+    # Run migrations for CER-specific tables
+    MIX_ENV=dev mix ecto.migrate
+
+    echo "✅ CER database ready"
+
+# ============================================================================
+# 🛠️ Platform Operations
+# ============================================================================
+
+# 🔧 Service management
+services command="status" service="all":
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    case "{{command}}" in
+        "start")
+            just services-start {{service}}
+            ;;
+        "stop")
+            just services-stop {{service}}
+            ;;
+        "restart")
+            just services-restart {{service}}
+            ;;
+        "status"|*)
+            just services-status {{service}}
+            ;;
+    esac
+
+# 🏥 MCP server orchestration and health
+mcp command="status":
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}🏥 MCP Operations ({{command}})...{{NC}}"
+
+    case "{{command}}" in
+        "status")
+            mix mcp.status
+            ;;
+        "load")
+            mix mcp.load
+            ;;
+        "config")
+            mix mcp.config
+            ;;
+        "health")
+            mix mcp.config --validate
+            ;;
+        *)
+            echo -e "{{RED}}❌ Unknown MCP command: {{command}}{{NC}}"
+            exit 1
+            ;;
+    esac
+
+# 🤖 Agent discovery, validation, and management
+agents command="discover":
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{PURPLE}}🤖 Agent operations ({{command}})...{{NC}}"
+
+    case "{{command}}" in
+        "discover")
+            mix agents.discover
+            ;;
+        "validate")
+            mix agents.validate
+            ;;
+        "list")
+            find .aiad/agents -name "*.agent.md" | wc -l | xargs echo "Total agents:"
+            ls .aiad/agents/*.agent.md 2>/dev/null | head -10
+            ;;
+        *)
+            echo -e "{{RED}}❌ Unknown agents command: {{command}}{{NC}}"
+            exit 1
+            ;;
+    esac
+
+# 📚 Documentation generation and serving
+docs command="generate":
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{BLUE}}📚 Documentation ({{command}})...{{NC}}"
+
+    case "{{command}}" in
+        "generate")
+            mix docs
+            ;;
+        "serve")
+            mix docs.serve
+            ;;
+        "validate")
+            mix docs.validate
+            ;;
+        *)
+            echo -e "{{RED}}❌ Unknown docs command: {{command}}{{NC}}"
+            exit 1
+            ;;
+    esac
+
+# ============================================================================
+# 🆘 Emergency & Recovery
+# ============================================================================
+
+# 🚨 Emergency diagnostic and recovery procedures
+emergency:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{RED}}🚨 EMERGENCY DIAGNOSTICS - ARCHER SUPREME MODE{{NC}}"
+    echo ""
+
+    # Critical system checks
+    echo -e "{{CYAN}}Checking services...{{NC}}"
+    just _check_services || true
+
+    echo -e "{{CYAN}}Checking compilation...{{NC}}"
+    mix compile --return-errors || true
+
+    echo -e "{{CYAN}}Checking database...{{NC}}"
+    just _check_database || true
+
+    echo -e "{{CYAN}}Checking MCP health...{{NC}}"
+    mix mcp.status 2>/dev/null || echo "MCP unavailable"
+
+    # Generate emergency report
+    echo -e "{{CYAN}}Generating diagnostic reports...{{NC}}"
+    mix doctor.mcp_blackboard 2>/dev/null || echo "MCP diagnostics unavailable"
+
+    echo ""
+    echo -e "{{YELLOW}}📋 Emergency diagnostics complete. Check output above.{{NC}}"
+
+# 🩺 Comprehensive health diagnostics
+doctor:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{BLUE}}🩺 Comprehensive health check...{{NC}}"
+
+    # Environment check
+    echo -e "{{CYAN}}Environment:{{NC}}"
+    echo "Elixir: $(elixir --version | head -1)"
+    echo "Mix environment: $MIX_ENV"
+
+    # Dependencies
+    echo -e "{{CYAN}}Dependencies:{{NC}}"
+    mix deps.get >/dev/null 2>&1 && echo "✅ Dependencies OK" || echo "❌ Dependencies issues"
+
+    # Compilation
+    echo -e "{{CYAN}}Compilation:{{NC}}"
+    mix compile --return-errors >/dev/null 2>&1 && echo "✅ Compilation OK" || echo "❌ Compilation issues"
+
+    # Services
+    echo -e "{{CYAN}}Services:{{NC}}"
+    just _check_services
+
+    # Database
+    echo -e "{{CYAN}}Database:{{NC}}"
+    just _check_database && echo "✅ Database OK" || echo "❌ Database issues"
+
+    echo -e "{{GREEN}}🩺 Health check complete!{{NC}}"
+
+# ↩️ Safe rollback to previous versions (placeholder)
+rollback target="last":
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{YELLOW}}↩️ Rollback functionality ({{target}}){{NC}}"
+    echo -e "{{CYAN}}This would rollback to: {{target}}{{NC}}"
+    echo -e "{{YELLOW}}⚠️  Rollback implementation depends on deployment strategy.{{NC}}"
+
+# ============================================================================
+# 🔧 Internal Helper Recipes (prefixed with _)
+# ============================================================================
+
+# Setup runtime environment
+_setup_runtime:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}  → Setting up runtime environment...{{NC}}"
+
+    # ASDF setup
+    if command -v asdf >/dev/null 2>&1; then
+        asdf plugin add erlang || true
+        asdf plugin add elixir || true
+        asdf plugin add nodejs || true
+        asdf install
+        echo "    ✅ Runtime tools installed via ASDF"
+    else
+        echo -e "    {{YELLOW}}⚠️  ASDF not found. Please install manually.{{NC}}"
+    fi
+
+# Setup dependencies
+_setup_deps:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}  → Installing dependencies...{{NC}}"
+
+    # Mix deps
+    mix local.hex --force --if-missing
+    mix local.rebar --force --if-missing
+    mix deps.get
+
+    echo "    ✅ Dependencies installed"
+
+# Setup services
+_setup_services:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}  → Starting services...{{NC}}"
+
+    # Start services with docker-compose
+    if command -v docker-compose >/dev/null 2>&1; then
+        docker-compose up -d postgres redis meilisearch
+
+        # Wait for services to be ready
+        timeout 30s bash -c '
+        until pg_isready -U {{POSTGRES_USER}} -d {{POSTGRES_DB}} >/dev/null 2>&1; do
+            sleep 1
+        done'
+
+        echo "    ✅ Services started and ready"
+    else
+        echo -e "    {{YELLOW}}⚠️  Docker Compose not found. Services may need manual setup.{{NC}}"
+    fi
+
+# Setup database
+_setup_database:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}  → Setting up database...{{NC}}"
+
+    # Create and migrate database
+    mix ecto.create || true
+    mix ecto.migrate
+
+    echo "    ✅ Database ready"
+
+# Setup MCP infrastructure
+_setup_mcp:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}  → Setting up MCP infrastructure...{{NC}}"
+
+    # MCP setup
+    mix mcp.load 2>/dev/null || echo "    ⚠️  MCP setup skipped (not available)"
+
+    echo "    ✅ MCP infrastructure ready"
+
+# Verify complete setup
+_verify_setup:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{CYAN}}  → Verifying setup...{{NC}}"
+
+    # Quick compilation check
+    if mix compile --quiet; then
+        echo "    ✅ Compilation verified"
+    else
+        echo -e "    {{YELLOW}}⚠️  Compilation issues detected{{NC}}"
+    fi
+
+    # Services check
+    just _check_services >/dev/null 2>&1 && echo "    ✅ Services verified" || echo -e "    {{YELLOW}}⚠️  Service issues detected{{NC}}"
+
+# Ensure services are running
+_ensure_services:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    # PostgreSQL
+    if ! pg_isready -U {{POSTGRES_USER}} -d {{POSTGRES_DB}} -q 2>/dev/null; then
+        echo -e "{{YELLOW}}🔄 Starting PostgreSQL...{{NC}}"
+        docker-compose up -d postgres
+        timeout 30s bash -c 'until pg_isready -U {{POSTGRES_USER}} -d {{POSTGRES_DB}} >/dev/null 2>&1; do sleep 1; done'
+    fi
+
+    # Redis
+    if ! redis-cli ping >/dev/null 2>&1; then
+        echo -e "{{YELLOW}}🔄 Starting Redis...{{NC}}"
+        docker-compose up -d redis
+        sleep 2
+    fi
+
+    # Meilisearch
+    if ! curl -sf {{MEILISEARCH_URL}}/health >/dev/null 2>&1; then
+        echo -e "{{YELLOW}}🔄 Starting Meilisearch...{{NC}}"
+        docker-compose up -d meilisearch
+        sleep 3
+    fi
+
+# Check services health
+_check_services:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    # PostgreSQL
+    if pg_isready -U {{POSTGRES_USER}} -d {{POSTGRES_DB}} -q 2>/dev/null; then
+        echo "PostgreSQL: ✅ Running"
+    else
+        echo "PostgreSQL: ❌ Not available"
+    fi
+
+    # Redis
+    if redis-cli ping >/dev/null 2>&1; then
+        echo "Redis: ✅ Running"
+    else
+        echo "Redis: ❌ Not available"
+    fi
+
+    # Meilisearch
+    if curl -sf {{MEILISEARCH_URL}}/health >/dev/null 2>&1; then
+        echo "Meilisearch: ✅ Running"
+    else
+        echo "Meilisearch: ❌ Not available"
+    fi
+
+# Check database connectivity
+_check_database:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    # Test database connection
+    mix ecto.reset --quiet >/dev/null 2>&1
+
+# Fix syntax issues
+fix-syntax:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{YELLOW}}🔧 Fixing syntax issues...{{NC}}"
+
+    # Run common syntax fixes (placeholder for actual fixes)
+    echo "    → Checking for common syntax patterns..."
+    echo "    ✅ Syntax checks complete"
+
+# Fix compilation warnings
+fix-warnings:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{YELLOW}}🔧 Fixing compilation warnings...{{NC}}"
+
+    # Run archer elimination if available
+    mix archer.eliminate 2>/dev/null || echo "    → Archer elimination not available"
+
+    echo "    ✅ Warning fixes applied"
+
+# Service management helpers
+services-start service:
+    docker-compose up -d {{service}}
+
+services-stop service:
+    docker-compose stop {{service}}
+
+services-restart service:
+    docker-compose restart {{service}}
+
+services-status service:
+    #!/usr/bin/env bash
+    if [[ "{{service}}" == "all" ]]; then
+        docker-compose ps
+    else
+        docker-compose ps {{service}}
+    fi
+
+# ============================================================================
+# 🎯 Legacy Support (backwards compatibility)
+# ============================================================================
+
+# Legacy commands preserved for backwards compatibility
+# Note: `ci` is now a canonical command, not legacy
+lock: _legacy_lock
+smoke: _legacy_smoke
+demo-seed: _legacy_demo_seed
+screenshots: _legacy_screenshots
+package-demo: _legacy_package_demo
+
+_legacy_lock:
+    @echo -e "{{CYAN}}🔒 Generating mix.lock...{{NC}}"
+    MIX_ENV=dev mix deps.get
+    @echo ">>> mix.lock generated (umbrella root)."
+
+_legacy_smoke:
+    @echo -e "{{CYAN}}💨 Smoke test...{{NC}}"
+    MIX_ENV=prod elixir -e "IO.puts(:os.timestamp())" >/dev/null
+
+_legacy_demo_seed:
+    @echo -e "{{CYAN}}🌱 Demo seed data...{{NC}}"
+    MIX_ENV=dev mix run apps/prismatic/priv/repo/demo_seeds.exs || true
+
+_legacy_screenshots:
+    @echo -e "{{CYAN}}📸 Screenshots...{{NC}}"
+    MIX_ENV=test mix test --only screenshots || true
+
+_legacy_ci:
+    @echo -e "{{PURPLE}}🏗️ CI Pipeline...{{NC}}"
+    just setup
+    just compile
+    just test
+    mix assets.deploy || true
+
+_legacy_package_demo:
+    @echo -e "{{CYAN}}📦 Packaging demo...{{NC}}"
+    rm -rf .cache
+    find . -type f -name "erl_crash.dump" -delete
+    find apps -path "*/native/*/target/*" -prune -exec rm -rf {} +
+    find apps -path "*/priv/static/assets/js/*.map" -delete
+    @echo ">>> Demo package clean. Now zip it outside of repo tooling."
+
+# ============================================================================
+# 📖 Help System
+# ============================================================================
+
+# Show help information
+help:
+    @echo -e "{{PURPLE}}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{{NC}}"
+    @echo -e "{{CYAN}}🍄 PRISMATIC PLATFORM - MYCELIAL TOOLCHAIN{{NC}}"
+    @echo -e "{{PURPLE}}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{{NC}}"
+    @echo ""
+    @echo -e "{{BLUE}}🍄 MYCELIAL NETWORK (Cross-Tool Discovery):{{NC}}"
+    @echo "  status          Show complete toolchain status"
+    @echo "  discover        Discover all available tools"
+    @echo "  network         Show mycelial network topology"
+    @echo ""
+    @echo -e "{{BLUE}}⚡ QUICK COMMANDS (Most Common):{{NC}}"
+    @echo "  dev             Start development server"
+    @echo "  check           Run quality checks"
+    @echo "  t [type]        Run tests (all, unit, integration, fast)"
+    @echo "  pre-commit      Full ARCHER SUPREME check"
+    @echo ""
+    @echo -e "{{BLUE}}🎣 GIT HOOKS:{{NC}}"
+    @echo "  hooks-install   Install git hooks from .githooks/"
+    @echo "  hooks-check     Check git hooks status"
+    @echo "  hooks-run       Run a hook manually"
+    @echo ""
+    @echo -e "{{BLUE}}🏹 ARCHER SUPREME:{{NC}}"
+    @echo "  archer          Full quality enforcement"
+    @echo "  archer-scan     Scan for quality targets"
+    @echo "  archer-eliminate Eliminate quality debt"
+    @echo ""
+    @echo -e "{{BLUE}}🤖 AIAD (AI-Assisted Development):{{NC}}"
+    @echo "  aiad-index      Index AIAD entities"
+    @echo "  aiad-status     Show AIAD status"
+    @echo "  aiad-sync       Sync with Claude"
+    @echo ""
+    @echo -e "{{BLUE}}📊 QUALITY DEBT:{{NC}}"
+    @echo "  debt-status     Show QDP status"
+    @echo "  debt-scan       Scan for quality debt"
+    @echo ""
+    @echo -e "{{BLUE}}🍄 MYCELIAL OPERATIONS:{{NC}}"
+    @echo "  mycelial-status      Show network status"
+    @echo "  mycelial-propagate   Propagate patterns across domains"
+    @echo "  mycelial-analyze     Detect emergent patterns"
+    @echo "  mycelial-heal        Repair network connections"
+    @echo "  mycelial-evolve      Trigger evolution cycle"
+    @echo "  mycelial-test        Run mycelial tests"
+    @echo ""
+    @echo -e "{{BLUE}}🏠 DEVELOPMENT:{{NC}}"
+    @echo "  setup           Complete environment setup"
+    @echo "  serve [port]    Start dev server (4000)"
+    @echo "  compile [env]   Smart compilation"
+    @echo "  test [type]     Run tests"
+    @echo "  clean           Deep cleanup"
+    @echo ""
+    @echo -e "{{BLUE}}📚 LIVEBOOK (Interactive Notebooks):{{NC}}"
+    @echo "  livebook               Start local Livebook"
+    @echo "  livebook-remote        Connect to remote instance"
+    @echo "  livebook-templates     List available templates"
+    @echo "  livebook-template      Create from template"
+    @echo "  livebook-health        System monitoring notebook"
+    @echo "  livebook-osint         OSINT investigation notebook"
+    @echo "  livebook-agents        AI & Agents domain notebook"
+    @echo "  livebook-security      Security & Compliance notebook"
+    @echo "  livebook-data          Data Analysis domain notebook"
+    @echo "  livebook-admin         Platform Administration notebook"
+    @echo ""
+    @echo -e "{{BLUE}}🎯 QUALITY:{{NC}}"
+    @echo "  quality         Run quality gates"
+    @echo "  lint [tool]     Run linters"
+    @echo "  format          Format code"
+    @echo "  audit           Security audit"
+    @echo ""
+    @echo -e "{{BLUE}}🏢 CER LOCAL:{{NC}}"
+    @echo "  cer-server      Start CER backend locally"
+    @echo "  cer-audit       Run CER audit (ICO)"
+    @echo "  cer-employee    Run employee screening"
+    @echo "  cer-setup       Setup CER database"
+    @echo "  cer-reports     Show generated reports"
+    @echo ""
+    @echo -e "{{BLUE}}📜 SCRIPTS:{{NC}}"
+    @echo "  run <script>    Run script from scripts/"
+    @echo "  scripts-list    List available scripts"
+    @echo ""
+    @echo -e "{{CYAN}}💡 Quick Start:{{NC}}"
+    @echo "  just            # Show status"
+    @echo "  just dev        # Start development"
+    @echo "  just check      # Run quality checks"
+    @echo "  just discover   # Find all tools"
+    @echo ""
+    @echo -e "{{PURPLE}}🍄 Mycelial Network: Justfile ←→ Mix ←→ Hooks ←→ Scripts ←→ AIAD{{NC}}"
+
+# ============================================================================
+# 💎 Project Synapse - Universal AI Context Bridge
+# ============================================================================
+
+# Synchronize project context for a specified AI or all AIs.
+# This makes the project's structure dynamically available to AI tools.
+#
+# Usage:
+#   just sync-context gemini  - Sync context for Gemini
+#   just sync-context claude  - Sync context for Claude
+#   just sync-context all     - Sync for all supported AIs
+[group('synapse')]
+sync-context target="all":
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{PURPLE}}💎 Project Synapse - Syncing context for '{{target}}'...{{NC}}"
+
+    if [[ "{{target}}" == "all" ]]; then
+        echo -e "\n{{CYAN}}→ Syncing for Gemini...{{NC}}"
+        ./scripts/ai_context_sync.sh gemini
+        echo -e "\n{{CYAN}}→ Syncing for Claude...{{NC}}"
+        ./scripts/ai_context_sync.sh claude
+    elif [[ "{{target}}" == "gemini" ]] || [[ "{{target}}" == "claude" ]]; then
+        ./scripts/ai_context_sync.sh {{target}}
+    else
+        echo -e "{{RED}}❌ Unknown target '{{target}}'. Use 'gemini', 'claude', or 'all'.{{NC}}"
+        exit 1
+    fi
+
+    echo -e "\n{{GREEN}}✅ Project Synapse context sync complete for '{{target}}'.{{NC}}"

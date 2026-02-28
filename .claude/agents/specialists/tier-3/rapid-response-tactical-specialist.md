@@ -1,0 +1,1 @@
+../../../../.aiad/agents/rapid-response-tactical-specialist.agent.md

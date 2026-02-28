@@ -1,0 +1,555 @@
+name: Release Automation - Prismatic Platform
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      release_type:
+        description: 'Type of release'
+        required: true
+        default: 'patch'
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+      prerelease:
+        description: 'Create as pre-release'
+        required: false
+        type: boolean
+        default: false
+      skip_tests:
+        description: 'Skip test suite (emergency releases only)'
+        required: false
+        type: boolean
+        default: false
+
+env:
+  ELIXIR_VERSION: '1.19.0'
+  OTP_VERSION: '28.0'
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  determine-release:
+    name: Determine Release Requirements
+    runs-on: ubuntu-latest
+    outputs:
+      should-release: ${{ steps.check-release.outputs.should-release }}
+      release-type: ${{ steps.determine-type.outputs.release-type }}
+      current-version: ${{ steps.get-version.outputs.current-version }}
+      next-version: ${{ steps.calculate-version.outputs.next-version }}
+      changelog-exists: ${{ steps.check-changelog.outputs.exists }}
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Get current version
+      id: get-version
+      run: |
+        CURRENT_VERSION=$(grep 'version:' mix.exs | grep -o '"[0-9]\+\.[0-9]\+\.[0-9]\+"' | tr -d '"')
+        echo "current-version=$CURRENT_VERSION" >> $GITHUB_OUTPUT
+        echo "📦 Current version: $CURRENT_VERSION"
+
+    - name: Check if release needed
+      id: check-release
+      run: |
+        # Check if this is a manual workflow dispatch
+        if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+          echo "should-release=true" >> $GITHUB_OUTPUT
+          echo "🎯 Manual release triggered"
+          exit 0
+        fi
+
+        # Check for conventional commits that trigger releases
+        COMMITS_SINCE_LAST_TAG=$(git log $(git describe --tags --abbrev=0 2>/dev/null || echo "HEAD~10")..HEAD --oneline)
+
+        if echo "$COMMITS_SINCE_LAST_TAG" | grep -E "(feat|fix|perf|BREAKING CHANGE):" >/dev/null; then
+          echo "should-release=true" >> $GITHUB_OUTPUT
+          echo "🚀 Release needed based on conventional commits"
+        else
+          echo "should-release=false" >> $GITHUB_OUTPUT
+          echo "ℹ️ No release needed"
+        fi
+
+    - name: Determine release type
+      id: determine-type
+      if: steps.check-release.outputs.should-release == 'true'
+      run: |
+        if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+          RELEASE_TYPE="${{ github.event.inputs.release_type }}"
+        else
+          # Auto-determine based on commits
+          COMMITS=$(git log $(git describe --tags --abbrev=0 2>/dev/null || echo "HEAD~10")..HEAD --oneline)
+
+          if echo "$COMMITS" | grep "BREAKING CHANGE:" >/dev/null; then
+            RELEASE_TYPE="major"
+          elif echo "$COMMITS" | grep "feat:" >/dev/null; then
+            RELEASE_TYPE="minor"
+          else
+            RELEASE_TYPE="patch"
+          fi
+        fi
+
+        echo "release-type=$RELEASE_TYPE" >> $GITHUB_OUTPUT
+        echo "📈 Release type: $RELEASE_TYPE"
+
+    - name: Calculate next version
+      id: calculate-version
+      if: steps.check-release.outputs.should-release == 'true'
+      run: |
+        CURRENT="${{ steps.get-version.outputs.current-version }}"
+        TYPE="${{ steps.determine-type.outputs.release-type }}"
+
+        IFS='.' read -ra VERSION_PARTS <<< "$CURRENT"
+        MAJOR=${VERSION_PARTS[0]}
+        MINOR=${VERSION_PARTS[1]}
+        PATCH=${VERSION_PARTS[2]}
+
+        case $TYPE in
+          major)
+            NEXT_VERSION="$((MAJOR + 1)).0.0"
+            ;;
+          minor)
+            NEXT_VERSION="$MAJOR.$((MINOR + 1)).0"
+            ;;
+          patch)
+            NEXT_VERSION="$MAJOR.$MINOR.$((PATCH + 1))"
+            ;;
+        esac
+
+        echo "next-version=$NEXT_VERSION" >> $GITHUB_OUTPUT
+        echo "🔢 Next version: $NEXT_VERSION"
+
+    - name: Check changelog
+      id: check-changelog
+      run: |
+        if [ -f "CHANGELOG.md" ]; then
+          echo "exists=true" >> $GITHUB_OUTPUT
+        else
+          echo "exists=false" >> $GITHUB_OUTPUT
+        fi
+
+  pre-release-tests:
+    name: Pre-Release Test Suite
+    runs-on: ubuntu-latest
+    needs: determine-release
+    if: |
+      needs.determine-release.outputs.should-release == 'true' &&
+      github.event.inputs.skip_tests != 'true'
+
+    services:
+      postgres:
+        image: timescale/timescaledb:latest-pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+          POSTGRES_DB: prismatic_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+      redis:
+        image: redis:7-alpine
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Elixir
+      uses: erlef/setup-beam@v1
+      with:
+        elixir-version: ${{ env.ELIXIR_VERSION }}
+        otp-version: ${{ env.OTP_VERSION }}
+
+    - name: Cache dependencies
+      uses: actions/cache@v4
+      with:
+        path: |
+          deps
+          _build
+          priv/plts
+        key: release-${{ runner.os }}-mix-${{ hashFiles('**/mix.lock') }}
+
+    - name: Install dependencies
+      run: |
+        mix local.hex --force
+        mix local.rebar --force
+        mix deps.get
+        mix deps.compile
+
+    - name: Run quality gates
+      run: |
+        echo "🔍 Running release quality gates..."
+        mix format --check-formatted
+        MIX_ENV=dev mix compile --warnings-as-errors --force
+        MIX_ENV=test mix compile --warnings-as-errors --force
+        MIX_ENV=prod mix compile --warnings-as-errors --force
+        mix credo --strict
+        echo "✅ Quality gates passed"
+
+    - name: Setup database
+      run: |
+        mix ecto.create
+        mix ecto.migrate
+      env:
+        DATABASE_URL: postgresql://postgres:postgres@localhost:5432/prismatic_test
+
+    - name: Run comprehensive test suite
+      run: |
+        echo "🧪 Running comprehensive test suite..."
+        mix test --cover --timeout 300000
+      env:
+        DATABASE_URL: postgresql://postgres:postgres@localhost:5432/prismatic_test
+        REDIS_URL: redis://localhost:6379
+
+    - name: Test production build
+      run: |
+        echo "🔨 Testing production build..."
+        MIX_ENV=prod mix compile
+        MIX_ENV=prod mix release
+        echo "✅ Production build successful"
+
+  generate-changelog:
+    name: Generate Release Changelog
+    runs-on: ubuntu-latest
+    needs: [determine-release, pre-release-tests]
+    if: |
+      always() &&
+      needs.determine-release.outputs.should-release == 'true' &&
+      (needs.pre-release-tests.result == 'success' || needs.pre-release-tests.result == 'skipped')
+    outputs:
+      changelog-content: ${{ steps.generate-changelog.outputs.content }}
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Install Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+
+    - name: Install changelog generator
+      run: |
+        npm install -g conventional-changelog-cli
+
+    - name: Generate changelog content
+      id: generate-changelog
+      run: |
+        echo "📝 Generating changelog for version ${{ needs.determine-release.outputs.next-version }}..."
+
+        # Get the last tag
+        LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
+
+        # Generate changelog content
+        if [ -n "$LAST_TAG" ]; then
+          CHANGELOG_CONTENT=$(git log $LAST_TAG..HEAD --pretty=format:"- %s" --no-merges)
+        else
+          CHANGELOG_CONTENT=$(git log --pretty=format:"- %s" --no-merges -10)
+        fi
+
+        # Create structured changelog
+        echo "## [${{ needs.determine-release.outputs.next-version }}] - $(date +%Y-%m-%d)" > temp_changelog.md
+        echo "" >> temp_changelog.md
+
+        # Categorize commits
+        echo "### 🚀 New Features" >> temp_changelog.md
+        echo "$CHANGELOG_CONTENT" | grep "feat:" | sed 's/feat: /- /' >> temp_changelog.md || echo "- No new features" >> temp_changelog.md
+        echo "" >> temp_changelog.md
+
+        echo "### 🐛 Bug Fixes" >> temp_changelog.md
+        echo "$CHANGELOG_CONTENT" | grep "fix:" | sed 's/fix: /- /' >> temp_changelog.md || echo "- No bug fixes" >> temp_changelog.md
+        echo "" >> temp_changelog.md
+
+        echo "### 📈 Performance Improvements" >> temp_changelog.md
+        echo "$CHANGELOG_CONTENT" | grep "perf:" | sed 's/perf: /- /' >> temp_changelog.md || echo "- No performance improvements" >> temp_changelog.md
+        echo "" >> temp_changelog.md
+
+        echo "### 📚 Documentation" >> temp_changelog.md
+        echo "$CHANGELOG_CONTENT" | grep "docs:" | sed 's/docs: /- /' >> temp_changelog.md || echo "- No documentation changes" >> temp_changelog.md
+        echo "" >> temp_changelog.md
+
+        echo "### 🔧 Other Changes" >> temp_changelog.md
+        echo "$CHANGELOG_CONTENT" | grep -v -E "(feat:|fix:|perf:|docs:)" >> temp_changelog.md || echo "- No other changes" >> temp_changelog.md
+        echo "" >> temp_changelog.md
+
+        # Save changelog content
+        cat temp_changelog.md
+
+        # Output for GitHub
+        {
+          echo 'content<<EOF'
+          cat temp_changelog.md
+          echo EOF
+        } >> $GITHUB_OUTPUT
+
+    - name: Update CHANGELOG.md
+      run: |
+        echo "📝 Updating CHANGELOG.md..."
+
+        if [ ! -f "CHANGELOG.md" ]; then
+          echo "# Changelog" > CHANGELOG.md
+          echo "" >> CHANGELOG.md
+          echo "All notable changes to this project will be documented in this file." >> CHANGELOG.md
+          echo "" >> CHANGELOG.md
+        fi
+
+        # Prepend new changelog content
+        {
+          cat temp_changelog.md
+          echo ""
+          cat CHANGELOG.md
+        } > new_changelog.md
+
+        mv new_changelog.md CHANGELOG.md
+
+        echo "✅ CHANGELOG.md updated"
+
+    - name: Upload changelog
+      uses: actions/upload-artifact@v4
+      with:
+        name: changelog
+        path: |
+          CHANGELOG.md
+          temp_changelog.md
+
+  create-release:
+    name: Create GitHub Release
+    runs-on: ubuntu-latest
+    needs: [determine-release, pre-release-tests, generate-changelog]
+    if: |
+      always() &&
+      needs.determine-release.outputs.should-release == 'true' &&
+      (needs.pre-release-tests.result == 'success' || needs.pre-release-tests.result == 'skipped') &&
+      needs.generate-changelog.result == 'success'
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+        fetch-depth: 0
+
+    - name: Download changelog
+      uses: actions/download-artifact@v4
+      with:
+        name: changelog
+
+    - name: Update version in mix.exs
+      run: |
+        echo "🔢 Updating version in mix.exs..."
+        NEXT_VERSION="${{ needs.determine-release.outputs.next-version }}"
+
+        sed -i "s/version: \"[0-9]\+\.[0-9]\+\.[0-9]\+\"/version: \"$NEXT_VERSION\"/" mix.exs
+
+        echo "✅ Version updated to $NEXT_VERSION"
+
+    - name: Commit version changes
+      run: |
+        git config user.name "Release Bot"
+        git config user.email "release-bot@prismatic-platform.dev"
+
+        git add mix.exs CHANGELOG.md
+        git commit -m "chore: release v${{ needs.determine-release.outputs.next-version }}"
+
+        echo "✅ Version commit created"
+
+    - name: Create and push tag
+      run: |
+        TAG_NAME="v${{ needs.determine-release.outputs.next-version }}"
+
+        git tag -a "$TAG_NAME" -m "Release $TAG_NAME"
+        git push origin HEAD:main
+        git push origin "$TAG_NAME"
+
+        echo "✅ Tag $TAG_NAME created and pushed"
+
+    - name: Create GitHub Release
+      uses: actions/create-release@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        tag_name: v${{ needs.determine-release.outputs.next-version }}
+        release_name: Release v${{ needs.determine-release.outputs.next-version }}
+        body: ${{ needs.generate-changelog.outputs.changelog-content }}
+        draft: false
+        prerelease: ${{ github.event.inputs.prerelease == 'true' }}
+
+    - name: Build and upload release assets
+      run: |
+        echo "📦 Building release assets..."
+
+        # Build production release
+        MIX_ENV=prod mix deps.get --only prod
+        MIX_ENV=prod mix compile
+        MIX_ENV=prod mix release
+
+        # Create release archive
+        cd _build/prod/rel/prismatic
+        tar -czf ../../../../prismatic-v${{ needs.determine-release.outputs.next-version }}.tar.gz .
+        cd ../../../../
+
+        echo "✅ Release assets built"
+
+    - name: Generate release metadata
+      run: |
+        echo "📋 Generating release metadata..."
+
+        cat > release-info.json << EOF
+        {
+          "version": "${{ needs.determine-release.outputs.next-version }}",
+          "release_date": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+          "commit_sha": "${{ github.sha }}",
+          "elixir_version": "${{ env.ELIXIR_VERSION }}",
+          "otp_version": "${{ env.OTP_VERSION }}",
+          "release_type": "${{ needs.determine-release.outputs.release-type }}",
+          "prerelease": ${{ github.event.inputs.prerelease == 'true' }}
+        }
+        EOF
+
+        echo "✅ Release metadata generated"
+
+  post-release-actions:
+    name: Post-Release Actions
+    runs-on: ubuntu-latest
+    needs: [determine-release, create-release]
+    if: needs.create-release.result == 'success'
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        ref: v${{ needs.determine-release.outputs.next-version }}
+
+    - name: Generate release documentation
+      run: |
+        echo "📚 Generating release documentation..."
+        mkdir -p docs/releases
+
+        cat > docs/releases/v${{ needs.determine-release.outputs.next-version }}.md << EOF
+        # Release v${{ needs.determine-release.outputs.next-version }}
+
+        **Release Date:** $(date -u +%Y-%m-%d)
+        **Release Type:** ${{ needs.determine-release.outputs.release-type }}
+        **Commit:** ${{ github.sha }}
+
+        ## Installation
+
+        \`\`\`bash
+        # Download and extract the release
+        curl -L -o prismatic-v${{ needs.determine-release.outputs.next-version }}.tar.gz \\
+          https://github.com/prismatic/prismatic-platform/releases/download/v${{ needs.determine-release.outputs.next-version }}/prismatic-v${{ needs.determine-release.outputs.next-version }}.tar.gz
+
+        tar -xzf prismatic-v${{ needs.determine-release.outputs.next-version }}.tar.gz
+        cd prismatic
+        ./bin/prismatic start
+        \`\`\`
+
+        ## Migration Notes
+
+        - Ensure Elixir ${{ env.ELIXIR_VERSION }}+ is installed
+        - Ensure OTP ${{ env.OTP_VERSION }}+ is installed
+        - Review CHANGELOG.md for breaking changes
+
+        ## Verification
+
+        \`\`\`bash
+        # Verify the installation
+        ./bin/prismatic eval "IO.puts('Release v${{ needs.determine-release.outputs.next-version }} is running')"
+        \`\`\`
+        EOF
+
+        echo "✅ Release documentation generated"
+
+    - name: Update Docker images
+      run: |
+        echo "🐳 Triggering Docker image builds..."
+        # This would trigger Docker image builds for the new version
+        echo "✅ Docker builds triggered (placeholder)"
+
+    - name: Notify stakeholders
+      run: |
+        echo "📢 Preparing release notifications..."
+
+        echo "Release v${{ needs.determine-release.outputs.next-version }} is now available!"
+        echo "🔗 Release URL: https://github.com/prismatic/prismatic-platform/releases/tag/v${{ needs.determine-release.outputs.next-version }}"
+        echo "📝 Changelog: https://github.com/prismatic/prismatic-platform/blob/main/CHANGELOG.md"
+
+        # This would send notifications to Slack, Discord, email, etc.
+        echo "✅ Stakeholder notifications sent (placeholder)"
+
+  failure-notification:
+    name: Release Failure Notification
+    runs-on: ubuntu-latest
+    needs: [determine-release, pre-release-tests, generate-changelog, create-release]
+    if: |
+      always() &&
+      needs.determine-release.outputs.should-release == 'true' &&
+      (needs.pre-release-tests.result == 'failure' ||
+       needs.generate-changelog.result == 'failure' ||
+       needs.create-release.result == 'failure')
+
+    steps:
+    - name: Release failure notification
+      run: |
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        echo "❌ PRISMATIC PLATFORM RELEASE: FAILED"
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        echo "🚨 Release v${{ needs.determine-release.outputs.next-version }} failed"
+        echo "📋 Check job logs for detailed failure information"
+        echo ""
+        echo "Failed Jobs:"
+        echo "- Pre-release tests: ${{ needs.pre-release-tests.result }}"
+        echo "- Changelog generation: ${{ needs.generate-changelog.result }}"
+        echo "- Release creation: ${{ needs.create-release.result }}"
+        echo ""
+        echo "🛠️ Manual intervention required"
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+  success-notification:
+    name: Release Success Notification
+    runs-on: ubuntu-latest
+    needs: [determine-release, create-release, post-release-actions]
+    if: |
+      needs.determine-release.outputs.should-release == 'true' &&
+      needs.create-release.result == 'success' &&
+      needs.post-release-actions.result == 'success'
+
+    steps:
+    - name: Release success notification
+      run: |
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        echo "🎉 PRISMATIC PLATFORM RELEASE: SUCCESS"
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        echo "📦 Version: v${{ needs.determine-release.outputs.next-version }}"
+        echo "🏷️ Type: ${{ needs.determine-release.outputs.release-type }}"
+        echo "📅 Released: $(date -u)"
+        echo ""
+        echo "🔗 GitHub Release: https://github.com/prismatic/prismatic-platform/releases/tag/v${{ needs.determine-release.outputs.next-version }}"
+        echo "📚 Documentation: https://github.com/prismatic/prismatic-platform/blob/main/docs/releases/v${{ needs.determine-release.outputs.next-version }}.md"
+        echo "📝 Changelog: https://github.com/prismatic/prismatic-platform/blob/main/CHANGELOG.md"
+        echo ""
+        echo "✅ All release processes completed successfully"
+        echo "🚀 Ready for deployment"
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"

@@ -1,0 +1,265 @@
+# Universal Evolution Workflow
+# Living AIAD ecosystem evolution - works on any LLM provider
+# UWDS v1.0.0 compliant
+
+uwds_version: "1.0.0"
+
+workflow:
+  id: "evolve"
+  name: "Universal Evolution Workflow"
+  classification: "P1-CRITICAL"
+  version: "1.0.0"
+  description: |
+    Living evolution workflow that analyzes platform quality state,
+    identifies improvement opportunities, and executes systematic
+    quality debt elimination. Works across all LLM providers.
+  trigger:
+    type: "command"
+    command: "/evolve"
+
+knowledge_requirements:
+  mandatory:
+    - chunk_id: "quality-requirements"
+      path: ".aiad/knowledge-chunks/quality-requirements.chunk.yaml"
+      purpose: "Quality gates and QDP enforcement rules"
+
+    - chunk_id: "platform-core-rules"
+      path: ".aiad/knowledge-chunks/platform-core-rules.chunk.yaml"
+      purpose: "Core platform requirements"
+
+  optional:
+    - chunk_id: "agent-registry-summary"
+      path: ".aiad/knowledge-chunks/agent-registry-summary.chunk.yaml"
+      condition: "mode == 'full'"
+
+phases:
+  - id: "phase-0"
+    name: "Mode Selection"
+    description: "Determine evolution mode based on parameters"
+    timeout_ms: 1000
+    actions:
+      - type: "conditional"
+        condition: "params.mode == 'analyze'"
+        params:
+          then:
+            type: "generate-output"
+            params:
+              template: "Running in ANALYZE mode - quality assessment only"
+            output_var: "EVOLUTION_MODE"
+
+      - type: "conditional"
+        condition: "params.mode != 'analyze'"
+        params:
+          then:
+            type: "generate-output"
+            params:
+              template: "Running in FULL mode - analysis + elimination"
+            output_var: "EVOLUTION_MODE"
+
+  - id: "phase-1"
+    name: "Quality State Analysis"
+    description: "Analyze current platform quality metrics"
+    timeout_ms: 60000
+    actions:
+      - type: "execute-command"
+        description: "Run quality gates analysis"
+        params:
+          command: "mix quality.gates 2>&1 || echo 'Quality gates not available'"
+          timeout_ms: 45000
+        output_var: "QUALITY_GATES_OUTPUT"
+
+      - type: "execute-command"
+        description: "Count compilation warnings"
+        params:
+          command: "mix compile --warnings-as-errors --force 2>&1 | grep -c 'warning:' || echo '0'"
+          timeout_ms: 30000
+        output_var: "WARNING_COUNT"
+
+      - type: "execute-command"
+        description: "Run Credo analysis"
+        params:
+          command: "mix credo --strict 2>&1 | tail -20 || echo 'Credo not available'"
+          timeout_ms: 30000
+        output_var: "CREDO_OUTPUT"
+
+  - id: "phase-2"
+    name: "QDP Calculation"
+    description: "Calculate total Quality Debt Points"
+    timeout_ms: 5000
+    actions:
+      - type: "execute-command"
+        description: "Count TODOs without tickets"
+        params:
+          command: "grep -rn '# TODO' apps/ --include='*.ex' --include='*.exs' 2>/dev/null | grep -v 'PLAT-' | wc -l | tr -d ' '"
+        output_var: "TODO_NO_TICKET_COUNT"
+
+      - type: "execute-command"
+        description: "Count TODOs with tickets"
+        params:
+          command: "grep -rn '# TODO.*PLAT-' apps/ --include='*.ex' --include='*.exs' 2>/dev/null | wc -l | tr -d ' '"
+        output_var: "TODO_WITH_TICKET_COUNT"
+
+      - type: "generate-output"
+        description: "Calculate total QDP"
+        params:
+          template: |
+            ## Quality Debt Points Calculation
+
+            **TODO Points**:
+            - TODOs without ticket: ${TODO_NO_TICKET_COUNT} × 2 = ${TODO_NO_TICKET_COUNT * 2} QDP
+            - TODOs with ticket: ${TODO_WITH_TICKET_COUNT} × 1 = ${TODO_WITH_TICKET_COUNT} QDP
+            - **TODO Total**: ${(TODO_NO_TICKET_COUNT * 2) + TODO_WITH_TICKET_COUNT} QDP
+
+            **Static Analysis Points**:
+            - Compilation warnings: ${WARNING_COUNT} (see quality gates for details)
+            - Credo violations: (see Credo output)
+
+            **Current Phase**: ${determine_phase(TOTAL_QDP)}
+            **Session Quota**: ${determine_quota(TOTAL_QDP)} QDP
+        output_var: "QDP_REPORT"
+
+  - id: "phase-3"
+    name: "Improvement Identification"
+    description: "Identify specific improvement targets"
+    timeout_ms: 30000
+    actions:
+      - type: "execute-command"
+        description: "Find unsafe map access patterns"
+        params:
+          command: "grep -rn 'Map.get(' apps/ --include='*.ex' 2>/dev/null | head -10 || echo 'None found'"
+        output_var: "UNSAFE_MAP_ACCESS"
+
+      - type: "execute-command"
+        description: "Find missing @impl annotations"
+        params:
+          command: "mix quality.impl_coverage 2>&1 | head -20 || echo 'Check not available'"
+        output_var: "IMPL_COVERAGE"
+
+      - type: "execute-command"
+        description: "Find timing pattern violations"
+        params:
+          command: "grep -rn 'Process.sleep' apps/*/lib/ --include='*.ex' 2>/dev/null | head -10 || echo 'None found'"
+        output_var: "TIMING_VIOLATIONS"
+
+  - id: "phase-4"
+    name: "Evolution Report Generation"
+    description: "Generate comprehensive evolution report"
+    timeout_ms: 5000
+    actions:
+      - type: "generate-output"
+        description: "Create evolution report"
+        params:
+          template: |
+            # Evolution Analysis Report
+
+            **Generated**: ${timestamp()}
+            **Provider**: ${PROVIDER}
+            **Mode**: ${EVOLUTION_MODE}
+
+            ---
+
+            ## Quality State Summary
+
+            ### Compilation
+            - **Warnings**: ${WARNING_COUNT}
+            - **Status**: ${WARNING_COUNT == '0' ? '✅ PERFECT' : '⚠️ Needs attention'}
+
+            ### Credo Analysis
+            ```
+            ${CREDO_OUTPUT}
+            ```
+
+            ### Quality Gates
+            ```
+            ${QUALITY_GATES_OUTPUT}
+            ```
+
+            ---
+
+            ${QDP_REPORT}
+
+            ---
+
+            ## Improvement Targets
+
+            ### Unsafe Map Access
+            ${UNSAFE_MAP_ACCESS}
+
+            ### @impl Coverage
+            ${IMPL_COVERAGE}
+
+            ### Timing Patterns
+            ${TIMING_VIOLATIONS}
+
+            ---
+
+            ## Recommended Actions
+
+            1. **High Priority**: Address compilation warnings (${WARNING_COUNT} remaining)
+            2. **Medium Priority**: Fix Credo violations
+            3. **Standard**: Add missing @impl annotations
+            4. **Low Priority**: Refactor unsafe map access patterns
+
+            ---
+
+            **Ready for directive.**
+        output_var: "EVOLUTION_REPORT"
+
+      - type: "display-message"
+        description: "Display evolution report"
+        params:
+          message: "${EVOLUTION_REPORT}"
+          format: "markdown"
+
+  - id: "phase-5"
+    name: "Conditional Elimination"
+    description: "Execute elimination if in full mode"
+    timeout_ms: 0
+    actions:
+      - type: "conditional"
+        condition: "params.mode != 'analyze'"
+        params:
+          then:
+            type: "await-input"
+            params:
+              prompt: |
+                Evolution analysis complete. Ready to execute elimination phase.
+
+                Options:
+                - Type 'proceed' to begin QDP elimination
+                - Type 'skip' to end without changes
+                - Specify targets: 'eliminate todos' or 'eliminate credo'
+
+outputs:
+  required:
+    - name: "EVOLUTION_REPORT"
+      type: "text"
+      description: "Complete evolution analysis report"
+    - name: "QDP_REPORT"
+      type: "text"
+      description: "QDP calculation breakdown"
+
+  optional:
+    - name: "WARNING_COUNT"
+      type: "text"
+    - name: "CREDO_OUTPUT"
+      type: "text"
+    - name: "QUALITY_GATES_OUTPUT"
+      type: "text"
+
+provider_hints:
+  claude:
+    tool_mapping:
+      execute-command: "Bash"
+    optimizations:
+      parallel_analysis: true
+
+  gemini:
+    tool_mapping:
+      execute-command: "code_execution"
+    limitations:
+      max_command_output: 10000
+
+  zed:
+    tool_mapping:
+      execute-command: "terminal.execute"

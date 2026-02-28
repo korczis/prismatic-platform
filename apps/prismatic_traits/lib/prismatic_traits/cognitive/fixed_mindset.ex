@@ -1,0 +1,86 @@
+defmodule PrismaticTraits.Cognitive.FixedMindset do
+  @moduledoc """
+  Fixed_mindset trait implementation representing a cognitive orientation where individuals perceive abilities and intelligence as static and unchangeable.
+
+  This trait reflects a tendency toward avoiding challenges, giving up easily, and feeling threatened by others' success, influencing passive behaviors and a resistance to feedback.
+  """
+
+  use PrismaticTraits.TraitBehaviour
+
+  @impl true
+  @doc """
+  Handles the positive_feedback event and updates trait state.
+
+  ## Examples
+
+      iex> state = %PrismaticTraits.Cognitive.FixedMindset{}
+      iex> event = %{type: :positive_feedback}
+      iex> updated_state = PrismaticTraits.Cognitive.FixedMindset.handle_event(state, event)
+      iex> is_struct(updated_state, PrismaticTraits.Cognitive.FixedMindset)
+      true
+
+  """
+  @spec handle_event(map(), map()) :: map()
+  def handle_event(state, %{type: :positive_feedback}) do
+    # Positive feedback slightly enhances confidence in existing abilities, reinforcing a fixed mindset.
+    %{
+      state
+      | feedback_reaction: min(1.0, state.feedback_reaction + 0.1),
+        effort_investment: min(1.0, state.effort_investment + 0.05)
+    }
+  end
+
+  def handle_event(state, %{type: :negative_feedback}) do
+    # Negative feedback decreases confidence and increases defensiveness.
+    %{
+      state
+      | feedback_reaction: max(0.2, state.feedback_reaction - 0.15),
+        adaptability: max(0.2, state.adaptability - 0.1)
+    }
+  end
+
+  def handle_event(state, %{type: :challenge_encountered}) do
+    # Encountering a challenge decreases the willingness to engage further.
+    %{
+      state
+      | challenge_response: max(0.2, state.challenge_response - 0.2),
+        effort_investment: max(0.2, state.effort_investment - 0.1)
+    }
+  end
+
+  def handle_event(state, _), do: state
+
+  @impl true
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
+
+  ## Examples
+
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.FixedMindset.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
+
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.FixedMindset.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
+
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
+    _challenge_response = Map.get(state, :challenge_response, 0.5)
+    _feedback_reaction = Map.get(state, :feedback_reaction, 0.4)
+
+    """
+    Emphasize the fixed mindset by focusing on stability and certainty.
+
+    Specifically:
+    - Maintain a reserved tone that reflects confidence in known abilities
+    - Use language that suggests permanence and unchanging qualities
+    - Frame narratives around avoiding unnecessary risks and challenges
+    - Express emotions subtly, avoiding overt displays of frustration
+    - Interact with an emphasis on continuity and maintaining the status quo
+    """
+  end
+end

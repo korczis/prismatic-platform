@@ -1,0 +1,153 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "RVE Command Schema",
+  "description": "Schema for secure, auditable RVE API commands",
+  "type": "object",
+  "required": [
+    "id",
+    "created_by",
+    "created_at",
+    "intent",
+    "priority",
+    "target",
+    "payload",
+    "dry_run",
+    "policy_tags",
+    "approval",
+    "audit_meta"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique command identifier"
+    },
+    "created_by": {
+      "type": "string",
+      "description": "Operator ID or assistant identifier"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO8601 timestamp when command was created"
+    },
+    "intent": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$",
+      "description": "Short label identifying command type (e.g., 'rve.generate_report')"
+    },
+    "priority": {
+      "type": "string",
+      "enum": ["low", "medium", "high", "critical"],
+      "description": "Command priority level affecting approval requirements"
+    },
+    "target": {
+      "type": "object",
+      "required": ["service", "endpoint", "method"],
+      "properties": {
+        "service": {
+          "type": "string",
+          "enum": ["rve"],
+          "description": "Target service identifier"
+        },
+        "endpoint": {
+          "type": "string",
+          "pattern": "^/v[0-9]+/.*",
+          "description": "API endpoint path"
+        },
+        "method": {
+          "type": "string",
+          "enum": ["GET", "POST", "PUT", "DELETE", "PATCH"],
+          "description": "HTTP method"
+        }
+      },
+      "additionalProperties": false
+    },
+    "payload": {
+      "type": "object",
+      "description": "Request payload (PII must be pseudonymized)"
+    },
+    "dry_run": {
+      "type": "boolean",
+      "description": "Whether this is a dry run (default true for new commands)"
+    },
+    "policy_tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "osint",
+          "no-pii",
+          "pii-check",
+          "consent-check",
+          "safe",
+          "public-records",
+          "legal-review",
+          "compliance-required"
+        ]
+      },
+      "minItems": 1,
+      "description": "Policy tags for compliance and approval routing"
+    },
+    "approval": {
+      "type": "object",
+      "required": ["required", "approved_by", "approved_at", "signature"],
+      "properties": {
+        "required": {
+          "type": "boolean",
+          "description": "Whether approval is required"
+        },
+        "approved_by": {
+          "type": ["string", "null"],
+          "description": "Approver identifier"
+        },
+        "approved_at": {
+          "type": ["string", "null"],
+          "format": "date-time",
+          "description": "ISO8601 approval timestamp"
+        },
+        "signature": {
+          "type": ["string", "null"],
+          "description": "Cryptographic signature of approval"
+        }
+      },
+      "additionalProperties": false
+    },
+    "audit_meta": {
+      "type": "object",
+      "required": ["correlation_id", "ttl_seconds", "replay_seed"],
+      "properties": {
+        "correlation_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Correlation ID for tracing"
+        },
+        "ttl_seconds": {
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 86400,
+          "description": "Command time-to-live in seconds"
+        },
+        "replay_seed": {
+          "type": "string",
+          "description": "Deterministic seed for replay"
+        }
+      },
+      "additionalProperties": false
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "PREPARED",
+        "AWAITING_APPROVAL",
+        "APPROVED",
+        "EXECUTING",
+        "EXECUTED",
+        "FAILED",
+        "REPLAYED"
+      ],
+      "description": "Current command status (updated by system)"
+    }
+  },
+  "additionalProperties": false
+}

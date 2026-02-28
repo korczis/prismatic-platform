@@ -1,0 +1,89 @@
+name: osint_investigation
+version: "1.0.0"
+description: "Complete OSINT investigation workflow with parallel collection and risk assessment"
+timeout_ms: 300000
+
+jobs:
+  - id: dns_lookup
+    agent: osint-dns-specialist
+    inputs:
+      domain: "{{ workflow.params.target }}"
+      query_types: ["A", "AAAA", "MX", "NS", "TXT"]
+    timeout_ms: 30000
+    retry:
+      max_attempts: 3
+      backoff_ms: 1000
+      backoff_strategy: exponential
+
+  - id: whois_query
+    agent: osint-whois-specialist
+    depends_on: []
+    inputs:
+      domain: "{{ workflow.params.target }}"
+      include_history: true
+    timeout_ms: 30000
+    retry:
+      max_attempts: 3
+      backoff_ms: 1000
+      backoff_strategy: exponential
+
+  - id: ssl_certificate
+    agent: osint-ssl-specialist
+    depends_on: [dns_lookup]
+    inputs:
+      domain: "{{ workflow.params.target }}"
+      port: 443
+      verify_chain: true
+    timeout_ms: 20000
+
+  - id: subdomain_enumeration
+    agent: osint-subdomain-specialist
+    depends_on: [dns_lookup]
+    inputs:
+      domain: "{{ workflow.params.target }}"
+      wordlist: "common"
+      depth: 2
+    timeout_ms: 60000
+
+  - id: email_intelligence
+    agent: email-intelligence-specialist
+    depends_on: []
+    inputs:
+      email: "{{ workflow.params.email }}"
+      check_breaches: true
+      check_reputation: true
+    timeout_ms: 45000
+    condition:
+      type: if
+      expression: "workflow.params.email != nil"
+
+  - id: risk_assessment
+    agent: risk-intelligence-commander
+    depends_on: [dns_lookup, whois_query, ssl_certificate, subdomain_enumeration]
+    inputs:
+      dns_data: "{{ jobs.dns_lookup.output }}"
+      whois_data: "{{ jobs.whois_query.output }}"
+      ssl_data: "{{ jobs.ssl_certificate.output }}"
+      subdomain_data: "{{ jobs.subdomain_enumeration.output }}"
+    timeout_ms: 30000
+
+  - id: report_synthesis
+    agent: report-synthesis-specialist
+    depends_on: [risk_assessment]
+    inputs:
+      risk_assessment: "{{ jobs.risk_assessment.output }}"
+      all_findings: "{{ jobs.*.output }}"
+    timeout_ms: 20000
+
+parallel:
+  - group: osint_collection
+    jobs: [dns_lookup, whois_query, email_intelligence]
+    strategy: wait_all
+
+  - group: subdomain_and_ssl
+    jobs: [ssl_certificate, subdomain_enumeration]
+    strategy: wait_all
+
+error_handling:
+  strategy: continue_on_error
+  max_failures: 2

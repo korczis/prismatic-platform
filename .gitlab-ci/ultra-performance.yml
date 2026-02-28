@@ -1,0 +1,59 @@
+# =============================================================================
+# Ultra Performance Monitoring - GitLab CI/CD
+# =============================================================================
+# High-performance monitoring with sub-250ms page load validation
+# Combines performance regression detection with production health checks
+# =============================================================================
+
+# Performance regression detection
+performance:regression:
+  stage: verify
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache curl jq bc
+  script:
+    - echo "Checking production performance..."
+    - |
+      ENDPOINT="https://${FLY_APP_NAME:-prismatic-prod}.fly.dev"
+      for i in $(seq 1 5); do
+        START_TIME=$(date +%s%3N)
+        HTTP_CODE=$(curl -w "%{http_code}" -s -o /dev/null --max-time 10 "$ENDPOINT" || echo "000")
+        END_TIME=$(date +%s%3N)
+        RESPONSE_TIME=$((END_TIME - START_TIME))
+
+        echo "Attempt $i: HTTP $HTTP_CODE, ${RESPONSE_TIME}ms"
+
+        if [ "$HTTP_CODE" = "200" ] && [ "$RESPONSE_TIME" -lt 250 ]; then
+          echo "✅ Performance check passed: ${RESPONSE_TIME}ms < 250ms"
+          exit 0
+        fi
+        sleep 2
+      done
+      echo "❌ Performance check failed: exceeds 250ms threshold"
+      exit 1
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "web"
+  allow_failure: true
+
+# Health monitoring job
+performance:health:
+  stage: verify
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache curl jq
+  script:
+    - echo "Checking application health..."
+    - |
+      HEALTH_URL="https://${FLY_APP_NAME:-prismatic-prod}.fly.dev/health"
+      if curl -f -s "$HEALTH_URL" > /tmp/health.json; then
+        echo "✅ Health check passed"
+        cat /tmp/health.json
+      else
+        echo "❌ Health check failed"
+        exit 1
+      fi
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "web"
+  allow_failure: true

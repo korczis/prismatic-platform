@@ -1,0 +1,80 @@
+# Learning Path Designer
+<!-- livebook:{"persist_outputs":true} -->
+**Domain**: Academy & Learning | **Difficulty**: Intermediate
+**Use Case**: Design and visualize personalized learning paths | **Estimated Time**: 25-30 minutes
+
+## Setup
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+```elixir
+track = Kino.Input.select("Learning Track", [
+  {"OSINT Analyst", :osint}, {"Security Engineer", :security},
+  {"Platform Developer", :platform}, {"Data Scientist", :data}
+], default: :osint)
+level = Kino.Input.select("Current Level", [{"Beginner", :beginner}, {"Intermediate", :intermediate}, {"Advanced", :advanced}], default: :beginner)
+generate = Kino.Control.button("Generate Learning Path")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+progress_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Learning Path Progress",
+  "width" => 600, "height" => 250,
+  "mark" => %{"type" => "bar"},
+  "encoding" => %{
+    "x" => %{"field" => "progress", "type" => "quantitative", "scale" => %{"domain" => [0, 100]}, "title" => "Completion (%)"},
+    "y" => %{"field" => "module", "type" => "nominal", "sort" => "-x"},
+    "color" => %{"condition" => %{"test" => "datum.progress >= 100", "value" => "#10B981"}, "value" => "#6366F1"}
+  }
+})
+
+Kino.Layout.grid([[track, level], [generate], [status], [progress_chart], [results_frame]], columns: 2)
+```
+
+```elixir
+Kino.listen(generate, fn _event ->
+  t = Kino.Input.read(track)
+  l = Kino.Input.read(level)
+
+  modules = case t do
+    :osint -> [
+      %{module: "OSINT Fundamentals", difficulty: "Beginner", duration_min: 45, progress: 100, topics: 8},
+      %{module: "Signal Synthesis (GRACE)", difficulty: "Intermediate", duration_min: 60, progress: 75, topics: 12},
+      %{module: "Social Media OSINT", difficulty: "Intermediate", duration_min: 50, progress: 40, topics: 10},
+      %{module: "Threat Intelligence", difficulty: "Advanced", duration_min: 90, progress: 10, topics: 15},
+      %{module: "Dark Web Monitoring", difficulty: "Expert", duration_min: 120, progress: 0, topics: 8}
+    ]
+    :security -> [
+      %{module: "Security Basics", difficulty: "Beginner", duration_min: 30, progress: 100, topics: 6},
+      %{module: "OWASP Top 10", difficulty: "Intermediate", duration_min: 60, progress: 85, topics: 10},
+      %{module: "Threat Hunting (HUNTER)", difficulty: "Advanced", duration_min: 90, progress: 30, topics: 14},
+      %{module: "Penetration Testing", difficulty: "Expert", duration_min: 120, progress: 0, topics: 12},
+      %{module: "Incident Response", difficulty: "Expert", duration_min: 90, progress: 0, topics: 8}
+    ]
+    _ -> [
+      %{module: "Platform Overview", difficulty: "Beginner", duration_min: 30, progress: 100, topics: 5},
+      %{module: "Elixir/OTP Patterns", difficulty: "Intermediate", duration_min: 60, progress: 60, topics: 12},
+      %{module: "LiveView Development", difficulty: "Intermediate", duration_min: 75, progress: 25, topics: 10},
+      %{module: "Agent Architecture", difficulty: "Advanced", duration_min: 90, progress: 0, topics: 15},
+      %{module: "Platform Internals", difficulty: "Expert", duration_min: 120, progress: 0, topics: 18}
+    ]
+  end
+
+  Enum.each(modules, &Kino.VegaLite.push(progress_chart, &1))
+  total_topics = modules |> Enum.map(& &1.topics) |> Enum.sum()
+  completed = Enum.count(modules, & &1.progress >= 100)
+
+  Kino.Frame.render(status, Kino.Markdown.new("**#{t} Track** (#{l}) | #{completed}/#{length(modules)} modules complete | #{total_topics} topics"))
+  Kino.Frame.render(results_frame, Kino.DataTable.new(modules, name: "Learning Modules"))
+end)
+:ok
+```
+
+## Related Resources
+- [Topic Registry Explorer](02_topic_registry_explorer.livemd) | [Progress Tracker](04_progress_tracker.livemd)
+- **Glossary**: Learning Path, Module, Track, Curriculum, Competency
+
+---
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content={get_csrf_token()} />
+    <.live_title default="Prismatic Platform - Enterprise AI Orchestration">
+      {assigns[:page_title]}
+    </.live_title>
+    
+<!-- SEO Meta Tags -->
+    <meta
+      name="description"
+      content={
+        assigns[:meta_description] ||
+          "CFO-grade cyber risk quantification. Turn external exposure into auditable risk scores. 127 OSINT sources, behavioral anomaly detection, NIS2/ZKB/SOC 2 compliance."
+      }
+    />
+    <meta
+      name="keywords"
+      content="cyber risk quantification, EASM, external attack surface, OSINT, NIS2 compliance, ZKB, SOC 2, security ratings, due diligence, risk scoring, audit trail"
+    />
+    <meta name="author" content="Prismatic Platform" />
+    <meta name="theme-color" content="#030712" />
+    
+<!-- Open Graph Tags -->
+    <meta
+      property="og:title"
+      content={assigns[:og_title] || "Prismatic - CFO-Grade Cyber Risk Quantification"}
+    />
+    <meta
+      property="og:description"
+      content={
+        assigns[:og_description] ||
+          "Turn external exposure into auditable risk scores your board can act on. 127 OSINT sources, NIS2/ZKB/SOC 2 compliance."
+      }
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Prismatic Platform" />
+    <meta property="og:locale" content="en_US" />
+    <meta
+      property="og:url"
+      content={assigns[:og_url] || PrismaticWeb.Endpoint.url()}
+    />
+    <meta
+      property="og:image"
+      content={assigns[:og_image] || PrismaticWeb.Endpoint.url() <> "/images/og-prismatic.png"}
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    
+<!-- Twitter Card Tags -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content={assigns[:og_title] || "Prismatic - CFO-Grade Cyber Risk Quantification"}
+    />
+    <meta
+      name="twitter:description"
+      content={
+        assigns[:og_description] ||
+          "Turn external exposure into auditable risk scores. 127 OSINT sources, NIS2/ZKB/SOC 2 compliance."
+      }
+    />
+    <meta
+      name="twitter:image"
+      content={assigns[:og_image] || PrismaticWeb.Endpoint.url() <> "/images/og-prismatic.png"}
+    />
+    
+<!-- Canonical URL -->
+    <link rel="canonical" href={assigns[:og_url] || PrismaticWeb.Endpoint.url()} />
+    
+<!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      <%= raw(Jason.encode!(%{
+        "@context" => "https://schema.org",
+        "@type" => "SoftwareApplication",
+        "name" => "Prismatic",
+        "applicationCategory" => "SecurityApplication",
+        "description" => assigns[:meta_description] || "CFO-grade cyber risk quantification platform",
+        "operatingSystem" => "Web",
+        "offers" => %{
+          "@type" => "Offer",
+          "category" => "Enterprise"
+        }
+      })) %>
+    </script>
+    
+<!-- Preload critical assets -->
+    <link rel="preload" href={~p"/assets/app.css"} as="style" />
+    <link rel="preload" href={~p"/assets/app.js"} as="script" />
+
+    <link phx-track-static rel="stylesheet" href={~p"/assets/app.css"} />
+    <script defer phx-track-static src={~p"/assets/app.js"}>
+    </script>
+  </head>
+  <body class="bg-gray-950 text-white antialiased">
+    <%!-- Top navbar for all pages (no hamburger since no sidebar on landing) --%>
+    <.main_navbar
+      current_page={Map.get(assigns, :current_page)}
+      current_user={Map.get(assigns, :current_user)}
+      show_hamburger={false}
+    />
+    <%!-- Spacer for fixed navbar (h-16 matches nav height) --%>
+    <div class="h-16"></div>
+    
+<!-- Main Content Area (full width, no container, no sidebar) -->
+    <main>
+      {@inner_content}
+    </main>
+  </body>
+</html>

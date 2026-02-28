@@ -1,0 +1,1 @@
+../../.aiad/commands/presales-price.cmd.md

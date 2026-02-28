@@ -1,0 +1,130 @@
+# =============================================================================
+# Prismatic Platform - Ollama Local LLM Service (Fly.io)
+# =============================================================================
+# Deploy: fly deploy --config fly.ollama.toml --app prismatic-ollama
+# Purpose: Local LLM inference for cost-optimized AI operations
+#
+# ARCHER SUPREME - STEP 1: LOCAL LLM PRODUCTION DEPLOYMENT
+# Date: 2026-01-21
+# Classification: PRODUCTION INFRASTRUCTURE
+#
+# Features:
+# - GPU-accelerated inference (L40S or A100)
+# - Persistent model storage
+# - Internal network communication
+# - Health monitoring with auto-recovery
+# - Multi-model support (qwen3-coder, gpt-oss:20b, deepseek-coder)
+# =============================================================================
+
+app = 'prismatic-ollama'
+primary_region = 'fra'
+kill_signal = 'SIGTERM'
+kill_timeout = '60s'
+
+[build]
+  image = 'ollama/ollama:latest'
+
+[deploy]
+  strategy = 'rolling'
+  wait_timeout = '10m'
+
+[env]
+  # Ollama Configuration
+  OLLAMA_HOST = '0.0.0.0'
+  OLLAMA_KEEP_ALIVE = '24h'
+  OLLAMA_NUM_PARALLEL = '4'
+  OLLAMA_MAX_LOADED_MODELS = '3'
+  OLLAMA_FLASH_ATTENTION = '1'
+
+  # Performance Tuning
+  OLLAMA_DEBUG = 'false'
+  OLLAMA_RUNNERS_DIR = '/app/.ollama/runners'
+
+  # Model Defaults
+  OLLAMA_DEFAULT_MODEL = 'qwen3:8b'
+
+# Persistent volume for model storage
+[[mounts]]
+  source = 'ollama_models'
+  destination = '/root/.ollama'
+  initial_size = '50gb'
+
+# HTTP service for API access
+[http_service]
+  internal_port = 11434
+  force_https = false
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ['app']
+
+  [http_service.concurrency]
+    type = 'connections'
+    hard_limit = 100
+    soft_limit = 50
+
+  # Liveness check - verify Ollama is responding
+  [[http_service.checks]]
+    interval = '30s'
+    timeout = '10s'
+    grace_period = '300s'
+    method = 'GET'
+    path = '/api/tags'
+    protocol = 'http'
+
+  # Readiness check - verify models are loaded
+  [[http_service.checks]]
+    interval = '60s'
+    timeout = '30s'
+    grace_period = '600s'
+    method = 'GET'
+    path = '/api/tags'
+    protocol = 'http'
+
+[processes]
+  app = '/bin/ollama serve'
+
+# GPU-enabled machine configuration
+# Options: a100-40gb, a100-80gb, l40s
+# Using L40S for cost-effective production inference
+[[vm]]
+  memory = '16gb'
+  cpu_kind = 'performance'
+  cpus = 4
+  gpu_kind = 'l40s'
+  gpus = 1
+
+# =============================================================================
+# DEPLOYMENT NOTES
+# =============================================================================
+#
+# 1. INITIAL SETUP:
+#    fly apps create prismatic-ollama
+#    fly volumes create ollama_models --region fra --size 50 --app prismatic-ollama
+#    fly deploy --config fly.ollama.toml --app prismatic-ollama
+#
+# 2. MODEL INSTALLATION (after deployment):
+#    fly ssh console --app prismatic-ollama
+#    ollama pull qwen3:8b
+#    ollama pull deepseek-coder:6.7b
+#    ollama pull nomic-embed-text
+#
+# 3. INTERNAL ACCESS (from prismatic-staging/production):
+#    OLLAMA_BASE_URL=http://prismatic-ollama.internal:11434
+#
+# 4. EXTERNAL ACCESS (for testing):
+#    fly proxy 11434:11434 --app prismatic-ollama
+#    curl http://localhost:11434/api/tags
+#
+# 5. GPU AVAILABILITY:
+#    - L40S: fra, ord, sjc
+#    - A100-40GB: ord, sjc
+#    - A100-80GB: ord
+#    Check: fly platform vm-sizes
+#
+# 6. COST OPTIMIZATION:
+#    - L40S ~$2.50/hr (recommended for production)
+#    - A100-40GB ~$3.50/hr (for larger models)
+#    - Consider auto_stop_machines for dev/staging
+#
+# =============================================================================

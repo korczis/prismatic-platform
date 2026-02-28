@@ -1,0 +1,171 @@
+name: Site Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Zola
+        uses: taiki-e/install-action@v2
+        with:
+          tool: zola@0.19.2
+
+      - name: Build site
+        run: zola build
+
+      - name: Verify build output
+        run: |
+          echo "=== Build Output Verification ==="
+
+          # Count total HTML pages
+          total_pages=$(find public -name "index.html" | wc -l)
+          echo "Total HTML pages: $total_pages"
+
+          # Verify minimum page count (sections + pages)
+          if [ "$total_pages" -lt 40 ]; then
+            echo "ERROR: Expected at least 40 pages, found $total_pages"
+            exit 1
+          fi
+
+          # Verify all required sections exist
+          required_sections="agents apps architecture capabilities osint teams"
+          for section in $required_sections; do
+            if [ ! -d "public/$section" ]; then
+              echo "ERROR: Missing section: $section"
+              exit 1
+            fi
+            echo "OK: Section /$section/ exists"
+          done
+
+          # Verify section index pages
+          for section in $required_sections; do
+            if [ ! -f "public/$section/index.html" ]; then
+              echo "ERROR: Missing index for section: $section"
+              exit 1
+            fi
+            echo "OK: /$section/index.html exists"
+          done
+
+          echo ""
+          echo "=== Section Page Counts ==="
+          for section in $required_sections; do
+            count=$(find "public/$section" -name "index.html" | wc -l)
+            echo "$section: $count pages"
+          done
+
+          echo ""
+          echo "Build verification PASSED"
+
+      - name: Validate HTML structure
+        run: |
+          echo "=== HTML Structure Validation ==="
+
+          # Check homepage has required elements
+          if ! grep -q "Prismatic Platform" public/index.html; then
+            echo "ERROR: Homepage missing title"
+            exit 1
+          fi
+          echo "OK: Homepage has title"
+
+          if ! grep -q "tailwindcss" public/index.html; then
+            echo "ERROR: Homepage missing Tailwind CSS"
+            exit 1
+          fi
+          echo "OK: Tailwind CSS loaded"
+
+          if ! grep -q "flowbite" public/index.html; then
+            echo "ERROR: Homepage missing Flowbite"
+            exit 1
+          fi
+          echo "OK: Flowbite loaded"
+
+          if ! grep -q "alpinejs" public/index.html; then
+            echo "ERROR: Homepage missing Alpine.js"
+            exit 1
+          fi
+          echo "OK: Alpine.js loaded"
+
+          # Check dark mode support
+          if ! grep -q "dark:" public/index.html; then
+            echo "ERROR: Missing dark mode classes"
+            exit 1
+          fi
+          echo "OK: Dark mode classes present"
+
+          echo ""
+          echo "HTML structure validation PASSED"
+
+      - name: Verify navigation links
+        run: |
+          echo "=== Navigation Link Verification ==="
+
+          # Check key navigation links exist in homepage
+          links="/agents/ /architecture/ /teams/ /osint/ /apps/"
+          for link in $links; do
+            if ! grep -q "href=\".*$link\"" public/index.html; then
+              echo "WARNING: Navigation link $link may be missing from homepage"
+            else
+              echo "OK: Link to $link found"
+            fi
+          done
+
+          echo ""
+          echo "Navigation verification PASSED"
+
+      - name: Validate SEO elements
+        run: |
+          echo "=== SEO Validation ==="
+
+          # Check homepage has title tag
+          if ! grep -q "<title>" public/index.html; then
+            echo "ERROR: Homepage missing <title> tag"
+            exit 1
+          fi
+          echo "OK: Title tag present"
+
+          # Check for meta description
+          if ! grep -q "meta.*description" public/index.html; then
+            echo "WARNING: Homepage may be missing meta description"
+          else
+            echo "OK: Meta description present"
+          fi
+
+          # Check robots.txt exists
+          if [ ! -f "public/robots.txt" ]; then
+            echo "WARNING: robots.txt missing"
+          else
+            echo "OK: robots.txt exists"
+          fi
+
+          # Check sitemap.xml exists
+          if [ ! -f "public/sitemap.xml" ]; then
+            echo "WARNING: sitemap.xml missing"
+          else
+            echo "OK: sitemap.xml exists"
+          fi
+
+          echo ""
+          echo "SEO validation PASSED"
+
+  deploy-test:
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Wait for GitHub Pages cache
+        run: sleep 30
+
+      - name: Run deployment tests
+        run: |
+          chmod +x scripts/test-deployment.sh
+          ./scripts/test-deployment.sh https://prismatic-reality.com

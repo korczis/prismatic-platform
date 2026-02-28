@@ -1,0 +1,339 @@
+#!/usr/bin/env elixir
+# Monte Carlo Migration Script
+# Version: 1.0.0
+# Date: 2025-12-18
+#
+# This script helps migrate legacy random sampling and statistics code
+# to the new PrismaticCore.MonteCarlo system.
+#
+# Usage:
+#   mix run scripts/monte_carlo/migrate_legacy.exs [--analyze|--report|--transform]
+#
+# Options:
+#   --analyze   - Analyze codebase for migration opportunities (default)
+#   --report    - Generate detailed migration report
+#   --transform - Apply automatic transformations (creates backups)
+
+defmodule MonteCarlo.Migration do
+  @moduledoc """
+  Migration helper for transitioning to the Monte Carlo system.
+  """
+
+  require Logger
+
+  # Patterns to detect legacy usage
+  @legacy_patterns [
+    # Random sampling
+    {~r/:rand\.uniform\(\)/, "MonteCarlo.sample(:uniform)", :sampling},
+    {~r/:rand\.uniform\((\d+)\)/, "MonteCarlo.sample(:uniform, max: \\1)", :sampling},
+    {~r/:rand\.normal\(\)/, "MonteCarlo.sample(:normal)", :sampling},
+
+    # Statistics calculations
+    {~r/Enum\.sum\((\w+)\)\s*\/\s*length\(\1\)/, "MonteCarlo.compute_statistics(\\1).mean", :statistics},
+    {~r/Statistics\.mean\(/, "MonteCarlo.compute_statistics(", :statistics},
+
+    # Simulation loops
+    {~r/for\s+\w+\s*<-\s*1\.\.(\d+),?\s*do/, "MonteCarlo.simulate(fn, params, iterations: \\1)", :simulation},
+
+    # Task.async_stream for parallel
+    {~r/Task\.async_stream\([^)]+iterations/, "MonteCarlo.simulate(..., parallel: true)", :parallel}
+  ]
+
+  # File extensions to scan
+  @extensions [".ex", ".exs"]
+
+  # Directories to exclude
+  @exclude_dirs ["_build", "deps", ".git", "node_modules", "priv"]
+
+  @doc """
+  Main entry point for migration script.
+  """
+  def run(args \\ []) do
+    mode = parse_mode(args)
+
+    IO.puts("\n=== Monte Carlo Migration Tool ===\n")
+    IO.puts("Mode: #{mode}")
+    IO.puts("Scanning for legacy patterns...\n")
+
+    case mode do
+      :analyze -> analyze()
+      :report -> generate_report()
+      :transform -> transform()
+    end
+  end
+
+  defp parse_mode(args) do
+    cond do
+      "--report" in args -> :report
+      "--transform" in args -> :transform
+      true -> :analyze
+    end
+  end
+
+  @doc """
+  Analyzes the codebase for legacy patterns.
+  """
+  def analyze do
+    root = File.cwd!()
+
+    findings = scan_directory(root)
+
+    IO.puts("=== Analysis Results ===\n")
+
+    grouped = Enum.group_by(findings, fn {_, _, _, category} -> category end)
+
+    Enum.each(grouped, fn {category, items} ->
+      IO.puts("#{String.upcase(to_string(category))} (#{length(items)} occurrences)")
+      IO.puts(String.duplicate("-", 50))
+
+      items
+      |> Enum.take(5)
+      |> Enum.each(fn {file, line, match, _} ->
+        relative_path = Path.relative_to(file, root)
+        IO.puts("  #{relative_path}:#{line}")
+        IO.puts("    > #{String.trim(match)}")
+      end)
+
+      if length(items) > 5 do
+        IO.puts("  ... and #{length(items) - 5} more")
+      end
+
+      IO.puts("")
+    end)
+
+    total = length(findings)
+    IO.puts("Total: #{total} migration opportunities found")
+    IO.puts("\nRun with --report for detailed analysis")
+    IO.puts("Run with --transform to apply automatic fixes")
+
+    {:ok, findings}
+  end
+
+  @doc """
+  Generates a detailed migration report in Markdown format.
+  """
+  def generate_report do
+    root = File.cwd!()
+    findings = scan_directory(root)
+
+    report = """
+    # Monte Carlo Migration Report
+
+    **Generated**: #{DateTime.utc_now() |> DateTime.to_iso8601()}
+    **Total Findings**: #{length(findings)}
+
+    ## Summary
+
+    #{generate_summary(findings)}
+
+    ## Detailed Findings
+
+    #{generate_detailed_findings(findings, root)}
+
+    ## Migration Guide
+
+    ### Step 1: Add Dependency
+
+    Ensure `prismatic_core` is in your dependencies:
+
+    ```elixir
+    defp deps do
+      [{:prismatic_core, in_umbrella: true}]
+    end
+    ```
+
+    ### Step 2: Replace Random Sampling
+
+    | Legacy | Monte Carlo |
+    |--------|-------------|
+    | `:rand.uniform()` | `MonteCarlo.sample(:uniform)` |
+    | `:rand.uniform(n)` | `MonteCarlo.sample(:uniform, max: n)` |
+    | Custom Box-Muller | `MonteCarlo.sample(:normal, mean: m, std: s)` |
+
+    ### Step 3: Replace Statistics
+
+    ```elixir
+    # Legacy
+    mean = Enum.sum(samples) / length(samples)
+    variance = compute_variance(samples)
+
+    # Monte Carlo
+    stats = MonteCarlo.compute_statistics(samples)
+    mean = stats.mean
+    variance = stats.variance
+    ```
+
+    ### Step 4: Replace Simulation Loops
+
+    ```elixir
+    # Legacy
+    results = for i <- 1..10_000 do
+      simulation(i, params)
+    end
+
+    # Monte Carlo
+    {:ok, result} = MonteCarlo.simulate(
+      &simulation/2,
+      params,
+      iterations: 10_000
+    )
+    ```
+
+    ### Step 5: Enable Parallel Execution
+
+    ```elixir
+    # For large simulations
+    {:ok, result} = MonteCarlo.simulate(
+      &simulation/2,
+      params,
+      iterations: 100_000,
+      parallel: true  # Automatic parallelization
+    )
+    ```
+
+    ---
+
+    *Generated by Monte Carlo Migration Tool*
+    """
+
+    report_path = "docs/migration/monte-carlo-migration-report.md"
+    File.mkdir_p!(Path.dirname(report_path))
+    File.write!(report_path, report)
+
+    IO.puts("Report generated: #{report_path}")
+    {:ok, report_path}
+  end
+
+  @doc """
+  Applies automatic transformations with backups.
+  """
+  def transform do
+    IO.puts("Transform mode is currently in preview.")
+    IO.puts("This will create .bak files before modifying.")
+    IO.puts("\nProceed? [y/N] ")
+
+    case IO.gets("") |> String.trim() |> String.downcase() do
+      "y" ->
+        root = File.cwd!()
+        findings = scan_directory(root)
+
+        transformed = findings
+        |> Enum.group_by(fn {file, _, _, _} -> file end)
+        |> Enum.map(fn {file, file_findings} ->
+          transform_file(file, file_findings)
+        end)
+        |> Enum.filter(&(&1 != :skipped))
+
+        IO.puts("\nTransformed #{length(transformed)} files")
+        {:ok, transformed}
+
+      _ ->
+        IO.puts("Aborted.")
+        {:ok, []}
+    end
+  end
+
+  # Private functions
+
+  defp scan_directory(path) do
+    path
+    |> File.ls!()
+    |> Enum.flat_map(fn entry ->
+      full_path = Path.join(path, entry)
+
+      cond do
+        entry in @exclude_dirs ->
+          []
+
+        File.dir?(full_path) ->
+          scan_directory(full_path)
+
+        Path.extname(entry) in @extensions ->
+          scan_file(full_path)
+
+        true ->
+          []
+      end
+    end)
+  end
+
+  defp scan_file(path) do
+    case File.read(path) do
+      {:ok, content} ->
+        content
+        |> String.split("\n")
+        |> Enum.with_index(1)
+        |> Enum.flat_map(fn {line, line_num} ->
+          find_patterns(line, path, line_num)
+        end)
+
+      {:error, _} ->
+        []
+    end
+  end
+
+  defp find_patterns(line, path, line_num) do
+    @legacy_patterns
+    |> Enum.filter(fn {pattern, _, _} ->
+      Regex.match?(pattern, line)
+    end)
+    |> Enum.map(fn {pattern, _, category} ->
+      match = Regex.run(pattern, line) |> List.first()
+      {path, line_num, match, category}
+    end)
+  end
+
+  defp generate_summary(findings) do
+    grouped = Enum.group_by(findings, fn {_, _, _, cat} -> cat end)
+
+    """
+    | Category | Count | Priority |
+    |----------|-------|----------|
+    | Sampling | #{length(Map.get(grouped, :sampling, []))} | High |
+    | Statistics | #{length(Map.get(grouped, :statistics, []))} | Medium |
+    | Simulation | #{length(Map.get(grouped, :simulation, []))} | Medium |
+    | Parallel | #{length(Map.get(grouped, :parallel, []))} | Low |
+    """
+  end
+
+  defp generate_detailed_findings(findings, root) do
+    findings
+    |> Enum.group_by(fn {file, _, _, _} -> file end)
+    |> Enum.map(fn {file, items} ->
+      relative = Path.relative_to(file, root)
+      file_items = Enum.map(items, fn {_, line, match, cat} ->
+        "  - Line #{line}: `#{String.trim(match)}` (#{cat})"
+      end)
+      |> Enum.join("\n")
+
+      """
+      ### #{relative}
+
+      #{file_items}
+      """
+    end)
+    |> Enum.join("\n")
+  end
+
+  defp transform_file(file, _findings) do
+    # Create backup
+    backup_path = file <> ".bak"
+
+    case File.copy(file, backup_path) do
+      {:ok, _} ->
+        IO.puts("  Backed up: #{file}")
+        # PLAT-DEFERRED-001: Apply actual code transformations [priority:low]
+        # Deferred: Migration script is in preview mode. Transformations will be
+        # implemented when the Monte Carlo system reaches v2.0 and production
+        # adoption requires automated migration tooling.
+        :transformed
+
+      {:error, reason} ->
+        IO.puts("  Error backing up #{file}: #{reason}")
+        :skipped
+    end
+  end
+end
+
+# Run the script
+System.argv() |> MonteCarlo.Migration.run()

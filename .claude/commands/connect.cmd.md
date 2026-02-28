@@ -1,0 +1,1 @@
+../../.aiad/commands/connect.cmd.md

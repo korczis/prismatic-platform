@@ -1,0 +1,1 @@
+../../../.aiad/agents/ma_intelligence_commander.agent.md

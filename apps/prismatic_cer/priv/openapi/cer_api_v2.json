@@ -1,0 +1,1086 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "CER (Critical Entity Resilience) Compliance API",
+    "description": "Czech compliance operations under Law 266/2025 Sb. and Law 264/2025 Sb. (NIS2 transposition). Provides complete screening, vetting, and reporting capabilities for critical infrastructure operators.",
+    "version": "2.0.0",
+    "contact": {
+      "name": "Prismatic Platform Team",
+      "url": "https://github.com/prismatic-platform"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://opensource.org/licenses/MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:4000",
+      "description": "Development server"
+    },
+    {
+      "url": "https://prismatic-prod.fly.dev",
+      "description": "Production server"
+    }
+  ],
+  "security": [
+    {
+      "ApiKey": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Screening",
+      "description": "Employee screening operations"
+    },
+    {
+      "name": "Vetting",
+      "description": "Supplier vetting operations"
+    },
+    {
+      "name": "Risk",
+      "description": "Risk assessment operations"
+    },
+    {
+      "name": "Reports",
+      "description": "Compliance report generation"
+    },
+    {
+      "name": "Health",
+      "description": "System health monitoring"
+    }
+  ],
+  "paths": {
+    "/api/cer/screen": {
+      "post": {
+        "tags": ["Screening"],
+        "summary": "Screen an employee",
+        "description": "Screen an employee for CER compliance under Law 266/2025 Sb.",
+        "operationId": "screenEmployee",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScreeningRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Screening completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScreeningResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cer/screen/batch": {
+      "post": {
+        "tags": ["Screening"],
+        "summary": "Batch screen employees",
+        "description": "Screen multiple employees in a single batch operation",
+        "operationId": "batchScreenEmployees",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchScreeningRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Batch screening completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchScreeningResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cer/screenings/{id}": {
+      "get": {
+        "tags": ["Screening"],
+        "summary": "Get screening result",
+        "description": "Retrieve a previously completed screening result",
+        "operationId": "getScreening",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Screening ID",
+            "schema": {
+              "type": "string",
+              "example": "SCR-20251208-123456"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Screening result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScreeningResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Screening not found"
+          }
+        }
+      }
+    },
+    "/api/cer/vet": {
+      "post": {
+        "tags": ["Vetting"],
+        "summary": "Vet a supplier",
+        "description": "Vet a supplier for CER compliance by ICO",
+        "operationId": "vetSupplier",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VettingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Vetting completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VettingResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cer/vettings/{ico_or_id}": {
+      "get": {
+        "tags": ["Vetting"],
+        "summary": "Get vetting result",
+        "description": "Retrieve vetting result by ICO or vetting ID",
+        "operationId": "getVetting",
+        "parameters": [
+          {
+            "name": "ico_or_id",
+            "in": "path",
+            "required": true,
+            "description": "ICO (8 digits) or Vetting ID (VET-YYYYMMDD-NNNNNN)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Vetting result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VettingResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cer/risk": {
+      "post": {
+        "tags": ["Risk"],
+        "summary": "Assess entity risk",
+        "description": "Perform risk assessment for an entity",
+        "operationId": "assessRisk",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RiskAssessmentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Risk assessment completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskAssessmentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cer/reports": {
+      "get": {
+        "tags": ["Reports"],
+        "summary": "List reports",
+        "description": "List all reports for an entity",
+        "operationId": "listReports",
+        "parameters": [
+          {
+            "name": "ico",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["cer_annual", "nis2_incident", "due_diligence", "employee_screening", "risk_assessment", "monitoring_summary"]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of reports",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportListResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Reports"],
+        "summary": "Generate report",
+        "description": "Generate a CER compliance report",
+        "operationId": "generateReport",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Report generated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cer/reports/{id}": {
+      "get": {
+        "tags": ["Reports"],
+        "summary": "Get report",
+        "description": "Get a specific report by ID",
+        "operationId": "getReport",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Report details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Reports"],
+        "summary": "Delete report",
+        "description": "Delete a specific report",
+        "operationId": "deleteReport",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Report deleted"
+          }
+        }
+      }
+    },
+    "/api/cer/reports/{id}/status": {
+      "get": {
+        "tags": ["Reports"],
+        "summary": "Get report status",
+        "description": "Check the status of a report generation",
+        "operationId": "getReportStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Report status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cer/reports/{id}/download/{format}": {
+      "get": {
+        "tags": ["Reports"],
+        "summary": "Download report",
+        "description": "Download a report in a specific format",
+        "operationId": "downloadReport",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["pdf", "html", "json", "xml", "csv"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Report file",
+            "content": {
+              "application/pdf": {},
+              "text/html": {},
+              "application/json": {},
+              "application/xml": {},
+              "text/csv": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/cer/health": {
+      "get": {
+        "tags": ["Health"],
+        "summary": "Health check",
+        "description": "Check CER system health",
+        "operationId": "healthCheck",
+        "responses": {
+          "200": {
+            "description": "System health status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "CER API Key. Format: cer_xxx..."
+      }
+    },
+    "schemas": {
+      "ScreeningRequest": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 255,
+            "description": "Full name of the employee to screen",
+            "example": "Jan Novak"
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Date of birth (YYYY-MM-DD)",
+            "example": "1985-03-15"
+          },
+          "position": {
+            "type": "string",
+            "description": "Job position",
+            "example": "IT Administrator"
+          },
+          "access_level": {
+            "type": "string",
+            "enum": ["public", "internal", "confidential", "critical"],
+            "description": "Security access level",
+            "example": "critical"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "Work email address",
+            "example": "jan.novak@company.cz"
+          },
+          "ico": {
+            "type": "string",
+            "pattern": "^\\d{8}$",
+            "description": "Employer's ICO",
+            "example": "12345678"
+          }
+        }
+      },
+      "ScreeningResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "SCR-20251208-123456"
+          },
+          "name": {
+            "type": "string"
+          },
+          "risk_score": {
+            "type": "number",
+            "format": "float",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "epistemic_score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "risk_level": {
+            "type": "string",
+            "enum": ["minimal", "low", "medium", "high", "critical"]
+          },
+          "compliant": {
+            "type": "boolean"
+          },
+          "confidence_level": {
+            "type": "number",
+            "format": "float",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            }
+          },
+          "sources_checked": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "metadata": {
+            "type": "object"
+          },
+          "screened_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "BatchScreeningRequest": {
+        "type": "object",
+        "required": ["employees"],
+        "properties": {
+          "employees": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/ScreeningRequest"
+            }
+          },
+          "options": {
+            "type": "object",
+            "properties": {
+              "max_concurrency": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10,
+                "default": 5
+              }
+            }
+          }
+        }
+      },
+      "BatchScreeningResponse": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScreeningResponse"
+            }
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer"
+              },
+              "compliant": {
+                "type": "integer"
+              },
+              "non_compliant": {
+                "type": "integer"
+              },
+              "errors": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      },
+      "VettingRequest": {
+        "type": "object",
+        "required": ["ico"],
+        "properties": {
+          "ico": {
+            "type": "string",
+            "pattern": "^\\d{8}$",
+            "description": "Czech ICO (8 digits)",
+            "example": "12345678"
+          },
+          "include_subsidiaries": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "VettingResponse": {
+        "type": "object",
+        "properties": {
+          "ico": {
+            "type": "string"
+          },
+          "company_name": {
+            "type": "string"
+          },
+          "risk_score": {
+            "type": "number",
+            "format": "float",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "risk_level": {
+            "type": "string",
+            "enum": ["minimal", "low", "medium", "high", "critical"]
+          },
+          "compliant": {
+            "type": "boolean"
+          },
+          "legal_form": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "founded": {
+            "type": "string",
+            "format": "date"
+          },
+          "address": {
+            "type": "string"
+          },
+          "beneficial_owners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BeneficialOwner"
+            }
+          },
+          "legal_issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegalIssue"
+            }
+          },
+          "financial_health": {
+            "type": "object",
+            "properties": {
+              "credit_score": {
+                "type": "integer"
+              },
+              "debt_ratio": {
+                "type": "number",
+                "format": "float"
+              },
+              "revenue_trend": {
+                "type": "string",
+                "enum": ["growing", "stable", "declining"]
+              }
+            }
+          },
+          "sources_checked": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recommendations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "vetted_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "RiskAssessmentRequest": {
+        "type": "object",
+        "required": ["identifier", "entity_type"],
+        "properties": {
+          "identifier": {
+            "type": "string"
+          },
+          "entity_type": {
+            "type": "string",
+            "enum": ["employee", "supplier"]
+          }
+        }
+      },
+      "RiskAssessmentResponse": {
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "number",
+            "format": "float",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "level": {
+            "type": "string",
+            "enum": ["minimal", "low", "medium", "high", "critical"]
+          },
+          "compliant": {
+            "type": "boolean"
+          },
+          "factors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "weight": {
+                  "type": "number",
+                  "format": "float"
+                },
+                "value": {
+                  "type": "number",
+                  "format": "float"
+                },
+                "impact": {
+                  "type": "string",
+                  "enum": ["positive", "neutral", "negative"]
+                }
+              }
+            }
+          },
+          "recommendations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "assessed_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ReportRequest": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "ico": {
+            "type": "string",
+            "pattern": "^\\d{8}$"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["cer_annual", "nis2_incident", "due_diligence", "employee_screening", "risk_assessment", "monitoring_summary"]
+          },
+          "format": {
+            "type": "string",
+            "enum": ["html", "pdf", "json", "xml", "csv"],
+            "default": "json"
+          },
+          "period": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string",
+                "format": "date"
+              },
+              "end_date": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        }
+      },
+      "ReportResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "entity_id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["pending", "generating", "completed", "failed"]
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "period_from": {
+            "type": "string",
+            "format": "date"
+          },
+          "period_to": {
+            "type": "string",
+            "format": "date"
+          },
+          "path": {
+            "type": "string"
+          },
+          "content": {
+            "type": "object"
+          },
+          "entity_count": {
+            "type": "integer"
+          },
+          "metadata": {
+            "type": "object"
+          }
+        }
+      },
+      "ReportListResponse": {
+        "type": "object",
+        "properties": {
+          "reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportResponse"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          }
+        }
+      },
+      "ReportStatusResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["pending", "generating", "completed", "failed"]
+          },
+          "progress": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "estimated_completion": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "Finding": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["info", "warning", "critical"]
+          },
+          "description": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object"
+          }
+        }
+      },
+      "BeneficialOwner": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "nationality": {
+            "type": "string"
+          },
+          "ownership_percentage": {
+            "type": "number",
+            "format": "float"
+          },
+          "control_type": {
+            "type": "string",
+            "enum": ["direct", "indirect", "both"]
+          },
+          "pep_status": {
+            "type": "boolean"
+          },
+          "sanctions_status": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LegalIssue": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["insolvency", "court_case", "enforcement", "bankruptcy", "liquidation"]
+          },
+          "status": {
+            "type": "string"
+          },
+          "case_number": {
+            "type": "string"
+          },
+          "court": {
+            "type": "string"
+          },
+          "filed_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "amount": {
+            "type": "number",
+            "format": "float"
+          },
+          "currency": {
+            "type": "string",
+            "default": "CZK"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["healthy", "degraded", "unhealthy"]
+          },
+          "version": {
+            "type": "string"
+          },
+          "services": {
+            "type": "object",
+            "properties": {
+              "screening": {
+                "type": "string",
+                "enum": ["operational", "degraded", "down"]
+              },
+              "vetting": {
+                "type": "string",
+                "enum": ["operational", "degraded", "down"]
+              },
+              "monitoring": {
+                "type": "string",
+                "enum": ["operational", "degraded", "down"]
+              },
+              "reporting": {
+                "type": "string",
+                "enum": ["operational", "degraded", "down"]
+              }
+            }
+          },
+          "uptime_seconds": {
+            "type": "integer"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          }
+        }
+      },
+      "RateLimitError": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "retry_after": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}

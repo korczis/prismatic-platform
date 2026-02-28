@@ -1,0 +1,55 @@
+# Git
+.git
+.gitignore
+.github
+
+# Dependencies
+deps
+_build
+.elixir_ls
+.lexical
+
+# Development
+.env
+.env.local
+*.log
+*.pid
+*.seed
+
+# Test
+test
+cover
+erl_crash.dump
+
+# Documentation
+docs
+README.md
+
+# CI/CD
+.github
+.gitlab-ci.yml
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary
+tmp
+temp
+*.tmp
+
+# Node
+node_modules
+npm-debug.log
+
+# Docker
+Dockerfile*
+docker-compose*
+.dockerignore

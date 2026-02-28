@@ -1,0 +1,1 @@
+../../.aiad/commands/mycelialize-living.cmd.md

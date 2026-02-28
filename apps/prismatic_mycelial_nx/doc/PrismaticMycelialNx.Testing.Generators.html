@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.0">
+    <meta name="project" content="Prismatic Mycelial NX v0.1.0">
+
+
+    <title>PrismaticMycelialNx.Testing.Generators — Prismatic Mycelial NX v0.1.0</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-PEPNOX6A.css" />
+
+    <script defer src="dist/sidebar_items-1117A065.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-E23W6NAF.js"></script>
+<style>
+  /* Custom Mycelial NX Documentation Styles */
+  .content-inner {
+    max-width: 900px;
+  }
+  .sidebar-projectVersion {
+    color: #7c3aed;
+    font-weight: bold;
+  }
+  code.inline {
+    background-color: #f3f4f6;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .performance-table td:nth-child(2),
+  .performance-table td:nth-child(3) {
+    font-family: monospace;
+    text-align: right;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(() => {
+  // js/constants.js
+  var t = "ex_doc:settings", e = "dark";
+  var o = "dark", s = "light";
+
+  // js/sidebar/constants.js
+  var E = "sidebar_state", n = "closed";
+  var r = "sidebar_width";
+  var a = "sidebar-open";
+
+  // js/entry/inline_html.js
+  var i = new URLSearchParams(window.location.search), S = i.get("theme") || JSON.parse(localStorage.getItem(t) || "{}").theme;
+  (S === o || S !== s && window.matchMedia("(prefers-color-scheme: dark)").matches) && document.body.classList.add(e);
+  var d = sessionStorage.getItem(E), A = d !== n && !window.matchMedia(`screen and (max-width: ${768}px)`).matches;
+  document.body.classList.toggle(a, A);
+  var c = sessionStorage.getItem(r);
+  c && document.body.style.setProperty("--sidebarWidth", `${c}px`);
+  var p = /(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);
+  document.documentElement.classList.toggle("apple-os", p);
+})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="readme.html" class="sidebar-projectName" translate="no">
+Prismatic Mycelial NX
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.1.0
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Prismatic Mycelial NX</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">PrismaticMycelialNx.Testing.Generators</span> 
+      <small class="app-vsn" translate="no">(Prismatic Mycelial NX v0.1.0)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/generators.ex#L1" title="View Source" class="icon-action" rel="help">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>StreamData generators for Mycelial NX testing.</p><p>Provides comprehensive generators for:</p><ul><li>Graph structures (nodes, edges, DAGs)</li><li>Cache entries and keys</li><li>Pipeline messages and events</li><li>Signal propagation data</li></ul><h2 id="module-usage" class="section-heading"><a href="#module-usage" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Usage</span></h2><pre><code class="makeup elixir" translate="no"><span class="kn">use</span><span class="w"> </span><span class="nc">ExUnitProperties</span><span class="w">
+</span><span class="kn">alias</span><span class="w"> </span><span class="nc">PrismaticMycelialNx.Testing.Generators</span><span class="p">,</span><span class="w"> </span><span class="ss">as</span><span class="p">:</span><span class="w"> </span><span class="nc">Gen</span><span class="w">
+
+</span><span class="n">property</span><span class="w"> </span><span class="s">&quot;DAG maintains acyclicity&quot;</span><span class="w"> </span><span class="k" data-group-id="6288327034-1">do</span><span class="w">
+  </span><span class="n">check</span><span class="w"> </span><span class="n">all</span><span class="w"> </span><span class="n">dag</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nc">Gen</span><span class="o">.</span><span class="n">dag</span><span class="p" data-group-id="6288327034-2">(</span><span class="ss">min_nodes</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="ss">max_nodes</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span><span class="p" data-group-id="6288327034-2">)</span><span class="w"> </span><span class="k" data-group-id="6288327034-3">do</span><span class="w">
+    </span><span class="n">assert</span><span class="w"> </span><span class="nc">MycelialNx.Graph.DAG</span><span class="o">.</span><span class="n">acyclic?</span><span class="p" data-group-id="6288327034-4">(</span><span class="n">dag</span><span class="p" data-group-id="6288327034-4">)</span><span class="w">
+  </span><span class="k" data-group-id="6288327034-3">end</span><span class="w">
+</span><span class="k" data-group-id="6288327034-1">end</span></code></pre><h2 id="module-generator-categories" class="section-heading"><a href="#module-generator-categories" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Generator Categories</span></h2><ul><li><strong>Graph</strong>: <a href="#dag/1"><code class="inline">dag/1</code></a>, <a href="#node/1"><code class="inline">node/1</code></a>, <a href="#edge/1"><code class="inline">edge/1</code></a>, <a href="#node_id/1"><code class="inline">node_id/1</code></a></li><li><strong>Cache</strong>: <a href="#cache_entry/1"><code class="inline">cache_entry/1</code></a>, <code class="inline">cache_key/1</code>, <code class="inline">cache_value/1</code>, <a href="#ttl/0"><code class="inline">ttl/0</code></a></li><li><strong>Pipeline</strong>: <code class="inline">broadway_message/1</code>, <a href="#message_data/1"><code class="inline">message_data/1</code></a></li><li><strong>Signals</strong>: <a href="#signal/1"><code class="inline">signal/1</code></a>, <code class="inline">propagation_domain/0</code></li></ul>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h1>
+<div class="summary-functions summary">
+  <h2>
+    <a href="#functions">Functions</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#affected_scenario/1" data-no-tooltip="" translate="no">affected_scenario(opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Generates a complete test scenario with DAG, changes, and expected affected.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#cache_entry/1" data-no-tooltip="" translate="no">cache_entry(opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Generates a cache entry.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#cache_key/0" data-no-tooltip="" translate="no">cache_key()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Generates a cache key.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#cache_scenario/0" data-no-tooltip="" translate="no">cache_scenario()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Generates a cache operation scenario.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#cache_value/0" data-no-tooltip="" translate="no">cache_value()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Generates a cache value.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#dag/1" data-no-tooltip="" translate="no">dag(opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Generates a random DAG with configurable size.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#domain/0" data-no-tooltip="" translate="no">domain()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Generates a domain.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#edge/1" data-no-tooltip="" translate="no">edge(opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Generates a random edge.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#message_batch/1" data-no-tooltip="" translate="no">message_batch(opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Generates a batch of messages.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#message_data/1" data-no-tooltip="" translate="no">message_data(opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Generates message data for Broadway/Flow.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#node/1" data-no-tooltip="" translate="no">node(opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Generates a random graph node.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#node_id/1" data-no-tooltip="" translate="no">node_id(opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Generates a valid node ID.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#node_metadata/0" data-no-tooltip="" translate="no">node_metadata()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Generates node metadata.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#signal/1" data-no-tooltip="" translate="no">signal(opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Generates a propagation signal.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#signal_type/0" data-no-tooltip="" translate="no">signal_type()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Generates a signal type.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#ttl/0" data-no-tooltip="" translate="no">ttl()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Generates TTL values.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="functions" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h1>
+
+    <div class="functions-list">
+<section class="detail" id="affected_scenario/1">
+
+    <span id="affected_scenario/0"></span>
+
+  <div class="detail-header">
+    <a href="#affected_scenario/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">affected_scenario(opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/generators.ex#L399" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> affected_scenario(<a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()) :: <a href="https://hexdocs.pm/stream_data/1.2.0/StreamData.html#t:t/1">StreamData.t</a>(<a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>())</pre>
+
+      </div>
+
+<p>Generates a complete test scenario with DAG, changes, and expected affected.</p><p>Useful for property testing affected analysis.</p>
+  </section>
+</section>
+<section class="detail" id="cache_entry/1">
+
+    <span id="cache_entry/0"></span>
+
+  <div class="detail-header">
+    <a href="#cache_entry/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">cache_entry(opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/generators.ex#L202" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> cache_entry(<a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()) :: <a href="https://hexdocs.pm/stream_data/1.2.0/StreamData.html#t:t/1">StreamData.t</a>(<a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>())</pre>
+
+      </div>
+
+<p>Generates a cache entry.</p><h2 id="cache_entry/1-examples" class="section-heading"><a href="#cache_entry/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">check</span><span class="w"> </span><span class="n">all</span><span class="w"> </span><span class="n">entry</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nc">Gen</span><span class="o">.</span><span class="n">cache_entry</span><span class="p" data-group-id="8855634569-1">(</span><span class="p" data-group-id="8855634569-1">)</span><span class="w"> </span><span class="k" data-group-id="8855634569-2">do</span><span class="w">
+  </span><span class="n">assert</span><span class="w"> </span><span class="n">is_map</span><span class="p" data-group-id="8855634569-3">(</span><span class="n">entry</span><span class="p" data-group-id="8855634569-3">)</span><span class="w">
+  </span><span class="n">assert</span><span class="w"> </span><span class="nc">Map</span><span class="o">.</span><span class="n">has_key?</span><span class="p" data-group-id="8855634569-4">(</span><span class="n">entry</span><span class="p">,</span><span class="w"> </span><span class="ss">:key</span><span class="p" data-group-id="8855634569-4">)</span><span class="w">
+  </span><span class="n">assert</span><span class="w"> </span><span class="nc">Map</span><span class="o">.</span><span class="n">has_key?</span><span class="p" data-group-id="8855634569-5">(</span><span class="n">entry</span><span class="p">,</span><span class="w"> </span><span class="ss">:value</span><span class="p" data-group-id="8855634569-5">)</span><span class="w">
+</span><span class="k" data-group-id="8855634569-2">end</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="cache_key/0">
+
+  <div class="detail-header">
+    <a href="#cache_key/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">cache_key()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/generators.ex#L230" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> cache_key() :: <a href="https://hexdocs.pm/stream_data/1.2.0/StreamData.html#t:t/1">StreamData.t</a>(<a href="https://hexdocs.pm/elixir/String.html#t:t/0">String.t</a>())</pre>
+
+      </div>
+
+<p>Generates a cache key.</p><h2 id="cache_key/0-examples" class="section-heading"><a href="#cache_key/0-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">check</span><span class="w"> </span><span class="n">all</span><span class="w"> </span><span class="n">key</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nc">Gen</span><span class="o">.</span><span class="n">cache_key</span><span class="p" data-group-id="3429322236-1">(</span><span class="p" data-group-id="3429322236-1">)</span><span class="w"> </span><span class="k" data-group-id="3429322236-2">do</span><span class="w">
+  </span><span class="n">assert</span><span class="w"> </span><span class="n">is_binary</span><span class="p" data-group-id="3429322236-3">(</span><span class="n">key</span><span class="p" data-group-id="3429322236-3">)</span><span class="w">
+  </span><span class="n">assert</span><span class="w"> </span><span class="nc">String</span><span class="o">.</span><span class="n">contains?</span><span class="p" data-group-id="3429322236-4">(</span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;:&quot;</span><span class="p" data-group-id="3429322236-4">)</span><span class="w">
+</span><span class="k" data-group-id="3429322236-2">end</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="cache_scenario/0">
+
+  <div class="detail-header">
+    <a href="#cache_scenario/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">cache_scenario()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/generators.ex#L424" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> cache_scenario() :: <a href="https://hexdocs.pm/stream_data/1.2.0/StreamData.html#t:t/1">StreamData.t</a>(<a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>())</pre>
+
+      </div>
+
+<p>Generates a cache operation scenario.</p>
+  </section>
+</section>
+<section class="detail" id="cache_value/0">
+
+  <div class="detail-header">
+    <a href="#cache_value/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">cache_value()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/generators.ex#L246" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> cache_value() :: <a href="https://hexdocs.pm/stream_data/1.2.0/StreamData.html#t:t/1">StreamData.t</a>(<a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>())</pre>
+
+      </div>
+
+<p>Generates a cache value.</p>
+  </section>
+</section>
+<section class="detail" id="dag/1">
+
+    <span id="dag/0"></span>
+
+  <div class="detail-header">
+    <a href="#dag/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">dag(opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/generators.ex#L55" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> dag(<a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()) :: <a href="https://hexdocs.pm/stream_data/1.2.0/StreamData.html#t:t/1">StreamData.t</a>(<a href="PrismaticMycelialNx.Graph.DAG.html#t:t/0">PrismaticMycelialNx.Graph.DAG.t</a>())</pre>
+
+      </div>
+
+<p>Generates a random DAG with configurable size.</p><h2 id="dag/1-options" class="section-heading"><a href="#dag/1-options" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Options</span></h2><ul><li><code class="inline">:min_nodes</code> - Minimum nodes (default: 1)</li><li><code class="inline">:max_nodes</code> - Maximum nodes (default: 50)</li><li><code class="inline">:edge_probability</code> - Probability of edge between valid pairs (default: 0.3)</li></ul><h2 id="dag/1-examples" class="section-heading"><a href="#dag/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">check</span><span class="w"> </span><span class="n">all</span><span class="w"> </span><span class="n">dag</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nc">Gen</span><span class="o">.</span><span class="n">dag</span><span class="p" data-group-id="1511476372-1">(</span><span class="ss">min_nodes</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="ss">max_nodes</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p" data-group-id="1511476372-1">)</span><span class="w"> </span><span class="k" data-group-id="1511476372-2">do</span><span class="w">
+  </span><span class="n">assert</span><span class="w"> </span><span class="nc">DAG</span><span class="o">.</span><span class="n">node_count</span><span class="p" data-group-id="1511476372-3">(</span><span class="n">dag</span><span class="p" data-group-id="1511476372-3">)</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">5</span><span class="w">
+  </span><span class="n">assert</span><span class="w"> </span><span class="nc">DAG</span><span class="o">.</span><span class="n">node_count</span><span class="p" data-group-id="1511476372-4">(</span><span class="n">dag</span><span class="p" data-group-id="1511476372-4">)</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">10</span><span class="w">
+</span><span class="k" data-group-id="1511476372-2">end</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="domain/0">
+
+  <div class="detail-header">
+    <a href="#domain/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">domain()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/generators.ex#L377" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> domain() :: <a href="https://hexdocs.pm/stream_data/1.2.0/StreamData.html#t:t/1">StreamData.t</a>(<a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">atom</a>())</pre>
+
+      </div>
+
+<p>Generates a domain.</p>
+  </section>
+</section>
+<section class="detail" id="edge/1">
+
+    <span id="edge/0"></span>
+
+  <div class="detail-header">
+    <a href="#edge/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">edge(opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/generators.ex#L129" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> edge(<a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()) :: <a href="https://hexdocs.pm/stream_data/1.2.0/StreamData.html#t:t/1">StreamData.t</a>(<a href="PrismaticMycelialNx.Graph.Edge.html#t:t/0">PrismaticMycelialNx.Graph.Edge.t</a>())</pre>
+
+      </div>
+
+<p>Generates a random edge.</p><h2 id="edge/1-examples" class="section-heading"><a href="#edge/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">check</span><span class="w"> </span><span class="n">all</span><span class="w"> </span><span class="n">edge</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nc">Gen</span><span class="o">.</span><span class="n">edge</span><span class="p" data-group-id="8037638974-1">(</span><span class="p" data-group-id="8037638974-1">)</span><span class="w"> </span><span class="k" data-group-id="8037638974-2">do</span><span class="w">
+  </span><span class="n">assert</span><span class="w"> </span><span class="n">edge</span><span class="o">.</span><span class="n">source</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">edge</span><span class="o">.</span><span class="n">target</span><span class="w">
+</span><span class="k" data-group-id="8037638974-2">end</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="message_batch/1">
+
+    <span id="message_batch/0"></span>
+
+  <div class="detail-header">
+    <a href="#message_batch/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">message_batch(opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/generators.ex#L318" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> message_batch(<a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()) :: <a href="https://hexdocs.pm/stream_data/1.2.0/StreamData.html#t:t/1">StreamData.t</a>([<a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()])</pre>
+
+      </div>
+
+<p>Generates a batch of messages.</p><h2 id="message_batch/1-options" class="section-heading"><a href="#message_batch/1-options" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Options</span></h2><ul><li><code class="inline">:min_size</code> - Minimum batch size (default: 1)</li><li><code class="inline">:max_size</code> - Maximum batch size (default: 50)</li></ul>
+  </section>
+</section>
+<section class="detail" id="message_data/1">
+
+    <span id="message_data/0"></span>
+
+  <div class="detail-header">
+    <a href="#message_data/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">message_data(opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/generators.ex#L292" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> message_data(<a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()) :: <a href="https://hexdocs.pm/stream_data/1.2.0/StreamData.html#t:t/1">StreamData.t</a>(<a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>())</pre>
+
+      </div>
+
+<p>Generates message data for Broadway/Flow.</p><h2 id="message_data/1-options" class="section-heading"><a href="#message_data/1-options" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Options</span></h2><ul><li><code class="inline">:domain</code> - Specific domain (default: random)</li></ul><h2 id="message_data/1-examples" class="section-heading"><a href="#message_data/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">check</span><span class="w"> </span><span class="n">all</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nc">Gen</span><span class="o">.</span><span class="n">message_data</span><span class="p" data-group-id="8565356344-1">(</span><span class="ss">domain</span><span class="p">:</span><span class="w"> </span><span class="ss">:osint</span><span class="p" data-group-id="8565356344-1">)</span><span class="w"> </span><span class="k" data-group-id="8565356344-2">do</span><span class="w">
+  </span><span class="n">assert</span><span class="w"> </span><span class="n">data</span><span class="o">.</span><span class="n">domain</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="ss">:osint</span><span class="w">
+</span><span class="k" data-group-id="8565356344-2">end</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="node/1">
+
+    <span id="node/0"></span>
+
+  <div class="detail-header">
+    <a href="#node/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">node(opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/generators.ex#L110" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> node(<a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()) :: <a href="https://hexdocs.pm/stream_data/1.2.0/StreamData.html#t:t/1">StreamData.t</a>(<a href="PrismaticMycelialNx.Graph.Node.html#t:t/0">PrismaticMycelialNx.Graph.Node.t</a>())</pre>
+
+      </div>
+
+<p>Generates a random graph node.</p><h2 id="node/1-options" class="section-heading"><a href="#node/1-options" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Options</span></h2><ul><li><code class="inline">:prefix</code> - ID prefix (default: &quot;node&quot;)</li><li><code class="inline">:max_deps</code> - Maximum dependencies (default: 5)</li></ul><h2 id="node/1-examples" class="section-heading"><a href="#node/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">check</span><span class="w"> </span><span class="n">all</span><span class="w"> </span><span class="n">node</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nc">Gen</span><span class="o">.</span><span class="n">node</span><span class="p" data-group-id="4813985003-1">(</span><span class="ss">prefix</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;task&quot;</span><span class="p" data-group-id="4813985003-1">)</span><span class="w"> </span><span class="k" data-group-id="4813985003-2">do</span><span class="w">
+  </span><span class="n">assert</span><span class="w"> </span><span class="nc">String</span><span class="o">.</span><span class="n">starts_with?</span><span class="p" data-group-id="4813985003-3">(</span><span class="n">node</span><span class="o">.</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;task&quot;</span><span class="p" data-group-id="4813985003-3">)</span><span class="w">
+</span><span class="k" data-group-id="4813985003-2">end</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="node_id/1">
+
+    <span id="node_id/0"></span>
+
+  <div class="detail-header">
+    <a href="#node_id/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">node_id(opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/generators.ex#L158" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> node_id(<a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()) :: <a href="https://hexdocs.pm/stream_data/1.2.0/StreamData.html#t:t/1">StreamData.t</a>(<a href="https://hexdocs.pm/elixir/String.html#t:t/0">String.t</a>())</pre>
+
+      </div>
+
+<p>Generates a valid node ID.</p><h2 id="node_id/1-options" class="section-heading"><a href="#node_id/1-options" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Options</span></h2><ul><li><code class="inline">:prefix</code> - ID prefix (default: &quot;node&quot;)</li></ul><h2 id="node_id/1-examples" class="section-heading"><a href="#node_id/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">check</span><span class="w"> </span><span class="n">all</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nc">Gen</span><span class="o">.</span><span class="n">node_id</span><span class="p" data-group-id="5240941518-1">(</span><span class="ss">prefix</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;task&quot;</span><span class="p" data-group-id="5240941518-1">)</span><span class="w"> </span><span class="k" data-group-id="5240941518-2">do</span><span class="w">
+  </span><span class="n">assert</span><span class="w"> </span><span class="nc">String</span><span class="o">.</span><span class="n">starts_with?</span><span class="p" data-group-id="5240941518-3">(</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;task-&quot;</span><span class="p" data-group-id="5240941518-3">)</span><span class="w">
+</span><span class="k" data-group-id="5240941518-2">end</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="node_metadata/0">
+
+  <div class="detail-header">
+    <a href="#node_metadata/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">node_metadata()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/generators.ex#L170" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> node_metadata() :: <a href="https://hexdocs.pm/stream_data/1.2.0/StreamData.html#t:t/1">StreamData.t</a>(<a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>())</pre>
+
+      </div>
+
+<p>Generates node metadata.</p>
+  </section>
+</section>
+<section class="detail" id="signal/1">
+
+    <span id="signal/0"></span>
+
+  <div class="detail-header">
+    <a href="#signal/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">signal(opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/generators.ex#L340" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> signal(<a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()) :: <a href="https://hexdocs.pm/stream_data/1.2.0/StreamData.html#t:t/1">StreamData.t</a>(<a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>())</pre>
+
+      </div>
+
+<p>Generates a propagation signal.</p><h2 id="signal/1-examples" class="section-heading"><a href="#signal/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">check</span><span class="w"> </span><span class="n">all</span><span class="w"> </span><span class="n">signal</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nc">Gen</span><span class="o">.</span><span class="n">signal</span><span class="p" data-group-id="2702375032-1">(</span><span class="p" data-group-id="2702375032-1">)</span><span class="w"> </span><span class="k" data-group-id="2702375032-2">do</span><span class="w">
+  </span><span class="n">assert</span><span class="w"> </span><span class="n">signal</span><span class="o">.</span><span class="n">strength</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mf">0.0</span><span class="w">
+  </span><span class="n">assert</span><span class="w"> </span><span class="n">signal</span><span class="o">.</span><span class="n">strength</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mf">1.0</span><span class="w">
+</span><span class="k" data-group-id="2702375032-2">end</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="signal_type/0">
+
+  <div class="detail-header">
+    <a href="#signal_type/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">signal_type()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/generators.ex#L363" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> signal_type() :: <a href="https://hexdocs.pm/stream_data/1.2.0/StreamData.html#t:t/1">StreamData.t</a>(<a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">atom</a>())</pre>
+
+      </div>
+
+<p>Generates a signal type.</p>
+  </section>
+</section>
+<section class="detail" id="ttl/0">
+
+  <div class="detail-header">
+    <a href="#ttl/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">ttl()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/generators.ex#L260" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> ttl() :: <a href="https://hexdocs.pm/stream_data/1.2.0/StreamData.html#t:t/1">StreamData.t</a>(<a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">non_neg_integer</a>() | :infinity)</pre>
+
+      </div>
+
+<p>Generates TTL values.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.0) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  // Add copy buttons to code blocks
+  document.querySelectorAll('pre code').forEach(function(codeBlock) {
+    var button = document.createElement('button');
+    button.className = 'copy-button';
+    button.textContent = 'Copy';
+    button.addEventListener('click', function() {
+      navigator.clipboard.writeText(codeBlock.textContent);
+      button.textContent = 'Copied!';
+      setTimeout(function() { button.textContent = 'Copy'; }, 2000);
+    });
+    codeBlock.parentNode.insertBefore(button, codeBlock);
+  });
+</script>
+
+  </body>
+</html>

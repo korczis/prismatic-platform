@@ -1,0 +1,185 @@
+# F001: Real-time System Health Dashboard
+
+```elixir
+Mix.install([
+  {:kino, "~> 0.12"},
+  {:vega_lite, "~> 0.1"},
+  {:kino_vega_lite, "~> 0.1"},
+  {:req, "~> 0.4"}
+])
+```
+
+## Overview
+
+This Livebook demonstrates the **Real-time System Health Dashboard** feature (F001) of the Prismatic Platform.
+
+**Feature**: Real-time monitoring of system health metrics with live updates and interactive visualizations.
+
+**Key Capabilities**:
+* Real-time CPU, Memory, and Storage monitoring
+* Live chart updates using Chart.js integration
+* System health indicators with status alerts
+* Business Intelligence analytics integration
+
+## Setup and Configuration
+
+```elixir
+# Configuration
+config = %{
+  api_url: System.get_env("PRISMATIC_API_URL") || "http://localhost:4000",
+  refresh_interval: 5000,
+  chart_update_interval: 1000
+}
+
+IO.puts("📊 Connecting to Prismatic Platform at #{config.api_url}")
+```
+
+## Live System Health Metrics
+
+```elixir
+defmodule SystemHealth do
+  @moduledoc """
+  Real-time system health monitoring module.
+  """
+
+  def fetch_metrics(api_url) do
+    case Req.get("#{api_url}/api/health") do
+      {:ok, %{status: 200, body: body}} ->
+        {:ok, body}
+
+      {:ok, %{status: status}} ->
+        {:error, "HTTP #{status}"}
+
+      {:error, error} ->
+        {:error, "Request failed: #{inspect(error)}"}
+    end
+  end
+
+  def parse_health_data(data) when is_map(data) do
+    %{
+      cpu_usage: Map.get(data, "cpu_usage", 0),
+      memory_usage: Map.get(data, "memory_usage", 0),
+      storage_usage: Map.get(data, "storage_usage", 0),
+      status: Map.get(data, "status", "unknown"),
+      timestamp: DateTime.utc_now()
+    }
+  end
+
+  def health_status(cpu, memory, storage) do
+    cond do
+      cpu > 90 or memory > 90 or storage > 90 -> :critical
+      cpu > 70 or memory > 70 or storage > 70 -> :warning
+      true -> :healthy
+    end
+  end
+end
+```
+
+## Real-time Dashboard Visualization
+
+```elixir
+alias VegaLite, as: Vl
+
+# Create real-time CPU monitoring chart
+cpu_chart =
+  Vl.new(width: 600, height: 300)
+  |> Vl.mark(:line)
+  |> Vl.encode_field(:x, "timestamp", type: :temporal, title: "Time")
+  |> Vl.encode_field(:y, "cpu_usage", type: :quantitative, title: "CPU Usage (%)")
+  |> Kino.VegaLite.new()
+
+Kino.render(cpu_chart)
+
+# Simulate real-time updates
+Task.async(fn ->
+  Stream.interval(5000)
+  |> Stream.take(10)
+  |> Enum.each(fn _i ->
+    data = %{
+      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      cpu_usage: :rand.uniform(100)
+    }
+
+    Kino.VegaLite.push(cpu_chart, data)
+  end)
+end)
+
+:ok
+```
+
+## Health Status Monitoring
+
+```elixir
+# Fetch current system health
+case SystemHealth.fetch_metrics(config.api_url) do
+  {:ok, data} ->
+    health = SystemHealth.parse_health_data(data)
+    status = SystemHealth.health_status(health.cpu_usage, health.memory_usage, health.storage_usage)
+
+    Kino.Markdown.new("""
+    ## System Health Report
+
+    **Status**: #{status |> to_string() |> String.upcase()}
+    **Timestamp**: #{health.timestamp}
+
+    ### Metrics
+    - **CPU Usage**: #{health.cpu_usage}%
+    - **Memory Usage**: #{health.memory_usage}%
+    - **Storage Usage**: #{health.storage_usage}%
+    """)
+
+  {:error, reason} ->
+    Kino.Markdown.new("""
+    ## ⚠️ Connection Error
+
+    Unable to fetch system health metrics: #{reason}
+
+    **Note**: Ensure the Prismatic Platform is running at `#{config.api_url}`
+    """)
+end
+```
+
+## Interactive Controls
+
+```elixir
+# Create interactive refresh button
+refresh_button = Kino.Control.button("Refresh Metrics")
+Kino.render(refresh_button)
+
+# Handle refresh events
+Kino.listen(refresh_button, fn _event ->
+  case SystemHealth.fetch_metrics(config.api_url) do
+    {:ok, data} ->
+      health = SystemHealth.parse_health_data(data)
+      IO.puts("🔄 Metrics refreshed at #{health.timestamp}")
+      IO.puts("   CPU: #{health.cpu_usage}% | Memory: #{health.memory_usage}% | Storage: #{health.storage_usage}%")
+
+    {:error, reason} ->
+      IO.puts("❌ Refresh failed: #{reason}")
+  end
+end)
+
+:listening
+```
+
+## Dashboard Features
+
+This Livebook demonstrates:
+
+1. **Real-time Metrics Collection** - Fetching live system health data from the Prismatic API
+2. **Live Chart Updates** - VegaLite charts with streaming data updates
+3. **Health Status Indicators** - Color-coded status based on threshold rules
+4. **Interactive Controls** - Manual refresh and real-time update controls
+5. **Error Handling** - Graceful error handling and user feedback
+
+## Next Steps
+
+* Explore [F002: Business Intelligence Analytics](f002_bi_analytics.livemd)
+* View [F003: CPU Health Monitoring](f003_cpu_health.livemd)
+* Check [System Health LiveView](/system/cpu) in the web interface
+
+## Resources
+
+* [Phoenix LiveView Documentation](https://hexdocs.pm/phoenix_live_view)
+* [Kino Documentation](https://hexdocs.pm/kino)
+* [VegaLite Elixir](https://hexdocs.pm/vega_lite)

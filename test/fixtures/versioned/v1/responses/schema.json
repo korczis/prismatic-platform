@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prismatic.io/schemas/test-fixtures/response.json",
+  "title": "Test Response Fixture",
+  "description": "Schema for versioned test response fixtures",
+  "type": "object",
+  "required": ["id", "fixture_id"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Unique identifier for the response fixture"
+    },
+    "fixture_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "ID of the query fixture this response corresponds to"
+    },
+    "name": {
+      "type": "string",
+      "description": "Human-readable name for the response"
+    },
+    "description": {
+      "type": "string",
+      "description": "Detailed description of the expected response"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["success", "error", "not_found", "timeout"],
+      "description": "Expected response status"
+    },
+    "data": {
+      "type": "object",
+      "description": "Expected response data structure",
+      "additionalProperties": true
+    },
+    "validation_rules": {
+      "type": "array",
+      "description": "Rules for validating the actual response",
+      "items": {
+        "type": "object",
+        "required": ["field", "rule"],
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "Dot-notation path to the field (e.g., 'data.status')"
+          },
+          "rule": {
+            "type": "string",
+            "enum": ["exact_match", "one_of", "greater_than", "less_than", "greater_than_or_equal", "less_than_or_equal", "is_array", "is_present", "regex_match"],
+            "description": "Type of validation rule"
+          },
+          "value": {
+            "description": "Value to compare against (for exact_match, numeric comparisons)"
+          },
+          "values": {
+            "type": "array",
+            "description": "List of valid values (for one_of rule)"
+          },
+          "min_length": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Minimum array length (for is_array rule)"
+          },
+          "pattern": {
+            "type": "string",
+            "description": "Regex pattern (for regex_match rule)"
+          }
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Additional metadata about the response",
+      "properties": {
+        "source": {
+          "type": "string",
+          "description": "Data source identifier"
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Confidence score"
+        },
+        "last_updated": {
+          "type": "string",
+          "format": "date",
+          "description": "Last update date"
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "examples": [
+    {
+      "id": "response-ares-001",
+      "fixture_id": "osint-ares-001",
+      "name": "Expected ARES company response",
+      "status": "success",
+      "data": {
+        "company_name": "Test Company s.r.o.",
+        "ico": "12345678",
+        "address": {
+          "city": "Praha",
+          "country": "CZ"
+        }
+      },
+      "validation_rules": [
+        {
+          "field": "ico",
+          "rule": "exact_match",
+          "value": "12345678"
+        },
+        {
+          "field": "status",
+          "rule": "one_of",
+          "values": ["active", "inactive"]
+        }
+      ]
+    }
+  ]
+}

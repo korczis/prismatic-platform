@@ -1,0 +1,1 @@
+../../.aiad/agents/px-architecture-coordinator.agent.md

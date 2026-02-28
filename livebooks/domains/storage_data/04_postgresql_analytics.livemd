@@ -1,0 +1,130 @@
+# PostgreSQL Analytics Dashboard
+
+<!-- livebook:{"app_settings":{"access_type":"public","auto_shutdown_ms":5000,"slug":"pg-analytics"},"persist_outputs":true} -->
+
+**Domain**: Storage & Data | **Difficulty**: Advanced | **Interactive Features**: Query analysis, index advisor, connection pool monitor
+**Use Case**: PostgreSQL performance analysis and optimization | **Estimated Time**: 35-45 minutes
+
+## Setup
+
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+## Database Configuration
+
+```elixir
+analysis_mode = Kino.Input.select("Analysis Mode", [
+  {"Query Performance", :query_perf}, {"Index Analysis", :index}, {"Connection Pool", :connections},
+  {"Table Statistics", :table_stats}, {"Lock Analysis", :locks}, {"Vacuum Status", :vacuum}
+], default: :query_perf)
+
+time_range = Kino.Input.select("Time Range", [
+  {"Last Hour", :hour}, {"Last 24h", :day}, {"Last 7d", :week}
+], default: :day)
+
+Kino.Layout.grid([[analysis_mode, time_range]], columns: 2)
+```
+
+## Performance Analysis
+
+```elixir
+run_analysis = Kino.Control.button("Run Analysis")
+optimize = Kino.Control.button("Suggest Optimizations")
+
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+query_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Query Execution Time Distribution",
+  "width" => 600, "height" => 250,
+  "mark" => %{"type" => "bar", "opacity" => 0.7},
+  "encoding" => %{
+    "x" => %{"field" => "duration_ms", "bin" => %{"maxbins" => 20}, "type" => "quantitative", "title" => "Duration (ms)"},
+    "y" => %{"aggregate" => "count", "type" => "quantitative"},
+    "color" => %{"field" => "query_type", "type" => "nominal"}
+  }
+})
+
+conn_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Connection Pool Utilization",
+  "width" => 600, "height" => 200,
+  "mark" => %{"type" => "area", "opacity" => 0.6},
+  "encoding" => %{
+    "x" => %{"field" => "time", "type" => "temporal"},
+    "y" => %{"field" => "connections", "type" => "quantitative"},
+    "color" => %{"field" => "state", "type" => "nominal",
+      "scale" => %{"domain" => ["active", "idle", "waiting"], "range" => ["#3B82F6", "#22C55E", "#F59E0B"]}}
+  }
+})
+
+Kino.Layout.grid([[run_analysis, optimize], [status], [query_chart], [conn_chart], [results_frame]], columns: 2)
+```
+
+```elixir
+Kino.listen(run_analysis, fn _event ->
+  Kino.Frame.render(status, Kino.Markdown.new("**ANALYZING** PostgreSQL performance..."))
+
+  # Query distribution
+  query_types = ["SELECT", "INSERT", "UPDATE", "DELETE"]
+  Enum.each(1..100, fn _ ->
+    Kino.VegaLite.push(query_chart, %{
+      duration_ms: :rand.uniform(500),
+      query_type: Enum.random(query_types)
+    })
+  end)
+
+  # Connection pool
+  Enum.each(1..24, fn hour ->
+    ts = DateTime.utc_now() |> DateTime.add(-hour * 3600, :second) |> DateTime.to_iso8601()
+    Kino.VegaLite.push(conn_chart, %{time: ts, connections: 5 + :rand.uniform(15), state: "active"})
+    Kino.VegaLite.push(conn_chart, %{time: ts, connections: 3 + :rand.uniform(8), state: "idle"})
+    Kino.VegaLite.push(conn_chart, %{time: ts, connections: :rand.uniform(3), state: "waiting"})
+  end)
+
+  # Slow queries
+  slow_queries = Enum.map(1..8, fn i ->
+    %{rank: i, query: "SELECT * FROM #{Enum.random(["entities", "agents", "events", "metrics"])} WHERE ...",
+      avg_ms: 50 + :rand.uniform(450), calls: :rand.uniform(10000), rows: :rand.uniform(50000)}
+  end)
+
+  # Table stats
+  table_stats = Enum.map(["entities", "events", "metrics", "agents", "sessions"], fn t ->
+    %{table: t, rows: :rand.uniform(1_000_000), size_mb: :rand.uniform(500),
+      index_size_mb: :rand.uniform(100), seq_scans: :rand.uniform(50000), idx_scans: :rand.uniform(200000)}
+  end)
+
+  Kino.Frame.render(status, Kino.Markdown.new("**COMPLETE** - #{length(slow_queries)} slow queries identified"))
+  Kino.Frame.render(results_frame, Kino.Layout.stack([
+    Kino.Markdown.new("### Slow Queries"), Kino.DataTable.new(slow_queries, name: "Slow Queries"),
+    Kino.Markdown.new("### Table Statistics"), Kino.DataTable.new(table_stats, name: "Table Stats")
+  ]))
+end)
+
+Kino.listen(optimize, fn _event ->
+  suggestions = [
+    %{priority: "HIGH", suggestion: "Add index on entities(status, created_at)", estimated_improvement: "85%"},
+    %{priority: "HIGH", suggestion: "Enable pg_stat_statements extension", estimated_improvement: "N/A"},
+    %{priority: "MEDIUM", suggestion: "Increase shared_buffers to 2GB", estimated_improvement: "30%"},
+    %{priority: "LOW", suggestion: "Consider partitioning events table by date", estimated_improvement: "60%"}
+  ]
+  Kino.Frame.render(results_frame, Kino.Layout.stack([
+    Kino.Markdown.new("### Optimization Suggestions"),
+    Kino.DataTable.new(suggestions, name: "Suggestions")
+  ]))
+end)
+
+:ok
+```
+
+## Related Resources
+
+- [Storage Benchmark](01_storage_adapter_benchmark.livemd) | [ETS Deep Dive](03_ets_deep_dive.livemd)
+- **Academy**: PostgreSQL Performance | Index Strategy | Query Optimization
+- **Glossary**: Connection Pool, Index Scan, Sequential Scan, MVCC, WAL
+
+---
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

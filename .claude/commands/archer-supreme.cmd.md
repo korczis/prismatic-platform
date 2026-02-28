@@ -1,0 +1,1 @@
+../../.aiad/commands/archer-supreme.cmd.md

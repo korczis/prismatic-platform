@@ -1,0 +1,139 @@
+defmodule PrismaticTraits.Cognitive.RapidDecisionMaking do
+  @moduledoc """
+  Rapid_decision_making trait implementation representing the ability to make quick, informed decisions under pressure.
+
+  This trait reflects a tendency toward swift cognitive processing and influences behaviors such as quick thinking, adaptability in high-stress environments, and decisiveness.
+  """
+
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `information_processing_speed` - Information processing speed (0.0 to 1.0)
+  - `decision_efficiency` - Decision efficiency (0.0 to 1.0)
+  - `problem_solving_under_pressure` - Problem solving under pressure (0.0 to 1.0)
+  - `adaptive_thinking` - Adaptive thinking (0.0 to 1.0)
+  - `stress_management` - Stress management (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          information_processing_speed: float(),
+          decision_efficiency: float(),
+          problem_solving_under_pressure: float(),
+          adaptive_thinking: float(),
+          stress_management: float()
+        }
+
+  @default_context_modifiers %{
+    interaction_type: %{
+      # A positive interaction boosts confidence and speeds up decision-making processes, increasing trait effectiveness.
+      positive: 1.2,
+      # Baseline where decision-making is not influenced by external interactions.
+      neutral: 1.0,
+      # Negative interactions may cause hesitation, slightly slowing down decision-making processes.
+      negative: 0.8,
+      # In conflict situations, rapid decision-making might be hindered due to increased stress and the need for conflict resolution.
+      conflict: 0.7
+    },
+    task_complexity: %{
+      # Simple tasks allow for even faster decision-making due to reduced cognitive load.
+      simple: 1.3,
+      # Normal decision-making speed for moderately complex tasks.
+      moderate: 1.0,
+      # Complex tasks require more cognitive resources, slightly reducing decision-making speed.
+      complex: 0.85,
+      # Ambiguous tasks slow down decision-making significantly as they require more analysis.
+      ambiguous: 0.75
+    },
+    emotional_state: %{
+      # A calm state enhances the ability to make rapid decisions by maintaining focus and clarity.
+      calm: 1.1,
+      # Anxiety can cloud judgment, reducing decision-making speed.
+      anxious: 0.9,
+      # High stress levels significantly hinder rapid decision-making by overwhelming cognitive processes.
+      stressed: 0.8,
+      # Excitement maintains baseline decision-making speed, balancing focus and energy.
+      excited: 1.0
+    }
+  }
+
+  use PrismaticTraits.TraitBehaviour,
+    trait_type: :cognitive,
+    category: :rapid_decision_making,
+    # A strong baseline reflecting the inherent intensity of this trait
+    base_strength: 70,
+    description: """
+    Rapid decision making represents the cognitive skill to quickly process information and make decisions effectively in dynamic situations.
+    It influences behaviors such as adaptability, quick problem-solving, and effective prioritization in fast-paced environments.
+    """,
+    compatible_traits: [
+      PrismaticTraits.Cognitive.Adaptability,
+      PrismaticTraits.Cognitive.CreativeThinking,
+      PrismaticTraits.Emotional.Resilience,
+      PrismaticTraits.Behavioral.Decisiveness
+    ],
+    opposing_traits: [
+      PrismaticTraits.Cognitive.ReflectiveThinking,
+      PrismaticTraits.Cognitive.AnalyticalThinking,
+      PrismaticTraits.Emotional.Anxiety,
+      PrismaticTraits.Behavioral.Hesitation
+    ],
+    context_modifiers: @default_context_modifiers,
+    influence_aspects: [
+      :information_processing_speed,
+      :decision_efficiency,
+      :problem_solving_under_pressure,
+      :adaptive_thinking,
+      :stress_management
+    ],
+    prompt_instructions: """
+    Express rapid decision making by focusing on quick assessments and decisive actions.
+
+    Specifically:
+    - Use confident and assertive language
+    - Prioritize clarity and brevity in communication
+    - Maintain a proactive and forward-thinking perspective
+    - Balance emotional expression to avoid stress overload
+    - Foster a collaborative approach to leverage diverse input swiftly
+    """,
+    state: [
+      information_processing_speed: 0.85,
+      decision_efficiency: 0.8,
+      problem_solving_under_pressure: 0.9,
+      adaptive_thinking: 0.75,
+      stress_management: 0.7
+    ]
+
+  @impl true
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
+
+  ## Examples
+
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.RapidDecisionMaking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
+
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.RapidDecisionMaking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
+
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
+    _decision_efficiency = Map.get(state, :decision_efficiency, 0.8)
+    _stress_management = Map.get(state, :stress_management, 0.7)
+
+    """
+    Express your rapid decision-making ability by focusing on concise and confident communication.
+
+    Specifically:
+    - Employ assertive language to convey decisiveness
+    - Maintain a clear and concise communication style
+    - Keep a forward-looking perspective to drive decisions
+    - Manage stress effectively to maintain decision clarity
+    - Collaborate efficiently to leverage diverse perspectives quickly
+    """
+  end
+end

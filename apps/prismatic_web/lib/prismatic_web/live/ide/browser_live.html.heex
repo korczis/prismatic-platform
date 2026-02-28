@@ -1,0 +1,188 @@
+<!-- Browser Pane -->
+<div
+  class={"browser-pane #{if @active, do: "active", else: ""}"}
+  id={"browser-#{@pane_id}"}
+  phx-hook="IdeBrowser"
+  data-pane-id={@pane_id}
+>
+  
+<!-- Pane Header -->
+  <div class="flex items-center justify-between p-2 text-xs text-gray-400 border-b border-white/5">
+    <span>Browser #{String.replace(@pane_id, "browser-", "")}</span>
+    <div class="flex space-x-1">
+      <button
+        type="button"
+        class="hover:text-gray-300 hover:text-gray-200"
+        phx-click="node:refresh"
+        phx-value-node_id="root"
+        phx-target={@myself}
+        title="Refresh"
+      >
+        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+          <path
+            fill-rule="evenodd"
+            d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z"
+            clip-rule="evenodd"
+          />
+        </svg>
+      </button>
+
+      <%= if @pane_id != "browser-1" do %>
+        <button
+          type="button"
+          class="hover:text-gray-300 hover:text-gray-200"
+          phx-click="pane:close"
+          phx-value-pane_id={@pane_id}
+          title="Close pane"
+        >
+          <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+            <path
+              fill-rule="evenodd"
+              d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+              clip-rule="evenodd"
+            />
+          </svg>
+        </button>
+      <% end %>
+    </div>
+  </div>
+  
+<!-- Tree Content -->
+  <div class="tree-content overflow-auto" style="max-height: calc(100vh - 200px);">
+    <%= if @loading do %>
+      <div class="p-4 text-center text-sm text-gray-500">
+        <svg
+          class="animate-spin -ml-1 mr-3 h-4 w-4 text-gray-500 inline"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+        >
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path
+            class="opacity-75"
+            fill="currentColor"
+            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+          >
+          </path>
+        </svg>
+        Loading...
+      </div>
+    <% else %>
+      <!-- Root nodes -->
+      <%= for {root_id, root_node} <- @tree_data do %>
+        <.tree_node
+          node={root_node}
+          level={0}
+          expanded_nodes={@expanded_nodes}
+          selected={@selected}
+          myself={@myself}
+        />
+      <% end %>
+    <% end %>
+  </div>
+</div>
+
+<!-- Tree Node Component -->
+<.function_component :let={assigns} name="tree_node">
+  <% is_expanded = MapSet.member?(assigns.expanded_nodes, assigns.node.id)
+  is_selected = assigns.selected && assigns.selected["id"] == assigns.node.id
+  indent_class = "pl-#{assigns.level * 4}" %>
+
+  <div class="tree-node">
+    <!-- Node Row -->
+    <div
+      class={"flex items-center py-1 px-2 text-sm cursor-pointer hover:bg-white/5 #{if is_selected, do: "bg-blue-50 bg-blue-500/10 text-blue-300", else: "text-gray-300"} #{indent_class}"}
+      phx-click="node:select"
+      phx-value-node_id={assigns.node.id}
+      phx-value-node_type={assigns.node.type}
+      phx-target={assigns.myself}
+      data-alt-click="true"
+    >
+      
+<!-- Expand/Collapse Icon -->
+      <%= if Map.get(assigns.node, :has_children, false) or not Enum.empty?(Map.get(assigns.node, :children, [])) do %>
+        <button
+          type="button"
+          class="mr-1 hover:text-white hover:text-gray-100"
+          phx-click={if is_expanded, do: "node:collapse", else: "node:expand"}
+          phx-value-node_id={assigns.node.id}
+          phx-target={assigns.myself}
+        >
+          <%= if is_expanded do %>
+            <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+              <path
+                fill-rule="evenodd"
+                d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                clip-rule="evenodd"
+              />
+            </svg>
+          <% else %>
+            <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+              <path
+                fill-rule="evenodd"
+                d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                clip-rule="evenodd"
+              />
+            </svg>
+          <% end %>
+        </button>
+      <% else %>
+        <span class="w-4 h-3 inline-block"></span>
+      <% end %>
+      
+<!-- Node Icon -->
+      <svg
+        class="w-4 h-4 mr-2 text-gray-400"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        {raw(get_icon_svg(Map.get(assigns.node, :icon, "document")))}
+      </svg>
+      
+<!-- Node Name -->
+      <span class="flex-1 truncate">
+        {assigns.node.name}
+      </span>
+      
+<!-- Node Metadata -->
+      <%= case assigns.node.type do %>
+        <% "agent" -> %>
+          <span class="ml-2 px-1 text-xs text-gray-500 bg-white/10 rounded bg-white/5 text-gray-400">
+            {Map.get(assigns.node, :provider, "unknown")}
+          </span>
+        <% "conversation" -> %>
+          <span class={"ml-2 px-1 text-xs rounded #{if Map.get(assigns.node, :status) == "active", do: "text-green-700 bg-green-500/10 text-green-300", else: "text-gray-500 bg-white/10 text-gray-400"}"}>
+            {Map.get(assigns.node, :status, "unknown")}
+          </span>
+        <% "thread" -> %>
+          <span class="ml-2 text-xs text-gray-500">
+            {Map.get(assigns.node, :turn_count, 0)} turns
+          </span>
+        <% "turn" -> %>
+          <span class="ml-2 text-xs text-gray-500">
+            {Map.get(assigns.node, :timestamp, "")}
+          </span>
+        <% "prompt_version" -> %>
+          <span class="ml-2 px-1 text-xs text-blue-700 bg-blue-100 rounded bg-blue-500/10 text-blue-300">
+            {Map.get(assigns.node, :semver, "")}
+          </span>
+        <% _ -> %>
+          <span></span>
+      <% end %>
+    </div>
+    
+<!-- Children (if expanded) -->
+    <%= if is_expanded and not Enum.empty?(Map.get(assigns.node, :children, [])) do %>
+      <%= for child <- assigns.node.children do %>
+        <.tree_node
+          node={child}
+          level={assigns.level + 1}
+          expanded_nodes={assigns.expanded_nodes}
+          selected={assigns.selected}
+          myself={assigns.myself}
+        />
+      <% end %>
+    <% end %>
+  </div>
+</.function_component>

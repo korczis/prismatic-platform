@@ -1,0 +1,307 @@
+# Multi-Adapter Usage with Prismatic Storage
+
+```elixir
+Mix.install([
+  {:prismatic_storage_core, path: "apps/prismatic_storage_core"},
+  {:prismatic_storage, path: "apps/prismatic_storage"},
+  {:prismatic_storage_ets, path: "apps/prismatic_storage_ets"}
+])
+```
+
+## Introduction
+
+This notebook demonstrates how to use multiple storage adapters simultaneously with Prismatic Storage. You'll learn how to configure different adapters for different use cases and migrate data between them.
+
+## Setting Up Multiple Adapters
+
+Let's create different types of adapters for different purposes:
+
+```elixir
+# High-speed cache for frequently accessed data
+cache_adapter = PrismaticStorageEts.new(
+  table_name: :app_cache,
+  default_ttl: :timer.minutes(30)
+)
+
+# Session storage with shorter TTL
+session_adapter = PrismaticStorageEts.new(
+  table_name: :user_sessions,
+  default_ttl: :timer.hours(2)
+)
+
+# Long-term storage with no expiration
+storage_adapter = PrismaticStorageEts.new(
+  table_name: :persistent_data,
+  default_ttl: :infinity
+)
+
+IO.puts("✅ Created 3 different storage adapters")
+```
+
+## Adapter Registry
+
+Register adapters with the Prismatic Storage registry for unified access:
+
+```elixir
+alias PrismaticStorage.Registry
+
+# Register all adapters
+Registry.register(:cache, cache_adapter)
+Registry.register(:sessions, session_adapter)
+Registry.register(:storage, storage_adapter)
+
+# List all registered adapters
+registered = PrismaticStorage.list_adapters()
+IO.inspect(registered, label: "Registered adapters")
+```
+
+## Using Different Adapters for Different Purposes
+
+### Caching Frequently Accessed Data
+
+```elixir
+# Store user profile in cache for quick access
+user_profile = %{
+  id: "user_123",
+  name: "Alice Johnson",
+  email: "alice@example.com",
+  preferences: %{theme: "dark", notifications: true}
+}
+
+PrismaticStorage.put(:cache, "profile:user_123", user_profile)
+IO.puts("✅ Cached user profile")
+
+# Retrieve from cache
+{:ok, cached_profile} = PrismaticStorage.get(:cache, "profile:user_123")
+IO.inspect(cached_profile, label: "Cached profile")
+```
+
+### Session Management
+
+```elixir
+# Store session data
+session_data = %{
+  user_id: "user_123",
+  ip_address: "192.168.1.100",
+  login_time: DateTime.utc_now(),
+  csrf_token: "abc123def456"
+}
+
+session_id = "session_#{System.unique_integer()}"
+PrismaticStorage.put(:sessions, session_id, session_data)
+IO.puts("✅ Stored session: #{session_id}")
+
+# Retrieve session
+{:ok, session} = PrismaticStorage.get(:sessions, session_id)
+IO.inspect(session, label: "Session data")
+```
+
+### Persistent Storage
+
+```elixir
+# Store application configuration
+app_config = %{
+  api_endpoints: %{
+    auth: "https://api.example.com/auth",
+    users: "https://api.example.com/users",
+    payments: "https://api.example.com/payments"
+  },
+  features: %{
+    dark_mode: true,
+    analytics: true,
+    beta_features: false
+  },
+  version: "1.2.3"
+}
+
+PrismaticStorage.put(:storage, "app:config", app_config)
+IO.puts("✅ Stored persistent configuration")
+
+# Retrieve configuration
+{:ok, config} = PrismaticStorage.get(:storage, "app:config")
+IO.inspect(config, label: "App configuration")
+```
+
+## Multi-Adapter Operations
+
+### Storing Data Across Multiple Adapters
+
+```elixir
+# Store important data in multiple places for redundancy
+important_data = %{
+  document_id: "doc_456",
+  title: "Important Business Document",
+  content: "This is critical business information...",
+  created_at: DateTime.utc_now()
+}
+
+# Store in both cache and persistent storage
+PrismaticStorage.put_all([:cache, :storage], "document:doc_456", important_data)
+IO.puts("✅ Stored document in multiple adapters")
+```
+
+### Retrieving from First Available Source
+
+```elixir
+# Try to get from cache first, fallback to storage
+{:ok, document} = PrismaticStorage.get_from_any([:cache, :storage], "document:doc_456")
+IO.inspect(document, label: "Retrieved document")
+
+# Test fallback behavior by removing from cache
+PrismaticStorage.delete(:cache, "document:doc_456")
+
+# Now it should retrieve from storage
+{:ok, document_from_storage} = PrismaticStorage.get_from_any([:cache, :storage], "document:doc_456")
+IO.puts("✅ Successfully retrieved from fallback storage")
+```
+
+## Batch Operations
+
+```elixir
+# Prepare test data for batch operations
+test_items = [
+  {"batch:item1", %{name: "Item 1", value: 100}},
+  {"batch:item2", %{name: "Item 2", value: 200}},
+  {"batch:item3", %{name: "Item 3", value: 300}},
+  {"batch:item4", %{name: "Item 4", value: 400}},
+  {"batch:item5", %{name: "Item 5", value: 500}}
+]
+
+# Batch insert into cache
+PrismaticStorage.put_batch(:cache, test_items)
+IO.puts("✅ Batch inserted #{length(test_items)} items")
+
+# Batch retrieve
+keys = Enum.map(test_items, fn {key, _} -> key end)
+{:ok, retrieved_items} = PrismaticStorage.get_batch(:cache, keys)
+
+IO.puts("Retrieved #{length(retrieved_items)} items:")
+Enum.each(retrieved_items, fn {key, value} ->
+  IO.puts("  #{key}: #{value.name} (value: #{value.value})")
+end)
+```
+
+## Performance Comparison
+
+```elixir
+# Compare performance across different adapters
+test_data = %{data: "performance test", timestamp: System.system_time()}
+
+# Measure cache performance
+{cache_time, _} = :timer.tc(fn ->
+  for i <- 1..1000 do
+    PrismaticStorage.put(:cache, "perf:cache:#{i}", test_data)
+    PrismaticStorage.get(:cache, "perf:cache:#{i}")
+  end
+end)
+
+# Measure session storage performance
+{session_time, _} = :timer.tc(fn ->
+  for i <- 1..1000 do
+    PrismaticStorage.put(:sessions, "perf:session:#{i}", test_data)
+    PrismaticStorage.get(:sessions, "perf:session:#{i}")
+  end
+end)
+
+# Measure persistent storage performance
+{storage_time, _} = :timer.tc(fn ->
+  for i <- 1..1000 do
+    PrismaticStorage.put(:storage, "perf:storage:#{i}", test_data)
+    PrismaticStorage.get(:storage, "perf:storage:#{i}")
+  end
+end)
+
+IO.puts("Performance Results (1000 put+get operations):")
+IO.puts("  Cache:      #{Float.round(cache_time / 1000, 2)} ms")
+IO.puts("  Sessions:   #{Float.round(session_time / 1000, 2)} ms")
+IO.puts("  Storage:    #{Float.round(storage_time / 1000, 2)} ms")
+```
+
+## Adapter Health Monitoring
+
+```elixir
+# Check health of all adapters
+adapters = [:cache, :sessions, :storage]
+
+IO.puts("Adapter Health Status:")
+for adapter_name <- adapters do
+  case PrismaticStorage.health_check(adapter_name) do
+    {:ok, health} ->
+      IO.puts("  #{adapter_name}: ✅ Healthy")
+    {:error, reason} ->
+      IO.puts("  #{adapter_name}: ❌ #{inspect(reason)}")
+  end
+end
+```
+
+## Data Migration Example
+
+```elixir
+# Simulate migrating data from sessions to storage for archival
+session_keys = ["session_#{System.unique_integer()}", "session_#{System.unique_integer()}"]
+
+# Store some session data
+for key <- session_keys do
+  session_data = %{
+    archived_at: DateTime.utc_now(),
+    original_session: key,
+    data: "archived session data"
+  }
+  PrismaticStorage.put(:sessions, key, session_data)
+end
+
+IO.puts("Created #{length(session_keys)} sessions for migration")
+
+# Migrate to storage with different key pattern
+migrated_count = 0
+
+for key <- session_keys do
+  case PrismaticStorage.get(:sessions, key) do
+    {:ok, data} ->
+      archive_key = "archive:#{key}"
+
+      # Store in persistent storage
+      PrismaticStorage.put(:storage, archive_key, data)
+
+      # Remove from sessions
+      PrismaticStorage.delete(:sessions, key)
+
+      migrated_count = migrated_count + 1
+      IO.puts("  Migrated #{key} -> #{archive_key}")
+
+    {:error, :not_found} ->
+      IO.puts("  Session #{key} not found")
+  end
+end
+
+IO.puts("✅ Migrated #{migrated_count} sessions to storage")
+```
+
+## Summary
+
+This notebook demonstrated:
+
+1. **Multiple Adapter Setup** - Creating specialized adapters for different purposes
+2. **Registry Management** - Registering and managing multiple adapters
+3. **Specialized Usage** - Using different adapters for caching, sessions, and storage
+4. **Multi-Adapter Operations** - Storing data across multiple adapters and retrieving from the first available
+5. **Batch Operations** - Efficiently handling multiple items at once
+6. **Performance Comparison** - Measuring and comparing adapter performance
+7. **Health Monitoring** - Checking adapter health and status
+8. **Data Migration** - Moving data between different storage backends
+
+## Key Benefits
+
+- **Flexibility**: Use the right storage for the right purpose
+- **Redundancy**: Store critical data in multiple places
+- **Performance**: Optimize access patterns with appropriate adapters
+- **Scalability**: Easy to add new storage backends as needs grow
+- **Maintainability**: Unified API across all storage types
+
+## Next Steps
+
+- Implement adapter-specific optimizations
+- Add monitoring and alerting for adapter health
+- Create automated data archival processes
+- Explore streaming for large dataset migrations
+- Add encryption and security features

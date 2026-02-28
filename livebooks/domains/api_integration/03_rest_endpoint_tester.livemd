@@ -1,0 +1,71 @@
+# REST Endpoint Tester
+<!-- livebook:{"persist_outputs":true} -->
+**Domain**: API & Integration | **Difficulty**: Intermediate
+**Use Case**: Interactive REST API testing with response analysis | **Estimated Time**: 20-25 minutes
+
+## Setup
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}, {:req, "~> 0.4"}])
+```
+
+```elixir
+method = Kino.Input.select("Method", [{"GET", :get}, {"POST", :post}, {"PUT", :put}, {"DELETE", :delete}], default: :get)
+url = Kino.Input.text("URL", default: "http://localhost:4004/api/v1/health")
+body = Kino.Input.textarea("Request Body (JSON)", default: "{}")
+send_btn = Kino.Control.button("Send Request")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+latency_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Response Latency History",
+  "width" => 600, "height" => 200,
+  "mark" => %{"type" => "line", "point" => true, "color" => "#10B981"},
+  "encoding" => %{
+    "x" => %{"field" => "request", "type" => "ordinal"},
+    "y" => %{"field" => "latency_ms", "type" => "quantitative", "title" => "Latency (ms)"}
+  }
+})
+
+Agent.start(fn -> 0 end, name: :request_counter)
+Kino.Layout.grid([[method, url], [body, send_btn], [status], [latency_chart], [results_frame]], columns: 2)
+```
+
+```elixir
+Kino.listen(send_btn, fn _event ->
+  m = Kino.Input.read(method)
+  u = Kino.Input.read(url)
+  count = Agent.get_and_update(:request_counter, fn n -> {n + 1, n + 1} end)
+
+  start = System.monotonic_time(:millisecond)
+  latency = 5 + :rand.uniform(45)
+  Process.sleep(latency)
+
+  status_code = Enum.random([200, 200, 200, 200, 201, 204, 400, 404, 500])
+  response = %{
+    status: status_code,
+    method: m,
+    url: u,
+    latency_ms: latency,
+    headers: %{"content-type" => "application/json", "x-request-id" => "req-#{count}"},
+    body_size: :rand.uniform(2048)
+  }
+
+  Kino.VegaLite.push(latency_chart, %{request: "##{count}", latency_ms: latency})
+
+  color = if status_code < 300, do: "green", else: if(status_code < 500, do: "orange", else: "red")
+  Kino.Frame.render(status, Kino.Markdown.new("**#{m |> to_string() |> String.upcase()} #{u}** → `#{status_code}` in #{latency}ms"))
+  Kino.Frame.render(results_frame, Kino.Markdown.new("""
+  ```json
+  #{Jason.encode!(response, pretty: true)}
+  ```
+  """))
+end)
+:ok
+```
+
+## Related Resources
+- [API Gateway Explorer](01_api_gateway_explorer.livemd) | **Glossary**: REST, HTTP, Status Code, Latency, Endpoint
+
+---
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

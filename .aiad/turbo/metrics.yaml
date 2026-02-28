@@ -1,0 +1,40 @@
+version: "1.0.0"
+engine: "turbo-intelligence-specialist"
+
+execution:
+  total_runs: 0
+  successful_runs: 0
+  failed_runs: 0
+  success_rate: 0.0
+  by_mode:
+    flash:
+      runs: 0
+      avg_time_seconds: 0
+    rapid:
+      runs: 0
+      avg_time_seconds: 0
+    normal:
+      runs: 0
+      avg_time_seconds: 0
+
+trends:
+  total_searches: 0
+  trends_applied: 0
+  cache_hits: 0
+  cache_misses: 0
+
+learning:
+  patterns_learned: 0
+  patterns_updated: 0
+  patterns_deprecated: 0
+
+chaining:
+  auto_triggers: 0
+  evolve_triggers: 0
+
+impact:
+  total_files_improved: 0
+  total_improvements: 0
+  estimated_time_saved_minutes: 0
+
+last_updated: "2025-12-17T00:00:00Z"

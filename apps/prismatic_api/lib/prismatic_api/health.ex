@@ -1,0 +1,427 @@
+defmodule PrismaticApi.Health do
+  @moduledoc """
+  Comprehensive health check integration for PrismaticAPI.
+
+  Provides REST endpoints for platform health monitoring with auto-discovery
+  of all health endpoints across the platform. Integrates with PrismaticHealth
+  and PrismaticSupervisor for unified health reporting.
+
+  ## Features
+
+  - Auto-discovery of health endpoints from all applications
+  - Real-time platform health scores with tier breakdown
+  - Zero-downtime deployment readiness checks
+  - Health-based load balancing support
+  - Circuit breaker integration
+  - Production monitoring alerts
+
+  ## Endpoints Exposed
+
+  - `GET /api/v1/health` - Overall API health
+  - `GET /api/v1/health/platform` - Complete platform health
+  - `GET /api/v1/health/deployment` - Deployment readiness check
+  - `GET /api/v1/health/tiers` - Tier-based health breakdown
+  - `GET /api/v1/health/apps/:app` - Individual app health
+  - `POST /api/v1/health/recovery/:app` - Trigger recovery for app
+  """
+
+  alias PrismaticHealth.PlatformCoordinator
+  alias PrismaticSupervisor.PlatformCoordinator, as: SupervisorCoordinator
+  @type health_status :: :healthy | :degraded | :unhealthy | :unknown
+  @type deployment_readiness :: %{
+          ready: boolean(),
+          blocking_issues: [map()],
+          tier1_score: float(),
+          tier2_score: float(),
+          overall_score: float(),
+          checks: map()
+        }
+
+  @doc """
+  Get API application health status.
+  """
+  @spec api_health() :: {:ok, map()} | {:error, term()}
+  def api_health do
+    {:ok,
+     %{
+       status: :healthy,
+       timestamp: DateTime.utc_now(),
+       api_version: "1.0.0",
+       port: Application.get_env(:prismatic_api, PrismaticApiWeb.Endpoint)[:http][:port],
+       endpoints_discovered:
+         if(
+           Code.ensure_loaded?(PrismaticApi.Discovery.Registry) and
+             function_exported?(PrismaticApi.Discovery.Registry, :count, 0),
+           do: PrismaticApi.Discovery.Registry.count(),
+           else: 0
+         ),
+       uptime_ms: :erlang.statistics(:wall_clock) |> elem(0)
+     }}
+  end
+
+  @doc """
+  Get comprehensive platform health status.
+  """
+  @spec platform_health() :: {:ok, map()} | {:error, term()}
+  def platform_health do
+    case PlatformCoordinator.platform_health() do
+      {:ok, health_data} ->
+        supervisor_health = get_supervisor_health()
+
+        enhanced_health =
+          Map.merge(health_data, %{
+            api_integration: %{
+              endpoints_available:
+                if(
+                  Code.ensure_loaded?(PrismaticApi.Discovery.Registry) and
+                    function_exported?(PrismaticApi.Discovery.Registry, :count, 0),
+                  do: PrismaticApi.Discovery.Registry.count(),
+                  else: 0
+                ),
+              health_endpoints: count_health_endpoints(),
+              last_registry_scan: nil
+            },
+            supervisor_coordination: supervisor_health,
+            deployment_readiness: assess_deployment_readiness(health_data, supervisor_health)
+          })
+
+        {:ok, enhanced_health}
+
+      {:error, reason} ->
+        {:error, {:platform_health_failed, reason}}
+    end
+  end
+
+  @doc """
+  Check if the platform is ready for zero-downtime deployment.
+  """
+  @spec deployment_readiness() :: {:ok, deployment_readiness()} | {:error, term()}
+  def deployment_readiness do
+    with {:ok, platform_health} <- platform_health() do
+      readiness = assess_deployment_readiness(platform_health, %{})
+      {:ok, readiness}
+    end
+  end
+
+  @doc """
+  Get tier-based health breakdown.
+  """
+  @spec tier_health() :: {:ok, map()} | {:error, term()}
+  def tier_health do
+    case SupervisorCoordinator.platform_health_score() do
+      health_score when is_map(health_score) ->
+        tier_breakdown = SupervisorCoordinator.tier_breakdown()
+
+        {:ok,
+         %{
+           overall_score: health_score.overall_score,
+           tier_scores: health_score.tier_scores,
+           tier_counts: health_score.tier_counts,
+           tier_assignments: tier_breakdown,
+           last_updated: health_score.last_updated,
+           deployment_recommendation: get_deployment_recommendation(health_score)
+         }}
+
+      error ->
+        {:error, {:tier_health_failed, error}}
+    end
+  end
+
+  @doc """
+  Get health status for a specific application.
+  """
+  @spec app_health(atom() | String.t()) :: {:ok, map()} | {:error, term()}
+  def app_health(app_name) when is_binary(app_name) do
+    # Safe app name atom conversion with whitelist
+    safe_app_name =
+      case app_name do
+        "prismatic" -> :prismatic
+        "prismatic_api" -> :prismatic_api
+        "prismatic_web" -> :prismatic_web
+        "prismatic_auth" -> :prismatic_auth
+        "prismatic_labs" -> :prismatic_labs
+        "prismatic_health" -> :prismatic_health
+        "prismatic_telemetry" -> :prismatic_telemetry
+        "prismatic_supervisor" -> :prismatic_supervisor
+        "prismatic_transcendence" -> :prismatic_transcendence
+        _ -> :unknown
+      end
+
+    app_health(safe_app_name)
+  end
+
+  def app_health(app_name) when is_atom(app_name) do
+    case PlatformCoordinator.tier_health(app_name) do
+      {:ok, status, data} ->
+        # Enhanced with additional metadata
+        enhanced_data =
+          Map.merge(data, %{
+            app_name: app_name,
+            endpoints_from_app: count_app_endpoints(app_name),
+            tier: determine_app_tier(app_name),
+            critical: is_critical_app?(app_name),
+            recovery_available: recovery_available?(app_name)
+          })
+
+        {:ok, %{status: status, health: enhanced_data}}
+
+      {:error, reason} ->
+        {:error, {:app_health_failed, app_name, reason}}
+    end
+  end
+
+  @doc """
+  Trigger recovery action for a specific application.
+  """
+  @spec trigger_recovery(atom() | String.t(), map()) :: {:ok, map()} | {:error, term()}
+  def trigger_recovery(app_name, recovery_params \\ %{})
+
+  def trigger_recovery(app_name, recovery_params) when is_binary(app_name) do
+    # Safe app name atom conversion with whitelist
+    safe_app_name =
+      case app_name do
+        "prismatic" -> :prismatic
+        "prismatic_api" -> :prismatic_api
+        "prismatic_web" -> :prismatic_web
+        "prismatic_auth" -> :prismatic_auth
+        "prismatic_labs" -> :prismatic_labs
+        "prismatic_health" -> :prismatic_health
+        "prismatic_telemetry" -> :prismatic_telemetry
+        "prismatic_supervisor" -> :prismatic_supervisor
+        "prismatic_transcendence" -> :prismatic_transcendence
+        _ -> :unknown
+      end
+
+    trigger_recovery(safe_app_name, recovery_params)
+  end
+
+  def trigger_recovery(app_name, recovery_params) when is_atom(app_name) do
+    issue_type = Map.get(recovery_params, "issue_type", :generic)
+
+    case PlatformCoordinator.coordinate_recovery(app_name, issue_type) do
+      {:ok, result} ->
+        {:ok,
+         %{
+           app: app_name,
+           recovery_initiated: true,
+           recovery_result: result,
+           timestamp: DateTime.utc_now()
+         }}
+
+      {:error, reason} ->
+        {:error, {:recovery_failed, app_name, reason}}
+    end
+  end
+
+  @doc """
+  Get all available health endpoints discovered across the platform.
+  """
+  @spec health_endpoints() :: {:ok, [map()]} | {:error, term()}
+  def health_endpoints do
+    endpoints =
+      if Code.ensure_loaded?(PrismaticApi.Discovery.Registry) and
+           function_exported?(PrismaticApi.Discovery.Registry, :all_endpoints, 0) do
+        PrismaticApi.Discovery.Registry.all_endpoints()
+      else
+        []
+      end
+
+    health_endpoints =
+      Enum.filter(endpoints, fn endpoint ->
+        String.contains?(endpoint.action, "health") or
+          String.contains?(endpoint.doc || "", "health")
+      end)
+
+    {:ok, health_endpoints}
+  end
+
+  ## Private Implementation
+
+  defp get_supervisor_health do
+    try do
+      SupervisorCoordinator.platform_health_score()
+    rescue
+      _error ->
+        %{
+          error: "supervisor_coordinator_unavailable",
+          overall_score: 0.0,
+          tier_scores: %{}
+        }
+    end
+  end
+
+  defp assess_deployment_readiness(platform_health, supervisor_health) do
+    tier1_score = get_in(supervisor_health, [:tier_scores, :tier1]) || 0.0
+    tier2_score = get_in(supervisor_health, [:tier_scores, :tier2]) || 0.0
+    overall_score = Map.get(supervisor_health, :overall_score, 0.0)
+
+    # Deployment readiness criteria
+    # 95% of Tier 1 must be healthy
+    tier1_healthy = tier1_score >= 0.95
+    # 85% of Tier 2 must be healthy
+    tier2_acceptable = tier2_score >= 0.85
+    # 90% overall platform health
+    overall_acceptable = overall_score >= 0.90
+
+    critical_failures = Map.get(platform_health, :critical_failures, [])
+
+    blocking_issues = []
+
+    blocking_issues =
+      if not tier1_healthy,
+        do: [
+          %{
+            type: :tier1_unhealthy,
+            message: "Tier 1 infrastructure health below deployment threshold",
+            score: tier1_score,
+            threshold: 0.95
+          }
+          | blocking_issues
+        ],
+        else: blocking_issues
+
+    blocking_issues =
+      if not tier2_acceptable,
+        do: [
+          %{
+            type: :tier2_degraded,
+            message: "Tier 2 services health below acceptable threshold",
+            score: tier2_score,
+            threshold: 0.85
+          }
+          | blocking_issues
+        ],
+        else: blocking_issues
+
+    blocking_issues =
+      if length(critical_failures) > 0,
+        do: [
+          %{
+            type: :critical_failures,
+            message: "Critical system failures detected",
+            failures: critical_failures
+          }
+          | blocking_issues
+        ],
+        else: blocking_issues
+
+    ready =
+      tier1_healthy and tier2_acceptable and overall_acceptable and length(critical_failures) == 0
+
+    %{
+      ready: ready,
+      blocking_issues: blocking_issues,
+      tier1_score: tier1_score,
+      tier2_score: tier2_score,
+      overall_score: overall_score,
+      checks: %{
+        tier1_healthy: tier1_healthy,
+        tier2_acceptable: tier2_acceptable,
+        overall_acceptable: overall_acceptable,
+        no_critical_failures: length(critical_failures) == 0
+      },
+      recommendation: if(ready, do: "DEPLOY", else: "BLOCK"),
+      timestamp: DateTime.utc_now()
+    }
+  end
+
+  defp count_health_endpoints do
+    {:ok, endpoints} = health_endpoints()
+    length(endpoints)
+  end
+
+  defp count_app_endpoints(app_name) do
+    app_str = to_string(app_name) |> String.replace("Elixir.", "")
+
+    endpoints =
+      if Code.ensure_loaded?(PrismaticApi.Discovery.Registry) and
+           function_exported?(PrismaticApi.Discovery.Registry, :all_endpoints, 0) do
+        PrismaticApi.Discovery.Registry.all_endpoints()
+      else
+        []
+      end
+
+    Enum.count(endpoints, fn endpoint ->
+      String.contains?(endpoint.app || "", app_str)
+    end)
+  end
+
+  defp determine_app_tier(app_name) do
+    # This should ideally be configured centrally, but we'll use a basic heuristic
+    tier1_apps = [
+      :prismatic,
+      :prismatic_core,
+      :prismatic_web,
+      :prismatic_api,
+      :prismatic_storage_core,
+      :prismatic_storage_ets,
+      :prismatic_storage_ecto,
+      :prismatic_supervisor
+    ]
+
+    tier2_apps = [
+      :prismatic_osint_core,
+      :prismatic_osint_sources,
+      :prismatic_perimeter,
+      :prismatic_agents,
+      :prismatic_claude,
+      :prismatic_telemetry,
+      :prismatic_mcp
+    ]
+
+    cond do
+      app_name in tier1_apps -> 1
+      app_name in tier2_apps -> 2
+      true -> 3
+    end
+  end
+
+  defp is_critical_app?(app_name) do
+    determine_app_tier(app_name) <= 2
+  end
+
+  defp recovery_available?(app_name) do
+    # Check if recovery actions are available for this app
+    case PlatformCoordinator.get_recovery_options(app_name) do
+      {:ok, options} ->
+        length(Map.get(options, :recovery_actions, [])) > 0
+
+      {:error, _} ->
+        false
+    end
+  end
+
+  defp get_deployment_recommendation(health_score) do
+    overall_score = health_score.overall_score
+
+    cond do
+      overall_score >= 0.95 ->
+        %{
+          recommendation: "DEPLOY",
+          confidence: :high,
+          message: "Platform health excellent, safe to deploy"
+        }
+
+      overall_score >= 0.90 ->
+        %{
+          recommendation: "DEPLOY_WITH_CAUTION",
+          confidence: :medium,
+          message: "Platform health acceptable, monitor deployment closely"
+        }
+
+      overall_score >= 0.80 ->
+        %{
+          recommendation: "BLOCK",
+          confidence: :high,
+          message: "Platform health degraded, resolve issues before deployment"
+        }
+
+      true ->
+        %{
+          recommendation: "EMERGENCY_BLOCK",
+          confidence: :critical,
+          message: "Platform health critical, immediate intervention required"
+        }
+    end
+  end
+end

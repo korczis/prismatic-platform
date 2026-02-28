@@ -1,0 +1,66 @@
+defmodule PrismaticTraits.Social.Assertiveness do
+  @moduledoc """
+  Assertiveness trait implementation representing a person's ability to confidently express their thoughts and needs while respecting others.
+
+  This trait reflects a tendency toward clear communication, self-assurance, and proactive engagement, influencing how individuals assert boundaries, express opinions, and navigate social dynamics.Assertiveness is characterized by a person's ability to confidently express their thoughts and needs while respecting others. It influences behaviors such as setting boundaries, negotiating needs, and engaging in clear communication. Those with strong assertiveness are often perceived as confident and proactive in their interpersonal interactions.
+  """
+
+  use PrismaticTraits.TraitBehaviour
+
+  @impl true
+  def handle_event(state, %{type: :positive_feedback}) do
+    # Positive feedback reinforces assertive behavior, enhancing confidence and willingness to express oneself.
+    %{
+      state
+      | boundary_setting: min(1.0, state.boundary_setting + 0.1),
+        self_expression: min(1.0, state.self_expression + 0.1)
+    }
+  end
+
+  def handle_event(state, %{type: :conflict_situation}) do
+    # Conflict situations may challenge assertiveness, potentially leading to defensive behavior if not managed well.
+    %{
+      state
+      | conflict_resolution: max(0.5, state.conflict_resolution - 0.15),
+        social_interaction: max(0.6, state.social_interaction - 0.1)
+    }
+  end
+
+  def handle_event(state, %{type: :supportive_environment}) do
+    # A supportive environment boosts assertiveness by providing reassurance and encouragement.
+    %{
+      state
+      | boundary_setting: min(1.0, state.boundary_setting + 0.2),
+        decision_making: min(1.0, state.decision_making + 0.15)
+    }
+  end
+
+  def handle_event(state, %{type: :hostile_environment}) do
+    # A hostile environment may suppress assertiveness, leading to withdrawal or aggression.
+    %{
+      state
+      | self_expression: max(0.5, state.self_expression - 0.2),
+        conflict_resolution: max(0.5, state.conflict_resolution - 0.1)
+    }
+  end
+
+  def handle_event(state, _), do: state
+
+  @impl true
+  def prompt_instructions(state) do
+    _boundary_setting = Map.get(state, :boundary_setting, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.8)
+    _self_expression = Map.get(state, :self_expression, 0.75)
+
+    """
+    Express assertiveness by maintaining a balance between confidence and respect.
+
+    Specifically:
+    - Set boundaries clearly and respectfully, ensuring mutual understanding
+    - Demonstrate decisive action and clear decision-making processes
+    - Use direct and precise language to convey thoughts and needs
+    - Navigate social interactions with a focus on constructive dialogue and outcomes
+    - Foster an environment of openness and mutual respect in communication
+    """
+  end
+end

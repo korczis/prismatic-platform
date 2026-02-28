@@ -1,0 +1,1 @@
+../../.aiad/commands/seadf.cmd.md

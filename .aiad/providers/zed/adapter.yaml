@@ -1,0 +1,172 @@
+# Zed Editor Provider Adapter
+# UWDS v1.0.0 compliant
+
+provider:
+  id: "zed"
+  name: "Zed Editor AI Assistant"
+  version: "1.0.0"
+  vendor: "Zed Industries"
+  type: "editor-assistant"
+
+capabilities:
+  tools:
+    - workspace.open_file
+    - workspace.create_file
+    - workspace.edit_file
+    - terminal.execute
+    - search.files
+    - search.content
+
+  features:
+    parallel_tool_calls: true
+    file_operations: true
+    command_execution: true
+    web_access: false
+    subagent_spawning: false
+    todo_management: false
+
+  context:
+    max_tokens: 128000
+    supports_images: false
+    supports_pdfs: false
+    supports_notebooks: false
+    workspace_aware: true
+
+  limitations:
+    - "No web access"
+    - "No subagent spawning"
+    - "Editor-focused context"
+    - "Workspace-scoped operations"
+
+# Tool mapping from UWDS actions to Zed tools
+tool_mapping:
+  read-file:
+    tool: "workspace.open_file"
+    params_map:
+      path: "path"
+    note: "Opens file in Zed and reads content"
+
+  read-files:
+    tool: "workspace.open_file"
+    parallel: true
+    note: "Zed can open multiple files"
+
+  glob-files:
+    tool: "search.files"
+    params_map:
+      pattern: "query"
+    note: "Zed file search with glob patterns"
+
+  grep-search:
+    tool: "search.content"
+    params_map:
+      pattern: "query"
+      path: "path"
+    note: "Zed content search (ripgrep-based)"
+
+  execute-command:
+    tool: "terminal.execute"
+    params_map:
+      command: "command"
+    note: "Executes in Zed terminal"
+
+  validate:
+    tool: "terminal.execute"
+    transform: "convert_validation_to_shell_command"
+
+  generate-output:
+    tool: "direct_output"
+    note: "Zed outputs in Assistant panel"
+
+  display-message:
+    tool: "direct_output"
+    note: "Zed outputs in Assistant panel"
+
+  await-input:
+    tool: "implicit"
+    note: "Zed waits for user input in Assistant panel"
+
+  conditional:
+    tool: "native_logic"
+
+  loop:
+    tool: "native_logic"
+
+  call-workflow:
+    tool: "terminal.execute"
+    transform: "convert_workflow_to_mix_command"
+    note: "Execute workflows via terminal"
+
+# Startup behavior
+startup:
+  auto_load_knowledge: true
+  knowledge_priority:
+    - "platform-core-rules"
+    - "quality-requirements"
+    - "command-registry-summary"
+
+  context_sources:
+    - path: "CLAUDE.md"
+      type: "instructions"
+      priority: 1
+    - path: ".zed/settings.json"
+      type: "config"
+      priority: 2
+
+  session_context:
+    directory: ".claude/session-context/"
+    pattern: "*.md"
+    load_latest: true
+    save_on_exit: false
+    note: "Zed may not persist session context automatically"
+
+# Zed-specific integrations
+zed_integration:
+  assistant_panel:
+    auto_show: true
+    context_providers:
+      - "workspace"
+      - "terminal"
+      - "diagnostics"
+
+  language_servers:
+    - elixir_ls
+    - rust_analyzer
+
+  extensions:
+    prismatic_mcp:
+      enabled: true
+      path: ".zed/extensions/prismatic-mcp/"
+
+# Command registration
+commands:
+  registration_method: "terminal"
+  source_directory: ".aiad/commands/"
+  pattern: "*.cmd.md"
+  auto_register: false
+  note: "Commands executed via terminal"
+
+# Quality enforcement
+quality:
+  enforce_qdp: true
+  method: "terminal_command"
+  command: "mix quality.gates"
+  pre_save_hook: false
+
+# Workspace-specific adaptations
+workspace_adaptations:
+  file_context:
+    include_open_files: true
+    include_diagnostics: true
+    include_git_status: true
+
+  terminal_context:
+    include_recent_output: true
+    max_lines: 100
+
+# Knowledge chunk adaptations
+knowledge_adaptations:
+  use_condensed_versions: true
+  prefer_provider_overrides: false
+  max_chunk_tokens: 1000
+  workspace_context_priority: true

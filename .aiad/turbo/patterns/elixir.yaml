@@ -1,0 +1,64 @@
+version: "1.0.0"
+category: "elixir"
+patterns_count: 5
+
+patterns:
+  - id: "turbo_elixir_001"
+    name: "Guard clause optimization"
+    category: "readability"
+    context: "Functions with complex conditional logic at start"
+    trigger: "if condition do"
+    pattern: "def function(arg) when condition do"
+    effectiveness: 0.88
+    applications: 0
+    source: "elixir_best_practices_2025"
+    tags: ["readability", "pattern_matching", "guards"]
+
+  - id: "turbo_elixir_002"
+    name: "With clause error handling"
+    category: "error_handling"
+    context: "Nested case statements for sequential operations"
+    trigger: "case operation"
+    pattern: "with {:ok, result} <- operation()"
+    effectiveness: 0.92
+    applications: 0
+    source: "elixir_1.19_idioms"
+    tags: ["error_handling", "with", "readability"]
+
+  - id: "turbo_elixir_003"
+    name: "Map.get with default"
+    category: "safety"
+    context: "Map access that might return nil"
+    trigger: "map[:key] ||"
+    pattern: "Map.get(map, :key, default_value)"
+    effectiveness: 0.85
+    applications: 0
+    source: "elixir_safety_patterns"
+    tags: ["safety", "maps", "defaults"]
+
+  - id: "turbo_elixir_004"
+    name: "Use monotonic time for duration"
+    category: "correctness"
+    context: "Using system_time for duration measurement"
+    trigger: ":os.system_time"
+    pattern: ":erlang.monotonic_time"
+    effectiveness: 0.88
+    applications: 0
+    source: "erlang_time_2025"
+    tags: ["correctness", "timing", "monotonic"]
+
+  - id: "turbo_elixir_005"
+    name: "DateTime.utc_now over NaiveDateTime"
+    category: "correctness"
+    context: "Using NaiveDateTime for timestamps"
+    trigger: "NaiveDateTime.utc_now"
+    pattern: "DateTime.utc_now()"
+    effectiveness: 0.95
+    applications: 0
+    source: "datetime_best_practices"
+    tags: ["correctness", "datetime", "timezone"]
+
+metadata:
+  total_applications: 0
+  last_updated: "2025-12-17T00:00:00Z"
+  average_effectiveness: 0.90

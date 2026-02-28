@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+
+cd -P -- "$(dirname -- "$0")"
+
+# Run migrations first
+echo "Running database migrations..."
+./migrate
+
+# Start the application
+echo "Starting Prismatic IR/PVM service..."
+exec ./prismatic_ir_pvm start

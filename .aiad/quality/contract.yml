@@ -1,0 +1,316 @@
+# =============================================================================
+# MYCELIAL QUALITY ORGANISM - CANONICAL CONTRACT
+# =============================================================================
+#
+# This contract defines the 3NL (Truth/Enforcement/Audit) quality gates that
+# form the backbone of the self-healing, self-evolving quality organism.
+#
+# Version: 1.0.0
+# Authority: AIAD Six Sigma PSYCHO MODE
+# Doctrine: NO MERCY, NO DOUBTS
+# =============================================================================
+
+version: "1.0.0"
+contract_type: "3nl_quality_gates"
+authority: "aiad_six_sigma"
+doctrine: "no_mercy_no_doubts"
+
+# =============================================================================
+# QUALITY GATES DEFINITION
+# =============================================================================
+gates:
+  # L1: LOGIC LAYER - Formal correctness
+  l1_logic:
+    compile:
+      description: "Zero compilation errors and warnings"
+      thresholds:
+        errors: 0
+        warnings: 0
+        warnings_as_errors: true
+      time_budget_ms: 120000  # 2 minutes
+
+    dialyzer:
+      description: "Type safety analysis"
+      thresholds:
+        violations: 0
+        plt_cache_max_age_hours: 24
+      time_budget_ms: 300000  # 5 minutes
+
+    credo_strict:
+      description: "Code quality static analysis"
+      thresholds:
+        design_violations: 0
+        readability_violations: 0
+        refactoring_opportunities: 0
+        consistency_violations: 0
+        warning_violations: 0
+      time_budget_ms: 60000   # 1 minute
+
+    format:
+      description: "Code formatting compliance"
+      thresholds:
+        unformatted_files: 0
+      time_budget_ms: 30000   # 30 seconds
+
+  # L2: NEURAL LAYER - Pattern recognition and learning
+  l2_neural:
+    memory_safety:
+      description: "Safe atom/memory usage patterns"
+      thresholds:
+        unsafe_to_atom: 0
+        string_to_atom_violations: 0
+      weak_signals:
+        - name: "atom_usage_trend"
+          threshold: 5  # More than 5 new atom usages
+
+    timing_patterns:
+      description: "Non-blocking timing patterns"
+      thresholds:
+        process_sleep_in_lib: 0
+        infinity_timeouts: 0
+      weak_signals:
+        - name: "timeout_trend"
+          threshold: 3  # More than 3 new timeouts
+
+    guard_functions:
+      description: "Safe guard function patterns"
+      thresholds:
+        decimal_in_guards: 0
+        unsafe_map_access: 0
+      weak_signals:
+        - name: "guard_complexity"
+          threshold: 10  # More than 10 guards per module
+
+    pattern_compliance:
+      description: "Framework-specific patterns"
+      thresholds:
+        flowbite_violations: 0
+        llm_guideline_violations: 0
+      weak_signals:
+        - name: "pattern_drift"
+          threshold: 5  # More than 5 pattern violations
+
+  # L3: LINGUISTIC LAYER - Documentation and communication
+  l3_linguistic:
+    documentation:
+      description: "Documentation completeness and quality"
+      thresholds:
+        typespec_coverage_percent: 95
+        moduledoc_missing: 0
+        impl_annotation_missing: 0
+      weak_signals:
+        - name: "doc_quality_trend"
+          threshold: 0.85  # Less than 85% doc quality score
+
+    todo_management:
+      description: "Technical debt tracking"
+      thresholds:
+        malformed_todos: 0
+        expired_todos: 0
+        todo_debt_ratio: 0.1  # Max 10% of files with TODOs
+      weak_signals:
+        - name: "todo_accumulation"
+          threshold: 20  # More than 20 new TODOs
+
+    test_quality:
+      description: "Test coverage and quality"
+      thresholds:
+        coverage_percent: 95
+        flaky_tests: 0
+        test_runtime_seconds: 300  # 5 minutes max
+      weak_signals:
+        - name: "test_runtime_creep"
+          threshold: 1.2  # 20% increase in runtime
+        - name: "coverage_decline"
+          threshold: 0.95  # Below 95% coverage
+
+# =============================================================================
+# EXECUTION MODES
+# =============================================================================
+modes:
+  precommit:
+    description: "Fast pre-commit validation"
+    gates_enabled:
+      - "l1_logic.compile"
+      - "l1_logic.format"
+      - "l2_neural.memory_safety"
+      - "l2_neural.timing_patterns"
+      - "l3_linguistic.todo_management"
+    time_budget_ms: 30000  # 30 seconds total
+    diff_scope_enabled: true
+    bypass_policy:
+      allowed: true
+      requires_reason: true
+      taint_evidence: true
+
+  prepush:
+    description: "Comprehensive pre-push validation"
+    gates_enabled:
+      - "l1_logic.compile"
+      - "l1_logic.credo_strict"
+      - "l1_logic.format"
+      - "l2_neural.memory_safety"
+      - "l2_neural.timing_patterns"
+      - "l2_neural.guard_functions"
+      - "l3_linguistic.todo_management"
+      - "l3_linguistic.test_quality"
+    time_budget_ms: 180000  # 3 minutes total
+    diff_scope_enabled: false
+    bypass_policy:
+      allowed: true
+      requires_reason: true
+      taint_evidence: true
+
+  ci:
+    description: "Full CI pipeline validation"
+    gates_enabled: "all"
+    time_budget_ms: 600000  # 10 minutes total
+    diff_scope_enabled: false
+    bypass_policy:
+      allowed: false
+      taint_fatal: true
+
+  release:
+    description: "Release readiness validation"
+    gates_enabled: "all"
+    time_budget_ms: 1800000  # 30 minutes total
+    diff_scope_enabled: false
+    bypass_policy:
+      allowed: false
+      taint_fatal: true
+      debt_fatal: true
+      quarantine_fatal: true
+
+# =============================================================================
+# SELF-EVOLVE CONFIGURATION
+# =============================================================================
+evolution:
+  gate_stress_model:
+    initial_stress: 0.0
+    max_stress: 10.0
+    stress_decay_rate: 0.1  # Per day
+    failure_stress_increase: 1.0
+    weak_signal_stress_increase: 0.5
+
+  strictness_escalation:
+    enabled: true
+    escalation_triggers:
+      - consecutive_failures: 3
+      - weak_signal_persistence: 5
+      - gate_stress_threshold: 5.0
+    escalation_actions:
+      - reduce_thresholds: 0.1  # 10% stricter
+      - disable_diff_scope: true
+      - increase_time_budget: 0.2  # 20% more time
+
+  baseline_drift_detection:
+    enabled: true
+    acceptable_drift_percent: 5
+    regression_triggers:
+      - coverage_drop: true
+      - warning_increase: true
+      - test_runtime_increase: true
+      - credo_violation_increase: true
+
+# =============================================================================
+# DEBT MANAGEMENT
+# =============================================================================
+debt:
+  types:
+    quarantine:
+      description: "Isolated flaky tests"
+      max_count: 10
+      max_age_days: 30
+      interest_rate: 0.1  # 10% penalty per day
+
+    baseline_allow:
+      description: "Temporary baseline exceptions"
+      max_count: 5
+      max_age_days: 7
+      interest_rate: 0.2  # 20% penalty per day
+
+    temporary_exception:
+      description: "Short-term quality exceptions"
+      max_count: 3
+      max_age_days: 3
+      interest_rate: 0.5  # 50% penalty per day
+
+  limits:
+    total_debt_count: 15
+    total_interest_threshold: 2.0
+    debt_to_code_ratio: 0.01  # 1% of codebase
+
+# =============================================================================
+# ALLOWLISTS (EXPLICIT EXCEPTIONS)
+# =============================================================================
+allowlists:
+  unsafe_patterns:
+    files:
+      - "test/**/*"  # Tests can use unsafe patterns for mocking
+      - "benchmarks/**/*"  # Benchmarks may need unsafe patterns
+      - "scripts/**/*"  # Utility scripts may be less strict
+    patterns:
+      - pattern: "String.to_atom"
+        justification: "Test mocking requires dynamic atoms"
+        files: ["test/**/*"]
+      - pattern: "Process.sleep"
+        justification: "Benchmark timing control"
+        files: ["benchmarks/**/*"]
+
+  documentation_exceptions:
+    files:
+      - "lib/mix/tasks/**/*"  # Mix tasks have different doc requirements
+      - "priv/**/*"  # Private files don't need full docs
+
+  timing_exceptions:
+    patterns:
+      - pattern: ":infinity"
+        justification: "GenServer permanent processes"
+        files: ["lib/**/supervision.ex", "lib/**/application.ex"]
+
+# =============================================================================
+# TAMPER DETECTION
+# =============================================================================
+tamper_detection:
+  enabled: true
+  contract_digest_algorithm: "sha256"
+  evidence_chain_validation: true
+  required_signatures:
+    - "contract.sha256"
+    - "digests.sha256"
+  forbidden_modifications:
+    - ".aiad/quality/contract.yml"
+    - ".aiad/quality/evidence/"
+    - ".githooks/pre-commit*"
+    - ".gitlab-ci/quality.yml"
+
+# =============================================================================
+# EXPLAINABILITY RULES
+# =============================================================================
+explainability:
+  incident_retention_days: 90
+  snapshot_retention_days: 365
+  historical_context_depth: 10  # Number of previous runs to consider
+  remediation_suggestion_enabled: true
+  auto_link_documentation: true
+  failure_pattern_detection: true
+
+audit_requirements:
+  evidence_immutable: true
+  chain_validation: true
+  tamper_logging: true
+  incident_traceability: true
+  performance_tracking: true
+
+# =============================================================================
+# METADATA
+# =============================================================================
+metadata:
+  created_by: "ARCHER SUPREME"
+  created_at: "2025-12-27T00:00:00Z"
+  last_modified: "2025-12-27T00:00:00Z"
+  schema_version: "1.0.0"
+  compatible_with:
+    - "prismatic_platform >= 1.0.0"
+    - "aiad >= 1.0.0"
+    - "3nl >= 1.0.0"

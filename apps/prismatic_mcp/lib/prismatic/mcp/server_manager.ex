@@ -1,0 +1,429 @@
+defmodule Prismatic.MCP.ServerManager do
+  @moduledoc """
+  Manages individual MCP server lifecycle and operations.
+
+  Handles starting, stopping, monitoring, and health checking of individual MCP servers
+  within the auto-boot infrastructure.
+  """
+
+  use GenServer
+  require Logger
+
+  # Server timeout constants
+  @startup_timeout 30_000
+  @health_check_timeout 5_000
+  @shutdown_timeout 15_000
+
+  @doc """
+  Start the ServerManager GenServer.
+  """
+  def start_link(opts \\ []) do
+    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+  end
+
+  @doc """
+  List all configured MCP servers.
+  """
+  def list_servers do
+    GenServer.call(__MODULE__, :list_servers)
+  end
+
+  @doc """
+  Get the status of a specific server.
+  """
+  def get_server_status(server_name) do
+    GenServer.call(__MODULE__, {:get_server_status, server_name})
+  end
+
+  @doc """
+  Start a specific MCP server.
+  """
+  def start_server(server_name) do
+    GenServer.call(__MODULE__, {:start_server, server_name}, @startup_timeout + 5_000)
+  end
+
+  @doc """
+  Stop a specific MCP server.
+  """
+  def stop_server(server_name) do
+    GenServer.call(__MODULE__, {:stop_server, server_name}, @shutdown_timeout + 5_000)
+  end
+
+  @doc """
+  Restart a specific MCP server.
+  """
+  def restart_server(server_name) do
+    GenServer.call(
+      __MODULE__,
+      {:restart_server, server_name},
+      @startup_timeout + @shutdown_timeout + 10_000
+    )
+  end
+
+  @doc """
+  Check the health of a specific server.
+  """
+  def check_server_health(server_name) do
+    GenServer.call(__MODULE__, {:check_server_health, server_name})
+  end
+
+  # GenServer Callbacks
+
+  @table_name :mcp_servers
+
+  @impl true
+  def init(_opts) do
+    # Initialize ETS table for server state tracking (idempotent)
+    case :ets.whereis(@table_name) do
+      :undefined ->
+        :ets.new(@table_name, [:named_table, :set, :public, read_concurrency: true])
+
+      _existing ->
+        :ok
+    end
+
+    # Load initial server configurations
+    load_server_configurations()
+
+    {:ok, %{}}
+  end
+
+  @impl true
+  def terminate(_reason, _state) do
+    if :ets.whereis(@table_name) != :undefined, do: :ets.delete(@table_name)
+    :ok
+  rescue
+    ArgumentError -> :ok
+  end
+
+  @impl true
+  def handle_call(:list_servers, _from, state) do
+    servers =
+      :ets.tab2list(@table_name)
+      |> Enum.map(fn {name, config} ->
+        Map.merge(%{name: name}, config)
+      end)
+
+    {:reply, servers, state}
+  end
+
+  @impl true
+  def handle_call({:get_server_status, server_name}, _from, state) do
+    case :ets.lookup(@table_name, server_name) do
+      [{^server_name, config}] ->
+        {:reply, {:ok, config}, state}
+
+      [] ->
+        {:reply, {:error, :server_not_found}, state}
+    end
+  end
+
+  @impl true
+  def handle_call({:start_server, server_name}, _from, state) do
+    case start_server_process(server_name) do
+      {:ok, pid} ->
+        update_server_status(server_name, :running, %{pid: pid})
+        {:reply, {:ok, pid}, state}
+
+      {:error, reason} ->
+        update_server_status(server_name, :failed, %{error: reason})
+        {:reply, {:error, reason}, state}
+    end
+  end
+
+  @impl true
+  def handle_call({:stop_server, server_name}, _from, state) do
+    case get_server_pid(server_name) do
+      {:ok, pid} ->
+        case stop_server_process(pid) do
+          :ok ->
+            update_server_status(server_name, :stopped, %{})
+            {:reply, :ok, state}
+
+          {:error, reason} ->
+            {:reply, {:error, reason}, state}
+        end
+
+      {:error, reason} ->
+        {:reply, {:error, reason}, state}
+    end
+  end
+
+  @impl true
+  def handle_call({:restart_server, server_name}, _from, state) do
+    # Stop first
+    case get_server_pid(server_name) do
+      {:ok, pid} ->
+        stop_server_process(pid)
+
+      _ ->
+        :ok
+    end
+
+    # Then start
+    case start_server_process(server_name) do
+      {:ok, pid} ->
+        update_server_status(server_name, :running, %{pid: pid})
+        {:reply, {:ok, pid}, state}
+
+      {:error, reason} ->
+        update_server_status(server_name, :failed, %{error: reason})
+        {:reply, {:error, reason}, state}
+    end
+  end
+
+  @impl true
+  def handle_call({:check_server_health, server_name}, _from, state) do
+    case get_server_config(server_name) do
+      {:ok, config} ->
+        health_result = perform_health_check(server_name, config)
+        {:reply, health_result, state}
+
+      {:error, reason} ->
+        {:reply, {:error, reason}, state}
+    end
+  end
+
+  # Private Functions
+
+  defp load_server_configurations do
+    # Load from .claude/mcp-servers.json
+    config_path = Path.join([System.get_env("PWD", "."), ".claude", "mcp-servers.json"])
+
+    case File.read(config_path) do
+      {:ok, content} ->
+        case Jason.decode(content) do
+          {:ok, %{"mcpServers" => servers}} ->
+            Enum.each(servers, fn {name, config} ->
+              server_config = %{
+                name: name,
+                type: get_server_type(config),
+                config: config,
+                status: :stopped,
+                pid: nil,
+                uptime_seconds: 0,
+                health_status: :unknown,
+                last_health_check: nil,
+                restart_count: 0
+              }
+
+              :ets.insert(@table_name, {name, server_config})
+            end)
+
+            Logger.info("Loaded #{map_size(servers)} MCP server configurations")
+
+          {:error, reason} ->
+            Logger.error("Failed to parse MCP servers config: #{inspect(reason)}")
+            create_default_config()
+        end
+
+      {:error, reason} ->
+        Logger.warning("Failed to read MCP servers config: #{inspect(reason)}")
+        create_default_config()
+    end
+  end
+
+  defp create_default_config do
+    # Create basic default configuration
+    default_servers = %{
+      "prismatic-mcp" => %{
+        "command" => "npx",
+        "args" => ["prismatic-mcp"],
+        "env" => %{}
+      }
+    }
+
+    Enum.each(default_servers, fn {name, config} ->
+      server_config = %{
+        name: name,
+        type: get_server_type(config),
+        config: config,
+        status: :stopped,
+        pid: nil,
+        uptime_seconds: 0,
+        health_status: :unknown,
+        last_health_check: nil,
+        restart_count: 0
+      }
+
+      :ets.insert(@table_name, {name, server_config})
+    end)
+
+    Logger.info("Created default MCP server configuration")
+  end
+
+  defp get_server_type(config) do
+    cond do
+      Map.has_key?(config, "command") -> :stdio
+      Map.has_key?(config, "baseUrl") -> :http
+      true -> :stdio
+    end
+  end
+
+  defp start_server_process(server_name) do
+    case get_server_config(server_name) do
+      {:ok, config} ->
+        case config.type do
+          :stdio -> start_stdio_server(server_name, config.config)
+          :http -> start_http_server(server_name, config.config)
+        end
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  defp start_stdio_server(server_name, config) do
+    command = Map.get(config, "command")
+    args = Map.get(config, "args", [])
+    env = Map.get(config, "env", %{})
+
+    try do
+      port =
+        Port.open(
+          {:spawn_executable, System.find_executable(command)},
+          [
+            :binary,
+            :exit_status,
+            args: args,
+            env: Enum.to_list(env),
+            cd: System.get_env("PWD", ".")
+          ]
+        )
+
+      Logger.info("Started stdio MCP server: #{server_name}")
+      {:ok, port}
+    rescue
+      e ->
+        Logger.error("Failed to start stdio server #{server_name}: #{inspect(e)}")
+        {:error, {:startup_failed, e}}
+    end
+  end
+
+  defp start_http_server(_server_name, _config) do
+    # HTTP servers are typically external services that we connect to
+    # but don't start ourselves. We just verify connectivity.
+    {:ok, :external}
+  end
+
+  defp stop_server_process(pid) when is_port(pid) do
+    try do
+      Port.close(pid)
+      :ok
+    rescue
+      e ->
+        Logger.error("Failed to stop server process: #{inspect(e)}")
+        {:error, e}
+    end
+  end
+
+  defp stop_server_process(:external) do
+    # External HTTP servers are not managed by us
+    :ok
+  end
+
+  defp stop_server_process(pid) do
+    Logger.warning("Unknown PID type for stopping: #{inspect(pid)}")
+    :ok
+  end
+
+  defp get_server_pid(server_name) do
+    case :ets.lookup(@table_name, server_name) do
+      [{^server_name, config}] ->
+        case Map.get(config, :pid) do
+          nil -> {:error, :not_running}
+          pid -> {:ok, pid}
+        end
+
+      [] ->
+        {:error, :server_not_found}
+    end
+  end
+
+  defp get_server_config(server_name) do
+    case :ets.lookup(@table_name, server_name) do
+      [{^server_name, config}] -> {:ok, config}
+      [] -> {:error, :server_not_found}
+    end
+  end
+
+  defp update_server_status(server_name, status, updates) do
+    case :ets.lookup(@table_name, server_name) do
+      [{^server_name, config}] ->
+        updated_config =
+          config
+          |> Map.put(:status, status)
+          |> Map.merge(updates)
+          |> Map.put(:last_updated, DateTime.utc_now())
+
+        :ets.insert(@table_name, {server_name, updated_config})
+
+      [] ->
+        Logger.error("Attempted to update status for unknown server: #{server_name}")
+    end
+  end
+
+  defp perform_health_check(server_name, config) do
+    case config.type do
+      :stdio -> check_stdio_health(config)
+      :http -> check_http_health(config)
+    end
+  rescue
+    e ->
+      Logger.error("Health check failed for #{server_name}: #{inspect(e)}")
+      {:error, {:health_check_failed, e}}
+  end
+
+  defp check_stdio_health(config) do
+    case Map.get(config, :pid) do
+      nil ->
+        {:error, :not_running}
+
+      pid when is_port(pid) ->
+        # Check if port is still alive
+        port_info = Port.info(pid)
+
+        if port_info do
+          {:ok, %{status: :running, type: :stdio}}
+        else
+          {:error, :process_dead}
+        end
+
+      _other ->
+        {:ok, %{status: :running, type: :stdio}}
+    end
+  end
+
+  defp check_http_health(config) do
+    base_url = Map.get(config.config, "baseUrl", "http://localhost:4000")
+    health_url = base_url <> "/health"
+
+    case Req.get(health_url, receive_timeout: @health_check_timeout) do
+      {:ok, %Req.Response{status: 200, body: body}} ->
+        case Jason.decode(body) do
+          {:ok, health_data} -> {:ok, health_data}
+          {:error, _} -> {:ok, %{status: "ok", raw: body}}
+        end
+
+      {:ok, %Req.Response{status: status}} ->
+        {:error, {:http_error, status}}
+
+      {:error, reason} ->
+        {:error, {:connection_error, reason}}
+    end
+  rescue
+    _error ->
+      # HTTP client might not be available, fall back to basic check
+      fallback_url = Map.get(config.config, "baseUrl", "http://localhost:4000")
+
+      case :inet.gethostbyname(extract_host_from_url(fallback_url)) do
+        {:ok, _} -> :ok
+        {:error, reason} -> {:error, {:dns_error, reason}}
+      end
+  end
+
+  defp extract_host_from_url(url) do
+    uri = URI.parse(url)
+    String.to_charlist(uri.host || "localhost")
+  end
+end

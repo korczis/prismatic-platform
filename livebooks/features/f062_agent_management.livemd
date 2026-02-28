@@ -1,0 +1,138 @@
+# F062: Agent Management
+
+```elixir
+Mix.install([
+  {:kino, "~> 0.12"},
+  {:vega_lite, "~> 0.1"},
+  {:kino_vega_lite, "~> 0.1"}
+])
+```
+
+## Overview
+
+This Livebook demonstrates **Agent Management** (F062) for the Prismatic Platform.
+
+**Category**: Agent
+
+**Key Capabilities**:
+* Interactive data visualization
+* Real-time monitoring and updates
+* Agent-specific analytics
+* Integration with Prismatic Platform features
+
+## Setup
+
+```elixir
+# Configuration
+config = %{
+  api_url: System.get_env("PRISMATIC_API_URL") || "http://localhost:4000",
+  feature_id: "F062",
+  category: "agent"
+}
+
+IO.puts("📊 Agent Management - Ready")
+```
+
+## Agent Management Module
+
+```elixir
+defmodule Agent Management do
+  @moduledoc """
+  Agent Management implementation for Livebook.
+  """
+
+  def generate_sample_data(count \\ 50) do
+    Enum.map(1..count, fn i ->
+      %{
+        id: i,
+        timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second),
+        value: 50 + :rand.uniform(50),
+        status: Enum.random([:active, :idle, :processing])
+      }
+    end)
+  end
+
+  def calculate_metrics(data) do
+    %{
+      total_count: length(data),
+      avg_value: Enum.sum(Enum.map(data, & &1.value)) / max(length(data), 1),
+      active_count: Enum.count(data, &(&1.status == :active))
+    }
+  end
+end
+```
+
+## Data Visualization
+
+```elixir
+alias VegaLite, as: Vl
+
+data = Agent Management.generate_sample_data(50)
+
+chart =
+  Vl.new(width: 700, height: 400, title: "Agent Management - Time Series")
+  |> Vl.data_from_values(data)
+  |> Vl.mark(:line, point: true)
+  |> Vl.encode_field(:x, "timestamp", type: :temporal, title: "Time")
+  |> Vl.encode_field(:y, "value", type: :quantitative, title: "Value")
+  |> Vl.encode_field(:color, "status", type: :nominal, title: "Status")
+
+Kino.render(chart)
+```
+
+## Metrics Dashboard
+
+```elixir
+metrics = Agent Management.calculate_metrics(data)
+
+Kino.Markdown.new("""
+## 📊 Agent Management Metrics
+
+| Metric | Value |
+|--------|-------|
+| **Total Count** | #{metrics.total_count} |
+| **Average Value** | #{Float.round(metrics.avg_value, 2)} |
+| **Active Count** | #{metrics.active_count} |
+
+### Status
+✅ **AGENT ACTIVE**
+""")
+```
+
+## Interactive Controls
+
+```elixir
+# Create refresh button
+refresh_button = Kino.Control.button("Refresh Data")
+Kino.render(refresh_button)
+
+Kino.listen(refresh_button, fn _event ->
+  new_data = Agent Management.generate_sample_data(50)
+  new_metrics = Agent Management.calculate_metrics(new_data)
+  IO.puts("🔄 Refreshed: Total=#{new_metrics.total_count}, Active=#{new_metrics.active_count}")
+end)
+
+:listening
+```
+
+## Summary
+
+This Livebook demonstrates Agent Management including:
+
+* Real-time data visualization
+* Metrics calculation and display
+* Interactive controls
+* Agent-specific functionality
+
+## Next Steps
+
+* Explore [F063: Agent Monitoring](f063_agent_monitoring.livemd)
+* View related features in the web interface
+* Customize this Livebook for your use case
+
+
+## Resources
+
+* [Prismatic Platform Documentation](../../CLAUDE.md)
+* [Agent Management Web Interface](/agents/agent_management)
+* [Kino Documentation](https://hexdocs.pm/kino)

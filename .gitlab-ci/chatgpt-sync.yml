@@ -1,0 +1,100 @@
+# ChatGPT Project Sync - GitLab CI/CD Integration
+# Automatically syncs Prismatic Platform source archive to ChatGPT ecosystem
+# on every merge to main branch.
+
+.chatgpt_sync_base:
+  image: node:20-slim
+  stage: audit
+  variables:
+    PROJECT_NAME: "prismatic"
+  before_script:
+    - apt-get update -qq
+    - apt-get install -y -qq curl zip unzip bc git awscli jq >/dev/null 2>&1 || true
+    - npm install -g playwright >/dev/null 2>&1 || true
+    - npx playwright install-deps chromium >/dev/null 2>&1 || true
+    - npx playwright install chromium >/dev/null 2>&1 || true
+  artifacts:
+    name: "chatgpt-sync-${CI_COMMIT_SHORT_SHA}"
+    paths:
+      - "*.zip"
+      - "*.manifest.json"
+      - ".chatgpt-assistant-id"
+      - ".chatgpt-s3-url"
+      - "chatgpt-sync-report.json"
+    expire_in: 30 days
+    when: always
+
+chatgpt:sync:main:
+  extends: .chatgpt_sync_base
+  script:
+    - echo "=== ChatGPT Project Sync ==="
+    - echo "Commit ${CI_COMMIT_SHORT_SHA} Branch ${CI_COMMIT_REF_NAME} Pipeline ${CI_PIPELINE_ID}"
+    - echo "Creating source archive..."
+    - ./scripts/pack-sources.sh --manifest --output-dir .
+    - ARCHIVE=$(ls -t prismatic-platform-*.zip 2>/dev/null | head -1)
+    - test -n "$ARCHIVE" || { echo "ERROR No archive created"; exit 1; }
+    - echo "Archive $ARCHIVE"
+    - ./scripts/chatgpt-project-sync.sh --archive "$ARCHIVE" --method all --notify --verbose
+    - ARCHIVE_SIZE=$(stat -c%s "$ARCHIVE" 2>/dev/null || stat -f%z "$ARCHIVE")
+    - ASSISTANT_ID=$(cat .chatgpt-assistant-id 2>/dev/null || echo "")
+    - S3_URL=$(cat .chatgpt-s3-url 2>/dev/null || echo "")
+    - jq -n --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg c "$CI_COMMIT_SHA" --arg cs "$CI_COMMIT_SHORT_SHA" --arg b "$CI_COMMIT_REF_NAME" --arg pid "$CI_PIPELINE_ID" --arg jid "$CI_JOB_ID" --arg ar "$ARCHIVE" --argjson sz "${ARCHIVE_SIZE:-0}" --arg aid "$ASSISTANT_ID" --arg s3 "$S3_URL" '{timestamp:$ts,commit:$c,commit_short:$cs,branch:$b,pipeline_id:$pid,job_id:$jid,archive:$ar,archive_size:$sz,assistant_id:$aid,s3_url:$s3}' > chatgpt-sync-report.json
+    - cat chatgpt-sync-report.json
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"
+      when: always
+    - if: $CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $CI_DEFAULT_BRANCH
+      when: always
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
+
+chatgpt:sync:nightly:
+  extends: .chatgpt_sync_base
+  script:
+    - echo "=== ChatGPT Nightly Sync ==="
+    - ./scripts/pack-sources.sh --full --manifest --output-dir .
+    - ARCHIVE=$(ls -t prismatic-platform-*.zip | head -1)
+    - ./scripts/chatgpt-project-sync.sh --archive "$ARCHIVE" --method all --notify --verbose
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: always
+
+chatgpt:sync:manual:
+  extends: .chatgpt_sync_base
+  script:
+    - echo "=== ChatGPT Manual Sync ==="
+    - echo "Triggered by ${GITLAB_USER_LOGIN}"
+    - ./scripts/pack-sources.sh --manifest --output-dir .
+    - ARCHIVE=$(ls -t prismatic-platform-*.zip | head -1)
+    - ./scripts/chatgpt-project-sync.sh --archive "$ARCHIVE" --method all --notify --verbose
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "web"
+      when: manual
+    - if: $CI_PIPELINE_SOURCE == "api"
+      when: manual
+  allow_failure: true
+
+chatgpt:sync:preview:
+  extends: .chatgpt_sync_base
+  script:
+    - echo "=== ChatGPT Preview Sync (Fast Mode) ==="
+    - ./scripts/pack-sources.sh --fast --manifest --output-dir .
+    - ARCHIVE=$(ls -t prismatic-platform-*.zip | head -1)
+    - ./scripts/chatgpt-project-sync.sh --archive "$ARCHIVE" --method assistants --project-name "prismatic-preview-${CI_MERGE_REQUEST_IID}" --verbose
+  rules:
+    - if: $CI_MERGE_REQUEST_IID && $CHATGPT_PREVIEW_ENABLED == "true"
+      when: manual
+  allow_failure: true
+
+chatgpt:cleanup:
+  image: python:3.11-slim
+  stage: audit
+  script:
+    - pip install openai boto3 --quiet
+    - python3 ./scripts/chatgpt-cleanup.py
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: always
+  allow_failure: true

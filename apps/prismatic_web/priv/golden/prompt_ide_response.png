@@ -1,0 +1,6 @@
+# Golden Screenshot: Prompt IDE Response Display
+# Route: /prompt-ide (response view)
+# Test: Prompt IDE LiveView Screenshots - response display
+# Status: ✅ Test passed - response display functional
+# Content: LLM response, blackboard logging, execution results
+# Date: 2025-10-30

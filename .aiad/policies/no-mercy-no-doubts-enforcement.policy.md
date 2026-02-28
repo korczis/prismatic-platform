@@ -1,0 +1,383 @@
+# NO MERCY, NO DOUBTS - Enforcement Policy
+
+**Policy ID**: `nmnd-enforcement-v2`
+**Version**: 2.0.0
+**Status**: MANDATORY
+**Authority**: SUPREME COMMAND
+**Last Updated**: 2025-12-23
+**Sig Nihl Classification**: L3 (Publicly Shareable)
+**Architectural Integration**: Nabla/Prismatic Verified
+
+---
+
+## Philosophical Foundation
+
+> *"Reality has memory. And no sense of humor."*
+
+Systems don't care about intentions. They respond only to **execution**. The world doesn't wait - either you hold structure, or it will decompose you.
+
+- **Empathy belongs to people**
+- **Systems want truth**
+- **Truth has no mercy**
+
+---
+
+## Policy Statement
+
+ALL AIAD tooling - agents, commands, workflows, fragments, policies, and documentation - MUST operate under the **NO MERCY, NO DOUBTS** doctrine.
+
+This policy is:
+- **MANDATORY**: No exceptions permitted
+- **ABSOLUTE**: No override mechanism exists
+- **UNIVERSAL**: Applies to all AIAD components
+- **PERPETUAL**: Applies to all past, present, and future components
+
+---
+
+## Scope
+
+### Affected Components
+
+| Component Type | Count | Enforcement |
+|----------------|-------|-------------|
+| Agents | 350+ | MANDATORY |
+| Commands | 173+ | MANDATORY |
+| Workflows | 83+ | MANDATORY |
+| Fragments | 15+ | MANDATORY |
+| Policies | 20+ | MANDATORY |
+| Pipelines | 37+ | MANDATORY |
+| Documentation | 9,476+ | MANDATORY |
+
+### Affected Operations
+
+- Agent execution
+- Command invocation
+- Workflow processing
+- Fragment inclusion
+- Policy application
+- Quality enforcement
+- Code generation
+- Documentation generation
+
+---
+
+## Enforcement Requirements
+
+### 1. Agent Enforcement
+
+Every AIAD agent MUST:
+
+```yaml
+agent_requirements:
+  spec_block:
+    required_fields:
+      - enforcement.doctrine: "no-mercy-no-doubts"
+      - enforcement.compliance: mandatory
+
+  execution:
+    - Complete task fully or not at all
+    - Zero tolerance for partial delivery
+    - All quality gates must pass
+    - All outputs must be verified
+
+  behavior:
+    - No hesitation during execution
+    - No compromise on quality
+    - No excuses for failures
+    - Full confidence in results
+```
+
+### 2. Command Enforcement
+
+Every AIAD command MUST:
+
+```yaml
+command_requirements:
+  spec_block:
+    required_fields:
+      - enforcement.doctrine: "no-mercy-no-doubts"
+      - enforcement.quality_gates: strict
+
+  execution:
+    - Validate all inputs strictly
+    - Execute completely or fail
+    - Verify all outputs
+    - Document all changes
+
+  error_handling:
+    - No silent failures
+    - No permissive fallbacks
+    - Immediate error reporting
+    - Full error context
+```
+
+### 3. Workflow Enforcement
+
+Every AIAD workflow MUST:
+
+```yaml
+workflow_requirements:
+  spec_block:
+    required_fields:
+      - enforcement.doctrine: "no-mercy-no-doubts"
+      - enforcement.step_validation: mandatory
+
+  execution:
+    - Complete each step before next
+    - Quality gates at every transition
+    - No step skipping allowed
+    - Full verification at completion
+
+  completion:
+    - All steps executed
+    - All outputs validated
+    - All quality gates passed
+    - Full audit trail
+```
+
+### 4. Fragment Enforcement
+
+Every AIAD fragment MUST:
+
+```yaml
+fragment_requirements:
+  content:
+    - Accurate information only
+    - Verified references only
+    - Complete context always
+    - No outdated content
+
+  usage:
+    - Full context when used
+    - No selective application
+    - Complete integration required
+```
+
+---
+
+## Quality Gate Integration
+
+### Pre-Commit Enforcement
+
+```yaml
+pre_commit_gates:
+  no_mercy_checks:
+    - name: "Compilation Clean"
+      command: "mix compile --warnings-as-errors --force"
+      blocking: true
+
+    - name: "Credo Strict"
+      command: "mix credo --strict"
+      blocking: true
+
+    - name: "Quality Gates"
+      command: "mix quality.gates"
+      blocking: true
+
+    - name: "Tests Pass"
+      command: "mix test"
+      blocking: true
+
+  no_doubts_checks:
+    - name: "Documentation Complete"
+      verify: all_changes_documented
+      blocking: true
+
+    - name: "Tests Cover Changes"
+      verify: test_coverage_100
+      blocking: true
+```
+
+### CI/CD Enforcement
+
+```yaml
+ci_cd_gates:
+  merge_requirements:
+    - All quality gates pass
+    - All tests pass
+    - No warnings
+    - Documentation complete
+    - Peer review completed
+
+  deployment_requirements:
+    - All CI checks pass
+    - Performance verified
+    - Security validated
+    - Rollback plan ready
+```
+
+---
+
+## Violation Handling
+
+### Classification
+
+| Level | Description | Action |
+|-------|-------------|--------|
+| L1 | Minor deviation | Warning + Immediate correction |
+| L2 | Quality violation | Block + Required correction |
+| L3 | Incomplete delivery | Rejection + Restart |
+| L4 | Doubt-compromised | Rejection + Full review |
+
+### Escalation Path
+
+```yaml
+escalation:
+  l1_warning:
+    handler: automated
+    resolution: immediate
+    tracking: documented
+
+  l2_blocking:
+    handler: automated + review
+    resolution: before_merge
+    tracking: issue_created
+
+  l3_rejection:
+    handler: reviewer
+    resolution: restart_required
+    tracking: incident_report
+
+  l4_rejection:
+    handler: supreme_command
+    resolution: full_review
+    tracking: architecture_review
+```
+
+---
+
+## Compliance Certification
+
+Components meeting all requirements receive:
+
+```
+[NO MERCY | NO DOUBTS] CERTIFIED
+
+Certification includes:
+- Doctrine compliance verified
+- Quality gates integrated
+- Execution protocol followed
+- Verification complete
+
+Certificate ID: NMND-{component_id}-{date}
+```
+
+---
+
+## Audit Requirements
+
+### Continuous Monitoring
+
+```yaml
+audit_requirements:
+  frequency: every_commit
+  scope: all_changes
+  verification:
+    - Doctrine compliance
+    - Quality gate status
+    - Execution completeness
+    - Output validation
+```
+
+### Reporting
+
+```yaml
+audit_reports:
+  daily:
+    - Compliance summary
+    - Violation count
+    - Resolution status
+
+  weekly:
+    - Trend analysis
+    - Pattern identification
+    - Improvement recommendations
+
+  monthly:
+    - Full audit report
+    - Certification status
+    - Doctrine evolution
+```
+
+---
+
+## Exception Process
+
+**There are no exceptions to this policy.**
+
+Any component that cannot meet NO MERCY, NO DOUBTS requirements:
+1. Must not be part of AIAD
+2. Must be redesigned to comply
+3. Must be removed if redesign fails
+
+---
+
+## Policy Maintenance
+
+This policy is:
+- Reviewed quarterly
+- Updated as needed
+- Never weakened
+- Only strengthened
+
+---
+
+**NO MERCY. NO DOUBTS. NO EXCEPTIONS.**
+
+---
+
+## Architectural Integration: Nabla/Prismatic
+
+```
+┌─────────────────────────────────────────────────────────┐
+│  ∇ NABLA (∞)           │  NO MERCY / NO DOUBTS          │
+│  ─────────────         │  ─────────────────────          │
+│  • Maps uncertainty    │  • Control regime              │
+│  • Parallel hypotheses │  • Collapse point              │
+│  • Exploration mode    │  • Execution trigger           │
+├─────────────────────────────────────────────────────────┤
+│  EXPLORATION ──────────────────────────► EXECUTION       │
+│  (Nabla)              [NM/ND Cut-off]      (Action)     │
+└─────────────────────────────────────────────────────────┘
+```
+
+**NM/ND = The point where probabilities collapse into action.**
+
+- **Nabla** gives Prismatic depth (exploration, hypotheses, uncertainty modeling)
+- **NM/ND** gives Prismatic spine (boundaries, decisions, execution)
+
+**Nabla gives Prismatic depth. NM/ND gives it spine.**
+
+---
+
+## Compliance Verification
+
+Use `/nmnd-status` to verify doctrine compliance across the ecosystem:
+
+```bash
+# Full ecosystem compliance check
+/nmnd-status
+
+# Check specific component type
+/nmnd-status --scope agents
+
+# Auto-fix missing enforcement blocks
+/nmnd-status --fix
+```
+
+---
+
+*Policy Version: 2.0.0*
+*Enforcement: ABSOLUTE*
+*Authority: SUPREME COMMAND*
+*Architectural Integration: NABLA/PRISMATIC VERIFIED*
+*Execute without mercy. Act without doubt. Deliver with perfection.*
+
+---
+
+## Connect & Contribute
+
+**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

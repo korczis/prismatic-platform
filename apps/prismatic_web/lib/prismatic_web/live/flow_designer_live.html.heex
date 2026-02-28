@@ -1,0 +1,380 @@
+<div class="min-h-screen bg-gray-950">
+  <!-- Header -->
+  <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <div class="flex items-center">
+          <.icon name="squares-2x2" class="w-8 h-8 text-purple-600 mr-3" />
+          <h1 class="text-xl font-semibold text-white">
+            Flow Designer
+          </h1>
+        </div>
+
+        <div class="flex items-center space-x-4">
+          <!-- Refresh Button -->
+          <button
+            phx-click="refresh_stats"
+            class="inline-flex items-center px-3 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500"
+          >
+            <.icon name="arrow-path" class="w-4 h-4 mr-2" /> Refresh
+          </button>
+          
+<!-- Toggle History -->
+          <button
+            phx-click="toggle_flow_history"
+            class="inline-flex items-center px-3 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500"
+          >
+            <.icon name="clock" class="w-4 h-4 mr-2" /> History
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+      
+<!-- Stats Cards -->
+      <div class="lg:col-span-4 grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
+        <!-- Total Requests -->
+        <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+          <div class="p-5">
+            <div class="flex items-center">
+              <div class="flex-shrink-0">
+                <.icon name="chart-bar" class="w-6 h-6 text-blue-600" />
+              </div>
+              <div class="ml-5 w-0 flex-1">
+                <dl>
+                  <dt class="text-sm font-medium text-gray-400 truncate">
+                    Total Requests
+                  </dt>
+                  <dd class="text-lg font-medium text-white">
+                    {@stats.total_requests}
+                  </dd>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+<!-- Average Latency -->
+        <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+          <div class="p-5">
+            <div class="flex items-center">
+              <div class="flex-shrink-0">
+                <.icon name="bolt" class="w-6 h-6 text-yellow-600" />
+              </div>
+              <div class="ml-5 w-0 flex-1">
+                <dl>
+                  <dt class="text-sm font-medium text-gray-400 truncate">
+                    Avg Latency
+                  </dt>
+                  <dd class="text-lg font-medium text-white">
+                    {@stats.avg_latency}ms
+                  </dd>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+<!-- Success Rate -->
+        <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+          <div class="p-5">
+            <div class="flex items-center">
+              <div class="flex-shrink-0">
+                <.icon name="check-circle" class="w-6 h-6 text-green-600" />
+              </div>
+              <div class="ml-5 w-0 flex-1">
+                <dl>
+                  <dt class="text-sm font-medium text-gray-400 truncate">
+                    Success Rate
+                  </dt>
+                  <dd class="text-lg font-medium text-white">
+                    {@stats.success_rate}%
+                  </dd>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+<!-- Active Sessions -->
+        <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+          <div class="p-5">
+            <div class="flex items-center">
+              <div class="flex-shrink-0">
+                <.icon name="users" class="w-6 h-6 text-purple-600" />
+              </div>
+              <div class="ml-5 w-0 flex-1">
+                <dl>
+                  <dt class="text-sm font-medium text-gray-400 truncate">
+                    Active Sessions
+                  </dt>
+                  <dd class="text-lg font-medium text-white">
+                    {@stats.active_sessions}
+                  </dd>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+<!-- Main Flow Diagram -->
+      <div class="lg:col-span-3">
+        <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+          <div class="px-4 py-5 sm:p-6">
+            <h3 class="text-lg leading-6 font-medium text-white mb-4">
+              LLM Request Flow
+            </h3>
+            
+<!-- SVG Flow Diagram -->
+            <div
+              id="flow-diagram"
+              phx-hook="FlowDiagram"
+              class="w-full h-96 border-2 border-dashed border-white/10 rounded-lg"
+            >
+              <svg width="100%" height="100%" viewBox="0 0 600 400" class="overflow-visible">
+                <!-- Background Grid -->
+                <defs>
+                  <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e5e7eb" stroke-width="1" />
+                  </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#grid)" />
+                
+<!-- Flow Edges -->
+                <%= for edge <- @edges do %>
+                  <% from_node = Enum.find(@nodes, &(&1.id == edge.from)) %>
+                  <% to_node = Enum.find(@nodes, &(&1.id == edge.to)) %>
+                  <%= if from_node && to_node do %>
+                    <line
+                      x1={from_node.x}
+                      y1={from_node.y}
+                      x2={to_node.x}
+                      y2={to_node.y}
+                      stroke="#9ca3af"
+                      stroke-width="2"
+                      marker-end="url(#arrowhead)"
+                      class="transition-all duration-300 hover:stroke-purple-600"
+                    />
+                  <% end %>
+                <% end %>
+                
+<!-- Arrow Marker -->
+                <defs>
+                  <marker
+                    id="arrowhead"
+                    markerWidth="10"
+                    markerHeight="7"
+                    refX="9"
+                    refY="3.5"
+                    orient="auto"
+                    markerUnits="strokeWidth"
+                  >
+                    <polygon points="0 0, 10 3.5, 0 7" fill="#9ca3af" />
+                  </marker>
+                </defs>
+                
+<!-- Flow Nodes -->
+                <%= for node <- @nodes do %>
+                  <g>
+                    <!-- Node Background -->
+                    <rect
+                      x={node.x - 40}
+                      y={node.y - 20}
+                      width="80"
+                      height="40"
+                      rx="6"
+                      class={"#{node_status_class(node.type)} opacity-90 stroke-gray-300 stroke-2 cursor-pointer transition-all duration-300 hover:opacity-100 hover:stroke-purple-500"}
+                      phx-click="select_node"
+                      phx-value-node_id={node.id}
+                    />
+                    
+<!-- Node Label -->
+                    <text
+                      x={node.x}
+                      y={node.y + 5}
+                      text-anchor="middle"
+                      class="fill-white text-sm font-medium pointer-events-none select-none"
+                    >
+                      {node.label}
+                    </text>
+                    
+<!-- Provider Health Indicator -->
+                    <%= if node.type == :provider do %>
+                      <circle
+                        cx={node.x + 35}
+                        cy={node.y - 15}
+                        r="6"
+                        class={"#{provider_health_color(@provider_health[String.to_atom(node.id)])} opacity-90"}
+                        fill="currentColor"
+                      />
+                    <% end %>
+                    
+<!-- Active Flow Animation -->
+                    <%= if Map.has_key?(@active_flows, node.id) do %>
+                      <circle
+                        cx={node.x}
+                        cy={node.y}
+                        r="50"
+                        class="fill-none stroke-purple-500 opacity-50 animate-ping"
+                        stroke-width="2"
+                      />
+                    <% end %>
+                  </g>
+                <% end %>
+              </svg>
+            </div>
+            
+<!-- Legend -->
+            <div class="mt-4 flex flex-wrap gap-4 text-sm">
+              <div class="flex items-center">
+                <div class="w-4 h-4 bg-blue-500 rounded mr-2"></div>
+                <span class="text-gray-400">Input</span>
+              </div>
+              <div class="flex items-center">
+                <div class="w-4 h-4 bg-purple-500 rounded mr-2"></div>
+                <span class="text-gray-400">Processor</span>
+              </div>
+              <div class="flex items-center">
+                <div class="w-4 h-4 bg-green-500 rounded mr-2"></div>
+                <span class="text-gray-400">Provider</span>
+              </div>
+              <div class="flex items-center">
+                <div class="w-4 h-4 bg-yellow-500 rounded mr-2"></div>
+                <span class="text-gray-400">Storage</span>
+              </div>
+              <div class="flex items-center">
+                <div class="w-4 h-4 bg-red-500 rounded mr-2"></div>
+                <span class="text-gray-400">Output</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+<!-- Sidebar -->
+      <div class="lg:col-span-1 space-y-6">
+        
+<!-- Provider Health -->
+        <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+          <div class="px-4 py-5 sm:p-6">
+            <h3 class="text-lg leading-6 font-medium text-white mb-4">
+              Provider Health
+            </h3>
+
+            <div class="space-y-3">
+              <%= for {provider, health} <- @provider_health do %>
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-medium text-white capitalize">
+                    {provider}
+                  </span>
+                  <div class="flex items-center">
+                    <.icon
+                      name={provider_health_icon(health)}
+                      class={"w-5 h-5 #{provider_health_color(health)}"}
+                    />
+                    <span class={"ml-2 text-xs #{provider_health_color(health)} capitalize"}>
+                      {health}
+                    </span>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+        
+<!-- Selected Node Details -->
+        <%= if @selected_node do %>
+          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+            <div class="px-4 py-5 sm:p-6">
+              <div class="flex justify-between items-start mb-4">
+                <h3 class="text-lg leading-6 font-medium text-white">
+                  Node Details
+                </h3>
+                <button
+                  phx-click="clear_selection"
+                  class="text-gray-400 hover:text-gray-600 hover:text-gray-300"
+                >
+                  <.icon name="x-mark" class="w-5 h-5" />
+                </button>
+              </div>
+
+              <div class="space-y-3">
+                <div>
+                  <dt class="text-sm font-medium text-gray-400">Name</dt>
+                  <dd class="text-sm text-white">{@selected_node.label}</dd>
+                </div>
+                <div>
+                  <dt class="text-sm font-medium text-gray-400">Type</dt>
+                  <dd class="text-sm text-white capitalize">
+                    {@selected_node.type}
+                  </dd>
+                </div>
+                <div>
+                  <dt class="text-sm font-medium text-gray-400">ID</dt>
+                  <dd class="text-sm text-white font-mono">
+                    {@selected_node.id}
+                  </dd>
+                </div>
+                <div>
+                  <dt class="text-sm font-medium text-gray-400">Position</dt>
+                  <dd class="text-sm text-white">
+                    ({@selected_node.x}, {@selected_node.y})
+                  </dd>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+        
+<!-- Active Flows -->
+        <%= if map_size(@active_flows) > 0 do %>
+          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+            <div class="px-4 py-5 sm:p-6">
+              <h3 class="text-lg leading-6 font-medium text-white mb-4">
+                Active Flows
+              </h3>
+
+              <div class="space-y-2">
+                <%= for {session_id, flow} <- @active_flows do %>
+                  <div class="flex items-center justify-between p-2 bg-white/[0.03] rounded">
+                    <div>
+                      <div class="text-sm font-medium text-white">
+                        Session {String.slice(session_id, 0, 8)}...
+                      </div>
+                      <div class="text-xs text-gray-400 capitalize">
+                        {flow.provider}
+                      </div>
+                    </div>
+                    <div class="flex items-center">
+                      <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse mr-2"></div>
+                      <span class="text-xs text-gray-400">Active</span>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JavaScript Helper Functions -->
+<script>
+  window.FlowDesignerLive = {
+    getNodeX: function(nodes, nodeId) {
+      const node = nodes.find(n => n.id === nodeId);
+      return node ? node.x : 0;
+    },
+
+    getNodeY: function(nodes, nodeId) {
+      const node = nodes.find(n => n.id === nodeId);
+      return node ? node.y : 0;
+    }
+  };
+</script>

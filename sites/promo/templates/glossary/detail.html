@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+{% import "macros/sidebar.html" as sidebar %}
+
+{% block title %}{{ page.title }} - Prismatic Platform Glossary{% endblock %}
+
+{% block meta %}
+<meta name="description" content="{{ page.extra.description | default(value='Prismatic Platform Glossary Term') }}">
+<meta property="og:type" content="article">
+<meta property="og:url" content="{{ config.base_url }}{{ current_path }}">
+<meta property="og:title" content="{{ page.title }} - Prismatic Platform Glossary">
+<meta property="og:description"
+    content="{{ page.extra.description | default(value='Prismatic Platform Glossary Term') }}">
+<meta property="og:image" content="{{ config.base_url }}/images/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="Prismatic Platform">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:url" content="{{ config.base_url }}{{ current_path }}">
+<meta name="twitter:title" content="{{ page.title }} - Prismatic Platform Glossary">
+<meta name="twitter:description"
+    content="{{ page.extra.description | default(value='Prismatic Platform Glossary Term') }}">
+<meta name="twitter:image" content="{{ config.base_url }}/images/twitter-card.png">
+<meta name="twitter:creator" content="@korczis">
+{% endblock meta %}
+
+{% block content %}
+<!-- Hero Header -->
+<section class="bg-gray-900 py-12 lg:py-16 border-b border-white/5">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <!-- Breadcrumb -->
+        <nav class="flex mb-8" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                <li class="inline-flex items-center">
+                    <a href="{{ config.base_url }}"
+                        class="inline-flex items-center text-sm font-medium text-gray-400 hover:text-gray-400 transition-colors">
+                        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                            <path
+                                d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
+                        </svg>
+                        Home
+                    </a>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <svg class="w-6 h-6 text-gray-600" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd"
+                                d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                                clip-rule="evenodd" />
+                        </svg>
+                        <a href="{{ config.base_url }}/glossary/"
+                            class="ml-1 text-sm font-medium text-gray-400 hover:text-gray-400 md:ml-2 transition-colors">Glossary</a>
+                    </div>
+                </li>
+                <li aria-current="page">
+                    <div class="flex items-center">
+                        <svg class="w-6 h-6 text-gray-600" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd"
+                                d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                                clip-rule="evenodd" />
+                        </svg>
+                        <span class="ml-1 text-sm font-medium text-amber-300 md:ml-2">{{ page.title }}</span>
+                    </div>
+                </li>
+            </ol>
+        </nav>
+
+        <!-- Header Card -->
+        <div class="bg-gray-800/60 backdrop-blur-sm rounded-2xl shadow-2xl border border-amber-700/30 overflow-hidden"
+            x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 100)">
+            <div class="p-8">
+                <div class="flex flex-col lg:flex-row lg:items-center gap-6" x-show="shown"
+                    x-transition:enter="transition ease-out duration-500"
+                    x-transition:enter-start="opacity-0 transform -translate-y-4"
+                    x-transition:enter-end="opacity-100 transform translate-y-0">
+                    <!-- Term Icon -->
+                    <div class="flex-shrink-0">
+                        <div class="w-20 h-20 rounded-2xl flex items-center justify-center shadow-lg 
+                            {% if page.extra.category == 'doctrine' %}bg-gray-700
+                            {% elif page.extra.category == 'ai-ml' %}bg-gray-700
+                            {% elif page.extra.category == 'architecture' %}bg-gray-700
+                            {% elif page.extra.category == 'security' %}bg-gray-700
+                            {% elif page.extra.category == 'quality' %}bg-gray-700
+                            {% elif page.extra.category == 'osint' %}bg-gray-700
+                            {% elif page.extra.category == 'otp' %}bg-gray-700
+                            {% elif page.extra.category == 'infrastructure' %}bg-gray-700
+                            {% elif page.extra.category == 'data' %}bg-gray-700
+                            {% elif page.extra.category == 'framework' %}bg-gray-700
+                            {% else %}bg-gray-700
+                            {% endif %}">
+                            {% if page.extra.acronym %}
+                            <span class="text-xl font-black text-white tracking-tight">{{ page.extra.acronym |
+                                truncate(length=4, end="") }}</span>
+                            {% else %}
+                            <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                            </svg>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Title & Description -->
+                    <div class="flex-grow">
+                        <div class="flex flex-wrap items-center gap-3 mb-3">
+                            <h1 class="text-3xl md:text-4xl font-black text-white">{{ page.title }}</h1>
+                            {% if page.extra.acronym %}
+                            <span
+                                class="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full bg-white/5 text-gray-400 border border-white/10">
+                                {{ page.extra.acronym }}
+                            </span>
+                            {% endif %}
+                            {% if page.extra.category %}
+                            <a href="{{ config.base_url }}/glossary/?category={{ page.extra.category }}"
+                                title="View all {{ page.extra.category | replace(from='-', to=' ') }} terms" class="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full hover:opacity-80 transition-opacity
+                                {% if page.extra.category == 'doctrine' %}bg-orange-900/50 text-orange-400 border border-orange-700/50
+                                {% elif page.extra.category == 'ai-ml' %}bg-white/5 text-gray-400 border border-white/10
+                                {% elif page.extra.category == 'architecture' %}bg-white/5 text-gray-400 border border-white/10
+                                {% elif page.extra.category == 'security' %}bg-white/5 text-gray-400 border border-white/10
+                                {% elif page.extra.category == 'quality' %}bg-white/5 text-gray-400 border border-white/10
+                                {% elif page.extra.category == 'osint' %}bg-white/5 text-gray-400 border border-white/10
+                                {% elif page.extra.category == 'otp' %}bg-indigo-900/50 text-gray-400 border border-indigo-700/50
+                                {% elif page.extra.category == 'infrastructure' %}bg-gray-700/50 text-gray-300 border border-gray-600/50
+                                {% elif page.extra.category == 'data' %}bg-white/5 text-gray-400 border border-white/10
+                                {% elif page.extra.category == 'framework' %}bg-white/5 text-gray-400 border border-white/10
+                                {% else %}bg-gray-700/50 text-gray-300 border border-gray-600/50
+                                {% endif %}">
+                                {{ page.extra.category | replace(from="-", to=" ") }}
+                            </a>
+                            {% endif %}
+                        </div>
+                        {% if page.extra.description %}
+                        <p class="text-lg text-gray-300 leading-relaxed max-w-3xl">{{ page.extra.description }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Content Section -->
+<section class="bg-gray-900 py-12 lg:py-16">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <div class="grid gap-8 lg:grid-cols-3">
+            <!-- Main Content (left 2/3) -->
+            <div class="lg:col-span-2">
+                <article class="prose prose-lg prose-invert max-w-none
+                    prose-headings:text-white
+                    prose-p:text-gray-300
+                    prose-a:text-gray-400
+                    prose-strong:text-white
+                    prose-code:text-gray-400
+                    prose-pre:bg-gray-800
+                    prose-li:text-gray-300
+                    prose-table:text-gray-300
+                    prose-th:text-white
+                    prose-td:border-gray-700">
+                    {{ page.content | safe }}
+                </article>
+            </div>
+
+            <!-- Sidebar (right 1/3) -->
+            <div class="hidden lg:block sticky top-4 space-y-6 self-start">
+                <!-- Glossary Section Nav -->
+                <div class="p-6 bg-gray-800 rounded-xl border border-gray-700"
+                     x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 200)"
+                     x-show="shown"
+                     x-transition:enter="transition ease-out duration-300"
+                     x-transition:enter-start="opacity-0 transform translate-x-4"
+                     x-transition:enter-end="opacity-100 transform translate-x-0">
+                    <div x-data="glossaryNav()">
+                        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                            <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                            </svg>
+                            Glossary
+                            <span class="text-xs font-normal text-gray-400" x-text="'(' + totalItems + ' terms)'"></span>
+                        </h3>
+                        <ul class="space-y-1.5">
+                            <template x-for="item in paginatedItems" :key="item.url">
+                                <li>
+                                    <a :href="item.url" :class="item.isCurrent
+                                           ? 'text-amber-400 font-semibold bg-amber-900/30'
+                                           : 'text-gray-400 hover:text-white hover:bg-gray-700/50'"
+                                        class="block text-sm px-3 py-1.5 rounded-lg transition-all" x-text="item.title">
+                                    </a>
+                                </li>
+                            </template>
+                        </ul>
+                        <div class="flex items-center justify-between mt-4 pt-3 border-t border-gray-700"
+                            x-show="totalPages > 1">
+                            <button @click="prevPage()" :disabled="currentPage === 1"
+                                :class="currentPage === 1 ? 'opacity-30 cursor-not-allowed' : 'hover:text-white'"
+                                class="text-xs font-medium text-gray-400 transition-colors">
+                                Previous
+                            </button>
+                            <span class="text-xs text-gray-400" x-text="currentPage + ' / ' + totalPages"></span>
+                            <button @click="nextPage()" :disabled="currentPage === totalPages"
+                                :class="currentPage === totalPages ? 'opacity-30 cursor-not-allowed' : 'hover:text-white'"
+                                class="text-xs font-medium text-gray-400 transition-colors">
+                                Next
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Related Terms -->
+                {% if page.extra.related_terms is defined %}
+                {% set glossary_section = get_section(path="glossary/_index.md") %}
+                <div class="p-6 bg-gray-800 rounded-xl border border-gray-700"
+                     x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 400)"
+                     x-show="shown"
+                     x-transition:enter="transition ease-out duration-300"
+                     x-transition:enter-start="opacity-0 transform translate-x-4"
+                     x-transition:enter-end="opacity-100 transform translate-x-0">
+                    <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" />
+                        </svg>
+                        Related Terms
+                    </h3>
+                    <div class="flex flex-wrap gap-2">
+                        {% for related in page.extra.related_terms %}
+                        {% set_global found = false %}
+                        {% for gp in glossary_section.pages %}
+                        {% if gp.slug == related %}
+                        <a href="{{ gp.permalink }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-gray-700/80 text-amber-400 rounded-lg border border-gray-600 hover:bg-amber-900/40 hover:border-amber-500 transition-all">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                            {{ gp.title }}
+                        </a>
+                        {% set_global found = true %}
+                        {% endif %}
+                        {% endfor %}
+                        {% if not found %}
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-gray-800 text-gray-400 rounded-lg border border-gray-700">
+                            {{ related | replace(from="-", to=" ") | title }}
+                        </span>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {{ sidebar::full_sidebar(current_path=current_path) }}
+            </div>
+        </div>
+
+        <!-- Back to Glossary Button -->
+        <div class="mt-8 pt-8 border-t border-gray-700">
+            <a href="{{ config.base_url }}/glossary/"
+                class="inline-flex items-center px-6 py-3 text-sm font-semibold text-gray-950 bg-white rounded-xl focus:ring-4 focus:ring-amber-800 transition-all shadow-lg hover:shadow-xl">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                </svg>
+                Back to Glossary
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- In This Section: Paginated Navigation (Alpine.js) -->
+<script id="glossary-section-data" type="application/json">
+[
+    {% set section = get_section(path="glossary/_index.md") %}
+    {% for sibling in section.pages %}
+    {
+        "title": {{ sibling.title | json_encode | safe }},
+        "url": {{ sibling.permalink | json_encode | safe }},
+        "isCurrent": {% if sibling.permalink == page.permalink %}true{% else %}false{% endif %}
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+]
+</script>
+<script>
+    function glossaryNav() {
+        var allItems = JSON.parse(document.getElementById('glossary-section-data').textContent);
+        var perPage = 20;
+
+        return {
+            shown: false,
+            allItems: allItems,
+            currentPage: Math.max(1, Math.ceil((allItems.findIndex(function (i) { return i.isCurrent; }) + 1) / perPage)),
+            perPage: perPage,
+            get totalItems() { return this.allItems.length; },
+            get totalPages() { return Math.ceil(this.allItems.length / this.perPage); },
+            get paginatedItems() {
+                var start = (this.currentPage - 1) * this.perPage;
+                return this.allItems.slice(start, start + this.perPage);
+            },
+            nextPage: function () { if (this.currentPage < this.totalPages) this.currentPage++; },
+            prevPage: function () { if (this.currentPage > 1) this.currentPage--; }
+        };
+    }
+</script>
+{% endblock content %}

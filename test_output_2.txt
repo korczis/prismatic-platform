@@ -1,0 +1,1286 @@
+==> prismatic_web
+Compiling 2 files (.ex)
+    warning: unused alias Sandbox
+    │
+ 20 │   alias Ecto.Adapters.SQL.Sandbox
+    │   ~
+    │
+    └─ test/support/conn_case.ex:20:3
+
+Generated prismatic_web app
+==> prismatic_web
+15:49:10.776 [warning] no configuration found for otp_app :sparkline and module SparklineWeb.Endpoint
+15:49:10.877 [warning] OS_MON (:disksup) called by #PID<0.1264.0>, not started
+
+15:49:10.945 [warning] [PrismaticStorageKuzudb] KuzuDB adapter disabled (KUZU_ENABLED=false)
+15:49:10.945 [warning] [PrismaticStorageKuzudb] To enable: Set KUZU_ENABLED=true environment variable
+15:49:11.014 [warning] PrismaticOsintMonitoring disabled by configuration
+15:49:11.198 [warning] [PrismaticSafety] Full supervision tree failed, starting minimal safety: {:shutdown, {:failed_to_start_child, Prismatic.Safety.NMNDCoordinator, {:noproc, {GenServer, :call, [Prismatic.Safety.AutohealAutoevolveSafetyLimits, :get_safety_status, 5000]}}}}
+15:49:11.235 [warning] [TheoremLoader] Directory not found: /Users/korczis/dev/prismatic-platform/_build/test/lib/prismatic_lean4/priv/theorems
+15:49:11.265 [warning] 🔍 Environment detection DEBUG
+15:49:11.268 [warning] ⚠️  No product mappings configured. Using defaults for test environment.
+15:49:11.268 [warning] 🔍 Environment detection DEBUG
+15:49:11.268 [warning] ⚠️  No STARTER_PRODUCT_ID configured for dodo in test
+15:49:11.268 [warning] ⚠️  No PRO_PRODUCT_ID configured for dodo in test
+15:49:11.268 [error] ❌ No product IDs found in environment variables for dodo
+15:49:11.268 [error]    Please set DODO_STARTER_PRODUCT_ID and DODO_PRO_PRODUCT_ID
+15:49:11.811 [warning] [PurificationCoordinator] 🏹 ARCHER SUPREME - CONSCIOUSNESS PURIFICATION INITIATED
+15:49:11.811 [warning] [PurificationCoordinator] Mission: Prevent platform 'dreaming out loud' - CRITICAL
+15:49:11.828 [warning] [33m⚠️  pubsub: WARNING[0m - bridge_not_started
+15:49:11.828 [error] [31m❌ mycelium_commander: ERROR[0m - not_started
+15:49:11.883 [warning] IPInfo API token not configured. Using free tier (limited to 1000 requests/day)
+15:49:12.014 [error] [Trinity Orchestrator] Initialization failed: :partial_initialization
+15:49:12.125 [warning] [McpConnector] Failed to connect: {:connection_error, %Mint.TransportError{reason: :econnrefused}}, retrying in 5000ms...
+15:49:12.215 [warning] [PurificationCoordinator] 🔥 DEPLOYING ALL 5 PURIFICATION PROTOCOLS
+15:49:12.291 [warning] no configuration found for otp_app :prismatic_perimeter and module PerimeterWeb.Endpoint
+15:49:12.370 [warning] [EventIdempotence] Failed to load cache from database
+Starting :prismatic_claude application...
+✓ Started :prismatic_claude and dependencies: []
+Starting :prismatic application...
+✓ Started :prismatic and dependencies: []
+Starting :prismatic_web application...
+✓ Started :prismatic_web and dependencies: []
+
+Verifying biological systems GenServers...
+  NutrientFlow: #PID<0.2274.0>
+  Energy: #PID<0.2275.0>
+  Symbiosis: #PID<0.2276.0>
+✓ Wallaby started successfully
+     warning: redefining module PrismaticWeb.Test.AgentRegistryMock (current version loaded from /Users/korczis/dev/prismatic-platform/_build/test/lib/prismatic_web/ebin/Elixir.PrismaticWeb.Test.AgentRegistryMock.beam)
+     │
+ 491 │     Module.create(name, [info | body], Macro.Env.location(__ENV__))
+     │     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     │
+     └─ /Users/korczis/dev/prismatic-platform/deps/mox/lib/mox.ex:491: PrismaticWeb.Test.AgentRegistryMock (module)
+
+     warning: redefining module Prismatic.MCP.Tools.BlackboardMock (current version loaded from /Users/korczis/dev/prismatic-platform/_build/test/lib/prismatic_web/ebin/Elixir.Prismatic.MCP.Tools.BlackboardMock.beam)
+     │
+ 491 │     Module.create(name, [info | body], Macro.Env.location(__ENV__))
+     │     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     │
+     └─ /Users/korczis/dev/prismatic-platform/deps/mox/lib/mox.ex:491: Prismatic.MCP.Tools.BlackboardMock (module)
+
+     warning: redefining module Prismatic.MCP.ServerMock (current version loaded from /Users/korczis/dev/prismatic-platform/_build/test/lib/prismatic_web/ebin/Elixir.Prismatic.MCP.ServerMock.beam)
+     │
+ 491 │     Module.create(name, [info | body], Macro.Env.location(__ENV__))
+     │     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     │
+     └─ /Users/korczis/dev/prismatic-platform/deps/mox/lib/mox.ex:491: Prismatic.MCP.ServerMock (module)
+
+     warning: redefining module PrismaticClaude.McpAutoLoaderMock (current version loaded from /Users/korczis/dev/prismatic-platform/_build/test/lib/prismatic_claude/ebin/Elixir.PrismaticClaude.McpAutoLoaderMock.beam)
+     │
+ 491 │     Module.create(name, [info | body], Macro.Env.location(__ENV__))
+     │     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     │
+     └─ /Users/korczis/dev/prismatic-platform/deps/mox/lib/mox.ex:491: PrismaticClaude.McpAutoLoaderMock (module)
+
+Running ExUnit with seed: 651404, max_cases: 24
+
+     warning: variable "html" is unused (if the variable is not meant to be used, prefix it with an underscore)
+     │
+ 128 │       html = render(view)
+     │       ~~~~
+     │
+     └─ test/prismatic_web/live/auth/login_live_test.exs:128:7: PrismaticWeb.Auth.LoginLiveTest."test handle_info/2 - Real-time Updates handles multiple concurrent updates"/1
+
+     warning: variable "view" is unused (if the variable is not meant to be used, prefix it with an underscore)
+     │
+ 208 │       {:ok, view, html} = live(conn, ~p"/auth/login")
+     │             ~~~~
+     │
+     └─ test/prismatic_web/live/auth/login_live_test.exs:208:13: PrismaticWeb.Auth.LoginLiveTest."test Mobile Responsiveness adapts to different screen sizes"/1
+
+     warning: variable "view" is unused (if the variable is not meant to be used, prefix it with an underscore)
+     │
+ 217 │       {:ok, view, html} = live(conn, ~p"/auth/login")
+     │             ~~~~
+     │
+     └─ test/prismatic_web/live/auth/login_live_test.exs:217:13: PrismaticWeb.Auth.LoginLiveTest."test Accessibility Compliance includes proper ARIA labels and roles"/1
+
+     warning: function simulate_auth_event/3 is unused
+     │
+ 305 │   defp simulate_auth_event(view, event_type, data \\ %{}) do
+     │        ~
+     │
+     └─ test/prismatic_web/live/auth/login_live_test.exs:305:8: PrismaticWeb.Auth.LoginLiveTest (module)
+
+     warning: function create_test_fixture/1 is unused
+     │
+ 299 │   defp create_test_fixture(attrs \\ %{}) do
+     │        ~
+     │
+     └─ test/prismatic_web/live/auth/login_live_test.exs:299:8: PrismaticWeb.Auth.LoginLiveTest (module)
+
+    warning: unused import PrismaticWeb.AccountsFixtures
+    │
+ 22 │   import PrismaticWeb.AccountsFixtures
+    │   ~
+    │
+    └─ test/prismatic_web/live/auth/login_live_test.exs:22:3
+
+15:49:12.773 [error] ❌ Payment system validation FAILED
+15:49:12.774 [error] ❌ Payment system validation failed
+15:49:12.781 [error] GenServer {Prismatic.MCP.Exec.WorkerRegistry, "durable-executor-1"} terminating
+** (DBConnection.OwnershipError) cannot find ownership process for #PID<0.2000.0> (:proc_lib)
+using mode :manual.
+
+When using ownership, you must manage connections in one
+of the four ways:
+
+* By explicitly checking out a connection
+* By explicitly allowing a spawned process
+* By running the pool in shared mode
+* By using :caller option with allowed process
+
+The first two options require every new process to explicitly
+check a connection out or be allowed by calling checkout or
+allow respectively.
+
+The third option requires a {:shared, pid} mode to be set.
+If using shared mode in tests, make sure your tests are not
+async.
+
+The fourth option requires [caller: pid] to be used when
+checking out a connection from the pool. The caller process
+should already be allowed on a connection.
+
+If you are reading this error, it means you have not done one
+of the steps above or that the owner process has crashed.
+
+    (db_connection 2.9.0) lib/db_connection.ex:1105: DBConnection.rollback_or_raise/1
+    (prismatic 0.1.0) lib/prismatic/mcp/exec/executor_worker.ex:86: Prismatic.MCP.Exec.ExecutorWorker.handle_info/2
+    (stdlib 7.1) gen_server.erl:2434: :gen_server.try_handle_info/3
+    (stdlib 7.1) gen_server.erl:2420: :gen_server.handle_msg/3
+    (stdlib 7.1) proc_lib.erl:333: :proc_lib.init_p_do_apply/3
+Last message: :poll
+State: %{running: false, max_retries: 3, worker_id: "durable-executor-1", poll_interval: 1000}
+15:49:12.781 [error] GenServer {Prismatic.MCP.Exec.WorkerRegistry, "durable-executor-3"} terminating
+** (DBConnection.OwnershipError) cannot find ownership process for #PID<0.2002.0> (:proc_lib)
+using mode :manual.
+
+When using ownership, you must manage connections in one
+of the four ways:
+
+* By explicitly checking out a connection
+* By explicitly allowing a spawned process
+* By running the pool in shared mode
+* By using :caller option with allowed process
+
+The first two options require every new process to explicitly
+check a connection out or be allowed by calling checkout or
+allow respectively.
+
+The third option requires a {:shared, pid} mode to be set.
+If using shared mode in tests, make sure your tests are not
+async.
+
+The fourth option requires [caller: pid] to be used when
+checking out a connection from the pool. The caller process
+should already be allowed on a connection.
+
+If you are reading this error, it means you have not done one
+of the steps above or that the owner process has crashed.
+
+    (db_connection 2.9.0) lib/db_connection.ex:1105: DBConnection.rollback_or_raise/1
+    (prismatic 0.1.0) lib/prismatic/mcp/exec/executor_worker.ex:86: Prismatic.MCP.Exec.ExecutorWorker.handle_info/2
+    (stdlib 7.1) gen_server.erl:2434: :gen_server.try_handle_info/3
+    (stdlib 7.1) gen_server.erl:2420: :gen_server.handle_msg/3
+    (stdlib 7.1) proc_lib.erl:333: :proc_lib.init_p_do_apply/3
+Last message: :poll
+State: %{running: false, max_retries: 3, worker_id: "durable-executor-3", poll_interval: 1000}
+15:49:12.781 [error] GenServer {Prismatic.MCP.Exec.WorkerRegistry, "durable-executor-2"} terminating
+** (DBConnection.OwnershipError) cannot find ownership process for #PID<0.2001.0> (:proc_lib)
+using mode :manual.
+
+When using ownership, you must manage connections in one
+of the four ways:
+
+* By explicitly checking out a connection
+* By explicitly allowing a spawned process
+* By running the pool in shared mode
+* By using :caller option with allowed process
+
+The first two options require every new process to explicitly
+check a connection out or be allowed by calling checkout or
+allow respectively.
+
+The third option requires a {:shared, pid} mode to be set.
+If using shared mode in tests, make sure your tests are not
+async.
+
+The fourth option requires [caller: pid] to be used when
+checking out a connection from the pool. The caller process
+should already be allowed on a connection.
+
+If you are reading this error, it means you have not done one
+of the steps above or that the owner process has crashed.
+
+    (db_connection 2.9.0) lib/db_connection.ex:1105: DBConnection.rollback_or_raise/1
+    (prismatic 0.1.0) lib/prismatic/mcp/exec/executor_worker.ex:86: Prismatic.MCP.Exec.ExecutorWorker.handle_info/2
+    (stdlib 7.1) gen_server.erl:2434: :gen_server.try_handle_info/3
+    (stdlib 7.1) gen_server.erl:2420: :gen_server.handle_msg/3
+    (stdlib 7.1) proc_lib.erl:333: :proc_lib.init_p_do_apply/3
+Last message: :poll
+State: %{running: false, max_retries: 3, worker_id: "durable-executor-2", poll_interval: 1000}
+
+
+  1) test handle_event/3 - User Interactions handles form field changes (PrismaticWeb.Auth.LoginLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/auth/login_live_test.exs:56
+     ** (DBConnection.OwnershipError) cannot find ownership process for #PID<0.2721.0> ({PrismaticWeb.Auth.LoginLiveTest, :"test handle_event/3 - User Interactions handles form field changes"})
+     using mode :manual.
+
+     When using ownership, you must manage connections in one
+     of the four ways:
+
+     * By explicitly checking out a connection
+     * By explicitly allowing a spawned process
+     * By running the pool in shared mode
+     * By using :caller option with allowed process
+
+     The first two options require every new process to explicitly
+     check a connection out or be allowed by calling checkout or
+     allow respectively.
+
+     The third option requires a {:shared, pid} mode to be set.
+     If using shared mode in tests, make sure your tests are not
+     async.
+
+     The fourth option requires [caller: pid] to be used when
+     checking out a connection from the pool. The caller process
+     should already be allowed on a connection.
+
+     If you are reading this error, it means you have not done one
+     of the steps above or that the owner process has crashed.
+
+     See Ecto.Adapters.SQL.Sandbox docs for more information.
+     stacktrace:
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1110: Ecto.Adapters.SQL.raise_sql_call_error/1
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1011: Ecto.Adapters.SQL.execute/6
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:241: Ecto.Repo.Queryable.execute/4
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:19: Ecto.Repo.Queryable.all/3
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:145: Ecto.Repo.Queryable.exists?/3
+       (ecto 3.13.5) lib/ecto/changeset.ex:2750: Ecto.Changeset.unsafe_validate_unique/4
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:285: PrismaticWeb.Accounts.User.maybe_validate_unique_email/2
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:97: PrismaticWeb.Accounts.User.registration_changeset/3
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts.ex:151: PrismaticWeb.Accounts.register_user/1
+       (prismatic_web 0.1.0) test/support/conn_case.ex:82: PrismaticWeb.ConnCase.register_and_log_in_user/1
+       test/prismatic_web/live/auth/login_live_test.exs:1: PrismaticWeb.Auth.LoginLiveTest.__ex_unit__/2
+
+
+
+  2) test Mobile Responsiveness adapts to different screen sizes (PrismaticWeb.Auth.LoginLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/auth/login_live_test.exs:207
+     ** (DBConnection.OwnershipError) cannot find ownership process for #PID<0.2722.0> ({PrismaticWeb.Auth.LoginLiveTest, :"test Mobile Responsiveness adapts to different screen sizes"})
+     using mode :manual.
+
+     When using ownership, you must manage connections in one
+     of the four ways:
+
+     * By explicitly checking out a connection
+     * By explicitly allowing a spawned process
+     * By running the pool in shared mode
+     * By using :caller option with allowed process
+
+     The first two options require every new process to explicitly
+     check a connection out or be allowed by calling checkout or
+     allow respectively.
+
+     The third option requires a {:shared, pid} mode to be set.
+     If using shared mode in tests, make sure your tests are not
+     async.
+
+     The fourth option requires [caller: pid] to be used when
+     checking out a connection from the pool. The caller process
+     should already be allowed on a connection.
+
+     If you are reading this error, it means you have not done one
+     of the steps above or that the owner process has crashed.
+
+     See Ecto.Adapters.SQL.Sandbox docs for more information.
+     stacktrace:
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1110: Ecto.Adapters.SQL.raise_sql_call_error/1
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1011: Ecto.Adapters.SQL.execute/6
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:241: Ecto.Repo.Queryable.execute/4
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:19: Ecto.Repo.Queryable.all/3
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:145: Ecto.Repo.Queryable.exists?/3
+       (ecto 3.13.5) lib/ecto/changeset.ex:2750: Ecto.Changeset.unsafe_validate_unique/4
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:285: PrismaticWeb.Accounts.User.maybe_validate_unique_email/2
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:97: PrismaticWeb.Accounts.User.registration_changeset/3
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts.ex:151: PrismaticWeb.Accounts.register_user/1
+       (prismatic_web 0.1.0) test/support/conn_case.ex:82: PrismaticWeb.ConnCase.register_and_log_in_user/1
+       test/prismatic_web/live/auth/login_live_test.exs:1: PrismaticWeb.Auth.LoginLiveTest.__ex_unit__/2
+
+
+
+  3) test Mobile Responsiveness renders mobile-friendly layout (PrismaticWeb.Auth.LoginLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/auth/login_live_test.exs:187
+     ** (DBConnection.OwnershipError) cannot find ownership process for #PID<0.2723.0> ({PrismaticWeb.Auth.LoginLiveTest, :"test Mobile Responsiveness renders mobile-friendly layout"})
+     using mode :manual.
+
+     When using ownership, you must manage connections in one
+     of the four ways:
+
+     * By explicitly checking out a connection
+     * By explicitly allowing a spawned process
+     * By running the pool in shared mode
+     * By using :caller option with allowed process
+
+     The first two options require every new process to explicitly
+     check a connection out or be allowed by calling checkout or
+     allow respectively.
+
+     The third option requires a {:shared, pid} mode to be set.
+     If using shared mode in tests, make sure your tests are not
+     async.
+
+     The fourth option requires [caller: pid] to be used when
+     checking out a connection from the pool. The caller process
+     should already be allowed on a connection.
+
+     If you are reading this error, it means you have not done one
+     of the steps above or that the owner process has crashed.
+
+     See Ecto.Adapters.SQL.Sandbox docs for more information.
+     stacktrace:
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1110: Ecto.Adapters.SQL.raise_sql_call_error/1
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1011: Ecto.Adapters.SQL.execute/6
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:241: Ecto.Repo.Queryable.execute/4
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:19: Ecto.Repo.Queryable.all/3
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:145: Ecto.Repo.Queryable.exists?/3
+       (ecto 3.13.5) lib/ecto/changeset.ex:2750: Ecto.Changeset.unsafe_validate_unique/4
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:285: PrismaticWeb.Accounts.User.maybe_validate_unique_email/2
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:97: PrismaticWeb.Accounts.User.registration_changeset/3
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts.ex:151: PrismaticWeb.Accounts.register_user/1
+       (prismatic_web 0.1.0) test/support/conn_case.ex:82: PrismaticWeb.ConnCase.register_and_log_in_user/1
+       test/prismatic_web/live/auth/login_live_test.exs:1: PrismaticWeb.Auth.LoginLiveTest.__ex_unit__/2
+
+
+
+  4) test Auth Domain Features handles auth-specific functionality (PrismaticWeb.Auth.LoginLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/auth/login_live_test.exs:279
+     ** (DBConnection.OwnershipError) cannot find ownership process for #PID<0.2724.0> ({PrismaticWeb.Auth.LoginLiveTest, :"test Auth Domain Features handles auth-specific functionality"})
+     using mode :manual.
+
+     When using ownership, you must manage connections in one
+     of the four ways:
+
+     * By explicitly checking out a connection
+     * By explicitly allowing a spawned process
+     * By running the pool in shared mode
+     * By using :caller option with allowed process
+
+     The first two options require every new process to explicitly
+     check a connection out or be allowed by calling checkout or
+     allow respectively.
+
+     The third option requires a {:shared, pid} mode to be set.
+     If using shared mode in tests, make sure your tests are not
+     async.
+
+     The fourth option requires [caller: pid] to be used when
+     checking out a connection from the pool. The caller process
+     should already be allowed on a connection.
+
+     If you are reading this error, it means you have not done one
+     of the steps above or that the owner process has crashed.
+
+     See Ecto.Adapters.SQL.Sandbox docs for more information.
+     stacktrace:
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1110: Ecto.Adapters.SQL.raise_sql_call_error/1
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1011: Ecto.Adapters.SQL.execute/6
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:241: Ecto.Repo.Queryable.execute/4
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:19: Ecto.Repo.Queryable.all/3
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:145: Ecto.Repo.Queryable.exists?/3
+       (ecto 3.13.5) lib/ecto/changeset.ex:2750: Ecto.Changeset.unsafe_validate_unique/4
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:285: PrismaticWeb.Accounts.User.maybe_validate_unique_email/2
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:97: PrismaticWeb.Accounts.User.registration_changeset/3
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts.ex:151: PrismaticWeb.Accounts.register_user/1
+       (prismatic_web 0.1.0) test/support/conn_case.ex:82: PrismaticWeb.ConnCase.register_and_log_in_user/1
+       test/prismatic_web/live/auth/login_live_test.exs:1: PrismaticWeb.Auth.LoginLiveTest.__ex_unit__/2
+
+
+
+  5) test mount/3 - Component Lifecycle renders form successfully (PrismaticWeb.Auth.LoginLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/auth/login_live_test.exs:29
+     ** (DBConnection.OwnershipError) cannot find ownership process for #PID<0.2725.0> ({PrismaticWeb.Auth.LoginLiveTest, :"test mount/3 - Component Lifecycle renders form successfully"})
+     using mode :manual.
+
+     When using ownership, you must manage connections in one
+     of the four ways:
+
+     * By explicitly checking out a connection
+     * By explicitly allowing a spawned process
+     * By running the pool in shared mode
+     * By using :caller option with allowed process
+
+     The first two options require every new process to explicitly
+     check a connection out or be allowed by calling checkout or
+     allow respectively.
+
+     The third option requires a {:shared, pid} mode to be set.
+     If using shared mode in tests, make sure your tests are not
+     async.
+
+     The fourth option requires [caller: pid] to be used when
+     checking out a connection from the pool. The caller process
+     should already be allowed on a connection.
+
+     If you are reading this error, it means you have not done one
+     of the steps above or that the owner process has crashed.
+
+     See Ecto.Adapters.SQL.Sandbox docs for more information.
+     stacktrace:
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1110: Ecto.Adapters.SQL.raise_sql_call_error/1
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1011: Ecto.Adapters.SQL.execute/6
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:241: Ecto.Repo.Queryable.execute/4
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:19: Ecto.Repo.Queryable.all/3
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:145: Ecto.Repo.Queryable.exists?/3
+       (ecto 3.13.5) lib/ecto/changeset.ex:2750: Ecto.Changeset.unsafe_validate_unique/4
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:285: PrismaticWeb.Accounts.User.maybe_validate_unique_email/2
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:97: PrismaticWeb.Accounts.User.registration_changeset/3
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts.ex:151: PrismaticWeb.Accounts.register_user/1
+       (prismatic_web 0.1.0) test/support/conn_case.ex:82: PrismaticWeb.ConnCase.register_and_log_in_user/1
+       test/prismatic_web/live/auth/login_live_test.exs:1: PrismaticWeb.Auth.LoginLiveTest.__ex_unit__/2
+
+
+
+  6) test mount/3 - Component Lifecycle subscribes to PubSub for real-time updates (PrismaticWeb.Auth.LoginLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/auth/login_live_test.exs:36
+     ** (DBConnection.OwnershipError) cannot find ownership process for #PID<0.2726.0> ({PrismaticWeb.Auth.LoginLiveTest, :"test mount/3 - Component Lifecycle subscribes to PubSub for real-time updates"})
+     using mode :manual.
+
+     When using ownership, you must manage connections in one
+     of the four ways:
+
+     * By explicitly checking out a connection
+     * By explicitly allowing a spawned process
+     * By running the pool in shared mode
+     * By using :caller option with allowed process
+
+     The first two options require every new process to explicitly
+     check a connection out or be allowed by calling checkout or
+     allow respectively.
+
+     The third option requires a {:shared, pid} mode to be set.
+     If using shared mode in tests, make sure your tests are not
+     async.
+
+     The fourth option requires [caller: pid] to be used when
+     checking out a connection from the pool. The caller process
+     should already be allowed on a connection.
+
+     If you are reading this error, it means you have not done one
+     of the steps above or that the owner process has crashed.
+
+     See Ecto.Adapters.SQL.Sandbox docs for more information.
+     stacktrace:
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1110: Ecto.Adapters.SQL.raise_sql_call_error/1
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1011: Ecto.Adapters.SQL.execute/6
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:241: Ecto.Repo.Queryable.execute/4
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:19: Ecto.Repo.Queryable.all/3
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:145: Ecto.Repo.Queryable.exists?/3
+       (ecto 3.13.5) lib/ecto/changeset.ex:2750: Ecto.Changeset.unsafe_validate_unique/4
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:285: PrismaticWeb.Accounts.User.maybe_validate_unique_email/2
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:97: PrismaticWeb.Accounts.User.registration_changeset/3
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts.ex:151: PrismaticWeb.Accounts.register_user/1
+       (prismatic_web 0.1.0) test/support/conn_case.ex:82: PrismaticWeb.ConnCase.register_and_log_in_user/1
+       test/prismatic_web/live/auth/login_live_test.exs:1: PrismaticWeb.Auth.LoginLiveTest.__ex_unit__/2
+
+
+
+  7) test handle_info/2 - Real-time Updates handles multiple concurrent updates (PrismaticWeb.Auth.LoginLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/auth/login_live_test.exs:117
+     ** (DBConnection.OwnershipError) cannot find ownership process for #PID<0.2727.0> ({PrismaticWeb.Auth.LoginLiveTest, :"test handle_info/2 - Real-time Updates handles multiple concurrent updates"})
+     using mode :manual.
+
+     When using ownership, you must manage connections in one
+     of the four ways:
+
+     * By explicitly checking out a connection
+     * By explicitly allowing a spawned process
+     * By running the pool in shared mode
+     * By using :caller option with allowed process
+
+     The first two options require every new process to explicitly
+     check a connection out or be allowed by calling checkout or
+     allow respectively.
+
+     The third option requires a {:shared, pid} mode to be set.
+     If using shared mode in tests, make sure your tests are not
+     async.
+
+     The fourth option requires [caller: pid] to be used when
+     checking out a connection from the pool. The caller process
+     should already be allowed on a connection.
+
+     If you are reading this error, it means you have not done one
+     of the steps above or that the owner process has crashed.
+
+     See Ecto.Adapters.SQL.Sandbox docs for more information.
+     stacktrace:
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1110: Ecto.Adapters.SQL.raise_sql_call_error/1
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1011: Ecto.Adapters.SQL.execute/6
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:241: Ecto.Repo.Queryable.execute/4
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:19: Ecto.Repo.Queryable.all/3
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:145: Ecto.Repo.Queryable.exists?/3
+       (ecto 3.13.5) lib/ecto/changeset.ex:2750: Ecto.Changeset.unsafe_validate_unique/4
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:285: PrismaticWeb.Accounts.User.maybe_validate_unique_email/2
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:97: PrismaticWeb.Accounts.User.registration_changeset/3
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts.ex:151: PrismaticWeb.Accounts.register_user/1
+       (prismatic_web 0.1.0) test/support/conn_case.ex:82: PrismaticWeb.ConnCase.register_and_log_in_user/1
+       test/prismatic_web/live/auth/login_live_test.exs:1: PrismaticWeb.Auth.LoginLiveTest.__ex_unit__/2
+
+
+
+  8) test Performance Testing loads initial page efficiently (PrismaticWeb.Auth.LoginLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/auth/login_live_test.exs:252
+     ** (DBConnection.OwnershipError) cannot find ownership process for #PID<0.2728.0> ({PrismaticWeb.Auth.LoginLiveTest, :"test Performance Testing loads initial page efficiently"})
+     using mode :manual.
+
+     When using ownership, you must manage connections in one
+     of the four ways:
+
+     * By explicitly checking out a connection
+     * By explicitly allowing a spawned process
+     * By running the pool in shared mode
+     * By using :caller option with allowed process
+
+     The first two options require every new process to explicitly
+     check a connection out or be allowed by calling checkout or
+     allow respectively.
+
+     The third option requires a {:shared, pid} mode to be set.
+     If using shared mode in tests, make sure your tests are not
+     async.
+
+     The fourth option requires [caller: pid] to be used when
+     checking out a connection from the pool. The caller process
+     should already be allowed on a connection.
+
+     If you are reading this error, it means you have not done one
+     of the steps above or that the owner process has crashed.
+
+     See Ecto.Adapters.SQL.Sandbox docs for more information.
+     stacktrace:
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1110: Ecto.Adapters.SQL.raise_sql_call_error/1
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1011: Ecto.Adapters.SQL.execute/6
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:241: Ecto.Repo.Queryable.execute/4
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:19: Ecto.Repo.Queryable.all/3
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:145: Ecto.Repo.Queryable.exists?/3
+       (ecto 3.13.5) lib/ecto/changeset.ex:2750: Ecto.Changeset.unsafe_validate_unique/4
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:285: PrismaticWeb.Accounts.User.maybe_validate_unique_email/2
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:97: PrismaticWeb.Accounts.User.registration_changeset/3
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts.ex:151: PrismaticWeb.Accounts.register_user/1
+       (prismatic_web 0.1.0) test/support/conn_case.ex:82: PrismaticWeb.ConnCase.register_and_log_in_user/1
+       test/prismatic_web/live/auth/login_live_test.exs:1: PrismaticWeb.Auth.LoginLiveTest.__ex_unit__/2
+
+
+
+  9) test Accessibility Compliance supports keyboard navigation (PrismaticWeb.Auth.LoginLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/auth/login_live_test.exs:224
+     ** (DBConnection.OwnershipError) cannot find ownership process for #PID<0.2729.0> ({PrismaticWeb.Auth.LoginLiveTest, :"test Accessibility Compliance supports keyboard navigation"})
+     using mode :manual.
+
+     When using ownership, you must manage connections in one
+     of the four ways:
+
+     * By explicitly checking out a connection
+     * By explicitly allowing a spawned process
+     * By running the pool in shared mode
+     * By using :caller option with allowed process
+
+     The first two options require every new process to explicitly
+     check a connection out or be allowed by calling checkout or
+     allow respectively.
+
+     The third option requires a {:shared, pid} mode to be set.
+     If using shared mode in tests, make sure your tests are not
+     async.
+
+     The fourth option requires [caller: pid] to be used when
+     checking out a connection from the pool. The caller process
+     should already be allowed on a connection.
+
+     If you are reading this error, it means you have not done one
+     of the steps above or that the owner process has crashed.
+
+     See Ecto.Adapters.SQL.Sandbox docs for more information.
+     stacktrace:
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1110: Ecto.Adapters.SQL.raise_sql_call_error/1
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1011: Ecto.Adapters.SQL.execute/6
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:241: Ecto.Repo.Queryable.execute/4
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:19: Ecto.Repo.Queryable.all/3
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:145: Ecto.Repo.Queryable.exists?/3
+       (ecto 3.13.5) lib/ecto/changeset.ex:2750: Ecto.Changeset.unsafe_validate_unique/4
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:285: PrismaticWeb.Accounts.User.maybe_validate_unique_email/2
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:97: PrismaticWeb.Accounts.User.registration_changeset/3
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts.ex:151: PrismaticWeb.Accounts.register_user/1
+       (prismatic_web 0.1.0) test/support/conn_case.ex:82: PrismaticWeb.ConnCase.register_and_log_in_user/1
+       test/prismatic_web/live/auth/login_live_test.exs:1: PrismaticWeb.Auth.LoginLiveTest.__ex_unit__/2
+
+
+
+ 10) test Accessibility Compliance includes proper ARIA labels and roles (PrismaticWeb.Auth.LoginLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/auth/login_live_test.exs:216
+     ** (DBConnection.OwnershipError) cannot find ownership process for #PID<0.2730.0> ({PrismaticWeb.Auth.LoginLiveTest, :"test Accessibility Compliance includes proper ARIA labels and roles"})
+     using mode :manual.
+
+     When using ownership, you must manage connections in one
+     of the four ways:
+
+     * By explicitly checking out a connection
+     * By explicitly allowing a spawned process
+     * By running the pool in shared mode
+     * By using :caller option with allowed process
+
+     The first two options require every new process to explicitly
+     check a connection out or be allowed by calling checkout or
+     allow respectively.
+
+     The third option requires a {:shared, pid} mode to be set.
+     If using shared mode in tests, make sure your tests are not
+     async.
+
+     The fourth option requires [caller: pid] to be used when
+     checking out a connection from the pool. The caller process
+     should already be allowed on a connection.
+
+     If you are reading this error, it means you have not done one
+     of the steps above or that the owner process has crashed.
+
+     See Ecto.Adapters.SQL.Sandbox docs for more information.
+     stacktrace:
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1110: Ecto.Adapters.SQL.raise_sql_call_error/1
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1011: Ecto.Adapters.SQL.execute/6
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:241: Ecto.Repo.Queryable.execute/4
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:19: Ecto.Repo.Queryable.all/3
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:145: Ecto.Repo.Queryable.exists?/3
+       (ecto 3.13.5) lib/ecto/changeset.ex:2750: Ecto.Changeset.unsafe_validate_unique/4
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:285: PrismaticWeb.Accounts.User.maybe_validate_unique_email/2
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:97: PrismaticWeb.Accounts.User.registration_changeset/3
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts.ex:151: PrismaticWeb.Accounts.register_user/1
+       (prismatic_web 0.1.0) test/support/conn_case.ex:82: PrismaticWeb.ConnCase.register_and_log_in_user/1
+       test/prismatic_web/live/auth/login_live_test.exs:1: PrismaticWeb.Auth.LoginLiveTest.__ex_unit__/2
+
+
+
+ 11) test Error Handling & Edge Cases handles network errors gracefully (PrismaticWeb.Auth.LoginLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/auth/login_live_test.exs:163
+     ** (DBConnection.OwnershipError) cannot find ownership process for #PID<0.2731.0> ({PrismaticWeb.Auth.LoginLiveTest, :"test Error Handling & Edge Cases handles network errors gracefully"})
+     using mode :manual.
+
+     When using ownership, you must manage connections in one
+     of the four ways:
+
+     * By explicitly checking out a connection
+     * By explicitly allowing a spawned process
+     * By running the pool in shared mode
+     * By using :caller option with allowed process
+
+     The first two options require every new process to explicitly
+     check a connection out or be allowed by calling checkout or
+     allow respectively.
+
+     The third option requires a {:shared, pid} mode to be set.
+     If using shared mode in tests, make sure your tests are not
+     async.
+
+     The fourth option requires [caller: pid] to be used when
+     checking out a connection from the pool. The caller process
+     should already be allowed on a connection.
+
+     If you are reading this error, it means you have not done one
+     of the steps above or that the owner process has crashed.
+
+     See Ecto.Adapters.SQL.Sandbox docs for more information.
+     stacktrace:
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1110: Ecto.Adapters.SQL.raise_sql_call_error/1
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1011: Ecto.Adapters.SQL.execute/6
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:241: Ecto.Repo.Queryable.execute/4
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:19: Ecto.Repo.Queryable.all/3
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:145: Ecto.Repo.Queryable.exists?/3
+       (ecto 3.13.5) lib/ecto/changeset.ex:2750: Ecto.Changeset.unsafe_validate_unique/4
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:285: PrismaticWeb.Accounts.User.maybe_validate_unique_email/2
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:97: PrismaticWeb.Accounts.User.registration_changeset/3
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts.ex:151: PrismaticWeb.Accounts.register_user/1
+       (prismatic_web 0.1.0) test/support/conn_case.ex:82: PrismaticWeb.ConnCase.register_and_log_in_user/1
+       test/prismatic_web/live/auth/login_live_test.exs:1: PrismaticWeb.Auth.LoginLiveTest.__ex_unit__/2
+
+
+
+ 12) test Auth Domain Features integrates with auth workflows (PrismaticWeb.Auth.LoginLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/auth/login_live_test.exs:290
+     ** (DBConnection.OwnershipError) cannot find ownership process for #PID<0.2732.0> ({PrismaticWeb.Auth.LoginLiveTest, :"test Auth Domain Features integrates with auth workflows"})
+     using mode :manual.
+
+     When using ownership, you must manage connections in one
+     of the four ways:
+
+     * By explicitly checking out a connection
+     * By explicitly allowing a spawned process
+     * By running the pool in shared mode
+     * By using :caller option with allowed process
+
+     The first two options require every new process to explicitly
+     check a connection out or be allowed by calling checkout or
+     allow respectively.
+
+     The third option requires a {:shared, pid} mode to be set.
+     If using shared mode in tests, make sure your tests are not
+     async.
+
+     The fourth option requires [caller: pid] to be used when
+     checking out a connection from the pool. The caller process
+     should already be allowed on a connection.
+
+     If you are reading this error, it means you have not done one
+     of the steps above or that the owner process has crashed.
+
+     See Ecto.Adapters.SQL.Sandbox docs for more information.
+     stacktrace:
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1110: Ecto.Adapters.SQL.raise_sql_call_error/1
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1011: Ecto.Adapters.SQL.execute/6
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:241: Ecto.Repo.Queryable.execute/4
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:19: Ecto.Repo.Queryable.all/3
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:145: Ecto.Repo.Queryable.exists?/3
+       (ecto 3.13.5) lib/ecto/changeset.ex:2750: Ecto.Changeset.unsafe_validate_unique/4
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:285: PrismaticWeb.Accounts.User.maybe_validate_unique_email/2
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:97: PrismaticWeb.Accounts.User.registration_changeset/3
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts.ex:151: PrismaticWeb.Accounts.register_user/1
+       (prismatic_web 0.1.0) test/support/conn_case.ex:82: PrismaticWeb.ConnCase.register_and_log_in_user/1
+       test/prismatic_web/live/auth/login_live_test.exs:1: PrismaticWeb.Auth.LoginLiveTest.__ex_unit__/2
+
+
+
+ 13) test handle_event/3 - User Interactions handles form validation errors (PrismaticWeb.Auth.LoginLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/auth/login_live_test.exs:78
+     ** (DBConnection.OwnershipError) cannot find ownership process for #PID<0.2733.0> ({PrismaticWeb.Auth.LoginLiveTest, :"test handle_event/3 - User Interactions handles form validation errors"})
+     using mode :manual.
+
+     When using ownership, you must manage connections in one
+     of the four ways:
+
+     * By explicitly checking out a connection
+     * By explicitly allowing a spawned process
+     * By running the pool in shared mode
+     * By using :caller option with allowed process
+
+     The first two options require every new process to explicitly
+     check a connection out or be allowed by calling checkout or
+     allow respectively.
+
+     The third option requires a {:shared, pid} mode to be set.
+     If using shared mode in tests, make sure your tests are not
+     async.
+
+     The fourth option requires [caller: pid] to be used when
+     checking out a connection from the pool. The caller process
+     should already be allowed on a connection.
+
+     If you are reading this error, it means you have not done one
+     of the steps above or that the owner process has crashed.
+
+     See Ecto.Adapters.SQL.Sandbox docs for more information.
+     stacktrace:
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1110: Ecto.Adapters.SQL.raise_sql_call_error/1
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1011: Ecto.Adapters.SQL.execute/6
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:241: Ecto.Repo.Queryable.execute/4
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:19: Ecto.Repo.Queryable.all/3
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:145: Ecto.Repo.Queryable.exists?/3
+       (ecto 3.13.5) lib/ecto/changeset.ex:2750: Ecto.Changeset.unsafe_validate_unique/4
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:285: PrismaticWeb.Accounts.User.maybe_validate_unique_email/2
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:97: PrismaticWeb.Accounts.User.registration_changeset/3
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts.ex:151: PrismaticWeb.Accounts.register_user/1
+       (prismatic_web 0.1.0) test/support/conn_case.ex:82: PrismaticWeb.ConnCase.register_and_log_in_user/1
+       test/prismatic_web/live/auth/login_live_test.exs:1: PrismaticWeb.Auth.LoginLiveTest.__ex_unit__/2
+
+
+
+ 14) test Performance Testing handles concurrent users efficiently (PrismaticWeb.Auth.LoginLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/auth/login_live_test.exs:263
+     ** (DBConnection.OwnershipError) cannot find ownership process for #PID<0.2734.0> ({PrismaticWeb.Auth.LoginLiveTest, :"test Performance Testing handles concurrent users efficiently"})
+     using mode :manual.
+
+     When using ownership, you must manage connections in one
+     of the four ways:
+
+     * By explicitly checking out a connection
+     * By explicitly allowing a spawned process
+     * By running the pool in shared mode
+     * By using :caller option with allowed process
+
+     The first two options require every new process to explicitly
+     check a connection out or be allowed by calling checkout or
+     allow respectively.
+
+     The third option requires a {:shared, pid} mode to be set.
+     If using shared mode in tests, make sure your tests are not
+     async.
+
+     The fourth option requires [caller: pid] to be used when
+     checking out a connection from the pool. The caller process
+     should already be allowed on a connection.
+
+     If you are reading this error, it means you have not done one
+     of the steps above or that the owner process has crashed.
+
+     See Ecto.Adapters.SQL.Sandbox docs for more information.
+     stacktrace:
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1110: Ecto.Adapters.SQL.raise_sql_call_error/1
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1011: Ecto.Adapters.SQL.execute/6
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:241: Ecto.Repo.Queryable.execute/4
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:19: Ecto.Repo.Queryable.all/3
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:145: Ecto.Repo.Queryable.exists?/3
+       (ecto 3.13.5) lib/ecto/changeset.ex:2750: Ecto.Changeset.unsafe_validate_unique/4
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:285: PrismaticWeb.Accounts.User.maybe_validate_unique_email/2
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:97: PrismaticWeb.Accounts.User.registration_changeset/3
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts.ex:151: PrismaticWeb.Accounts.register_user/1
+       (prismatic_web 0.1.0) test/support/conn_case.ex:82: PrismaticWeb.ConnCase.register_and_log_in_user/1
+       test/prismatic_web/live/auth/login_live_test.exs:1: PrismaticWeb.Auth.LoginLiveTest.__ex_unit__/2
+
+
+
+ 15) test Error Handling & Edge Cases handles missing/invalid ID parameter (PrismaticWeb.Auth.LoginLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/auth/login_live_test.exs:155
+     ** (DBConnection.OwnershipError) cannot find ownership process for #PID<0.2735.0> ({PrismaticWeb.Auth.LoginLiveTest, :"test Error Handling & Edge Cases handles missing/invalid ID parameter"})
+     using mode :manual.
+
+     When using ownership, you must manage connections in one
+     of the four ways:
+
+     * By explicitly checking out a connection
+     * By explicitly allowing a spawned process
+     * By running the pool in shared mode
+     * By using :caller option with allowed process
+
+     The first two options require every new process to explicitly
+     check a connection out or be allowed by calling checkout or
+     allow respectively.
+
+     The third option requires a {:shared, pid} mode to be set.
+     If using shared mode in tests, make sure your tests are not
+     async.
+
+     The fourth option requires [caller: pid] to be used when
+     checking out a connection from the pool. The caller process
+     should already be allowed on a connection.
+
+     If you are reading this error, it means you have not done one
+     of the steps above or that the owner process has crashed.
+
+     See Ecto.Adapters.SQL.Sandbox docs for more information.
+     stacktrace:
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1110: Ecto.Adapters.SQL.raise_sql_call_error/1
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1011: Ecto.Adapters.SQL.execute/6
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:241: Ecto.Repo.Queryable.execute/4
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:19: Ecto.Repo.Queryable.all/3
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:145: Ecto.Repo.Queryable.exists?/3
+       (ecto 3.13.5) lib/ecto/changeset.ex:2750: Ecto.Changeset.unsafe_validate_unique/4
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:285: PrismaticWeb.Accounts.User.maybe_validate_unique_email/2
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:97: PrismaticWeb.Accounts.User.registration_changeset/3
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts.ex:151: PrismaticWeb.Accounts.register_user/1
+       (prismatic_web 0.1.0) test/support/conn_case.ex:82: PrismaticWeb.ConnCase.register_and_log_in_user/1
+       test/prismatic_web/live/auth/login_live_test.exs:1: PrismaticWeb.Auth.LoginLiveTest.__ex_unit__/2
+
+
+
+ 16) test handle_event/3 - User Interactions handles button clicks and navigation (PrismaticWeb.Auth.LoginLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/auth/login_live_test.exs:89
+     ** (DBConnection.OwnershipError) cannot find ownership process for #PID<0.2736.0> ({PrismaticWeb.Auth.LoginLiveTest, :"test handle_event/3 - User Interactions handles button clicks and navigation"})
+     using mode :manual.
+
+     When using ownership, you must manage connections in one
+     of the four ways:
+
+     * By explicitly checking out a connection
+     * By explicitly allowing a spawned process
+     * By running the pool in shared mode
+     * By using :caller option with allowed process
+
+     The first two options require every new process to explicitly
+     check a connection out or be allowed by calling checkout or
+     allow respectively.
+
+     The third option requires a {:shared, pid} mode to be set.
+     If using shared mode in tests, make sure your tests are not
+     async.
+
+     The fourth option requires [caller: pid] to be used when
+     checking out a connection from the pool. The caller process
+     should already be allowed on a connection.
+
+     If you are reading this error, it means you have not done one
+     of the steps above or that the owner process has crashed.
+
+     See Ecto.Adapters.SQL.Sandbox docs for more information.
+     stacktrace:
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1110: Ecto.Adapters.SQL.raise_sql_call_error/1
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1011: Ecto.Adapters.SQL.execute/6
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:241: Ecto.Repo.Queryable.execute/4
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:19: Ecto.Repo.Queryable.all/3
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:145: Ecto.Repo.Queryable.exists?/3
+       (ecto 3.13.5) lib/ecto/changeset.ex:2750: Ecto.Changeset.unsafe_validate_unique/4
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:285: PrismaticWeb.Accounts.User.maybe_validate_unique_email/2
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:97: PrismaticWeb.Accounts.User.registration_changeset/3
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts.ex:151: PrismaticWeb.Accounts.register_user/1
+       (prismatic_web 0.1.0) test/support/conn_case.ex:82: PrismaticWeb.ConnCase.register_and_log_in_user/1
+       test/prismatic_web/live/auth/login_live_test.exs:1: PrismaticWeb.Auth.LoginLiveTest.__ex_unit__/2
+
+
+
+ 17) test handle_info/2 - Real-time Updates handles error notifications via PubSub (PrismaticWeb.Auth.LoginLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/auth/login_live_test.exs:132
+     ** (DBConnection.OwnershipError) cannot find ownership process for #PID<0.2737.0> ({PrismaticWeb.Auth.LoginLiveTest, :"test handle_info/2 - Real-time Updates handles error notifications via PubSub"})
+     using mode :manual.
+
+     When using ownership, you must manage connections in one
+     of the four ways:
+
+     * By explicitly checking out a connection
+     * By explicitly allowing a spawned process
+     * By running the pool in shared mode
+     * By using :caller option with allowed process
+
+     The first two options require every new process to explicitly
+     check a connection out or be allowed by calling checkout or
+     allow respectively.
+
+     The third option requires a {:shared, pid} mode to be set.
+     If using shared mode in tests, make sure your tests are not
+     async.
+
+     The fourth option requires [caller: pid] to be used when
+     checking out a connection from the pool. The caller process
+     should already be allowed on a connection.
+
+     If you are reading this error, it means you have not done one
+     of the steps above or that the owner process has crashed.
+
+     See Ecto.Adapters.SQL.Sandbox docs for more information.
+     stacktrace:
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1110: Ecto.Adapters.SQL.raise_sql_call_error/1
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1011: Ecto.Adapters.SQL.execute/6
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:241: Ecto.Repo.Queryable.execute/4
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:19: Ecto.Repo.Queryable.all/3
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:145: Ecto.Repo.Queryable.exists?/3
+       (ecto 3.13.5) lib/ecto/changeset.ex:2750: Ecto.Changeset.unsafe_validate_unique/4
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:285: PrismaticWeb.Accounts.User.maybe_validate_unique_email/2
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:97: PrismaticWeb.Accounts.User.registration_changeset/3
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts.ex:151: PrismaticWeb.Accounts.register_user/1
+       (prismatic_web 0.1.0) test/support/conn_case.ex:82: PrismaticWeb.ConnCase.register_and_log_in_user/1
+       test/prismatic_web/live/auth/login_live_test.exs:1: PrismaticWeb.Auth.LoginLiveTest.__ex_unit__/2
+
+
+
+ 18) test Error Handling & Edge Cases handles malformed parameters gracefully (PrismaticWeb.Auth.LoginLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/auth/login_live_test.exs:146
+     ** (DBConnection.OwnershipError) cannot find ownership process for #PID<0.2738.0> ({PrismaticWeb.Auth.LoginLiveTest, :"test Error Handling & Edge Cases handles malformed parameters gracefully"})
+     using mode :manual.
+
+     When using ownership, you must manage connections in one
+     of the four ways:
+
+     * By explicitly checking out a connection
+     * By explicitly allowing a spawned process
+     * By running the pool in shared mode
+     * By using :caller option with allowed process
+
+     The first two options require every new process to explicitly
+     check a connection out or be allowed by calling checkout or
+     allow respectively.
+
+     The third option requires a {:shared, pid} mode to be set.
+     If using shared mode in tests, make sure your tests are not
+     async.
+
+     The fourth option requires [caller: pid] to be used when
+     checking out a connection from the pool. The caller process
+     should already be allowed on a connection.
+
+     If you are reading this error, it means you have not done one
+     of the steps above or that the owner process has crashed.
+
+     See Ecto.Adapters.SQL.Sandbox docs for more information.
+     stacktrace:
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1110: Ecto.Adapters.SQL.raise_sql_call_error/1
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1011: Ecto.Adapters.SQL.execute/6
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:241: Ecto.Repo.Queryable.execute/4
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:19: Ecto.Repo.Queryable.all/3
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:145: Ecto.Repo.Queryable.exists?/3
+       (ecto 3.13.5) lib/ecto/changeset.ex:2750: Ecto.Changeset.unsafe_validate_unique/4
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:285: PrismaticWeb.Accounts.User.maybe_validate_unique_email/2
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:97: PrismaticWeb.Accounts.User.registration_changeset/3
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts.ex:151: PrismaticWeb.Accounts.register_user/1
+       (prismatic_web 0.1.0) test/support/conn_case.ex:82: PrismaticWeb.ConnCase.register_and_log_in_user/1
+       test/prismatic_web/live/auth/login_live_test.exs:1: PrismaticWeb.Auth.LoginLiveTest.__ex_unit__/2
+
+
+
+ 19) test handle_event/3 - User Interactions handles form submission successfully (PrismaticWeb.Auth.LoginLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/auth/login_live_test.exs:67
+     ** (DBConnection.OwnershipError) cannot find ownership process for #PID<0.2739.0> ({PrismaticWeb.Auth.LoginLiveTest, :"test handle_event/3 - User Interactions handles form submission successfully"})
+     using mode :manual.
+
+     When using ownership, you must manage connections in one
+     of the four ways:
+
+     * By explicitly checking out a connection
+     * By explicitly allowing a spawned process
+     * By running the pool in shared mode
+     * By using :caller option with allowed process
+
+     The first two options require every new process to explicitly
+     check a connection out or be allowed by calling checkout or
+     allow respectively.
+
+     The third option requires a {:shared, pid} mode to be set.
+     If using shared mode in tests, make sure your tests are not
+     async.
+
+     The fourth option requires [caller: pid] to be used when
+     checking out a connection from the pool. The caller process
+     should already be allowed on a connection.
+
+     If you are reading this error, it means you have not done one
+     of the steps above or that the owner process has crashed.
+
+     See Ecto.Adapters.SQL.Sandbox docs for more information.
+     stacktrace:
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1110: Ecto.Adapters.SQL.raise_sql_call_error/1
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1011: Ecto.Adapters.SQL.execute/6
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:241: Ecto.Repo.Queryable.execute/4
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:19: Ecto.Repo.Queryable.all/3
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:145: Ecto.Repo.Queryable.exists?/3
+       (ecto 3.13.5) lib/ecto/changeset.ex:2750: Ecto.Changeset.unsafe_validate_unique/4
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:285: PrismaticWeb.Accounts.User.maybe_validate_unique_email/2
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:97: PrismaticWeb.Accounts.User.registration_changeset/3
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts.ex:151: PrismaticWeb.Accounts.register_user/1
+       (prismatic_web 0.1.0) test/support/conn_case.ex:82: PrismaticWeb.ConnCase.register_and_log_in_user/1
+       test/prismatic_web/live/auth/login_live_test.exs:1: PrismaticWeb.Auth.LoginLiveTest.__ex_unit__/2
+
+
+
+ 20) test handle_info/2 - Real-time Updates receives and processes PubSub messages (PrismaticWeb.Auth.LoginLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/auth/login_live_test.exs:104
+     ** (DBConnection.OwnershipError) cannot find ownership process for #PID<0.2740.0> ({PrismaticWeb.Auth.LoginLiveTest, :"test handle_info/2 - Real-time Updates receives and processes PubSub messages"})
+     using mode :manual.
+
+     When using ownership, you must manage connections in one
+     of the four ways:
+
+     * By explicitly checking out a connection
+     * By explicitly allowing a spawned process
+     * By running the pool in shared mode
+     * By using :caller option with allowed process
+
+     The first two options require every new process to explicitly
+     check a connection out or be allowed by calling checkout or
+     allow respectively.
+
+     The third option requires a {:shared, pid} mode to be set.
+     If using shared mode in tests, make sure your tests are not
+     async.
+
+     The fourth option requires [caller: pid] to be used when
+     checking out a connection from the pool. The caller process
+     should already be allowed on a connection.
+
+     If you are reading this error, it means you have not done one
+     of the steps above or that the owner process has crashed.
+
+     See Ecto.Adapters.SQL.Sandbox docs for more information.
+     stacktrace:
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1110: Ecto.Adapters.SQL.raise_sql_call_error/1
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1011: Ecto.Adapters.SQL.execute/6
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:241: Ecto.Repo.Queryable.execute/4
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:19: Ecto.Repo.Queryable.all/3
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:145: Ecto.Repo.Queryable.exists?/3
+       (ecto 3.13.5) lib/ecto/changeset.ex:2750: Ecto.Changeset.unsafe_validate_unique/4
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:285: PrismaticWeb.Accounts.User.maybe_validate_unique_email/2
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:97: PrismaticWeb.Accounts.User.registration_changeset/3
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts.ex:151: PrismaticWeb.Accounts.register_user/1
+       (prismatic_web 0.1.0) test/support/conn_case.ex:82: PrismaticWeb.ConnCase.register_and_log_in_user/1
+       test/prismatic_web/live/auth/login_live_test.exs:1: PrismaticWeb.Auth.LoginLiveTest.__ex_unit__/2
+
+
+
+ 21) test Accessibility Compliance provides screen reader support (PrismaticWeb.Auth.LoginLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/auth/login_live_test.exs:237
+     ** (DBConnection.OwnershipError) cannot find ownership process for #PID<0.2741.0> ({PrismaticWeb.Auth.LoginLiveTest, :"test Accessibility Compliance provides screen reader support"})
+     using mode :manual.
+
+     When using ownership, you must manage connections in one
+     of the four ways:
+
+     * By explicitly checking out a connection
+     * By explicitly allowing a spawned process
+     * By running the pool in shared mode
+     * By using :caller option with allowed process
+
+     The first two options require every new process to explicitly
+     check a connection out or be allowed by calling checkout or
+     allow respectively.
+
+     The third option requires a {:shared, pid} mode to be set.
+     If using shared mode in tests, make sure your tests are not
+     async.
+
+     The fourth option requires [caller: pid] to be used when
+     checking out a connection from the pool. The caller process
+     should already be allowed on a connection.
+
+     If you are reading this error, it means you have not done one
+     of the steps above or that the owner process has crashed.
+
+     See Ecto.Adapters.SQL.Sandbox docs for more information.
+     stacktrace:
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1110: Ecto.Adapters.SQL.raise_sql_call_error/1
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1011: Ecto.Adapters.SQL.execute/6
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:241: Ecto.Repo.Queryable.execute/4
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:19: Ecto.Repo.Queryable.all/3
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:145: Ecto.Repo.Queryable.exists?/3
+       (ecto 3.13.5) lib/ecto/changeset.ex:2750: Ecto.Changeset.unsafe_validate_unique/4
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:285: PrismaticWeb.Accounts.User.maybe_validate_unique_email/2
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:97: PrismaticWeb.Accounts.User.registration_changeset/3
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts.ex:151: PrismaticWeb.Accounts.register_user/1
+       (prismatic_web 0.1.0) test/support/conn_case.ex:82: PrismaticWeb.ConnCase.register_and_log_in_user/1
+       test/prismatic_web/live/auth/login_live_test.exs:1: PrismaticWeb.Auth.LoginLiveTest.__ex_unit__/2
+
+
+
+ 22) test Mobile Responsiveness handles touch interactions (PrismaticWeb.Auth.LoginLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/auth/login_live_test.exs:199
+     ** (DBConnection.OwnershipError) cannot find ownership process for #PID<0.2742.0> ({PrismaticWeb.Auth.LoginLiveTest, :"test Mobile Responsiveness handles touch interactions"})
+     using mode :manual.
+
+     When using ownership, you must manage connections in one
+     of the four ways:
+
+     * By explicitly checking out a connection
+     * By explicitly allowing a spawned process
+     * By running the pool in shared mode
+     * By using :caller option with allowed process
+
+     The first two options require every new process to explicitly
+     check a connection out or be allowed by calling checkout or
+     allow respectively.
+
+     The third option requires a {:shared, pid} mode to be set.
+     If using shared mode in tests, make sure your tests are not
+     async.
+
+     The fourth option requires [caller: pid] to be used when
+     checking out a connection from the pool. The caller process
+     should already be allowed on a connection.
+
+     If you are reading this error, it means you have not done one
+     of the steps above or that the owner process has crashed.
+
+     See Ecto.Adapters.SQL.Sandbox docs for more information.
+     stacktrace:
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1110: Ecto.Adapters.SQL.raise_sql_call_error/1
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1011: Ecto.Adapters.SQL.execute/6
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:241: Ecto.Repo.Queryable.execute/4
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:19: Ecto.Repo.Queryable.all/3
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:145: Ecto.Repo.Queryable.exists?/3
+       (ecto 3.13.5) lib/ecto/changeset.ex:2750: Ecto.Changeset.unsafe_validate_unique/4
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:285: PrismaticWeb.Accounts.User.maybe_validate_unique_email/2
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:97: PrismaticWeb.Accounts.User.registration_changeset/3
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts.ex:151: PrismaticWeb.Accounts.register_user/1
+       (prismatic_web 0.1.0) test/support/conn_case.ex:82: PrismaticWeb.ConnCase.register_and_log_in_user/1
+       test/prismatic_web/live/auth/login_live_test.exs:1: PrismaticWeb.Auth.LoginLiveTest.__ex_unit__/2
+
+
+
+ 23) test Error Handling & Edge Cases handles rapid user interactions (PrismaticWeb.Auth.LoginLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/auth/login_live_test.exs:171
+     ** (DBConnection.OwnershipError) cannot find ownership process for #PID<0.2743.0> ({PrismaticWeb.Auth.LoginLiveTest, :"test Error Handling & Edge Cases handles rapid user interactions"})
+     using mode :manual.
+
+     When using ownership, you must manage connections in one
+     of the four ways:
+
+     * By explicitly checking out a connection
+     * By explicitly allowing a spawned process
+     * By running the pool in shared mode
+     * By using :caller option with allowed process
+
+     The first two options require every new process to explicitly
+     check a connection out or be allowed by calling checkout or
+     allow respectively.
+
+     The third option requires a {:shared, pid} mode to be set.
+     If using shared mode in tests, make sure your tests are not
+     async.
+
+     The fourth option requires [caller: pid] to be used when
+     checking out a connection from the pool. The caller process
+     should already be allowed on a connection.
+
+     If you are reading this error, it means you have not done one
+     of the steps above or that the owner process has crashed.
+
+     See Ecto.Adapters.SQL.Sandbox docs for more information.
+     stacktrace:
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1110: Ecto.Adapters.SQL.raise_sql_call_error/1
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1011: Ecto.Adapters.SQL.execute/6
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:241: Ecto.Repo.Queryable.execute/4
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:19: Ecto.Repo.Queryable.all/3
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:145: Ecto.Repo.Queryable.exists?/3
+       (ecto 3.13.5) lib/ecto/changeset.ex:2750: Ecto.Changeset.unsafe_validate_unique/4
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:285: PrismaticWeb.Accounts.User.maybe_validate_unique_email/2
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:97: PrismaticWeb.Accounts.User.registration_changeset/3
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts.ex:151: PrismaticWeb.Accounts.register_user/1
+       (prismatic_web 0.1.0) test/support/conn_case.ex:82: PrismaticWeb.ConnCase.register_and_log_in_user/1
+       test/prismatic_web/live/auth/login_live_test.exs:1: PrismaticWeb.Auth.LoginLiveTest.__ex_unit__/2
+
+
+
+ 24) test mount/3 - Component Lifecycle sets correct initial assigns (PrismaticWeb.Auth.LoginLiveTest)
+     apps/prismatic_web/test/prismatic_web/live/auth/login_live_test.exs:47
+     ** (DBConnection.OwnershipError) cannot find ownership process for #PID<0.2744.0> ({PrismaticWeb.Auth.LoginLiveTest, :"test mount/3 - Component Lifecycle sets correct initial assigns"})
+     using mode :manual.
+
+     When using ownership, you must manage connections in one
+     of the four ways:
+
+     * By explicitly checking out a connection
+     * By explicitly allowing a spawned process
+     * By running the pool in shared mode
+     * By using :caller option with allowed process
+
+     The first two options require every new process to explicitly
+     check a connection out or be allowed by calling checkout or
+     allow respectively.
+
+     The third option requires a {:shared, pid} mode to be set.
+     If using shared mode in tests, make sure your tests are not
+     async.
+
+     The fourth option requires [caller: pid] to be used when
+     checking out a connection from the pool. The caller process
+     should already be allowed on a connection.
+
+     If you are reading this error, it means you have not done one
+     of the steps above or that the owner process has crashed.
+
+     See Ecto.Adapters.SQL.Sandbox docs for more information.
+     stacktrace:
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1110: Ecto.Adapters.SQL.raise_sql_call_error/1
+       (ecto_sql 3.13.4) lib/ecto/adapters/sql.ex:1011: Ecto.Adapters.SQL.execute/6
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:241: Ecto.Repo.Queryable.execute/4
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:19: Ecto.Repo.Queryable.all/3
+       (ecto 3.13.5) lib/ecto/repo/queryable.ex:145: Ecto.Repo.Queryable.exists?/3
+       (ecto 3.13.5) lib/ecto/changeset.ex:2750: Ecto.Changeset.unsafe_validate_unique/4
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:285: PrismaticWeb.Accounts.User.maybe_validate_unique_email/2
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts/user.ex:97: PrismaticWeb.Accounts.User.registration_changeset/3
+       (prismatic_web 0.1.0) lib/prismatic_web/accounts.ex:151: PrismaticWeb.Accounts.register_user/1
+       (prismatic_web 0.1.0) test/support/conn_case.ex:82: PrismaticWeb.ConnCase.register_and_log_in_user/1
+       test/prismatic_web/live/auth/login_live_test.exs:1: PrismaticWeb.Auth.LoginLiveTest.__ex_unit__/2
+
+
+Finished in 0.1 seconds (0.00s async, 0.1s sync)
+24 tests, 24 failures
+[os_mon] cpu supervisor port (cpu_sup): Erlang has closed
+[os_mon] memory supervisor port (memsup): Erlang has closed
+find: stdout: Undefined error: 0

@@ -1,0 +1,37 @@
+# RBAC Policy Editor
+<!-- livebook:{"persist_outputs":true} -->
+**Domain**: Security & Compliance | **Difficulty**: Intermediate
+**Use Case**: Configure and test role-based access control policies | **Estimated Time**: 20-25 minutes
+
+## Setup
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+```elixir
+role = Kino.Input.select("Role", [{"admin", :admin}, {"analyst", :analyst}, {"viewer", :viewer}], default: :analyst)
+resource = Kino.Input.select("Resource", [{"osint_tools", :osint}, {"agents", :agents}, {"storage", :storage}, {"config", :config}], default: :osint)
+test_access = Kino.Control.button("Test Access")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+Kino.Layout.grid([[role, resource, test_access], [status], [results_frame]], columns: 3)
+```
+
+```elixir
+Kino.listen(test_access, fn _event ->
+  r = Kino.Input.read(role)
+  res = Kino.Input.read(resource)
+  permissions = %{admin: ["read", "write", "delete", "admin"], analyst: ["read", "write"], viewer: ["read"]}
+  perms = Map.get(permissions, r, [])
+  actions = Enum.map(["read", "write", "delete", "admin"], fn a -> %{action: a, resource: res, role: r, allowed: a in perms} end)
+  Kino.Frame.render(status, Kino.Markdown.new("**#{r}** on #{res}: #{length(perms)} permissions"))
+  Kino.Frame.render(results_frame, Kino.DataTable.new(actions, name: "Access Matrix"))
+end)
+:ok
+```
+
+## Related Resources
+- [Auth Tester](04_authentication_tester.livemd) | **Glossary**: RBAC, Role, Permission, Access Control
+
+---
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

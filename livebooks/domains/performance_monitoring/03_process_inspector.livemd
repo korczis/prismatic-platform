@@ -1,0 +1,69 @@
+# BEAM Process Inspector
+
+<!-- livebook:{"app_settings":{"access_type":"public","auto_shutdown_ms":5000,"slug":"process-inspector"},"persist_outputs":true} -->
+
+**Domain**: Performance & Monitoring | **Difficulty**: Advanced
+**Use Case**: Inspect BEAM VM processes, memory, schedulers | **Estimated Time**: 30-35 minutes
+
+## Setup
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+## Process Analysis
+```elixir
+inspect_btn = Kino.Control.button("Inspect Processes")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+proc_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Top Processes by Memory",
+  "width" => 600, "height" => 250,
+  "mark" => %{"type" => "bar", "color" => "#8B5CF6"},
+  "encoding" => %{
+    "x" => %{"field" => "memory_kb", "type" => "quantitative"},
+    "y" => %{"field" => "name", "type" => "nominal", "sort" => "-x"}
+  }
+})
+
+Kino.Layout.grid([[inspect_btn], [status], [proc_chart], [results_frame]], columns: 1)
+```
+
+```elixir
+Kino.listen(inspect_btn, fn _event ->
+  # Real BEAM inspection
+  procs = Process.list() |> Enum.take(20) |> Enum.map(fn pid ->
+    info = Process.info(pid, [:memory, :message_queue_len, :reductions, :registered_name])
+    name = case info[:registered_name] do nil -> inspect(pid); n -> to_string(n) end
+    mem_kb = div(info[:memory] || 0, 1024)
+    %{name: name, memory_kb: mem_kb, msg_queue: info[:message_queue_len] || 0, reductions: info[:reductions] || 0}
+  end) |> Enum.sort_by(& &1.memory_kb, :desc)
+
+  Enum.each(Enum.take(procs, 10), &Kino.VegaLite.push(proc_chart, &1))
+
+  vm_info = %{
+    total_processes: length(Process.list()),
+    total_memory_mb: div(:erlang.memory(:total), 1024 * 1024),
+    process_memory_mb: div(:erlang.memory(:processes), 1024 * 1024),
+    ets_memory_mb: div(:erlang.memory(:ets), 1024 * 1024),
+    atom_count: :erlang.system_info(:atom_count),
+    schedulers: :erlang.system_info(:schedulers_online)
+  }
+
+  Kino.Frame.render(status, Kino.Markdown.new("**#{vm_info.total_processes} processes** | #{vm_info.total_memory_mb} MB total | #{vm_info.schedulers} schedulers"))
+  Kino.Frame.render(results_frame, Kino.Layout.stack([
+    Kino.Tree.new(vm_info),
+    Kino.DataTable.new(procs, name: "Top Processes")
+  ]))
+end)
+
+:ok
+```
+
+## Related Resources
+- [Telemetry Dashboard](01_telemetry_dashboard.livemd) | **Academy**: BEAM VM Internals | Process Architecture
+- **Glossary**: BEAM, Process, Scheduler, Reductions, Message Queue
+
+---
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

@@ -1,0 +1,140 @@
+# ETS Deep Dive - In-Memory Storage Explorer
+
+<!-- livebook:{"app_settings":{"access_type":"public","auto_shutdown_ms":5000,"slug":"ets-deep-dive"},"persist_outputs":true} -->
+
+**Domain**: Storage & Data | **Difficulty**: Intermediate | **Interactive Features**: Table inspector, match spec builder, memory analysis
+**Use Case**: Explore ETS tables, build match specifications, analyze memory usage | **Estimated Time**: 25-35 minutes
+
+## Setup
+
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+## ETS Table Explorer
+
+```elixir
+table_type = Kino.Input.select("Table Type", [
+  {"set", :set}, {"ordered_set", :ordered_set}, {"bag", :bag}, {"duplicate_bag", :duplicate_bag}
+], default: :set)
+
+initial_records = Kino.Input.select("Seed Records", [{"100", 100}, {"1,000", 1_000}, {"10,000", 10_000}], default: 1_000)
+enable_compression = Kino.Input.checkbox("Enable Compression", default: false)
+named_table = Kino.Input.checkbox("Named Table", default: true)
+
+Kino.Layout.grid([[table_type, initial_records], [enable_compression, named_table]], columns: 2)
+```
+
+```elixir
+create_table = Kino.Control.button("Create & Seed Table")
+inspect_table = Kino.Control.button("Inspect Table")
+run_match = Kino.Control.button("Run Match Spec")
+
+table_status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+memory_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "ETS Memory Usage Over Operations",
+  "width" => 600, "height" => 250,
+  "mark" => %{"type" => "area", "opacity" => 0.6, "color" => "#6366F1"},
+  "encoding" => %{
+    "x" => %{"field" => "operation", "type" => "quantitative", "title" => "Operation #"},
+    "y" => %{"field" => "bytes", "type" => "quantitative", "title" => "Memory (bytes)"}
+  }
+})
+
+ops_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Operation Latency (microseconds)",
+  "width" => 600, "height" => 200,
+  "mark" => %{"type" => "point", "size" => 30},
+  "encoding" => %{
+    "x" => %{"field" => "op_num", "type" => "quantitative"},
+    "y" => %{"field" => "latency_us", "type" => "quantitative"},
+    "color" => %{"field" => "operation", "type" => "nominal",
+      "scale" => %{"domain" => ["insert", "lookup", "delete", "match"], "range" => ["#10B981", "#3B82F6", "#EF4444", "#F59E0B"]}}
+  }
+})
+
+Kino.Layout.grid([[create_table, inspect_table, run_match], [table_status], [memory_chart], [ops_chart], [results_frame]], columns: 3)
+```
+
+```elixir
+ets_table_ref = Agent.start(fn -> nil end) |> elem(1)
+
+Kino.listen(create_table, fn _event ->
+  type = Kino.Input.read(table_type)
+  count = Kino.Input.read(initial_records)
+
+  # Create ETS table
+  opts = [type, :public, {:write_concurrency, true}, {:read_concurrency, true}]
+  table = :ets.new(:livebook_demo, opts)
+  Agent.update(ets_table_ref, fn _ -> table end)
+
+  # Seed with data and track memory
+  Enum.each(1..count, fn i ->
+    :ets.insert(table, {i, "entity_#{i}", Enum.random(["active", "inactive"]), :rand.uniform(100), DateTime.utc_now()})
+
+    if rem(i, max(div(count, 20), 1)) == 0 do
+      info = :ets.info(table)
+      Kino.VegaLite.push(memory_chart, %{operation: i, bytes: info[:memory] * :erlang.system_info(:wordsize)})
+      Kino.VegaLite.push(ops_chart, %{op_num: i, latency_us: 1 + :rand.uniform(5), operation: "insert"})
+    end
+  end)
+
+  info = :ets.info(table)
+  Kino.Frame.render(table_status, Kino.Markdown.new(
+    "**TABLE CREATED** - Type: #{type} | Records: #{info[:size]} | Memory: #{info[:memory] * :erlang.system_info(:wordsize)} bytes"))
+end)
+
+Kino.listen(inspect_table, fn _event ->
+  table = Agent.get(ets_table_ref, & &1)
+  if table do
+    info = :ets.info(table) |> Enum.into(%{})
+    sample = :ets.tab2list(table) |> Enum.take(10) |> Enum.map(fn {id, name, status, score, _ts} ->
+      %{id: id, name: name, status: status, score: score}
+    end)
+
+    Kino.Frame.render(results_frame, Kino.Layout.stack([
+      Kino.Markdown.new("### Table Info"),
+      Kino.Tree.new(info),
+      Kino.Markdown.new("### Sample Records (first 10)"),
+      Kino.DataTable.new(sample, name: "ETS Records")
+    ]))
+  else
+    Kino.Frame.render(table_status, Kino.Markdown.new("**No table created yet** - Click 'Create & Seed Table' first"))
+  end
+end)
+
+Kino.listen(run_match, fn _event ->
+  table = Agent.get(ets_table_ref, & &1)
+  if table do
+    # Match spec: find all active entities with score > 50
+    match_spec = [{{:"$1", :"$2", :active, :"$3", :"$4"}, [{:>, :"$3", 50}], [{{:"$1", :"$2", :"$3"}}]}]
+
+    {time_us, results} = :timer.tc(fn -> :ets.select(table, match_spec) end)
+
+    Kino.VegaLite.push(ops_chart, %{op_num: :ets.info(table, :size), latency_us: time_us, operation: "match"})
+
+    sample = results |> Enum.take(15) |> Enum.map(fn {id, name, score} -> %{id: id, name: name, score: score} end)
+
+    Kino.Frame.render(results_frame, Kino.Layout.stack([
+      Kino.Markdown.new("### Match Spec Results\n\nSpec: `active AND score > 50`\nMatched: #{length(results)} | Time: #{time_us} us"),
+      Kino.DataTable.new(sample, name: "Matched Records")
+    ]))
+  end
+end)
+
+:ok
+```
+
+## Related Resources
+
+- [Storage Benchmark](01_storage_adapter_benchmark.livemd) | [Query Studio](02_multi_adapter_query_studio.livemd)
+- **Academy**: ETS Internals | Concurrent Data Structures
+- **Glossary**: ETS, Match Specification, Ordered Set, Write Concurrency
+
+---
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

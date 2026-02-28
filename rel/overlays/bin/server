@@ -1,0 +1,10 @@
+#!/bin/sh
+# Prismatic Platform Server Script for Fly.io Deployment
+# Starts the Phoenix server in the foreground
+
+set -eu
+
+cd -P -- "$(dirname -- "$0")/.."
+
+echo "[INFO] Starting Prismatic Platform server..."
+exec ./bin/prismatic start

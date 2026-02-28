@@ -1,0 +1,228 @@
+# =============================================================================
+# Pipeline Efficiency Optimizations
+# =============================================================================
+# Advanced optimizations for faster, more reliable pipelines
+#
+# Features:
+# - Smart retry strategies
+# - Resource class optimization
+# - Parallel DAG optimization
+# - Conditional job execution
+# - Fail-fast strategies
+#
+# Authority: ARCHER SUPREME Infrastructure
+# Doctrine: NO MERCY, NO DOUBTS
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Retry Templates
+# -----------------------------------------------------------------------------
+# Intelligent retry strategies for different failure modes
+# -----------------------------------------------------------------------------
+
+.retry_runner_failures:
+  retry:
+    max: 2
+    when:
+      - runner_system_failure
+      - stuck_or_timeout_failure
+      - job_execution_timeout
+      - data_integrity_failure
+
+.retry_network_failures:
+  retry:
+    max: 2
+    when:
+      - runner_system_failure
+      - api_failure
+      - scheduler_failure
+
+.retry_all_failures:
+  retry:
+    max: 2
+    when:
+      - always
+
+# No retry for script failures (our code)
+.no_retry:
+  retry:
+    max: 0
+
+# -----------------------------------------------------------------------------
+# Resource Optimization Templates
+# -----------------------------------------------------------------------------
+# Match resources to job requirements
+# -----------------------------------------------------------------------------
+
+.resource_small:
+  tags:
+    - saas-linux-small-amd64
+  variables:
+    FF_USE_FASTZIP: "true"
+    ARTIFACT_COMPRESSION_LEVEL: "fast"
+
+.resource_medium:
+  tags:
+    - saas-linux-medium-amd64
+  variables:
+    FF_USE_FASTZIP: "true"
+    ARTIFACT_COMPRESSION_LEVEL: "default"
+
+.resource_large:
+  tags:
+    - saas-linux-large-amd64
+  variables:
+    FF_USE_FASTZIP: "true"
+    ARTIFACT_COMPRESSION_LEVEL: "slow"
+    ELIXIR_MAKE_CONCURRENCY: "8"
+
+# -----------------------------------------------------------------------------
+# Fail-Fast Templates
+# -----------------------------------------------------------------------------
+# Quick failure detection and reporting
+# -----------------------------------------------------------------------------
+
+.fail_fast:
+  variables:
+    # Stop test suite after first failure
+    MIX_TEST_MAX_FAILURES: "1"
+  after_script:
+    - |
+      if [ "$CI_JOB_STATUS" = "failed" ]; then
+        echo ""
+        echo "=== FAIL-FAST TRIGGERED ==="
+        echo "Job: $CI_JOB_NAME"
+        echo "Stage: $CI_JOB_STAGE"
+        echo "Pipeline: $CI_PIPELINE_URL"
+      fi
+
+# Allow more failures before stopping (for comprehensive test runs)
+.fail_patient:
+  variables:
+    MIX_TEST_MAX_FAILURES: "20"
+
+# -----------------------------------------------------------------------------
+# Artifact Optimization Templates
+# -----------------------------------------------------------------------------
+# Reduce artifact size and transfer time
+# -----------------------------------------------------------------------------
+
+.artifact_minimal:
+  artifacts:
+    expire_in: 1 day
+    when: on_failure
+    paths: []
+
+.artifact_test_reports:
+  artifacts:
+    reports:
+      junit: _build/test/lib/*/test-results.xml
+    expire_in: 7 days
+    when: always
+
+.artifact_coverage:
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: cover/cobertura.xml
+    paths:
+      - cover/
+    expire_in: 7 days
+    when: always
+
+# -----------------------------------------------------------------------------
+# Conditional Execution Templates
+# -----------------------------------------------------------------------------
+# Smart job skipping based on changes
+# -----------------------------------------------------------------------------
+
+.changes_elixir:
+  rules:
+    - changes:
+        - "apps/**/*.ex"
+        - "apps/**/*.exs"
+        - "lib/**/*.ex"
+        - "lib/**/*.exs"
+        - "mix.exs"
+        - "mix.lock"
+        - "config/**/*.exs"
+
+.changes_frontend:
+  rules:
+    - changes:
+        - "apps/*/assets/**/*"
+        - "apps/*/lib/**/components/**/*"
+        - "apps/*/lib/**/*_html.ex"
+        - "apps/*/lib/**/*_live.ex"
+        - "apps/*/lib/**/*_component.ex"
+
+.changes_infrastructure:
+  rules:
+    - changes:
+        - "Dockerfile*"
+        - "fly*.toml"
+        - ".gitlab-ci*.yml"
+        - ".gitlab-ci/**/*"
+        - "docker-compose*.yml"
+
+.changes_docs_only:
+  rules:
+    - changes:
+        - "**/*.md"
+        - "docs/**/*"
+      when: never
+    - when: on_success
+
+# -----------------------------------------------------------------------------
+# Pipeline Analytics Job
+# -----------------------------------------------------------------------------
+# Tracks pipeline metrics for optimization insights
+# -----------------------------------------------------------------------------
+pipeline:analytics:
+  stage: verify
+  image: alpine:3.20
+  interruptible: true
+  before_script:
+    - apk add --no-cache curl jq
+  script:
+    - echo "=== PIPELINE ANALYTICS ==="
+    - |
+      # Calculate job durations
+      JOB_COUNT=$(echo "${CI_JOB_ID}" | wc -c)
+
+      # Create analytics report
+      cat > pipeline_analytics.json << EOF
+      {
+        "pipeline_id": "${CI_PIPELINE_ID}",
+        "pipeline_source": "${CI_PIPELINE_SOURCE}",
+        "commit_sha": "${CI_COMMIT_SHA}",
+        "branch": "${CI_COMMIT_BRANCH}",
+        "mr_iid": "${CI_MERGE_REQUEST_IID:-null}",
+        "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+        "stages": ["quality", "test", "build", "deploy", "verify"],
+        "optimization_hints": []
+      }
+      EOF
+
+      echo "Analytics captured:"
+      cat pipeline_analytics.json
+
+      # Export metrics if webhook configured
+      if [ -n "${METRICS_WEBHOOK_URL:-}" ]; then
+        curl -X POST "$METRICS_WEBHOOK_URL" \
+          -H "Content-Type: application/json" \
+          -d @pipeline_analytics.json || echo "Webhook failed (non-fatal)"
+      fi
+  artifacts:
+    paths:
+      - pipeline_analytics.json
+    expire_in: 30 days
+    when: always
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: always
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: always
+  allow_failure: true
+  timeout: 2 minutes

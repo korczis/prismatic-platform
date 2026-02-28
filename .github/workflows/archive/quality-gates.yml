@@ -1,0 +1,263 @@
+name: Quality Gates - Zero Warning Enforcement
+
+on:
+  push:
+    # Run on ALL branches for comprehensive quality enforcement
+    branches:
+      - '**'
+  pull_request:
+    # Run on ALL pull requests regardless of target branch
+
+env:
+  MIX_ENV: test
+
+jobs:
+  zero-warning-enforcement:
+    name: Zero Warning + Credo Enforcement
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: prismatic_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Elixir
+      uses: erlef/setup-beam@v1
+      with:
+        elixir-version: '1.19.0'
+        otp-version: '28.0'
+
+    - name: Cache dependencies
+      uses: actions/cache@v4
+      with:
+        path: |
+          deps
+          _build
+        key: ${{ runner.os }}-mix-${{ hashFiles('**/mix.lock') }}
+        restore-keys: |
+          ${{ runner.os }}-mix-
+
+    - name: Install dependencies
+      run: mix deps.get
+
+    - name: Check formatting
+      run: mix format --check-formatted
+
+    - name: CRITICAL - Zero Warning Compilation (Dev)
+      run: |
+        echo "🔍 ENFORCING ZERO WARNINGS - DEV ENVIRONMENT"
+        MIX_ENV=dev mix compile --warnings-as-errors --force
+        echo "✅ Dev compilation passed with zero warnings"
+
+    - name: CRITICAL - Zero Warning Compilation (Test)
+      run: |
+        echo "🔍 ENFORCING ZERO WARNINGS - TEST ENVIRONMENT"
+        MIX_ENV=test mix compile --warnings-as-errors --force
+        echo "✅ Test compilation passed with zero warnings"
+
+    - name: CRITICAL - Zero Warning Compilation (Prod)
+      run: |
+        echo "🔍 ENFORCING ZERO WARNINGS - PROD ENVIRONMENT"
+        MIX_ENV=prod mix compile --warnings-as-errors --force
+        echo "✅ Prod compilation passed with zero warnings"
+
+    - name: CRITICAL - Credo Strict Mode
+      run: |
+        echo "🔍 ENFORCING CREDO STRICT MODE"
+        mix credo --strict
+        echo "✅ Credo strict mode passed"
+
+    - name: STATIC ANALYSIS - Memory Safety (String.to_atom)
+      run: |
+        echo "🔍 STATIC ANALYSIS: Memory safety violations"
+        VIOLATIONS=$(grep -rn "String\.to_atom(" lib/ apps/*/lib/ 2>/dev/null | grep -v "^test/\|^config/\|^priv/repo/migrations/" || true)
+        if [ -n "$VIOLATIONS" ]; then
+          echo "❌ MEMORY SAFETY VIOLATION: String.to_atom found in production code"
+          echo "$VIOLATIONS"
+          echo ""
+          echo "String.to_atom/1 creates unbounded atoms → memory leak vulnerability"
+          echo "Use String.to_existing_atom/1 with whitelist instead"
+          exit 1
+        fi
+        echo "✅ Memory safety: No String.to_atom violations"
+
+    - name: STATIC ANALYSIS - Timing Patterns (Process.sleep)
+      run: |
+        echo "🔍 STATIC ANALYSIS: Timing pattern violations"
+        VIOLATIONS=$(grep -rn "Process\.sleep\|:timer\.sleep" lib/ apps/*/lib/ 2>/dev/null || true)
+        if [ -n "$VIOLATIONS" ]; then
+          echo "❌ TIMING VIOLATION: Process.sleep found in production code"
+          echo "$VIOLATIONS"
+          echo ""
+          echo "Process.sleep/1 blocks processes → kills throughput"
+          echo "Use Process.send_after/3 or proper schedulers instead"
+          exit 1
+        fi
+        echo "✅ Timing patterns: No Process.sleep violations"
+
+    - name: STATIC ANALYSIS - Guard Functions (Decimal.*)
+      run: |
+        echo "🔍 STATIC ANALYSIS: Guard function violations"
+        VIOLATIONS=$(grep -rn "when.*Decimal\." lib/ apps/*/lib/ 2>/dev/null || true)
+        if [ -n "$VIOLATIONS" ]; then
+          echo "❌ GUARD VIOLATION: Decimal.* function call in guard (compilation failure)"
+          echo "$VIOLATIONS"
+          echo ""
+          echo "Function calls not allowed in guards (except BIFs)"
+          echo "Extract logic to function body"
+          exit 1
+        fi
+        echo "✅ Guard functions: No Decimal.* in guards"
+
+    - name: STATIC ANALYSIS - TODO Format
+      run: |
+        echo "🔍 STATIC ANALYSIS: TODO format compliance"
+        VIOLATIONS=$(grep -rn "# TODO[^(]" lib/ apps/*/lib/ 2>/dev/null || true)
+        if [ -n "$VIOLATIONS" ]; then
+          echo "❌ TODO FORMAT VIOLATION: TODO without ticket reference"
+          echo "$VIOLATIONS"
+          echo ""
+          echo "Format: # TODO(TICKET-123): Description [priority:level]"
+          exit 1
+        fi
+        echo "✅ TODO format: All TODOs have ticket references"
+
+    - name: STATIC ANALYSIS - TODO Count
+      run: |
+        echo "🔍 STATIC ANALYSIS: TODO count limits"
+        TODO_COUNT=$(grep -r "# TODO\|# FIXME" lib/ apps/*/lib/ 2>/dev/null | wc -l | tr -d ' ')
+        TODO_LIMIT=50
+        echo "TODO count: $TODO_COUNT/$TODO_LIMIT"
+        if [ "$TODO_COUNT" -gt "$TODO_LIMIT" ]; then
+          echo "⚠️  WARNING: TODO count exceeds limit"
+          echo "Top files with TODOs:"
+          grep -r "# TODO\|# FIXME" lib/ apps/*/lib/ 2>/dev/null | cut -d: -f1 | sort | uniq -c | sort -rn | head -5
+          # Warning only, don't fail build
+        else
+          echo "✅ TODO count within limits"
+        fi
+
+    - name: HYGIENE SCAN - Comprehensive Static Analysis
+      run: |
+        echo "🔍 HYGIENE SCAN: Running comprehensive static analysis"
+        cd apps/prismatic
+        mix hygiene.scan --strict
+        echo "✅ Hygiene scan passed"
+
+    - name: HYGIENE SCAN - Generate Baseline Report
+      if: always()
+      run: |
+        echo "📊 HYGIENE SCAN: Generating baseline report"
+        cd apps/prismatic
+        mix hygiene.scan --baseline
+        echo "✅ Baseline report generated"
+
+    - name: Run tests
+      run: |
+        echo "🧪 Running test suite"
+        mix test
+        echo "✅ All tests passed"
+
+    - name: Verify server can start
+      run: |
+        echo "🚀 Verifying Phoenix server can start"
+        timeout 30 mix phx.server &
+        sleep 20
+        curl -f http://localhost:4000/api/health || exit 1
+        echo "✅ Phoenix server started successfully"
+
+    - name: Generate Static Analysis Report
+      if: always()
+      run: |
+        echo "## Static Analysis Report" > static-analysis-report.md
+        echo "" >> static-analysis-report.md
+        echo "### Memory Safety" >> static-analysis-report.md
+        ATOM_COUNT=$(grep -r "String\.to_atom(" lib/ apps/*/lib/ 2>/dev/null | wc -l | tr -d ' ')
+        echo "String.to_atom violations: $ATOM_COUNT" >> static-analysis-report.md
+        echo "" >> static-analysis-report.md
+        echo "### Timing Patterns" >> static-analysis-report.md
+        SLEEP_COUNT=$(grep -r "Process\.sleep\|:timer\.sleep" lib/ apps/*/lib/ 2>/dev/null | wc -l | tr -d ' ')
+        echo "Process.sleep violations: $SLEEP_COUNT" >> static-analysis-report.md
+        echo "" >> static-analysis-report.md
+        echo "### Guard Functions" >> static-analysis-report.md
+        GUARD_COUNT=$(grep -r "when.*Decimal\." lib/ apps/*/lib/ 2>/dev/null | wc -l | tr -d ' ')
+        echo "Decimal.* in guards: $GUARD_COUNT" >> static-analysis-report.md
+        echo "" >> static-analysis-report.md
+        echo "### TODOs" >> static-analysis-report.md
+        TODO_COUNT=$(grep -r "# TODO\|# FIXME" lib/ apps/*/lib/ 2>/dev/null | wc -l | tr -d ' ')
+        echo "Total TODOs: $TODO_COUNT/50" >> static-analysis-report.md
+        cat static-analysis-report.md
+
+    - name: Upload Static Analysis Report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: static-analysis-report
+        path: static-analysis-report.md
+
+    - name: Upload Hygiene Baseline Report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: hygiene-baseline-report
+        path: apps/prismatic/HygieneBaseline.json
+
+    - name: UNIFIED TOOLING - PrismaticTooling.verdict/0
+      run: |
+        echo "🔍 UNIFIED TOOLING SPINE: Running comprehensive health check"
+        mix run -e "
+          case PrismaticTooling.verdict() do
+            :ok ->
+              IO.puts(\"✅ VERDICT: :ok - All quality gates passed\")
+              {:ok, health} = PrismaticTooling.health()
+              IO.puts(\"📊 Overall Status: #{health.overall_status}\")
+              IO.puts(\"📊 Quality Score: #{health.quality_score}/100\")
+              IO.puts(\"📊 MCP Status: #{health.mcp_status}\")
+              IO.puts(\"📊 Context Health: #{health.context_health}\")
+              System.halt(0)
+
+            :error ->
+              IO.puts(\"❌ VERDICT: :error - Quality gates FAILED\")
+              {:ok, health} = PrismaticTooling.health()
+              IO.puts(\"📊 Overall Status: #{health.overall_status}\")
+              IO.puts(\"📊 Quality Score: #{health.quality_score}/100\")
+              IO.puts(\"\")
+              IO.puts(\"Failed subsystems:\")
+              if health.quality_verdict == :error, do: IO.puts(\"  ❌ Quality gates\")
+              if health.mcp_status not in [:healthy, :degraded], do: IO.puts(\"  ❌ MCP infrastructure\")
+              if health.context_health not in [:healthy, :degraded], do: IO.puts(\"  ❌ Context management\")
+              System.halt(1)
+          end
+        "
+        echo "✅ Unified tooling spine verdict passed"
+
+    - name: Quality Gates Summary
+      run: |
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        echo "🏆 ARCHER SUPREME + STATIC ANALYSIS QUALITY GATES: COMPLETE"
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        echo "✅ Zero warnings across all environments (dev/test/prod)"
+        echo "✅ Credo strict mode compliance"
+        echo "✅ Memory safety (String.to_atom)"
+        echo "✅ Timing patterns (Process.sleep)"
+        echo "✅ Guard functions (Decimal.*)"
+        echo "✅ TODO format & limits"
+        echo "✅ All tests passing"
+        echo "✅ Phoenix server operational"
+        echo "✅ PrismaticTooling.verdict/0 - Unified quality spine"
+        echo ""
+        echo "🎯 PRODUCTION SAFETY + LEGENDARY CODE QUALITY: ACHIEVED"
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"

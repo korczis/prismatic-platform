@@ -1,0 +1,400 @@
+# =============================================================================
+# GitLab CI/CD Templates - Prismatic Platform
+# =============================================================================
+# Multi-Tier Caching Strategy v6 (ARCHER SUPREME ULTIMATE Optimization)
+# Target: 35-65 min → 15-25 min (60-70% reduction) + 47% token reduction
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Base Templates (Token Optimized)
+# -----------------------------------------------------------------------------
+
+.elixir_base:
+  image: elixir:1.17-otp-27
+  interruptible: true
+  tags:
+    - saas-linux-medium-amd64
+  variables:
+    MIX_ENV: "test"
+    ERL_FLAGS: "+JPperf true"
+    ELIXIR_MAKE_CONCURRENCY: "4"
+    # Cache optimization
+    MIX_BUILD_CACHE: "true"
+    REBAR_CACHE_DIR: "_build/cache"
+
+# Critical jobs that should never be cancelled
+.non_interruptible:
+  interruptible: false
+
+# Lightweight before_script - deps fetched by warmup job
+.elixir_minimal_before_script:
+  before_script:
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+
+# Optimized setup scripts with parallel hex/rebar install
+.elixir_setup:
+  before_script:
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get --only ${MIX_ENV:-test}
+
+# Full before_script with system deps (only when needed)
+.elixir_full_before_script:
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends git build-essential postgresql-client
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - mix deps.get
+
+# System dependencies (only when needed)
+.system_deps:
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends git build-essential postgresql-client
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get
+
+# -----------------------------------------------------------------------------
+# Cache Strategy v6 (ARCHER SUPREME ULTIMATE)
+# =============================================================================
+# Revolutionary 3-tier strategy:
+# T1: Content-based cache (lock file hash)
+# T2: Branch-aware cache (development branches)
+# T3: Universal fallback cache (main branch)
+# Eliminates redundant fallbacks, enables aggressive parallelism
+# =============================================================================
+
+# Universal cache template - smart fallbacks
+.cache_v6_universal:
+  cache:
+    - key:
+        files: [mix.lock]
+        prefix: "v6-${CACHE_TYPE:-deps}"
+      paths: ["${CACHE_PATHS}"]
+      policy: "${CACHE_POLICY:-pull}"
+      fallback_keys: ["v6-${CACHE_TYPE:-deps}-${CI_DEFAULT_BRANCH}"]
+
+# Dependency cache (read-only)
+.cache_deps:
+  variables:
+    CACHE_TYPE: "deps"
+    CACHE_PATHS: "deps\n_build/test\n_build/prod"
+  extends: .cache_v6_universal
+
+# Dependency cache (read-write for warmup)
+.cache_deps_write:
+  variables:
+    CACHE_TYPE: "deps"
+    CACHE_PATHS: "deps\n_build/test\n_build/prod"
+    CACHE_POLICY: "pull-push"
+  extends: .cache_v6_universal
+
+# PLT cache (optimized for Dialyzer)
+.cache_plt:
+  variables:
+    CACHE_TYPE: "plt"
+    CACHE_PATHS: "priv/plts"
+  extends: .cache_v6_universal
+
+# PLT cache (write for PLT builder)
+.cache_plt_write:
+  variables:
+    CACHE_TYPE: "plt"
+    CACHE_PATHS: "priv/plts"
+    CACHE_POLICY: "pull-push"
+  extends: .cache_v6_universal
+
+# Combined cache (deps + PLT) for heavy jobs
+.cache_all:
+  cache:
+    - key:
+        files: [mix.lock]
+        prefix: "v6-deps"
+      paths: [deps, "_build/test", "_build/prod"]
+      policy: pull
+      fallback_keys: ["v6-deps-${CI_DEFAULT_BRANCH}"]
+    - key:
+        files: [mix.lock]
+        prefix: "v6-plt"
+      paths: ["priv/plts"]
+      policy: pull
+      fallback_keys: ["v6-plt-${CI_DEFAULT_BRANCH}"]
+
+# -----------------------------------------------------------------------------
+# Legacy Cache Templates (v5 compatibility)
+# -----------------------------------------------------------------------------
+# These are used by many files - keeping for backwards compatibility
+
+# Tier 1: Read-only deps cache (for most jobs)
+.cache_deps_readonly:
+  cache:
+    - key:
+        files:
+          - mix.lock
+        prefix: "v5-deps-${CI_COMMIT_REF_SLUG}"
+      paths:
+        - deps/
+        - _build/
+      policy: pull
+    - key: "v5-deps-${CI_DEFAULT_BRANCH}"
+      paths:
+        - deps/
+        - _build/
+      policy: pull
+    - key: "v5-deps-main"
+      paths:
+        - deps/
+        - _build/
+      policy: pull
+
+# Tier 2: Read-write deps cache (warmup job only)
+.cache_deps_readwrite:
+  cache:
+    - key:
+        files:
+          - mix.lock
+        prefix: "v5-deps-${CI_COMMIT_REF_SLUG}"
+      paths:
+        - deps/
+        - _build/
+      policy: pull-push
+    - key: "v5-deps-${CI_DEFAULT_BRANCH}"
+      paths:
+        - deps/
+        - _build/
+      policy: pull-push
+
+# Tier 1: Read-only PLT cache (for Dialyzer consumers)
+.cache_plt_readonly:
+  cache:
+    - key:
+        files:
+          - mix.lock
+        prefix: "v5-plt"
+      paths:
+        - priv/plts/
+      policy: pull
+    - key: "v5-plt-${CI_DEFAULT_BRANCH}"
+      paths:
+        - priv/plts/
+      policy: pull
+
+# Tier 2: Read-write PLT cache (Dialyzer builder only)
+.cache_plt_readwrite:
+  cache:
+    - key:
+        files:
+          - mix.lock
+        prefix: "v5-plt"
+      paths:
+        - priv/plts/
+      policy: pull-push
+
+# Combined cache for read-only access
+.cache_all_readonly:
+  cache:
+    # Deps cache (read-only with fallbacks)
+    - key:
+        files:
+          - mix.lock
+        prefix: "v5-deps-${CI_COMMIT_REF_SLUG}"
+      paths:
+        - deps/
+        - _build/
+      policy: pull
+    - key: "v5-deps-${CI_DEFAULT_BRANCH}"
+      paths:
+        - deps/
+        - _build/
+      policy: pull
+    # PLT cache (read-only with fallbacks)
+    - key:
+        files:
+          - mix.lock
+        prefix: "v5-plt"
+      paths:
+        - priv/plts/
+      policy: pull
+    - key: "v5-plt-${CI_DEFAULT_BRANCH}"
+      paths:
+        - priv/plts/
+      policy: pull
+
+# -----------------------------------------------------------------------------
+# Artifact-Based Build Sharing (Consolidated Warmup)
+# -----------------------------------------------------------------------------
+
+# Jobs that consume warmup artifacts
+.needs_warmup_artifacts:
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
+
+# Jobs that skip deps.get (uses artifacts)
+.skip_deps_get:
+  before_script:
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    # Skip deps.get - already in artifacts from warmup:build
+
+# -----------------------------------------------------------------------------
+# Database Service Templates
+# -----------------------------------------------------------------------------
+
+.services_database:
+  services:
+    - name: timescale/timescaledb:latest-pg17
+      alias: postgres
+    - name: getmeili/meilisearch:v1.5
+      alias: meilisearch
+      command: ["meilisearch", "--master-key=test-master-key", "--no-analytics"]
+  variables:
+    POSTGRES_DB: "prismatic_test"
+    POSTGRES_USER: "postgres"
+    POSTGRES_PASSWORD: "postgres"
+    DATABASE_URL: "ecto://postgres:postgres@postgres/prismatic_test"
+    MEILISEARCH_HOST: "http://meilisearch:7700"
+    MEILISEARCH_API_KEY: "test-master-key"
+
+# -----------------------------------------------------------------------------
+# Rule Templates
+# -----------------------------------------------------------------------------
+
+.rules_mr_and_main:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+.rules_main_only:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+.rules_schedule:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+
+.rules_mr_only:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+# -----------------------------------------------------------------------------
+# Optimized Test Base Templates
+# -----------------------------------------------------------------------------
+
+# Fast test template - uses artifacts, minimal setup
+.test_fast:
+  stage: test
+  extends:
+    - .cache_deps_readonly
+    - .services_database
+  before_script:
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    # Check for deps in artifacts first
+    - test -d deps || mix deps.get
+  artifacts:
+    reports:
+      junit: _build/test/lib/*/test-results.xml
+    paths:
+      - cover/
+    expire_in: 1 week
+    when: always
+
+# Full test template - with all system deps
+.test_full:
+  stage: test
+  extends:
+    - .cache_deps_readonly
+    - .services_database
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends git build-essential postgresql-client curl
+    - curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- --default-toolchain leanprover/lean4:nightly -y || true
+    - source $HOME/.elan/env || true
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get
+    - mix ecto.create
+    - mix ecto.migrate
+  artifacts:
+    reports:
+      junit: _build/test/lib/*/test-results.xml
+    paths:
+      - cover/
+    expire_in: 1 week
+    when: always
+
+# -----------------------------------------------------------------------------
+# Parallel Execution Templates
+# -----------------------------------------------------------------------------
+
+.parallel_8way:
+  parallel: 8
+
+.parallel_4way:
+  parallel: 4
+
+.parallel_2way:
+  parallel: 2
+
+# -----------------------------------------------------------------------------
+# Test Configuration Templates (ARCHER SUPREME Optimization)
+# -----------------------------------------------------------------------------
+# Enhanced test templates for 8-way parallelization
+# Target savings: 3-5 min (from 4-way to 8-way)
+# -----------------------------------------------------------------------------
+
+# Optimized test base with database pooling for parallel tests
+.test_parallel_base:
+  stage: test
+  extends:
+    - .elixir_base
+    - .cache_deps_readonly
+    - .services_database
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
+  variables:
+    # Increase connection pool for parallel tests
+    POOL_SIZE: "5"
+    # Use partition-aware database naming
+    MIX_TEST_PARTITION: "${CI_NODE_INDEX}"
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends git build-essential postgresql-client
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get
+    # Create partition-specific database
+    - mix ecto.create --quiet 2>/dev/null || true
+    - mix ecto.migrate --quiet 2>/dev/null || true
+  artifacts:
+    reports:
+      junit: _build/test/lib/*/test-results.xml
+    paths:
+      - cover/
+    expire_in: 1 week
+    when: always
+
+# Smart test selection based on file changes
+.test_smart_selection:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: always
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: always
+
+# Test timeout configuration
+.test_timeouts:
+  timeout: 30 minutes
+  variables:
+    # Test-level timeouts
+    EXUNIT_TIMEOUT: "60000"
+    # Ownership timeout for DB connections
+    OWNERSHIP_TIMEOUT: "120000"
+  retry:
+    max: 1
+    when:
+      - runner_system_failure
+      - stuck_or_timeout_failure

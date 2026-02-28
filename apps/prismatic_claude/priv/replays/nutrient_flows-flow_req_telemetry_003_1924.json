@@ -1,0 +1,27 @@
+{
+  "scope": "nutrient_flows",
+  "value": {
+    "started_at": "2025-10-31T05:18:34.080621Z",
+    "metadata": {},
+    "request_id": "req_telemetry_003",
+    "flow_id": "flow_req_telemetry_003_1924",
+    "entry_point": "unknown",
+    "completed_at": "2025-10-31T05:18:34.080629Z",
+    "pathway": [
+      {
+        "metadata": {},
+        "component": "processing",
+        "completed_at": "2025-10-31T05:18:34.080625Z",
+        "entered_at": "2025-10-31T05:18:34.080625Z",
+        "energy_cost": 5.0,
+        "transformation": {}
+      }
+    ],
+    "total_energy_cost": 5.0,
+    "final_state": "success",
+    "offspring": []
+  },
+  "key": "flow_req_telemetry_003_1924",
+  "storage_type": "disk_fallback",
+  "stored_at": "2025-10-31T05:18:34.080722Z"
+}

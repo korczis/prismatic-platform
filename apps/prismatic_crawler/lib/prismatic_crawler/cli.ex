@@ -1,0 +1,444 @@
+defmodule PrismaticCrawler.CLI do
+  @moduledoc """
+  Command-line interface for intelligent business intelligence crawling.
+
+  Handles fuzzy/incomplete search queries with comprehensive due diligence.
+  """
+
+  require Logger
+
+  alias PrismaticCrawler.{PodnikatelCrawler, SearchStrategy, StateManager}
+
+  @doc """
+  Main CLI entry point for company intelligence gathering.
+
+  Examples:
+    search_company("Martin Pavlik, Padeliky, Brno")
+    search_company("ACME s.r.o.")
+    search_company("restaurant Prague")
+  """
+  @spec search_company(term(), term()) :: term()
+  def search_company(query_string, opts \\ []) do
+    IO.puts("\n🔍 PRISMATIC BUSINESS INTELLIGENCE CRAWLER")
+    IO.puts("=" |> String.duplicate(50))
+    IO.puts("Query: #{query_string}")
+    IO.puts("Started at: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_string()}")
+    IO.puts("")
+
+    # Parse and enhance the search query
+    search_strategies = SearchStrategy.analyze_query(query_string)
+
+    IO.puts("🧠 INTELLIGENT QUERY ANALYSIS:")
+    IO.puts("  Detected components: #{inspect(search_strategies.components)}")
+    IO.puts("  Search strategies: #{length(search_strategies.strategies)} variants")
+    IO.puts("  Confidence level: #{search_strategies.confidence_level}%")
+    IO.puts("")
+
+    # Execute comprehensive search
+    results = execute_comprehensive_search(search_strategies, opts)
+
+    # Display results
+    display_results(results, query_string)
+
+    results
+  end
+
+  @doc """
+  Get status of ongoing searches.
+  """
+  @spec list_active_searches() :: list()
+  def list_active_searches do
+    sessions = StateManager.list_sessions()
+
+    IO.puts("\n📊 ACTIVE SEARCH SESSIONS:")
+    IO.puts("=" |> String.duplicate(30))
+
+    case sessions do
+      [] ->
+        IO.puts("No active sessions found.")
+
+      _ ->
+        Enum.each(sessions, fn session ->
+          IO.puts("#{session.session_id}")
+          IO.puts("  Site: #{session.site}")
+          IO.puts("  Status: #{session.status}")
+          IO.puts("  Progress: #{session.progress}%")
+          IO.puts("  Started: #{session.start_time |> DateTime.to_string()}")
+          IO.puts("")
+        end)
+    end
+  end
+
+  ## Private Functions
+
+  defp execute_comprehensive_search(search_strategies, opts) do
+    all_results = []
+
+    IO.puts("🚀 EXECUTING COMPREHENSIVE SEARCH:")
+    IO.puts("")
+
+    Enum.with_index(search_strategies.strategies, 1)
+    |> Enum.reduce(all_results, fn {strategy, index}, acc ->
+      IO.puts("Strategy #{index}/#{length(search_strategies.strategies)}: #{strategy.query}")
+      IO.puts("  Type: #{strategy.type}")
+      IO.puts("  Expected relevance: #{strategy.relevance}%")
+
+      case execute_single_strategy(strategy, opts) do
+        {:ok, results} ->
+          IO.puts("  ✅ Found #{length(results)} results")
+          IO.puts("")
+          acc ++ results
+
+        {:error, reason} ->
+          IO.puts("  ❌ Failed: #{inspect(reason)}")
+          IO.puts("")
+          acc
+      end
+    end)
+  end
+
+  defp execute_single_strategy(strategy, opts) do
+    try do
+      # Start crawler for this strategy
+      {:ok, crawler_pid} = PodnikatelCrawler.search_company(strategy.query, opts)
+
+      # Monitor progress
+      monitor_search_progress(crawler_pid, strategy.query)
+
+      # Get final results
+      companies = PodnikatelCrawler.get_companies(strategy.query)
+      {:ok, companies}
+
+    rescue
+      error ->
+        Logger.error("Search strategy failed: #{inspect(error)}")
+        {:error, error}
+    end
+  end
+
+  defp monitor_search_progress(_crawler_pid, query) do
+    Stream.iterate(0, &(&1 + 1))
+    |> Enum.reduce_while(nil, fn _iteration, _acc ->
+      case PodnikatelCrawler.get_progress(query) do
+        progress when is_map(progress) ->
+          if progress.completion_percentage >= 100 do
+            IO.puts("    Completed: #{progress.companies_found} companies found")
+            {:halt, :done}
+          else
+            IO.puts("    Progress: #{progress.completion_percentage}% (Page #{progress.current_page}/#{progress.total_pages || "?"})")
+            # ARCHER SUPREME CHARLIE SQUAD FIX: Responsive monitoring with early termination
+            receive do
+              {:stop_monitoring} -> {:halt, :stopped}
+              {:force_refresh} -> {:cont, nil}
+            after
+              2000 -> {:cont, nil}
+            end
+          end
+
+        _ ->
+          receive do
+            {:stop_monitoring} -> {:halt, :stopped}
+          after
+            1000 -> {:cont, nil}
+          end
+      end
+    end)
+  end
+
+  defp display_results(results, original_query) do
+    IO.puts("\n📋 COMPREHENSIVE BUSINESS INTELLIGENCE REPORT")
+    IO.puts("=" |> String.duplicate(50))
+    IO.puts("Original query: #{original_query}")
+    IO.puts("Total companies found: #{length(results)}")
+    IO.puts("Generated: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_string()}")
+    IO.puts("")
+
+    if Enum.empty?(results) do
+      IO.puts("❌ No companies found matching the criteria.")
+      suggest_alternative_searches(original_query)
+    else
+      # Group and rank results
+      ranked_results = rank_results_by_relevance(results, original_query)
+
+      # Display top matches
+      IO.puts("🏆 TOP MATCHES:")
+      ranked_results
+      |> Enum.take(5)
+      |> Enum.with_index(1)
+      |> Enum.each(&display_company_summary(&1, :detailed))
+
+      # Display statistics
+      display_search_statistics(ranked_results)
+
+      # Export options
+      offer_export_options(ranked_results, original_query)
+    end
+  end
+
+  defp rank_results_by_relevance(results, original_query) do
+    query_tokens =
+      original_query
+      |> String.downcase()
+      |> String.split(~r/[,\s]+/)
+      |> Enum.filter(&(String.length(&1) > 1))
+
+    results
+    |> Enum.map(fn company ->
+      relevance_score = calculate_relevance_score(company, query_tokens)
+      Map.put(company, :relevance_score, relevance_score)
+    end)
+    |> Enum.sort_by(& &1.relevance_score, :desc)
+  end
+
+  defp calculate_relevance_score(company, query_tokens) do
+    company_text = [
+      company.name,
+      company.description,
+      company.preview_data.location,
+      Enum.join(company.preview_data.tags || [], " ")
+    ]
+    |> Enum.filter(& &1)
+    |> Enum.join(" ")
+    |> String.downcase()
+
+    Enum.reduce(query_tokens, 0, fn token, score ->
+      if String.contains?(company_text, token) do
+        score + 10
+      else
+        score
+      end
+    end)
+  end
+
+  defp display_company_summary({company, index}, detail_level) do
+    IO.puts("#{index}. #{company.name}")
+
+    if detail_level == :detailed do
+      IO.puts("   📍 Location: #{company.preview_data.location || "Not specified"}")
+      IO.puts("   📞 Phone: #{company.preview_data.phone || "Not available"}")
+      IO.puts("   🌐 Website: #{company.preview_data.website || "Not available"}")
+      IO.puts("   ⭐ Rating: #{company.preview_data.rating || "Not rated"}")
+
+      if company.description && String.length(company.description) > 0 do
+        description = String.slice(company.description, 0, 100)
+        IO.puts("   📝 Description: #{description}#{if String.length(company.description) > 100, do: "...", else: ""}")
+      end
+
+      if company.preview_data.tags && company.preview_data.tags != [] do
+        IO.puts("   🏷️  Tags: #{Enum.join(company.preview_data.tags, ", ")}")
+      end
+
+      IO.puts("   🔗 Source: #{company.url}")
+      IO.puts("   🎯 Relevance: #{company.relevance_score || 0}%")
+    end
+
+    IO.puts("")
+  end
+
+  defp display_search_statistics(results) do
+    IO.puts("📊 SEARCH STATISTICS:")
+
+    # Location distribution
+    locations =
+      results
+      |> Enum.map(&(&1.preview_data.location))
+      |> Enum.filter(& &1 && &1 != "")
+      |> Enum.frequencies()
+      |> Enum.sort_by(fn {_loc, count} -> count end, :desc)
+      |> Enum.take(5)
+
+    if locations != [] do
+      IO.puts("  📍 Top locations:")
+      Enum.each(locations, fn {location, count} ->
+        IO.puts("    #{location}: #{count} companies")
+      end)
+    end
+
+    # Rating distribution
+    ratings =
+      results
+      |> Enum.map(&(&1.preview_data.rating))
+      |> Enum.filter(& &1)
+
+    if ratings != [] do
+      avg_rating = Enum.sum(ratings) / length(ratings) |> Float.round(2)
+      IO.puts("  ⭐ Average rating: #{avg_rating} (#{length(ratings)} rated companies)")
+    end
+
+    # Data completeness
+    complete_profiles =
+      results
+      |> Enum.count(fn company ->
+        !is_nil(company.preview_data.phone) &&
+        !is_nil(company.preview_data.location) &&
+        !is_nil(company.description)
+      end)
+
+    completion_rate = (complete_profiles / length(results) * 100) |> Float.round(1)
+    IO.puts("  📈 Profile completeness: #{completion_rate}% (#{complete_profiles}/#{length(results)})")
+    IO.puts("")
+  end
+
+  defp suggest_alternative_searches(original_query) do
+    IO.puts("💡 SUGGESTIONS:")
+
+    # Extract potential components for alternative searches
+    tokens = String.split(original_query, ~r/[,\s]+/)
+
+    IO.puts("  Try searching for individual components:")
+    Enum.each(tokens, fn token ->
+      if String.length(token) > 2 do
+        IO.puts("    - #{token}")
+      end
+    end)
+
+    IO.puts("  Try broader search terms:")
+    IO.puts("    - Use only the company/person name")
+    IO.puts("    - Use only the location")
+    IO.puts("    - Use only the business type")
+    IO.puts("")
+  end
+
+  defp offer_export_options(results, query) do
+    IO.puts("💾 EXPORT OPTIONS:")
+    IO.puts("  1. JSON export")
+    IO.puts("  2. CSV export")
+    IO.puts("  3. Detailed HTML report")
+    IO.puts("  4. Meilisearch index (already indexed)")
+    IO.puts("")
+
+    case IO.gets("Select export option (1-4, or Enter to skip): ") |> String.trim() do
+      "1" -> export_json(results, query)
+      "2" -> export_csv(results, query)
+      "3" -> export_html(results, query)
+      "4" -> IO.puts("Data already indexed in Meilisearch for semantic search!")
+      _ -> IO.puts("Export skipped.")
+    end
+  end
+
+  defp export_json(results, query) do
+    filename = "business_intelligence_#{sanitize_filename(query)}_#{timestamp()}.json"
+
+    export_data = %{
+      query: query,
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      total_results: length(results),
+      companies: results
+    }
+
+    case File.write(filename, Jason.encode!(export_data, pretty: true)) do
+      :ok -> IO.puts("✅ JSON exported to: #{filename}")
+      {:error, reason} -> IO.puts("❌ Export failed: #{inspect(reason)}")
+    end
+  end
+
+  defp export_csv(results, query) do
+    filename = "business_intelligence_#{sanitize_filename(query)}_#{timestamp()}.csv"
+
+    headers = ["Name", "Location", "Phone", "Website", "Rating", "Description", "Source URL"]
+
+    csv_content = [
+      Enum.join(headers, ","),
+      results
+      |> Enum.map(fn company ->
+        [
+          escape_csv(company.name),
+          escape_csv(company.preview_data.location || ""),
+          escape_csv(company.preview_data.phone || ""),
+          escape_csv(company.preview_data.website || ""),
+          company.preview_data.rating || "",
+          escape_csv(String.slice(company.description || "", 0, 100)),
+          escape_csv(company.url)
+        ]
+        |> Enum.join(",")
+      end)
+    ]
+    |> Enum.join("\n")
+
+    case File.write(filename, csv_content) do
+      :ok -> IO.puts("✅ CSV exported to: #{filename}")
+      {:error, reason} -> IO.puts("❌ Export failed: #{inspect(reason)}")
+    end
+  end
+
+  defp export_html(results, query) do
+    filename = "business_intelligence_#{sanitize_filename(query)}_#{timestamp()}.html"
+
+    html_content = """
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>Business Intelligence Report - #{query}</title>
+      <meta charset="utf-8">
+      <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .header { background: #f5f5f5; padding: 20px; border-radius: 8px; }
+        .company { border: 1px solid #ddd; margin: 20px 0; padding: 20px; border-radius: 8px; }
+        .company h3 { color: #2c3e50; margin-top: 0; }
+        .meta { color: #666; font-size: 0.9em; }
+        .tags { background: #e8f4f8; padding: 10px; border-radius: 4px; margin: 10px 0; }
+      </style>
+    </head>
+    <body>
+      <div class="header">
+        <h1>Business Intelligence Report</h1>
+        <p><strong>Query:</strong> #{query}</p>
+        <p><strong>Generated:</strong> #{DateTime.utc_now() |> DateTime.truncate(:second)}</p>
+        <p><strong>Total Results:</strong> #{length(results)}</p>
+      </div>
+
+      #{Enum.map_join(results, "\n", &company_to_html/1)}
+    </body>
+    </html>
+    """
+
+    case File.write(filename, html_content) do
+      :ok -> IO.puts("✅ HTML report exported to: #{filename}")
+      {:error, reason} -> IO.puts("❌ Export failed: #{inspect(reason)}")
+    end
+  end
+
+  defp company_to_html(company) do
+    """
+    <div class="company">
+      <h3>#{escape_html(company.name)}</h3>
+      <div class="meta">
+        <p><strong>Location:</strong> #{escape_html(company.preview_data.location || "Not specified")}</p>
+        <p><strong>Phone:</strong> #{escape_html(company.preview_data.phone || "Not available")}</p>
+        <p><strong>Website:</strong> #{if company.preview_data.website, do: "<a href=\"#{company.preview_data.website}\">#{escape_html(company.preview_data.website)}</a>", else: "Not available"}</p>
+        <p><strong>Rating:</strong> #{company.preview_data.rating || "Not rated"}</p>
+      </div>
+      #{if company.description, do: "<p>#{escape_html(company.description)}</p>", else: ""}
+      #{if company.preview_data.tags && company.preview_data.tags != [], do: "<div class=\"tags\"><strong>Tags:</strong> #{Enum.join(company.preview_data.tags, ", ")}</div>", else: ""}
+      <p class="meta"><a href="#{company.url}">View Original</a></p>
+    </div>
+    """
+  end
+
+  defp escape_csv(text) do
+    if String.contains?(text, [",", "\"", "\n"]) do
+      "\"#{String.replace(text, "\"", "\"\"")}\""
+    else
+      text
+    end
+  end
+
+  defp escape_html(text) do
+    text
+    |> String.replace("&", "&amp;")
+    |> String.replace("<", "&lt;")
+    |> String.replace(">", "&gt;")
+    |> String.replace("\"", "&quot;")
+  end
+
+  defp sanitize_filename(text) do
+    text
+    |> String.replace(~r/[^\w\s-]/, "")
+    |> String.replace(~r/\s+/, "_")
+    |> String.downcase()
+  end
+
+  defp timestamp do
+    DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
+  end
+end

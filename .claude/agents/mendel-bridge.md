@@ -1,0 +1,1 @@
+../../.aiad/agents/mendel-bridge.agent.md

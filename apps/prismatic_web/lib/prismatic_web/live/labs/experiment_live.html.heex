@@ -1,0 +1,297 @@
+<%!-- Interactive Lab Experiment Template --%>
+<div class="min-h-screen bg-gradient-to-br from-slate-900 via-gray-900 to-slate-800">
+  <!-- Experiment Header -->
+  <div class="bg-black/20 border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <!-- Breadcrumb -->
+      <nav class="flex items-center space-x-2 text-sm mb-4">
+        <button
+          phx-click={JS.navigate("/")}
+          class="text-gray-400 hover:text-white transition-colors"
+        >
+          Home
+        </button>
+        <.icon name="hero-chevron-right" class="w-4 h-4 text-gray-600" />
+        <button
+          phx-click={JS.navigate("/labs")}
+          class="text-gray-400 hover:text-white transition-colors"
+        >
+          Labs
+        </button>
+        <.icon name="hero-chevron-right" class="w-4 h-4 text-gray-600" />
+        <span class="text-white font-medium">{@experiment.title}</span>
+      </nav>
+      
+<!-- Experiment Title & Description -->
+      <div class="flex items-start space-x-4">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center shadow-xl">
+          <.icon name={"hero-#{@experiment.icon}"} class="w-8 h-8 text-white" />
+        </div>
+        <div class="flex-1">
+          <h1 class="text-3xl md:text-4xl font-bold text-white mb-3">
+            {@experiment.title}
+          </h1>
+          <p class="text-lg text-gray-300 mb-4 max-w-3xl">
+            {@experiment.description}
+          </p>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 bg-blue-900/50 text-blue-300 text-xs font-medium rounded-full border border-blue-700">
+              {@experiment.category}
+            </span>
+            <%= for tag <- @experiment.tags do %>
+              <span class="px-3 py-1 bg-gray-900/50 text-gray-300 text-xs rounded-full border border-gray-700">
+                {tag}
+              </span>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+      <!-- Parameters Panel -->
+      <div class="xl:col-span-1">
+        <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 sticky top-8">
+          <div class="flex items-center justify-between mb-6">
+            <h2 class="text-xl font-bold text-white">Parameters</h2>
+            <button
+              phx-click="reset_parameters"
+              class="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 text-white text-sm rounded-lg transition-colors"
+            >
+              Reset
+            </button>
+          </div>
+
+          <div class="space-y-6">
+            <%= for {param_name, param_spec} <- @experiment.parameters do %>
+              <.live_component
+                module={PrismaticWeb.Components.ParameterControl}
+                id={"param-#{param_name}"}
+                name={param_name}
+                spec={param_spec}
+                value={@parameters[param_name]}
+              />
+            <% end %>
+          </div>
+          
+<!-- Action Buttons -->
+          <div class="mt-8 space-y-3">
+            <button
+              phx-click="execute_experiment"
+              disabled={@loading}
+              class={"w-full flex items-center justify-center px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold rounded-xl transition-all duration-300 #{if @loading, do: "opacity-50 cursor-not-allowed", else: "hover:from-blue-700 hover:to-blue-800 transform hover:scale-105"}"}
+            >
+              <%= if @loading do %>
+                <.icon name="hero-arrow-path" class="w-5 h-5 mr-2 animate-spin" /> Running Experiment...
+              <% else %>
+                <.icon name="hero-play" class="w-5 h-5 mr-2" /> Run Experiment
+              <% end %>
+            </button>
+
+            <button
+              phx-click="share_experiment"
+              class="w-full flex items-center justify-center px-6 py-3 bg-white/5 border border-white/20 text-white font-semibold rounded-xl hover:bg-white/10 transition-all duration-300"
+            >
+              <.icon name="hero-share" class="w-5 h-5 mr-2" /> Share Configuration
+            </button>
+          </div>
+        </div>
+      </div>
+      
+<!-- Results Panel -->
+      <div class="xl:col-span-2">
+        <div class="space-y-8">
+          <!-- Current Results -->
+          <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-6">
+              <h2 class="text-xl font-bold text-white">Results</h2>
+              <%= if @results do %>
+                <div class="flex space-x-2">
+                  <button
+                    phx-click="export_results"
+                    phx-value-format="json"
+                    class="px-3 py-1.5 bg-green-700 hover:bg-green-600 text-white text-sm rounded-lg transition-colors"
+                  >
+                    Export JSON
+                  </button>
+                  <button
+                    phx-click="export_results"
+                    phx-value-format="csv"
+                    class="px-3 py-1.5 bg-blue-700 hover:bg-blue-600 text-white text-sm rounded-lg transition-colors"
+                  >
+                    Export CSV
+                  </button>
+                </div>
+              <% end %>
+            </div>
+
+            <%= if @loading do %>
+              <div class="flex flex-col items-center justify-center py-12">
+                <.icon name="hero-arrow-path" class="w-12 h-12 text-blue-400 animate-spin mb-4" />
+                <p class="text-gray-300 text-lg">Running experiment...</p>
+                <p class="text-gray-500 text-sm mt-2">This may take a few moments</p>
+              </div>
+            <% else %>
+              <%= if @error do %>
+                <div class="bg-red-900/20 border border-red-700 rounded-xl p-4">
+                  <div class="flex items-center">
+                    <.icon name="hero-exclamation-triangle" class="w-5 h-5 text-red-400 mr-3" />
+                    <span class="text-red-300">Error: {@error}</span>
+                  </div>
+                </div>
+              <% else %>
+                <%= if @results do %>
+                  <PrismaticWeb.Components.ExperimentResults.experiment_results
+                    results={@results}
+                    experiment={@experiment}
+                  />
+                <% else %>
+                  <div class="text-center py-12">
+                    <.icon name="hero-beaker" class="w-16 h-16 text-gray-500 mx-auto mb-4" />
+                    <p class="text-gray-400 text-lg">No results yet</p>
+                    <p class="text-gray-500 text-sm">Configure parameters and run the experiment</p>
+                  </div>
+                <% end %>
+              <% end %>
+            <% end %>
+          </div>
+          
+<!-- Execution History -->
+          <%= if length(@execution_history) > 0 do %>
+            <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-white mb-4">Execution History</h3>
+              <div class="space-y-3 max-h-96 overflow-y-auto">
+                <%= for {entry, index} <- Enum.with_index(@execution_history) do %>
+                  <div class="bg-white/5 border border-white/10 rounded-lg p-3">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-sm font-medium text-white">Run #{length(@execution_history) - index}</span>
+                      <span class="text-xs text-gray-400">{Calendar.strftime(entry.timestamp, "%H:%M:%S")}</span>
+                    </div>
+                    <div class="text-xs text-gray-400">
+                      <%= for {key, value} <- Enum.take(entry.parameters, 3) do %>
+                        <span class="mr-3">{key}: {inspect(value)}</span>
+                      <% end %>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+          
+<!-- Documentation -->
+          <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6">
+            <h3 class="text-lg font-bold text-white mb-4">Documentation</h3>
+
+            <div class="space-y-6">
+              <!-- Overview -->
+              <div>
+                <h4 class="text-md font-semibold text-gray-300 mb-2">Overview</h4>
+                <p class="text-gray-400 text-sm leading-relaxed">{@experiment.documentation.overview}</p>
+              </div>
+              
+<!-- Methodology -->
+              <div>
+                <h4 class="text-md font-semibold text-gray-300 mb-2">Methodology</h4>
+                <p class="text-gray-400 text-sm leading-relaxed">{@experiment.documentation.methodology}</p>
+              </div>
+              
+<!-- Use Cases -->
+              <div>
+                <h4 class="text-md font-semibold text-gray-300 mb-2">Use Cases</h4>
+                <ul class="space-y-1">
+                  <%= for use_case <- @experiment.documentation.use_cases do %>
+                    <li class="text-gray-400 text-sm flex items-center">
+                      <div class="w-1.5 h-1.5 bg-blue-400 rounded-full mr-3"></div>
+                      {use_case}
+                    </li>
+                  <% end %>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%!-- Parameter Control Component --%>
+<.live_component
+  :if={false}
+  module={PrismaticWeb.Components.ParameterControl}
+  id="parameter-control"
+/>
+
+<script>
+  // Experiment interactions
+  document.addEventListener('DOMContentLoaded', function() {
+    // Copy to clipboard functionality
+    window.addEventListener('phx:copy_to_clipboard', (e) => {
+      navigator.clipboard.writeText(e.detail.text).then(() => {
+        // Show success feedback
+        const toast = document.createElement('div');
+        toast.className = 'fixed top-4 right-4 bg-green-600 text-white px-4 py-2 rounded-lg shadow-lg z-50';
+        toast.textContent = 'Link copied to clipboard!';
+        document.body.appendChild(toast);
+
+        setTimeout(() => {
+          document.body.removeChild(toast);
+        }, 3000);
+      });
+    });
+
+    // File download functionality
+    window.addEventListener('phx:download_file', (e) => {
+      const link = document.createElement('a');
+      link.href = e.detail.path;
+      link.download = '';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    });
+  });
+</script>
+
+<style>
+  .parameter-control input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .parameter-control input[type="range"]::-webkit-slider-track {
+    background: #374151;
+    height: 6px;
+    border-radius: 3px;
+  }
+
+  .parameter-control input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    background: #3B82F6;
+    height: 20px;
+    width: 20px;
+    border-radius: 50%;
+    border: 2px solid #1E3A8A;
+    cursor: pointer;
+  }
+
+  .parameter-control input[type="range"]::-moz-range-track {
+    background: #374151;
+    height: 6px;
+    border-radius: 3px;
+    border: none;
+  }
+
+  .parameter-control input[type="range"]::-moz-range-thumb {
+    background: #3B82F6;
+    height: 16px;
+    width: 16px;
+    border-radius: 50%;
+    border: 2px solid #1E3A8A;
+    cursor: pointer;
+  }
+</style>

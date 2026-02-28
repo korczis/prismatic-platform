@@ -1,0 +1,50 @@
+{
+  "timestamp": "2025-11-11T19:03:41.617094Z",
+  "strategy": "aiad_wins",
+  "changes": {
+    "timestamp": "2025-11-11T19:03:41.614109Z",
+    "unchanged": 0,
+    "removed": [],
+    "modified": [],
+    "added": [
+      {
+        "timestamp": "2025-11-11T19:03:41.614105Z",
+        "type": "added",
+        "source": "aiad",
+        "details": {
+          "version": "1.0.0",
+          "roles": [
+            "estimation",
+            "planning",
+            "analysis"
+          ]
+        },
+        "agent_id": "estimator.v1"
+      },
+      {
+        "timestamp": "2025-11-11T19:03:41.614108Z",
+        "type": "added",
+        "source": "aiad",
+        "details": {
+          "version": "1.0.0",
+          "roles": [
+            "planning",
+            "scheduling",
+            "coordination"
+          ]
+        },
+        "agent_id": "planner.v1"
+      }
+    ],
+    "total_changes": 2
+  },
+  "dry_run": false,
+  "write_info": {
+    "timestamp": "2025-11-11T19:03:41.617087Z",
+    "backup": ".aiad/.sync/backups/registry-before-2025-11-11T19-03-41.616489Z.md",
+    "updated": "/tmp/aiad-sync-test-4284/sync-registry.md"
+  },
+  "sync_id": "sync-2025-11-11T19-03-41.617090Z",
+  "direction": "aiad_to_registry",
+  "validation": "skipped"
+}

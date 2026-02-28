@@ -1,0 +1,46 @@
+[
+  {
+    "id": "run-001",
+    "playbook": "lint_sweep",
+    "status": "completed",
+    "started_at": "2025-10-20T18:30:00Z",
+    "completed_at": "2025-10-20T18:32:15Z",
+    "duration_ms": 135000,
+    "metrics": {
+      "violations_fixed": 45,
+      "files_changed": 12
+    },
+    "artifacts": [
+      "reports/lint-sweep-001.html",
+      "mr/lint-sweep-001.md"
+    ]
+  },
+  {
+    "id": "run-002",
+    "playbook": "doc_sync",
+    "status": "completed",
+    "started_at": "2025-10-20T12:00:00Z",
+    "completed_at": "2025-10-20T12:05:30Z",
+    "duration_ms": 330000,
+    "metrics": {
+      "functions_documented": 23,
+      "modules_updated": 8
+    },
+    "artifacts": [
+      "reports/doc-sync-002.html",
+      "mr/doc-sync-002.md"
+    ]
+  },
+  {
+    "id": "run-003",
+    "playbook": "lint_sweep",
+    "status": "failed",
+    "started_at": "2025-10-19T22:00:00Z",
+    "completed_at": "2025-10-19T22:01:45Z",
+    "duration_ms": 105000,
+    "error": "Policy gate failed: new warnings detected",
+    "artifacts": [
+      "reports/lint-sweep-003-failed.html"
+    ]
+  }
+]

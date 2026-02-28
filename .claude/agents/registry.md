@@ -1,0 +1,1 @@
+../../.aiad/agents/registry.agent.md

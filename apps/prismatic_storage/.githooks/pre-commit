@@ -1,0 +1,147 @@
+#!/bin/bash
+# Pre-commit hook for Prismatic Platform
+# ARCHER SUPREME Mission - Phase 5: CI/CD Pipeline Hardening
+#
+# This hook enforces quality gates before allowing commits
+# Installation: ./scripts/setup-quality-gates.sh
+
+set -e
+
+echo "🔍 Running pre-commit quality gates..."
+echo ""
+
+# Get staged Elixir files
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep '\.exs\?$' || true)
+
+if [ -z "$STAGED_FILES" ]; then
+  echo "✅ No Elixir files staged - skipping quality checks"
+  exit 0
+fi
+
+echo "Checking $(echo "$STAGED_FILES" | wc -l | tr -d ' ') staged Elixir files..."
+echo ""
+
+# Track if any check failed
+FAILED=0
+
+# ============================================================================
+# Check 1: Memory Safety (String.to_atom)
+# ============================================================================
+echo "1️⃣  Checking memory safety (String.to_atom)..."
+
+# Check staged files for String.to_atom in lib/ directories
+MEMORY_VIOLATIONS=$(echo "$STAGED_FILES" | grep "^apps/.*/lib/.*\.exs\?$" | xargs grep -n "String\.to_atom(" 2>/dev/null || true)
+
+if [ -n "$MEMORY_VIOLATIONS" ]; then
+  echo "❌ VIOLATION: String.to_atom found in production code"
+  echo ""
+  echo "$MEMORY_VIOLATIONS"
+  echo ""
+  echo "💡 Use String.to_existing_atom/1 with whitelist instead:"
+  echo "   @valid_atoms ~w(atom1 atom2)a"
+  echo "   def process(name) when name in @valid_atoms, do: name"
+  echo ""
+  FAILED=1
+else
+  echo "   ✅ No String.to_atom violations"
+fi
+
+# ============================================================================
+# Check 2: Timing Patterns (Process.sleep)
+# ============================================================================
+echo ""
+echo "2️⃣  Checking timing patterns (Process.sleep in lib/)..."
+
+# Check staged files for Process.sleep in lib/ directories
+TIMING_VIOLATIONS=$(echo "$STAGED_FILES" | grep "^apps/.*/lib/.*\.exs\?$" | xargs grep -n "Process\.sleep\|:timer\.sleep" 2>/dev/null || true)
+
+if [ -n "$TIMING_VIOLATIONS" ]; then
+  echo "❌ VIOLATION: Process.sleep found in lib/"
+  echo ""
+  echo "$TIMING_VIOLATIONS"
+  echo ""
+  echo "💡 Use Process.send_after/3 or exponential backoff instead:"
+  echo "   Process.send_after(self(), :retry, backoff_ms)"
+  echo ""
+  FAILED=1
+else
+  echo "   ✅ No Process.sleep violations in lib/"
+fi
+
+# ============================================================================
+# Check 3: TODO Format
+# ============================================================================
+echo ""
+echo "3️⃣  Checking TODO format (must have ticket references)..."
+
+# Check staged files for TODOs without ticket references in lib/
+TODO_VIOLATIONS=$(echo "$STAGED_FILES" | grep "^apps/.*/lib/.*\.exs\?$" | xargs grep -n "# TODO[^(]" 2>/dev/null || true)
+
+if [ -n "$TODO_VIOLATIONS" ]; then
+  echo "❌ VIOLATION: TODO without ticket reference found"
+  echo ""
+  echo "$TODO_VIOLATIONS"
+  echo ""
+  echo "💡 Use proper format:"
+  echo "   # TODO(TICKET-123): Description [priority:high]"
+  echo ""
+  FAILED=1
+else
+  echo "   ✅ All TODOs have ticket references"
+fi
+
+# ============================================================================
+# Check 4: Compilation (Quick Check)
+# ============================================================================
+echo ""
+echo "4️⃣  Running quick compilation check..."
+
+if mix compile --warnings-as-errors --force > /dev/null 2>&1; then
+  echo "   ✅ Compilation successful (zero warnings)"
+else
+  echo "❌ COMPILATION FAILED: Fix warnings before committing"
+  echo ""
+  echo "Run: mix compile --warnings-as-errors --force"
+  echo ""
+  FAILED=1
+fi
+
+# ============================================================================
+# Check 5: Code Formatting
+# ============================================================================
+echo ""
+echo "5️⃣  Checking code formatting..."
+
+if mix format --check-formatted > /dev/null 2>&1; then
+  echo "   ✅ Code is properly formatted"
+else
+  echo "⚠️  WARNING: Code not formatted"
+  echo ""
+  echo "Run: mix format"
+  echo ""
+  # Don't fail on formatting, just warn
+fi
+
+# ============================================================================
+# Final Result
+# ============================================================================
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+if [ $FAILED -eq 1 ]; then
+  echo "❌ PRE-COMMIT FAILED: Fix violations before committing"
+  echo ""
+  echo "Quality gates enforce:"
+  echo "  • No String.to_atom in production code (memory safety)"
+  echo "  • No Process.sleep in lib/ (timing patterns)"
+  echo "  • All TODOs must have ticket references"
+  echo "  • Zero compilation warnings"
+  echo ""
+  echo "To bypass (not recommended): git commit --no-verify"
+  echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+  exit 1
+fi
+
+echo "✅ ALL QUALITY GATES PASSED - Safe to commit"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+exit 0

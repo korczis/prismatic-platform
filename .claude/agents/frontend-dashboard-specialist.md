@@ -1,0 +1,1 @@
+../../.aiad/agents/frontend-dashboard-specialist.agent.md

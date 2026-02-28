@@ -1,0 +1,174 @@
+# Prismatic Claude (`prismatic_claude`)
+
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
+
+## Abstract
+
+`prismatic_claude` is the dedicated module for integrating Claude AI models into the Prismatic Platform, providing advanced session context management, AIAD (AI-Assisted Development) ecosystem coordination, and robust analytical capabilities. It acts as a sophisticated interface that enables seamless, stateful, and efficient interaction with Claude AI assistants, enhancing developer productivity and facilitating complex AI-driven workflows across the platform.
+
+---
+
+## 1. Theoretical Foundation
+
+### 1.1 Problem Space
+
+Integrating Large Language Models (LLMs) like Claude AI into complex software platforms presents several challenges, particularly concerning maintaining conversational context, managing API interactions efficiently, and facilitating effective human-AI collaboration. `prismatic_claude` addresses these by drawing on principles from:
+
+-   **Large Language Model (LLM) Integration:** Focuses on optimizing the interface with external LLM services, handling API management, rate limiting, and ensuring secure, efficient, and scalable communication. This involves robust error handling, retry mechanisms, and transparent data serialization/deserialization.
+-   **Context Management for Conversational AI:** The "Session Context" feature is crucial for maintaining coherence and state in multi-turn interactions. It addresses the inherent limitations of LLM "context windows" by implementing strategies for intelligent "Context Compression," summarization, and retrieval of relevant historical information, ensuring the AI retains necessary conversational memory without exceeding token limits.
+-   **Human-AI Collaboration & AI-Assisted Development (AIAD):** `prismatic_claude` is a cornerstone of the Prismatic Platform's AIAD framework. It enables AI to act as an intelligent co-pilot, assisting developers with tasks like code generation, debugging, refactoring, and documentation. This enhances developer productivity, reduces cognitive load, and improves software quality by providing on-demand, context-aware AI assistance.
+-   **Semantic Merging (Planned):** Future capabilities like "3-way semantic merge" relate to advanced research in code merging and diffing algorithms, aiming to resolve conflicts not just syntactically but also semantically, understanding the underlying intent of code changes.
+
+---
+
+## 2. Architecture & Design
+
+`prismatic_claude` acts as a specialized intermediary between the Prismatic Platform's various components and the Claude AI services, focusing on robust session and context management.
+
+### 2.1 System Composition
+
+```mermaid
+graph TD
+    subgraph Prismatic Platform
+        A[Prismatic IDE] --> B{PrismaticClaude.SessionSync};
+        C[Prismatic Agents] --> D{PrismaticClaude.AIAD.Coordination};
+        E[Prismatic Web] --> F{PrismaticClaude.Analytics};
+    end
+
+    subgraph "Prismatic Claude"
+        B -- Persists/Loads --> G[Session Context Manager (ETS/Storage)];
+        D -- Orchestrates Calls --> H[Claude API Client];
+        F -- Collects Data From --> H;
+        G -- Provides Context To --> H;
+    end
+
+    subgraph Claude AI Services (External)
+        H --> I[Claude LLM API];
+        H --> J[Claude Embeddings API];
+    end
+
+    style B fill:#fff,stroke:#333,stroke-width:2px
+    style D fill:#fff,stroke:#333,stroke-width:2px
+    style F fill:#fff,stroke:#333,stroke-width:2px
+    style G fill:#fff,stroke:#333,stroke-width:2px
+    style H fill:#fff,stroke:#333,stroke-width:2px
+```elixir
+
+### 2.2 Key Features
+
+-   **Session Context** - Track and persist conversation context across sessions, enabling stateful, multi-turn interactions.
+-   **Auto-Session Sync** - Automatic session context synchronization at configurable intervals (e.g., 30-min), ensuring data integrity and recovery.
+-   **AIAD Integration** - Full compliance with the AI-Assisted Development standard, providing structured methods for AI collaboration.
+-   **MCP Coordination** - Integration with the Model Context Protocol for managing LLM interaction parameters.
+-   **Analytics** - Comprehensive tracking of AI interaction patterns, effectiveness metrics, and developer usage for continuous improvement.
+-   **Hot Reload** - Live updating of AIAD components and configuration without requiring system restarts.
+
+---
+
+## 3. Platform Integration & Usage
+
+`prismatic_claude` is integral to the AI capabilities of the Prismatic Platform, enabling a rich ecosystem of AI-assisted features and intelligent automation.
+
+-   **[Prismatic API (`/api`)]**: Claude AI functionalities, such as context-aware completions or AI-driven code generation, are exposed through the `prismatic_api`, allowing other services and external clients to leverage Claude's intelligence programmatically.
+-   **[Prismatic Academy (`/academy`)]**: The Academy offers specialized courses and practical workshops on effectively utilizing Claude AI within the Prismatic Platform, including advanced prompting techniques, context engineering, and AIAD best practices.
+-   **[Prismatic IDE (`/ide`)]**: The IDE is a primary interface for human-AI collaboration. Developers utilize `prismatic_claude` via the IDE for real-time code suggestions, refactoring assistance, debugging support, and generating documentation.
+-   **[Prismatic Labs (`/labs`)]**: The Labs environment is used to rigorously test Claude AI's performance and behavior under various conditions, validate context management strategies, and benchmark the effectiveness of AI-assisted workflows.
+-   **[Prismatic Core (`prismatic_core`)]**: `prismatic_claude` relies on `prismatic_core` for fundamental utilities like structured logging, robust configuration management, and event emission, ensuring a consistent operational foundation.
+-   **[Prismatic Agents (`prismatic_agents`)]**: Claude AI can empower autonomous agents managed by `prismatic_agents`, providing them with advanced natural language understanding, generation, and reasoning capabilities for more sophisticated decision-making and task execution.
+-   **[Prismatic Tooling (`prismatic_tooling`)]**: Integration with `prismatic_tooling` allows for the development and deployment of specialized tools that leverage Claude AI, further extending the platform's AI-assisted capabilities.
+
+### 3.1 Quick Start
+
+#### Installation
+
+```elixir
+# In mix.exs
+{:prismatic_claude, in_umbrella: true}
+```text
+
+#### Basic Usage
+
+```bash
+# Start auto-sync daemon
+mix session.sync start
+
+# Start with description
+mix session.sync start --description "Feature implementation"
+
+# Check status
+mix session.sync status
+
+# Force immediate save
+mix session.sync save --description "Checkpoint"
+```text
+
+#### Programmatic Usage
+
+```elixir
+# Start the sync daemon
+{:ok, pid} = PrismaticClaude.SessionSync.start_link()
+
+# Force an immediate save
+{:ok, file_path} = PrismaticClaude.SessionSync.force_save("checkpoint")
+
+# Load session context
+{:ok, context} = PrismaticClaude.load_session_context()
+
+# Hot reload AIAD components
+:ok = PrismaticClaude.AIAD.HotReload.reload_all()
+```
+
+---
+
+## 4. AIAD Integration
+
+`prismatic_claude` provides full compliance with the AIAD standard, acting as a crucial component for AI-assisted workflows.
+
+### Related Agents
+-   **[claude-integration-specialist](.aiad/agents/)** - Claude integration expertise
+-   **[session-context-coordinator](.aiad/agents/)** - Session management
+
+### Related Commands
+-   **/debrief** - Session debrief command
+-   **/compress** - Context compression
+
+### Doctrine Compliance
+-   **NO MERCY, NO DOUBTS** - Zero-tolerance quality enforcement
+-   **AIAD Standard** - Full compliance
+-   **Stack-Based Conversation** - Frame-based epistemic tracking
+
+---
+
+## 5. Roadmap
+
+-   3-way semantic merge: Advanced code merging that understands the semantic intent of changes.
+-   Runtime adapter → LLM router: Dynamic routing of LLM requests to optimize cost/performance.
+-   LiveView UI panel: Interactive interface for managing Claude interactions (Import/Validate/Diff/Dry-Run).
+-   Round-trip fidelity tests: Automated tests to ensure the integrity and accuracy of AI-generated content.
+
+---
+
+## 6. References
+
+-   [Large Language Model - Wikipedia](https://en.wikipedia.org/wiki/Large_language_model)
+-   [Context Window in LLMs - Towards Data Science](https://towardsdatascience.com/understanding-the-context-window-in-llms-9104043b174b) (placeholder, link may vary)
+-   [Human-AI Collaboration in Software Engineering - ACM](https://dl.acm.org/doi/10.1145/3400000) (placeholder, link may vary)
+-   **[Back to Apps Overview](../README.md)**
+
+---
+
+**CONFIDENTIAL AND PROPRIETÁRNÍ**
+*Vlastnictví platformy Prismatic. Neoprávněná distribuce zakázána.*
+
+---
+---
+---
+---
+
+## Connect & Contribute
+
+**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

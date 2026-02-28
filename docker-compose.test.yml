@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: timescale/timescaledb:latest-pg17
+    container_name: prismatic_test_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_test_data:/var/lib/postgresql/data
+      - ./scripts/init_test_databases.sql:/docker-entrypoint-initdb.d/init_test_databases.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - prismatic_test_network
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.10
+    container_name: prismatic_test_meilisearch
+    environment:
+      MEILI_ENV: development
+      MEILI_MASTER_KEY: test_master_key_prismatic_platform
+      MEILI_NO_ANALYTICS: true
+    ports:
+      - "7700:7700"
+    volumes:
+      - meilisearch_test_data:/meili_data
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:7700/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - prismatic_test_network
+
+  kuzudb:
+    image: kuzudb/kuzu:latest
+    container_name: prismatic_test_kuzudb
+    environment:
+      KUZU_ENABLE_SHELL: "true"
+    ports:
+      - "8000:8000"
+    volumes:
+      - kuzudb_test_data:/database
+    command: ["kuzu", "/database/test.db"]
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /database/test.db || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - prismatic_test_network
+
+volumes:
+  postgres_test_data:
+    driver: local
+  meilisearch_test_data:
+    driver: local
+  kuzudb_test_data:
+    driver: local
+
+networks:
+  prismatic_test_network:
+    driver: bridge

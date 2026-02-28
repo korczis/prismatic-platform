@@ -1,0 +1,189 @@
+version: '3.8'
+
+services:
+  # TimescaleDB (PostgreSQL-based time-series database) for Ecto adapter
+  postgres:
+    image: timescale/timescaledb:latest-pg17
+    environment:
+      POSTGRES_DB: prismatic_dev
+      POSTGRES_USER: prismatic
+      POSTGRES_PASSWORD: prismatic
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U prismatic"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Redis for caching and pub/sub
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Meilisearch for full-text search
+  meilisearch:
+    image: getmeili/meilisearch:v1.5
+    environment:
+      MEILI_MASTER_KEY: prismatic_search_key
+      MEILI_ENV: development
+    ports:
+      - "7700:7700"
+    volumes:
+      - meilisearch_data:/meili_data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:7700/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # KuzuDB for graph database
+  kuzudb:
+    image: kuzudb/kuzu:latest
+    ports:
+      - "8000:8000"
+    volumes:
+      - kuzu_data:/var/lib/kuzu
+      - ./docker/kuzu/init.cypher:/docker-entrypoint-initdb.d/init.cypher
+    environment:
+      KUZU_DATABASE_PATH: /var/lib/kuzu/prismatic_graph
+    command: >
+      bash -c "
+        mkdir -p /var/lib/kuzu &&
+        kuzu /var/lib/kuzu/prismatic_graph
+      "
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Prismatic Storage Application
+  prismatic:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      meilisearch:
+        condition: service_healthy
+      kuzudb:
+        condition: service_healthy
+    ports:
+      - "4000:4000"
+    environment:
+      # Database configuration
+      DATABASE_URL: postgres://prismatic:prismatic@postgres:5432/prismatic_dev
+
+      # Redis configuration
+      REDIS_URL: redis://redis:6379/0
+
+      # Meilisearch configuration
+      MEILISEARCH_URL: http://meilisearch:7700
+      MEILISEARCH_API_KEY: prismatic_search_key
+
+      # KuzuDB configuration
+      KUZU_URL: http://kuzudb:8000
+      KUZU_DATABASE_PATH: /var/lib/kuzu/prismatic_graph
+
+      # Application configuration
+      PHX_HOST: localhost
+      SECRET_KEY_BASE: your_secret_key_base_here_in_production
+
+      # Elixir/OTP configuration
+      MIX_ENV: dev
+      ERL_AFLAGS: "-proto_dist inet_tcp"
+    volumes:
+      - .:/app
+      - deps:/app/deps
+      - build:/app/_build
+    working_dir: /app
+    command: >
+      bash -c "
+        mix deps.get &&
+        mix ecto.create &&
+        mix ecto.migrate &&
+        mix phx.server
+      "
+
+  # Livebook for interactive development and examples
+  livebook:
+    image: livebook/livebook:0.12.1
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+    environment:
+      LIVEBOOK_DEFAULT_RUNTIME: standalone
+      LIVEBOOK_TOKEN_ENABLED: false
+      LIVEBOOK_PASSWORD: prismatic
+    volumes:
+      - ./livebooks:/data
+      - ./:/workspace
+    depends_on:
+      - postgres
+      - redis
+      - meilisearch
+      - kuzudb
+
+  # Grafana for metrics and monitoring
+  grafana:
+    image: grafana/grafana:10.2.0
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: prismatic
+      GF_USERS_ALLOW_SIGN_UP: false
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./docker/grafana/dashboards:/etc/grafana/provisioning/dashboards
+      - ./docker/grafana/datasources:/etc/grafana/provisioning/datasources
+
+  # Prometheus for metrics collection
+  prometheus:
+    image: prom/prometheus:v2.47.0
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--web.enable-lifecycle'
+      - '--web.enable-admin-api'
+
+  # Jaeger for distributed tracing
+  jaeger:
+    image: jaegertracing/all-in-one:1.50
+    ports:
+      - "16686:16686"
+      - "14268:14268"
+    environment:
+      COLLECTOR_OTLP_ENABLED: true
+
+volumes:
+  postgres_data:
+  redis_data:
+  meilisearch_data:
+  kuzu_data:
+  grafana_data:
+  prometheus_data:
+  deps:
+  build:

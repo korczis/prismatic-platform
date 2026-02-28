@@ -1,0 +1,1 @@
+../../.aiad/commands/cer-vet.cmd.md

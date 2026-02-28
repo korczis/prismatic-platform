@@ -1,0 +1,831 @@
+<div class="min-h-screen bg-gray-950 text-white">
+  <!-- Header Section -->
+  <div class="bg-gradient-to-r from-indigo-900 via-blue-900 to-purple-900 border-b border-gray-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-white flex items-center gap-3">
+            <.icon name="heroicons:rocket-launch" class="w-8 h-8 text-indigo-400" /> AI Sales Acceleration Engine
+          </h1>
+          <p class="mt-2 text-xl text-blue-200">
+            {@page_subtitle}
+          </p>
+          <div class="mt-4 flex items-center gap-6 text-sm">
+            <div class="flex items-center gap-2">
+              <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+              <span class="text-green-400">Singularity Active</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <.icon name="heroicons:cpu-chip" class="w-4 h-4 text-blue-400" />
+              <span class="text-blue-400">
+                AI Confidence: {format_percentage(@real_time_metrics.ai_confidence_score)}
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              <.icon name="heroicons:bolt" class="w-4 h-4 text-yellow-400" />
+              <span class="text-yellow-400">
+                Velocity +{format_percentage(@real_time_metrics.pipeline_velocity_improvement)}
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="flex gap-3">
+          <button
+            phx-click="refresh_analytics"
+            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+          >
+            <.icon name="heroicons:arrow-path" class="w-4 h-4 mr-2" /> Refresh Analytics
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+<!-- Navigation Tabs -->
+  <div class="bg-gray-900 border-b border-gray-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <nav class="flex space-x-8">
+        <.link
+          patch={~p"/ai-sales-acceleration"}
+          class={[
+            "py-4 px-1 border-b-2 font-medium text-sm transition-colors",
+            if(@live_action == :index,
+              do: "border-indigo-500 text-indigo-400",
+              else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-gray-300"
+            )
+          ]}
+        >
+          <.icon name="heroicons:chart-bar" class="w-4 h-4 mr-2 inline" /> Dashboard
+        </.link>
+        <.link
+          patch={~p"/ai-sales-acceleration/lead-generation"}
+          class={[
+            "py-4 px-1 border-b-2 font-medium text-sm transition-colors",
+            if(@live_action == :lead_generation,
+              do: "border-indigo-500 text-indigo-400",
+              else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-gray-300"
+            )
+          ]}
+        >
+          <.icon name="heroicons:users" class="w-4 h-4 mr-2 inline" /> Lead Generation
+        </.link>
+        <.link
+          patch={~p"/ai-sales-acceleration/deal-acceleration"}
+          class={[
+            "py-4 px-1 border-b-2 font-medium text-sm transition-colors",
+            if(@live_action == :deal_acceleration,
+              do: "border-indigo-500 text-indigo-400",
+              else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-gray-300"
+            )
+          ]}
+        >
+          <.icon name="heroicons:bolt" class="w-4 h-4 mr-2 inline" /> Deal Acceleration
+        </.link>
+        <.link
+          patch={~p"/ai-sales-acceleration/fortune-500"}
+          class={[
+            "py-4 px-1 border-b-2 font-medium text-sm transition-colors",
+            if(@live_action == :fortune_500,
+              do: "border-indigo-500 text-indigo-400",
+              else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-gray-300"
+            )
+          ]}
+        >
+          <.icon name="heroicons:building-office" class="w-4 h-4 mr-2 inline" /> Fortune 500
+        </.link>
+        <.link
+          patch={~p"/ai-sales-acceleration/analytics"}
+          class={[
+            "py-4 px-1 border-b-2 font-medium text-sm transition-colors",
+            if(@live_action == :analytics,
+              do: "border-indigo-500 text-indigo-400",
+              else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-gray-300"
+            )
+          ]}
+        >
+          <.icon name="heroicons:chart-pie" class="w-4 h-4 mr-2 inline" /> Analytics
+        </.link>
+      </nav>
+    </div>
+  </div>
+  
+<!-- Main Content -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <%= case @live_action do %>
+      <% :index -> %>
+        {render_dashboard_overview(assigns)}
+      <% :lead_generation -> %>
+        {render_lead_generation(assigns)}
+      <% :deal_acceleration -> %>
+        {render_deal_acceleration(assigns)}
+      <% :fortune_500 -> %>
+        {render_fortune_500(assigns)}
+      <% :analytics -> %>
+        {render_analytics(assigns)}
+    <% end %>
+  </div>
+</div>
+
+<!-- Dashboard Overview -->
+<%= if @live_action == :index do %>
+  <div class="space-y-8">
+    <!-- Real-time Metrics Cards -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-5 gap-6">
+      <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-gray-400">Leads Generated Today</p>
+            <p class="text-2xl font-bold text-white">{@real_time_metrics.leads_generated_today}</p>
+          </div>
+          <.icon name="heroicons:user-plus" class="w-8 h-8 text-green-400" />
+        </div>
+        <div class="mt-4 flex items-center text-sm">
+          <.icon name={metric_trend_icon(12)} class={"w-4 h-4 mr-1 #{metric_trend_color(12)}"} />
+          <span class={metric_trend_color(12)}>+12 from yesterday</span>
+        </div>
+      </div>
+
+      <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-gray-400">Meetings Booked</p>
+            <p class="text-2xl font-bold text-white">{@real_time_metrics.meetings_booked_today}</p>
+          </div>
+          <.icon name="heroicons:calendar-days" class="w-8 h-8 text-blue-400" />
+        </div>
+        <div class="mt-4 flex items-center text-sm">
+          <.icon name={metric_trend_icon(3)} class={"w-4 h-4 mr-1 #{metric_trend_color(3)}"} />
+          <span class={metric_trend_color(3)}>+3 from yesterday</span>
+        </div>
+      </div>
+
+      <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-gray-400">Deals Accelerated</p>
+            <p class="text-2xl font-bold text-white">{@real_time_metrics.deals_accelerated_today}</p>
+          </div>
+          <.icon name="heroicons:rocket-launch" class="w-8 h-8 text-purple-400" />
+        </div>
+        <div class="mt-4 flex items-center text-sm">
+          <.icon name={metric_trend_icon(1)} class={"w-4 h-4 mr-1 #{metric_trend_color(1)}"} />
+          <span class={metric_trend_color(1)}>+1 from yesterday</span>
+        </div>
+      </div>
+
+      <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-gray-400">Pipeline Value</p>
+            <p class="text-2xl font-bold text-white">
+              ${format_currency(@performance_analytics.performance_metrics.pipeline.total_value)}
+            </p>
+          </div>
+          <.icon name="heroicons:currency-dollar" class="w-8 h-8 text-yellow-400" />
+        </div>
+        <div class="mt-4 flex items-center text-sm">
+          <.icon name={metric_trend_icon(23)} class={"w-4 h-4 mr-1 #{metric_trend_color(23)}"} />
+          <span class={metric_trend_color(23)}>
+            +{format_percentage(@real_time_metrics.pipeline_velocity_improvement)} velocity
+          </span>
+        </div>
+      </div>
+
+      <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-gray-400">AI Confidence</p>
+            <p class="text-2xl font-bold text-white">{format_percentage(@real_time_metrics.ai_confidence_score)}</p>
+          </div>
+          <.icon name="heroicons:cpu-chip" class="w-8 h-8 text-indigo-400" />
+        </div>
+        <div class="mt-4 flex items-center text-sm">
+          <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse mr-2"></div>
+          <span class="text-green-400">Optimal Performance</span>
+        </div>
+      </div>
+    </div>
+    
+<!-- Active Campaigns -->
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+      <h2 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
+        <.icon name="heroicons:megaphone" class="w-6 h-6 text-indigo-400" /> Active AI Campaigns
+      </h2>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <%= for campaign <- @active_campaigns do %>
+          <div class="bg-gray-800 border border-gray-700 rounded-lg p-4">
+            <div class="flex items-start justify-between">
+              <div>
+                <h3 class="font-medium text-white">{campaign.name}</h3>
+                <p class="text-sm text-gray-400 capitalize">{campaign.type |> String.replace("_", " ")}</p>
+              </div>
+              <span class={[
+                "inline-flex items-center px-2 py-1 rounded-full text-xs font-medium",
+                if(campaign.status == "active", do: "bg-green-900 text-green-300", else: "bg-gray-700 text-gray-300")
+              ]}>
+                {campaign.status}
+              </span>
+            </div>
+            <div class="mt-4 space-y-2">
+              <div class="flex justify-between text-sm">
+                <span class="text-gray-400">Targets:</span>
+                <span class="text-white">{campaign.prospects_targeted}</span>
+              </div>
+              <div class="flex justify-between text-sm">
+                <span class="text-gray-400">Response Rate:</span>
+                <span class="text-green-400">{format_percentage(campaign.response_rate)}</span>
+              </div>
+              <div class="flex justify-between text-sm">
+                <span class="text-gray-400">Meetings:</span>
+                <span class="text-blue-400">{campaign.meetings_booked}</span>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+    
+<!-- Fortune 500 Pipeline Overview -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+        <h2 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
+          <.icon name="heroicons:building-office" class="w-6 h-6 text-purple-400" /> Fortune 500 Pipeline
+        </h2>
+        <div class="space-y-4">
+          <div class="flex justify-between items-center">
+            <span class="text-gray-400">Total Opportunities</span>
+            <span class="text-xl font-bold text-white">{@fortune_500_pipeline.total_opportunities}</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-gray-400">Total Value</span>
+            <span class="text-xl font-bold text-green-400">${format_currency(@fortune_500_pipeline.total_value)}</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-gray-400">Weighted Value</span>
+            <span class="text-lg font-medium text-blue-400">
+              ${format_currency(@fortune_500_pipeline.weighted_value)}
+            </span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-gray-400">Success Probability</span>
+            <span class="text-lg font-medium text-purple-400">
+              {format_percentage(@fortune_500_pipeline.success_probability)}
+            </span>
+          </div>
+        </div>
+        <button
+          phx-click="generate_fortune_500_pipeline"
+          class="mt-6 w-full inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-colors"
+        >
+          <.icon name="heroicons:building-office" class="w-4 h-4 mr-2" /> Generate New Pipeline
+        </button>
+      </div>
+      
+<!-- AI Insights -->
+      <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+        <h2 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
+          <.icon name="heroicons:light-bulb" class="w-6 h-6 text-yellow-400" /> AI Insights
+        </h2>
+        <div class="space-y-4">
+          <div class="flex items-start gap-3">
+            <div class="w-2 h-2 bg-green-400 rounded-full mt-2 flex-shrink-0"></div>
+            <div>
+              <p class="text-sm text-gray-300">Pipeline Health</p>
+              <p class="text-lg font-medium text-green-400 capitalize">{@ai_insights.pipeline_health}</p>
+            </div>
+          </div>
+          <div class="border-t border-gray-800 pt-4">
+            <h3 class="text-sm font-medium text-white mb-3">Optimization Opportunities</h3>
+            <div class="space-y-2">
+              <%= for opportunity <- Enum.take(@ai_insights.optimization_opportunities, 3) do %>
+                <div class="flex items-start gap-2">
+                  <.icon name="heroicons:arrow-trending-up" class="w-4 h-4 text-blue-400 mt-0.5 flex-shrink-0" />
+                  <p class="text-xs text-gray-300">{opportunity}</p>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<!-- Lead Generation Section -->
+<%= if @live_action == :lead_generation do %>
+  <div class="space-y-8">
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+      <h2 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+        <.icon name="heroicons:users" class="w-8 h-8 text-indigo-400" /> Autonomous Lead Generation
+      </h2>
+      <p class="text-gray-300 mb-8">
+        Deploy AI-powered prospect identification and qualification that exceeds human capacity.
+      </p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Generation Controls -->
+        <div class="space-y-6">
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">Target Quantity</label>
+            <form phx-submit="execute_lead_generation">
+              <div class="flex gap-3">
+                <input
+                  name="target_quantity"
+                  type="number"
+                  value="100"
+                  min="10"
+                  max="1000"
+                  step="10"
+                  class="flex-1 bg-gray-800 border border-gray-700 rounded-md px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+                <button
+                  type="submit"
+                  disabled={@lead_generation_status == :executing}
+                  class={[
+                    "px-6 py-2 rounded-md font-medium transition-colors flex items-center gap-2",
+                    if(@lead_generation_status == :executing,
+                      do: "bg-gray-600 text-gray-400 cursor-not-allowed",
+                      else: "bg-indigo-600 text-white hover:bg-indigo-700"
+                    )
+                  ]}
+                >
+                  <%= if @lead_generation_status == :executing do %>
+                    <.icon name="heroicons:arrow-path" class="w-4 h-4 animate-spin" /> Generating...
+                  <% else %>
+                    <.icon name="heroicons:rocket-launch" class="w-4 h-4" /> Execute
+                  <% end %>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="bg-gray-800 border border-gray-700 rounded-lg p-4">
+            <h3 class="font-medium text-white mb-3">Target Profile</h3>
+            <div class="space-y-2 text-sm">
+              <div class="flex justify-between">
+                <span class="text-gray-400">Industry:</span>
+                <span class="text-white">Cybersecurity</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-400">Company Size:</span>
+                <span class="text-white">Enterprise</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-400">Revenue:</span>
+                <span class="text-white">$1B+</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-400">Decision Makers:</span>
+                <span class="text-white">CISO, CTO, CEO</span>
+              </div>
+            </div>
+          </div>
+
+          <div class={[
+            "p-4 rounded-lg border",
+            case @lead_generation_status do
+              :executing -> "bg-blue-900/20 border-blue-800 text-blue-300"
+              :complete -> "bg-green-900/20 border-green-800 text-green-300"
+              :failed -> "bg-red-900/20 border-red-800 text-red-300"
+              _ -> "bg-gray-800 border-gray-700 text-gray-400"
+            end
+          ]}>
+            <div class="flex items-center gap-2">
+              <div class={[
+                "w-2 h-2 rounded-full",
+                case @lead_generation_status do
+                  :executing -> "bg-blue-400 animate-pulse"
+                  :complete -> "bg-green-400"
+                  :failed -> "bg-red-400"
+                  _ -> "bg-gray-400"
+                end
+              ]}>
+              </div>
+              <span class="font-medium">
+                <%= case @lead_generation_status do %>
+                  <% :executing -> %>
+                    Executing AI lead generation...
+                  <% :complete -> %>
+                    Generation completed successfully
+                  <% :failed -> %>
+                    Generation failed
+                  <% _ -> %>
+                    Ready to generate leads
+                <% end %>
+              </span>
+            </div>
+          </div>
+        </div>
+        
+<!-- Results Display -->
+        <div class="space-y-6">
+          <%= if assigns[:latest_generation_results] do %>
+            <div class="bg-green-900/20 border border-green-800 rounded-lg p-6">
+              <h3 class="font-bold text-green-300 mb-4 flex items-center gap-2">
+                <.icon name="heroicons:check-circle" class="w-5 h-5" /> Latest Results
+              </h3>
+              <div class="space-y-3">
+                <div class="flex justify-between">
+                  <span class="text-gray-300">Prospects Generated:</span>
+                  <span class="text-white font-medium">{length(@latest_generation_results.prospects)}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-gray-300">Confidence Score:</span>
+                  <span class="text-green-400 font-medium">
+                    {format_percentage(@latest_generation_results.confidence_score)}
+                  </span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-gray-300">Projected Pipeline:</span>
+                  <span class="text-blue-400 font-medium">
+                    ${format_currency(@latest_generation_results.projected_pipeline.total_value)}
+                  </span>
+                </div>
+              </div>
+            </div>
+          <% end %>
+
+          <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
+            <h3 class="font-medium text-white mb-4">Generation Performance</h3>
+            <div class="space-y-4">
+              <div>
+                <div class="flex justify-between text-sm mb-1">
+                  <span class="text-gray-400">Today's Leads</span>
+                  <span class="text-white">47/100</span>
+                </div>
+                <div class="w-full bg-gray-700 rounded-full h-2">
+                  <div class="bg-indigo-600 h-2 rounded-full" style="width: 47%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-sm mb-1">
+                  <span class="text-gray-400">Quality Score</span>
+                  <span class="text-white">89%</span>
+                </div>
+                <div class="w-full bg-gray-700 rounded-full h-2">
+                  <div class="bg-green-600 h-2 rounded-full" style="width: 89%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<!-- Deal Acceleration Section -->
+<%= if @live_action == :deal_acceleration do %>
+  <div class="space-y-8">
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+      <h2 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+        <.icon name="heroicons:bolt" class="w-8 h-8 text-yellow-400" /> Breakthrough Deal Acceleration
+      </h2>
+      <p class="text-gray-300 mb-8">Accelerate deal velocity by 75% through AI-augmented progression strategies.</p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="space-y-6">
+          <!-- Active Deals -->
+          <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
+            <h3 class="font-bold text-white mb-4">Active Deals for Acceleration</h3>
+            <div class="space-y-3">
+              <%= for deal_id <- ["deal_001", "deal_002", "deal_003"] do %>
+                <div class="flex items-center justify-between p-3 bg-gray-700 rounded-lg">
+                  <div>
+                    <p class="font-medium text-white">Deal {deal_id}</p>
+                    <p class="text-sm text-gray-400">Enterprise Security Platform</p>
+                  </div>
+                  <button
+                    phx-click="accelerate_deal"
+                    phx-value-deal_id={deal_id}
+                    class="px-3 py-1 bg-yellow-600 text-white text-sm rounded hover:bg-yellow-700 transition-colors"
+                  >
+                    Accelerate
+                  </button>
+                </div>
+              <% end %>
+            </div>
+          </div>
+
+          <div class={[
+            "p-4 rounded-lg border",
+            case @deal_acceleration_status do
+              :executing -> "bg-yellow-900/20 border-yellow-800 text-yellow-300"
+              :complete -> "bg-green-900/20 border-green-800 text-green-300"
+              :failed -> "bg-red-900/20 border-red-800 text-red-300"
+              _ -> "bg-gray-800 border-gray-700 text-gray-400"
+            end
+          ]}>
+            <div class="flex items-center gap-2">
+              <div class={[
+                "w-2 h-2 rounded-full",
+                case @deal_acceleration_status do
+                  :executing -> "bg-yellow-400 animate-pulse"
+                  :complete -> "bg-green-400"
+                  :failed -> "bg-red-400"
+                  _ -> "bg-gray-400"
+                end
+              ]}>
+              </div>
+              <span class="font-medium">
+                <%= case @deal_acceleration_status do %>
+                  <% :executing -> %>
+                    Executing breakthrough acceleration...
+                  <% :complete -> %>
+                    Acceleration completed successfully
+                  <% :failed -> %>
+                    Acceleration failed
+                  <% _ -> %>
+                    Ready to accelerate deals
+                <% end %>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <!-- Acceleration Metrics -->
+          <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
+            <h3 class="font-medium text-white mb-4">Acceleration Performance</h3>
+            <div class="space-y-4">
+              <div class="flex justify-between">
+                <span class="text-gray-400">Average Acceleration:</span>
+                <span class="text-green-400 font-medium">47% faster</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-400">Success Rate:</span>
+                <span class="text-green-400 font-medium">84%</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-400">Deals Accelerated Today:</span>
+                <span class="text-white font-medium">3</span>
+              </div>
+            </div>
+          </div>
+          
+<!-- Acceleration Strategies -->
+          <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
+            <h3 class="font-medium text-white mb-4">Active Strategies</h3>
+            <div class="space-y-3">
+              <div class="flex items-center gap-3">
+                <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                <span class="text-gray-300 text-sm">Executive sponsor engagement</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-2 h-2 bg-blue-400 rounded-full"></div>
+                <span class="text-gray-300 text-sm">Technical deep-dive acceleration</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-2 h-2 bg-purple-400 rounded-full"></div>
+                <span class="text-gray-300 text-sm">Competitive differentiation</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-2 h-2 bg-yellow-400 rounded-full"></div>
+                <span class="text-gray-300 text-sm">Urgency creation through value</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<!-- Fortune 500 Section -->
+<%= if @live_action == :fortune_500 do %>
+  <div class="space-y-8">
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+      <h2 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+        <.icon name="heroicons:building-office" class="w-8 h-8 text-purple-400" /> Fortune 500 Customer Acquisition
+      </h2>
+      <p class="text-gray-300 mb-8">
+        Target Fortune 500 prospects with enterprise-grade intelligence and executive-level engagement strategies.
+      </p>
+      
+<!-- Top Opportunities -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="space-y-6">
+          <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
+            <h3 class="font-bold text-white mb-4">Top Fortune 500 Opportunities</h3>
+            <div class="space-y-4">
+              <%= for opportunity <- @fortune_500_pipeline.top_opportunities do %>
+                <div class="border border-gray-600 rounded-lg p-4">
+                  <div class="flex items-start justify-between">
+                    <div>
+                      <h4 class="font-medium text-white">{opportunity.company}</h4>
+                      <p class="text-sm text-gray-400 capitalize">{opportunity.stage |> String.replace("_", " ")}</p>
+                    </div>
+                    <div class="text-right">
+                      <p class="font-medium text-green-400">${format_currency(opportunity.value)}</p>
+                      <p class="text-sm text-blue-400">{format_percentage(opportunity.probability)}</p>
+                    </div>
+                  </div>
+                  <div class="mt-3">
+                    <div class="w-full bg-gray-700 rounded-full h-1.5">
+                      <div
+                        class="bg-purple-600 h-1.5 rounded-full"
+                        style={"width: #{opportunity.probability * 100}%"}
+                      >
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <!-- Pipeline Summary -->
+          <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
+            <h3 class="font-bold text-white mb-4">Pipeline Summary</h3>
+            <div class="space-y-4">
+              <div class="flex justify-between">
+                <span class="text-gray-400">Total Opportunities:</span>
+                <span class="text-white font-medium">{@fortune_500_pipeline.total_opportunities}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-400">Total Value:</span>
+                <span class="text-green-400 font-medium">${format_currency(@fortune_500_pipeline.total_value)}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-400">Weighted Value:</span>
+                <span class="text-blue-400 font-medium">${format_currency(@fortune_500_pipeline.weighted_value)}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-400">Average Deal Size:</span>
+                <span class="text-purple-400 font-medium">
+                  ${format_currency(@fortune_500_pipeline.average_deal_size)}
+                </span>
+              </div>
+            </div>
+          </div>
+          
+<!-- Generation Control -->
+          <div class="bg-gradient-to-r from-purple-900/50 to-blue-900/50 border border-purple-700 rounded-lg p-6">
+            <h3 class="font-bold text-white mb-4">Generate New Pipeline</h3>
+            <p class="text-gray-300 mb-4 text-sm">
+              Deploy advanced Fortune 500 targeting with executive intelligence gathering.
+            </p>
+            <button
+              phx-click="generate_fortune_500_pipeline"
+              class="w-full inline-flex items-center justify-center px-4 py-3 border border-transparent text-sm font-medium rounded-md text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-colors"
+            >
+              <.icon name="heroicons:building-office" class="w-5 h-5 mr-2" /> Generate Fortune 500 Pipeline
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<!-- Analytics Section -->
+<%= if @live_action == :analytics do %>
+  <div class="space-y-8">
+    <!-- Performance Metrics -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+        <h3 class="font-bold text-white mb-4">Pipeline Analytics</h3>
+        <div class="space-y-4">
+          <div class="flex justify-between">
+            <span class="text-gray-400">Total Value:</span>
+            <span class="text-green-400">
+              ${format_currency(@performance_analytics.performance_metrics.pipeline.total_value)}
+            </span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-400">Opportunities:</span>
+            <span class="text-white">
+              {@performance_analytics.performance_metrics.pipeline.qualified_opportunities}
+            </span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-400">Avg Deal Size:</span>
+            <span class="text-blue-400">
+              ${format_currency(@performance_analytics.performance_metrics.pipeline.average_deal_size)}
+            </span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-400">Velocity:</span>
+            <span class="text-purple-400">{@performance_analytics.performance_metrics.pipeline.velocity}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+        <h3 class="font-bold text-white mb-4">Conversion Rates</h3>
+        <div class="space-y-4">
+          <div>
+            <div class="flex justify-between text-sm mb-1">
+              <span class="text-gray-400">Lead to Opportunity</span>
+              <span class="text-white">
+                {format_percentage(@performance_analytics.performance_metrics.conversion_rates.lead_to_opportunity)}
+              </span>
+            </div>
+            <div class="w-full bg-gray-700 rounded-full h-2">
+              <div
+                class="bg-blue-600 h-2 rounded-full"
+                style={"width: #{@performance_analytics.performance_metrics.conversion_rates.lead_to_opportunity * 100}%"}
+              >
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-sm mb-1">
+              <span class="text-gray-400">Opportunity to Close</span>
+              <span class="text-white">
+                {format_percentage(
+                  @performance_analytics.performance_metrics.conversion_rates.opportunity_to_closed_won
+                )}
+              </span>
+            </div>
+            <div class="w-full bg-gray-700 rounded-full h-2">
+              <div
+                class="bg-green-600 h-2 rounded-full"
+                style={"width: #{@performance_analytics.performance_metrics.conversion_rates.opportunity_to_closed_won * 100}%"}
+              >
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-sm mb-1">
+              <span class="text-gray-400">Overall Conversion</span>
+              <span class="text-white">
+                {format_percentage(@performance_analytics.performance_metrics.conversion_rates.overall_conversion)}
+              </span>
+            </div>
+            <div class="w-full bg-gray-700 rounded-full h-2">
+              <div
+                class="bg-purple-600 h-2 rounded-full"
+                style={"width: #{@performance_analytics.performance_metrics.conversion_rates.overall_conversion * 100}%"}
+              >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+        <h3 class="font-bold text-white mb-4">Revenue Metrics</h3>
+        <div class="space-y-4">
+          <div class="flex justify-between">
+            <span class="text-gray-400">Monthly New Revenue:</span>
+            <span class="text-green-400">
+              ${format_currency(@performance_analytics.performance_metrics.revenue_metrics.monthly_new_revenue)}
+            </span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-400">Growth Rate:</span>
+            <span class="text-green-400">
+              {format_percentage(@performance_analytics.performance_metrics.revenue_metrics.quarterly_growth_rate)}
+            </span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-400">CAC:</span>
+            <span class="text-blue-400">
+              ${format_currency(@performance_analytics.performance_metrics.revenue_metrics.customer_acquisition_cost)}
+            </span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-400">LTV:</span>
+            <span class="text-purple-400">
+              ${format_currency(@performance_analytics.performance_metrics.revenue_metrics.lifetime_value)}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+<!-- AI Optimization Recommendations -->
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+      <h2 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
+        <.icon name="heroicons:light-bulb" class="w-6 h-6 text-yellow-400" /> AI Optimization Recommendations
+      </h2>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <%= for recommendation <- @optimization_recommendations do %>
+          <div class="bg-gray-800 border border-gray-700 rounded-lg p-4">
+            <div class="flex items-start justify-between mb-3">
+              <h3 class="font-medium text-white capitalize">{recommendation.category |> String.replace("_", " ")}</h3>
+              <span class={[
+                "inline-flex items-center px-2 py-1 rounded-full text-xs font-medium",
+                case recommendation.impact do
+                  :high -> "bg-green-900 text-green-300"
+                  :medium -> "bg-yellow-900 text-yellow-300"
+                  :low -> "bg-gray-700 text-gray-300"
+                end
+              ]}>
+                {recommendation.impact} impact
+              </span>
+            </div>
+            <p class="text-gray-300 text-sm mb-4">{recommendation.recommendation}</p>
+            <div class="flex justify-between text-xs text-gray-400">
+              <span>Effort: {recommendation.effort}</span>
+              <span>Timeline: {recommendation.timeline}</span>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+<% end %>

@@ -1,0 +1,1 @@
+../../.aiad/commands/eliminate-unsafe-access.cmd.md

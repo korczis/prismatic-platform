@@ -1,0 +1,105 @@
+# Backup & Recovery Simulator
+
+<!-- livebook:{"app_settings":{"access_type":"public","auto_shutdown_ms":5000,"slug":"backup-recovery"},"persist_outputs":true} -->
+
+**Domain**: Storage & Data | **Difficulty**: Expert | **Interactive Features**: Backup planning, recovery testing, RTO/RPO analysis
+**Use Case**: Simulate backup strategies and test recovery procedures | **Estimated Time**: 30-40 minutes
+
+## Setup
+
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+## Backup Configuration
+
+```elixir
+strategy = Kino.Input.select("Backup Strategy", [
+  {"Full + Incremental", :full_incr}, {"Continuous WAL", :wal}, {"Snapshot", :snapshot},
+  {"Multi-Site Replication", :multi_site}
+], default: :full_incr)
+
+rpo_target = Kino.Input.select("RPO Target", [
+  {"0 (Zero Data Loss)", 0}, {"5 minutes", 5}, {"1 hour", 60}, {"24 hours", 1440}
+], default: 5)
+
+rto_target = Kino.Input.select("RTO Target", [
+  {"1 minute", 1}, {"15 minutes", 15}, {"1 hour", 60}, {"4 hours", 240}
+], default: 15)
+
+data_size_gb = Kino.Input.range("Database Size (GB)", min: 1, max: 500, step: 10, default: 50)
+
+Kino.Layout.grid([[strategy, data_size_gb], [rpo_target, rto_target]], columns: 2)
+```
+
+## Recovery Simulation
+
+```elixir
+simulate_backup = Kino.Control.button("Simulate Backup")
+test_recovery = Kino.Control.button("Test Recovery")
+disaster_sim = Kino.Control.button("Disaster Simulation")
+
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+recovery_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Recovery Progress",
+  "width" => 650, "height" => 250,
+  "mark" => %{"type" => "line", "point" => true, "color" => "#10B981"},
+  "encoding" => %{
+    "x" => %{"field" => "elapsed_sec", "type" => "quantitative", "title" => "Elapsed (sec)"},
+    "y" => %{"field" => "percent", "type" => "quantitative", "title" => "Recovery (%)"}
+  }
+})
+
+Kino.Layout.grid([[simulate_backup, test_recovery, disaster_sim], [status], [recovery_chart], [results_frame]], columns: 3)
+```
+
+```elixir
+Kino.listen(test_recovery, fn _event ->
+  size = Kino.Input.read(data_size_gb)
+  Kino.Frame.render(status, Kino.Markdown.new("**TESTING RECOVERY** for #{size}GB database..."))
+
+  Enum.each(1..20, fn step ->
+    pct = min(100, step * 5 + :rand.uniform(3))
+    Kino.VegaLite.push(recovery_chart, %{elapsed_sec: step * 3, percent: pct})
+    Process.sleep(200)
+  end)
+
+  recovery_time = round(size * 0.3 + :rand.uniform(30))
+  rto = Kino.Input.read(rto_target)
+
+  report = %{
+    database_size_gb: size, recovery_time_sec: recovery_time,
+    rto_target_min: rto, rto_met: recovery_time / 60 <= rto,
+    data_verified: true, integrity_check: "PASSED",
+    tables_recovered: 45, indexes_rebuilt: 23
+  }
+
+  Kino.Frame.render(status, Kino.Markdown.new("**RECOVERY #{if report.rto_met, do: "SUCCESS", else: "EXCEEDED RTO"}** - #{recovery_time}s"))
+  Kino.Frame.render(results_frame, Kino.Tree.new(report))
+end)
+
+Kino.listen(disaster_sim, fn _event ->
+  scenarios = [
+    %{scenario: "Disk Failure", probability: "Medium", impact: "High", recovery: "15 min", data_loss: "< 5 min"},
+    %{scenario: "Datacenter Outage", probability: "Low", impact: "Critical", recovery: "2 hours", data_loss: "< 1 min"},
+    %{scenario: "Corruption", probability: "Low", impact: "High", recovery: "30 min", data_loss: "Point-in-time"},
+    %{scenario: "Human Error (DROP)", probability: "Medium", impact: "Critical", recovery: "45 min", data_loss: "< 5 min"}
+  ]
+  Kino.Frame.render(results_frame, Kino.DataTable.new(scenarios, name: "Disaster Scenarios"))
+end)
+
+:ok
+```
+
+## Related Resources
+
+- [PostgreSQL Analytics](04_postgresql_analytics.livemd) | [Data Pipeline](09_data_pipeline_monitor.livemd)
+- **Academy**: Disaster Recovery Planning | High Availability Architecture
+- **Glossary**: RPO, RTO, WAL, Point-in-Time Recovery, Replication
+
+---
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

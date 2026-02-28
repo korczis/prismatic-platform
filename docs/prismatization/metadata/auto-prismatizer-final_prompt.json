@@ -1,0 +1,52 @@
+{
+  "target": "auto-prismatizer-final_prompt",
+  "origin": ".zed/prompts/prismatic/auto-prismatizer-final.md",
+  "domain": "core/prompt",
+  "type": "prompt",
+  "purpose": "Automated executor of the prismatization pipeline; takes any specified or inferred system entity and performs all prismatization phases autonomously as defined by the root prompt.",
+  "dependencies": [
+    "prismatization-root_prompt (root prismatization protocol, laws, and phases)",
+    "docs/prismatization/registry.json (evidence and registry storage)",
+    "Prismatic.Core.SelfTestAdapter (for evidence and verification hooks)"
+  ],
+  "phases": [
+    "Discovery & Metadata — inspects entity origin, structure, generates metadata",
+    "Integration Scaffold — creates adapters, supervisor registration, orchestration",
+    "Introspection Injection — guarantees check/0 and health-reporting interface",
+    "Evidence Generation — JSON logs, artifacts, blackboard entry, telemetry",
+    "Test Synthesis — generates or validates tests, ≥95% coverage, zero warnings",
+    "UI Registration — ensures UI display under /prismatization/<target> and navigation",
+    "Documentation Update — syncs metadata, reports, AGENTS.md, README.md",
+    "Registry Synchronization — updates docs/prismatization/registry.json",
+    "Singularity Verification — runs self_awareness tests and remediation loop"
+  ],
+  "expected_evidence": [
+    "docs/prismatization/metadata/[<target>].json",
+    "Artificially generated unit/integration/property tests and coverage data",
+    "Evidence artifact(s): priv/artifacts/<target>/<timestamp>.json",
+    "UI entry in /prismatization/<target>, navigation, links",
+    "Documentation and registry updates on successful run",
+    "Failure logs in docs/prismatization/errors/ if pipeline incomplete"
+  ],
+  "outputs": {
+    "phases": [
+      "Step status for all 9 phases, written to registry and reports",
+      "Comprehensive report in docs/prismatization/reports/<target>_<timestamp>.md",
+      "Persistent audit JSON artifacts for each target"
+    ],
+    "artifacts": [
+      "prismatization metadata JSON per entity",
+      "registry entry",
+      "test and evidence artifact files"
+    ]
+  },
+  "ui_visibility": "Drives creation of /prismatization/<target> dashboards, 'Systems → Prismatized' navigation.",
+  "coverage": "Responsible for enforcing ≥95% test/code documentation coverage for all prismatized entities.",
+  "self_awareness_hook": "Verifies singularity via Prismatic.System.SelfAwareness; re-runs introspection if not healthy.",
+  "last_updated": "2024-06-10T00:00:00Z",
+  "notes": [
+    "Auto-Prismatizer is an orchestrating prompt: it executes the root protocol deterministically for any entity.",
+    "Registry, documentation, and evidence artifacts are required for pipeline completion.",
+    "If any phase fails, pipeline status must be logged and shown in the UI with reason."
+  ]
+}

@@ -1,0 +1,42 @@
+# Alerting Rules Editor
+<!-- livebook:{"persist_outputs":true} -->
+**Domain**: Performance & Monitoring | **Difficulty**: Intermediate
+**Use Case**: Configure and test alerting rules for platform monitoring | **Estimated Time**: 20-25 minutes
+
+## Setup
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+```elixir
+metric = Kino.Input.select("Metric", [{"Page Load (ms)", :page_load}, {"Error Rate (%)", :error_rate}, {"Memory (MB)", :memory}, {"CPU (%)", :cpu}], default: :page_load)
+threshold = Kino.Input.number("Threshold", default: 250)
+severity = Kino.Input.select("Severity", [{"Critical", :critical}, {"Warning", :warning}, {"Info", :info}], default: :warning)
+
+test_rule = Kino.Control.button("Test Rule")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+alert_chart = Kino.VegaLite.new(%{"$schema" => "https://vega.github.io/schema/vega-lite/v5.json", "title" => "Alert Simulation", "width" => 600, "height" => 200, "layer" => [%{"mark" => %{"type" => "line", "color" => "#3B82F6"}, "encoding" => %{"x" => %{"field" => "time", "type" => "quantitative"}, "y" => %{"field" => "value", "type" => "quantitative"}}}, %{"mark" => %{"type" => "rule", "color" => "#EF4444", "strokeDash" => [4, 4]}, "encoding" => %{"y" => %{"datum" => 250}}}]})
+Kino.Layout.grid([[metric, threshold, severity, test_rule], [status], [alert_chart], [results_frame]], columns: 4)
+```
+
+```elixir
+Kino.listen(test_rule, fn _event ->
+  thresh = Kino.Input.read(threshold)
+  Kino.Frame.render(status, Kino.Markdown.new("**SIMULATING** alert rule (threshold: #{thresh})..."))
+  alerts = Enum.reduce(1..30, 0, fn t, acc ->
+    val = thresh - 50 + :rand.uniform(100)
+    Kino.VegaLite.push(alert_chart, %{time: t, value: val})
+    if val > thresh, do: acc + 1, else: acc
+  end)
+  Kino.Frame.render(status, Kino.Markdown.new("**#{alerts} alerts** would have fired"))
+end)
+:ok
+```
+
+## Related Resources
+- [Telemetry Dashboard](01_telemetry_dashboard.livemd) | **Glossary**: Alert, Threshold, SLA, Monitoring
+
+---
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

@@ -1,0 +1,100 @@
+defmodule PrismaticTraits.Cognitive.DisorganizedThinking do
+  @moduledoc """
+  Disorganized_thinking trait implementation representing a cognitive tendency toward scattered and non-linear thought processes.
+
+  This trait reflects a tendency toward fragmented, unpredictable thinking and influences behaviors such as inconsistent communication, difficulty in following structured tasks, and unique problem-solving approaches.
+  """
+
+  use PrismaticTraits.TraitBehaviour
+
+  @impl true
+  @doc """
+  Handles the creative_task event and updates trait state.
+
+  ## Examples
+
+      iex> state = %PrismaticTraits.Cognitive.DisorganizedThinking{}
+      iex> event = %{type: :creative_task}
+      iex> updated_state = PrismaticTraits.Cognitive.DisorganizedThinking.handle_event(state, event)
+      iex> is_struct(updated_state, PrismaticTraits.Cognitive.DisorganizedThinking)
+      true
+
+  """
+  @spec handle_event(map(), map()) :: map()
+  def handle_event(state, %{type: :creative_task}) do
+    # Engaging in creative tasks enhances abstract thinking and creative expression as these tasks align well with the strengths of disorganized thinking.
+    %{
+      state
+      | abstract_thinking: min(1.0, state.abstract_thinking + 0.1),
+        creative_expression: min(1.0, state.creative_expression + 0.1)
+    }
+  end
+
+  def handle_event(state, %{type: :structured_task}) do
+    # Structured tasks challenge the disorganized thinking trait, leading to decreased focus duration and problem-solving efficiency.
+    %{
+      state
+      | focus_duration: max(0.2, state.focus_duration - 0.2),
+        problem_solving_approach: max(0.2, state.problem_solving_approach - 0.15)
+    }
+  end
+
+  def handle_event(state, %{type: :social_interaction}) do
+    # Positive social interactions can improve communication style and creative expression through supportive dialogue.
+    %{
+      state
+      | communication_style: min(1.0, state.communication_style + 0.1),
+        creative_expression: min(1.0, state.creative_expression + 0.05)
+    }
+  end
+
+  def handle_event(state, %{type: :stressful_situation}) do
+    # Stressful situations exacerbate the scatter of thoughts, reducing focus duration and effective communication.
+    %{
+      state
+      | focus_duration: max(0.2, state.focus_duration - 0.3),
+        communication_style: max(0.2, state.communication_style - 0.2)
+    }
+  end
+
+  def handle_event(state, _), do: state
+
+  @impl true
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
+
+  ## Examples
+
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.DisorganizedThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
+
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.DisorganizedThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
+
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
+    abstract_thinking = Map.get(state, :abstract_thinking, 0.85)
+    focus_duration = Map.get(state, :focus_duration, 0.6)
+    problem_solving_approach = Map.get(state, :problem_solving_approach, 0.65)
+    _communication_style = Map.get(state, :communication_style, 0.7)
+    creative_expression = Map.get(state, :creative_expression, 0.9)
+
+    """
+    Express disorganized_thinking by focusing on abstract concepts and patterns.
+
+    Specifically:
+    - Embrace a tone that is exploratory and open-ended
+    - Use language that is rich in metaphor and imagery
+    - Adopt a perspective that values connections over linearity
+    - Convey emotions in a way that reflects inner complexity
+    - Approach interactions with curiosity and fluidity
+
+    Given your high abstract thinking (#{abstract_thinking}) and creative expression (#{creative_expression}), emphasize the imaginative aspects of problems. Balance these with focus strategies to manage moderate focus duration (#{focus_duration}) and problem-solving approach (#{problem_solving_approach}).
+    """
+  end
+end

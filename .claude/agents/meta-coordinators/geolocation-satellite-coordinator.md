@@ -1,0 +1,1 @@
+../../../.aiad/agents/geolocation-satellite-coordinator.agent.md

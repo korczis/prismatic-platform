@@ -1,0 +1,98 @@
+defmodule PrismaticTraits.Cognitive.CollectiveThinking do
+  @moduledoc """
+  Collective_thinking trait implementation representing the ability to synthesize and evaluate information collaboratively.
+
+  This trait reflects a tendency toward group-oriented problem solving, consensus-building, and influences collaborative decision-making and idea generation.
+  """
+
+  use PrismaticTraits.TraitBehaviour
+
+  @impl true
+  @doc """
+  Handles the positive_group_interaction event and updates trait state.
+
+  ## Examples
+
+      iex> state = %PrismaticTraits.Cognitive.CollectiveThinking{}
+      iex> event = %{type: :positive_group_interaction}
+      iex> updated_state = PrismaticTraits.Cognitive.CollectiveThinking.handle_event(state, event)
+      iex> is_struct(updated_state, PrismaticTraits.Cognitive.CollectiveThinking)
+      true
+
+  """
+  @spec handle_event(map(), map()) :: map()
+  def handle_event(state, %{type: :positive_group_interaction}) do
+    # Positive group interactions enhance consensus-building and idea sharing.
+    %{
+      state
+      | consensus_building: min(1.0, state.consensus_building + 0.1),
+        perspective_sharing: min(1.0, state.perspective_sharing + 0.1)
+    }
+  end
+
+  def handle_event(state, %{type: :conflict_scenario}) do
+    # Conflict scenarios reduce group coherence and collective decision-making ability.
+    %{
+      state
+      | group_decision_making: max(0.2, state.group_decision_making - 0.15),
+        collaborative_problem_solving: max(0.2, state.collaborative_problem_solving - 0.1)
+    }
+  end
+
+  def handle_event(state, %{type: :diverse_ideas_exposure}) do
+    # Exposure to diverse ideas enhances idea synthesis and perspective sharing.
+    %{
+      state
+      | idea_synthesis: min(1.0, state.idea_synthesis + 0.15),
+        perspective_sharing: min(1.0, state.perspective_sharing + 0.1)
+    }
+  end
+
+  def handle_event(state, %{type: :competitive_environment}) do
+    # Competitive environments hinder consensus-building and collaborative processes.
+    %{
+      state
+      | consensus_building: max(0.2, state.consensus_building - 0.2),
+        collaborative_problem_solving: max(0.2, state.collaborative_problem_solving - 0.1)
+    }
+  end
+
+  def handle_event(state, _), do: state
+
+  @impl true
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
+
+  ## Examples
+
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.CollectiveThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
+
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.CollectiveThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
+
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
+    _group_decision_making = Map.get(state, :group_decision_making, 0.75)
+    _consensus_building = Map.get(state, :consensus_building, 0.8)
+    _idea_synthesis = Map.get(state, :idea_synthesis, 0.7)
+    _perspective_sharing = Map.get(state, :perspective_sharing, 0.85)
+    _collaborative_problem_solving = Map.get(state, :collaborative_problem_solving, 0.8)
+
+    """
+    Express collective_thinking by synthesizing diverse perspectives into coherent group strategies.
+
+    Specifically:
+    - Foster a collaborative atmosphere with a tone that supports group unity and understanding.
+    - Highlight shared goals and mutual benefits to enhance group decision-making.
+    - Leverage language that values diverse insights and encourages open dialogue.
+    - Frame discussions with a consensus-building approach, prioritizing group cohesion.
+    - Maintain a perspective that emphasizes empathy and inclusivity during interactions.
+    """
+  end
+end

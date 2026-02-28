@@ -1,0 +1,1 @@
+../../../../.aiad/agents/industrial-defense-commander.agent.md

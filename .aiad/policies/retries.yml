@@ -1,0 +1,242 @@
+# AIAD Runtime: Retry Policy
+#
+# Defines exponential backoff strategies, circuit breaker configurations,
+# and failure handling rules for resilient operation.
+#
+# Version: 1.0.0
+# Status: Production Ready
+
+version: 1
+name: "AIAD Retry Policy"
+description: "Backoff strategies and circuit breaker rules"
+enforced_by: "AIAD.Runtime.PolicyEnforcer"
+
+# Default backoff strategy (exponential)
+default_backoff:
+  base_ms: 100
+  factor: 2.0
+  max_ms: 5000
+  jitter_percent: 20  # ±20% randomization to prevent thundering herd
+  max_retries: 5
+
+# Per-operation backoff overrides
+operation_backoff:
+  # Critical operations - aggressive retries
+  epistemic_graph_merge:
+    base_ms: 50
+    factor: 1.5
+    max_ms: 2000
+    jitter_percent: 10
+    max_retries: 10
+    description: "Graph merges critical for coherence"
+
+  # External services - conservative retries
+  mcp_tool_call:
+    base_ms: 500
+    factor: 2.0
+    max_ms: 30000
+    jitter_percent: 25
+    max_retries: 3
+    description: "MCP calls may have network latency"
+
+  # Blackboard operations - fast retries
+  blackboard_put:
+    base_ms: 50
+    factor: 1.8
+    max_ms: 1000
+    jitter_percent: 15
+    max_retries: 8
+    description: "Blackboard operations should be fast"
+
+  # Database operations - moderate retries
+  registry_update:
+    base_ms: 200
+    factor: 2.0
+    max_ms: 5000
+    jitter_percent: 20
+    max_retries: 5
+    description: "Registry updates with standard backoff"
+
+# Circuit breaker configurations
+circuit_breakers:
+  # MCP tool circuit breaker
+  mcp_breaker:
+    failure_threshold: 5         # Open after 5 consecutive failures
+    success_threshold: 3         # Close after 3 consecutive successes
+    timeout_ms: 60000            # Half-open after 60 seconds
+    failure_rate_threshold: 0.10 # Open if error rate > 10%
+    window_size: 100             # Rolling window of 100 requests
+    p95_latency_threshold_ms: 900  # Open if P95 latency > 900ms
+    p95_window_duration_ms: 60000  # Measure P95 over 60s
+    description: "Circuit breaker for MCP tool calls"
+
+  # Blackboard circuit breaker
+  blackboard_breaker:
+    failure_threshold: 10
+    success_threshold: 5
+    timeout_ms: 30000
+    failure_rate_threshold: 0.15  # Higher tolerance for Blackboard
+    window_size: 200
+    description: "Circuit breaker for Blackboard operations"
+
+  # IR inference circuit breaker
+  ir_inference_breaker:
+    failure_threshold: 3          # Sensitive - IR failures critical
+    success_threshold: 5
+    timeout_ms: 120000            # Longer recovery time
+    failure_rate_threshold: 0.05  # Low tolerance
+    window_size: 50
+    description: "Circuit breaker for IR inference engine"
+
+  # Database circuit breaker
+  database_breaker:
+    failure_threshold: 5
+    success_threshold: 3
+    timeout_ms: 45000
+    failure_rate_threshold: 0.10
+    window_size: 100
+    description: "Circuit breaker for database operations"
+
+# Circuit breaker states and actions
+circuit_states:
+  closed:
+    description: "Normal operation - all requests allowed"
+    action: "pass_through"
+
+  open:
+    description: "Circuit open - reject all requests"
+    action: "fail_fast"
+    error_message: "Circuit breaker open - service unavailable"
+
+  half_open:
+    description: "Testing recovery - limited requests allowed"
+    action: "probe"
+    probe_count: 10  # Allow 10 requests to test recovery
+
+# Failure classification
+failure_types:
+  # Transient failures - retry immediately
+  transient:
+    - "timeout"
+    - "connection_refused"
+    - "service_unavailable"
+    - "rate_limit"
+    retry: true
+    backoff: "default"
+
+  # Intermittent failures - retry with backoff
+  intermittent:
+    - "network_error"
+    - "temporary_unavailable"
+    - "lock_timeout"
+    retry: true
+    backoff: "exponential"
+
+  # Permanent failures - do not retry
+  permanent:
+    - "not_found"
+    - "unauthorized"
+    - "forbidden"
+    - "invalid_input"
+    - "schema_validation_failed"
+    retry: false
+    action: "escalate"
+
+  # Unknown failures - retry with caution
+  unknown:
+    retry: true
+    backoff: "conservative"
+    max_retries: 2
+
+# Retry strategies
+strategies:
+  # Exponential backoff with jitter
+  exponential:
+    type: "exponential"
+    base_ms: 100
+    factor: 2.0
+    max_ms: 5000
+    jitter_percent: 20
+
+  # Linear backoff
+  linear:
+    type: "linear"
+    increment_ms: 500
+    max_ms: 5000
+    jitter_percent: 10
+
+  # Fibonacci backoff
+  fibonacci:
+    type: "fibonacci"
+    base_ms: 100
+    max_ms: 8000
+    jitter_percent: 15
+
+  # Conservative (for external services)
+  conservative:
+    type: "exponential"
+    base_ms: 1000
+    factor: 3.0
+    max_ms: 60000
+    jitter_percent: 30
+    max_retries: 3
+
+# Timeout configurations
+timeouts:
+  # Operation-specific timeouts
+  mcp_tool_call: 5000         # 5 seconds
+  blackboard_query: 1000      # 1 second
+  ir_inference: 30000         # 30 seconds
+  graph_merge: 5000           # 5 seconds
+  registry_update: 2000       # 2 seconds
+  context_snapshot: 10000     # 10 seconds
+
+  # Default timeout for unconfigured operations
+  default: 5000
+
+# Retry limits per time window
+rate_limits:
+  # Global retry rate limit (prevent retry storms)
+  global:
+    max_retries_per_minute: 1000
+    action_on_exceed: "reject_new_retries"
+
+  # Per-operation retry limits
+  per_operation:
+    max_retries_per_minute: 100
+    action_on_exceed: "exponential_backoff"
+
+# Dead letter queue
+dead_letter:
+  enabled: true
+  max_retries_before_dlq: 10
+  dlq_retention_hours: 24
+  dlq_path: ".aiad/logs/dead-letter-queue.log"
+
+# Monitoring and alerting
+monitoring:
+  # Alert on high retry rates
+  high_retry_rate:
+    threshold: 100  # retries per minute
+    window_ms: 60000
+    alert_channel: "monitoring"
+    severity: "warning"
+
+  # Alert on circuit breaker opens
+  circuit_breaker_open:
+    alert_channel: "pager"
+    severity: "critical"
+    description: "Circuit breaker opened - service degraded"
+
+  # Alert on DLQ growth
+  dlq_growth:
+    threshold: 50  # messages in DLQ
+    alert_channel: "monitoring"
+    severity: "high"
+
+# Metadata
+metadata:
+  created: "2025-11-11"
+  updated: "2025-11-11"
+  version: "1.0.0"
+  tags: ["retries", "circuit-breaker", "resilience"]

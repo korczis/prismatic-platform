@@ -1,0 +1,1 @@
+../../.aiad/commands/ma-start-dd.cmd.md

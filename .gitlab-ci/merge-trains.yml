@@ -1,0 +1,157 @@
+# =============================================================================
+# Merge Trains Configuration - Optimized MR Pipelines
+# =============================================================================
+# Enables GitLab merge trains for faster, safer merges
+# Reduces main branch instability by running tests on merged result
+#
+# REQUIREMENTS:
+#   - GitLab Premium or Ultimate
+#   - Protected branch with merge train enabled
+#
+# Authority: ARCHER SUPREME Infrastructure
+# Doctrine: NO MERCY, NO DOUBTS
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Merge Train Fast Check
+# -----------------------------------------------------------------------------
+# Lightweight validation for merge train pipelines
+# Runs only essential checks for fast feedback
+# -----------------------------------------------------------------------------
+merge_train:fast_check:
+  stage: quality
+  extends:
+    - .elixir_base
+    - .cache_deps_readonly
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
+  before_script:
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get
+  script:
+    - echo "=== MERGE TRAIN FAST CHECK ==="
+    - 'echo "Source: ${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME}"'
+    - 'echo "Target: ${CI_MERGE_REQUEST_TARGET_BRANCH_NAME}"'
+    - echo ""
+    # Fast compilation check
+    - mix compile --warnings-as-errors
+    # Fast format check
+    - mix format --check-formatted
+    # Fast credo (only refactoring opportunities, not readability)
+    - mix credo --strict --only refactoring_opportunities,warning,consistency || true
+    - echo "Fast check passed"
+  rules:
+    - if: '$CI_MERGE_REQUEST_EVENT_TYPE == "merge_train"'
+  timeout: 5 minutes
+
+# -----------------------------------------------------------------------------
+# Merge Train Full Validation
+# -----------------------------------------------------------------------------
+# Complete validation for merge train - runs in parallel with fast check
+# Includes all quality gates but optimized for speed
+# -----------------------------------------------------------------------------
+merge_train:full_validation:
+  stage: quality
+  extends:
+    - .elixir_base
+    - .cache_deps_readonly
+    - .services_database
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends git build-essential postgresql-client
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get
+    - mix ecto.create --quiet 2>/dev/null || true
+    - mix ecto.migrate --quiet 2>/dev/null || true
+  script:
+    - echo "=== MERGE TRAIN FULL VALIDATION ==="
+    - echo ""
+    # Run stale tests only (affected by changes)
+    - mix test --stale --max-failures 5
+    # Quality check
+    - mix check.precommit
+    - echo "Full validation passed"
+  rules:
+    - if: '$CI_MERGE_REQUEST_EVENT_TYPE == "merge_train"'
+  timeout: 15 minutes
+
+# -----------------------------------------------------------------------------
+# Merge Train Integration
+# -----------------------------------------------------------------------------
+# Integration tests for merge train - critical path only
+# -----------------------------------------------------------------------------
+merge_train:integration:
+  stage: test
+  extends:
+    - .elixir_base
+    - .cache_deps_readonly
+    - .services_database
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
+    - job: "merge_train:fast_check"
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends git build-essential postgresql-client
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get
+    - mix ecto.create --quiet 2>/dev/null || true
+    - mix ecto.migrate --quiet 2>/dev/null || true
+  script:
+    - echo "=== MERGE TRAIN INTEGRATION ==="
+    - echo ""
+    # Run only critical integration tests
+    - mix test --only integration --only critical --max-failures 3
+    - echo "Integration tests passed"
+  rules:
+    - if: '$CI_MERGE_REQUEST_EVENT_TYPE == "merge_train"'
+  timeout: 10 minutes
+  allow_failure: false
+
+# -----------------------------------------------------------------------------
+# Merge Train Gate
+# -----------------------------------------------------------------------------
+# Final gate before merge - all previous jobs must pass
+# -----------------------------------------------------------------------------
+merge_train:gate:
+  stage: verify
+  extends:
+    - .elixir_base
+  needs:
+    - job: "merge_train:fast_check"
+    - job: "merge_train:full_validation"
+    - job: "merge_train:integration"
+  script:
+    - echo "=== MERGE TRAIN GATE ==="
+    - echo ""
+    - echo "All merge train checks passed"
+    - echo "MR ${CI_MERGE_REQUEST_IID} is ready to merge"
+    - |
+      # Generate merge readiness report
+      cat > merge_readiness.json << EOF
+      {
+        "mr_iid": "${CI_MERGE_REQUEST_IID}",
+        "source_branch": "${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME}",
+        "target_branch": "${CI_MERGE_REQUEST_TARGET_BRANCH_NAME}",
+        "pipeline_id": "${CI_PIPELINE_ID}",
+        "commit_sha": "${CI_COMMIT_SHA}",
+        "ready_to_merge": true,
+        "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+      }
+      EOF
+      cat merge_readiness.json
+  artifacts:
+    paths:
+      - merge_readiness.json
+    expire_in: 1 day
+  rules:
+    - if: '$CI_MERGE_REQUEST_EVENT_TYPE == "merge_train"'
+  timeout: 2 minutes

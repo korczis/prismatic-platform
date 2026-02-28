@@ -1,0 +1,75 @@
+# Development Dockerfile for Prismatic Platform
+FROM elixir:1.19-alpine
+
+# Install system dependencies
+RUN apk add --no-cache \
+    build-base \
+    git \
+    nodejs \
+    npm \
+    postgresql-client \
+    curl \
+    inotify-tools \
+    bash
+
+# Set environment
+ENV MIX_ENV=dev
+
+# Create app directory
+WORKDIR /app
+
+# Install hex and rebar
+RUN mix local.hex --force && \
+    mix local.rebar --force
+
+# Copy mix files first (for better Docker layer caching)
+COPY mix.exs mix.lock ./
+COPY config/ ./config/
+COPY apps/prismatic/mix.exs ./apps/prismatic/
+COPY apps/prismatic_web/mix.exs ./apps/prismatic_web/
+COPY apps/prismatic_storage/mix.exs ./apps/prismatic_storage/
+COPY apps/prismatic_storage_ets/mix.exs ./apps/prismatic_storage_ets/
+
+# Install dependencies
+RUN mix deps.get
+
+# Copy package.json for npm dependencies
+COPY apps/prismatic_web/assets/package*.json ./apps/prismatic_web/assets/
+RUN cd apps/prismatic_web/assets && npm install
+
+# Copy the rest of the application
+COPY . .
+
+# Compile application
+RUN mix compile
+
+# Build assets
+RUN mix assets.setup
+RUN mix assets.build
+
+# Create start script
+RUN echo '#!/bin/bash\n\
+set -e\n\
+\n\
+echo "Waiting for database..."\n\
+while ! pg_isready -h $POSTGRES_HOST -p $POSTGRES_PORT -U $POSTGRES_USER; do\n\
+  sleep 1\n\
+done\n\
+echo "Database is ready!"\n\
+\n\
+echo "Running migrations..."\n\
+mix ecto.setup || mix ecto.migrate\n\
+\n\
+echo "Starting Phoenix server..."\n\
+exec mix phx.server\n\
+' > /app/start.sh && chmod +x /app/start.sh
+
+# Expose port
+EXPOSE 4000
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+  CMD curl -f http://localhost:4000/health || exit 1
+
+# Default command
+CMD ["/app/start.sh"]

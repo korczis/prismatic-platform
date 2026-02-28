@@ -1,0 +1,1 @@
+../../.aiad/commands/gitlab-mr.cmd.md

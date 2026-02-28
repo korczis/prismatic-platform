@@ -1,0 +1,1 @@
+../../.aiad/commands/intel-export.cmd.md

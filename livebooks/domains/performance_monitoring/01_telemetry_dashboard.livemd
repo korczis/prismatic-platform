@@ -1,0 +1,96 @@
+# Real-time Telemetry Dashboard
+
+<!-- livebook:{"app_settings":{"access_type":"public","auto_shutdown_ms":5000,"slug":"telemetry-dashboard"},"persist_outputs":true} -->
+
+**Domain**: Performance & Monitoring | **Difficulty**: Intermediate | **Interactive Features**: Live metrics, custom dashboards, alert configuration
+**Use Case**: Monitor Prismatic platform telemetry events in real-time | **Estimated Time**: 30-40 minutes
+
+## Setup
+
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+## Telemetry Monitor
+
+```elixir
+metric_type = Kino.Input.select("Metric Type", [{"All", :all}, {"HTTP Requests", :http}, {"Database", :db}, {"Agent Tasks", :agent}, {"Memory", :memory}], default: :all)
+refresh_rate = Kino.Input.select("Refresh Rate", [{"1 sec", 1000}, {"5 sec", 5000}, {"30 sec", 30000}], default: 5000)
+
+start_monitor = Kino.Control.button("Start Monitor")
+stop_monitor = Kino.Control.button("Stop")
+status = Kino.Frame.new()
+metrics_frame = Kino.Frame.new()
+
+req_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Request Rate & Latency",
+  "width" => 650, "height" => 250,
+  "mark" => %{"type" => "line", "point" => true},
+  "encoding" => %{
+    "x" => %{"field" => "time", "type" => "temporal"},
+    "y" => %{"field" => "value", "type" => "quantitative"},
+    "color" => %{"field" => "metric", "type" => "nominal"}
+  }
+})
+
+mem_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Memory Usage (MB)",
+  "width" => 650, "height" => 200,
+  "mark" => %{"type" => "area", "opacity" => 0.6, "color" => "#8B5CF6"},
+  "encoding" => %{
+    "x" => %{"field" => "time", "type" => "temporal"},
+    "y" => %{"field" => "mb", "type" => "quantitative"}
+  }
+})
+
+Kino.Layout.grid([[metric_type, refresh_rate, start_monitor, stop_monitor], [status], [req_chart], [mem_chart], [metrics_frame]], columns: 4)
+```
+
+```elixir
+running = Agent.start(fn -> false end) |> elem(1)
+
+Kino.listen(start_monitor, fn _event ->
+  Agent.update(running, fn _ -> true end)
+  rate = Kino.Input.read(refresh_rate)
+  Kino.Frame.render(status, Kino.Markdown.new("**MONITORING** (#{rate}ms refresh)..."))
+
+  Task.start(fn ->
+    for _ <- 1..30 do
+      if Agent.get(running, & &1) do
+        ts = DateTime.utc_now() |> DateTime.to_iso8601()
+        Kino.VegaLite.push(req_chart, %{time: ts, value: 50 + :rand.uniform(200), metric: "requests/sec"})
+        Kino.VegaLite.push(req_chart, %{time: ts, value: 10 + :rand.uniform(90), metric: "avg_latency_ms"})
+        Kino.VegaLite.push(mem_chart, %{time: ts, mb: 500 + :rand.uniform(300)})
+
+        metrics = [
+          %{metric: "CPU Usage", value: "#{20 + :rand.uniform(40)}%"},
+          %{metric: "Memory", value: "#{500 + :rand.uniform(300)} MB"},
+          %{metric: "Processes", value: "#{10000 + :rand.uniform(5000)}"},
+          %{metric: "Request Rate", value: "#{50 + :rand.uniform(200)}/sec"},
+          %{metric: "P99 Latency", value: "#{50 + :rand.uniform(150)}ms"}
+        ]
+        Kino.Frame.render(metrics_frame, Kino.DataTable.new(metrics, name: "Current Metrics"))
+        Process.sleep(rate)
+      end
+    end
+    Agent.update(running, fn _ -> false end)
+  end)
+end)
+
+Kino.listen(stop_monitor, fn _event ->
+  Agent.update(running, fn _ -> false end)
+  Kino.Frame.render(status, Kino.Markdown.new("**STOPPED**"))
+end)
+
+:ok
+```
+
+## Related Resources
+- **Academy**: Telemetry in Elixir | Metrics Design | Observability
+- **Glossary**: Telemetry, P99, Latency, Throughput, Observability
+
+---
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

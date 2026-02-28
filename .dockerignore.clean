@@ -1,0 +1,295 @@
+# ==============================================================================
+# DOCKER IGNORE - PRISMATIC PLATFORM
+# ==============================================================================
+# CRITICAL: Keep this file minimal and effective. Order matters!
+# Negation patterns (!) re-include previously excluded items.
+# Docker does NOT respect .gitignore -- everything must be explicit here.
+# Target: <100MB Docker build context (from 31GB repo)
+
+# ==============================================================================
+# LARGE DIRECTORIES - EXCLUDE FIRST (sorted by size)
+# ==============================================================================
+
+# Garden repos (11GB)
+garden/
+
+# .git directory (3.4GB)
+.git/
+.gitignore
+.gitattributes
+.gitmodules
+.github/
+
+# Build artifacts (1.5GB) - deps fetched inside Docker
+_build/
+deps/
+
+# Lean4 verification artifacts (7.1GB)
+apps/prismatic_lean/prismatic_verification/
+
+# Sites (522MB) - excluded first, selectively re-included below
+sites/
+
+# Node modules everywhere (247MB+)
+**/node_modules/
+
+# Test directories (500MB+)
+**/test/
+apps/*/test/
+**/*_test.exs
+
+# Benchmarks (133MB+)
+**/benchmarks/
+**/bench/
+
+# Coverage reports (109MB+)
+**/cover/
+**/coverage/
+
+# Claude session data (108MB)
+.claude/
+
+# ==============================================================================
+# DEVELOPMENT FILES
+# ==============================================================================
+
+# Editor/IDE
+.vscode/
+.idea/
+.elixir_ls/
+*.swp
+*.swo
+*~
+
+# Environment files
+.env*
+!.env.example
+
+# Secret configs
+config/dev.secret.exs
+config/test.secret.exs
+**/config/*.secret.exs
+
+# Lean4 source files
+lean4/
+*.lean
+
+# ==============================================================================
+# GENERATED/TEMPORARY FILES
+# ==============================================================================
+
+# Logs
+*.log
+logs/
+
+# Temp files
+tmp/
+.tmp/
+*.tmp
+*.temp
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+**/erl_crash.dump
+
+# Large Data Directories (Local only)
+data/
+.pack/
+.zed/
+bin/
+
+# Storage data
+meili_data/
+kuzu_temp/
+*.kuzudb/
+prometheus_data/
+grafana_data/
+dump.rdb
+
+# Dialyzer PLT files
+*.plt
+*.plt.hash
+priv/plts/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# ==============================================================================
+# DOCUMENTATION & ASSETS (not needed for build)
+# ==============================================================================
+
+# Markdown docs (but NOT mix.exs which isn't .md anyway)
+*.md
+
+# Images not needed for build
+screenshots/
+
+# Archives
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# Backup files
+*.bak
+*.backup
+*.old
+*.orig
+
+# ==============================================================================
+# CI/CD & DEPLOYMENT FILES
+# ==============================================================================
+
+.circleci/
+.travis.yml
+azure-pipelines.yml
+.gitlab-ci.yml
+Jenkinsfile
+docker-compose*.yml
+Dockerfile.dev
+Dockerfile.test
+k8s/
+kubernetes/
+
+# Terraform
+*.tfstate
+*.tfstate.backup
+.terraform/
+
+# ==============================================================================
+# SECURITY - NEVER INCLUDE
+# ==============================================================================
+
+*.pem
+*.key
+*.crt
+*.csr
+*.p12
+*.pfx
+id_rsa*
+secrets/
+vault/
+api_keys.*
+tokens.*
+
+# ==============================================================================
+# PROJECT-SPECIFIC EXCLUSIONS
+# ==============================================================================
+
+# Git test artifacts
+git_test.txt
+test_output.txt
+
+# Sample/mock data
+sample_data/
+fixtures/
+dev_data/
+mocks/
+mock_data/
+integration_test_data/
+load_test/
+stress_test/
+
+# Per-app .claude directories
+apps/*/.claude/
+
+# Scripts not needed for build
+scripts/
+
+# ==============================================================================
+# EXPLICIT INCLUSIONS (override exclusions above)
+# ==============================================================================
+# NOTE: These MUST come AFTER the exclusions they override
+
+# AIAD directory (required by Dockerfile COPY .aiad .aiad)
+!.aiad/
+!.aiad/**
+
+# Config files needed for build
+!config/config.exs
+!config/prod.exs
+!config/runtime.exs
+!config/reference_data.exs
+!config/ops.exs
+!config/oban.exs
+!config/hawkeye_circuit_breakers.exs
+!config/phases.exs
+!config/hardcoded_extraction/
+
+# Build essentials
+!mix.exs
+!mix.lock
+!Dockerfile
+!.dockerignore
+!rel/
+
+# App mix.exs files (needed for dependency resolution)
+!apps/*/mix.exs
+
+# App source code (lib/ directories)
+!apps/*/lib/
+!apps/*/lib/**
+
+# App priv directories (migrations, static assets)
+!apps/*/priv/
+!apps/*/priv/**
+
+# ---- CRITICAL: Re-exclude build artifacts inside priv that get rebuilt in Docker ----
+# prismatic_web/priv/static is rebuilt by esbuild + phx.digest + promo stage
+# Including it adds ~344MB of stale build output to context for no reason
+# MUST use both dir/ AND dir/** to override the !apps/*/priv/** negation above
+apps/prismatic_web/priv/static/
+apps/prismatic_web/priv/static/**
+# Lean4 deduction verification (24MB, not needed at runtime)
+apps/prismatic_lean4/priv/deduction_verification/
+apps/prismatic_lean4/priv/deduction_verification/**
+
+# Web assets (for esbuild)
+!apps/prismatic_web/assets/
+!apps/prismatic_web/assets/**
+# Re-exclude node_modules inside web assets (overridden by above)
+apps/prismatic_web/assets/node_modules/
+apps/prismatic_web/assets/node_modules/**
+
+# Escript
+!escript/
+!escript/**
+
+# Promo site source only (for Zola build in Docker)
+# Only need: content/, templates/, static/, config.toml, package.json, package-lock.json,
+# tailwind.config.js, postcss.config.js
+!sites/promo/content/
+!sites/promo/content/**
+!sites/promo/templates/
+!sites/promo/templates/**
+!sites/promo/static/
+!sites/promo/static/**
+!sites/promo/config.toml
+!sites/promo/package.json
+!sites/promo/package-lock.json
+!sites/promo/tailwind.config.js
+!sites/promo/postcss.config.js
+# Explicitly exclude promo build outputs (Docker does NOT respect .gitignore)
+sites/promo/public/
+sites/promo/public/**
+sites/promo/public-test/
+sites/promo/public-test/**
+sites/promo/node_modules/
+sites/promo/node_modules/**
+sites/promo/playwright-report/
+sites/promo/test-results/
+
+
+[38;2;248;248;242m# ==============================================================================[0m
+[38;2;248;248;242m# FINAL SAFEGUARDS (Override all previous inclusions)[0m
+[38;2;248;248;242m# ==============================================================================[0m
+[38;2;248;248;242m**/node_modules/[0m
+[38;2;248;248;242m**/test/[0m
+[38;2;248;248;242m**/*_test.exs[0m
+[38;2;248;248;242m**/erl_crash.dump[0m
+[38;2;248;248;242m**/_build/[0m
+[38;2;248;248;242m**/deps/[0m

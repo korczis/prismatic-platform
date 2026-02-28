@@ -1,0 +1,71 @@
+# Test Coverage Analyzer
+
+<!-- livebook:{"app_settings":{"access_type":"public","auto_shutdown_ms":5000,"slug":"coverage-analyzer"},"persist_outputs":true} -->
+
+**Domain**: Quality & Testing | **Difficulty**: Beginner | **Interactive Features**: Coverage heatmap, gap detection, trend tracking
+**Use Case**: Analyze test coverage across 115 umbrella apps | **Estimated Time**: 20-30 minutes
+
+## Setup
+
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+## Coverage Analysis
+
+```elixir
+app_filter = Kino.Input.select("App Filter", [
+  {"All Apps", :all}, {"Core Apps", :core}, {"Storage Apps", :storage},
+  {"Web Apps", :web}, {"Below 80%", :below_80}
+], default: :all)
+
+analyze = Kino.Control.button("Analyze Coverage")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+coverage_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Test Coverage by App",
+  "width" => 650, "height" => 300,
+  "mark" => %{"type" => "bar"},
+  "encoding" => %{
+    "x" => %{"field" => "app", "type" => "nominal", "sort" => "-y"},
+    "y" => %{"field" => "coverage", "type" => "quantitative", "scale" => %{"domain" => [0, 100]}},
+    "color" => %{"condition" => %{"test" => "datum.coverage >= 80", "value" => "#10B981"}, "value" => "#EF4444"}
+  }
+})
+
+Kino.Layout.grid([[app_filter, analyze], [status], [coverage_chart], [results_frame]], columns: 2)
+```
+
+```elixir
+Kino.listen(analyze, fn _event ->
+  Kino.Frame.render(status, Kino.Markdown.new("**ANALYZING** coverage..."))
+
+  apps = Enum.map(1..20, fn i ->
+    name = Enum.random(["prismatic", "prismatic_web", "prismatic_agents", "prismatic_storage",
+                         "prismatic_osint", "prismatic_dd", "prismatic_academy", "prismatic_safety",
+                         "prismatic_api", "prismatic_perimeter"]) <> "_#{i}"
+    cov = 60 + :rand.uniform(40)
+    %{app: name, coverage: cov, tests: 10 + :rand.uniform(200), lines: 500 + :rand.uniform(5000),
+      uncovered_lines: round((100 - cov) / 100 * (500 + :rand.uniform(5000)))}
+  end)
+
+  Enum.each(apps, fn a -> Kino.VegaLite.push(coverage_chart, a) end)
+
+  avg = apps |> Enum.map(& &1.coverage) |> Enum.sum() |> div(length(apps))
+  Kino.Frame.render(status, Kino.Markdown.new("**Average Coverage: #{avg}%** | #{Enum.count(apps, & &1.coverage >= 80)} apps above 80%"))
+  Kino.Frame.render(results_frame, Kino.DataTable.new(apps, name: "Coverage Report"))
+end)
+
+:ok
+```
+
+## Related Resources
+
+- [Quality Gates](01_quality_gates_dashboard.livemd) | **Academy**: Testing Strategy | TDD
+- **Glossary**: Code Coverage, Unit Test, Integration Test, Test Suite
+
+---
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

@@ -1,0 +1,1 @@
+../../.aiad/agents/fofr-commando.agent.md

@@ -1,0 +1,352 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://aiad.dev/schemas/six-sigma-report.json",
+  "title": "AIAD SIX SIGMA Report (PSYCHO MODE)",
+  "description": "Schema for AIAD SIX SIGMA quality enforcement reports with two-phase compliance system",
+  "type": "object",
+  "required": [
+    "version",
+    "timestamp",
+    "mode",
+    "gates",
+    "summary"
+  ],
+  "properties": {
+    "version": {
+      "type": "string",
+      "description": "Report schema version",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "timestamp": {
+      "type": "string",
+      "description": "Report generation timestamp",
+      "format": "date-time"
+    },
+    "mode": {
+      "type": "string",
+      "description": "Execution mode",
+      "enum": [
+        "precommit",
+        "prepush",
+        "ci",
+        "full",
+        "guard",
+        "deployment:strict",
+        "deployment:essential",
+        "deployment:full"
+      ]
+    },
+    "phase": {
+      "type": "string",
+      "description": "Execution phase in PSYCHO MODE",
+      "enum": [
+        "detect",
+        "verify",
+        "full"
+      ]
+    },
+    "duration_ms": {
+      "type": "integer",
+      "description": "Total execution duration in milliseconds",
+      "minimum": 0
+    },
+    "gates": {
+      "type": "array",
+      "description": "Gate execution results",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "status",
+          "duration_ms"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Gate identifier",
+            "enum": [
+              "compilation",
+              "credo_strict",
+              "dialyzer",
+              "memory_safety",
+              "timing_patterns",
+              "format",
+              "tests",
+              "coverage",
+              "ir_linting",
+              "trinity_bridge",
+              "epistemic",
+              "session_hygiene"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "Human-readable gate name"
+          },
+          "status": {
+            "type": "string",
+            "description": "Gate execution status",
+            "enum": [
+              "pass",
+              "fail",
+              "skip",
+              "warning"
+            ]
+          },
+          "duration_ms": {
+            "type": "integer",
+            "description": "Gate execution duration in milliseconds",
+            "minimum": 0
+          },
+          "category": {
+            "type": "string",
+            "description": "Gate category",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "severity": {
+            "type": "integer",
+            "description": "Gate severity score",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "violations": {
+            "type": "array",
+            "description": "List of violations found",
+            "items": {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "description": "File path"
+                },
+                "line": {
+                  "type": "integer",
+                  "description": "Line number",
+                  "minimum": 1
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Violation message"
+                },
+                "content": {
+                  "type": "string",
+                  "description": "Offending code content"
+                },
+                "category": {
+                  "type": "string",
+                  "description": "Violation category"
+                },
+                "environment": {
+                  "type": "string",
+                  "description": "Environment (for compilation)"
+                }
+              }
+            }
+          },
+          "message": {
+            "type": "string",
+            "description": "Gate result message"
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "description": "Execution summary",
+      "required": [
+        "total_gates",
+        "passed",
+        "failed",
+        "score",
+        "exit_code",
+        "verdict"
+      ],
+      "properties": {
+        "total_gates": {
+          "type": "integer",
+          "description": "Total number of gates executed",
+          "minimum": 0
+        },
+        "passed": {
+          "type": "integer",
+          "description": "Number of gates passed",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "description": "Number of gates failed",
+          "minimum": 0
+        },
+        "skipped": {
+          "type": "integer",
+          "description": "Number of gates skipped",
+          "minimum": 0
+        },
+        "warnings": {
+          "type": "integer",
+          "description": "Number of gates with warnings",
+          "minimum": 0
+        },
+        "score": {
+          "type": "integer",
+          "description": "Quality score (0-100)",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "exit_code": {
+          "type": "integer",
+          "description": "Exit code",
+          "enum": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "verdict": {
+          "type": "string",
+          "description": "Final verdict",
+          "enum": [
+            "PERFECT",
+            "PASS",
+            "FAIL",
+            "CRITICAL",
+            "BLOCKED"
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "description": "Evidence chain for PSYCHO MODE verification",
+      "properties": {
+        "digest": {
+          "type": "string",
+          "description": "SHA-256 digest of evidence (truncated to 16 chars)"
+        },
+        "contract_digest": {
+          "type": "string",
+          "description": "SHA-256 digest of contract summary"
+        },
+        "lockfile_digest": {
+          "type": "string",
+          "description": "SHA-256 digest of mix.lock file"
+        },
+        "gate_digests": {
+          "type": "array",
+          "description": "Individual gate digests",
+          "items": {
+            "type": "object",
+            "properties": {
+              "gate_id": {
+                "type": "string"
+              },
+              "digest": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "description": "VERIFY phase results",
+      "properties": {
+        "chain_integrity": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail"
+          ],
+          "description": "Evidence chain integrity check"
+        },
+        "contract_digest": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail"
+          ],
+          "description": "Contract digest verification"
+        },
+        "git_tree_clean": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail"
+          ],
+          "description": "Git tree clean check"
+        },
+        "lockfile_integrity": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail"
+          ],
+          "description": "Lockfile unchanged check"
+        },
+        "no_taint": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail"
+          ],
+          "description": "No taint markers check"
+        },
+        "evidence_recompute": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail"
+          ],
+          "description": "Evidence recomputation match"
+        }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "description": "Audit information",
+      "properties": {
+        "user": {
+          "type": "string",
+          "description": "User who executed the check"
+        },
+        "hostname": {
+          "type": "string",
+          "description": "Hostname where check was executed"
+        },
+        "git_branch": {
+          "type": "string",
+          "description": "Git branch name"
+        },
+        "git_commit": {
+          "type": "string",
+          "description": "Git commit SHA (short)"
+        },
+        "elixir_version": {
+          "type": "string",
+          "description": "Elixir version"
+        },
+        "otp_version": {
+          "type": "string",
+          "description": "OTP version"
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Additional metadata",
+      "additionalProperties": true
+    }
+  }
+}

@@ -1,0 +1,1 @@
+../../../.aiad/agents/osint-shodan-specialist.agent.md

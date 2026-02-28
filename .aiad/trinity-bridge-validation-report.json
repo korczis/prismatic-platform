@@ -1,0 +1,15 @@
+{
+  "status": "issues_found",
+  "total_issues": 1,
+  "issues": [
+    {
+      "message": "Trinity Bridge violation: No Prolog inference rules found for high-priority entity",
+      "severity": "high",
+      "entity_id": "gitlab-supreme-sync",
+      "verification_type": "prolog_verification"
+    }
+  ],
+  "issues_by_severity": {},
+  "validated_at": "2026-01-21T19:56:53.105254Z",
+  "trinity_bridge_compliance": "violations_found"
+}

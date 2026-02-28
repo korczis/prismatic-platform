@@ -1,0 +1,260 @@
+# Universal Health Check Workflow
+# System health monitoring - works on any LLM provider
+# UWDS v1.0.0 compliant
+
+uwds_version: "1.0.0"
+
+workflow:
+  id: "health-check"
+  name: "Universal Health Check Workflow"
+  classification: "P2-IMPORTANT"
+  version: "1.0.0"
+  description: |
+    Comprehensive system health check that verifies all platform components
+    are functioning correctly. Used for monitoring and diagnostics.
+    Works across all LLM providers.
+  trigger:
+    type: "command"
+    command: "/health"
+
+knowledge_requirements:
+  mandatory:
+    - chunk_id: "platform-core-rules"
+      path: ".aiad/knowledge-chunks/platform-core-rules.chunk.yaml"
+      purpose: "Platform component overview"
+
+phases:
+  - id: "phase-0"
+    name: "Environment Check"
+    description: "Verify runtime environment"
+    timeout_ms: 5000
+    actions:
+      - type: "execute-command"
+        description: "Check Elixir version"
+        params:
+          command: "elixir --version 2>&1 | head -2"
+        output_var: "ELIXIR_VERSION"
+
+      - type: "execute-command"
+        description: "Check Erlang OTP version"
+        params:
+          command: "erl -eval 'erlang:display(erlang:system_info(otp_release)), halt().' -noshell 2>&1"
+        output_var: "OTP_VERSION"
+
+      - type: "execute-command"
+        description: "Check Mix version"
+        params:
+          command: "mix --version 2>&1"
+        output_var: "MIX_VERSION"
+
+  - id: "phase-1"
+    name: "Dependency Health"
+    description: "Verify dependencies are available"
+    timeout_ms: 30000
+    actions:
+      - type: "execute-command"
+        description: "Check deps status"
+        params:
+          command: "mix deps 2>&1 | grep -E '(locked|ok)' | wc -l | tr -d ' '"
+        output_var: "DEPS_OK_COUNT"
+
+      - type: "execute-command"
+        description: "Check for outdated deps"
+        params:
+          command: "mix hex.outdated 2>&1 | grep -c 'Update available' || echo '0'"
+        output_var: "DEPS_OUTDATED_COUNT"
+
+  - id: "phase-2"
+    name: "Database Health"
+    description: "Check database connectivity"
+    timeout_ms: 15000
+    actions:
+      - type: "execute-command"
+        description: "Check database connection"
+        params:
+          command: "mix ecto.migrations 2>&1 | head -5 || echo 'Database check failed'"
+        output_var: "DB_STATUS"
+
+      - type: "conditional"
+        condition: "DB_STATUS contains 'up'"
+        params:
+          then:
+            type: "generate-output"
+            params:
+              template: "✅ Database connected"
+            output_var: "DB_HEALTH"
+          else:
+            type: "generate-output"
+            params:
+              template: "⚠️ Database check inconclusive"
+            output_var: "DB_HEALTH"
+
+  - id: "phase-3"
+    name: "AIAD Health"
+    description: "Check AIAD ecosystem status"
+    timeout_ms: 10000
+    actions:
+      - type: "execute-command"
+        description: "Run AIAD doctor"
+        params:
+          command: "./.aiad/bin/aiad doctor 2>&1 || echo 'AIAD doctor not available'"
+        output_var: "AIAD_DOCTOR_OUTPUT"
+
+      - type: "glob-files"
+        description: "Count AIAD agents"
+        params:
+          pattern: ".aiad/agents/*.agent.md"
+        output_var: "AIAD_AGENTS"
+
+      - type: "glob-files"
+        description: "Count AIAD commands"
+        params:
+          pattern: ".aiad/commands/*.cmd.md"
+        output_var: "AIAD_COMMANDS"
+
+  - id: "phase-4"
+    name: "UWDS Health"
+    description: "Check UWDS system status"
+    timeout_ms: 5000
+    actions:
+      - type: "glob-files"
+        description: "Count UWDS workflows"
+        params:
+          pattern: ".aiad/universal/workflows/*.uwds.yaml"
+        output_var: "UWDS_WORKFLOWS"
+
+      - type: "glob-files"
+        description: "Count knowledge chunks"
+        params:
+          pattern: ".aiad/knowledge-chunks/*.chunk.yaml"
+        output_var: "KNOWLEDGE_CHUNKS"
+
+      - type: "read-file"
+        description: "Check session state"
+        params:
+          path: ".aiad/sync/current-session.yaml"
+        output_var: "SESSION_STATE"
+        on_failure: "continue"
+
+  - id: "phase-5"
+    name: "Process Health"
+    description: "Check running processes"
+    timeout_ms: 10000
+    actions:
+      - type: "execute-command"
+        description: "Check BEAM processes"
+        params:
+          command: "ps aux | grep -E 'beam|elixir' | grep -v grep | wc -l | tr -d ' '"
+        output_var: "BEAM_PROCESS_COUNT"
+
+      - type: "execute-command"
+        description: "Check Phoenix server"
+        params:
+          command: "curl -s -o /dev/null -w '%{http_code}' http://localhost:4000/health 2>/dev/null || echo '000'"
+        output_var: "PHOENIX_STATUS"
+
+  - id: "phase-6"
+    name: "Report Generation"
+    description: "Generate health check report"
+    timeout_ms: 3000
+    actions:
+      - type: "generate-output"
+        description: "Create health report"
+        params:
+          template: |
+            # System Health Report
+
+            **Timestamp**: ${timestamp()}
+            **Provider**: ${PROVIDER}
+
+            ---
+
+            ## Environment
+
+            | Component | Version/Status |
+            |-----------|----------------|
+            | Elixir | ${ELIXIR_VERSION} |
+            | OTP | ${OTP_VERSION} |
+            | Mix | ${MIX_VERSION} |
+
+            ---
+
+            ## Dependencies
+
+            - **Healthy deps**: ${DEPS_OK_COUNT}
+            - **Outdated deps**: ${DEPS_OUTDATED_COUNT}
+
+            ---
+
+            ## Database
+
+            ${DB_HEALTH}
+
+            ---
+
+            ## AIAD Ecosystem
+
+            - **Agents**: ${length(AIAD_AGENTS)} agents
+            - **Commands**: ${length(AIAD_COMMANDS)} commands
+            - **Doctor**: ${AIAD_DOCTOR_OUTPUT contains 'HEALTHY' ? '✅ HEALTHY' : '⚠️ Check needed'}
+
+            ---
+
+            ## UWDS System
+
+            - **Workflows**: ${length(UWDS_WORKFLOWS)} workflows
+            - **Knowledge Chunks**: ${length(KNOWLEDGE_CHUNKS)} chunks
+            - **Session**: ${SESSION_STATE ? '✅ Active' : '⚠️ No session'}
+
+            ---
+
+            ## Processes
+
+            - **BEAM processes**: ${BEAM_PROCESS_COUNT}
+            - **Phoenix server**: ${PHOENIX_STATUS == '200' ? '✅ Running' : '⚠️ Not responding'}
+
+            ---
+
+            ## Overall Health
+
+            ${calculate_overall_health()}
+
+            ---
+
+            **Health check complete.**
+        output_var: "HEALTH_REPORT"
+
+      - type: "display-message"
+        description: "Display health report"
+        params:
+          message: "${HEALTH_REPORT}"
+          format: "markdown"
+
+outputs:
+  required:
+    - name: "HEALTH_REPORT"
+      type: "text"
+      description: "Complete system health report"
+
+  optional:
+    - name: "DB_HEALTH"
+      type: "text"
+    - name: "AIAD_DOCTOR_OUTPUT"
+      type: "text"
+    - name: "PHOENIX_STATUS"
+      type: "text"
+
+provider_hints:
+  claude:
+    optimizations:
+      parallel_checks: true
+      batch_size: 5
+
+  gemini:
+    limitations:
+      curl_available: false
+      note: "Skip Phoenix check if curl not available"
+
+  zed:
+    context:
+      workspace_integration: true

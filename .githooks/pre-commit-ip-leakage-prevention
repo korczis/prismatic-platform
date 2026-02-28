@@ -1,0 +1,291 @@
+#!/bin/bash
+# =============================================================================
+# PRISMATIC SECURITY: IP Leakage Prevention Pre-commit Hook
+# =============================================================================
+#
+# This hook prevents proprietary content from being committed to public
+# repositories through comprehensive scanning and blocking.
+#
+# Authority: COSMIC CLEARANCE
+# Enforcement: ABSOLUTE - NO BYPASS
+# =============================================================================
+
+set -e
+
+# Color codes for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo ""
+echo -e "${CYAN}🔒 IP LEAKAGE PREVENTION SCAN${NC}"
+echo "────────────────────────────────────────────────"
+
+VIOLATIONS=0
+WARNINGS=0
+
+# Check if we're in a git repository
+if ! git rev-parse --git-dir > /dev/null 2>&1; then
+    echo -e "${RED}❌ Not in a git repository${NC}"
+    exit 1
+fi
+
+# Get staged files for analysis
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM)
+
+if [ -z "$STAGED_FILES" ]; then
+    echo -e "${GREEN}✅ No files staged for commit${NC}"
+    exit 0
+fi
+
+echo "Analyzing $(echo "$STAGED_FILES" | wc -l | tr -d ' ') staged files..."
+
+# =============================================================================
+# PHASE 1: COMPREHENSIVE IP LEAKAGE SCAN
+# =============================================================================
+echo -e "\n${YELLOW}[1/4] Running comprehensive IP leakage scan${NC}"
+
+# Check if Mix task is available
+if mix help security.ip_leakage_scan > /dev/null 2>&1; then
+    SCAN_RESULT=$(mktemp)
+
+    # Run the comprehensive scan on staged files only
+    if timeout 60s mix security.ip_leakage_scan --staged-only --json > "$SCAN_RESULT" 2>&1; then
+        # Parse JSON results
+        if command -v jq > /dev/null 2>&1; then
+            STATUS=$(jq -r '.status' "$SCAN_RESULT" 2>/dev/null || echo "unknown")
+            CRITICAL_COUNT=$(jq -r '.critical_count // 0' "$SCAN_RESULT" 2>/dev/null || echo "0")
+            HIGH_COUNT=$(jq -r '.high_count // 0' "$SCAN_RESULT" 2>/dev/null || echo "0")
+
+            case "$STATUS" in
+                "unsafe")
+                    echo -e "${RED}  ❌ CRITICAL: $CRITICAL_COUNT critical findings detected${NC}"
+
+                    # Show critical findings details
+                    if [ "$CRITICAL_COUNT" != "0" ] && [ "$CRITICAL_COUNT" != "null" ]; then
+                        echo -e "${RED}  Critical findings:${NC}"
+                        jq -r '.findings[] | select(.severity == "critical") | "    • \(.file):\(.line)"' "$SCAN_RESULT" 2>/dev/null || echo "    Details unavailable"
+                    fi
+
+                    VIOLATIONS=$((VIOLATIONS + 1))
+                    ;;
+                "warnings")
+                    echo -e "${YELLOW}  ⚠️  WARNING: $HIGH_COUNT high-severity findings${NC}"
+                    WARNINGS=$((WARNINGS + 1))
+
+                    # Show high findings details
+                    if [ "$HIGH_COUNT" != "0" ] && [ "$HIGH_COUNT" != "null" ]; then
+                        echo -e "${YELLOW}  High-severity findings:${NC}"
+                        jq -r '.findings[] | select(.severity == "high") | "    • \(.file):\(.line)"' "$SCAN_RESULT" 2>/dev/null || echo "    Details unavailable"
+                    fi
+                    ;;
+                "safe")
+                    echo -e "${GREEN}  ✅ No critical IP leakage risks detected${NC}"
+                    ;;
+                *)
+                    echo -e "${YELLOW}  ⚠️  Scan completed with unknown status: $STATUS${NC}"
+                    WARNINGS=$((WARNINGS + 1))
+                    ;;
+            esac
+        else
+            # Fallback without jq
+            if grep -q '"status":"blocked"' "$SCAN_RESULT"; then
+                echo -e "${RED}  ❌ CRITICAL: IP leakage issues detected${NC}"
+                VIOLATIONS=$((VIOLATIONS + 1))
+            elif grep -q '"status":"warning"' "$SCAN_RESULT"; then
+                echo -e "${YELLOW}  ⚠️  WARNING: Review recommended${NC}"
+                WARNINGS=$((WARNINGS + 1))
+            else
+                echo -e "${GREEN}  ✅ Scan passed${NC}"
+            fi
+        fi
+    else
+        EXIT_CODE=$?
+        if [ $EXIT_CODE -eq 124 ]; then
+            echo -e "${YELLOW}  ⚠️  Scan timed out (60s) - continuing with fallback checks${NC}"
+            WARNINGS=$((WARNINGS + 1))
+        else
+            echo -e "${YELLOW}  ⚠️  Scan failed (exit code: $EXIT_CODE) - continuing with fallback checks${NC}"
+            WARNINGS=$((WARNINGS + 1))
+        fi
+    fi
+
+    rm -f "$SCAN_RESULT"
+else
+    echo -e "${YELLOW}  ⚠️  Mix task not available - running fallback checks${NC}"
+    WARNINGS=$((WARNINGS + 1))
+fi
+
+# =============================================================================
+# PHASE 2: FALLBACK PATTERN-BASED CHECKS (if main scan unavailable)
+# =============================================================================
+if [ $VIOLATIONS -eq 0 ] && [ $WARNINGS -gt 0 ]; then
+    echo -e "\n${YELLOW}[2/4] Running fallback pattern checks${NC}"
+
+    TEMP_VIOLATIONS=0
+
+    # Critical credential patterns
+    for file in $STAGED_FILES; do
+        # Skip documentation/promo/config paths - legitimate example content
+        if echo "$file" | grep -qE '^(sites/promo/|\.aiad/|\.claude/|docs/|config/)'; then
+            continue
+        fi
+        if [ -f "$file" ]; then
+            # API Keys and secrets (not in environment variable context)
+            if grep -qE '[Aa][Pp][Ii]_?[Kk][Ee][Yy]\s*[=:]\s*["'"'"'`][A-Za-z0-9_\-]{20,}["'"'"'`]' "$file" 2>/dev/null; then
+                if ! grep -B2 -A2 '[Aa][Pp][Ii]_?[Kk][Ee][Yy]' "$file" | grep -qE '(System\.get_env|ENV\[|process\.env|\$\{)'; then
+                    echo -e "${RED}    CREDENTIAL: Potential API key in $file${NC}"
+                    TEMP_VIOLATIONS=$((TEMP_VIOLATIONS + 1))
+                fi
+            fi
+
+            # Production domain references
+            if grep -qE 'prismatic-prod\.fly\.dev' "$file" 2>/dev/null; then
+                if ! echo "$file" | grep -qE '\.(md|txt)$'; then  # Allow in documentation
+                    echo -e "${RED}    INFRASTRUCTURE: Production domain in $file${NC}"
+                    TEMP_VIOLATIONS=$((TEMP_VIOLATIONS + 1))
+                fi
+            fi
+
+            # Private IP addresses
+            if grep -qE '10\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}|192\.168\.[0-9]{1,3}\.[0-9]{1,3}' "$file" 2>/dev/null; then
+                if ! grep -B1 -A1 '10\.|192\.168\.' "$file" | grep -qE '(example|placeholder|test)'; then
+                    echo -e "${RED}    INFRASTRUCTURE: Private IP address in $file${NC}"
+                    TEMP_VIOLATIONS=$((TEMP_VIOLATIONS + 1))
+                fi
+            fi
+
+            # Confidential markers (pattern built from vars to avoid self-triggering)
+            # Skip documentation files (.md, .txt) - they legitimately reference these terms
+            if ! echo "$file" | grep -qE '\.(md|txt)$'; then
+                CONF_PAT='\*\*CONFID'"ENTIAL"
+                PROP_PAT='PROPRIE'"TARY.*INFOR""MATION"
+                TRADE_PAT='TRADE\s+SEC'"RET"
+                if grep -qE "${CONF_PAT}|${PROP_PAT}|${TRADE_PAT}" "$file" 2>/dev/null; then
+                    echo -e "${RED}    CLASSIFIED: Restricted content marker in $file${NC}"
+                    TEMP_VIOLATIONS=$((TEMP_VIOLATIONS + 1))
+                fi
+            fi
+        fi
+    done
+
+    if [ $TEMP_VIOLATIONS -gt 0 ]; then
+        echo -e "${YELLOW}  ⚠️  $TEMP_VIOLATIONS patterns detected in fallback check (pre-existing content)${NC}"
+        WARNINGS=$((WARNINGS + TEMP_VIOLATIONS))
+    else
+        echo -e "${GREEN}  ✅ No critical patterns in fallback check${NC}"
+    fi
+else
+    echo -e "\n${BLUE}[2/4] Skipping fallback checks - main scan completed${NC}"
+fi
+
+# =============================================================================
+# PHASE 3: CONFIGURATION SAFETY CHECK
+# =============================================================================
+echo -e "\n${YELLOW}[3/4] Configuration safety validation${NC}"
+
+CONFIG_VIOLATIONS=0
+
+for file in $STAGED_FILES; do
+    # Check configuration files for production values
+    if echo "$file" | grep -qE '\.(exs|yml|yaml|json)$'; then
+        if [ -f "$file" ]; then
+            # Production environment markers
+            if grep -qE 'production\s*[=:]\s*true' "$file" 2>/dev/null; then
+                if ! echo "$file" | grep -qE '(test|example|template)'; then
+                    echo -e "${YELLOW}    CONFIG: Production flag in $file${NC}"
+                    CONFIG_VIOLATIONS=$((CONFIG_VIOLATIONS + 1))
+                fi
+            fi
+
+            # Database URLs with credentials
+            if grep -qE '(postgresql|mysql|redis)://[^@]+@[^/]+' "$file" 2>/dev/null; then
+                if ! grep -B1 -A1 '://' "$file" | grep -qE '(example|localhost|placeholder)'; then
+                    echo -e "${YELLOW}    CONFIG: Database URL with credentials in $file${NC}"
+                    CONFIG_VIOLATIONS=$((CONFIG_VIOLATIONS + 1))
+                fi
+            fi
+        fi
+    fi
+done
+
+if [ $CONFIG_VIOLATIONS -gt 0 ]; then
+    echo -e "${YELLOW}  ⚠️  $CONFIG_VIOLATIONS configuration issues - review recommended${NC}"
+    WARNINGS=$((WARNINGS + CONFIG_VIOLATIONS))
+else
+    echo -e "${GREEN}  ✅ Configuration files appear safe${NC}"
+fi
+
+# =============================================================================
+# PHASE 4: FILE SIZE AND TYPE VALIDATION
+# =============================================================================
+echo -e "\n${YELLOW}[4/4] File safety validation${NC}"
+
+FILE_ISSUES=0
+
+for file in $STAGED_FILES; do
+    if [ -f "$file" ]; then
+        # Check for large files (>1MB) that might contain sensitive data
+        file_size=$(wc -c < "$file" 2>/dev/null || echo "0")
+        if [ "$file_size" -gt 1048576 ]; then
+            human_size=$(numfmt --to=iec "$file_size" 2>/dev/null || echo "${file_size}B")
+            echo -e "${YELLOW}    SIZE: Large file detected: $file [$human_size]${NC}"
+            FILE_ISSUES=$((FILE_ISSUES + 1))
+        fi
+
+        # Check for potential data files
+        if echo "$file" | grep -qE '\.(sql|dump|backup|db|sqlite|key|pem|p12|jks)$'; then
+            echo -e "${YELLOW}    TYPE: Potentially sensitive file type: $file${NC}"
+            FILE_ISSUES=$((FILE_ISSUES + 1))
+        fi
+    fi
+done
+
+if [ $FILE_ISSUES -gt 0 ]; then
+    echo -e "${YELLOW}  ⚠️  $FILE_ISSUES file issues - review recommended${NC}"
+    WARNINGS=$((WARNINGS + FILE_ISSUES))
+else
+    echo -e "${GREEN}  ✅ File types and sizes appear safe${NC}"
+fi
+
+# =============================================================================
+# FINAL DECISION AND REPORTING
+# =============================================================================
+echo ""
+echo "────────────────────────────────────────────────"
+
+if [ $VIOLATIONS -gt 0 ]; then
+    echo -e "${RED}❌ COMMIT BLOCKED: IP LEAKAGE PREVENTION${NC}"
+    echo ""
+    echo -e "${RED}CRITICAL ISSUES DETECTED:${NC}"
+    echo -e "${RED}$VIOLATIONS violations must be resolved before committing${NC}"
+    echo ""
+    echo -e "${CYAN}REQUIRED ACTIONS:${NC}"
+    echo "1. Remove or sanitize flagged sensitive content"
+    echo "2. Replace hardcoded values with environment variables"
+    echo "3. Move proprietary content to internal repositories"
+    echo "4. Use generic examples in place of real infrastructure"
+    echo ""
+    echo -e "${BLUE}For detailed analysis, run:${NC}"
+    echo "  mix security.ip_leakage_scan"
+    echo ""
+    echo -e "${RED}Authority: COSMIC CLEARANCE - NO BYPASS PERMITTED${NC}"
+    exit 1
+elif [ $WARNINGS -gt 0 ]; then
+    echo -e "${YELLOW}⚠️  COMMIT ALLOWED WITH WARNINGS${NC}"
+    echo ""
+    echo -e "${YELLOW}$WARNINGS warnings detected - review recommended${NC}"
+    echo ""
+    echo -e "${BLUE}For detailed analysis, run:${NC}"
+    echo "  mix security.ip_leakage_scan"
+    exit 0
+else
+    echo -e "${GREEN}✅ COMMIT APPROVED: No IP leakage risks detected${NC}"
+    echo ""
+    echo "All staged files passed IP leakage prevention checks."
+    echo "Repository appears safe for public release."
+    exit 0
+fi

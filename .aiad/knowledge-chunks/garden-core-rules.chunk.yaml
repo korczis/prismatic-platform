@@ -1,0 +1,98 @@
+# Garden Core Rules Knowledge Chunk
+# Quick-access rules for garden integration
+
+id: garden-core-rules
+version: "1.0.0"
+type: knowledge_chunk
+category: garden
+priority: high
+
+rules:
+  # Tier Classification
+  tier_1_production:
+    - sig: "770 files - OSINT, 250+ providers"
+    - prismatic: "179 files - AI Framework"
+
+  tier_2_beta:
+    - code-weaver: "87 files - LSP Server"
+    - crisstal: "114 files - Web Scraping"
+    - kuzu-ex: "29 files - Graph DB SDK"
+    - browser-scout: "4 files - Playwright Pool"
+    - v6: "32 files - Rust NIFs, Broadway"
+    - grasp: "17 files - Phoenix Scaffold"
+
+  tier_3_libraries:
+    - simple_geocoder: "Geocoding"
+    - job-processor: "Task DAG"
+    - dispatcher: "TypeScript Chrome Extension"
+
+  tier_4_archive:
+    - prismatic-legacy: "1,302 files - Historical"
+    - platform: "331 files - Multi-app"
+    - hydra: "29 files - Legacy Automation"
+
+  tier_5_experimental:
+    - comtesse: "Rust Commit Analysis"
+    - prismatic-scrapper: "Modern Scraping"
+
+# Extractable Components - Ready Now
+extractable_ready:
+  blackboard:
+    source: "garden/sig/lib/sig/blackboard/"
+    target: "apps/prismatic_agents"
+    files: 4
+    complexity: medium
+
+  osint_providers:
+    source: "garden/sig/lib/sig/providers/"
+    target: "apps/prismatic_osint_sources"
+    files: 50+
+    complexity: high
+
+  kuzu_client:
+    source: "garden/kuzu-ex/lib/"
+    target: "apps/prismatic_storage_kuzudb"
+    files: 29
+    complexity: medium
+
+  browser_pool:
+    source: "garden/browser-scout/lib/"
+    target: "apps/prismatic_crawlers"
+    files: 4
+    complexity: low
+
+  llm_middleware:
+    source: "garden/prismatic/lib/prismatic/llm/"
+    target: "apps/prismatic_llm"
+    files: 8
+    complexity: low
+
+# Commands Quick Reference
+commands:
+  orchestration: "/gardener"
+  exploration: "/garden-explore"
+  extraction: "/garden-extract"
+  analysis: "/garden-analyze"
+  search: "/garden-search"
+  sync: "/garden-sync"
+
+# Quality Gates for Extraction
+quality_gates:
+  pre_extraction:
+    - "Source files verified"
+    - "Dependencies mapped"
+    - "No namespace conflicts"
+    - "Tests identified"
+
+  post_extraction:
+    - "mix compile --warnings-as-errors"
+    - "mix test"
+    - "mix credo --strict"
+    - "Knowledge base updated"
+
+metadata:
+  total_repositories: 98
+  total_source_files: "~5,000+"
+  history_span: "20+ years"
+  primary_language: "Elixir"
+  updated: "2025-12-15"

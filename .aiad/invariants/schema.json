@@ -1,0 +1,168 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://aiad.dev/schemas/invariants/v1",
+  "title": "AIAD Formal Invariant Schema",
+  "description": "Machine-readable specification for evolution invariants. Violations trigger automatic enforcement.",
+  "version": "1.0.0",
+  "definitions": {
+    "InvariantLevel": {
+      "type": "string",
+      "enum": [
+        "L0",
+        "L1",
+        "L2"
+      ],
+      "description": "L0=Existential (halt), L1=Epistemic (rollback), L2=Evolutionary (freeze)"
+    },
+    "ViolationAction": {
+      "type": "string",
+      "enum": [
+        "halt_evolution",
+        "rollback_change",
+        "freeze_evolution",
+        "log_warning"
+      ],
+      "description": "Automatic action on violation"
+    },
+    "VerificationMethod": {
+      "type": "object",
+      "required": [
+        "type",
+        "target"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "test",
+            "metric",
+            "proof",
+            "query",
+            "compile",
+            "audit_check"
+          ]
+        },
+        "target": {
+          "type": "string",
+          "description": "Module, file, or query to execute"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "default": 30000
+        }
+      }
+    },
+    "Invariant": {
+      "type": "object",
+      "required": [
+        "id",
+        "level",
+        "name",
+        "statement",
+        "verification",
+        "on_violation"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^I[0-2]\\.[0-9]+$",
+          "description": "Unique identifier (e.g., I0.1, I1.2)"
+        },
+        "level": {
+          "$ref": "#/definitions/InvariantLevel"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "statement": {
+          "type": "string",
+          "description": "Formal statement of the invariant"
+        },
+        "description": {
+          "type": "string"
+        },
+        "verification": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VerificationMethod"
+          },
+          "minItems": 1
+        },
+        "on_violation": {
+          "$ref": "#/definitions/ViolationAction"
+        },
+        "recovery_procedure": {
+          "type": "string",
+          "description": "How to recover from violation"
+        },
+        "adr_reference": {
+          "type": "string",
+          "description": "ADR documenting this invariant"
+        },
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "created": {
+              "type": "string",
+              "format": "date"
+            },
+            "author": {
+              "type": "string"
+            },
+            "last_verified": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "violation_count": {
+              "type": "integer",
+              "default": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "type": "object",
+  "required": [
+    "version",
+    "invariants"
+  ],
+  "properties": {
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "invariants": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Invariant"
+      }
+    },
+    "enforcement": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "strict_mode": {
+          "type": "boolean",
+          "default": true
+        },
+        "kill_switch_active": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    }
+  }
+}

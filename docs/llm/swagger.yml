@@ -1,0 +1,1662 @@
+openapi: 3.0.0
+info:
+  title: Llama.cpp Server API
+  description: |
+    Fast, lightweight HTTP server for llama.cpp providing LLM inference and embeddings with OpenAI-compatible APIs.
+    
+    This API supports:
+    - LLM inference of F16 and quantized models on GPU and CPU
+    - OpenAI API compatible chat completions and embeddings routes
+    - Reranking endpoint
+    - Parallel decoding with multi-user support
+    - Continuous batching
+    - Multimodal capabilities
+    - Function calling / tool use
+  version: 1.0.0
+  contact:
+    name: Llama.cpp GitHub repository
+    url: https://github.com/ggml-org/llama.cpp
+servers:
+  - url: http://localhost:8080
+    description: Default llama.cpp server
+paths:
+  /health:
+    get:
+      summary: Health check
+      description: Returns health check result
+      operationId: getHealth
+      responses:
+        '200':
+          description: Server is ready
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "ok"
+        '503':
+          description: Model is still loading
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: integer
+                        example: 503
+                      message:
+                        type: string
+                        example: "Loading model"
+                      type:
+                        type: string
+                        example: "unavailable_error"
+      tags:
+        - Server
+
+  /completion:
+    post:
+      summary: Generate text completion
+      description: Given a prompt, returns predicted completion
+      operationId: createCompletion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompletionRequest'
+      responses:
+        '200':
+          description: Successful completion
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompletionResponse'
+            text/event-stream:
+              schema:
+                type: string
+                description: Stream of completion events when stream=true
+      tags:
+        - Text Generation
+
+  /tokenize:
+    post:
+      summary: Tokenize text
+      description: Tokenize a given text into token IDs
+      operationId: tokenize
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - content
+              properties:
+                content:
+                  type: string
+                  description: The text to tokenize
+                add_special:
+                  type: boolean
+                  description: Whether to insert special tokens like BOS
+                  default: false
+                with_pieces:
+                  type: boolean
+                  description: Whether to return token pieces along with IDs
+                  default: false
+      responses:
+        '200':
+          description: Successful tokenization
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tokens:
+                    oneOf:
+                      - type: array
+                        items:
+                          type: integer
+                          description: Token ID
+                      - type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                              description: Token ID
+                            piece:
+                              oneOf:
+                                - type: string
+              - type: array
+                items:
+                  type: string
+          description: Stopping strings
+        presence_penalty:
+          type: number
+          format: float
+          description: Presence penalty
+        frequency_penalty:
+          type: number
+          format: float
+          description: Frequency penalty
+        logit_bias:
+          type: object
+          additionalProperties:
+            type: number
+          description: Token bias adjustments
+        user:
+          type: string
+          description: User identifier for monitoring
+        # Custom llama.cpp extensions
+        mirostat:
+          type: integer
+          enum: [0, 1, 2]
+          description: Mirostat sampling version
+        mirostat_tau:
+          type: number
+          format: float
+          description: Mirostat target entropy
+        mirostat_eta:
+          type: number
+          format: float
+          description: Mirostat learning rate
+        min_p:
+          type: number
+          format: float
+          description: Minimum probability threshold
+
+    OAICompletionResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the completion
+        object:
+          type: string
+          example: "text_completion"
+        created:
+          type: integer
+          description: Creation timestamp
+        model:
+          type: string
+          description: Model used for completion
+        choices:
+          type: array
+          items:
+            type: object
+            properties:
+              text:
+                type: string
+                description: Generated text
+              index:
+                type: integer
+                description: Choice index
+              logprobs:
+                type: object
+                properties:
+                  tokens:
+                    type: array
+                    items:
+                      type: string
+                  token_logprobs:
+                    type: array
+                    items:
+                      type: number
+                      format: float
+                  top_logprobs:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties:
+                        type: number
+                        format: float
+                  text_offset:
+                    type: array
+                    items:
+                      type: integer
+              finish_reason:
+                type: string
+                enum: [stop, length, content_filter]
+                description: Reason generation stopped
+        usage:
+          type: object
+          properties:
+            prompt_tokens:
+              type: integer
+              description: Number of tokens in prompt
+            completion_tokens:
+              type: integer
+              description: Number of tokens in completion
+            total_tokens:
+              type: integer
+              description: Total tokens used
+
+    OAIChatCompletionRequest:
+      type: object
+      required:
+        - model
+        - messages
+      properties:
+        model:
+          type: string
+          description: Model ID or alias
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatMessage'
+          description: Messages in the conversation
+        temperature:
+          type: number
+          format: float
+          default: 0.7
+          description: Temperature for sampling
+        top_p:
+          type: number
+          format: float
+          default: 1.0
+          description: Top-p sampling threshold
+        n:
+          type: integer
+          default: 1
+          description: Number of chat completion choices
+        stream:
+          type: boolean
+          default: false
+          description: Stream tokens in real-time
+        stop:
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: string
+          description: Stopping strings
+        max_tokens:
+          type: integer
+          description: Maximum number of tokens to generate
+        presence_penalty:
+          type: number
+          format: float
+          default: 0.0
+          description: Presence penalty
+        frequency_penalty:
+          type: number
+          format: float
+          default: 0.0
+          description: Frequency penalty
+        logit_bias:
+          type: object
+          additionalProperties:
+            type: number
+          description: Token bias adjustments
+        user:
+          type: string
+          description: User identifier for monitoring
+        functions:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              description:
+                type: string
+              parameters:
+                type: object
+          description: Available functions (deprecated)
+        function_call:
+          oneOf:
+            - type: string
+              enum: [none, auto]
+            - type: object
+              properties:
+                name:
+                  type: string
+          description: Function call control (deprecated)
+        tools:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+                enum: [function]
+              function:
+                type: object
+                properties:
+                  name:
+                    type: string
+                  description:
+                    type: string
+                  parameters:
+                    type: object
+          description: Available tools
+        tool_choice:
+          oneOf:
+            - type: string
+              enum: [none, auto, any]
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum: [function]
+                function:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+          description: Tool choice control
+        response_format:
+          type: object
+          properties:
+            type:
+              type: string
+              enum: [text, json_object, json_schema]
+            schema:
+              type: object
+              description: JSON schema for structured responses
+          description: Desired response format
+        # Custom llama.cpp extensions
+        mirostat:
+          type: integer
+          enum: [0, 1, 2]
+          description: Mirostat sampling version
+        mirostat_tau:
+          type: number
+          format: float
+          description: Mirostat target entropy
+        mirostat_eta:
+          type: number
+          format: float
+          description: Mirostat learning rate
+        min_p:
+          type: number
+          format: float
+          description: Minimum probability threshold
+        grammar:
+          type: string
+          description: BNF grammar
+        reasoning_format:
+          type: string
+          enum: [deepseek, none]
+          description: Format for reasoning traces
+
+    OAIChatCompletionResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the completion
+        object:
+          type: string
+          example: "chat.completion"
+        created:
+          type: integer
+          description: Creation timestamp
+        model:
+          type: string
+          description: Model used for completion
+        choices:
+          type: array
+          items:
+            type: object
+            properties:
+              index:
+                type: integer
+                description: Choice index
+              message:
+                $ref: '#/components/schemas/ChatMessage'
+              finish_reason:
+                type: string
+                enum: [stop, length, content_filter, tool_calls]
+                description: Reason generation stopped
+              logprobs:
+                type: object
+                properties:
+                  content:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        token:
+                          type: string
+                        logprob:
+                          type: number
+                          format: float
+                        top_logprobs:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              token:
+                                type: string
+                              logprob:
+                                type: number
+                                format: float
+        usage:
+          type: object
+          properties:
+            prompt_tokens:
+              type: integer
+              description: Number of tokens in prompt
+            completion_tokens:
+              type: integer
+              description: Number of tokens in completion
+            total_tokens:
+              type: integer
+              description: Total tokens used
+        system_fingerprint:
+          type: string
+          description: System fingerprint
+        reasoning_content:
+          type: string
+          description: Extracted reasoning trace if reasoning_format is specified
+
+    OAIEmbeddingRequest:
+      type: object
+      required:
+        - input
+      properties:
+        model:
+          type: string
+          description: Model ID or alias
+        input:
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: string
+          description: Text to embed
+        user:
+          type: string
+          description: User identifier for monitoring
+        encoding_format:
+          type: string
+          enum: [float, base64]
+          default: float
+          description: Format for vector encoding
+        dimensions:
+          type: integer
+          description: Number of dimensions for output embeddings
+
+    OAIEmbeddingResponse:
+      type: object
+      properties:
+        object:
+          type: string
+          example: "list"
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              object:
+                type: string
+                example: "embedding"
+              embedding:
+                type: array
+                items:
+                  type: number
+                  format: float
+                description: Embedding vector
+              index:
+                type: integer
+                description: Index in the request
+        model:
+          type: string
+          description: Model used for embeddings
+        usage:
+          type: object
+          properties:
+            prompt_tokens:
+              type: integer
+              description: Number of tokens in input
+            total_tokens:
+              type: integer
+              description: Total tokens used
+
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: API key authorization using Bearer token format
+
+security:
+  - ApiKeyAuth: []
+
+      description: Token piece as string if valid Unicode
+      - type: array
+        items:
+          type: integer
+        description: Token piece as byte array if not valid Unicode
+      tags:
+        - Tokenization
+
+  /detokenize:
+    post:
+      summary: Convert tokens to text
+      description: Convert token IDs back to text
+      operationId: detokenize
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - tokens
+              properties:
+                tokens:
+                  type: array
+                  items:
+                    type: integer
+                  description: The token IDs to detokenize
+      responses:
+        '200':
+          description: Successful detokenization
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  text:
+                    type: string
+                    description: The detokenized text
+      tags:
+        - Tokenization
+
+  /apply-template:
+    post:
+      summary: Apply chat template
+      description: Apply chat template to conversation messages
+      operationId: applyTemplate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - messages
+              properties:
+                messages:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/ChatMessage'
+                  description: Chat messages to format
+      responses:
+        '200':
+          description: Successfully applied template
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  prompt:
+                    type: string
+                    description: Formatted prompt string
+      tags:
+        - Templates
+
+  /embedding:
+    post:
+      summary: Generate embeddings
+      description: Generate embedding vectors for given text (non-OpenAI-compatible endpoint)
+      operationId: createEmbedding
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - content
+              properties:
+                content:
+                  oneOf:
+                    - type: string
+                    - type: array
+                      items:
+                        type: string
+                  description: Text to embed
+                image_data:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      data:
+                        type: string
+                        description: Base64-encoded image data
+                      id:
+                        type: integer
+                        description: ID used to reference the image in the content
+      responses:
+        '200':
+          description: Successful embedding generation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    index:
+                      type: integer
+                    embedding:
+                      type: array
+                      items:
+                        type: array
+                        items:
+                          type: number
+                          format: float
+      tags:
+        - Embeddings
+
+  /reranking:
+    post:
+      summary: Rerank documents
+      description: Rerank documents according to a given query
+      operationId: rerankDocuments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - query
+                - documents
+              properties:
+                query:
+                  type: string
+                  description: The query against which to rank documents
+                documents:
+                  type: array
+                  items:
+                    type: string
+                  description: Documents to be ranked
+                top_n:
+                  type: integer
+                  description: Number of top documents to return
+                  default: 10
+                model:
+                  type: string
+                  description: Model name/alias to use for reranking
+      responses:
+        '200':
+          description: Successfully ranked documents
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  model:
+                    type: string
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        document:
+                          type: string
+                        relevance:
+                          type: number
+                          format: float
+                        index:
+                          type: integer
+      tags:
+        - Reranking
+
+  /rerank:
+    post:
+      summary: Rerank documents (alias)
+      description: Alias for /reranking endpoint
+      operationId: rerankDocumentsAlias
+      requestBody:
+        $ref: '#/paths/~1reranking/post/requestBody'
+      responses:
+        $ref: '#/paths/~1reranking/post/responses'
+      tags:
+        - Reranking
+
+  /infill:
+    post:
+      summary: Code infilling
+      description: For code infilling - takes a prefix and suffix and returns predicted completion
+      operationId: infillCode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/CompletionRequest'
+                - type: object
+                  properties:
+                    input_prefix:
+                      type: string
+                      description: Set the prefix of the code to infill
+                    input_suffix:
+                      type: string
+                      description: Set the suffix of the code to infill
+                    input_extra:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          filename:
+                            type: string
+                          text:
+                            type: string
+                      description: Additional context inserted before the FIM prefix
+                    prompt:
+                      type: string
+                      description: Added after the FIM_MID token
+      responses:
+        '200':
+          description: Successful infill completion
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompletionResponse'
+            text/event-stream:
+              schema:
+                type: string
+                description: Stream of completion events when stream=true
+      tags:
+        - Text Generation
+
+  /props:
+    get:
+      summary: Get server properties
+      description: Get server global properties
+      operationId: getProps
+      responses:
+        '200':
+          description: Server properties
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServerProps'
+      tags:
+        - Server
+    post:
+      summary: Set server properties
+      description: Change server global properties
+      operationId: setProps
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '403':
+          description: Not enabled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      tags:
+        - Server
+
+  /slots:
+    get:
+      summary: Get slots status
+      description: Returns the current slots processing state
+      operationId: getSlots
+      parameters:
+        - name: fail_on_no_slot
+          in: query
+          description: Returns HTTP 503 if no slots are available
+          schema:
+            type: integer
+            enum: [0, 1]
+            default: 0
+      responses:
+        '200':
+          description: Slots information
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SlotInfo'
+        '503':
+          description: No slots available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      tags:
+        - Slots
+
+  /slots/{id_slot}:
+    parameters:
+      - name: id_slot
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: Slot ID
+      - name: action
+        in: query
+        required: true
+        schema:
+          type: string
+          enum: [save, restore, erase]
+        description: Action to perform on the slot
+    post:
+      summary: Perform slot action
+      description: Save, restore, or erase the prompt cache of a slot
+      operationId: slotAction
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                filename:
+                  type: string
+                  description: Name of the file for save/restore operations
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/SlotSaveResponse'
+                  - $ref: '#/components/schemas/SlotRestoreResponse'
+                  - $ref: '#/components/schemas/SlotEraseResponse'
+      tags:
+        - Slots
+
+  /metrics:
+    get:
+      summary: Prometheus metrics
+      description: Prometheus compatible metrics exporter
+      operationId: getMetrics
+      responses:
+        '200':
+          description: Metrics in Prometheus format
+          content:
+            text/plain:
+              schema:
+                type: string
+        '403':
+          description: Metrics endpoint not enabled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      tags:
+        - Server
+
+  /lora-adapters:
+    get:
+      summary: Get LoRA adapters
+      description: Get list of all LoRA adapters
+      operationId: getLoraAdapters
+      responses:
+        '200':
+          description: List of LoRA adapters
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LoraAdapter'
+      tags:
+        - LoRA
+    post:
+      summary: Set LoRA adapters
+      description: Set global scale for LoRA adapters
+      operationId: setLoraAdapters
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/LoraAdapterConfig'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+      tags:
+        - LoRA
+
+  # OpenAI-compatible endpoints
+  /v1/models:
+    get:
+      summary: List models
+      description: OpenAI-compatible Model Info API
+      operationId: listModels
+      responses:
+        '200':
+          description: List of available models
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  object:
+                    type: string
+                    example: "list"
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ModelInfo'
+      tags:
+        - OpenAI Compatible
+
+  /v1/completions:
+    post:
+      summary: Create completion
+      description: OpenAI-compatible Completions API
+      operationId: createOAICompletion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OAICompletionRequest'
+      responses:
+        '200':
+          description: Successful completion
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OAICompletionResponse'
+            text/event-stream:
+              schema:
+                type: string
+                description: Stream of events when stream=true
+      tags:
+        - OpenAI Compatible
+
+  /v1/chat/completions:
+    post:
+      summary: Create chat completion
+      description: OpenAI-compatible Chat Completions API
+      operationId: createChatCompletion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OAIChatCompletionRequest'
+      responses:
+        '200':
+          description: Successful chat completion
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OAIChatCompletionResponse'
+            text/event-stream:
+              schema:
+                type: string
+                description: Stream of events when stream=true
+      tags:
+        - OpenAI Compatible
+
+  /v1/embeddings:
+    post:
+      summary: Create embeddings
+      description: OpenAI-compatible embeddings API
+      operationId: createOAIEmbedding
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OAIEmbeddingRequest'
+      responses:
+        '200':
+          description: Successful embedding generation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OAIEmbeddingResponse'
+      tags:
+        - OpenAI Compatible
+
+  /embeddings:
+    post:
+      summary: Create embeddings (non-OAI format)
+      description: Non-OpenAI-compatible embeddings API
+      operationId: createNonOAIEmbedding
+      requestBody:
+        $ref: '#/paths/~1v1~1embeddings/post/requestBody'
+      responses:
+        '200':
+          description: Successful embedding generation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    index:
+                      type: integer
+                    embedding:
+                      type: array
+                      items:
+                        type: array
+                        items:
+                          type: number
+                          format: float
+      tags:
+        - Embeddings
+
+  /v1/rerank:
+    post:
+      summary: OpenAI-style reranking
+      description: OpenAI-compatible endpoint for reranking documents
+      operationId: oaiRerank
+      requestBody:
+        $ref: '#/paths/~1reranking/post/requestBody'
+      responses:
+        $ref: '#/paths/~1reranking/post/responses'
+      tags:
+        - OpenAI Compatible
+        - Reranking
+
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: integer
+              description: HTTP status code
+            message:
+              type: string
+              description: Error message
+            type:
+              type: string
+              description: Error type
+              enum:
+                - authentication_error
+                - invalid_request_error
+                - not_supported_error
+                - unavailable_error
+                - quota_exceeded_error
+                - rate_limit_error
+                - overloaded_error
+                - service_error
+
+    CompletionRequest:
+      type: object
+      properties:
+        prompt:
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                oneOf:
+                  - type: string
+                  - type: integer
+                  - type: array
+                    items:
+                      oneOf:
+                        - type: string
+                        - type: integer
+          description: The prompt for completion (string, token IDs, or mixed)
+        temperature:
+          type: number
+          format: float
+          default: 0.8
+          description: Temperature for sampling
+        dynatemp_range:
+          type: number
+          format: float
+          default: 0.0
+          description: Dynamic temperature range
+        dynatemp_exponent:
+          type: number
+          format: float
+          default: 1.0
+          description: Dynamic temperature exponent
+        top_k:
+          type: integer
+          default: 40
+          description: Limit the next token selection to the K most probable tokens
+        top_p:
+          type: number
+          format: float
+          default: 0.95
+          description: Top-p sampling threshold
+        min_p:
+          type: number
+          format: float
+          default: 0.05
+          description: Minimum probability threshold
+        n_predict:
+          type: integer
+          default: -1
+          description: Maximum number of tokens to predict (-1 for infinity)
+        n_indent:
+          type: integer
+          default: 0
+          description: Minimum line indentation for generated text
+        n_keep:
+          type: integer
+          default: 0
+          description: Number of tokens from prompt to retain when context is exceeded
+        stream:
+          type: boolean
+          default: false
+          description: Stream tokens in real-time
+        stop:
+          type: array
+          items:
+            type: string
+          default: []
+          description: Stopping strings
+        typical_p:
+          type: number
+          format: float
+          default: 1.0
+          description: Locally typical sampling parameter
+        repeat_penalty:
+          type: number
+          format: float
+          default: 1.1
+          description: Repetition penalty
+        repeat_last_n:
+          type: integer
+          default: 64
+          description: Last n tokens to consider for penalizing repetition
+        presence_penalty:
+          type: number
+          format: float
+          default: 0.0
+          description: Presence penalty
+        frequency_penalty:
+          type: number
+          format: float
+          default: 0.0
+          description: Frequency penalty
+        dry_multiplier:
+          type: number
+          format: float
+          default: 0.0
+          description: DRY repetition penalty multiplier
+        dry_base:
+          type: number
+          format: float
+          default: 1.75
+          description: DRY repetition penalty base value
+        dry_allowed_length:
+          type: integer
+          default: 2
+          description: Allowed length before DRY penalty
+        dry_penalty_last_n:
+          type: integer
+          default: -1
+          description: How many tokens to scan for repetitions
+        dry_sequence_breakers:
+          type: array
+          items:
+            type: string
+          default: ["\n", ":", "\"", "*"]
+          description: Sequence breakers for DRY sampling
+        xtc_probability:
+          type: number
+          format: float
+          default: 0.0
+          description: XTC sampler token removal chance
+        xtc_threshold:
+          type: number
+          format: float
+          default: 0.1
+          description: XTC sampler minimum probability threshold
+        mirostat:
+          type: integer
+          enum: [0, 1, 2]
+          default: 0
+          description: Mirostat sampling version (0=disabled, 1=v1, 2=v2)
+        mirostat_tau:
+          type: number
+          format: float
+          default: 5.0
+          description: Mirostat target entropy
+        mirostat_eta:
+          type: number
+          format: float
+          default: 0.1
+          description: Mirostat learning rate
+        grammar:
+          type: string
+          default: ""
+          description: Grammar for grammar-based sampling
+        json_schema:
+          type: string
+          description: JSON schema for grammar-based sampling
+        seed:
+          type: integer
+          default: -1
+          description: RNG seed
+        ignore_eos:
+          type: boolean
+          default: false
+          description: Ignore end of stream token
+        logit_bias:
+          type: array
+          items:
+            type: array
+            items:
+              oneOf:
+                - type: integer
+                - type: number
+                  format: float
+                - type: boolean
+                - type: string
+          default: []
+          description: Token bias adjustments
+        n_probs:
+          type: integer
+          default: 0
+          description: Number of token probabilities to return
+        min_keep:
+          type: integer
+          default: 0
+          description: Minimum number of tokens to return from samplers
+        t_max_predict_ms:
+          type: integer
+          default: 0
+          description: Time limit for prediction in milliseconds
+        image_data:
+          type: array
+          items:
+            type: object
+            properties:
+              data:
+                type: string
+                description: Base64-encoded image data
+              id:
+                type: integer
+                description: ID used to reference the image in the prompt
+          description: Images for multimodal models
+        id_slot:
+          type: integer
+          default: -1
+          description: Assign completion to specific slot (-1=automatic)
+        cache_prompt:
+          type: boolean
+          default: true
+          description: Re-use KV cache from previous request if possible
+        return_tokens:
+          type: boolean
+          default: false
+          description: Return raw generated token IDs
+        samplers:
+          type: array
+          items:
+            type: string
+            enum: [dry, top_k, typ_p, top_p, min_p, xtc, temperature]
+          default: [dry, top_k, typ_p, top_p, min_p, xtc, temperature]
+          description: Samplers to apply in order
+        timings_per_token:
+          type: boolean
+          default: false
+          description: Include processing speed information
+        post_sampling_probs:
+          type: boolean
+          default: false
+          description: Return probabilities after sampling chain
+        response_fields:
+          type: array
+          items:
+            type: string
+          description: List of response fields to include
+        lora:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              scale:
+                type: number
+                format: float
+          description: LoRA adapters to apply
+
+    CompletionResponse:
+      type: object
+      properties:
+        content:
+          type: string
+          description: Generated completion text
+        tokens:
+          type: array
+          items:
+            type: integer
+          description: Raw token IDs if requested
+        stop:
+          type: boolean
+          description: Whether generation has stopped (for streaming)
+        generation_settings:
+          type: object
+          description: Settings used for generation
+        model:
+          type: string
+          description: Model alias
+        prompt:
+          type: string
+          description: Processed prompt
+        stop_type:
+          type: string
+          enum: [none, eos, limit, word]
+          description: Reason for stopping
+        stopping_word:
+          type: string
+          description: Word that caused generation to stop
+        timings:
+          type: object
+          description: Timing information
+        tokens_cached:
+          type: integer
+          description: Number of tokens reused from cache
+        tokens_evaluated:
+          type: integer
+          description: Number of tokens evaluated from prompt
+        truncated:
+          type: boolean
+          description: Whether context size was exceeded
+        probs:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              logprob:
+                type: number
+                format: float
+              token:
+                type: string
+              bytes:
+                type: array
+                items:
+                  type: integer
+              top_logprobs:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    logprob:
+                      type: number
+                      format: float
+                    token:
+                      type: string
+                    bytes:
+                      type: array
+                      items:
+                        type: integer
+          description: Token probabilities if requested
+
+    ChatMessage:
+      type: object
+      required:
+        - role
+        - content
+      properties:
+        role:
+          type: string
+          enum: [system, user, assistant, function, tool]
+          description: The role of the message author
+        content:
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    enum: [text, image_url]
+                  text:
+                    type: string
+                  image_url:
+                    type: object
+                    properties:
+                      url:
+                        type: string
+                      detail:
+                        type: string
+                        enum: [low, high, auto]
+          description: The content of the message
+        name:
+          type: string
+          description: Name of the function or tool
+        function_call:
+          type: object
+          properties:
+            name:
+              type: string
+            arguments:
+              type: string
+          description: Function call information
+        tool_calls:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              type:
+                type: string
+              function:
+                type: object
+                properties:
+                  name:
+                    type: string
+                  arguments:
+                    type: string
+          description: Tool call information
+
+    ServerProps:
+      type: object
+      properties:
+        default_generation_settings:
+          type: object
+          description: Default settings for completion
+        total_slots:
+          type: integer
+          description: Total number of parallel processing slots
+        model_path:
+          type: string
+          description: Path to the loaded model file
+        chat_template:
+          type: string
+          description: Jinja2 chat template
+        build_info:
+          type: string
+          description: Build version information
+
+    SlotInfo:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Slot ID
+        id_task:
+          type: integer
+          description: Task ID
+        n_ctx:
+          type: integer
+          description: Context size
+        speculative:
+          type: boolean
+          description: Whether speculative decoding is enabled
+        is_processing:
+          type: boolean
+          description: Whether the slot is processing a request
+        params:
+          type: object
+          description: Generation parameters
+        prompt:
+          type: string
+          description: Current prompt
+        next_token:
+          type: object
+          description: Next token information
+
+    SlotSaveResponse:
+      type: object
+      properties:
+        id_slot:
+          type: integer
+        filename:
+          type: string
+        n_saved:
+          type: integer
+        n_written:
+          type: integer
+        timings:
+          type: object
+          properties:
+            save_ms:
+              type: number
+              format: float
+
+    SlotRestoreResponse:
+      type: object
+      properties:
+        id_slot:
+          type: integer
+        filename:
+          type: string
+        n_restored:
+          type: integer
+        n_read:
+          type: integer
+        timings:
+          type: object
+          properties:
+            restore_ms:
+              type: number
+              format: float
+
+    SlotEraseResponse:
+      type: object
+      properties:
+        id_slot:
+          type: integer
+        n_erased:
+          type: integer
+
+    LoraAdapter:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Adapter ID
+        path:
+          type: string
+          description: Path to adapter file
+        scale:
+          type: number
+          format: float
+          description: Current adapter scale
+
+    LoraAdapterConfig:
+      type: object
+      required:
+        - id
+        - scale
+      properties:
+        id:
+          type: integer
+          description: Adapter ID
+        scale:
+          type: number
+          format: float
+          description: Adapter scale to set
+
+    ModelInfo:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Model ID or alias
+        object:
+          type: string
+          example: "model"
+        created:
+          type: integer
+          description: Model creation timestamp
+        owned_by:
+          type: string
+          example: "llamacpp"
+        meta:
+          type: object
+          properties:
+            vocab_type:
+              type: integer
+            n_vocab:
+              type: integer
+            n_ctx_train:
+              type: integer
+            n_embd:
+              type: integer
+            n_params:
+              type: integer
+            size:
+              type: integer
+          description: Model metadata
+
+    OAICompletionRequest:
+      type: object
+      properties:
+        model:
+          type: string
+          description: Model ID or alias
+        prompt:
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: string
+          description: The prompt for completion
+        max_tokens:
+          type: integer
+          description: Maximum number of tokens to generate
+        temperature:
+          type: number
+          format: float
+          description: Temperature for sampling
+        top_p:
+          type: number
+          format: float
+          description: Top-p sampling threshold
+        n:
+          type: integer
+          description: Number of completions to generate
+        stream:
+          type: boolean
+          description: Stream tokens in real-time
+        logprobs:
+          type: integer
+          description: Number of log probabilities to return
+        stop:
+          oneOf:
+            - type: string

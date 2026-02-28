@@ -1,0 +1,207 @@
+==> prismatic_web
+    warning: unused alias Sandbox
+    │
+ 20 │   alias Ecto.Adapters.SQL.Sandbox
+    │   ~
+    │
+    └─ test/support/conn_case.ex:20:3
+
+
+18:11:52.419 [info] Migrations already up
+
+18:11:52.439 [info] Migrations already up
+
+18:11:52.458 [info] Migrations already up
+==> app_ide
+18:11:52.598 [warning] [PrismaticStorageKuzudb] KuzuDB adapter disabled (KUZU_ENABLED=false)
+18:11:52.598 [warning] [PrismaticStorageKuzudb] To enable: Set KUZU_ENABLED=true environment variable
+18:11:52.675 [warning] PrismaticOsintMonitoring disabled by configuration
+18:11:52.925 [warning] [PrismaticSafety] Full supervision tree failed, starting minimal safety: {:shutdown, {:failed_to_start_child, Prismatic.Safety.NMNDCoordinator, {:noproc, {GenServer, :call, [Prismatic.Safety.AutohealAutoevolveSafetyLimits, :get_safety_status, 5000]}}}}
+18:11:52.927 [warning] [PrismaticSafety] Running in degraded mode with 4 safety systems
+18:11:53.096 [warning] [TheoremLoader] Directory not found: /Users/korczis/dev/prismatic-platform/_build/test/lib/prismatic_lean4/priv/theorems
+18:11:53.308 [warning] 🔍 Environment detection DEBUG
+18:11:53.308 [warning] ⚠️  No product mappings configured. Using defaults for test environment.
+18:11:53.308 [warning] 🔍 Environment detection DEBUG
+18:11:53.308 [warning] ⚠️  No STARTER_PRODUCT_ID configured for dodo in test
+18:11:53.308 [warning] ⚠️  No PRO_PRODUCT_ID configured for dodo in test
+18:11:53.308 [error] ❌ No product IDs found in environment variables for dodo
+18:11:53.308 [error]    Please set DODO_STARTER_PRODUCT_ID and DODO_PRO_PRODUCT_ID
+18:11:53.502 [warning] [PurificationCoordinator] 🏹 ARCHER SUPREME - CONSCIOUSNESS PURIFICATION INITIATED
+18:11:53.502 [warning] [PurificationCoordinator] Mission: Prevent platform 'dreaming out loud' - CRITICAL
+18:11:53.520 [warning] ⚠️  pubsub: WARNING - bridge_not_started
+18:11:53.520 [error] ❌ mycelium_commander: ERROR - not_started
+18:11:53.587 [warning] IPInfo API token not configured. Using free tier (limited to 1000 requests/day)
+18:11:53.731 [error] [Trinity Orchestrator] Initialization failed: :partial_initialization
+18:11:53.777 [warning] [McpConnector] Failed to connect: {:connection_error, %Mint.TransportError{reason: :econnrefused}}, retrying in 5000ms...
+18:11:53.858 [warning] no configuration found for otp_app :prismatic_perimeter_web and module PrismaticPerimeterWeb.Endpoint
+18:11:53.932 [warning] [PurificationCoordinator] 🔥 DEPLOYING ALL 5 PURIFICATION PROTOCOLS
+18:11:54.172 [warning] [EventIdempotence] Failed to load cache from database
+warning: your AppAiDriftWeb.Endpoint defines a init/2 callback, which is now deprecated. This callback is invoked when your endpoint is initialized as part of your supervision tree. Instead, you should either:
+
+1. Move all dynamic configuration to config/runtime.exs (preferred). For example:
+
+    # config/runtime.exs
+    import Config
+
+    if config_env() == :prod do
+      config :ai_drift_web, AppAiDriftWeb.Endpoint,
+        http: [:inet6, port: System.fetch_env!("PORT")]
+    end
+
+2. Pass the configuration you returned from the `init/2` callback as additional options when starting the endpoint in your supervision tree. For example: {AppAiDriftWeb.Endpoint, some_extra_options: true}
+
+
+Running ExUnit with seed: 297787, max_cases: 24
+
+18:11:54.816 [error] ❌ Payment system validation FAILED
+18:11:54.816 [error] ❌ Payment system validation failed
+18:11:54.980 [error] Handler ErrorTracker.Integrations.Phoenix has failed and has been detached. Class=:error
+Reason=%Postgrex.Error{
+  message: nil,
+  postgres: %{
+    code: :not_null_violation,
+    line: "1987",
+    message: "null value in column \"id\" of relation \"error_tracker_errors\" violates not-null constraint",
+    table: "error_tracker_errors",
+    file: "execMain.c",
+    unknown: "ERROR",
+    column: "id",
+    severity: "ERROR",
+    schema: "public",
+    routine: "ExecConstraints",
+    detail: "Failing row contains (null, Elixir.KeyError, key :type_labels not found in:\n\n    %{\n      connected: false,\n ..., null, null, lib/app_ide_web/live/aiad_live.ex:382, AppIdeWeb.AIADLive.-render/1-fun-0-/6, {}, unresolved, 815CA194F6B65033BF22B0E9B4C1451ECA30F98DCBE1BA79E2280EE2C9938A12, null, null, null, null, 1, 2026-02-11 17:11:55, 2026-02-11 17:11:55, 2026-02-11 17:11:55).",
+    pg_code: "23502"
+  },
+  connection_id: 83538,
+  query: nil
+}
+Stacktrace=[
+  {Ecto.Adapters.SQL, :raise_sql_call_error, 1,
+   [
+     file: ~c"lib/ecto/adapters/sql.ex",
+     line: 1113,
+     error_info: %{module: Exception}
+   ]},
+  {Ecto.Repo.Schema, :apply, 4, [file: ~c"lib/ecto/repo/schema.ex", line: 1000]},
+  {Ecto.Repo.Schema, :"-do_insert/4-fun-4-", 15,
+   [file: ~c"lib/ecto/repo/schema.ex", line: 500]},
+  {Ecto.Repo.Schema, :insert!, 4,
+   [file: ~c"lib/ecto/repo/schema.ex", line: 381]},
+  {ErrorTracker, :"-upsert_error!/4-fun-1-", 4,
+   [file: ~c"lib/error_tracker.ex", line: 242]},
+  {Prismatic.Repo, :"-transaction/2-fun-0-", 1,
+   [file: ~c"lib/prismatic/repo.ex", line: 11]},
+  {Ecto.Repo.Transaction, :"-transact/4-fun-1-", 3,
+   [file: ~c"lib/ecto/repo/transaction.ex", line: 11]},
+  {Ecto.Adapters.SQL, :"-checkout_or_transaction/4-fun-0-", 3,
+   [file: ~c"lib/ecto/adapters/sql.ex", line: 1473]},
+  {DBConnection, :run_transaction, 4,
+   [file: ~c"lib/db_connection.ex", line: 1747]},
+  {ErrorTracker, :upsert_error!, 4, [file: ~c"lib/error_tracker.ex", line: 240]},
+  {ErrorTracker, :report, 3, [file: ~c"lib/error_tracker.ex", line: 125]},
+  {ErrorTracker.Integrations.Plug, :report_error, 3,
+   [file: ~c"lib/error_tracker/integrations/plug.ex", line: 102]},
+  {:telemetry, :"-execute/3-fun-0-", 4,
+   [
+     file: ~c"/Users/korczis/dev/prismatic-platform/deps/telemetry/src/telemetry.erl",
+     line: 167
+   ]},
+  {:lists, :foreach_1, 2, [file: ~c"lists.erl", line: 2641]},
+  ...
+]
+
+
+
+  1) test AIAD route mounts successfully with empty aiad root (AppIdeWeb.AIADLiveTest)
+     apps/app_ide/test/app_ide_web/live/aiad_live_test.exs:32
+     ** (KeyError) key :type_labels not found in:
+
+         %{
+           connected: false,
+           socket: #Phoenix.LiveView.Socket<
+             id: "phx-GJNAbOBy0Jm6nQAG",
+             endpoint: AppIdeWeb.Endpoint,
+             view: AppIdeWeb.AIADLive,
+             parent_pid: nil,
+             root_pid: nil,
+             router: AppIdeWeb.Router,
+             assigns: #Phoenix.LiveView.Socket.AssignsNotInSocket<>,
+             transport_pid: nil,
+             sticky?: false,
+             ...
+           >,
+           stats: %{
+             total: 0,
+             last_scan: ~U[2026-02-11 17:11:54.426247Z],
+             by_type: %{},
+             scan_duration_ms: 0,
+             project_root: "/var/folders/1s/l8hm2g8j6b37rv5_s2_mjh_40000gn/T/aiad_test_-576460752303423478"
+           },
+           quality: %{
+             last_check: nil,
+             quality_score: 0,
+             generated_at: nil,
+             emergency_blocks_active: false,
+             enforcement_level: "unknown",
+             check_count: 0,
+             auto_evolution_count: 0,
+             guardian_version: nil,
+             platform_state: %{}
+           },
+           __changed__: %{
+             connected: true,
+             stats: true,
+             quality: true,
+             page_title: true,
+             resources: true,
+             search_query: true,
+             command_palette_open: true,
+             palette_query: true,
+             palette_results: true,
+             active_type: true,
+             selected_resource: true,
+             detail_content: true,
+             recent_sessions: true
+           },
+           page_title: "AIAD Command Center",
+           flash: %{},
+           resources: [],
+           search_query: "",
+           command_palette_open: false,
+           palette_query: "",
+           palette_results: [],
+           active_type: nil,
+           selected_resource: nil,
+           detail_content: nil,
+           recent_sessions: [],
+           live_action: :dashboard
+         }
+
+     stacktrace:
+       (app_ide 0.1.0) lib/app_ide_web/live/aiad_live.ex:382: anonymous fn/6 in AppIdeWeb.AIADLive.render/1
+       (phoenix_live_view 1.1.21) lib/phoenix_live_view/diff.ex:729: Phoenix.LiveView.Diff.process_keyed/5
+       (phoenix_live_view 1.1.21) lib/phoenix_live_view/diff.ex:665: anonymous fn/6 in Phoenix.LiveView.Diff.traverse_keyed/8
+       (elixir 1.19.0) lib/enum.ex:2520: Enum."-reduce/3-lists^foldl/2-0-"/3
+       (phoenix_live_view 1.1.21) lib/phoenix_live_view/diff.ex:646: Phoenix.LiveView.Diff.traverse_keyed/8
+       (phoenix_live_view 1.1.21) lib/phoenix_live_view/diff.ex:529: Phoenix.LiveView.Diff.traverse/6
+       (phoenix_live_view 1.1.21) lib/phoenix_live_view/diff.ex:609: anonymous fn/3 in Phoenix.LiveView.Diff.traverse_dynamic/6
+       (elixir 1.19.0) lib/enum.ex:2520: Enum."-reduce/3-lists^foldl/2-0-"/3
+       (phoenix_live_view 1.1.21) lib/phoenix_live_view/diff.ex:419: Phoenix.LiveView.Diff.traverse/6
+       (phoenix_live_view 1.1.21) lib/phoenix_live_view/diff.ex:609: anonymous fn/3 in Phoenix.LiveView.Diff.traverse_dynamic/6
+       (elixir 1.19.0) lib/enum.ex:2520: Enum."-reduce/3-lists^foldl/2-0-"/3
+       (phoenix_live_view 1.1.21) lib/phoenix_live_view/diff.ex:419: Phoenix.LiveView.Diff.traverse/6
+       (phoenix_live_view 1.1.21) lib/phoenix_live_view/diff.ex:146: Phoenix.LiveView.Diff.render/4
+       (phoenix_live_view 1.1.21) lib/phoenix_live_view/static.ex:291: Phoenix.LiveView.Static.to_rendered_content_tag/4
+       (phoenix_live_view 1.1.21) lib/phoenix_live_view/static.ex:171: Phoenix.LiveView.Static.do_render/4
+       (phoenix_live_view 1.1.21) lib/phoenix_live_view/controller.ex:39: Phoenix.LiveView.Controller.live_render/3
+       (phoenix 1.8.3) lib/phoenix/router.ex:416: Phoenix.Router.__call__/5
+       (app_ide 0.1.0) lib/app_ide_web/endpoint.ex:1: AppIdeWeb.Endpoint.plug_builder_call/2
+       (app_ide 0.1.0) lib/app_ide_web/endpoint.ex:1: AppIdeWeb.Endpoint.call/2
+       (phoenix 1.8.3) lib/phoenix/test/conn_test.ex:225: Phoenix.ConnTest.dispatch/5
+
+
+Finished in 0.6 seconds (0.00s async, 0.6s sync)
+1 test, 1 failure
+[os_mon] memory supervisor port (memsup): Erlang has closed
+[os_mon] cpu supervisor port (cpu_sup): Erlang has closed
+find: stdout: Undefined error: 0

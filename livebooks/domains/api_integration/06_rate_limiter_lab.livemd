@@ -1,0 +1,75 @@
+# Rate Limiter Lab
+<!-- livebook:{"persist_outputs":true} -->
+**Domain**: API & Integration | **Difficulty**: Intermediate
+**Use Case**: Simulate and configure API rate limiting strategies | **Estimated Time**: 20-25 minutes
+
+## Setup
+```elixir
+Mix.install([{:kino, "~> 0.12"}, {:kino_vega_lite, "~> 0.1"}, {:jason, "~> 1.4"}])
+```
+
+```elixir
+strategy = Kino.Input.select("Strategy", [
+  {"Token Bucket", :token_bucket}, {"Sliding Window", :sliding_window},
+  {"Fixed Window", :fixed_window}, {"Leaky Bucket", :leaky_bucket}
+], default: :token_bucket)
+rate_limit = Kino.Input.range("Requests/sec", min: 10, max: 1000, default: 100, step: 10)
+burst = Kino.Input.range("Burst Limit", min: 1, max: 100, default: 20)
+simulate = Kino.Control.button("Run Simulation")
+status = Kino.Frame.new()
+results_frame = Kino.Frame.new()
+
+throughput_chart = Kino.VegaLite.new(%{
+  "$schema" => "https://vega.github.io/schema/vega-lite/v5.json",
+  "title" => "Rate Limiting Throughput",
+  "width" => 600, "height" => 250,
+  "mark" => %{"type" => "area", "opacity" => 0.7},
+  "encoding" => %{
+    "x" => %{"field" => "second", "type" => "quantitative", "title" => "Time (s)"},
+    "y" => %{"field" => "requests", "type" => "quantitative"},
+    "color" => %{"field" => "type", "type" => "nominal", "scale" => %{"domain" => ["accepted", "rejected"], "range" => ["#10B981", "#EF4444"]}}
+  }
+})
+
+Kino.Layout.grid([[strategy, rate_limit], [burst, simulate], [status], [throughput_chart], [results_frame]], columns: 2)
+```
+
+```elixir
+Kino.listen(simulate, fn _event ->
+  strat = Kino.Input.read(strategy)
+  limit = Kino.Input.read(rate_limit)
+  b = Kino.Input.read(burst)
+
+  data = Enum.flat_map(1..30, fn sec ->
+    incoming = limit + :rand.uniform(limit) - div(limit, 2)
+    accepted = min(incoming, limit + if(sec < 5, do: b, else: 0))
+    rejected = max(0, incoming - accepted)
+    [
+      %{second: sec, requests: accepted, type: "accepted"},
+      %{second: sec, requests: rejected, type: "rejected"}
+    ]
+  end)
+
+  Enum.each(data, &Kino.VegaLite.push(throughput_chart, &1))
+
+  total_accepted = data |> Enum.filter(& &1.type == "accepted") |> Enum.map(& &1.requests) |> Enum.sum()
+  total_rejected = data |> Enum.filter(& &1.type == "rejected") |> Enum.map(& &1.requests) |> Enum.sum()
+
+  Kino.Frame.render(status, Kino.Markdown.new("**#{strat}** - #{limit} req/s, burst #{b} | Accepted: #{total_accepted}, Rejected: #{total_rejected}"))
+  Kino.Frame.render(results_frame, Kino.DataTable.new([
+    %{metric: "Strategy", value: strat},
+    %{metric: "Rate Limit", value: "#{limit} req/s"},
+    %{metric: "Burst", value: b},
+    %{metric: "Total Accepted", value: total_accepted},
+    %{metric: "Total Rejected", value: total_rejected},
+    %{metric: "Rejection Rate", value: "#{Float.round(total_rejected / max(1, total_accepted + total_rejected) * 100, 1)}%"}
+  ], name: "Simulation Results"))
+end)
+:ok
+```
+
+## Related Resources
+- [API Performance Profiler](09_api_performance_profiler.livemd) | **Glossary**: Rate Limiting, Token Bucket, Sliding Window, Throttling
+
+---
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)

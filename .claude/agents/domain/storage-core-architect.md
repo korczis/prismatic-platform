@@ -1,0 +1,1 @@
+../../../.aiad/agents/storage-core-architect.agent.md

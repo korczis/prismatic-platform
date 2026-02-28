@@ -1,0 +1,33 @@
+app = "prismatic-vault"
+primary_region = "fra"
+
+[build]
+  image = "hashicorp/vault:1.15"
+
+[env]
+  VAULT_ADDR = "http://0.0.0.0:8200"
+  VAULT_API_ADDR = "http://prismatic-vault.fly.dev:8200"
+
+[http_service]
+  internal_port = 8200
+  force_https = true
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+
+[[http_service.checks]]
+  interval = "10s"
+  timeout = "2s"
+  grace_period = "10s"
+  method = "GET"
+  path = "/v1/sys/health"
+
+[mounts]
+  source = "vault_data"
+  destination = "/vault/data"
+  initial_size = "10gb"
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory_mb = 512

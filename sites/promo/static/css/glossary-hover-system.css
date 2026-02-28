@@ -1,0 +1,235 @@
+/**
+ * Glossary Hover System Styles
+ *
+ * Dark-themed hover card with glass morphism, accessibility support,
+ * and responsive behavior. Site is always dark mode.
+ *
+ * @version 3.0.0
+ */
+
+/* -------------------------------------------------------------------------
+ * Hover card
+ * ----------------------------------------------------------------------- */
+
+.glossary-hover-card {
+  position: fixed;
+  z-index: 9999;
+  max-width: 320px;
+  min-width: 250px;
+  padding: 16px;
+  border-radius: 12px;
+
+  background: linear-gradient(135deg, rgba(31, 41, 55, 0.98), rgba(17, 24, 39, 0.98));
+  border: 1px solid rgba(79, 70, 229, 0.2);
+  box-shadow:
+    0 25px 50px -12px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(79, 70, 229, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+
+  color: #f9fafb;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+
+  transition: opacity 200ms ease-out, transform 200ms ease-out;
+  transform-origin: center bottom;
+  pointer-events: none;
+}
+
+/* Backdrop blur with fallback for unsupported browsers */
+@supports (backdrop-filter: blur(12px)) {
+  .glossary-hover-card {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+}
+
+@supports not (backdrop-filter: blur(12px)) {
+  .glossary-hover-card {
+    background: rgba(31, 41, 55, 0.95);
+  }
+}
+
+/* -------------------------------------------------------------------------
+ * Header
+ * ----------------------------------------------------------------------- */
+
+.glossary-hover-card .header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.glossary-hover-card .indicator {
+  width: 8px;
+  height: 8px;
+  min-width: 8px;
+  min-height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+}
+
+.glossary-hover-card .indicator.placeholder {
+  background: linear-gradient(135deg, #9ca3af, #6b7280);
+}
+
+/* -------------------------------------------------------------------------
+ * Title
+ * ----------------------------------------------------------------------- */
+
+.glossary-hover-card .title {
+  font-weight: 600;
+  font-size: 16px;
+  color: #f9fafb;
+  margin: 0;
+  line-height: 1.3;
+  word-wrap: break-word;
+  hyphens: auto;
+}
+
+/* -------------------------------------------------------------------------
+ * Description
+ * ----------------------------------------------------------------------- */
+
+.glossary-hover-card .description {
+  color: #d1d5db;
+  margin: 0;
+  line-height: 1.4;
+  word-wrap: break-word;
+  hyphens: auto;
+}
+
+.glossary-hover-card .description.placeholder {
+  font-style: italic;
+  color: #9ca3af;
+}
+
+/* -------------------------------------------------------------------------
+ * Footer
+ * ----------------------------------------------------------------------- */
+
+.glossary-hover-card .footer {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(75, 85, 99, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.glossary-hover-card .footer .action-hint {
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+/* -------------------------------------------------------------------------
+ * States: loading, error
+ * ----------------------------------------------------------------------- */
+
+.glossary-hover-card.loading {
+  opacity: 0.7;
+}
+
+.glossary-hover-card.error {
+  border-color: rgba(239, 68, 68, 0.4);
+  background: linear-gradient(135deg, rgba(87, 13, 13, 0.98), rgba(69, 10, 10, 0.98));
+}
+
+.glossary-hover-card.error .indicator {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+/* -------------------------------------------------------------------------
+ * Glossary link styling
+ * ----------------------------------------------------------------------- */
+
+a[href*="/glossary/"] {
+  position: relative;
+  text-decoration: underline;
+  text-decoration-color: rgba(79, 70, 229, 0.5);
+  text-underline-offset: 2px;
+  transition: text-decoration-color 150ms ease;
+}
+
+a[href*="/glossary/"]:hover {
+  text-decoration-color: rgba(79, 70, 229, 0.8);
+}
+
+a[href*="/glossary/"]:focus {
+  outline: 2px solid rgba(99, 102, 241, 0.8);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* -------------------------------------------------------------------------
+ * Accessibility
+ * ----------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .glossary-hover-card {
+    transition: none;
+  }
+}
+
+@media (prefers-contrast: high) {
+  .glossary-hover-card {
+    background: #000;
+    border: 2px solid #fff;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.8);
+  }
+
+  a[href*="/glossary/"] {
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 2px;
+  }
+}
+
+.glossary-hover-card:focus-within {
+  outline: 2px solid rgba(99, 102, 241, 0.8);
+  outline-offset: 2px;
+}
+
+/* -------------------------------------------------------------------------
+ * Responsive
+ * ----------------------------------------------------------------------- */
+
+@media (max-width: 480px) {
+  .glossary-hover-card {
+    max-width: calc(100vw - 32px);
+    min-width: 200px;
+    font-size: 13px;
+  }
+
+  .glossary-hover-card .title {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 320px) {
+  .glossary-hover-card {
+    max-width: calc(100vw - 16px);
+    min-width: 180px;
+    padding: 12px;
+  }
+}
+
+@media (pointer: coarse) {
+  .glossary-hover-card {
+    padding: 18px;
+    min-width: 280px;
+  }
+}
+
+/* -------------------------------------------------------------------------
+ * Print
+ * ----------------------------------------------------------------------- */
+
+@media print {
+  .glossary-hover-card {
+    display: none !important;
+  }
+}

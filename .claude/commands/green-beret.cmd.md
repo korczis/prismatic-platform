@@ -1,0 +1,1 @@
+../../.aiad/commands/green-beret.cmd.md
