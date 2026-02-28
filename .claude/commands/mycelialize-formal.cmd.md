@@ -1,1 +1,0 @@
-../../.aiad/commands/mycelialize-formal.cmd.md

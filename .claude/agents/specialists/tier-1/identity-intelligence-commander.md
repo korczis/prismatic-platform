@@ -1,1 +1,0 @@
-../../../../.aiad/agents/identity-intelligence-commander.agent.md

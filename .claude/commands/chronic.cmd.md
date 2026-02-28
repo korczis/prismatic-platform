@@ -1,1 +1,0 @@
-../../.aiad/commands/chronic.cmd.md

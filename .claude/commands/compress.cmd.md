@@ -1,1 +1,0 @@
-../../.aiad/commands/compress.cmd.md

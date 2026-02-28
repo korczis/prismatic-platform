@@ -1,1 +1,0 @@
-../../.aiad/commands/enforce-compression.cmd.md

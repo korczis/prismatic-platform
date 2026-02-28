@@ -1,1 +1,0 @@
-../../../../.aiad/agents/due-diligence-intelligence-commander.agent.md

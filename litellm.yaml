@@ -1,5 +1,0 @@
-[38;2;248;248;242mmodel_list:[0m
-[38;2;248;248;242m  - model_name: qwen2.5-chat[0m
-[38;2;248;248;242m    litellm_params:[0m
-[38;2;248;248;242m      model: ollama/qwen2.5:7b-instruct[0m
-[38;2;248;248;242m      api_base: http://localhost:11434[0m

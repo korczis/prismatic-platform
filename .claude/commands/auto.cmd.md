@@ -1,1 +1,0 @@
-../../.aiad/commands/auto.cmd.md

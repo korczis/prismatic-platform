@@ -1,1 +1,0 @@
-../../../.aiad/agents/eu-institutions-intelligence-commander.agent.md

@@ -1,1 +1,0 @@
-../../../../.aiad/agents/technical-intelligence-commander.agent.md

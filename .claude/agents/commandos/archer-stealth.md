@@ -1,1 +1,0 @@
-../../../.aiad/agents/archer-stealth.agent.md

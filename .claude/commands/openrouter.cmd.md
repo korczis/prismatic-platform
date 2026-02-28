@@ -1,1 +1,0 @@
-../../.aiad/commands/openrouter.cmd.md

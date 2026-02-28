@@ -1,1 +1,0 @@
-../../.aiad/commands/session-compress.cmd.md

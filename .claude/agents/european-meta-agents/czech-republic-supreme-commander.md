@@ -1,1 +1,0 @@
-../../../.aiad/agents/czech-republic-supreme-commander.agent.md

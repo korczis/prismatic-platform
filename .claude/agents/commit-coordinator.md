@@ -1,1 +1,0 @@
-../../.aiad/agents/commit-coordinator.agent.md

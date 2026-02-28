@@ -1,1 +1,0 @@
-../../.aiad/commands/presales-research.cmd.md

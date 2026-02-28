@@ -1,1 +1,0 @@
-../../.aiad/commands/gitlab-ci.cmd.md

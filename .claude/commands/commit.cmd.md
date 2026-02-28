@@ -1,1 +1,0 @@
-../../.aiad/commands/commit.cmd.md

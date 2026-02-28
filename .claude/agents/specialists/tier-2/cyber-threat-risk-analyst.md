@@ -1,1 +1,0 @@
-../../../../.aiad/agents/cyber-threat-risk-analyst.agent.md

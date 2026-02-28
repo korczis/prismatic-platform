@@ -1,1 +1,0 @@
-../../.aiad/commands/migrate-db.cmd.md

@@ -1,9 +1,0 @@
-{
-  "scripts": {
-    "deploy": "echo 'API-only mode - no assets to deploy'",
-    "build": "echo 'API-only mode - no assets to build'"
-  },
-  "dependencies": {
-    "chart.js": "^4.4.0"
-  }
-}

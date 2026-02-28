@@ -1,9 +1,0 @@
-{
-  "name": "prismatic-aiad",
-  "version": "1.0.0",
-  "description": "Prismatic Platform AIAD Integration - 531 agents, 214 commands, enterprise-grade AI development toolkit",
-  "author": {
-    "name": "Prismatic Platform Team",
-    "email": "platform@prismatic.dev"
-  }
-}

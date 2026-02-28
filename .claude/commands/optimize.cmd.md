@@ -1,1 +1,0 @@
-../../.aiad/commands/optimize.cmd.md

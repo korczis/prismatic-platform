@@ -1,1 +1,0 @@
-../../.aiad/commands/integrate.cmd.md

@@ -1,1 +1,0 @@
-../../../.aiad/agents/tiktok-intelligence-specialist.agent.md

@@ -1,1 +1,0 @@
-../../.aiad/commands/deploy-production.cmd.md

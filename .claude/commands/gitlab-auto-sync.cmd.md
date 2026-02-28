@@ -1,1 +1,0 @@
-../../.aiad/commands/gitlab-auto-sync.cmd.md

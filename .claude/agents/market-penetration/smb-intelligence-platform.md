@@ -1,1 +1,0 @@
-../../../.aiad/agents/smb-intelligence-platform.agent.md

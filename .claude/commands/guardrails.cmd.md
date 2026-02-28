@@ -1,1 +1,0 @@
-../../.aiad/commands/guardrails.cmd.md

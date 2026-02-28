@@ -1,1 +1,0 @@
-../../../.aiad/agents/rapid-deployment-intelligence-cloud.agent.md

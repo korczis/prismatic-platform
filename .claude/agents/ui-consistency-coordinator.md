@@ -1,1 +1,0 @@
-../../.aiad/agents/ui-consistency-coordinator.agent.md

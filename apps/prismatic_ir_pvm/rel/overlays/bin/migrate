@@ -1,5 +1,0 @@
-#!/bin/sh
-set -e
-
-cd -P -- "$(dirname -- "$0")"
-exec ./prismatic_ir_pvm eval "PrismaticIrPvm.Release.migrate()"

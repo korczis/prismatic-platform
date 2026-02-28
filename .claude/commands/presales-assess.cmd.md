@@ -1,1 +1,0 @@
-../../.aiad/commands/presales-assess.cmd.md

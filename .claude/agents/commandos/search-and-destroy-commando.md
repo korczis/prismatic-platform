@@ -1,1 +1,0 @@
-../../../.aiad/agents/search-and-destroy-commando.agent.md

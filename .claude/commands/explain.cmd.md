@@ -1,1 +1,0 @@
-../../.aiad/commands/explain.cmd.md

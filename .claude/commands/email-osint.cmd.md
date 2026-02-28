@@ -1,1 +1,0 @@
-../../.aiad/commands/email-osint.cmd.md

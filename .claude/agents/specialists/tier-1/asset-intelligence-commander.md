@@ -1,1 +1,0 @@
-../../../../.aiad/agents/asset-intelligence-commander.agent.md

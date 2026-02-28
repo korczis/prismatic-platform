@@ -1,9 +1,0 @@
-==> prismatic_osint_monitoring
-Compiling 1 file (.ex)
-Generated prismatic_osint_monitoring app
-==> prismatic_claude
-Compiling 1 file (.ex)
-Generated prismatic_claude app
-==> prismatic_web
-Compiling 1 file (.ex)
-Generated prismatic_web app

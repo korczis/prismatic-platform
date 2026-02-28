@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "prismatic-local": {
-      "url": "http://localhost:4000/mcp/events",
-      "apiKey": "***REMOVED***"
-    }
-  }
-}

@@ -1,1 +1,0 @@
-../../../.aiad/agents/incident-response-agent.agent.md

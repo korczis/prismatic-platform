@@ -1,1 +1,0 @@
-../../.aiad/commands/ma-enforce.cmd.md

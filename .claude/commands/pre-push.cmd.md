@@ -1,1 +1,0 @@
-../../.aiad/commands/pre-push.cmd.md

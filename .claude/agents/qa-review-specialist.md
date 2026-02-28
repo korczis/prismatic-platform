@@ -1,1 +1,0 @@
-../../.aiad/agents/qa-review-specialist.agent.md

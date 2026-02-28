@@ -1,1 +1,0 @@
-theorem empty_test : True := trivial

@@ -1,1 +1,0 @@
-../../.aiad/agents/ai-coordination-expert.agent.md

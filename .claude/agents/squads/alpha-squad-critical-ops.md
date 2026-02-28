@@ -1,1 +1,0 @@
-../../../.aiad/agents/alpha-squad-critical-ops.agent.md

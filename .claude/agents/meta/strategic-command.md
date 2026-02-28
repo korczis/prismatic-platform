@@ -1,1 +1,0 @@
-../../../.aiad/agents/strategic-command.agent.md

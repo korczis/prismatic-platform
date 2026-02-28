@@ -1,1 +1,0 @@
-../../.aiad/commands/verify-patterns.cmd.md
