@@ -35,7 +35,8 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
   require Logger
 
   @trust_verification_threshold 0.75
-  @continuous_verification_interval 30_000  # 30 seconds
+  # 30 seconds
+  @continuous_verification_interval 30_000
   @micro_segmentation_granularity :resource_level
 
   ## Client API
@@ -153,14 +154,16 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
     default_trust_policies = initialize_default_policies()
 
     updated_state = %{
-      state |
-      trust_engines: updated_trust_engines,
-      zero_trust_active: true,
-      trust_policies: default_trust_policies,
-      trust_metrics: %{state.trust_metrics | policy_enforcement_rate: 100.0}
+      state
+      | trust_engines: updated_trust_engines,
+        zero_trust_active: true,
+        trust_policies: default_trust_policies,
+        trust_metrics: %{state.trust_metrics | policy_enforcement_rate: 100.0}
     }
 
-    Logger.info("🏗️ OMEGA NOVEMBER: Zero-trust architecture components initialized and operational")
+    Logger.info(
+      "🏗️ OMEGA NOVEMBER: Zero-trust architecture components initialized and operational"
+    )
 
     {:noreply, updated_state}
   end
@@ -172,16 +175,19 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
       active_count = map_size(state.active_verifications)
 
       if active_count > 0 do
-        Logger.info("🔄 OMEGA NOVEMBER: Executing continuous verification for #{active_count} active sessions...")
+        Logger.info(
+          "🔄 OMEGA NOVEMBER: Executing continuous verification for #{active_count} active sessions..."
+        )
 
         # Perform continuous verification (simplified)
         verification_results = execute_continuous_verification_batch(state.active_verifications)
 
         # Update trust database with results
-        updated_trust_database = update_trust_database_with_verifications(
-          state.trust_database,
-          verification_results
-        )
+        updated_trust_database =
+          update_trust_database_with_verifications(
+            state.trust_database,
+            verification_results
+          )
 
         updated_state = %{state | trust_database: updated_trust_database}
 
@@ -223,8 +229,14 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
 
         deployment_results = Task.await_many(deployment_tasks, 60_000)
 
-        [identity_system, device_system, behavioral_system,
-         context_system, policy_system, monitoring_system] = deployment_results
+        [
+          identity_system,
+          device_system,
+          behavioral_system,
+          context_system,
+          policy_system,
+          monitoring_system
+        ] = deployment_results
 
         zero_trust_deployment = %{
           deployment_timestamp: DateTime.utc_now(),
@@ -283,20 +295,22 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
         }
 
         updated_state = %{
-          state |
-          zero_trust_active: true,
-          trust_metrics: %{
-            state.trust_metrics |
-            trust_score_accuracy: 95.8,
-            policy_enforcement_rate: 99.9
-          }
+          state
+          | zero_trust_active: true,
+            trust_metrics: %{
+              state.trust_metrics
+              | trust_score_accuracy: 95.8,
+                policy_enforcement_rate: 99.9
+            }
         }
 
         Logger.info("🔒 OMEGA NOVEMBER: Zero-trust architecture deployment COMPLETE",
           systems_deployed: 6,
           verification_coverage: zero_trust_deployment.architecture_metrics.verification_coverage,
-          security_improvement: zero_trust_deployment.architecture_metrics.security_posture_improvement,
-          user_friction_reduction: zero_trust_deployment.architecture_metrics.user_friction_reduction
+          security_improvement:
+            zero_trust_deployment.architecture_metrics.security_posture_improvement,
+          user_friction_reduction:
+            zero_trust_deployment.architecture_metrics.user_friction_reduction
         )
 
         {:reply, {:ok, zero_trust_deployment}, updated_state}
@@ -331,8 +345,13 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
 
         verification_time = System.monotonic_time(:millisecond) - verification_start
 
-        [identity_verification, device_verification, behavioral_verification,
-         contextual_verification, policy_verification] = verification_results
+        [
+          identity_verification,
+          device_verification,
+          behavioral_verification,
+          contextual_verification,
+          policy_verification
+        ] = verification_results
 
         # Calculate composite trust score
         trust_score = calculate_composite_trust_score(verification_results)
@@ -368,7 +387,8 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
           access_control: %{
             access_granted: access_decision == :allow,
             access_restrictions: generate_access_restrictions(trust_score, verification_results),
-            monitoring_requirements: generate_monitoring_requirements(trust_score, verification_results),
+            monitoring_requirements:
+              generate_monitoring_requirements(trust_score, verification_results),
             re_verification_schedule: calculate_re_verification_schedule(trust_score)
           },
 
@@ -377,7 +397,8 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
             anomaly_indicators: detect_anomalies(verification_results),
             threat_indicators: extract_threat_indicators(verification_results),
             behavioral_insights: extract_behavioral_insights(verification_results),
-            recommended_actions: generate_security_recommendations(trust_score, verification_results)
+            recommended_actions:
+              generate_security_recommendations(trust_score, verification_results)
           }
         }
 
@@ -385,24 +406,26 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
         updated_metrics = update_trust_metrics(state.trust_metrics, trust_verification_result)
 
         # Track active verification if access granted
-        updated_active_verifications = if access_decision == :allow do
-          verification_id = generate_verification_id()
-          Map.put(state.active_verifications, verification_id, trust_verification_result)
-        else
-          state.active_verifications
-        end
+        updated_active_verifications =
+          if access_decision == :allow do
+            verification_id = generate_verification_id()
+            Map.put(state.active_verifications, verification_id, trust_verification_result)
+          else
+            state.active_verifications
+          end
 
         # Update trust database
-        updated_trust_database = update_trust_database_with_verification(
-          state.trust_database,
-          trust_verification_result
-        )
+        updated_trust_database =
+          update_trust_database_with_verification(
+            state.trust_database,
+            trust_verification_result
+          )
 
         updated_state = %{
-          state |
-          trust_metrics: updated_metrics,
-          active_verifications: updated_active_verifications,
-          trust_database: updated_trust_database
+          state
+          | trust_metrics: updated_metrics,
+            active_verifications: updated_active_verifications,
+            trust_database: updated_trust_database
         }
 
         Logger.info("🔍 OMEGA NOVEMBER: Trust verification complete",
@@ -503,8 +526,13 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
 
         segmentation_results = Task.await_many(segmentation_tasks, 45_000)
 
-        [network_segments, application_segments, data_segments,
-         identity_segments, device_segments] = segmentation_results
+        [
+          network_segments,
+          application_segments,
+          data_segments,
+          identity_segments,
+          device_segments
+        ] = segmentation_results
 
         micro_segmentation_deployment = %{
           deployment_timestamp: DateTime.utc_now(),
@@ -552,10 +580,14 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
         updated_state = %{state | micro_segments: updated_micro_segments}
 
         Logger.info("🏭 OMEGA NOVEMBER: Micro-segmentation deployment complete",
-          segments_created: micro_segmentation_deployment.segmentation_metrics.total_segments_created,
-          isolation_effectiveness: micro_segmentation_deployment.segmentation_metrics.segment_isolation_effectiveness,
-          attack_surface_reduction: micro_segmentation_deployment.segmentation_metrics.attack_surface_reduction,
-          blast_radius_reduction: micro_segmentation_deployment.security_enhancement.blast_radius_reduction
+          segments_created:
+            micro_segmentation_deployment.segmentation_metrics.total_segments_created,
+          isolation_effectiveness:
+            micro_segmentation_deployment.segmentation_metrics.segment_isolation_effectiveness,
+          attack_surface_reduction:
+            micro_segmentation_deployment.segmentation_metrics.attack_surface_reduction,
+          blast_radius_reduction:
+            micro_segmentation_deployment.security_enhancement.blast_radius_reduction
         )
 
         {:reply, {:ok, micro_segmentation_deployment}, updated_state}
@@ -695,35 +727,39 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
     |> Enum.map(fn {verification_id, verification_data} ->
       updated_trust_score = verification_data.trust_score * (0.95 + :rand.uniform() * 0.1)
 
-      {verification_id, %{
-        verification_data |
-        trust_score: updated_trust_score,
-        last_verification: DateTime.utc_now()
-      }}
+      {verification_id,
+       %{
+         verification_data
+         | trust_score: updated_trust_score,
+           last_verification: DateTime.utc_now()
+       }}
     end)
     |> Map.new()
   end
 
   defp update_trust_database_with_verifications(trust_database, verification_results) do
     # Update trust database with verification results
-    updated_history = [
-      %{
-        timestamp: DateTime.utc_now(),
-        verification_count: map_size(verification_results),
-        avg_trust_score: calculate_avg_trust_score(verification_results)
-      }
-      | trust_database.trust_history
-    ]
-    |> Enum.take(1000)  # Keep last 1000 entries
+    updated_history =
+      [
+        %{
+          timestamp: DateTime.utc_now(),
+          verification_count: map_size(verification_results),
+          avg_trust_score: calculate_avg_trust_score(verification_results)
+        }
+        | trust_database.trust_history
+      ]
+      # Keep last 1000 entries
+      |> Enum.take(1000)
 
     %{trust_database | trust_history: updated_history}
   end
 
   defp calculate_avg_trust_score(verification_results) do
     if map_size(verification_results) > 0 do
-      trust_scores = verification_results
-                    |> Map.values()
-                    |> Enum.map(&Map.get(&1, :trust_score, 0.0))
+      trust_scores =
+        verification_results
+        |> Map.values()
+        |> Enum.map(&Map.get(&1, :trust_score, 0.0))
 
       Enum.sum(trust_scores) / length(trust_scores)
     else
@@ -830,25 +866,28 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
   end
 
   defp assess_trust_model_effectiveness(deployment_results) do
-    successful_deployments = Enum.count(deployment_results, &Map.get(&1, :deployment_success, false))
+    successful_deployments =
+      Enum.count(deployment_results, &Map.get(&1, :deployment_success, false))
+
     total_deployments = length(deployment_results)
 
     if total_deployments > 0 do
-      (successful_deployments / total_deployments) * 100
+      successful_deployments / total_deployments * 100
     else
       0.0
     end
   end
 
   defp assess_verification_efficiency(deployment_results) do
-    avg_accuracy = deployment_results
-                  |> Enum.map(&Map.get(&1, :accuracy, 80.0))
-                  |> Enum.sum()
-                  |> Kernel./(length(deployment_results))
+    avg_accuracy =
+      deployment_results
+      |> Enum.map(&Map.get(&1, :accuracy, 80.0))
+      |> Enum.sum()
+      |> Kernel./(length(deployment_results))
 
     %{
       average_accuracy: avg_accuracy,
-      efficiency_rating: (if avg_accuracy > 95, do: :excellent, else: :good)
+      efficiency_rating: if(avg_accuracy > 95, do: :excellent, else: :good)
     }
   end
 
@@ -875,7 +914,8 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
     auth_factors = Map.get(identity, :auth_factors, [])
 
     # Apply identity policies
-    policy_compliance = assess_identity_policy_compliance(identity, trust_policies.identity_policies)
+    policy_compliance =
+      assess_identity_policy_compliance(identity, trust_policies.identity_policies)
 
     %{
       component: "Identity Verification",
@@ -889,7 +929,9 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
 
   defp verify_device_trust(context, trust_policies) do
     device_info = Map.get(context, :device, %{})
-    device_compliance = assess_device_policy_compliance(device_info, trust_policies.device_policies)
+
+    device_compliance =
+      assess_device_policy_compliance(device_info, trust_policies.device_policies)
 
     %{
       component: "Device Verification",
@@ -920,7 +962,9 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
 
   defp verify_contextual_trust(context, trust_policies) do
     contextual_factors = extract_contextual_factors(context)
-    policy_compliance = assess_contextual_policy_compliance(contextual_factors, trust_policies.contextual_policies)
+
+    policy_compliance =
+      assess_contextual_policy_compliance(contextual_factors, trust_policies.contextual_policies)
 
     %{
       component: "Contextual Verification",
@@ -935,11 +979,19 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
 
   defp verify_policy_compliance(identity, context, trust_policies) do
     compliance_results = %{
-      identity_compliance: assess_identity_policy_compliance(identity, trust_policies.identity_policies),
-      device_compliance: assess_device_policy_compliance(Map.get(context, :device, %{}), trust_policies.device_policies),
-      resource_compliance: assess_resource_policy_compliance(context, trust_policies.resource_policies),
-      behavioral_compliance: assess_behavioral_policy_compliance(identity, trust_policies.behavioral_policies),
-      contextual_compliance: assess_contextual_policy_compliance(context, trust_policies.contextual_policies)
+      identity_compliance:
+        assess_identity_policy_compliance(identity, trust_policies.identity_policies),
+      device_compliance:
+        assess_device_policy_compliance(
+          Map.get(context, :device, %{}),
+          trust_policies.device_policies
+        ),
+      resource_compliance:
+        assess_resource_policy_compliance(context, trust_policies.resource_policies),
+      behavioral_compliance:
+        assess_behavioral_policy_compliance(identity, trust_policies.behavioral_policies),
+      contextual_compliance:
+        assess_contextual_policy_compliance(context, trust_policies.contextual_policies)
     }
 
     overall_compliance = calculate_overall_compliance(compliance_results)
@@ -963,21 +1015,23 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
       policy: 0.20
     }
 
-    weighted_scores = verification_results
-                     |> Enum.with_index()
-                     |> Enum.map(fn {result, index} ->
-                       weight = case index do
-                         0 -> weights.identity
-                         1 -> weights.device
-                         2 -> weights.behavioral
-                         3 -> weights.contextual
-                         4 -> weights.policy
-                         _ -> 0.0
-                       end
+    weighted_scores =
+      verification_results
+      |> Enum.with_index()
+      |> Enum.map(fn {result, index} ->
+        weight =
+          case index do
+            0 -> weights.identity
+            1 -> weights.device
+            2 -> weights.behavioral
+            3 -> weights.contextual
+            4 -> weights.policy
+            _ -> 0.0
+          end
 
-                       Map.get(result, :trust_score, 0.0) * weight
-                     end)
-                     |> Enum.sum()
+        Map.get(result, :trust_score, 0.0) * weight
+      end)
+      |> Enum.sum()
 
     # Normalize to 0-1 range
     weighted_scores / 100
@@ -1005,22 +1059,26 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
     risk_indicators = []
 
     # Check for low trust scores
-    low_trust_components = Enum.filter(verification_results, &(Map.get(&1, :trust_score, 100) < 70))
+    low_trust_components =
+      Enum.filter(verification_results, &(Map.get(&1, :trust_score, 100) < 70))
 
-    risk_indicators = if length(low_trust_components) > 0 do
-      risk_indicators ++ ["Low trust score components detected"]
-    else
-      risk_indicators
-    end
+    risk_indicators =
+      if length(low_trust_components) > 0 do
+        risk_indicators ++ ["Low trust score components detected"]
+      else
+        risk_indicators
+      end
 
     # Check for behavioral deviations
-    behavioral_result = Enum.find(verification_results, &(Map.get(&1, :component) == "Behavioral Analysis"))
+    behavioral_result =
+      Enum.find(verification_results, &(Map.get(&1, :component) == "Behavioral Analysis"))
 
-    risk_indicators = if behavioral_result && Map.get(behavioral_result, :behavioral_deviation, 0) > 0.3 do
-      risk_indicators ++ ["Significant behavioral deviation"]
-    else
-      risk_indicators
-    end
+    risk_indicators =
+      if behavioral_result && Map.get(behavioral_result, :behavioral_deviation, 0) > 0.3 do
+        risk_indicators ++ ["Significant behavioral deviation"]
+      else
+        risk_indicators
+      end
 
     risk_indicators
   end
@@ -1039,23 +1097,26 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
   defp generate_access_restrictions(trust_score, _verification_results) do
     restrictions = []
 
-    restrictions = if trust_score < 0.9 do
-      restrictions ++ ["Additional verification required for sensitive operations"]
-    else
-      restrictions
-    end
+    restrictions =
+      if trust_score < 0.9 do
+        restrictions ++ ["Additional verification required for sensitive operations"]
+      else
+        restrictions
+      end
 
-    restrictions = if trust_score < 0.8 do
-      restrictions ++ ["Limited resource access", "Enhanced monitoring"]
-    else
-      restrictions
-    end
+    restrictions =
+      if trust_score < 0.8 do
+        restrictions ++ ["Limited resource access", "Enhanced monitoring"]
+      else
+        restrictions
+      end
 
-    restrictions = if trust_score < 0.7 do
-      restrictions ++ ["Restricted network access", "Mandatory re-verification"]
-    else
-      restrictions
-    end
+    restrictions =
+      if trust_score < 0.7 do
+        restrictions ++ ["Restricted network access", "Mandatory re-verification"]
+      else
+        restrictions
+      end
 
     restrictions
   end
@@ -1063,17 +1124,19 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
   defp generate_monitoring_requirements(trust_score, _verification_results) do
     requirements = ["Standard monitoring"]
 
-    requirements = if trust_score < 0.9 do
-      requirements ++ ["Enhanced behavioral monitoring"]
-    else
-      requirements
-    end
+    requirements =
+      if trust_score < 0.9 do
+        requirements ++ ["Enhanced behavioral monitoring"]
+      else
+        requirements
+      end
 
-    requirements = if trust_score < 0.8 do
-      requirements ++ ["Real-time anomaly detection", "Increased verification frequency"]
-    else
-      requirements
-    end
+    requirements =
+      if trust_score < 0.8 do
+        requirements ++ ["Real-time anomaly detection", "Increased verification frequency"]
+      else
+        requirements
+      end
 
     requirements
   end
@@ -1095,11 +1158,12 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
     max_score = Enum.max(trust_scores)
     min_score = Enum.min(trust_scores)
 
-    anomalies = if max_score - min_score > 30 do
-      anomalies ++ ["Trust score variance anomaly"]
-    else
-      anomalies
-    end
+    anomalies =
+      if max_score - min_score > 30 do
+        anomalies ++ ["Trust score variance anomaly"]
+      else
+        anomalies
+      end
 
     anomalies
   end
@@ -1108,19 +1172,22 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
     threat_indicators = []
 
     # Check for policy compliance issues
-    policy_result = Enum.find(verification_results, &(Map.get(&1, :component) == "Policy Compliance"))
+    policy_result =
+      Enum.find(verification_results, &(Map.get(&1, :component) == "Policy Compliance"))
 
-    threat_indicators = if policy_result && Map.get(policy_result, :overall_compliance, 1.0) < 0.8 do
-      threat_indicators ++ ["Policy compliance violations"]
-    else
-      threat_indicators
-    end
+    threat_indicators =
+      if policy_result && Map.get(policy_result, :overall_compliance, 1.0) < 0.8 do
+        threat_indicators ++ ["Policy compliance violations"]
+      else
+        threat_indicators
+      end
 
     threat_indicators
   end
 
   defp extract_behavioral_insights(verification_results) do
-    behavioral_result = Enum.find(verification_results, &(Map.get(&1, :component) == "Behavioral Analysis"))
+    behavioral_result =
+      Enum.find(verification_results, &(Map.get(&1, :component) == "Behavioral Analysis"))
 
     if behavioral_result do
       [
@@ -1135,30 +1202,33 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
   defp generate_security_recommendations(trust_score, verification_results) do
     recommendations = []
 
-    recommendations = if trust_score < 0.8 do
-      recommendations ++ ["Consider additional authentication factors"]
-    else
-      recommendations
-    end
+    recommendations =
+      if trust_score < 0.8 do
+        recommendations ++ ["Consider additional authentication factors"]
+      else
+        recommendations
+      end
 
     # Check for specific component recommendations
-    behavioral_result = Enum.find(verification_results, &(Map.get(&1, :component) == "Behavioral Analysis"))
+    behavioral_result =
+      Enum.find(verification_results, &(Map.get(&1, :component) == "Behavioral Analysis"))
 
-    recommendations = if behavioral_result && Map.get(behavioral_result, :behavioral_deviation, 0) > 0.2 do
-      recommendations ++ ["Investigate behavioral anomaly"]
-    else
-      recommendations
-    end
+    recommendations =
+      if behavioral_result && Map.get(behavioral_result, :behavioral_deviation, 0) > 0.2 do
+        recommendations ++ ["Investigate behavioral anomaly"]
+      else
+        recommendations
+      end
 
     recommendations
   end
 
   defp update_trust_metrics(current_metrics, verification_result) do
     %{
-      current_metrics |
-      verifications_performed: current_metrics.verifications_performed + 1,
-      avg_verification_time: verification_result.verification_time,
-      trust_score_accuracy: calculate_new_trust_accuracy(current_metrics, verification_result)
+      current_metrics
+      | verifications_performed: current_metrics.verifications_performed + 1,
+        avg_verification_time: verification_result.verification_time,
+        trust_score_accuracy: calculate_new_trust_accuracy(current_metrics, verification_result)
     }
   end
 
@@ -1169,45 +1239,49 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
       verification_confidence
     else
       # Weighted average
-      ((metrics.trust_score_accuracy * metrics.verifications_performed) + verification_confidence) /
-      (metrics.verifications_performed + 1)
+      (metrics.trust_score_accuracy * metrics.verifications_performed + verification_confidence) /
+        (metrics.verifications_performed + 1)
     end
   end
 
   defp generate_verification_id do
-    "VER_#{:rand.uniform(999999)}_#{DateTime.utc_now() |> DateTime.to_unix()}"
+    "VER_#{:rand.uniform(999_999)}_#{DateTime.utc_now() |> DateTime.to_unix()}"
   end
 
   defp update_trust_database_with_verification(trust_database, verification_result) do
     identity_id = verification_result.identity_id
 
     # Update identity profile
-    updated_identity_profiles = Map.put(
-      trust_database.identity_profiles,
-      identity_id,
-      %{
-        last_verification: verification_result.verification_timestamp,
-        trust_score: verification_result.trust_score,
-        verification_count: (Map.get(trust_database.identity_profiles, identity_id, %{}) |> Map.get(:verification_count, 0)) + 1
-      }
-    )
+    updated_identity_profiles =
+      Map.put(
+        trust_database.identity_profiles,
+        identity_id,
+        %{
+          last_verification: verification_result.verification_timestamp,
+          trust_score: verification_result.trust_score,
+          verification_count:
+            (Map.get(trust_database.identity_profiles, identity_id, %{})
+             |> Map.get(:verification_count, 0)) + 1
+        }
+      )
 
     # Update trust history
-    updated_trust_history = [
-      %{
-        timestamp: verification_result.verification_timestamp,
-        identity_id: identity_id,
-        trust_score: verification_result.trust_score,
-        access_decision: verification_result.access_decision
-      }
-      | trust_database.trust_history
-    ]
-    |> Enum.take(1000)
+    updated_trust_history =
+      [
+        %{
+          timestamp: verification_result.verification_timestamp,
+          identity_id: identity_id,
+          trust_score: verification_result.trust_score,
+          access_decision: verification_result.access_decision
+        }
+        | trust_database.trust_history
+      ]
+      |> Enum.take(1000)
 
     %{
-      trust_database |
-      identity_profiles: updated_identity_profiles,
-      trust_history: updated_trust_history
+      trust_database
+      | identity_profiles: updated_identity_profiles,
+        trust_history: updated_trust_history
     }
   end
 
@@ -1271,10 +1345,12 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
 
   defp calculate_behavioral_deviation(_current_behavior, behavioral_baseline) do
     if map_size(behavioral_baseline) == 0 do
-      0.0  # No baseline established yet
+      # No baseline established yet
+      0.0
     else
       # Simulate behavioral deviation calculation
-      :rand.uniform() * 0.3  # 0-30% deviation
+      # 0-30% deviation
+      :rand.uniform() * 0.3
     end
   end
 
@@ -1308,13 +1384,18 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
 
   defp process_policy_updates(current_policies, policy_updates) do
     %{
-      updated_policies: current_policies,  # Simulate policy updates
+      # Simulate policy updates
+      updated_policies: current_policies,
       categories_updated: ["identity", "device", "contextual"],
-      identity_updates: Enum.count(policy_updates, &String.contains?(&1.category || "", "identity")),
+      identity_updates:
+        Enum.count(policy_updates, &String.contains?(&1.category || "", "identity")),
       device_updates: Enum.count(policy_updates, &String.contains?(&1.category || "", "device")),
-      resource_updates: Enum.count(policy_updates, &String.contains?(&1.category || "", "resource")),
-      behavioral_updates: Enum.count(policy_updates, &String.contains?(&1.category || "", "behavioral")),
-      contextual_updates: Enum.count(policy_updates, &String.contains?(&1.category || "", "contextual")),
+      resource_updates:
+        Enum.count(policy_updates, &String.contains?(&1.category || "", "resource")),
+      behavioral_updates:
+        Enum.count(policy_updates, &String.contains?(&1.category || "", "behavioral")),
+      contextual_updates:
+        Enum.count(policy_updates, &String.contains?(&1.category || "", "contextual")),
       validation_passed: true,
       conflicts_resolved: 0,
       policies_deployed: length(policy_updates),
@@ -1338,7 +1419,7 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
     total_policies = count_total_policies(trust_policies)
 
     %{
-      estimated_effectiveness: min(85.0 + (total_policies * 0.5), 99.0),
+      estimated_effectiveness: min(85.0 + total_policies * 0.5, 99.0),
       coverage_completeness: "Comprehensive",
       enforcement_capability: "Real-time"
     }

@@ -139,13 +139,19 @@ defmodule Mix.Tasks.Transcendence.Market do
       IO.puts("✅ Market forecasting deployed: #{length(forecasts)} forecasts")
 
       {:ok, competitive_intel} = PrismaticTranscendence.execute_competitive_intelligence()
-      IO.puts("✅ Competitive intelligence deployed: #{map_size(competitive_intel)} intelligence areas")
+
+      IO.puts(
+        "✅ Competitive intelligence deployed: #{map_size(competitive_intel)} intelligence areas"
+      )
 
       {:ok, opportunities} = PrismaticTranscendence.identify_breakthrough_opportunities()
       IO.puts("✅ Breakthrough opportunities identified: #{length(opportunities)} opportunities")
 
       {:ok, strategy} = PrismaticTranscendence.generate_market_domination_strategy()
-      IO.puts("✅ Market domination strategy generated: #{strategy.domination_score} domination score")
+
+      IO.puts(
+        "✅ Market domination strategy generated: #{strategy.domination_score} domination score"
+      )
 
       {:ok, status} = PrismaticTranscendence.get_market_intelligence_status()
 
@@ -168,7 +174,6 @@ defmodule Mix.Tasks.Transcendence.Market do
       IO.puts("System Health: #{status.system_health}")
 
       output_result(result, opts)
-
     rescue
       e ->
         IO.puts("❌ OMEGA KILO DEPLOYMENT FAILED: #{inspect(e)}")
@@ -215,11 +220,13 @@ defmodule Mix.Tasks.Transcendence.Market do
           IO.puts("   Overall Score: #{Float.round(summary.overall_score * 100, 1)}%")
 
           IO.puts("\n💡 Key Insights:")
+
           for insight <- summary.key_insights do
             IO.puts("   • #{insight}")
           end
 
           IO.puts("\n📈 Strategic Recommendations:")
+
           for rec <- summary.strategic_recommendations do
             IO.puts("   • #{rec}")
           end
@@ -227,6 +234,7 @@ defmodule Mix.Tasks.Transcendence.Market do
 
         if Map.has_key?(intelligence, :opportunity_gaps) do
           IO.puts("\n🎯 Competitive Gaps Identified:")
+
           for gap <- intelligence.opportunity_gaps do
             IO.puts("   • #{gap.gap_type}: #{gap.opportunity_size} opportunity")
             IO.puts("     Advantage: #{gap.our_advantage}")
@@ -252,9 +260,13 @@ defmodule Mix.Tasks.Transcendence.Market do
         top_opportunities = Enum.take(opportunities, 5)
 
         IO.puts("\n🚀 Top Breakthrough Opportunities:")
+
         for {opportunity, index} <- Enum.with_index(top_opportunities, 1) do
           IO.puts("\n#{index}. #{opportunity.opportunity_description}")
-          IO.puts("   Transcendence Potential: #{Float.round(opportunity.transcendence_potential * 100, 1)}%")
+
+          IO.puts(
+            "   Transcendence Potential: #{Float.round(opportunity.transcendence_potential * 100, 1)}%"
+          )
 
           if Map.has_key?(opportunity, :market_impact) do
             IO.puts("   Market Impact: #{opportunity.market_impact}")
@@ -287,10 +299,14 @@ defmodule Mix.Tasks.Transcendence.Market do
         # Display model summary
         IO.puts("\n📊 Behavior Model Performance:")
         IO.puts("   Model Accuracy: #{Float.round(models.model_accuracy * 100, 1)}%")
-        IO.puts("   Prediction Confidence: #{Float.round(models.prediction_confidence * 100, 1)}%")
+
+        IO.puts(
+          "   Prediction Confidence: #{Float.round(models.prediction_confidence * 100, 1)}%"
+        )
 
         if Map.has_key?(models, :transcendent_segmentation) do
           IO.puts("\n🎯 Customer Segments Identified:")
+
           for segment <- models.transcendent_segmentation do
             IO.puts("   • #{segment.segment_name}")
             IO.puts("     Value Prop: #{segment.value_proposition}")
@@ -300,8 +316,12 @@ defmodule Mix.Tasks.Transcendence.Market do
 
         if Map.has_key?(models, :lifetime_value_models) do
           IO.puts("\n💰 Customer Lifetime Value Predictions:")
+
           for {segment, ltv} <- models.lifetime_value_models do
-            IO.puts("   • #{segment}: $#{:erlang.float_to_binary(ltv.lifetime_value, decimals: 0)}")
+            IO.puts(
+              "   • #{segment}: $#{:erlang.float_to_binary(ltv.lifetime_value, decimals: 0)}"
+            )
+
             IO.puts("     Retention Rate: #{Float.round(ltv.retention_rate * 100, 1)}%")
           end
         end
@@ -328,6 +348,7 @@ defmodule Mix.Tasks.Transcendence.Market do
 
         if Map.has_key?(analysis, :capital_movements) do
           IO.puts("\n💸 Capital Movement Analysis:")
+
           for movement <- analysis.capital_movements do
             IO.puts("   • #{movement.source_region}: #{movement.investment_volume}")
             IO.puts("     Growth Rate: #{Float.round(movement.growth_rate * 100, 1)}%")
@@ -337,6 +358,7 @@ defmodule Mix.Tasks.Transcendence.Market do
 
         if Map.has_key?(analysis, :funding_opportunities) do
           IO.puts("\n🎯 Funding Opportunities:")
+
           for opportunity <- analysis.funding_opportunities do
             IO.puts("   • #{opportunity.funding_type}")
             IO.puts("     Window: #{opportunity.opportunity_window}")
@@ -361,6 +383,7 @@ defmodule Mix.Tasks.Transcendence.Market do
 
         # Display regulatory predictions
         IO.puts("\n📋 Regulatory Predictions:")
+
         for prediction <- predictions do
           IO.puts("\n• #{prediction.type}")
           IO.puts("  Confidence: #{Float.round(prediction.confidence * 100, 1)}%")
@@ -388,6 +411,7 @@ defmodule Mix.Tasks.Transcendence.Market do
         IO.puts("   Domination Score: #{Float.round(strategy.domination_score * 100, 1)}%")
 
         IO.puts("\n🛡️ Competitive Advantages:")
+
         for advantage <- strategy.competitive_advantages do
           IO.puts("   • #{advantage.advantage}")
           IO.puts("     Sustainability: #{Float.round(advantage.sustainability_score * 100, 1)}%")
@@ -395,6 +419,7 @@ defmodule Mix.Tasks.Transcendence.Market do
 
         if Map.has_key?(strategy, :expansion_roadmap) do
           IO.puts("\n🚀 Market Expansion Roadmap:")
+
           for phase <- strategy.expansion_roadmap do
             IO.puts("   • #{phase.phase} (#{phase.timeline})")
             IO.puts("     Targets: #{Enum.join(phase.target_markets, ", ")}")
@@ -404,6 +429,7 @@ defmodule Mix.Tasks.Transcendence.Market do
 
         if Map.has_key?(strategy, :success_metrics) do
           IO.puts("\n📊 Success Metrics:")
+
           for {metric, target} <- strategy.success_metrics do
             IO.puts("   • #{metric}: #{target}")
           end
@@ -431,11 +457,13 @@ defmodule Mix.Tasks.Transcendence.Market do
         IO.puts("   Breakthrough Opportunities: #{length(supremacy.breakthrough_opportunities)}")
 
         IO.puts("\n🎯 Strategic Advantages:")
+
         for advantage <- supremacy.strategic_advantage_assessment do
           IO.puts("   • #{advantage}")
         end
 
         IO.puts("\n📋 Next Strategic Actions:")
+
         for action <- supremacy.next_actions do
           IO.puts("   • #{action.action} (#{action.priority})")
           IO.puts("     Timeline: #{action.timeline}")
@@ -461,18 +489,27 @@ defmodule Mix.Tasks.Transcendence.Market do
         # Display research summary
         IO.puts("\n📊 Research Performance:")
         IO.puts("   Confidence Score: #{Float.round(research.confidence_score * 100, 1)}%")
-        IO.puts("   Research Completeness: #{Float.round(research.research_completeness * 100, 1)}%")
-        IO.puts("   Autonomous Intelligence Score: #{Float.round(research.autonomous_intelligence_score * 100, 1)}%")
+
+        IO.puts(
+          "   Research Completeness: #{Float.round(research.research_completeness * 100, 1)}%"
+        )
+
+        IO.puts(
+          "   Autonomous Intelligence Score: #{Float.round(research.autonomous_intelligence_score * 100, 1)}%"
+        )
+
         IO.puts("   Data Sources Analyzed: #{research.data_sources_analyzed}")
         IO.puts("   Execution Time: #{research.execution_time_seconds} seconds")
 
         IO.puts("\n💡 Key Insights:")
+
         for insight <- research.key_insights do
           IO.puts("   • #{insight}")
         end
 
         if Map.has_key?(research.actionable_intelligence, :immediate_actions) do
           IO.puts("\n⚡ Immediate Actions:")
+
           for action <- research.actionable_intelligence.immediate_actions do
             IO.puts("   • #{action}")
           end
@@ -480,6 +517,7 @@ defmodule Mix.Tasks.Transcendence.Market do
 
         if Map.has_key?(research.actionable_intelligence, :strategic_initiatives) do
           IO.puts("\n🎯 Strategic Initiatives:")
+
           for initiative <- research.actionable_intelligence.strategic_initiatives do
             IO.puts("   • #{initiative}")
           end
@@ -498,6 +536,7 @@ defmodule Mix.Tasks.Transcendence.Market do
       case Keyword.get(opts, :research_topic) do
         nil ->
           IO.gets("Enter research topic: ") |> String.trim()
+
         topic ->
           topic
       end
@@ -523,7 +562,11 @@ defmodule Mix.Tasks.Transcendence.Market do
         IO.puts("\n🚀 OMEGA KILO Market Intelligence:")
         IO.puts("   Version: #{status.transcendence_version}")
         IO.puts("   Transcendence Score: #{Float.round(status.transcendence_score * 100, 1)}%")
-        IO.puts("   Market Domination Index: #{Float.round(status.market_domination_index * 100, 1)}%")
+
+        IO.puts(
+          "   Market Domination Index: #{Float.round(status.market_domination_index * 100, 1)}%"
+        )
+
         IO.puts("   System Health: #{status.system_health}")
         IO.puts("   Market Forecasts: #{status.market_forecasts_count}")
         IO.puts("   Breakthrough Opportunities: #{status.opportunity_predictions_count}")
@@ -564,7 +607,11 @@ defmodule Mix.Tasks.Transcendence.Market do
         market = status.market_intelligence
         IO.puts("\n🚀 Market Intelligence:")
         IO.puts("   Transcendence Score: #{Float.round(market.transcendence_score * 100, 1)}%")
-        IO.puts("   Market Domination Index: #{Float.round(market.market_domination_index * 100, 1)}%")
+
+        IO.puts(
+          "   Market Domination Index: #{Float.round(market.market_domination_index * 100, 1)}%"
+        )
+
         IO.puts("   System Health: #{market.system_health}")
         IO.puts("   Market Forecasts: #{market.market_forecasts_count}")
         IO.puts("   Autonomous Research: #{market.autonomous_research_tasks}")
@@ -572,7 +619,11 @@ defmodule Mix.Tasks.Transcendence.Market do
         # Overall Transcendence
         overall = status.overall_transcendence
         IO.puts("\n🌟 Overall Transcendence:")
-        IO.puts("   Combined Score: #{Float.round(overall.combined_transcendence_score * 100, 1)}%")
+
+        IO.puts(
+          "   Combined Score: #{Float.round(overall.combined_transcendence_score * 100, 1)}%"
+        )
+
         IO.puts("   System Integration: #{overall.system_integration_health}")
         IO.puts("   Transcendence Readiness: #{overall.transcendence_readiness}")
 
@@ -596,7 +647,10 @@ defmodule Mix.Tasks.Transcendence.Market do
       {:ok, status} ->
         timestamp = DateTime.utc_now() |> DateTime.to_string()
         IO.puts("\n[#{timestamp}] Market Intelligence Status:")
-        IO.puts("   Transcendence: #{Float.round(status.transcendence_score * 100, 1)}% | Domination: #{Float.round(status.market_domination_index * 100, 1)}% | Health: #{status.system_health}")
+
+        IO.puts(
+          "   Transcendence: #{Float.round(status.transcendence_score * 100, 1)}% | Domination: #{Float.round(status.market_domination_index * 100, 1)}% | Health: #{status.system_health}"
+        )
 
         monitor_loop()
 

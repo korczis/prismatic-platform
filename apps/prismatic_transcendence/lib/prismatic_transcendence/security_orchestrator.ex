@@ -34,7 +34,8 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
   use GenServer
   require Logger
 
-  @response_time_target 100  # milliseconds
+  # milliseconds
+  @response_time_target 100
   @orchestration_scope :platform_wide
   @coordination_depth :comprehensive
 
@@ -150,10 +151,10 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
     }
 
     updated_state = %{
-      state |
-      coordination_systems: updated_coordination_systems,
-      system_integrations: updated_integrations,
-      orchestration_active: true
+      state
+      | coordination_systems: updated_coordination_systems,
+        system_integrations: updated_integrations,
+        orchestration_active: true
     }
 
     Logger.info("🎭 OMEGA NOVEMBER: Security orchestration systems ready for operation")
@@ -208,12 +209,12 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
         }
 
         updated_state = %{
-          state |
-          orchestration_active: true,
-          orchestration_metrics: %{
-            state.orchestration_metrics |
-            coordination_accuracy: 95.0
-          }
+          state
+          | orchestration_active: true,
+            orchestration_metrics: %{
+              state.orchestration_metrics
+              | coordination_accuracy: 95.0
+            }
         }
 
         Logger.info("🎯 OMEGA NOVEMBER: Security orchestration ACTIVE - All systems coordinated",
@@ -233,7 +234,9 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
 
   @impl GenServer
   def handle_call({:orchestrate_threat_response, threats}, _from, state) do
-    Logger.info("⚡ OMEGA NOVEMBER: Orchestrating coordinated threat response for #{length(threats)} threats...")
+    Logger.info(
+      "⚡ OMEGA NOVEMBER: Orchestrating coordinated threat response for #{length(threats)} threats..."
+    )
 
     if !state.orchestration_active do
       {:reply, {:error, :orchestration_not_active}, state}
@@ -257,8 +260,13 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
 
         response_time = System.monotonic_time(:millisecond) - response_start
 
-        [detection_coordination, containment_coordination, evidence_coordination,
-         communication_coordination, recovery_coordination] = coordination_results
+        [
+          detection_coordination,
+          containment_coordination,
+          evidence_coordination,
+          communication_coordination,
+          recovery_coordination
+        ] = coordination_results
 
         orchestrated_response = %{
           response_timestamp: DateTime.utc_now(),
@@ -285,7 +293,8 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
 
           # Operational Intelligence
           response_intelligence: %{
-            threat_correlation_insights: extract_threat_correlations(threats, coordination_results),
+            threat_correlation_insights:
+              extract_threat_correlations(threats, coordination_results),
             system_performance_data: collect_system_performance_data(coordination_results),
             coordination_optimization: identify_optimization_opportunities(coordination_results),
             lessons_learned: extract_response_lessons(coordination_results)
@@ -298,16 +307,19 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
         }
 
         # Update orchestration metrics
-        updated_metrics = update_orchestration_metrics(state.orchestration_metrics, orchestrated_response)
+        updated_metrics =
+          update_orchestration_metrics(state.orchestration_metrics, orchestrated_response)
 
         # Track active response
         response_id = generate_response_id()
-        updated_active_responses = Map.put(state.active_responses, response_id, orchestrated_response)
+
+        updated_active_responses =
+          Map.put(state.active_responses, response_id, orchestrated_response)
 
         updated_state = %{
-          state |
-          orchestration_metrics: updated_metrics,
-          active_responses: updated_active_responses
+          state
+          | orchestration_metrics: updated_metrics,
+            active_responses: updated_active_responses
         }
 
         Logger.info("⚡ OMEGA NOVEMBER: Coordinated threat response complete",
@@ -348,8 +360,8 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
 
         policy_results = Task.await_many(policy_deployment_tasks, 45_000)
 
-        [network_policies, endpoint_policies, cloud_policies,
-         identity_policies, data_policies] = policy_results
+        [network_policies, endpoint_policies, cloud_policies, identity_policies, data_policies] =
+          policy_results
 
         adaptive_policy_deployment = %{
           deployment_timestamp: DateTime.utc_now(),
@@ -391,25 +403,30 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
 
         # Update deployed policies state
         policy_id = generate_policy_deployment_id()
-        updated_deployed_policies = Map.put(state.deployed_policies, policy_id, adaptive_policy_deployment)
+
+        updated_deployed_policies =
+          Map.put(state.deployed_policies, policy_id, adaptive_policy_deployment)
 
         # Update metrics
         updated_metrics = %{
-          state.orchestration_metrics |
-          policies_deployed: state.orchestration_metrics.policies_deployed + length(policy_results)
+          state.orchestration_metrics
+          | policies_deployed:
+              state.orchestration_metrics.policies_deployed + length(policy_results)
         }
 
         updated_state = %{
-          state |
-          deployed_policies: updated_deployed_policies,
-          orchestration_metrics: updated_metrics
+          state
+          | deployed_policies: updated_deployed_policies,
+            orchestration_metrics: updated_metrics
         }
 
         Logger.info("📋 OMEGA NOVEMBER: Adaptive policy deployment complete",
           policy_sets: length(policy_results),
           coverage_score: adaptive_policy_deployment.policy_effectiveness.coverage_score,
-          adaptation_accuracy: adaptive_policy_deployment.policy_effectiveness.adaptation_accuracy,
-          security_improvement: adaptive_policy_deployment.operational_impact.security_posture_improvement
+          adaptation_accuracy:
+            adaptive_policy_deployment.policy_effectiveness.adaptation_accuracy,
+          security_improvement:
+            adaptive_policy_deployment.operational_impact.security_posture_improvement
         )
 
         {:reply, {:ok, adaptive_policy_deployment}, updated_state}
@@ -441,8 +458,14 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
 
         hunting_results = Task.await_many(hunting_tasks, 60_000)
 
-        [network_hunting, endpoint_hunting, cloud_hunting,
-         identity_hunting, data_hunting, movement_hunting] = hunting_results
+        [
+          network_hunting,
+          endpoint_hunting,
+          cloud_hunting,
+          identity_hunting,
+          data_hunting,
+          movement_hunting
+        ] = hunting_results
 
         autonomous_hunting_operation = %{
           hunting_timestamp: DateTime.utc_now(),
@@ -494,25 +517,29 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
 
         # Track hunting operation
         hunting_id = generate_hunting_operation_id()
-        updated_hunting_tasks = Map.put(state.threat_hunting_tasks, hunting_id, autonomous_hunting_operation)
+
+        updated_hunting_tasks =
+          Map.put(state.threat_hunting_tasks, hunting_id, autonomous_hunting_operation)
 
         # Update metrics
         updated_metrics = %{
-          state.orchestration_metrics |
-          hunting_operations: state.orchestration_metrics.hunting_operations + 1
+          state.orchestration_metrics
+          | hunting_operations: state.orchestration_metrics.hunting_operations + 1
         }
 
         updated_state = %{
-          state |
-          threat_hunting_tasks: updated_hunting_tasks,
-          orchestration_metrics: updated_metrics
+          state
+          | threat_hunting_tasks: updated_hunting_tasks,
+            orchestration_metrics: updated_metrics
         }
 
         Logger.info("🎯 OMEGA NOVEMBER: Autonomous threat hunting complete",
           hunting_vectors: 6,
           total_indicators: autonomous_hunting_operation.threat_intelligence.total_indicators,
-          high_confidence_threats: length(autonomous_hunting_operation.threat_intelligence.high_confidence_threats),
-          automation_level: autonomous_hunting_operation.autonomous_intelligence.hunting_automation_level
+          high_confidence_threats:
+            length(autonomous_hunting_operation.threat_intelligence.high_confidence_threats),
+          automation_level:
+            autonomous_hunting_operation.autonomous_intelligence.hunting_automation_level
         )
 
         {:reply, {:ok, autonomous_hunting_operation}, updated_state}
@@ -557,7 +584,8 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
         # System Health
         system_health: %{
           overall_orchestration_health: assess_orchestration_health(state),
-          coordination_system_health: assess_coordination_system_health(state.coordination_systems),
+          coordination_system_health:
+            assess_coordination_system_health(state.coordination_systems),
           integration_health: assess_integration_health(state.system_integrations),
           operational_efficiency: assess_operational_efficiency(state.orchestration_metrics)
         },
@@ -640,10 +668,11 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
 
   defp assess_system_impact(threats) do
     # Simulate system impact assessment
-    impacted_systems = threats
-                      |> Enum.map(&Map.get(&1, :affected_systems, []))
-                      |> List.flatten()
-                      |> Enum.uniq()
+    impacted_systems =
+      threats
+      |> Enum.map(&Map.get(&1, :affected_systems, []))
+      |> List.flatten()
+      |> Enum.uniq()
 
     %{
       systems_affected: length(impacted_systems),
@@ -667,6 +696,7 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
 
     if has_critical_impact, do: :critical, else: :moderate
   end
+
   defp determine_impact_criticality(_), do: :low
 
   defp determine_coordination_strategy(threats) do
@@ -693,7 +723,12 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
   defp coordinate_containment_measures(_threats, _strategy) do
     %{
       coordination_type: "Containment measures coordination",
-      measures_deployed: ["Network isolation", "Process termination", "Access revocation", "System quarantine"],
+      measures_deployed: [
+        "Network isolation",
+        "Process termination",
+        "Access revocation",
+        "System quarantine"
+      ],
       containment_success: true,
       response_time: :rand.uniform(75) + 50,
       threat_containment_rate: "98.5%"
@@ -703,7 +738,12 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
   defp coordinate_evidence_collection(_threats, _strategy) do
     %{
       coordination_type: "Evidence collection coordination",
-      evidence_sources: ["System logs", "Network traffic", "Memory dumps", "File system snapshots"],
+      evidence_sources: [
+        "System logs",
+        "Network traffic",
+        "Memory dumps",
+        "File system snapshots"
+      ],
       collection_success: true,
       response_time: :rand.uniform(100) + 80,
       evidence_integrity: "100% chain of custody maintained"
@@ -713,7 +753,12 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
   defp coordinate_communication_systems(_threats, _strategy) do
     %{
       coordination_type: "Communication systems coordination",
-      communications_sent: ["SOC alerts", "Executive notifications", "Team coordination", "External reporting"],
+      communications_sent: [
+        "SOC alerts",
+        "Executive notifications",
+        "Team coordination",
+        "External reporting"
+      ],
       communication_success: true,
       response_time: :rand.uniform(30) + 10,
       notification_coverage: "100% stakeholder notification"
@@ -723,7 +768,12 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
   defp coordinate_recovery_operations(_threats, _strategy) do
     %{
       coordination_type: "Recovery operations coordination",
-      recovery_actions: ["System restoration", "Data recovery", "Service resumption", "Security hardening"],
+      recovery_actions: [
+        "System restoration",
+        "Data recovery",
+        "Service resumption",
+        "Security hardening"
+      ],
       recovery_success: true,
       response_time: :rand.uniform(200) + 150,
       recovery_completeness: "95% systems restored"
@@ -731,31 +781,33 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
   end
 
   defp calculate_coordination_success_rate(coordination_results) do
-    successful_coordinations = Enum.count(coordination_results, fn result ->
-      Map.get(result, :coordination_success, false) or
-      Map.get(result, :containment_success, false) or
-      Map.get(result, :collection_success, false) or
-      Map.get(result, :communication_success, false) or
-      Map.get(result, :recovery_success, false)
-    end)
+    successful_coordinations =
+      Enum.count(coordination_results, fn result ->
+        Map.get(result, :coordination_success, false) or
+          Map.get(result, :containment_success, false) or
+          Map.get(result, :collection_success, false) or
+          Map.get(result, :communication_success, false) or
+          Map.get(result, :recovery_success, false)
+      end)
 
     if length(coordination_results) > 0 do
-      (successful_coordinations / length(coordination_results)) * 100
+      successful_coordinations / length(coordination_results) * 100
     else
       0.0
     end
   end
 
   defp assess_response_completeness(coordination_results) do
-    completeness_scores = Enum.map(coordination_results, fn result ->
-      cond do
-        String.contains?(Map.get(result, :threat_containment_rate, ""), "98") -> 98
-        String.contains?(Map.get(result, :recovery_completeness, ""), "95") -> 95
-        String.contains?(Map.get(result, :notification_coverage, ""), "100") -> 100
-        String.contains?(Map.get(result, :evidence_integrity, ""), "100") -> 100
-        true -> 85
-      end
-    end)
+    completeness_scores =
+      Enum.map(coordination_results, fn result ->
+        cond do
+          String.contains?(Map.get(result, :threat_containment_rate, ""), "98") -> 98
+          String.contains?(Map.get(result, :recovery_completeness, ""), "95") -> 95
+          String.contains?(Map.get(result, :notification_coverage, ""), "100") -> 100
+          String.contains?(Map.get(result, :evidence_integrity, ""), "100") -> 100
+          true -> 85
+        end
+      end)
 
     if length(completeness_scores) > 0 do
       Enum.sum(completeness_scores) / length(completeness_scores)
@@ -837,11 +889,12 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
     ]
 
     if action_count > 3 do
-      base_actions ++ [
-        "Conduct post-incident analysis",
-        "Update coordination procedures",
-        "Enhance automation capabilities"
-      ]
+      base_actions ++
+        [
+          "Conduct post-incident analysis",
+          "Update coordination procedures",
+          "Enhance automation capabilities"
+        ]
     else
       base_actions
     end
@@ -867,10 +920,11 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
 
   defp update_orchestration_metrics(current_metrics, orchestrated_response) do
     %{
-      current_metrics |
-      responses_coordinated: current_metrics.responses_coordinated + 1,
-      avg_response_time: orchestrated_response.response_time,
-      coordination_accuracy: calculate_new_coordination_accuracy(current_metrics, orchestrated_response)
+      current_metrics
+      | responses_coordinated: current_metrics.responses_coordinated + 1,
+        avg_response_time: orchestrated_response.response_time,
+        coordination_accuracy:
+          calculate_new_coordination_accuracy(current_metrics, orchestrated_response)
     }
   end
 
@@ -881,13 +935,13 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
       success_rate
     else
       # Weighted average
-      ((metrics.coordination_accuracy * metrics.responses_coordinated) + success_rate) /
-      (metrics.responses_coordinated + 1)
+      (metrics.coordination_accuracy * metrics.responses_coordinated + success_rate) /
+        (metrics.responses_coordinated + 1)
     end
   end
 
   defp generate_response_id do
-    "RESP_#{:rand.uniform(999999)}_#{DateTime.utc_now() |> DateTime.to_unix()}"
+    "RESP_#{:rand.uniform(999_999)}_#{DateTime.utc_now() |> DateTime.to_unix()}"
   end
 
   # Additional helper functions continue with similar patterns...
@@ -906,11 +960,12 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
   defp extract_adaptation_triggers(context) do
     base_triggers = ["threat_level_change", "system_anomaly", "compliance_update"]
 
-    additional_triggers = case Map.get(context, :environment, :production) do
-      :production -> ["performance_degradation", "availability_impact"]
-      :development -> ["testing_requirements", "deployment_changes"]
-      _ -> []
-    end
+    additional_triggers =
+      case Map.get(context, :environment, :production) do
+        :production -> ["performance_degradation", "availability_impact"]
+        :development -> ["testing_requirements", "deployment_changes"]
+        _ -> []
+      end
 
     base_triggers ++ additional_triggers
   end
@@ -989,7 +1044,7 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
     successful_deployments = Enum.count(policy_results, &Map.get(&1, :deployment_success, false))
 
     if length(policy_results) > 0 do
-      (successful_deployments / length(policy_results)) * 100
+      successful_deployments / length(policy_results) * 100
     else
       0.0
     end
@@ -1044,7 +1099,8 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
 
   defp estimate_security_improvement(_policy_results) do
     # Estimated improvement in security posture
-    22.5  # percentage improvement
+    # percentage improvement
+    22.5
   end
 
   defp assess_user_experience_impact(_policy_results) do
@@ -1063,7 +1119,7 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
   end
 
   defp generate_policy_deployment_id do
-    "POL_#{:rand.uniform(999999)}_#{DateTime.utc_now() |> DateTime.to_unix()}"
+    "POL_#{:rand.uniform(999_999)}_#{DateTime.utc_now() |> DateTime.to_unix()}"
   end
 
   # Threat hunting helper functions...
@@ -1130,9 +1186,10 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
     ]
 
     if List.flatten(hunting_results) |> length() > 10 do
-      threat_correlations ++ [
-        %{correlation: "Data exfiltration + cloud vulnerability", confidence: 0.86}
-      ]
+      threat_correlations ++
+        [
+          %{correlation: "Data exfiltration + cloud vulnerability", confidence: 0.86}
+        ]
     else
       threat_correlations
     end
@@ -1145,14 +1202,16 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
     findings_count = List.flatten(hunting_results) |> length()
 
     if findings_count > 8 do
-      patterns ++ [
-        %{pattern: "Multi-vector attack campaign", indicators: 8},
-        %{pattern: "Advanced persistent threat", indicators: 6}
-      ]
+      patterns ++
+        [
+          %{pattern: "Multi-vector attack campaign", indicators: 8},
+          %{pattern: "Advanced persistent threat", indicators: 6}
+        ]
     else
-      patterns ++ [
-        %{pattern: "Opportunistic attack", indicators: findings_count}
-      ]
+      patterns ++
+        [
+          %{pattern: "Opportunistic attack", indicators: findings_count}
+        ]
     end
   end
 
@@ -1171,7 +1230,8 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
 
   defp assess_hunting_coverage(_hunting_results) do
     # Platform-wide hunting coverage achieved
-    94.5  # percentage
+    # percentage
+    94.5
   end
 
   defp calculate_hunting_accuracy(hunting_results) do
@@ -1179,7 +1239,7 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
     total_findings = List.flatten(hunting_results) |> length()
 
     if total_findings > 0 do
-      (high_confidence_count / total_findings) * 100
+      high_confidence_count / total_findings * 100
     else
       0.0
     end
@@ -1187,7 +1247,8 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
 
   defp calculate_hunting_false_positives(_hunting_results) do
     # Low false positive rate due to high confidence thresholds
-    4.2  # percentage
+    # percentage
+    4.2
   end
 
   defp calculate_discovery_rate(hunting_results) do
@@ -1223,9 +1284,10 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
   end
 
   defp generate_immediate_hunting_actions(hunting_results) do
-    high_severity_count = hunting_results
-                         |> List.flatten()
-                         |> Enum.count(&(Map.get(&1, :severity, :low) in [:high, :critical]))
+    high_severity_count =
+      hunting_results
+      |> List.flatten()
+      |> Enum.count(&(Map.get(&1, :severity, :low) in [:high, :critical]))
 
     base_actions = [
       "Validate high-confidence threat indicators",
@@ -1234,24 +1296,27 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
     ]
 
     if high_severity_count > 5 do
-      base_actions ++ [
-        "Escalate to incident response team",
-        "Activate enhanced security posture",
-        "Coordinate with threat intelligence team"
-      ]
+      base_actions ++
+        [
+          "Escalate to incident response team",
+          "Activate enhanced security posture",
+          "Coordinate with threat intelligence team"
+        ]
     else
       base_actions
     end
   end
 
   defp prioritize_investigations(hunting_results) do
-    critical_findings = hunting_results
-                       |> List.flatten()
-                       |> Enum.filter(&(Map.get(&1, :severity, :low) == :critical))
+    critical_findings =
+      hunting_results
+      |> List.flatten()
+      |> Enum.filter(&(Map.get(&1, :severity, :low) == :critical))
 
     Enum.map(critical_findings, fn finding ->
       %{
-        investigation: Map.get(finding, :exfiltration, Map.get(finding, :movement, "Unknown threat")),
+        investigation:
+          Map.get(finding, :exfiltration, Map.get(finding, :movement, "Unknown threat")),
         priority: :critical,
         confidence: Map.get(finding, :confidence, 0.0),
         timeline: "Immediate investigation required"
@@ -1281,7 +1346,7 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
   end
 
   defp generate_hunting_operation_id do
-    "HUNT_#{:rand.uniform(999999)}_#{DateTime.utc_now() |> DateTime.to_unix()}"
+    "HUNT_#{:rand.uniform(999_999)}_#{DateTime.utc_now() |> DateTime.to_unix()}"
   end
 
   # Status and health assessment functions...

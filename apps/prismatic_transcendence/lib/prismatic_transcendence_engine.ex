@@ -39,19 +39,28 @@ defmodule PrismaticTranscendenceEngine do
 
         next_milestones =
           [
-            %{name: "Gen 20 Transcendence", target_fitness: 0.99999, description: "Ultimate platform evolution"},
-            %{name: "Gen 21 Singularity", target_fitness: 1.0, description: "Perfect fitness convergence"}
+            %{
+              name: "Gen 20 Transcendence",
+              target_fitness: 0.99999,
+              description: "Ultimate platform evolution"
+            },
+            %{
+              name: "Gen 21 Singularity",
+              target_fitness: 1.0,
+              description: "Perfect fitness convergence"
+            }
           ]
           |> Enum.filter(&(&1.target_fitness > fitness))
 
-        {:ok, %{
-          current_fitness: fitness,
-          target_fitness: target,
-          completion_percentage: completion,
-          estimated_time_to_transcendence: if(fitness >= target, do: nil, else: "~48 hours"),
-          milestones_achieved: milestones_achieved,
-          next_milestones: next_milestones
-        }}
+        {:ok,
+         %{
+           current_fitness: fitness,
+           target_fitness: target,
+           completion_percentage: completion,
+           estimated_time_to_transcendence: if(fitness >= target, do: nil, else: "~48 hours"),
+           milestones_achieved: milestones_achieved,
+           next_milestones: next_milestones
+         }}
 
       error ->
         error
@@ -62,17 +71,18 @@ defmodule PrismaticTranscendenceEngine do
   def achieve_transcendence do
     case FitnessEvaluator.get_current_fitness() do
       {:ok, fitness} when fitness >= 0.99999 ->
-        {:ok, %{
-          achieved_at: DateTime.utc_now() |> DateTime.truncate(:second),
-          final_fitness: fitness,
-          generation: 20,
-          capabilities_unlocked: [
-            "autonomous_evolution",
-            "cross_dimensional_integration",
-            "emergent_capability_synthesis",
-            "self_modifying_architecture"
-          ]
-        }}
+        {:ok,
+         %{
+           achieved_at: DateTime.utc_now() |> DateTime.truncate(:second),
+           final_fitness: fitness,
+           generation: 20,
+           capabilities_unlocked: [
+             "autonomous_evolution",
+             "cross_dimensional_integration",
+             "emergent_capability_synthesis",
+             "self_modifying_architecture"
+           ]
+         }}
 
       {:ok, fitness} ->
         {:error, "Fitness #{fitness} below transcendence threshold 0.99999"}

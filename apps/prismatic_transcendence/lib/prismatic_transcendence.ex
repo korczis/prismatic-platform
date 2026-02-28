@@ -289,7 +289,8 @@ defmodule PrismaticTranscendence do
           market_domination_index: market_intelligence_status.market_domination_index,
           market_forecasts_count: market_intelligence_status.market_forecasts_count,
           breakthrough_opportunities: market_intelligence_status.opportunity_predictions_count,
-          competitive_intelligence_freshness: market_intelligence_status.competitive_intelligence_freshness,
+          competitive_intelligence_freshness:
+            market_intelligence_status.competitive_intelligence_freshness,
           autonomous_research_tasks: market_intelligence_status.autonomous_research_tasks,
           system_health: market_intelligence_status.system_health
         },
@@ -309,39 +310,86 @@ defmodule PrismaticTranscendence do
 
         # Security Transcendence Status (safe access - GenServers may still be initializing)
         security_transcendence: %{
-          transcendence_score: safe_get_in(security_transcendence_status, [:transcendence_assessment, :overall_transcendence_score], 0.0),
-          threat_prevention_rate: safe_get_in(security_transcendence_status, [:current_security_posture, :threat_prevention_rate], 0.0),
-          autonomous_response_time: safe_get_in(security_transcendence_status, [:current_security_posture, :avg_response_time], 0),
-          threats_neutralized: safe_get_in(security_transcendence_status, [:security_metrics, :threats_neutralized], 0),
-          system_health: safe_get_in(security_transcendence_status, [:system_health, :overall_orchestration_health], :initializing),
-          supremacy_achieved: safe_get_in(security_transcendence_status, [:transcendence_assessment, :security_supremacy_achieved], false),
-          zero_trust_active: safe_get_in(security_transcendence_status, [:operational_capabilities, :zero_trust_architecture], false)
+          transcendence_score:
+            safe_get_in(
+              security_transcendence_status,
+              [:transcendence_assessment, :overall_transcendence_score],
+              0.0
+            ),
+          threat_prevention_rate:
+            safe_get_in(
+              security_transcendence_status,
+              [:current_security_posture, :threat_prevention_rate],
+              0.0
+            ),
+          autonomous_response_time:
+            safe_get_in(
+              security_transcendence_status,
+              [:current_security_posture, :avg_response_time],
+              0
+            ),
+          threats_neutralized:
+            safe_get_in(
+              security_transcendence_status,
+              [:security_metrics, :threats_neutralized],
+              0
+            ),
+          system_health:
+            safe_get_in(
+              security_transcendence_status,
+              [:system_health, :overall_orchestration_health],
+              :initializing
+            ),
+          supremacy_achieved:
+            safe_get_in(
+              security_transcendence_status,
+              [:transcendence_assessment, :security_supremacy_achieved],
+              false
+            ),
+          zero_trust_active:
+            safe_get_in(
+              security_transcendence_status,
+              [:operational_capabilities, :zero_trust_architecture],
+              false
+            )
         },
 
         # Overall Transcendence Metrics
         overall_transcendence: %{
-          combined_transcendence_score: calculate_combined_transcendence_score_with_data_and_security(
-            Map.get(quality_status, :prediction_accuracy, 0.0) || 0.0,
-            Map.get(paradigm_status, :transcendence_score, 0.0) || 0.0,
-            Map.get(market_intelligence_status, :transcendence_score, 0.0) || 0.0,
-            Map.get(data_intelligence_status, :transcendence_level, 0.0) || 0.0,
-            safe_get_in(security_transcendence_status, [:transcendence_assessment, :overall_transcendence_score], 0.0)
-          ),
-          system_integration_health: assess_system_integration_health_with_data_and_security([
-            quality_status,
-            paradigm_status,
-            market_intelligence_status,
-            data_intelligence_status,
-            security_transcendence_status
-          ]),
-          transcendence_readiness: assess_transcendence_readiness_with_data_and_security(
-            quality_status,
-            paradigm_status,
-            market_intelligence_status,
-            data_intelligence_status,
-            security_transcendence_status
-          ),
-          security_supremacy_achieved: safe_get_in(security_transcendence_status, [:transcendence_assessment, :security_supremacy_achieved], false),
+          combined_transcendence_score:
+            calculate_combined_transcendence_score_with_data_and_security(
+              Map.get(quality_status, :prediction_accuracy, 0.0) || 0.0,
+              Map.get(paradigm_status, :transcendence_score, 0.0) || 0.0,
+              Map.get(market_intelligence_status, :transcendence_score, 0.0) || 0.0,
+              Map.get(data_intelligence_status, :transcendence_level, 0.0) || 0.0,
+              safe_get_in(
+                security_transcendence_status,
+                [:transcendence_assessment, :overall_transcendence_score],
+                0.0
+              )
+            ),
+          system_integration_health:
+            assess_system_integration_health_with_data_and_security([
+              quality_status,
+              paradigm_status,
+              market_intelligence_status,
+              data_intelligence_status,
+              security_transcendence_status
+            ]),
+          transcendence_readiness:
+            assess_transcendence_readiness_with_data_and_security(
+              quality_status,
+              paradigm_status,
+              market_intelligence_status,
+              data_intelligence_status,
+              security_transcendence_status
+            ),
+          security_supremacy_achieved:
+            safe_get_in(
+              security_transcendence_status,
+              [:transcendence_assessment, :security_supremacy_achieved],
+              false
+            ),
           data_supremacy_achieved: Map.get(data_intelligence_status, :fully_transcendent, false)
         }
       }
@@ -358,7 +406,10 @@ defmodule PrismaticTranscendence do
       {:ok, comprehensive_status}
     rescue
       e ->
-        Logger.error("❌ TRANSCENDENCE STATUS: Failed to compile comprehensive status: #{inspect(e)}")
+        Logger.error(
+          "❌ TRANSCENDENCE STATUS: Failed to compile comprehensive status: #{inspect(e)}"
+        )
+
         {:error, {:comprehensive_status_failed, e}}
     end
   end
@@ -546,37 +597,54 @@ defmodule PrismaticTranscendence do
       ]
 
       # Wait for all tasks to complete
-      results = Task.await_many(tasks, 300_000)  # 5 minute timeout
+      # 5 minute timeout
+      results = Task.await_many(tasks, 300_000)
 
       # Process results - extract values, defaulting on failure
-      [forecasts_result, competitive_result, opportunities_result, customer_result, investment_result] = results
+      [
+        forecasts_result,
+        competitive_result,
+        opportunities_result,
+        customer_result,
+        investment_result
+      ] = results
 
-      forecasts = case forecasts_result do
-        {:ok, v} -> v
-        _ -> []
-      end
-      competitive_intel = case competitive_result do
-        {:ok, v} -> v
-        _ -> %{}
-      end
-      opportunities = case opportunities_result do
-        {:ok, v} -> v
-        _ -> []
-      end
-      customer_behavior = case customer_result do
-        {:ok, v} -> v
-        _ -> %{}
-      end
-      investment_analysis = case investment_result do
-        {:ok, v} -> v
-        _ -> %{}
-      end
+      forecasts =
+        case forecasts_result do
+          {:ok, v} -> v
+          _ -> []
+        end
+
+      competitive_intel =
+        case competitive_result do
+          {:ok, v} -> v
+          _ -> %{}
+        end
+
+      opportunities =
+        case opportunities_result do
+          {:ok, v} -> v
+          _ -> []
+        end
+
+      customer_behavior =
+        case customer_result do
+          {:ok, v} -> v
+          _ -> %{}
+        end
+
+      investment_analysis =
+        case investment_result do
+          {:ok, v} -> v
+          _ -> %{}
+        end
 
       # Generate market domination strategy based on collected intelligence
-      domination_strategy = case generate_market_domination_strategy() do
-        {:ok, v} -> v
-        _ -> %{}
-      end
+      domination_strategy =
+        case generate_market_domination_strategy() do
+          {:ok, v} -> v
+          _ -> %{}
+        end
 
       market_supremacy = %{
         deployment_timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
@@ -586,14 +654,15 @@ defmodule PrismaticTranscendence do
         customer_behavior_models: customer_behavior,
         investment_flow_analysis: investment_analysis,
         market_domination_strategy: domination_strategy,
-        supremacy_score: calculate_market_supremacy_score([
-          forecasts,
-          competitive_intel,
-          opportunities,
-          customer_behavior,
-          investment_analysis,
-          domination_strategy
-        ]),
+        supremacy_score:
+          calculate_market_supremacy_score([
+            forecasts,
+            competitive_intel,
+            opportunities,
+            customer_behavior,
+            investment_analysis,
+            domination_strategy
+          ]),
         strategic_advantage_assessment: assess_strategic_advantage(domination_strategy),
         next_actions: generate_next_strategic_actions(domination_strategy)
       }
@@ -626,34 +695,52 @@ defmodule PrismaticTranscendence do
 
   defp safe_get_in(_data, _keys, default), do: default
 
-  defp calculate_combined_transcendence_score_with_data_and_security(quality_score, paradigm_score, market_score, data_score, security_score) do
+  defp calculate_combined_transcendence_score_with_data_and_security(
+         quality_score,
+         paradigm_score,
+         market_score,
+         data_score,
+         security_score
+       ) do
     # Weighted combination including data intelligence and security transcendence
-    raw_score = (quality_score * 0.20) + (paradigm_score * 0.20) + (market_score * 0.20) + (data_score * 0.20) + (security_score * 0.20)
+    raw_score =
+      quality_score * 0.20 + paradigm_score * 0.20 + market_score * 0.20 + data_score * 0.20 +
+        security_score * 0.20
+
     # Clamp to [0.0, 1.0] range - individual scores may exceed 1.0 after many paradigm shifts
     min(max(raw_score, 0.0), 1.0)
   end
 
-
   defp assess_system_integration_health_with_data_and_security(statuses) do
     # Assess integration health including data intelligence and security transcendence
-    health_indicators = Enum.map(statuses, fn status ->
-      cond do
-        Map.has_key?(status, :system_health) -> status.system_health
-        Map.has_key?(status, :ml_model_health) -> status.ml_model_health
-        Map.has_key?(status, :evolution_stage) -> :good
-        Map.has_key?(status, :fully_transcendent) ->
-          case status.fully_transcendent do
-            true -> :excellent
-            _ -> :good
-          end
-        Map.has_key?(status, :transcendence_assessment) ->
-          case status.transcendence_assessment.security_supremacy_achieved do
-            true -> :excellent
-            _ -> :good
-          end
-        true -> :unknown
-      end
-    end)
+    health_indicators =
+      Enum.map(statuses, fn status ->
+        cond do
+          Map.has_key?(status, :system_health) ->
+            status.system_health
+
+          Map.has_key?(status, :ml_model_health) ->
+            status.ml_model_health
+
+          Map.has_key?(status, :evolution_stage) ->
+            :good
+
+          Map.has_key?(status, :fully_transcendent) ->
+            case status.fully_transcendent do
+              true -> :excellent
+              _ -> :good
+            end
+
+          Map.has_key?(status, :transcendence_assessment) ->
+            case status.transcendence_assessment.security_supremacy_achieved do
+              true -> :excellent
+              _ -> :good
+            end
+
+          true ->
+            :unknown
+        end
+      end)
 
     case Enum.frequencies(health_indicators) do
       %{excellent: count} when count >= 4 -> :excellent
@@ -663,8 +750,13 @@ defmodule PrismaticTranscendence do
     end
   end
 
-
-  defp assess_transcendence_readiness_with_data_and_security(quality_status, paradigm_status, market_status, data_status, security_status) do
+  defp assess_transcendence_readiness_with_data_and_security(
+         quality_status,
+         paradigm_status,
+         market_status,
+         data_status,
+         security_status
+       ) do
     readiness_factors = [
       Map.get(quality_status, :prediction_accuracy, 0.0) > 0.8,
       Map.get(paradigm_status, :temporal_coherence, 0.0) > 0.8,
@@ -674,8 +766,13 @@ defmodule PrismaticTranscendence do
       Map.get(data_status, :transcendence_level, 0.0) > 90.0,
       Map.get(data_status, :fully_transcendent, false) == true,
       Map.get(data_status, :intelligence_accuracy, 0.0) > 99.0,
-      safe_get_in(security_status, [:transcendence_assessment, :overall_transcendence_score], 0.0) > 95.0,
-      safe_get_in(security_status, [:transcendence_assessment, :security_supremacy_achieved], false)
+      safe_get_in(security_status, [:transcendence_assessment, :overall_transcendence_score], 0.0) >
+        95.0,
+      safe_get_in(
+        security_status,
+        [:transcendence_assessment, :security_supremacy_achieved],
+        false
+      )
     ]
 
     ready_count = Enum.count(readiness_factors, & &1)
@@ -692,22 +789,30 @@ defmodule PrismaticTranscendence do
   defp calculate_market_supremacy_score(intelligence_components) do
     # Calculate overall market supremacy score from all intelligence components
     component_scores = [
-      length(Enum.at(intelligence_components, 0)) * 0.15,  # Forecasts
-      map_complexity(Enum.at(intelligence_components, 1)) * 0.20,  # Competitive intel
-      length(Enum.at(intelligence_components, 2)) * 0.20,  # Opportunities
-      map_complexity(Enum.at(intelligence_components, 3)) * 0.15,  # Customer behavior
-      map_complexity(Enum.at(intelligence_components, 4)) * 0.15,  # Investment analysis
-      get_domination_score(Enum.at(intelligence_components, 5)) * 0.15   # Strategy
+      # Forecasts
+      length(Enum.at(intelligence_components, 0)) * 0.15,
+      # Competitive intel
+      map_complexity(Enum.at(intelligence_components, 1)) * 0.20,
+      # Opportunities
+      length(Enum.at(intelligence_components, 2)) * 0.20,
+      # Customer behavior
+      map_complexity(Enum.at(intelligence_components, 3)) * 0.15,
+      # Investment analysis
+      map_complexity(Enum.at(intelligence_components, 4)) * 0.15,
+      # Strategy
+      get_domination_score(Enum.at(intelligence_components, 5)) * 0.15
     ]
 
-    Enum.sum(component_scores) / 100  # Normalize to 0-1 range
+    # Normalize to 0-1 range
+    Enum.sum(component_scores) / 100
   end
 
   defp map_complexity(map) when is_map(map), do: map_size(map)
   defp map_complexity(_), do: 1
 
   defp get_domination_score(%{domination_score: score}), do: score * 100
-  defp get_domination_score(_), do: 85  # Default score
+  # Default score
+  defp get_domination_score(_), do: 85
 
   defp assess_strategic_advantage(_strategy) do
     [

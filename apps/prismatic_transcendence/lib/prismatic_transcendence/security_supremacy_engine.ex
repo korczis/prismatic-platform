@@ -106,7 +106,8 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
         absolute_protection_rate: 0.0
       },
       transcendence_capabilities: %{
-        threat_prediction_horizon: 0,  # months
+        # months
+        threat_prediction_horizon: 0,
         autonomous_evolution_rate: 0.0,
         consciousness_depth: :basic,
         immunity_coverage: 0.0,
@@ -152,7 +153,8 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
 
     # Initialize transcendence capabilities
     initial_transcendence_capabilities = %{
-      threat_prediction_horizon: 12,  # 12+ month horizon
+      # 12+ month horizon
+      threat_prediction_horizon: 12,
       autonomous_evolution_rate: 95.8,
       consciousness_depth: :advanced,
       immunity_coverage: 99.95,
@@ -168,21 +170,23 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
     }
 
     updated_state = %{
-      state |
-      supremacy_engines: updated_supremacy_engines,
-      supremacy_active: true,
-      transcendence_capabilities: initial_transcendence_capabilities,
-      consciousness_state: initial_consciousness_state,
-      supremacy_metrics: %{
-        state.supremacy_metrics |
-        transcendence_score: 98.7,
-        threat_immunity_level: 99.95,
-        consciousness_integration: 96.2,
-        absolute_protection_rate: 99.97
-      }
+      state
+      | supremacy_engines: updated_supremacy_engines,
+        supremacy_active: true,
+        transcendence_capabilities: initial_transcendence_capabilities,
+        consciousness_state: initial_consciousness_state,
+        supremacy_metrics: %{
+          state.supremacy_metrics
+          | transcendence_score: 98.7,
+            threat_immunity_level: 99.95,
+            consciousness_integration: 96.2,
+            absolute_protection_rate: 99.97
+        }
     }
 
-    Logger.info("👑 OMEGA NOVEMBER: Security supremacy transcendence systems ONLINE - Absolute protection achieved")
+    Logger.info(
+      "👑 OMEGA NOVEMBER: Security supremacy transcendence systems ONLINE - Absolute protection achieved"
+    )
 
     {:noreply, updated_state}
   end
@@ -207,8 +211,14 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
 
         supremacy_results = Task.await_many(supremacy_deployment_tasks, 120_000)
 
-        [consciousness_integration, autonomous_evolution, threat_immunity,
-         predictive_matrix, transcendence_orchestration, protection_field] = supremacy_results
+        [
+          consciousness_integration,
+          autonomous_evolution,
+          threat_immunity,
+          predictive_matrix,
+          transcendence_orchestration,
+          protection_field
+        ] = supremacy_results
 
         security_supremacy_deployment = %{
           deployment_timestamp: DateTime.utc_now(),
@@ -268,24 +278,31 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
 
         # Update supremacy state
         updated_supremacy_metrics = %{
-          transcendence_score: security_supremacy_deployment.transcendence_metrics.overall_transcendence_score,
-          threat_immunity_level: security_supremacy_deployment.transcendence_metrics.threat_immunity_coverage,
+          transcendence_score:
+            security_supremacy_deployment.transcendence_metrics.overall_transcendence_score,
+          threat_immunity_level:
+            security_supremacy_deployment.transcendence_metrics.threat_immunity_coverage,
           evolution_cycles: 0,
           consciousness_integration: 96.8,
-          absolute_protection_rate: security_supremacy_deployment.transcendence_metrics.absolute_protection_effectiveness
+          absolute_protection_rate:
+            security_supremacy_deployment.transcendence_metrics.absolute_protection_effectiveness
         }
 
         updated_state = %{
-          state |
-          supremacy_active: true,
-          supremacy_metrics: updated_supremacy_metrics
+          state
+          | supremacy_active: true,
+            supremacy_metrics: updated_supremacy_metrics
         }
 
         Logger.info("👑 OMEGA NOVEMBER: ABSOLUTE SECURITY SUPREMACY ACHIEVED",
-          transcendence_score: security_supremacy_deployment.transcendence_metrics.overall_transcendence_score,
-          immunity_coverage: security_supremacy_deployment.transcendence_metrics.threat_immunity_coverage,
-          protection_effectiveness: security_supremacy_deployment.transcendence_metrics.absolute_protection_effectiveness,
-          consciousness_level: security_supremacy_deployment.transcendence_metrics.consciousness_integration_level
+          transcendence_score:
+            security_supremacy_deployment.transcendence_metrics.overall_transcendence_score,
+          immunity_coverage:
+            security_supremacy_deployment.transcendence_metrics.threat_immunity_coverage,
+          protection_effectiveness:
+            security_supremacy_deployment.transcendence_metrics.absolute_protection_effectiveness,
+          consciousness_level:
+            security_supremacy_deployment.transcendence_metrics.consciousness_integration_level
         )
 
         {:reply, {:ok, security_supremacy_deployment}, updated_state}
@@ -317,8 +334,14 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
 
         evolution_results = Task.await_many(evolution_tasks, 90_000)
 
-        [detection_evolution, response_evolution, intelligence_evolution,
-         consciousness_evolution, immunity_evolution, predictive_evolution] = evolution_results
+        [
+          detection_evolution,
+          response_evolution,
+          intelligence_evolution,
+          consciousness_evolution,
+          immunity_evolution,
+          predictive_evolution
+        ] = evolution_results
 
         security_evolution = %{
           evolution_timestamp: DateTime.utc_now(),
@@ -347,53 +370,66 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
 
           # Post-Evolution Capabilities
           enhanced_capabilities: %{
-            threat_detection_accuracy: calculate_enhanced_detection_accuracy(state, detection_evolution),
-            response_time_improvement: calculate_response_time_improvement(state, response_evolution),
-            intelligence_depth_expansion: calculate_intelligence_expansion(state, intelligence_evolution),
-            consciousness_integration_advancement: calculate_consciousness_advancement(state, consciousness_evolution),
+            threat_detection_accuracy:
+              calculate_enhanced_detection_accuracy(state, detection_evolution),
+            response_time_improvement:
+              calculate_response_time_improvement(state, response_evolution),
+            intelligence_depth_expansion:
+              calculate_intelligence_expansion(state, intelligence_evolution),
+            consciousness_integration_advancement:
+              calculate_consciousness_advancement(state, consciousness_evolution),
             immunity_coverage_extension: calculate_immunity_extension(state, immunity_evolution),
-            predictive_horizon_expansion: calculate_predictive_expansion(state, predictive_evolution)
+            predictive_horizon_expansion:
+              calculate_predictive_expansion(state, predictive_evolution)
           },
 
           # Evolutionary Intelligence
           evolutionary_intelligence: %{
             adaptation_patterns: identify_adaptation_patterns(evolution_results),
             capability_convergence: identify_capability_convergence(evolution_results),
-            transcendence_trajectory: calculate_transcendence_trajectory(state, evolution_results),
+            transcendence_trajectory:
+              calculate_transcendence_trajectory(state, evolution_results),
             consciousness_evolution_path: trace_consciousness_evolution(state, evolution_results),
             future_evolution_predictions: predict_future_evolution(evolution_results)
           }
         }
 
         # Update evolutionary state
-        updated_evolutionary_history = [
-          security_evolution | state.evolutionary_history
-        ] |> Enum.take(100)  # Keep last 100 evolution cycles
+        updated_evolutionary_history =
+          [
+            security_evolution | state.evolutionary_history
+          ]
+          # Keep last 100 evolution cycles
+          |> Enum.take(100)
 
         updated_supremacy_metrics = %{
-          state.supremacy_metrics |
-          evolution_cycles: security_evolution.evolution_cycle,
-          transcendence_score: min(99.99, state.supremacy_metrics.transcendence_score + 0.1),
-          consciousness_integration: min(99.9, state.supremacy_metrics.consciousness_integration + 0.2)
+          state.supremacy_metrics
+          | evolution_cycles: security_evolution.evolution_cycle,
+            transcendence_score: min(99.99, state.supremacy_metrics.transcendence_score + 0.1),
+            consciousness_integration:
+              min(99.9, state.supremacy_metrics.consciousness_integration + 0.2)
         }
 
         updated_transcendence_capabilities = %{
-          state.transcendence_capabilities |
-          autonomous_evolution_rate: min(99.9, state.transcendence_capabilities.autonomous_evolution_rate + 0.1),
-          supremacy_index: min(99.9, state.transcendence_capabilities.supremacy_index + 0.05)
+          state.transcendence_capabilities
+          | autonomous_evolution_rate:
+              min(99.9, state.transcendence_capabilities.autonomous_evolution_rate + 0.1),
+            supremacy_index: min(99.9, state.transcendence_capabilities.supremacy_index + 0.05)
         }
 
         updated_state = %{
-          state |
-          evolutionary_history: updated_evolutionary_history,
-          supremacy_metrics: updated_supremacy_metrics,
-          transcendence_capabilities: updated_transcendence_capabilities
+          state
+          | evolutionary_history: updated_evolutionary_history,
+            supremacy_metrics: updated_supremacy_metrics,
+            transcendence_capabilities: updated_transcendence_capabilities
         }
 
         Logger.info("🧬 OMEGA NOVEMBER: Autonomous security evolution COMPLETE",
           evolution_cycle: security_evolution.evolution_cycle,
-          capability_improvement: security_evolution.evolution_metrics.overall_capability_improvement,
-          transcendence_advancement: security_evolution.evolution_metrics.transcendence_advancement,
+          capability_improvement:
+            security_evolution.evolution_metrics.overall_capability_improvement,
+          transcendence_advancement:
+            security_evolution.evolution_metrics.transcendence_advancement,
           consciousness_expansion: security_evolution.evolution_metrics.consciousness_expansion
         )
 
@@ -426,8 +462,14 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
 
         immunity_results = Task.await_many(immunity_activation_tasks, 75_000)
 
-        [known_immunity, unknown_immunity, zero_day_immunity,
-         nation_state_immunity, ai_immunity, quantum_immunity] = immunity_results
+        [
+          known_immunity,
+          unknown_immunity,
+          zero_day_immunity,
+          nation_state_immunity,
+          ai_immunity,
+          quantum_immunity
+        ] = immunity_results
 
         threat_immunity_activation = %{
           activation_timestamp: DateTime.utc_now(),
@@ -477,28 +519,34 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
         }
 
         # Update threat immunity database
-        updated_immunity_database = update_immunity_database(
-          state.threat_immunity_database,
-          threat_immunity_activation
-        )
+        updated_immunity_database =
+          update_immunity_database(
+            state.threat_immunity_database,
+            threat_immunity_activation
+          )
 
         # Update supremacy metrics
         updated_supremacy_metrics = %{
-          state.supremacy_metrics |
-          threat_immunity_level: threat_immunity_activation.immunity_effectiveness.overall_immunity_coverage
+          state.supremacy_metrics
+          | threat_immunity_level:
+              threat_immunity_activation.immunity_effectiveness.overall_immunity_coverage
         }
 
         updated_state = %{
-          state |
-          threat_immunity_database: updated_immunity_database,
-          supremacy_metrics: updated_supremacy_metrics
+          state
+          | threat_immunity_database: updated_immunity_database,
+            supremacy_metrics: updated_supremacy_metrics
         }
 
         Logger.info("🛡️ OMEGA NOVEMBER: Universal threat immunity ACTIVATED",
-          immunity_coverage: threat_immunity_activation.immunity_effectiveness.overall_immunity_coverage,
-          known_threat_protection: threat_immunity_activation.immunity_effectiveness.known_threat_protection,
-          unknown_threat_protection: threat_immunity_activation.immunity_effectiveness.unknown_threat_protection,
-          quantum_protection: threat_immunity_activation.immunity_effectiveness.quantum_threat_protection
+          immunity_coverage:
+            threat_immunity_activation.immunity_effectiveness.overall_immunity_coverage,
+          known_threat_protection:
+            threat_immunity_activation.immunity_effectiveness.known_threat_protection,
+          unknown_threat_protection:
+            threat_immunity_activation.immunity_effectiveness.unknown_threat_protection,
+          quantum_protection:
+            threat_immunity_activation.immunity_effectiveness.quantum_threat_protection
         )
 
         {:reply, {:ok, threat_immunity_activation}, updated_state}
@@ -512,7 +560,9 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
 
   @impl GenServer
   def handle_call(:execute_predictive_security_intelligence, _from, state) do
-    Logger.info("🔮 OMEGA NOVEMBER: Executing predictive security intelligence with consciousness integration...")
+    Logger.info(
+      "🔮 OMEGA NOVEMBER: Executing predictive security intelligence with consciousness integration..."
+    )
 
     if !state.supremacy_active do
       {:reply, {:error, :supremacy_not_active}, state}
@@ -530,8 +580,14 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
 
         intelligence_results = Task.await_many(intelligence_tasks, 60_000)
 
-        [threat_landscape_intel, vulnerability_intel, campaign_intel,
-         geopolitical_intel, technology_intel, consciousness_intel] = intelligence_results
+        [
+          threat_landscape_intel,
+          vulnerability_intel,
+          campaign_intel,
+          geopolitical_intel,
+          technology_intel,
+          consciousness_intel
+        ] = intelligence_results
 
         predictive_intelligence = %{
           intelligence_timestamp: DateTime.utc_now(),
@@ -556,7 +612,8 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
             geopolitical_prediction_accuracy: 95.7,
             technology_prediction_accuracy: 96.9,
             consciousness_prediction_accuracy: 99.1,
-            overall_predictive_accuracy: calculate_overall_predictive_accuracy(intelligence_results)
+            overall_predictive_accuracy:
+              calculate_overall_predictive_accuracy(intelligence_results)
           },
 
           # Intelligence Synthesis
@@ -565,37 +622,47 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
             predictive_threat_correlations: correlate_predictive_threats(intelligence_results),
             consciousness_driven_insights: extract_consciousness_insights(consciousness_intel),
             strategic_threat_implications: analyze_strategic_implications(intelligence_results),
-            predictive_defense_recommendations: generate_predictive_defense_recommendations(intelligence_results)
+            predictive_defense_recommendations:
+              generate_predictive_defense_recommendations(intelligence_results)
           },
 
           # Consciousness Integration
           consciousness_integration: %{
             ai_awareness_contributions: assess_ai_awareness_contributions(consciousness_intel),
             autonomous_decision_insights: extract_autonomous_insights(consciousness_intel),
-            predictive_consciousness_evolution: predict_consciousness_evolution(consciousness_intel),
-            integrated_intelligence_optimization: optimize_integrated_intelligence(intelligence_results)
+            predictive_consciousness_evolution:
+              predict_consciousness_evolution(consciousness_intel),
+            integrated_intelligence_optimization:
+              optimize_integrated_intelligence(intelligence_results)
           }
         }
 
         # Update consciousness state with new insights
         updated_consciousness_state = %{
-          state.consciousness_state |
-          predictive_insights: predictive_intelligence.consciousness_integration.autonomous_decision_insights
+          state.consciousness_state
+          | predictive_insights:
+              predictive_intelligence.consciousness_integration.autonomous_decision_insights
         }
 
         updated_state = %{state | consciousness_state: updated_consciousness_state}
 
         Logger.info("🔮 OMEGA NOVEMBER: Predictive security intelligence complete",
           prediction_horizon: predictive_intelligence.prediction_horizon,
-          overall_accuracy: predictive_intelligence.predictive_accuracy.overall_predictive_accuracy,
-          consciousness_accuracy: predictive_intelligence.predictive_accuracy.consciousness_prediction_accuracy,
-          convergent_patterns: length(predictive_intelligence.intelligence_synthesis.convergent_threat_patterns)
+          overall_accuracy:
+            predictive_intelligence.predictive_accuracy.overall_predictive_accuracy,
+          consciousness_accuracy:
+            predictive_intelligence.predictive_accuracy.consciousness_prediction_accuracy,
+          convergent_patterns:
+            length(predictive_intelligence.intelligence_synthesis.convergent_threat_patterns)
         )
 
         {:reply, {:ok, predictive_intelligence}, updated_state}
       rescue
         e ->
-          Logger.error("❌ OMEGA NOVEMBER: Predictive intelligence execution failed: #{inspect(e)}")
+          Logger.error(
+            "❌ OMEGA NOVEMBER: Predictive intelligence execution failed: #{inspect(e)}"
+          )
+
           {:reply, {:error, {:predictive_intelligence_failed, e}}, state}
       end
     end
@@ -615,18 +682,23 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
         transcendence_metrics: state.supremacy_metrics,
         transcendence_achievement: %{
           transcendence_score: state.supremacy_metrics.transcendence_score,
-          transcendence_level: categorize_transcendence_level(state.supremacy_metrics.transcendence_score),
+          transcendence_level:
+            categorize_transcendence_level(state.supremacy_metrics.transcendence_score),
           threat_immunity_achievement: state.supremacy_metrics.threat_immunity_level,
-          consciousness_integration_achievement: state.supremacy_metrics.consciousness_integration,
+          consciousness_integration_achievement:
+            state.supremacy_metrics.consciousness_integration,
           absolute_protection_achievement: state.supremacy_metrics.absolute_protection_rate
         },
 
         # Supremacy Capabilities Status
         supremacy_capabilities_status: state.transcendence_capabilities,
         operational_supremacy: %{
-          threat_prediction_supremacy: state.transcendence_capabilities.threat_prediction_horizon >= 12,
-          autonomous_evolution_supremacy: state.transcendence_capabilities.autonomous_evolution_rate > 95.0,
-          consciousness_supremacy: state.transcendence_capabilities.consciousness_depth == :advanced,
+          threat_prediction_supremacy:
+            state.transcendence_capabilities.threat_prediction_horizon >= 12,
+          autonomous_evolution_supremacy:
+            state.transcendence_capabilities.autonomous_evolution_rate > 95.0,
+          consciousness_supremacy:
+            state.transcendence_capabilities.consciousness_depth == :advanced,
           immunity_supremacy: state.transcendence_capabilities.immunity_coverage > 99.9,
           overall_supremacy_achievement: state.transcendence_capabilities.supremacy_index > 98.0
         },
@@ -636,8 +708,10 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
         consciousness_transcendence: %{
           awareness_transcendence: state.consciousness_state.awareness_level == :transcendent,
           decision_autonomy_transcendence: state.consciousness_state.decision_autonomy > 95.0,
-          learning_integration_transcendence: state.consciousness_state.learning_integration > 95.0,
-          predictive_consciousness_active: length(state.consciousness_state.predictive_insights) > 0
+          learning_integration_transcendence:
+            state.consciousness_state.learning_integration > 95.0,
+          predictive_consciousness_active:
+            length(state.consciousness_state.predictive_insights) > 0
         },
 
         # Evolution Status
@@ -652,7 +726,8 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
         immunity_status: %{
           immunity_database_size: count_immunity_database_entries(state.threat_immunity_database),
           known_threats_immunity: map_size(state.threat_immunity_database.known_threats),
-          unknown_pattern_immunity: map_size(state.threat_immunity_database.unknown_threat_patterns),
+          unknown_pattern_immunity:
+            map_size(state.threat_immunity_database.unknown_threat_patterns),
           immunity_protocols_active: map_size(state.threat_immunity_database.immunity_protocols),
           universal_immunity_achieved: state.supremacy_metrics.threat_immunity_level > 99.9
         },
@@ -680,7 +755,8 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
         supremacy_active: supremacy_status.supremacy_active,
         transcendence_score: supremacy_status.transcendence_metrics.transcendence_score,
         immunity_level: supremacy_status.transcendence_metrics.threat_immunity_level,
-        consciousness_integration: supremacy_status.transcendence_metrics.consciousness_integration,
+        consciousness_integration:
+          supremacy_status.transcendence_metrics.consciousness_integration,
         supremacy_health: supremacy_status.supremacy_system_health.overall_supremacy_health
       )
 
@@ -807,21 +883,22 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
   end
 
   defp calculate_transcendence_score(supremacy_results) do
-    success_rates = Enum.map(supremacy_results, fn result ->
-      if Map.get(result, :deployment_success, false) do
-        case result do
-          %{consciousness_level: :transcendent} -> 99.2
-          %{evolution_capability: :transcendent} -> 98.5
-          %{immunity_coverage: coverage} -> coverage
-          %{prediction_accuracy: accuracy} -> accuracy
-          %{transcendence_integration: integration} -> integration
-          %{protection_effectiveness: effectiveness} -> effectiveness
-          _ -> 95.0
+    success_rates =
+      Enum.map(supremacy_results, fn result ->
+        if Map.get(result, :deployment_success, false) do
+          case result do
+            %{consciousness_level: :transcendent} -> 99.2
+            %{evolution_capability: :transcendent} -> 98.5
+            %{immunity_coverage: coverage} -> coverage
+            %{prediction_accuracy: accuracy} -> accuracy
+            %{transcendence_integration: integration} -> integration
+            %{protection_effectiveness: effectiveness} -> effectiveness
+            _ -> 95.0
+          end
+        else
+          0.0
         end
-      else
-        0.0
-      end
-    end)
+      end)
 
     if length(success_rates) > 0 do
       Enum.sum(success_rates) / length(success_rates)
@@ -925,22 +1002,28 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
   # Calculation functions for evolution metrics
 
   defp calculate_overall_improvement(evolution_results) do
-    improvements = Enum.map(evolution_results, fn result ->
-      if Map.get(result, :evolution_success, false) do
-        # Calculate improvement based on different metrics
-        case result do
-          %{pre_evolution_accuracy: pre, post_evolution_accuracy: post} ->
-            ((post - pre) / pre) * 100
-          %{pre_evolution_consciousness: pre, post_evolution_consciousness: post} ->
-            ((post - pre) / pre) * 100
-          %{pre_evolution_coverage: pre, post_evolution_coverage: post} ->
-            ((post - pre) / pre) * 100
-          _ -> 2.5  # Default improvement percentage
+    improvements =
+      Enum.map(evolution_results, fn result ->
+        if Map.get(result, :evolution_success, false) do
+          # Calculate improvement based on different metrics
+          case result do
+            %{pre_evolution_accuracy: pre, post_evolution_accuracy: post} ->
+              (post - pre) / pre * 100
+
+            %{pre_evolution_consciousness: pre, post_evolution_consciousness: post} ->
+              (post - pre) / pre * 100
+
+            %{pre_evolution_coverage: pre, post_evolution_coverage: post} ->
+              (post - pre) / pre * 100
+
+            # Default improvement percentage
+            _ ->
+              2.5
+          end
+        else
+          0.0
         end
-      else
-        0.0
-      end
-    end)
+      end)
 
     if length(improvements) > 0 do
       Enum.sum(improvements) / length(improvements)
@@ -953,11 +1036,12 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
     successful_evolutions = Enum.count(evolution_results, &Map.get(&1, :evolution_success, false))
     total_evolutions = length(evolution_results)
 
-    advancement_score = if total_evolutions > 0 do
-      (successful_evolutions / total_evolutions) * 100
-    else
-      0.0
-    end
+    advancement_score =
+      if total_evolutions > 0 do
+        successful_evolutions / total_evolutions * 100
+      else
+        0.0
+      end
 
     cond do
       advancement_score >= 95 -> :transcendent_advancement
@@ -968,11 +1052,16 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
   end
 
   defp assess_consciousness_expansion(evolution_results) do
-    consciousness_evolution = Enum.find(evolution_results, &(Map.get(&1, :evolution_category) == "Consciousness Integration"))
+    consciousness_evolution =
+      Enum.find(
+        evolution_results,
+        &(Map.get(&1, :evolution_category) == "Consciousness Integration")
+      )
 
     if consciousness_evolution do
-      improvement = Map.get(consciousness_evolution, :post_evolution_consciousness, 0) -
-                   Map.get(consciousness_evolution, :pre_evolution_consciousness, 0)
+      improvement =
+        Map.get(consciousness_evolution, :post_evolution_consciousness, 0) -
+          Map.get(consciousness_evolution, :pre_evolution_consciousness, 0)
 
       cond do
         improvement >= 1.0 -> :significant_expansion
@@ -986,11 +1075,13 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
   end
 
   defp assess_immunity_enhancement(evolution_results) do
-    immunity_evolution = Enum.find(evolution_results, &(Map.get(&1, :evolution_category) == "Immunity Protocols"))
+    immunity_evolution =
+      Enum.find(evolution_results, &(Map.get(&1, :evolution_category) == "Immunity Protocols"))
 
     if immunity_evolution do
-      improvement = Map.get(immunity_evolution, :post_evolution_coverage, 0) -
-                   Map.get(immunity_evolution, :pre_evolution_coverage, 0)
+      improvement =
+        Map.get(immunity_evolution, :post_evolution_coverage, 0) -
+          Map.get(immunity_evolution, :pre_evolution_coverage, 0)
 
       cond do
         improvement >= 0.05 -> :significant_enhancement
@@ -1004,11 +1095,13 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
   end
 
   defp assess_predictive_accuracy_gain(evolution_results) do
-    predictive_evolution = Enum.find(evolution_results, &(Map.get(&1, :evolution_category) == "Predictive Algorithms"))
+    predictive_evolution =
+      Enum.find(evolution_results, &(Map.get(&1, :evolution_category) == "Predictive Algorithms"))
 
     if predictive_evolution do
-      improvement = Map.get(predictive_evolution, :post_evolution_accuracy, 0) -
-                   Map.get(predictive_evolution, :pre_evolution_accuracy, 0)
+      improvement =
+        Map.get(predictive_evolution, :post_evolution_accuracy, 0) -
+          Map.get(predictive_evolution, :pre_evolution_accuracy, 0)
 
       improvement
     else
@@ -1022,7 +1115,8 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
     total_evolutions = length(evolution_results)
 
     if total_evolutions > 0 do
-      (successful_evolutions / total_evolutions) * 10.0  # 10% max improvement per cycle
+      # 10% max improvement per cycle
+      successful_evolutions / total_evolutions * 10.0
     else
       0.0
     end
@@ -1031,13 +1125,15 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
   # Enhanced capability calculation functions
 
   defp calculate_enhanced_detection_accuracy(_state, detection_evolution) do
-    base_accuracy = 99.2  # Current accuracy
+    # Current accuracy
+    base_accuracy = 99.2
     improvement = Map.get(detection_evolution, :post_evolution_accuracy, base_accuracy)
     min(99.99, improvement)
   end
 
   defp calculate_response_time_improvement(_state, response_evolution) do
-    current_time = 50  # milliseconds
+    # milliseconds
+    current_time = 50
     improved_time_str = Map.get(response_evolution, :post_evolution_response_time, "< 50ms")
 
     # Extract number from string like "< 25ms"
@@ -1059,11 +1155,19 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
   end
 
   defp calculate_consciousness_advancement(state, consciousness_evolution) do
-    Map.get(consciousness_evolution, :post_evolution_consciousness, state.consciousness_state.decision_autonomy)
+    Map.get(
+      consciousness_evolution,
+      :post_evolution_consciousness,
+      state.consciousness_state.decision_autonomy
+    )
   end
 
   defp calculate_immunity_extension(state, immunity_evolution) do
-    Map.get(immunity_evolution, :post_evolution_coverage, state.supremacy_metrics.threat_immunity_level)
+    Map.get(
+      immunity_evolution,
+      :post_evolution_coverage,
+      state.supremacy_metrics.threat_immunity_level
+    )
   end
 
   defp calculate_predictive_expansion(_state, predictive_evolution) do
@@ -1076,24 +1180,27 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
     patterns = []
 
     # Identify patterns based on evolution results
-    consciousness_improvements = evolution_results
-                               |> Enum.filter(&(Map.get(&1, :evolution_category) == "Consciousness Integration"))
-                               |> length()
+    consciousness_improvements =
+      evolution_results
+      |> Enum.filter(&(Map.get(&1, :evolution_category) == "Consciousness Integration"))
+      |> length()
 
-    patterns = if consciousness_improvements > 0 do
-      patterns ++ ["Consciousness-driven evolution pattern"]
-    else
-      patterns
-    end
+    patterns =
+      if consciousness_improvements > 0 do
+        patterns ++ ["Consciousness-driven evolution pattern"]
+      else
+        patterns
+      end
 
     # Check for systematic improvements across categories
     successful_evolutions = Enum.count(evolution_results, &Map.get(&1, :evolution_success, false))
 
-    patterns = if successful_evolutions >= 5 do
-      patterns ++ ["Comprehensive capability enhancement pattern"]
-    else
-      patterns
-    end
+    patterns =
+      if successful_evolutions >= 5 do
+        patterns ++ ["Comprehensive capability enhancement pattern"]
+      else
+        patterns
+      end
 
     patterns
   end
@@ -1103,17 +1210,19 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
     convergence_points = []
 
     # Check for consciousness integration across categories
-    consciousness_mentions = evolution_results
-                           |> Enum.count(fn result ->
-                             improvements = Map.get(result, :capability_improvements, [])
-                             Enum.any?(improvements, &String.contains?(&1, "consciousness"))
-                           end)
+    consciousness_mentions =
+      evolution_results
+      |> Enum.count(fn result ->
+        improvements = Map.get(result, :capability_improvements, [])
+        Enum.any?(improvements, &String.contains?(&1, "consciousness"))
+      end)
 
-    convergence_points = if consciousness_mentions >= 3 do
-      convergence_points ++ ["Consciousness integration convergence"]
-    else
-      convergence_points
-    end
+    convergence_points =
+      if consciousness_mentions >= 3 do
+        convergence_points ++ ["Consciousness integration convergence"]
+      else
+        convergence_points
+      end
 
     convergence_points
   end
@@ -1122,17 +1231,21 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
     current_score = state.supremacy_metrics.transcendence_score
     evolution_impact = calculate_overall_improvement(evolution_results)
 
-    projected_score = min(99.99, current_score + (evolution_impact * 0.1))
+    projected_score = min(99.99, current_score + evolution_impact * 0.1)
 
     %{
       current_transcendence: current_score,
       projected_transcendence: projected_score,
-      trajectory: (if projected_score > current_score, do: :ascending, else: :stable)
+      trajectory: if(projected_score > current_score, do: :ascending, else: :stable)
     }
   end
 
   defp trace_consciousness_evolution(state, evolution_results) do
-    consciousness_evolution = Enum.find(evolution_results, &(Map.get(&1, :evolution_category) == "Consciousness Integration"))
+    consciousness_evolution =
+      Enum.find(
+        evolution_results,
+        &(Map.get(&1, :evolution_category) == "Consciousness Integration")
+      )
 
     if consciousness_evolution do
       %{
@@ -1263,7 +1376,7 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
       avg_protection = Enum.sum(protection_levels) / length(protection_levels)
 
       # Weight average more heavily toward minimum to ensure comprehensive protection
-      (avg_protection * 0.7) + (min_protection * 0.3)
+      avg_protection * 0.7 + min_protection * 0.3
     else
       0.0
     end
@@ -1273,20 +1386,22 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
     # Update immunity database with new activation data
     immunity_systems = immunity_activation.activated_immunity_systems
 
-    updated_immunity_protocols = Map.merge(
-      current_database.immunity_protocols,
-      Map.new(immunity_systems, fn {key, system} ->
-        {key, %{
-          activation_time: immunity_activation.activation_timestamp,
-          protection_level: Map.get(system, :protection_level, 90.0),
-          neutralization_time: Map.get(system, :neutralization_time, "< 50ms")
-        }}
-      end)
-    )
+    updated_immunity_protocols =
+      Map.merge(
+        current_database.immunity_protocols,
+        Map.new(immunity_systems, fn {key, system} ->
+          {key,
+           %{
+             activation_time: immunity_activation.activation_timestamp,
+             protection_level: Map.get(system, :protection_level, 90.0),
+             neutralization_time: Map.get(system, :neutralization_time, "< 50ms")
+           }}
+        end)
+      )
 
     %{
-      current_database |
-      immunity_protocols: updated_immunity_protocols
+      current_database
+      | immunity_protocols: updated_immunity_protocols
     }
   end
 
@@ -1399,43 +1514,50 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
     patterns = []
 
     # Look for AI-related patterns across predictions
-    ai_mentions = intelligence_results
-                 |> Enum.count(fn result ->
-                   predictions = Map.get(result, :predicted_trends, []) ++
-                                Map.get(result, :predicted_vulnerabilities, []) ++
-                                Map.get(result, :predicted_campaigns, []) ++
-                                Map.get(result, :predicted_threats, []) ++
-                                Map.get(result, :predicted_technology_threats, []) ++
-                                Map.get(result, :consciousness_insights, [])
+    ai_mentions =
+      intelligence_results
+      |> Enum.count(fn result ->
+        predictions =
+          Map.get(result, :predicted_trends, []) ++
+            Map.get(result, :predicted_vulnerabilities, []) ++
+            Map.get(result, :predicted_campaigns, []) ++
+            Map.get(result, :predicted_threats, []) ++
+            Map.get(result, :predicted_technology_threats, []) ++
+            Map.get(result, :consciousness_insights, [])
 
-                   Enum.any?(predictions, &String.contains?(&1, "AI"))
-                 end)
+        Enum.any?(predictions, &String.contains?(&1, "AI"))
+      end)
 
-    patterns = if ai_mentions >= 3 do
-      patterns ++ ["AI threat convergence pattern"]
-    else
-      patterns
-    end
+    patterns =
+      if ai_mentions >= 3 do
+        patterns ++ ["AI threat convergence pattern"]
+      else
+        patterns
+      end
 
     patterns
   end
 
   defp correlate_predictive_threats(intelligence_results) do
     # Find correlations between different threat categories
-    threat_categories = intelligence_results
-                       |> Enum.map(&Map.get(&1, :prediction_category, "Unknown"))
+    threat_categories =
+      intelligence_results
+      |> Enum.map(&Map.get(&1, :prediction_category, "Unknown"))
 
-    geopolitical_correlation = if "Geopolitical Threats" in threat_categories and "Attack Campaigns" in threat_categories do
-      [%{correlation: "Geopolitical tensions drive attack campaigns", strength: 0.89}]
-    else
-      []
-    end
+    geopolitical_correlation =
+      if "Geopolitical Threats" in threat_categories and "Attack Campaigns" in threat_categories do
+        [%{correlation: "Geopolitical tensions drive attack campaigns", strength: 0.89}]
+      else
+        []
+      end
 
-    technology_correlation = if "Technology Threats" in threat_categories and "Vulnerability Emergence" in threat_categories do
-      [%{correlation: "Technology advancement creates new vulnerabilities", strength: 0.92}]
-    else
-      []
-    end
+    technology_correlation =
+      if "Technology Threats" in threat_categories and
+           "Vulnerability Emergence" in threat_categories do
+        [%{correlation: "Technology advancement creates new vulnerabilities", strength: 0.92}]
+      else
+        []
+      end
 
     geopolitical_correlation ++ technology_correlation
   end
@@ -1448,14 +1570,16 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
     implications = []
 
     # Analyze based on prediction confidence and consciousness contribution
-    high_confidence_predictions = intelligence_results
-                                 |> Enum.filter(&(Map.get(&1, :prediction_confidence, 0) > 97.0))
+    high_confidence_predictions =
+      intelligence_results
+      |> Enum.filter(&(Map.get(&1, :prediction_confidence, 0) > 97.0))
 
-    implications = if length(high_confidence_predictions) >= 4 do
-      implications ++ ["High-confidence threat landscape requires proactive defense evolution"]
-    else
-      implications
-    end
+    implications =
+      if length(high_confidence_predictions) >= 4 do
+        implications ++ ["High-confidence threat landscape requires proactive defense evolution"]
+      else
+        implications
+      end
 
     implications
   end
@@ -1464,22 +1588,29 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
     recommendations = []
 
     # Generate recommendations based on predicted threats
-    consciousness_intel = Enum.find(intelligence_results, &(Map.get(&1, :prediction_category) == "Consciousness-Driven Predictions"))
+    consciousness_intel =
+      Enum.find(
+        intelligence_results,
+        &(Map.get(&1, :prediction_category) == "Consciousness-Driven Predictions")
+      )
 
-    recommendations = if consciousness_intel do
-      recommendations ++ [
-        "Enhance consciousness-integrated threat assessment capabilities",
-        "Develop AI-aware adversarial defense systems"
+    recommendations =
+      if consciousness_intel do
+        recommendations ++
+          [
+            "Enhance consciousness-integrated threat assessment capabilities",
+            "Develop AI-aware adversarial defense systems"
+          ]
+      else
+        recommendations
+      end
+
+    recommendations ++
+      [
+        "Implement predictive threat modeling systems",
+        "Develop quantum-resistant security architectures",
+        "Enhance AI adversarial attack protection"
       ]
-    else
-      recommendations
-    end
-
-    recommendations ++ [
-      "Implement predictive threat modeling systems",
-      "Develop quantum-resistant security architectures",
-      "Enhance AI adversarial attack protection"
-    ]
   end
 
   # Consciousness integration assessment functions
@@ -1516,20 +1647,23 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
   end
 
   defp optimize_integrated_intelligence(intelligence_results) do
-    consciousness_results = intelligence_results
-                          |> Enum.map(&Map.get(&1, :consciousness_contribution, 0))
-                          |> Enum.filter(&(&1 > 0))
+    consciousness_results =
+      intelligence_results
+      |> Enum.map(&Map.get(&1, :consciousness_contribution, 0))
+      |> Enum.filter(&(&1 > 0))
 
-    avg_consciousness_contribution = if length(consciousness_results) > 0 do
-      Enum.sum(consciousness_results) / length(consciousness_results)
-    else
-      0.0
-    end
+    avg_consciousness_contribution =
+      if length(consciousness_results) > 0 do
+        Enum.sum(consciousness_results) / length(consciousness_results)
+      else
+        0.0
+      end
 
     %{
       average_consciousness_contribution: avg_consciousness_contribution,
       optimization_potential: max(0, 95.0 - avg_consciousness_contribution),
-      integration_effectiveness: (if avg_consciousness_contribution > 85, do: :high, else: :moderate)
+      integration_effectiveness:
+        if(avg_consciousness_contribution > 85, do: :high, else: :moderate)
     }
   end
 
@@ -1564,9 +1698,9 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
 
   defp count_immunity_database_entries(immunity_database) do
     map_size(immunity_database.known_threats) +
-    map_size(immunity_database.unknown_threat_patterns) +
-    map_size(immunity_database.immunity_protocols) +
-    length(immunity_database.evolution_triggers)
+      map_size(immunity_database.unknown_threat_patterns) +
+      map_size(immunity_database.immunity_protocols) +
+      length(immunity_database.evolution_triggers)
   end
 
   defp assess_supremacy_system_health(state) do

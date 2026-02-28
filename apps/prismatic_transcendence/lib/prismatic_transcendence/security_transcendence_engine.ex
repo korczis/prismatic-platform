@@ -37,7 +37,6 @@ defmodule PrismaticTranscendence.SecurityTranscendenceEngine do
   use GenServer
   require Logger
 
-
   @security_transcendence_version "1.0.0-OMEGA_NOVEMBER"
   @cosmic_clearance_level :unlimited_security_authority
 
@@ -145,7 +144,9 @@ defmodule PrismaticTranscendence.SecurityTranscendenceEngine do
       last_evolution: nil
     }
 
-    Logger.info("✅ OMEGA NOVEMBER: Security Transcendence Engine online - COSMIC CLEARANCE ACTIVE")
+    Logger.info(
+      "✅ OMEGA NOVEMBER: Security Transcendence Engine online - COSMIC CLEARANCE ACTIVE"
+    )
 
     {:ok, Map.merge(state, initial_state)}
   end
@@ -199,17 +200,18 @@ defmodule PrismaticTranscendence.SecurityTranscendenceEngine do
       }
 
       updated_state = %{
-        state |
-        autonomous_systems: updated_systems,
-        security_metrics: %{
-          state.security_metrics |
-          threat_prevention_rate: 99.9,
-          response_time: 100,
-          system_health: :transcendent
-        }
+        state
+        | autonomous_systems: updated_systems,
+          security_metrics: %{
+            state.security_metrics
+            | threat_prevention_rate: 99.9,
+              response_time: 100,
+              system_health: :transcendent
+          }
       }
 
-      Logger.info("🎯 OMEGA NOVEMBER: Autonomous security deployment COMPLETE - Security supremacy achieved",
+      Logger.info(
+        "🎯 OMEGA NOVEMBER: Autonomous security deployment COMPLETE - Security supremacy achieved",
         transcendence_score: deployment_result.security_transcendence_score,
         prevention_rate: deployment_result.threat_prevention_rate,
         response_time: deployment_result.estimated_threat_neutralization_time
@@ -317,9 +319,11 @@ defmodule PrismaticTranscendence.SecurityTranscendenceEngine do
         ]
       }
 
-      Logger.info("🔒 OMEGA NOVEMBER: Zero-trust architecture ACTIVE - Continuous verification enabled",
+      Logger.info(
+        "🔒 OMEGA NOVEMBER: Zero-trust architecture ACTIVE - Continuous verification enabled",
         verification_layers: length(zero_trust_deployment.verification_layers),
-        avg_security_posture: calculate_avg_security_posture(zero_trust_deployment.security_posture),
+        avg_security_posture:
+          calculate_avg_security_posture(zero_trust_deployment.security_posture),
         detection_time: zero_trust_deployment.response_capabilities.threat_detection_time
       )
 
@@ -336,9 +340,10 @@ defmodule PrismaticTranscendence.SecurityTranscendenceEngine do
     Logger.info("⚡ OMEGA NOVEMBER: Neutralizing #{length(threats)} identified threats...")
 
     try do
-      neutralization_tasks = Enum.map(threats, fn threat ->
-        Task.async(fn -> neutralize_individual_threat(threat) end)
-      end)
+      neutralization_tasks =
+        Enum.map(threats, fn threat ->
+          Task.async(fn -> neutralize_individual_threat(threat) end)
+        end)
 
       neutralization_results = Task.await_many(neutralization_tasks, 30_000)
 
@@ -346,7 +351,8 @@ defmodule PrismaticTranscendence.SecurityTranscendenceEngine do
         neutralization_timestamp: DateTime.utc_now(),
         threats_processed: length(threats),
         threats_neutralized: count_successful_neutralizations(neutralization_results),
-        neutralization_success_rate: calculate_neutralization_success_rate(neutralization_results),
+        neutralization_success_rate:
+          calculate_neutralization_success_rate(neutralization_results),
         avg_neutralization_time: calculate_avg_neutralization_time(neutralization_results),
         autonomous_actions_taken: count_autonomous_actions(neutralization_results),
         threat_categories_neutralized: extract_threat_categories(neutralization_results),
@@ -357,9 +363,13 @@ defmodule PrismaticTranscendence.SecurityTranscendenceEngine do
 
       # Update security metrics
       updated_metrics = %{
-        state.security_metrics |
-        threats_neutralized: state.security_metrics.threats_neutralized + neutralization_summary.threats_neutralized,
-        autonomous_actions: state.security_metrics.autonomous_actions + neutralization_summary.autonomous_actions_taken
+        state.security_metrics
+        | threats_neutralized:
+            state.security_metrics.threats_neutralized +
+              neutralization_summary.threats_neutralized,
+          autonomous_actions:
+            state.security_metrics.autonomous_actions +
+              neutralization_summary.autonomous_actions_taken
       }
 
       updated_state = %{state | security_metrics: updated_metrics}
@@ -440,7 +450,8 @@ defmodule PrismaticTranscendence.SecurityTranscendenceEngine do
         ]
       }
 
-      Logger.info("👑 OMEGA NOVEMBER: SECURITY SUPREMACY ACHIEVED - Transcendent protection active",
+      Logger.info(
+        "👑 OMEGA NOVEMBER: SECURITY SUPREMACY ACHIEVED - Transcendent protection active",
         transcendence_score: security_supremacy.security_transcendence_score,
         prevention_rate: security_supremacy.supremacy_metrics.threat_prevention_rate,
         response_time: security_supremacy.supremacy_metrics.autonomous_response_time,
@@ -518,10 +529,12 @@ defmodule PrismaticTranscendence.SecurityTranscendenceEngine do
       # Update state with evolution timestamp
       updated_state = %{state | last_evolution: DateTime.utc_now()}
 
-      Logger.info("🧬 OMEGA NOVEMBER: Security evolution COMPLETE - Transcendent capabilities enhanced",
+      Logger.info(
+        "🧬 OMEGA NOVEMBER: Security evolution COMPLETE - Transcendent capabilities enhanced",
         enhanced_capabilities: length(security_evolution.capability_enhancements),
         new_capabilities: length(security_evolution.new_capabilities),
-        avg_capability_improvement: calculate_avg_capability_improvement(security_evolution.capability_enhancements)
+        avg_capability_improvement:
+          calculate_avg_capability_improvement(security_evolution.capability_enhancements)
       )
 
       {:reply, {:ok, security_evolution}, updated_state}
@@ -574,7 +587,8 @@ defmodule PrismaticTranscendence.SecurityTranscendenceEngine do
         # Operational Capabilities
         operational_capabilities: %{
           autonomous_threat_detection: state.autonomous_systems.threat_detector == :active,
-          predictive_defense_intelligence: state.autonomous_systems.defense_intelligence == :active,
+          predictive_defense_intelligence:
+            state.autonomous_systems.defense_intelligence == :active,
           real_time_orchestration: state.autonomous_systems.security_orchestrator == :active,
           zero_trust_architecture: state.autonomous_systems.zero_trust_architect == :active,
           security_supremacy_engine: state.autonomous_systems.supremacy_engine == :active
@@ -686,15 +700,16 @@ defmodule PrismaticTranscendence.SecurityTranscendenceEngine do
   end
 
   defp calculate_security_transcendence_score(deployment_results) do
-    scores = Enum.map(deployment_results, fn {:ok, result} ->
-      cond do
-        Map.has_key?(result, :accuracy) -> result.accuracy
-        Map.has_key?(result, :forecasting_accuracy) -> result.forecasting_accuracy
-        Map.has_key?(result, :verification_rate) -> result.verification_rate
-        Map.has_key?(result, :transcendence_score) -> result.transcendence_score
-        true -> 95.0
-      end
-    end)
+    scores =
+      Enum.map(deployment_results, fn {:ok, result} ->
+        cond do
+          Map.has_key?(result, :accuracy) -> result.accuracy
+          Map.has_key?(result, :forecasting_accuracy) -> result.forecasting_accuracy
+          Map.has_key?(result, :verification_rate) -> result.verification_rate
+          Map.has_key?(result, :transcendence_score) -> result.transcendence_score
+          true -> 95.0
+        end
+      end)
 
     Enum.sum(scores) / length(scores)
   end
@@ -712,21 +727,46 @@ defmodule PrismaticTranscendence.SecurityTranscendenceEngine do
     [
       %{category: "Web browsers", severity: :critical, timeline: "2-6 months", confidence: 0.76},
       %{category: "Operating systems", severity: :high, timeline: "3-9 months", confidence: 0.71},
-      %{category: "Network infrastructure", severity: :critical, timeline: "1-4 months", confidence: 0.84}
+      %{
+        category: "Network infrastructure",
+        severity: :critical,
+        timeline: "1-4 months",
+        confidence: 0.84
+      }
     ]
   end
 
   defp forecast_social_engineering_campaigns do
     [
-      %{type: "Spear phishing", target: "Financial services", timeline: "1-2 months", confidence: 0.87},
-      %{type: "Business email compromise", target: "Manufacturing", timeline: "2-5 months", confidence: 0.79},
-      %{type: "Deepfake voice attacks", target: "Executive leadership", timeline: "3-6 months", confidence: 0.73}
+      %{
+        type: "Spear phishing",
+        target: "Financial services",
+        timeline: "1-2 months",
+        confidence: 0.87
+      },
+      %{
+        type: "Business email compromise",
+        target: "Manufacturing",
+        timeline: "2-5 months",
+        confidence: 0.79
+      },
+      %{
+        type: "Deepfake voice attacks",
+        target: "Executive leadership",
+        timeline: "3-6 months",
+        confidence: 0.73
+      }
     ]
   end
 
   defp identify_supply_chain_risks do
     [
-      %{risk: "Third-party software compromise", impact: :high, timeline: "2-8 months", confidence: 0.69},
+      %{
+        risk: "Third-party software compromise",
+        impact: :high,
+        timeline: "2-8 months",
+        confidence: 0.69
+      },
       %{risk: "Hardware tampering", impact: :critical, timeline: "6-12 months", confidence: 0.62}
     ]
   end
@@ -751,8 +791,8 @@ defmodule PrismaticTranscendence.SecurityTranscendenceEngine do
     |> List.flatten()
     |> Enum.filter(fn threat ->
       Map.get(threat, :severity) == :high or
-      Map.get(threat, :risk_level) == :high or
-      Map.get(threat, :impact) == :high
+        Map.get(threat, :risk_level) == :high or
+        Map.get(threat, :impact) == :high
     end)
   end
 
@@ -761,14 +801,15 @@ defmodule PrismaticTranscendence.SecurityTranscendenceEngine do
     |> List.flatten()
     |> Enum.filter(fn threat ->
       Map.get(threat, :severity) == :critical or
-      Map.get(threat, :impact) == :critical
+        Map.get(threat, :impact) == :critical
     end)
   end
 
   defp calculate_prediction_confidence(predictions) do
-    confidences = predictions
-                  |> List.flatten()
-                  |> Enum.map(&Map.get(&1, :confidence, 0.5))
+    confidences =
+      predictions
+      |> List.flatten()
+      |> Enum.map(&Map.get(&1, :confidence, 0.5))
 
     if length(confidences) > 0 do
       Enum.sum(confidences) / length(confidences)
@@ -779,10 +820,22 @@ defmodule PrismaticTranscendence.SecurityTranscendenceEngine do
 
   defp generate_threat_response_actions(_predictions) do
     [
-      %{action: "Activate enhanced monitoring for APT activities", priority: :critical, timeline: "Immediate"},
-      %{action: "Implement zero-day vulnerability scanning", priority: :high, timeline: "24 hours"},
+      %{
+        action: "Activate enhanced monitoring for APT activities",
+        priority: :critical,
+        timeline: "Immediate"
+      },
+      %{
+        action: "Implement zero-day vulnerability scanning",
+        priority: :high,
+        timeline: "24 hours"
+      },
       %{action: "Deploy advanced email security filters", priority: :high, timeline: "48 hours"},
-      %{action: "Enhance supply chain security assessments", priority: :medium, timeline: "1 week"},
+      %{
+        action: "Enhance supply chain security assessments",
+        priority: :medium,
+        timeline: "1 week"
+      },
       %{action: "Strengthen insider threat detection", priority: :medium, timeline: "2 weeks"}
     ]
   end
@@ -794,7 +847,8 @@ defmodule PrismaticTranscendence.SecurityTranscendenceEngine do
 
   defp neutralize_individual_threat(threat) do
     # Simulate threat neutralization
-    neutralization_time = :rand.uniform(500)  # 0-500ms
+    # 0-500ms
+    neutralization_time = :rand.uniform(500)
 
     %{
       threat_id: Map.get(threat, :id, generate_threat_id()),
@@ -807,7 +861,7 @@ defmodule PrismaticTranscendence.SecurityTranscendenceEngine do
     }
   end
 
-  defp generate_threat_id, do: "THREAT_#{:rand.uniform(999999)}"
+  defp generate_threat_id, do: "THREAT_#{:rand.uniform(999_999)}"
 
   defp determine_neutralization_method(threat) do
     case Map.get(threat, :type, "unknown") do
@@ -826,7 +880,7 @@ defmodule PrismaticTranscendence.SecurityTranscendenceEngine do
   defp calculate_neutralization_success_rate(results) do
     if length(results) > 0 do
       successful = count_successful_neutralizations(results)
-      (successful / length(results)) * 100
+      successful / length(results) * 100
     else
       0.0
     end
@@ -834,6 +888,7 @@ defmodule PrismaticTranscendence.SecurityTranscendenceEngine do
 
   defp calculate_avg_neutralization_time(results) do
     times = Enum.map(results, &Map.get(&1, :neutralization_time, 0))
+
     if length(times) > 0 do
       Enum.sum(times) / length(times)
     else
@@ -914,16 +969,26 @@ defmodule PrismaticTranscendence.SecurityTranscendenceEngine do
 
   defp calculate_supremacy_transcendence_score(supremacy_results) do
     # Extract scores from various results and calculate overall transcendence
-    component_scores = supremacy_results
-                      |> Enum.map(fn {:ok, result} ->
-                        cond do
-                          Map.has_key?(result, :security_transcendence_score) -> result.security_transcendence_score
-                          Map.has_key?(result, :prediction_confidence) -> result.prediction_confidence * 100
-                          Map.has_key?(result, :avg_security_posture) -> calculate_avg_security_posture(result.security_posture || %{})
-                          Map.has_key?(result, :defense_accuracy) -> result.defense_accuracy
-                          true -> 95.0
-                        end
-                      end)
+    component_scores =
+      supremacy_results
+      |> Enum.map(fn {:ok, result} ->
+        cond do
+          Map.has_key?(result, :security_transcendence_score) ->
+            result.security_transcendence_score
+
+          Map.has_key?(result, :prediction_confidence) ->
+            result.prediction_confidence * 100
+
+          Map.has_key?(result, :avg_security_posture) ->
+            calculate_avg_security_posture(result.security_posture || %{})
+
+          Map.has_key?(result, :defense_accuracy) ->
+            result.defense_accuracy
+
+          true ->
+            95.0
+        end
+      end)
 
     if length(component_scores) > 0 do
       Enum.sum(component_scores) / length(component_scores)
@@ -965,7 +1030,11 @@ defmodule PrismaticTranscendence.SecurityTranscendenceEngine do
     %{
       market_leaders: ["CrowdStrike", "Palo Alto", "Fortinet"],
       emerging_players: ["SentinelOne", "Darktrace", "Vectra"],
-      technology_gaps: ["Predictive intelligence", "Autonomous response", "Cross-platform integration"],
+      technology_gaps: [
+        "Predictive intelligence",
+        "Autonomous response",
+        "Cross-platform integration"
+      ],
       competitive_advantages: ["6+ month prediction", "Sub-50ms response", "99.95% accuracy"]
     }
   end
@@ -981,10 +1050,26 @@ defmodule PrismaticTranscendence.SecurityTranscendenceEngine do
 
   defp generate_evolution_timeline do
     [
-      %{phase: "Phase 1: AI Enhancement", duration: "1-3 months", key_deliverables: ["ML model optimization", "Neural network expansion"]},
-      %{phase: "Phase 2: Quantum Integration", duration: "3-6 months", key_deliverables: ["Quantum-resistant architecture", "Advanced encryption"]},
-      %{phase: "Phase 3: Predictive Expansion", duration: "6-12 months", key_deliverables: ["12+ month forecasting", "Geopolitical analysis"]},
-      %{phase: "Phase 4: Autonomous Evolution", duration: "12-18 months", key_deliverables: ["Self-evolving policies", "Autonomous security governance"]}
+      %{
+        phase: "Phase 1: AI Enhancement",
+        duration: "1-3 months",
+        key_deliverables: ["ML model optimization", "Neural network expansion"]
+      },
+      %{
+        phase: "Phase 2: Quantum Integration",
+        duration: "3-6 months",
+        key_deliverables: ["Quantum-resistant architecture", "Advanced encryption"]
+      },
+      %{
+        phase: "Phase 3: Predictive Expansion",
+        duration: "6-12 months",
+        key_deliverables: ["12+ month forecasting", "Geopolitical analysis"]
+      },
+      %{
+        phase: "Phase 4: Autonomous Evolution",
+        duration: "12-18 months",
+        key_deliverables: ["Self-evolving policies", "Autonomous security governance"]
+      }
     ]
   end
 
@@ -1008,13 +1093,17 @@ defmodule PrismaticTranscendence.SecurityTranscendenceEngine do
   end
 
   defp calculate_avg_capability_improvement(enhancements) do
-    improvements = Enum.map(enhancements, fn enhancement ->
-      case {enhancement.current_level, enhancement.evolved_level} do
-        {current, evolved} when is_number(current) and is_number(evolved) ->
-          evolved - current
-        _ -> 5.0  # Default improvement for non-numeric values
-      end
-    end)
+    improvements =
+      Enum.map(enhancements, fn enhancement ->
+        case {enhancement.current_level, enhancement.evolved_level} do
+          {current, evolved} when is_number(current) and is_number(evolved) ->
+            evolved - current
+
+          # Default improvement for non-numeric values
+          _ ->
+            5.0
+        end
+      end)
 
     if length(improvements) > 0 do
       Enum.sum(improvements) / length(improvements)
@@ -1091,8 +1180,8 @@ defmodule PrismaticTranscendence.SecurityTranscendenceEngine do
 
   defp all_systems_transcendent?(state) do
     all_systems_active?(state.autonomous_systems) and
-    state.security_metrics.system_health == :transcendent and
-    state.security_metrics.threat_prevention_rate > 99.5
+      state.security_metrics.system_health == :transcendent and
+      state.security_metrics.threat_prevention_rate > 99.5
   end
 
   defp all_systems_active?(autonomous_systems) do

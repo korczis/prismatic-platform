@@ -464,10 +464,10 @@ defmodule PrismaticTranscendence.AnticipationEngine do
   defp do_predict_issues(state) do
     predictions =
       predict_git_velocity_risks(state) ++
-      predict_ast_change_impacts(state) ++
-      predict_quality_metric_degradation(state) ++
-      predict_from_session_patterns(state) ++
-      predict_temporal_coherence_drift(state)
+        predict_ast_change_impacts(state) ++
+        predict_quality_metric_degradation(state) ++
+        predict_from_session_patterns(state) ++
+        predict_temporal_coherence_drift(state)
 
     predictions
     |> Enum.filter(&(&1.confidence >= @prediction_confidence_threshold))

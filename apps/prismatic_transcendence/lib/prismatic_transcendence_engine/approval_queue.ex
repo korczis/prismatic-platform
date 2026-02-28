@@ -59,7 +59,12 @@ defmodule PrismaticTranscendenceEngine.ApprovalQueue do
         {:reply, {:error, "Approval #{id} not found"}, state}
 
       approval ->
-        approved = %{approval | status: :approved, decided_at: DateTime.utc_now() |> DateTime.truncate(:second)}
+        approved = %{
+          approval
+          | status: :approved,
+            decided_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+
         new_pending = Enum.reject(state.pending, &(&1.id == id))
         new_state = %{state | pending: new_pending, approved: [approved | state.approved]}
 
@@ -74,7 +79,12 @@ defmodule PrismaticTranscendenceEngine.ApprovalQueue do
         {:reply, {:error, "Approval #{id} not found"}, state}
 
       approval ->
-        rejected = %{approval | status: :rejected, decided_at: DateTime.utc_now() |> DateTime.truncate(:second)}
+        rejected = %{
+          approval
+          | status: :rejected,
+            decided_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+
         new_pending = Enum.reject(state.pending, &(&1.id == id))
         new_state = %{state | pending: new_pending, rejected: [rejected | state.rejected]}
 
@@ -96,10 +106,7 @@ defmodule PrismaticTranscendenceEngine.ApprovalQueue do
       decided_at: nil
     }
 
-    new_state = %{state |
-      pending: state.pending ++ [approval],
-      next_id: state.next_id + 1
-    }
+    new_state = %{state | pending: state.pending ++ [approval], next_id: state.next_id + 1}
 
     {:reply, {:ok, approval}, new_state}
   end

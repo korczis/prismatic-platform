@@ -35,8 +35,10 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
   require Logger
 
   @detection_accuracy 99.95
-  @response_time_threshold 50  # milliseconds
-  @threat_correlation_window 300  # 5 minutes
+  # milliseconds
+  @response_time_threshold 50
+  # 5 minutes
+  @threat_correlation_window 300
 
   ## Client API
 
@@ -140,9 +142,9 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
     }
 
     updated_state = %{
-      state |
-      ai_models: updated_ai_models,
-      threat_metrics: %{state.threat_metrics | detection_accuracy: @detection_accuracy}
+      state
+      | ai_models: updated_ai_models,
+        threat_metrics: %{state.threat_metrics | detection_accuracy: @detection_accuracy}
     }
 
     Logger.info("🧠 OMEGA NOVEMBER: AI threat detection models loaded and ready")
@@ -193,13 +195,14 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
         }
 
         updated_state = %{
-          state |
-          detection_active: true,
-          detection_vectors: detection_vectors,
-          last_analysis: DateTime.utc_now()
+          state
+          | detection_active: true,
+            detection_vectors: detection_vectors,
+            last_analysis: DateTime.utc_now()
         }
 
-        Logger.info("🎯 OMEGA NOVEMBER: Autonomous threat detection ACTIVE - All vectors operational",
+        Logger.info(
+          "🎯 OMEGA NOVEMBER: Autonomous threat detection ACTIVE - All vectors operational",
           vectors_active: length(detection_deployment.detection_vectors_active),
           accuracy: detection_deployment.detection_accuracy,
           response_time: detection_deployment.response_time_target
@@ -236,15 +239,17 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
 
         analysis_time = System.monotonic_time(:millisecond) - analysis_start
 
-        [network_analysis, behavioral_analysis, pattern_analysis, anomaly_analysis] = analysis_results
+        [network_analysis, behavioral_analysis, pattern_analysis, anomaly_analysis] =
+          analysis_results
 
         # Correlate and classify threats
-        correlated_threats = correlate_analysis_results([
-          network_analysis,
-          behavioral_analysis,
-          pattern_analysis,
-          anomaly_analysis
-        ])
+        correlated_threats =
+          correlate_analysis_results([
+            network_analysis,
+            behavioral_analysis,
+            pattern_analysis,
+            anomaly_analysis
+          ])
 
         threat_analysis = %{
           analysis_timestamp: DateTime.utc_now(),
@@ -269,10 +274,10 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
         updated_threat_database = add_to_threat_database(state.threat_database, threat_analysis)
 
         updated_state = %{
-          state |
-          threat_metrics: updated_metrics,
-          threat_database: updated_threat_database,
-          last_analysis: DateTime.utc_now()
+          state
+          | threat_metrics: updated_metrics,
+            threat_database: updated_threat_database,
+            last_analysis: DateTime.utc_now()
         }
 
         Logger.info("🎯 OMEGA NOVEMBER: Threat indicator analysis complete",
@@ -324,7 +329,8 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
 
           correlation_results = Task.await_many(correlation_tasks, 20_000)
 
-          [threat_patterns, threat_campaigns, attack_sequences, threat_intelligence] = correlation_results
+          [threat_patterns, threat_campaigns, attack_sequences, threat_intelligence] =
+            correlation_results
 
           correlation_result = %{
             correlation_timestamp: DateTime.utc_now(),
@@ -440,8 +446,13 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
 
         hunting_results = Task.await_many(hunting_tasks, 45_000)
 
-        [behavioral_anomalies, unknown_signatures, exploitation_patterns,
-         communication_anomalies, system_behavior_changes] = hunting_results
+        [
+          behavioral_anomalies,
+          unknown_signatures,
+          exploitation_patterns,
+          communication_anomalies,
+          system_behavior_changes
+        ] = hunting_results
 
         # Analyze and correlate zero-day indicators
         zero_day_analysis = analyze_zero_day_indicators(hunting_results)
@@ -470,8 +481,10 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
 
         # Update zero-day metrics
         updated_metrics = %{
-          state.threat_metrics |
-          zero_day_detections: state.threat_metrics.zero_day_detections + length(zero_day_analysis.potential_threats)
+          state.threat_metrics
+          | zero_day_detections:
+              state.threat_metrics.zero_day_detections +
+                length(zero_day_analysis.potential_threats)
         }
 
         updated_state = %{state | threat_metrics: updated_metrics}
@@ -504,10 +517,11 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
 
   defp analyze_network_indicators(indicators) do
     # Simulate network traffic analysis
-    network_threats = Enum.filter(indicators, fn indicator ->
-      String.contains?(Map.get(indicator, :type, ""), "network") or
-      String.contains?(Map.get(indicator, :source, ""), "traffic")
-    end)
+    network_threats =
+      Enum.filter(indicators, fn indicator ->
+        String.contains?(Map.get(indicator, :type, ""), "network") or
+          String.contains?(Map.get(indicator, :source, ""), "traffic")
+      end)
 
     %{
       analysis_type: :network,
@@ -521,16 +535,22 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
 
   defp analyze_behavioral_indicators(indicators) do
     # Simulate behavioral analysis
-    behavioral_anomalies = Enum.filter(indicators, fn indicator ->
-      String.contains?(Map.get(indicator, :type, ""), "behavior") or
-      Map.get(indicator, :anomaly_score, 0) > 0.8
-    end)
+    behavioral_anomalies =
+      Enum.filter(indicators, fn indicator ->
+        String.contains?(Map.get(indicator, :type, ""), "behavior") or
+          Map.get(indicator, :anomaly_score, 0) > 0.8
+      end)
 
     %{
       analysis_type: :behavioral,
       indicators_processed: length(behavioral_anomalies),
       anomalies_detected: length(behavioral_anomalies),
-      anomaly_types: ["Unusual access patterns", "Privilege escalation", "Data exfiltration", "Time-based anomalies"],
+      anomaly_types: [
+        "Unusual access patterns",
+        "Privilege escalation",
+        "Data exfiltration",
+        "Time-based anomalies"
+      ],
       confidence: 0.89,
       processing_time: :rand.uniform(25) + 10
     }
@@ -538,16 +558,22 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
 
   defp analyze_pattern_indicators(indicators) do
     # Simulate pattern recognition analysis
-    pattern_matches = Enum.filter(indicators, fn indicator ->
-      Map.has_key?(indicator, :pattern_signature) or
-      String.contains?(Map.get(indicator, :type, ""), "pattern")
-    end)
+    pattern_matches =
+      Enum.filter(indicators, fn indicator ->
+        Map.has_key?(indicator, :pattern_signature) or
+          String.contains?(Map.get(indicator, :type, ""), "pattern")
+      end)
 
     %{
       analysis_type: :pattern,
       indicators_processed: length(pattern_matches),
       patterns_matched: length(pattern_matches),
-      pattern_types: ["Known malware signatures", "Attack sequences", "IOC patterns", "Behavioral patterns"],
+      pattern_types: [
+        "Known malware signatures",
+        "Attack sequences",
+        "IOC patterns",
+        "Behavioral patterns"
+      ],
       confidence: 0.94,
       processing_time: :rand.uniform(15) + 3
     }
@@ -555,15 +581,21 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
 
   defp detect_anomaly_indicators(indicators) do
     # Simulate anomaly detection
-    anomalies = Enum.filter(indicators, fn indicator ->
-      Map.get(indicator, :anomaly_score, 0) > 0.7
-    end)
+    anomalies =
+      Enum.filter(indicators, fn indicator ->
+        Map.get(indicator, :anomaly_score, 0) > 0.7
+      end)
 
     %{
       analysis_type: :anomaly,
       indicators_processed: length(anomalies),
       anomalies_detected: length(anomalies),
-      anomaly_categories: ["Statistical anomalies", "Baseline deviations", "Time-series anomalies", "Multi-dimensional outliers"],
+      anomaly_categories: [
+        "Statistical anomalies",
+        "Baseline deviations",
+        "Time-series anomalies",
+        "Multi-dimensional outliers"
+      ],
       confidence: 0.87,
       processing_time: :rand.uniform(18) + 8
     }
@@ -571,13 +603,22 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
 
   defp correlate_analysis_results(analysis_results) do
     # Simulate threat correlation
-    all_threats = analysis_results
-                  |> Enum.map(fn result -> Map.get(result, :threats_detected, 0) + Map.get(result, :anomalies_detected, 0) + Map.get(result, :patterns_matched, 0) end)
-                  |> Enum.sum()
+    all_threats =
+      analysis_results
+      |> Enum.map(fn result ->
+        Map.get(result, :threats_detected, 0) + Map.get(result, :anomalies_detected, 0) +
+          Map.get(result, :patterns_matched, 0)
+      end)
+      |> Enum.sum()
 
     if all_threats > 0 do
       [
-        %{threat_id: "T001", type: "Advanced persistent threat", severity: :critical, confidence: 0.94},
+        %{
+          threat_id: "T001",
+          type: "Advanced persistent threat",
+          severity: :critical,
+          confidence: 0.94
+        },
         %{threat_id: "T002", type: "Malware infection", severity: :high, confidence: 0.89},
         %{threat_id: "T003", type: "Data exfiltration attempt", severity: :high, confidence: 0.91}
       ]
@@ -596,12 +637,14 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
       threat_categories: Enum.map(threats, &Map.get(&1, :type)) |> Enum.uniq()
     }
   end
+
   defp classify_threats(_), do: %{total_threats: 0, threat_categories: []}
 
   defp calculate_confidence_score(threats) when is_list(threats) and length(threats) > 0 do
     confidences = Enum.map(threats, &Map.get(&1, :confidence, 0.5))
     Enum.sum(confidences) / length(confidences)
   end
+
   defp calculate_confidence_score(_), do: 0.0
 
   defp assess_threat_severity(threats) when is_list(threats) and length(threats) > 0 do
@@ -615,20 +658,32 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
       true -> :low
     end
   end
+
   defp assess_threat_severity(_), do: :none
 
   defp generate_response_recommendations(threats) when is_list(threats) and length(threats) > 0 do
-    base_actions = ["Isolate affected systems", "Block malicious IPs", "Update security signatures"]
+    base_actions = [
+      "Isolate affected systems",
+      "Block malicious IPs",
+      "Update security signatures"
+    ]
 
     severity = assess_threat_severity(threats)
-    critical_actions = if severity == :critical do
-      ["Activate incident response team", "Notify security operations center", "Implement emergency containment"]
-    else
-      []
-    end
+
+    critical_actions =
+      if severity == :critical do
+        [
+          "Activate incident response team",
+          "Notify security operations center",
+          "Implement emergency containment"
+        ]
+      else
+        []
+      end
 
     base_actions ++ critical_actions
   end
+
   defp generate_response_recommendations(_), do: []
 
   defp summarize_network_analysis(analysis) do
@@ -663,23 +718,29 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
     }
   end
 
-  defp calculate_false_positive_probability(threats) when is_list(threats) and length(threats) > 0 do
+  defp calculate_false_positive_probability(threats)
+       when is_list(threats) and length(threats) > 0 do
     # Calculate false positive probability based on confidence scores
     avg_confidence = calculate_confidence_score(threats)
-    max(0.0, (1.0 - avg_confidence) * 0.1)  # Low false positive rate for high confidence
+    # Low false positive rate for high confidence
+    max(0.0, (1.0 - avg_confidence) * 0.1)
   end
+
   defp calculate_false_positive_probability(_), do: 0.0
 
   defp update_detection_metrics(current_metrics, threat_analysis) do
     new_threats = length(Map.get(threat_analysis, :correlated_threats, []))
-    false_positives = round(Map.get(threat_analysis, :false_positive_probability, 0.0) * new_threats)
+
+    false_positives =
+      round(Map.get(threat_analysis, :false_positive_probability, 0.0) * new_threats)
 
     %{
-      current_metrics |
-      threats_detected: current_metrics.threats_detected + new_threats,
-      false_positives: current_metrics.false_positives + false_positives,
-      detection_accuracy: calculate_new_accuracy(current_metrics, new_threats, false_positives),
-      avg_response_time: Map.get(threat_analysis, :analysis_time, current_metrics.avg_response_time)
+      current_metrics
+      | threats_detected: current_metrics.threats_detected + new_threats,
+        false_positives: current_metrics.false_positives + false_positives,
+        detection_accuracy: calculate_new_accuracy(current_metrics, new_threats, false_positives),
+        avg_response_time:
+          Map.get(threat_analysis, :analysis_time, current_metrics.avg_response_time)
     }
   end
 
@@ -688,7 +749,7 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
     total_false_positives = metrics.false_positives + false_positives
 
     if total_detections > 0 do
-      ((total_detections - total_false_positives) / total_detections) * 100
+      (total_detections - total_false_positives) / total_detections * 100
     else
       metrics.detection_accuracy
     end
@@ -722,10 +783,11 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
     threat_types = Enum.map(threats, &Map.get(&1, :type, "unknown"))
     type_frequencies = Enum.frequencies(threat_types)
 
-    patterns = Enum.filter(type_frequencies, fn {_type, count} -> count >= 2 end)
-              |> Enum.map(fn {type, count} ->
-                %{pattern: "Repeated #{type}", occurrences: count, confidence: 0.85}
-              end)
+    patterns =
+      Enum.filter(type_frequencies, fn {_type, count} -> count >= 2 end)
+      |> Enum.map(fn {type, count} ->
+        %{pattern: "Repeated #{type}", occurrences: count, confidence: 0.85}
+      end)
 
     patterns
   end
@@ -773,7 +835,8 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
     ]
 
     if threat_count > 5 do
-      base_intelligence ++ ["High-intensity attack campaign", "Advanced threat actor involvement likely"]
+      base_intelligence ++
+        ["High-intensity attack campaign", "Advanced threat actor involvement likely"]
     else
       base_intelligence
     end
@@ -795,12 +858,14 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
     first_item = List.first(result)
     Map.get(first_item, :pattern, "Unknown correlation")
   end
+
   defp extract_correlation_type(_), do: "No correlation"
 
   defp extract_correlation_confidence(result) when is_list(result) and length(result) > 0 do
     confidences = Enum.map(result, &Map.get(&1, :confidence, 0.5))
     Enum.sum(confidences) / length(confidences)
   end
+
   defp extract_correlation_confidence(_), do: 0.0
 
   defp generate_actionable_intelligence(_correlation_results) do
@@ -813,14 +878,16 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
   end
 
   defp generate_correlation_responses(correlation_results) do
-    threat_count = correlation_results
-                  |> List.flatten()
-                  |> length()
+    threat_count =
+      correlation_results
+      |> List.flatten()
+      |> length()
 
     base_responses = ["Update security monitoring", "Review incident response procedures"]
 
     if threat_count > 10 do
-      base_responses ++ ["Activate enhanced security posture", "Consider threat hunting operations"]
+      base_responses ++
+        ["Activate enhanced security posture", "Consider threat hunting operations"]
     else
       base_responses
     end
@@ -841,7 +908,7 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
     false_positives = threat_metrics.false_positives
 
     if total_detections > 0 do
-      (false_positives / total_detections) * 100
+      false_positives / total_detections * 100
     else
       0.0
     end
@@ -852,7 +919,7 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
     zero_day_detections = threat_metrics.zero_day_detections
 
     if total_detections > 0 do
-      (zero_day_detections / total_detections) * 100
+      zero_day_detections / total_detections * 100
     else
       0.0
     end
@@ -980,11 +1047,12 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
     ]
 
     if threat_count > 3 do
-      base_responses ++ [
-        "Activate incident response procedures",
-        "Contact threat intelligence sources",
-        "Implement emergency containment measures"
-      ]
+      base_responses ++
+        [
+          "Activate incident response procedures",
+          "Contact threat intelligence sources",
+          "Implement emergency containment measures"
+        ]
     else
       base_responses
     end

@@ -14,21 +14,23 @@ defmodule PrismaticTranscendence.QualityParadigmEvolverPropertyTest do
   # Generator for valid paradigm maps matching execute_paradigm_shift/1 expectations
   defp paradigm_generator do
     StreamData.fixed_map(%{
-      version: StreamData.bind(
-        StreamData.tuple({
-          StreamData.integer(1..10),
-          StreamData.integer(0..99),
-          StreamData.integer(0..99)
-        }),
-        fn {major, minor, patch} ->
-          StreamData.constant("#{major}.#{minor}.#{patch}")
-        end
-      ),
-      dimensions: StreamData.map_of(
-        StreamData.atom(:alphanumeric),
-        StreamData.float(min: 0.0, max: 1.0),
-        max_length: 5
-      )
+      version:
+        StreamData.bind(
+          StreamData.tuple({
+            StreamData.integer(1..10),
+            StreamData.integer(0..99),
+            StreamData.integer(0..99)
+          }),
+          fn {major, minor, patch} ->
+            StreamData.constant("#{major}.#{minor}.#{patch}")
+          end
+        ),
+      dimensions:
+        StreamData.map_of(
+          StreamData.atom(:alphanumeric),
+          StreamData.float(min: 0.0, max: 1.0),
+          max_length: 5
+        )
     })
   end
 

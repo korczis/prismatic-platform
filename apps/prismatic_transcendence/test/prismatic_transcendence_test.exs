@@ -190,9 +190,17 @@ defmodule PrismaticTranscendenceTest do
       assert Map.has_key?(overall, :transcendence_readiness)
 
       # Verify score ranges
-      assert overall.combined_transcendence_score >= 0.0 and overall.combined_transcendence_score <= 1.0
+      assert overall.combined_transcendence_score >= 0.0 and
+               overall.combined_transcendence_score <= 1.0
+
       assert overall.system_integration_health in [:excellent, :good, :fair, :needs_attention]
-      assert overall.transcendence_readiness in [:transcendence_ready, :approaching_transcendence, :developing_capabilities, :foundation_building]
+
+      assert overall.transcendence_readiness in [
+               :transcendence_ready,
+               :approaching_transcendence,
+               :developing_capabilities,
+               :foundation_building
+             ]
     end
 
     test "comprehensive status includes timestamp" do
@@ -208,7 +216,8 @@ defmodule PrismaticTranscendenceTest do
       # Scores should be consistent (within small variance due to time-based factors)
       score1 = status1.overall_transcendence.combined_transcendence_score
       score2 = status2.overall_transcendence.combined_transcendence_score
-      assert abs(score1 - score2) < 0.1  # Allow for small variance
+      # Allow for small variance
+      assert abs(score1 - score2) < 0.1
     end
   end
 
@@ -277,11 +286,12 @@ defmodule PrismaticTranscendenceTest do
 
       next_actions = supremacy.next_actions
       assert length(next_actions) > 0
+
       assert Enum.all?(next_actions, fn action ->
-        action.priority in [:high, :medium, :low] and
-        is_binary(action.timeline) and
-        is_binary(action.expected_impact)
-      end)
+               action.priority in [:high, :medium, :low] and
+                 is_binary(action.timeline) and
+                 is_binary(action.expected_impact)
+             end)
     end
   end
 
@@ -343,7 +353,13 @@ defmodule PrismaticTranscendenceTest do
 
       # Both should contribute to comprehensive status
       assert {:ok, status} = PrismaticTranscendence.get_comprehensive_transcendence_status()
-      assert status.overall_transcendence.system_integration_health in [:excellent, :good, :fair, :needs_attention]
+
+      assert status.overall_transcendence.system_integration_health in [
+               :excellent,
+               :good,
+               :fair,
+               :needs_attention
+             ]
     end
 
     test "facade provides consistent API across all transcendence domains" do
@@ -358,8 +374,8 @@ defmodule PrismaticTranscendenceTest do
       ]
 
       assert Enum.all?(results, fn result ->
-        match?({:ok, _}, result) or match?({:error, _}, result)
-      end)
+               match?({:ok, _}, result) or match?({:error, _}, result)
+             end)
     end
   end
 end

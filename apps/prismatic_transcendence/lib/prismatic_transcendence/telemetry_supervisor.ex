@@ -40,7 +40,10 @@ defmodule PrismaticTranscendence.TelemetrySupervisor do
       }
     )
 
-    Logger.info("🚀 Telemetry: market_intelligence_#{event_type} - value: #{value}, score: #{score}")
+    Logger.info(
+      "🚀 Telemetry: market_intelligence_#{event_type} - value: #{value}, score: #{score}"
+    )
+
     :ok
   end
 

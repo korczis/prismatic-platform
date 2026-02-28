@@ -64,10 +64,7 @@ defmodule PrismaticTranscendenceEngine.RollbackManager do
 
     snapshots = [snapshot | state.snapshots] |> Enum.take(state.max_snapshots)
 
-    new_state = %{state |
-      snapshots: snapshots,
-      next_id: state.next_id + 1
-    }
+    new_state = %{state | snapshots: snapshots, next_id: state.next_id + 1}
 
     Logger.info("[RollbackManager] Snapshot created: #{description}")
     {:reply, {:ok, snapshot}, new_state}

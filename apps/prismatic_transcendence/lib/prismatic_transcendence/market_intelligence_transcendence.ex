@@ -196,7 +196,9 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendence do
     schedule_competitive_intelligence_cycle()
     schedule_opportunity_detection_cycle()
 
-    Logger.debug("Market Intelligence Thresholds: opportunity=#{@opportunity_confidence_threshold}, transcendence=#{@market_transcendence_threshold}, window=#{@competitive_intelligence_window_hours}h")
+    Logger.debug(
+      "Market Intelligence Thresholds: opportunity=#{@opportunity_confidence_threshold}, transcendence=#{@market_transcendence_threshold}, window=#{@competitive_intelligence_window_hours}h"
+    )
 
     Logger.info("🌟 MARKET INTELLIGENCE TRANSCENDENCE: Cosmic clearance operational")
 
@@ -270,12 +272,14 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendence do
       threat_assessment = assess_competitive_threats()
       opportunity_gaps = identify_competitive_gaps()
       positioning_analysis = analyze_competitive_positioning()
-      intelligence_summary = synthesize_competitive_intelligence([
-        competitor_analysis,
-        threat_assessment,
-        opportunity_gaps,
-        positioning_analysis
-      ])
+
+      intelligence_summary =
+        synthesize_competitive_intelligence([
+          competitor_analysis,
+          threat_assessment,
+          opportunity_gaps,
+          positioning_analysis
+        ])
 
       intelligence_cache = %{
         competitor_analysis: competitor_analysis,
@@ -318,13 +322,14 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendence do
       customer_unmet_needs = analyze_unmet_customer_needs()
       investment_timing_opportunities = identify_investment_timing()
 
-      breakthrough_opportunities = synthesize_breakthrough_opportunities([
-        technology_disruptions,
-        market_inefficiencies,
-        regulatory_opportunities,
-        customer_unmet_needs,
-        investment_timing_opportunities
-      ])
+      breakthrough_opportunities =
+        synthesize_breakthrough_opportunities([
+          technology_disruptions,
+          market_inefficiencies,
+          regulatory_opportunities,
+          customer_unmet_needs,
+          investment_timing_opportunities
+        ])
 
       # Filter by breakthrough detection sensitivity first, then by transcendence threshold
       breakthrough_filtered =
@@ -345,7 +350,8 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendence do
       Logger.info("🚀 BREAKTHROUGH OPPORTUNITIES IDENTIFIED",
         total_opportunities: length(breakthrough_opportunities),
         high_potential: length(high_potential_opportunities),
-        average_transcendence_potential: calculate_average_transcendence(high_potential_opportunities)
+        average_transcendence_potential:
+          calculate_average_transcendence(high_potential_opportunities)
       )
 
       {:reply, {:ok, high_potential_opportunities}, updated_state}
@@ -1157,9 +1163,9 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendence do
 
   defp calculate_synthesis_score(opportunity) do
     # Combine various factors into a single score
-    (opportunity.transcendence_potential * 0.4) +
-    (get_market_impact_score(opportunity) * 0.3) +
-    (get_timing_score(opportunity) * 0.3)
+    opportunity.transcendence_potential * 0.4 +
+      get_market_impact_score(opportunity) * 0.3 +
+      get_timing_score(opportunity) * 0.3
   end
 
   defp get_market_impact_score(opportunity) do
@@ -1217,10 +1223,26 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendence do
       %{
         customer_segment: "SMB",
         journey_stages: [
-          %{stage: "Problem recognition", duration: "1-2 weeks", triggers: ["Security incident", "Compliance requirement"]},
-          %{stage: "Information gathering", duration: "2-4 weeks", behaviors: ["Online research", "Peer recommendations"]},
-          %{stage: "Vendor evaluation", duration: "4-6 weeks", activities: ["Product trials", "Reference calls"]},
-          %{stage: "Purchase decision", duration: "2-3 weeks", factors: ["Budget approval", "Implementation planning"]}
+          %{
+            stage: "Problem recognition",
+            duration: "1-2 weeks",
+            triggers: ["Security incident", "Compliance requirement"]
+          },
+          %{
+            stage: "Information gathering",
+            duration: "2-4 weeks",
+            behaviors: ["Online research", "Peer recommendations"]
+          },
+          %{
+            stage: "Vendor evaluation",
+            duration: "4-6 weeks",
+            activities: ["Product trials", "Reference calls"]
+          },
+          %{
+            stage: "Purchase decision",
+            duration: "2-3 weeks",
+            factors: ["Budget approval", "Implementation planning"]
+          }
         ],
         predicted_conversion_rate: 0.23,
         journey_optimization_opportunities: ["Simplify trial process", "Provide ROI calculators"]
@@ -1228,13 +1250,28 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendence do
       %{
         customer_segment: "Enterprise",
         journey_stages: [
-          %{stage: "Strategic planning", duration: "4-8 weeks", triggers: ["Budget planning", "Risk assessment"]},
-          %{stage: "RFP process", duration: "8-12 weeks", activities: ["Vendor evaluations", "POCs"]},
+          %{
+            stage: "Strategic planning",
+            duration: "4-8 weeks",
+            triggers: ["Budget planning", "Risk assessment"]
+          },
+          %{
+            stage: "RFP process",
+            duration: "8-12 weeks",
+            activities: ["Vendor evaluations", "POCs"]
+          },
           %{stage: "Negotiation", duration: "4-6 weeks", factors: ["Contract terms", "Pricing"]},
-          %{stage: "Implementation", duration: "8-16 weeks", challenges: ["Change management", "Integration"]}
+          %{
+            stage: "Implementation",
+            duration: "8-16 weeks",
+            challenges: ["Change management", "Integration"]
+          }
         ],
         predicted_conversion_rate: 0.15,
-        journey_optimization_opportunities: ["Accelerate POC process", "Provide implementation support"]
+        journey_optimization_opportunities: [
+          "Accelerate POC process",
+          "Provide implementation support"
+        ]
       }
     ]
   end
@@ -1647,11 +1684,24 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendence do
   end
 
   defp calculate_market_domination_score, do: 0.87
+
   defp generate_implementation_timeline do
     [
-      %{phase: "Foundation", duration: "3 months", deliverables: ["AI platform", "SMB solutions"]},
-      %{phase: "Acceleration", duration: "6 months", deliverables: ["Market expansion", "Partnerships"]},
-      %{phase: "Domination", duration: "12 months", deliverables: ["Market leadership", "Innovation"]}
+      %{
+        phase: "Foundation",
+        duration: "3 months",
+        deliverables: ["AI platform", "SMB solutions"]
+      },
+      %{
+        phase: "Acceleration",
+        duration: "6 months",
+        deliverables: ["Market expansion", "Partnerships"]
+      },
+      %{
+        phase: "Domination",
+        duration: "12 months",
+        deliverables: ["Market leadership", "Innovation"]
+      }
     ]
   end
 
@@ -1669,7 +1719,8 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendence do
       strategy.domination_score * 0.3,
       length(strategy.competitive_advantages) * 0.02,
       length(strategy.expansion_roadmap) * 0.1,
-      0.6  # Base strategic strength
+      # Base strategic strength
+      0.6
     ]
 
     Enum.sum(factors) |> min(1.0)
@@ -1699,7 +1750,11 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendence do
 
   defp perform_transcendent_analysis(_data_collection) do
     %{
-      analysis_methods_applied: ["Machine learning clustering", "Natural language processing", "Time series analysis"],
+      analysis_methods_applied: [
+        "Machine learning clustering",
+        "Natural language processing",
+        "Time series analysis"
+      ],
       insights_generated: :rand.uniform(50) + 25,
       patterns_identified: :rand.uniform(15) + 8,
       anomalies_detected: :rand.uniform(5) + 2,
@@ -1760,8 +1815,11 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendence do
     completed_factors / length(completeness_factors)
   end
 
-  defp calculate_execution_time, do: :rand.uniform(1800) + 600  # 10-40 minutes
+  # 10-40 minutes
+  defp calculate_execution_time, do: :rand.uniform(1800) + 600
+
   defp calculate_autonomous_intelligence_score(synthesis) do
-    synthesis.confidence_score * 0.9  # Slight discount for autonomous vs human analysis
+    # Slight discount for autonomous vs human analysis
+    synthesis.confidence_score * 0.9
   end
 end

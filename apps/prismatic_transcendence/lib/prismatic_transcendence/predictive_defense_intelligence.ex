@@ -153,9 +153,9 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
     }
 
     updated_state = %{
-      state |
-      forecasting_models: updated_models,
-      intelligence_active: true
+      state
+      | forecasting_models: updated_models,
+        intelligence_active: true
     }
 
     Logger.info("🧠 OMEGA NOVEMBER: Predictive intelligence models loaded and operational")
@@ -189,8 +189,16 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
 
         forecast_time = System.monotonic_time(:millisecond) - forecast_start
 
-        [apt_forecasts, zero_day_forecasts, ransomware_forecasts, supply_chain_forecasts,
-         nation_state_forecasts, insider_threat_forecasts, iot_forecasts, financial_forecasts] = forecast_results
+        [
+          apt_forecasts,
+          zero_day_forecasts,
+          ransomware_forecasts,
+          supply_chain_forecasts,
+          nation_state_forecasts,
+          insider_threat_forecasts,
+          iot_forecasts,
+          financial_forecasts
+        ] = forecast_results
 
         # Compile comprehensive threat intelligence
         comprehensive_forecasts = %{
@@ -236,22 +244,25 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
         }
 
         # Update intelligence metrics
-        updated_metrics = update_intelligence_metrics(state.intelligence_metrics, comprehensive_forecasts)
+        updated_metrics =
+          update_intelligence_metrics(state.intelligence_metrics, comprehensive_forecasts)
 
         # Update threat intelligence database
-        updated_db = update_intelligence_database(state.threat_intelligence_db, comprehensive_forecasts)
+        updated_db =
+          update_intelligence_database(state.threat_intelligence_db, comprehensive_forecasts)
 
         updated_state = %{
-          state |
-          intelligence_metrics: updated_metrics,
-          threat_intelligence_db: updated_db,
-          last_forecast: DateTime.utc_now()
+          state
+          | intelligence_metrics: updated_metrics,
+            threat_intelligence_db: updated_db,
+            last_forecast: DateTime.utc_now()
         }
 
         Logger.info("🎯 OMEGA NOVEMBER: Comprehensive threat forecasting complete",
           total_predictions: comprehensive_forecasts.total_predictions,
           confidence: comprehensive_forecasts.forecast_quality.overall_confidence,
-          highest_risk_threats: length(comprehensive_forecasts.aggregated_intelligence.highest_risk_threats),
+          highest_risk_threats:
+            length(comprehensive_forecasts.aggregated_intelligence.highest_risk_threats),
           forecasting_time: "#{forecast_time}ms"
         )
 
@@ -285,8 +296,15 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
 
         apt_prediction_results = Task.await_many(apt_prediction_tasks, 45_000)
 
-        [chinese_apts, russian_apts, north_korean_apts, iranian_apts,
-         emerging_apts, ttp_evolution, target_sectors] = apt_prediction_results
+        [
+          chinese_apts,
+          russian_apts,
+          north_korean_apts,
+          iranian_apts,
+          emerging_apts,
+          ttp_evolution,
+          target_sectors
+        ] = apt_prediction_results
 
         apt_intelligence = %{
           prediction_timestamp: DateTime.utc_now(),
@@ -313,7 +331,8 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
 
           # Threat Predictions
           predicted_activities: compile_apt_predictions(apt_prediction_results),
-          high_confidence_predictions: filter_high_confidence_apt_predictions(apt_prediction_results),
+          high_confidence_predictions:
+            filter_high_confidence_apt_predictions(apt_prediction_results),
           timeline_predictions: generate_apt_timeline_predictions(apt_prediction_results),
 
           # Strategic Intelligence
@@ -357,8 +376,13 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
 
         zero_day_results = Task.await_many(zero_day_tasks, 30_000)
 
-        [vulnerability_trends, exploit_trends, disclosure_patterns,
-         market_trends, patch_timelines] = zero_day_results
+        [
+          vulnerability_trends,
+          exploit_trends,
+          disclosure_patterns,
+          market_trends,
+          patch_timelines
+        ] = zero_day_results
 
         zero_day_forecasts = %{
           forecast_timestamp: DateTime.utc_now(),
@@ -403,7 +427,9 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
 
   @impl GenServer
   def handle_call({:deploy_proactive_defenses, forecasts}, _from, state) do
-    Logger.info("🛡️ OMEGA NOVEMBER: Deploying proactive defenses based on predictive intelligence...")
+    Logger.info(
+      "🛡️ OMEGA NOVEMBER: Deploying proactive defenses based on predictive intelligence..."
+    )
 
     try do
       # Analyze forecasts and generate defense strategies
@@ -420,8 +446,13 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
 
       defense_results = Task.await_many(defense_deployment_tasks, 45_000)
 
-      [hunting_measures, detection_enhancements, preventive_controls,
-       intelligence_sharing, adaptive_defenses] = defense_results
+      [
+        hunting_measures,
+        detection_enhancements,
+        preventive_controls,
+        intelligence_sharing,
+        adaptive_defenses
+      ] = defense_results
 
       proactive_defense_deployment = %{
         deployment_timestamp: DateTime.utc_now(),
@@ -455,26 +486,28 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
       # Update proactive defense state
       updated_proactive_defenses = %{
         deployed_measures: proactive_defense_deployment.deployed_measures,
-        prevention_score: proactive_defense_deployment.effectiveness_metrics.prevention_capability,
+        prevention_score:
+          proactive_defense_deployment.effectiveness_metrics.prevention_capability,
         neutralizations_prevented: estimate_prevented_attacks(defense_results)
       }
 
       # Update metrics
       updated_metrics = %{
-        state.intelligence_metrics |
-        proactive_defenses_deployed: state.intelligence_metrics.proactive_defenses_deployed + 1
+        state.intelligence_metrics
+        | proactive_defenses_deployed: state.intelligence_metrics.proactive_defenses_deployed + 1
       }
 
       updated_state = %{
-        state |
-        proactive_defenses: updated_proactive_defenses,
-        intelligence_metrics: updated_metrics
+        state
+        | proactive_defenses: updated_proactive_defenses,
+          intelligence_metrics: updated_metrics
       }
 
       Logger.info("🛡️ OMEGA NOVEMBER: Proactive defense deployment complete",
         defense_measures: count_deployed_measures(defense_results),
         coverage_score: proactive_defense_deployment.effectiveness_metrics.coverage_score,
-        prevention_capability: proactive_defense_deployment.effectiveness_metrics.prevention_capability,
+        prevention_capability:
+          proactive_defense_deployment.effectiveness_metrics.prevention_capability,
         estimated_prevented_attacks: updated_proactive_defenses.neutralizations_prevented
       )
 
@@ -506,8 +539,14 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
 
         global_analysis_results = Task.await_many(global_analysis_tasks, 90_000)
 
-        [threat_landscape, geopolitical_drivers, technology_vectors,
-         economic_factors, regulatory_implications, threat_ecosystems] = global_analysis_results
+        [
+          threat_landscape,
+          geopolitical_drivers,
+          technology_vectors,
+          economic_factors,
+          regulatory_implications,
+          threat_ecosystems
+        ] = global_analysis_results
 
         global_intelligence = %{
           analysis_timestamp: DateTime.utc_now(),
@@ -543,7 +582,8 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
 
         Logger.info("🌍 OMEGA NOVEMBER: Global intelligence analysis complete",
           threat_trends: length(global_intelligence.strategic_synthesis.key_threat_trends),
-          emerging_vectors: length(global_intelligence.strategic_synthesis.emerging_threat_vectors),
+          emerging_vectors:
+            length(global_intelligence.strategic_synthesis.emerging_threat_vectors),
           global_predictions: length(global_intelligence.global_threat_predictions),
           strategic_recommendations: length(global_intelligence.strategic_recommendations)
         )
@@ -580,7 +620,8 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
         threat_intelligence_status: %{
           apt_activities_tracked: length(state.threat_intelligence_db.apt_activities),
           zero_day_trends_monitored: length(state.threat_intelligence_db.zero_day_trends),
-          vulnerability_forecasts_active: length(state.threat_intelligence_db.vulnerability_forecasts),
+          vulnerability_forecasts_active:
+            length(state.threat_intelligence_db.vulnerability_forecasts),
           geopolitical_assessments: length(state.threat_intelligence_db.geopolitical_assessments),
           campaign_predictions: length(state.threat_intelligence_db.campaign_predictions)
         },
@@ -645,45 +686,120 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
   defp forecast_apt_threats do
     # Simulate APT threat forecasting
     [
-      %{group: "APT29", threat: "Supply chain infiltration", timeline: "2-4 months", confidence: 0.87},
-      %{group: "APT40", threat: "Healthcare sector targeting", timeline: "1-3 months", confidence: 0.82},
-      %{group: "Lazarus", threat: "Cryptocurrency exchange attacks", timeline: "3-6 months", confidence: 0.91},
-      %{group: "APT28", threat: "Critical infrastructure probing", timeline: "4-8 months", confidence: 0.78}
+      %{
+        group: "APT29",
+        threat: "Supply chain infiltration",
+        timeline: "2-4 months",
+        confidence: 0.87
+      },
+      %{
+        group: "APT40",
+        threat: "Healthcare sector targeting",
+        timeline: "1-3 months",
+        confidence: 0.82
+      },
+      %{
+        group: "Lazarus",
+        threat: "Cryptocurrency exchange attacks",
+        timeline: "3-6 months",
+        confidence: 0.91
+      },
+      %{
+        group: "APT28",
+        threat: "Critical infrastructure probing",
+        timeline: "4-8 months",
+        confidence: 0.78
+      }
     ]
   end
 
   defp forecast_zero_day_vulnerabilities do
     # Simulate zero-day forecasting
     [
-      %{category: "Web browsers", vulnerability: "Remote code execution", timeline: "2-6 months", confidence: 0.76},
-      %{category: "Operating systems", vulnerability: "Privilege escalation", timeline: "3-9 months", confidence: 0.71},
-      %{category: "Network devices", vulnerability: "Authentication bypass", timeline: "1-4 months", confidence: 0.84}
+      %{
+        category: "Web browsers",
+        vulnerability: "Remote code execution",
+        timeline: "2-6 months",
+        confidence: 0.76
+      },
+      %{
+        category: "Operating systems",
+        vulnerability: "Privilege escalation",
+        timeline: "3-9 months",
+        confidence: 0.71
+      },
+      %{
+        category: "Network devices",
+        vulnerability: "Authentication bypass",
+        timeline: "1-4 months",
+        confidence: 0.84
+      }
     ]
   end
 
   defp forecast_ransomware_campaigns do
     # Simulate ransomware forecasting
     [
-      %{group: "Conti successors", target: "Manufacturing sector", timeline: "1-2 months", confidence: 0.89},
-      %{group: "LockBit variants", target: "Financial services", timeline: "2-5 months", confidence: 0.85},
-      %{group: "New ransomware groups", target: "Healthcare systems", timeline: "3-6 months", confidence: 0.73}
+      %{
+        group: "Conti successors",
+        target: "Manufacturing sector",
+        timeline: "1-2 months",
+        confidence: 0.89
+      },
+      %{
+        group: "LockBit variants",
+        target: "Financial services",
+        timeline: "2-5 months",
+        confidence: 0.85
+      },
+      %{
+        group: "New ransomware groups",
+        target: "Healthcare systems",
+        timeline: "3-6 months",
+        confidence: 0.73
+      }
     ]
   end
 
   defp forecast_supply_chain_attacks do
     # Simulate supply chain attack forecasting
     [
-      %{type: "Software supply chain", target: "Open source repositories", timeline: "2-8 months", confidence: 0.69},
-      %{type: "Hardware supply chain", target: "IoT device manufacturers", timeline: "6-12 months", confidence: 0.62}
+      %{
+        type: "Software supply chain",
+        target: "Open source repositories",
+        timeline: "2-8 months",
+        confidence: 0.69
+      },
+      %{
+        type: "Hardware supply chain",
+        target: "IoT device manufacturers",
+        timeline: "6-12 months",
+        confidence: 0.62
+      }
     ]
   end
 
   defp forecast_nation_state_activities do
     # Simulate nation-state activity forecasting
     [
-      %{actor: "China", activity: "Critical infrastructure reconnaissance", timeline: "Ongoing", confidence: 0.88},
-      %{actor: "Russia", activity: "Election interference operations", timeline: "2-6 months", confidence: 0.81},
-      %{actor: "North Korea", activity: "Cryptocurrency theft campaigns", timeline: "1-4 months", confidence: 0.85}
+      %{
+        actor: "China",
+        activity: "Critical infrastructure reconnaissance",
+        timeline: "Ongoing",
+        confidence: 0.88
+      },
+      %{
+        actor: "Russia",
+        activity: "Election interference operations",
+        timeline: "2-6 months",
+        confidence: 0.81
+      },
+      %{
+        actor: "North Korea",
+        activity: "Cryptocurrency theft campaigns",
+        timeline: "1-4 months",
+        confidence: 0.85
+      }
     ]
   end
 
@@ -698,16 +814,36 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
   defp forecast_iot_botnet_activities do
     # Simulate IoT botnet forecasting
     [
-      %{botnet: "Mirai variants", activity: "DDoS campaigns", timeline: "1-3 months", confidence: 0.83},
-      %{botnet: "New IoT botnets", activity: "Cryptocurrency mining", timeline: "2-6 months", confidence: 0.76}
+      %{
+        botnet: "Mirai variants",
+        activity: "DDoS campaigns",
+        timeline: "1-3 months",
+        confidence: 0.83
+      },
+      %{
+        botnet: "New IoT botnets",
+        activity: "Cryptocurrency mining",
+        timeline: "2-6 months",
+        confidence: 0.76
+      }
     ]
   end
 
   defp forecast_financial_sector_threats do
     # Simulate financial sector threat forecasting
     [
-      %{threat: "BEC attacks", target: "SMB financial services", timeline: "Ongoing", confidence: 0.92},
-      %{threat: "API attacks", target: "Fintech platforms", timeline: "1-4 months", confidence: 0.87}
+      %{
+        threat: "BEC attacks",
+        target: "SMB financial services",
+        timeline: "Ongoing",
+        confidence: 0.92
+      },
+      %{
+        threat: "API attacks",
+        target: "Fintech platforms",
+        timeline: "1-4 months",
+        confidence: 0.87
+      }
     ]
   end
 
@@ -728,29 +864,47 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
     |> List.flatten()
     |> Enum.filter(fn threat ->
       String.contains?(Map.get(threat, :activity, ""), "campaign") or
-      String.contains?(Map.get(threat, :type, ""), "campaign")
+        String.contains?(Map.get(threat, :type, ""), "campaign")
     end)
   end
 
   defp analyze_geopolitical_risks(_forecast_results) do
     [
       %{region: "East Asia", risk_level: :high, drivers: ["Taiwan tensions", "Trade conflicts"]},
-      %{region: "Eastern Europe", risk_level: :critical, drivers: ["Ukraine conflict", "NATO expansion"]},
-      %{region: "Middle East", risk_level: :medium, drivers: ["Regional conflicts", "Energy politics"]}
+      %{
+        region: "Eastern Europe",
+        risk_level: :critical,
+        drivers: ["Ukraine conflict", "NATO expansion"]
+      },
+      %{
+        region: "Middle East",
+        risk_level: :medium,
+        drivers: ["Regional conflicts", "Energy politics"]
+      }
     ]
   end
 
   defp extract_vulnerability_trends(forecast_results) do
     forecast_results
     |> List.flatten()
-    |> Enum.filter(fn item -> Map.has_key?(item, :vulnerability) or Map.has_key?(item, :category) end)
+    |> Enum.filter(fn item ->
+      Map.has_key?(item, :vulnerability) or Map.has_key?(item, :category)
+    end)
     |> Enum.group_by(&Map.get(&1, :category, "unknown"))
   end
 
   defp predict_threat_actors(_forecast_results) do
     [
-      %{actor: "APT29", predicted_activity: "Cloud infrastructure targeting", timeline: "Q2 2026"},
-      %{actor: "Lazarus Group", predicted_activity: "DeFi protocol attacks", timeline: "Q1-Q2 2026"},
+      %{
+        actor: "APT29",
+        predicted_activity: "Cloud infrastructure targeting",
+        timeline: "Q2 2026"
+      },
+      %{
+        actor: "Lazarus Group",
+        predicted_activity: "DeFi protocol attacks",
+        timeline: "Q1-Q2 2026"
+      },
       %{actor: "APT40", predicted_activity: "Maritime industry espionage", timeline: "Q3 2026"}
     ]
   end
@@ -765,11 +919,12 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
     ]
 
     if high_risk_count > 10 do
-      base_recommendations ++ [
-        "Deploy advanced threat hunting capabilities",
-        "Establish threat intelligence sharing partnerships",
-        "Implement zero-trust architecture enhancements"
-      ]
+      base_recommendations ++
+        [
+          "Deploy advanced threat hunting capabilities",
+          "Establish threat intelligence sharing partnerships",
+          "Implement zero-trust architecture enhancements"
+        ]
     else
       base_recommendations
     end
@@ -789,23 +944,29 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
   end
 
   defp generate_resource_allocation(forecast_results) do
-    threat_categories = forecast_results
-                      |> List.flatten()
-                      |> Enum.group_by(&extract_threat_category/1)
+    threat_categories =
+      forecast_results
+      |> List.flatten()
+      |> Enum.group_by(&extract_threat_category/1)
 
     %{
       apt_defense: calculate_resource_allocation(Map.get(threat_categories, "apt", [])),
-      zero_day_protection: calculate_resource_allocation(Map.get(threat_categories, "zero_day", [])),
-      ransomware_defense: calculate_resource_allocation(Map.get(threat_categories, "ransomware", [])),
-      supply_chain_security: calculate_resource_allocation(Map.get(threat_categories, "supply_chain", [])),
-      insider_threat_mitigation: calculate_resource_allocation(Map.get(threat_categories, "insider", []))
+      zero_day_protection:
+        calculate_resource_allocation(Map.get(threat_categories, "zero_day", [])),
+      ransomware_defense:
+        calculate_resource_allocation(Map.get(threat_categories, "ransomware", [])),
+      supply_chain_security:
+        calculate_resource_allocation(Map.get(threat_categories, "supply_chain", [])),
+      insider_threat_mitigation:
+        calculate_resource_allocation(Map.get(threat_categories, "insider", []))
     }
   end
 
   defp calculate_overall_confidence(forecast_results) do
-    confidences = forecast_results
-                  |> List.flatten()
-                  |> Enum.map(&Map.get(&1, :confidence, 0.5))
+    confidences =
+      forecast_results
+      |> List.flatten()
+      |> Enum.map(&Map.get(&1, :confidence, 0.5))
 
     if length(confidences) > 0 do
       Enum.sum(confidences) / length(confidences)
@@ -850,10 +1011,11 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
 
   defp update_intelligence_metrics(current_metrics, forecasts) do
     %{
-      current_metrics |
-      forecasts_generated: current_metrics.forecasts_generated + 1,
-      avg_forecasting_time: Map.get(forecasts, :forecasting_time, current_metrics.avg_forecasting_time),
-      prediction_accuracy: calculate_new_prediction_accuracy(current_metrics, forecasts)
+      current_metrics
+      | forecasts_generated: current_metrics.forecasts_generated + 1,
+        avg_forecasting_time:
+          Map.get(forecasts, :forecasting_time, current_metrics.avg_forecasting_time),
+        prediction_accuracy: calculate_new_prediction_accuracy(current_metrics, forecasts)
     }
   end
 
@@ -864,19 +1026,19 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
       forecast_confidence * 100
     else
       # Weighted average of existing accuracy and new forecast confidence
-      ((metrics.prediction_accuracy * metrics.forecasts_generated) + (forecast_confidence * 100)) /
-      (metrics.forecasts_generated + 1)
+      (metrics.prediction_accuracy * metrics.forecasts_generated + forecast_confidence * 100) /
+        (metrics.forecasts_generated + 1)
     end
   end
 
   defp update_intelligence_database(current_db, forecasts) do
     %{
-      current_db |
-      apt_activities: extract_apt_activities_from_forecasts(forecasts),
-      zero_day_trends: extract_zero_day_trends_from_forecasts(forecasts),
-      vulnerability_forecasts: extract_vulnerability_forecasts(forecasts),
-      geopolitical_assessments: extract_geopolitical_assessments(forecasts),
-      campaign_predictions: extract_campaign_predictions(forecasts)
+      current_db
+      | apt_activities: extract_apt_activities_from_forecasts(forecasts),
+        zero_day_trends: extract_zero_day_trends_from_forecasts(forecasts),
+        vulnerability_forecasts: extract_vulnerability_forecasts(forecasts),
+        geopolitical_assessments: extract_geopolitical_assessments(forecasts),
+        campaign_predictions: extract_campaign_predictions(forecasts)
     }
   end
 
@@ -931,11 +1093,16 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
 
   defp calculate_resource_allocation(threats) do
     threat_count = length(threats)
-    avg_confidence = if threat_count > 0 do
-      threats |> Enum.map(&Map.get(&1, :confidence, 0.5)) |> Enum.sum() |> Kernel./(threat_count)
-    else
-      0.0
-    end
+
+    avg_confidence =
+      if threat_count > 0 do
+        threats
+        |> Enum.map(&Map.get(&1, :confidence, 0.5))
+        |> Enum.sum()
+        |> Kernel./(threat_count)
+      else
+        0.0
+      end
 
     %{
       priority_level: determine_priority_from_confidence(avg_confidence),
@@ -954,7 +1121,8 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
   end
 
   defp calculate_percentage_allocation(threat_count, avg_confidence) do
-    base_allocation = min(threat_count * 5, 40)  # 5% per threat, max 40%
+    # 5% per threat, max 40%
+    base_allocation = min(threat_count * 5, 40)
     confidence_multiplier = avg_confidence * 1.5
     round(base_allocation * confidence_multiplier)
   end
@@ -964,33 +1132,68 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
 
   defp analyze_chinese_apt_groups do
     [
-      %{group: "APT1", predicted_activity: "IP theft campaigns", confidence: 0.85, timeline: "2-4 months"},
-      %{group: "APT40", predicted_activity: "Maritime espionage", confidence: 0.82, timeline: "1-3 months"}
+      %{
+        group: "APT1",
+        predicted_activity: "IP theft campaigns",
+        confidence: 0.85,
+        timeline: "2-4 months"
+      },
+      %{
+        group: "APT40",
+        predicted_activity: "Maritime espionage",
+        confidence: 0.82,
+        timeline: "1-3 months"
+      }
     ]
   end
 
   defp analyze_russian_apt_groups do
     [
-      %{group: "APT29", predicted_activity: "Government targeting", confidence: 0.89, timeline: "1-2 months"},
-      %{group: "APT28", predicted_activity: "Election interference", confidence: 0.87, timeline: "3-6 months"}
+      %{
+        group: "APT29",
+        predicted_activity: "Government targeting",
+        confidence: 0.89,
+        timeline: "1-2 months"
+      },
+      %{
+        group: "APT28",
+        predicted_activity: "Election interference",
+        confidence: 0.87,
+        timeline: "3-6 months"
+      }
     ]
   end
 
   defp analyze_north_korean_apt_groups do
     [
-      %{group: "Lazarus", predicted_activity: "Cryptocurrency theft", confidence: 0.91, timeline: "1-3 months"}
+      %{
+        group: "Lazarus",
+        predicted_activity: "Cryptocurrency theft",
+        confidence: 0.91,
+        timeline: "1-3 months"
+      }
     ]
   end
 
   defp analyze_iranian_apt_groups do
     [
-      %{group: "APT33", predicted_activity: "Energy sector attacks", confidence: 0.78, timeline: "2-5 months"}
+      %{
+        group: "APT33",
+        predicted_activity: "Energy sector attacks",
+        confidence: 0.78,
+        timeline: "2-5 months"
+      }
     ]
   end
 
   defp analyze_emerging_apt_groups do
     [
-      %{group: "Unknown APT", predicted_activity: "Cloud infrastructure", confidence: 0.73, timeline: "3-8 months"}
+      %{
+        group: "Unknown APT",
+        predicted_activity: "Cloud infrastructure",
+        confidence: 0.73,
+        timeline: "3-8 months"
+      }
     ]
   end
 
@@ -1124,10 +1327,11 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
   end
 
   defp assess_database_health(threat_intelligence_db) do
-    total_entries = threat_intelligence_db
-                   |> Map.values()
-                   |> Enum.map(&length/1)
-                   |> Enum.sum()
+    total_entries =
+      threat_intelligence_db
+      |> Map.values()
+      |> Enum.map(&length/1)
+      |> Enum.sum()
 
     cond do
       total_entries > 100 -> :excellent
@@ -1189,7 +1393,11 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
   defp predict_exploit_development_trends do
     [
       %{category: "RCE exploits", development_time: "2-4 weeks", market_price: "$50K-$100K"},
-      %{category: "Privilege escalation", development_time: "1-3 weeks", market_price: "$20K-$50K"}
+      %{
+        category: "Privilege escalation",
+        development_time: "1-3 weeks",
+        market_price: "$20K-$50K"
+      }
     ]
   end
 
@@ -1231,7 +1439,11 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
   defp predict_exploitation_timelines do
     [
       %{vulnerability_type: "RCE", exploitation_timeline: "1-2 weeks", confidence: 0.84},
-      %{vulnerability_type: "Privilege escalation", exploitation_timeline: "2-4 weeks", confidence: 0.78}
+      %{
+        vulnerability_type: "Privilege escalation",
+        exploitation_timeline: "2-4 weeks",
+        confidence: 0.78
+      }
     ]
   end
 
@@ -1302,7 +1514,8 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
   end
 
   defp assess_timeline_urgency(_forecasts) do
-    :high  # Most threats require immediate attention
+    # Most threats require immediate attention
+    :high
   end
 
   defp deploy_threat_hunting_measures(_defense_analysis) do
@@ -1357,19 +1570,22 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
   defp assess_prevention_capability(defense_results) do
     # Simulate prevention capability assessment
     measure_count = defense_results |> List.flatten() |> length()
-    min(0.7 + (measure_count * 0.05), 0.98)
+    min(0.7 + measure_count * 0.05, 0.98)
   end
 
   defp assess_response_readiness(_defense_results) do
-    0.85  # Simulated response readiness score
+    # Simulated response readiness score
+    0.85
   end
 
   defp assess_adaptation_capability(_defense_results) do
-    0.82  # Simulated adaptation capability score
+    # Simulated adaptation capability score
+    0.82
   end
 
   defp generate_deployment_summary(defense_results) do
     total_measures = defense_results |> List.flatten() |> length()
+
     %{
       total_measures_deployed: total_measures,
       deployment_categories: length(defense_results),
@@ -1406,7 +1622,8 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
   defp estimate_prevented_attacks(defense_results) do
     # Estimate based on deployed measures
     measure_count = defense_results |> List.flatten() |> length()
-    round(measure_count * 2.5)  # Assume each measure prevents ~2.5 attacks
+    # Assume each measure prevents ~2.5 attacks
+    round(measure_count * 2.5)
   end
 
   defp count_deployed_measures(defense_results) do
@@ -1502,7 +1719,11 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
 
   defp generate_global_predictions(_global_analysis_results) do
     [
-      %{prediction: "50% increase in AI-powered attacks", timeline: "12 months", confidence: 0.82},
+      %{
+        prediction: "50% increase in AI-powered attacks",
+        timeline: "12 months",
+        confidence: 0.82
+      },
       %{prediction: "Major supply chain compromise", timeline: "6-18 months", confidence: 0.74},
       %{prediction: "Quantum cryptography breakthrough", timeline: "24+ months", confidence: 0.68}
     ]

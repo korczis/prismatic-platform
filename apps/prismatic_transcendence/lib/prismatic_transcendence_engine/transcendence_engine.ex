@@ -87,10 +87,11 @@ defmodule PrismaticTranscendenceEngine.TranscendenceEngine do
   end
 
   def handle_call(:start_evolution, _from, state) do
-    new_state = %{state |
-      evolution_active: true,
-      evolution_strategy: "adaptive_mutation",
-      start_time: System.monotonic_time(:second)
+    new_state = %{
+      state
+      | evolution_active: true,
+        evolution_strategy: "adaptive_mutation",
+        start_time: System.monotonic_time(:second)
     }
 
     {:reply, {:ok, self()}, new_state}
@@ -106,11 +107,7 @@ defmodule PrismaticTranscendenceEngine.TranscendenceEngine do
   end
 
   def handle_call(:stop_evolution, _from, state) do
-    new_state = %{state |
-      evolution_active: false,
-      evolution_strategy: nil,
-      start_time: nil
-    }
+    new_state = %{state | evolution_active: false, evolution_strategy: nil, start_time: nil}
 
     {:reply, {:ok, %{stopped: true}}, new_state}
   end
@@ -134,11 +131,12 @@ defmodule PrismaticTranscendenceEngine.TranscendenceEngine do
   end
 
   def handle_call(:emergency_stop, _from, state) do
-    new_state = %{state |
-      evolution_active: false,
-      evolution_strategy: nil,
-      emergency_mode: true,
-      autonomous_mode: false
+    new_state = %{
+      state
+      | evolution_active: false,
+        evolution_strategy: nil,
+        emergency_mode: true,
+        autonomous_mode: false
     }
 
     Logger.warning("[TranscendenceEngine] Emergency stop activated")
@@ -149,7 +147,8 @@ defmodule PrismaticTranscendenceEngine.TranscendenceEngine do
     {:reply, {:ok, state.autonomous_mode}, state}
   end
 
-  def handle_call({:set_autonomous_mode, mode}, _from, %{emergency_mode: true} = state) when mode do
+  def handle_call({:set_autonomous_mode, mode}, _from, %{emergency_mode: true} = state)
+      when mode do
     {:reply, {:error, "Cannot enable autonomous mode during emergency"}, state}
   end
 

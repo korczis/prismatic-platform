@@ -29,7 +29,9 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendenceTest do
     end
 
     test "execute_competitive_intelligence/0 returns comprehensive competitive analysis" do
-      assert {:ok, intelligence} = MarketIntelligenceTranscendence.execute_competitive_intelligence()
+      assert {:ok, intelligence} =
+               MarketIntelligenceTranscendence.execute_competitive_intelligence()
+
       assert is_map(intelligence)
 
       # Verify intelligence structure
@@ -47,7 +49,9 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendenceTest do
     end
 
     test "identify_breakthrough_opportunities/0 returns high-transcendence opportunities" do
-      assert {:ok, opportunities} = MarketIntelligenceTranscendence.identify_breakthrough_opportunities()
+      assert {:ok, opportunities} =
+               MarketIntelligenceTranscendence.identify_breakthrough_opportunities()
+
       assert is_list(opportunities)
 
       if length(opportunities) > 0 do
@@ -58,7 +62,9 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendenceTest do
     end
 
     test "deploy_customer_behavior_prediction/0 returns behavioral models" do
-      assert {:ok, behavior_models} = MarketIntelligenceTranscendence.deploy_customer_behavior_prediction()
+      assert {:ok, behavior_models} =
+               MarketIntelligenceTranscendence.deploy_customer_behavior_prediction()
+
       assert is_map(behavior_models)
 
       # Verify behavior model structure
@@ -76,7 +82,9 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendenceTest do
     end
 
     test "execute_investment_flow_analysis/0 returns investment intelligence" do
-      assert {:ok, investment_analysis} = MarketIntelligenceTranscendence.execute_investment_flow_analysis()
+      assert {:ok, investment_analysis} =
+               MarketIntelligenceTranscendence.execute_investment_flow_analysis()
+
       assert is_map(investment_analysis)
 
       # Verify investment analysis structure
@@ -94,7 +102,9 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendenceTest do
     end
 
     test "deploy_regulatory_intelligence/0 returns regulatory predictions" do
-      assert {:ok, regulatory_predictions} = MarketIntelligenceTranscendence.deploy_regulatory_intelligence()
+      assert {:ok, regulatory_predictions} =
+               MarketIntelligenceTranscendence.deploy_regulatory_intelligence()
+
       assert is_list(regulatory_predictions)
 
       if length(regulatory_predictions) > 0 do
@@ -108,7 +118,9 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendenceTest do
     end
 
     test "generate_market_domination_strategy/0 returns comprehensive strategy" do
-      assert {:ok, strategy} = MarketIntelligenceTranscendence.generate_market_domination_strategy()
+      assert {:ok, strategy} =
+               MarketIntelligenceTranscendence.generate_market_domination_strategy()
+
       assert is_map(strategy)
 
       # Verify strategy components
@@ -151,7 +163,9 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendenceTest do
     test "execute_autonomous_research/1 performs autonomous market research" do
       research_topic = "AI Security Market Trends"
 
-      assert {:ok, research_result} = MarketIntelligenceTranscendence.execute_autonomous_research(research_topic)
+      assert {:ok, research_result} =
+               MarketIntelligenceTranscendence.execute_autonomous_research(research_topic)
+
       assert is_map(research_result)
 
       # Verify research result structure
@@ -178,12 +192,13 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendenceTest do
 
       # Should return consistent forecast structures
       assert length(forecasts1) == length(forecasts2)
-      assert Enum.all?(forecasts1, & &1.forecast_horizon_months >= 18)
-      assert Enum.all?(forecasts2, & &1.forecast_horizon_months >= 18)
+      assert Enum.all?(forecasts1, &(&1.forecast_horizon_months >= 18))
+      assert Enum.all?(forecasts2, &(&1.forecast_horizon_months >= 18))
     end
 
     test "competitive intelligence provides actionable insights" do
-      assert {:ok, intelligence} = MarketIntelligenceTranscendence.execute_competitive_intelligence()
+      assert {:ok, intelligence} =
+               MarketIntelligenceTranscendence.execute_competitive_intelligence()
 
       # Verify actionable components
       assert length(intelligence.opportunity_gaps) > 0
@@ -193,7 +208,8 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendenceTest do
     end
 
     test "market domination strategy includes implementation details" do
-      assert {:ok, strategy} = MarketIntelligenceTranscendence.generate_market_domination_strategy()
+      assert {:ok, strategy} =
+               MarketIntelligenceTranscendence.generate_market_domination_strategy()
 
       # Verify implementation components
       assert is_list(strategy.implementation_timeline)
@@ -242,8 +258,12 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendenceTest do
     test "system maintains state across multiple operations" do
       # Execute multiple operations
       assert {:ok, _forecasts} = MarketIntelligenceTranscendence.deploy_market_forecasting()
-      assert {:ok, _intelligence} = MarketIntelligenceTranscendence.execute_competitive_intelligence()
-      assert {:ok, _opportunities} = MarketIntelligenceTranscendence.identify_breakthrough_opportunities()
+
+      assert {:ok, _intelligence} =
+               MarketIntelligenceTranscendence.execute_competitive_intelligence()
+
+      assert {:ok, _opportunities} =
+               MarketIntelligenceTranscendence.identify_breakthrough_opportunities()
 
       # Check that state is maintained
       assert {:ok, status} = MarketIntelligenceTranscendence.get_transcendence_status()
@@ -287,7 +307,9 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendenceTest do
       # (actual telemetry testing would require telemetry test handlers)
 
       assert {:ok, _forecasts} = MarketIntelligenceTranscendence.deploy_market_forecasting()
-      assert {:ok, _intelligence} = MarketIntelligenceTranscendence.execute_competitive_intelligence()
+
+      assert {:ok, _intelligence} =
+               MarketIntelligenceTranscendence.execute_competitive_intelligence()
     end
   end
 
@@ -310,11 +332,12 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendenceTest do
 
     test "system handles concurrent requests" do
       # Test concurrent access to market intelligence
-      tasks = for _i <- 1..3 do
-        Task.async(fn ->
-          MarketIntelligenceTranscendence.get_transcendence_status()
-        end)
-      end
+      tasks =
+        for _i <- 1..3 do
+          Task.async(fn ->
+            MarketIntelligenceTranscendence.get_transcendence_status()
+          end)
+        end
 
       results = Task.await_many(tasks, 10_000)
       assert Enum.all?(results, fn result -> match?({:ok, _}, result) end)

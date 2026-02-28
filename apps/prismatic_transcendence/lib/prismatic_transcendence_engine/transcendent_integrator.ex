@@ -45,7 +45,10 @@ defmodule PrismaticTranscendenceEngine.TranscendentIntegrator do
       ]
     }
 
-    Logger.debug("[TranscendentIntegrator] Started with #{count_integrations(state)} integrations")
+    Logger.debug(
+      "[TranscendentIntegrator] Started with #{count_integrations(state)} integrations"
+    )
+
     {:ok, state}
   end
 
