@@ -46,6 +46,7 @@ defmodule PrismaticWeb.ApiBaseController do
       @doc """
       Renders a successful API response with standard structure.
       """
+      @spec render_success(Plug.Conn.t(), term(), map()) :: Plug.Conn.t()
       def render_success(conn, data, meta \\ %{}) do
         response = %{
           data: data,
@@ -61,6 +62,7 @@ defmodule PrismaticWeb.ApiBaseController do
       @doc """
       Renders an error response with standard structure.
       """
+      @spec render_error(Plug.Conn.t(), String.t(), integer(), term()) :: Plug.Conn.t()
       def render_error(conn, message, status_code \\ 400, details \\ nil) do
         response = %{
           error: %{
@@ -80,6 +82,7 @@ defmodule PrismaticWeb.ApiBaseController do
       @doc """
       Renders a paginated response with pagination metadata.
       """
+      @spec render_paginated(Plug.Conn.t(), term(), map(), map()) :: Plug.Conn.t()
       def render_paginated(conn, data, page_info, additional_meta \\ %{}) do
         meta =
           Map.merge(
@@ -102,6 +105,7 @@ defmodule PrismaticWeb.ApiBaseController do
       @doc """
       Applies pagination to an Ecto query.
       """
+      @spec paginate(Ecto.Query.t(), map()) :: Ecto.Query.t()
       def paginate(query, params) do
         page = get_page(params)
         page_size = get_page_size(params)
@@ -114,6 +118,7 @@ defmodule PrismaticWeb.ApiBaseController do
       @doc """
       Calculates pagination info for a dataset.
       """
+      @spec pagination_info(non_neg_integer(), map()) :: map()
       def pagination_info(total_count, params) do
         page = get_page(params)
         page_size = get_page_size(params)
@@ -134,6 +139,7 @@ defmodule PrismaticWeb.ApiBaseController do
       @doc """
       Applies sorting to a query based on params.
       """
+      @spec apply_sorting(Ecto.Query.t(), map(), [String.t()]) :: Ecto.Query.t()
       def apply_sorting(query, params, allowed_fields) do
         sort_by = Map.get(params, "sort_by", "id")
         sort_order = Map.get(params, "sort_order", "asc")
@@ -152,6 +158,7 @@ defmodule PrismaticWeb.ApiBaseController do
       @doc """
       Applies standard filters to a query.
       """
+      @spec apply_filters(Ecto.Query.t(), map(), keyword()) :: Ecto.Query.t()
       def apply_filters(query, params, filter_specs) do
         Enum.reduce(filter_specs, query, fn {param_name, filter_fn}, acc_query ->
           if value = Map.get(params, param_name) do
@@ -165,6 +172,7 @@ defmodule PrismaticWeb.ApiBaseController do
       @doc """
       Applies date range filtering to a query.
       """
+      @spec apply_date_range(Ecto.Query.t(), map(), atom()) :: Ecto.Query.t()
       def apply_date_range(query, params, field \\ :inserted_at) do
         query
         |> apply_date_from(params["date_from"], field)
@@ -176,6 +184,7 @@ defmodule PrismaticWeb.ApiBaseController do
       @doc """
       Validates API key authentication.
       """
+      @spec validate_api_key(Plug.Conn.t()) :: {:ok, map()} | {:error, String.t()}
       def validate_api_key(conn) do
         case get_req_header(conn, "x-api-key") do
           [key] -> validate_key(key)
@@ -186,6 +195,7 @@ defmodule PrismaticWeb.ApiBaseController do
       @doc """
       Ensures the request is authenticated.
       """
+      @spec ensure_authenticated(Plug.Conn.t(), keyword()) :: Plug.Conn.t()
       def ensure_authenticated(conn, _opts \\ []) do
         case validate_api_key(conn) do
           {:ok, client} ->
@@ -203,6 +213,7 @@ defmodule PrismaticWeb.ApiBaseController do
       @doc """
       Validates required parameters are present.
       """
+      @spec validate_required_params(map(), [String.t()]) :: :ok | {:error, String.t()}
       def validate_required_params(params, required_fields) do
         missing_fields =
           Enum.filter(required_fields, fn field -> is_nil(Map.get(params, field)) end)
@@ -219,6 +230,7 @@ defmodule PrismaticWeb.ApiBaseController do
       @doc """
       Validates parameter types.
       """
+      @spec validate_param_types(map(), keyword()) :: :ok | {:error, String.t()}
       def validate_param_types(params, type_specs) do
         errors =
           type_specs
@@ -238,6 +250,7 @@ defmodule PrismaticWeb.ApiBaseController do
       @doc """
       Checks rate limit for the current client.
       """
+      @spec check_rate_limit(Plug.Conn.t(), pos_integer()) :: :ok | {:error, String.t()}
       def check_rate_limit(conn, limit \\ 1000) do
         client_id = get_client_identifier(conn)
         key = "rate_limit:#{client_id}"

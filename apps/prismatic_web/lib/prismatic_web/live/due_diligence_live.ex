@@ -163,6 +163,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
   # ============================================================================
 
   @impl true
+  @spec handle_info(term(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
   def handle_info({:dd_finding, _investigation_id, finding}, socket) do
     # New finding arrived - add to list
     {:noreply, assign(socket, :findings, [finding | socket.assigns.findings])}

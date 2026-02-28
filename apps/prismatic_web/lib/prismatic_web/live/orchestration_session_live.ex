@@ -59,6 +59,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
   require Logger
 
   @impl true
+  @spec mount(map(), map(), Phoenix.LiveView.Socket.t()) :: {:ok, Phoenix.LiveView.Socket.t()}
   def mount(%{"session_id" => session_id}, _session, socket) do
     Logger.info("📊 Loading orchestration session monitor for: #{session_id}")
 
@@ -117,6 +118,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
   end
 
   @impl true
+  @spec handle_params(map(), String.t(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
   def handle_params(params, _url, socket) do
     tab = params["tab"] || "overview"
     job_id = params["job_id"]
@@ -132,6 +134,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
   end
 
   @impl true
+  @spec render(map()) :: Phoenix.LiveView.Rendered.t()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-950">
@@ -280,6 +283,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
   attr(:rest, :global, include: ~w(phx-click))
   slot(:inner_block, required: true)
 
+  @spec tab_button(map()) :: Phoenix.LiveView.Rendered.t()
   def tab_button(assigns) do
     assigns = assign(assigns, :is_selected, assigns.tab == assigns.selected)
 
@@ -776,6 +780,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
   # Event Handlers
 
   @impl true
+  @spec handle_event(String.t(), map(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
   def handle_event("select_tab", %{"tab" => tab}, socket) do
     {:noreply, push_patch(socket, to: ~p"/orchestration/#{socket.assigns.session_id}?tab=#{tab}")}
   end
@@ -868,6 +873,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
   # PubSub Event Handlers
 
   @impl true
+  @spec handle_info(term(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
   def handle_info({:workflow_update, session_id, _update_data}, socket) do
     if session_id == socket.assigns.session_id do
       Logger.debug("Received workflow update for session #{session_id}")
