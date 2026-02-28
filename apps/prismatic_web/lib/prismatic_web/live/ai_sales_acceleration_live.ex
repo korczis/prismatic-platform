@@ -18,8 +18,8 @@ defmodule PrismaticWeb.AiSalesAccelerationLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticWeb.AiSalesAcceleration.Engine
   alias Phoenix.PubSub
+  alias PrismaticWeb.AiSalesAcceleration.Engine
 
   @impl true
   def mount(_params, _session, socket) do
@@ -225,7 +225,10 @@ defmodule PrismaticWeb.AiSalesAccelerationLive do
       socket
       |> assign(:lead_generation_status, :complete)
       |> assign(:latest_generation_results, results)
-      |> put_flash(:success, "Autonomous lead generation completed: #{length(results.prospects)} prospects generated with #{Float.round(results.confidence_score * 100, 1)}% confidence")
+      |> put_flash(
+        :success,
+        "Autonomous lead generation completed: #{length(results.prospects)} prospects generated with #{Float.round(results.confidence_score * 100, 1)}% confidence"
+      )
       |> push_event("lead-generation-complete", %{results: results})
 
     {:noreply, socket}
@@ -246,7 +249,10 @@ defmodule PrismaticWeb.AiSalesAccelerationLive do
     socket =
       socket
       |> assign(:deal_acceleration_status, :complete)
-      |> put_flash(:success, "Deal #{deal_id} acceleration complete: #{Float.round(results.timeline_reduction, 1)}% timeline reduction with #{Float.round(results.success_probability * 100, 1)}% success probability")
+      |> put_flash(
+        :success,
+        "Deal #{deal_id} acceleration complete: #{Float.round(results.timeline_reduction, 1)}% timeline reduction with #{Float.round(results.success_probability * 100, 1)}% success probability"
+      )
       |> push_event("deal-acceleration-complete", %{deal_id: deal_id, results: results})
 
     {:noreply, socket}
@@ -267,7 +273,10 @@ defmodule PrismaticWeb.AiSalesAccelerationLive do
     socket =
       socket
       |> assign(:fortune_500_pipeline, results)
-      |> put_flash(:success, "Fortune 500 pipeline generated: #{results.fortune_500_pipeline.total_opportunities} opportunities worth $#{results.fortune_500_pipeline.total_value |> format_currency()}")
+      |> put_flash(
+        :success,
+        "Fortune 500 pipeline generated: #{results.fortune_500_pipeline.total_opportunities} opportunities worth $#{format_currency(results.fortune_500_pipeline.total_value)}"
+      )
       |> push_event("fortune-500-complete", %{results: results})
 
     {:noreply, socket}
@@ -275,9 +284,7 @@ defmodule PrismaticWeb.AiSalesAccelerationLive do
 
   @impl true
   def handle_info({:fortune_500_pipeline_failed, reason}, socket) do
-    socket =
-      socket
-      |> put_flash(:error, "Fortune 500 pipeline generation failed: #{inspect(reason)}")
+    socket = put_flash(socket, :error, "Fortune 500 pipeline generation failed: #{inspect(reason)}")
 
     {:noreply, socket}
   end

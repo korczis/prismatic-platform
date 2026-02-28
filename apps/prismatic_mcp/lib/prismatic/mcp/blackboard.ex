@@ -698,7 +698,6 @@ defmodule Prismatic.MCP.Blackboard do
     ArgumentError -> :ok
   end
 
-
   defp do_put(state, frame, key, value, opts) do
     # Check limits
     with :ok <- check_total_limit(state),

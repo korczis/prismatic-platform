@@ -66,7 +66,8 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
       weight: 25,
       timeout: 15_000,
       critical: true,
-      parallel: false  # Cannot parallelize compilation
+      # Cannot parallelize compilation
+      parallel: false
     },
     dialyzer: %{
       module: :builtin,
@@ -163,31 +164,34 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
 
   @impl Mix.Task
   def run(args) do
-    {opts, _, _} = OptionParser.parse(args,
-      strict: [
-        fast: :boolean,
-        critical: :boolean,
-        json: :boolean,
-        benchmark: :boolean,
-        parallel: :boolean,
-        timeout: :integer,
-        verbose: :boolean
-      ]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        strict: [
+          fast: :boolean,
+          critical: :boolean,
+          json: :boolean,
+          benchmark: :boolean,
+          parallel: :boolean,
+          timeout: :integer,
+          verbose: :boolean
+        ]
+      )
 
     start_time = System.monotonic_time(:millisecond)
 
-    mode = cond do
-      opts[:critical] -> :critical
-      opts[:fast] -> :fast
-      true -> :full
-    end
+    mode =
+      cond do
+        opts[:critical] -> :critical
+        opts[:fast] -> :fast
+        true -> :full
+      end
 
-    target_time = case mode do
-      :critical -> @target_critical_time
-      :fast -> @target_fast_time
-      :full -> @target_total_time
-    end
+    target_time =
+      case mode do
+        :critical -> @target_critical_time
+        :fast -> @target_fast_time
+        :full -> @target_total_time
+      end
 
     config = %{
       mode: mode,
@@ -227,7 +231,6 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
       if score < 95 do
         Mix.raise("SUPREME QUALITY GATES FAILED: Score #{score}/100 (minimum: 95)")
       end
-
     after
       GenServer.stop(orchestrator)
     end
@@ -268,10 +271,11 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
   def handle_call({:execute_check, check_name, check_spec}, _from, state) do
     result = execute_single_check(check_name, check_spec, state.config)
 
-    new_state = %{state |
-      checks: Map.put(state.checks, check_name, result),
-      completed: state.completed + 1,
-      failures: state.failures + if(match?({:error, _}, result), do: 1, else: 0)
+    new_state = %{
+      state
+      | checks: Map.put(state.checks, check_name, result),
+        completed: state.completed + 1,
+        failures: state.failures + if(match?({:error, _}, result), do: 1, else: 0)
     }
 
     # Progress reporting
@@ -296,6 +300,7 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
       failures: state.failures,
       execution_time: System.monotonic_time(:millisecond) - state.start_time
     }
+
     {:reply, stats, state}
   end
 
@@ -315,25 +320,29 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
 
   defp execute_parallel_checks(orchestrator, checks, config) do
     # Separate parallel and sequential checks
-    {parallel_checks, sequential_checks} = Enum.split_with(checks, fn {_, spec} ->
-      spec.parallel
-    end)
+    {parallel_checks, sequential_checks} =
+      Enum.split_with(checks, fn {_, spec} ->
+        spec.parallel
+      end)
 
     # Execute parallel checks concurrently
-    parallel_tasks = Enum.map(parallel_checks, fn {name, spec} ->
-      Task.async(fn ->
-        {name, GenServer.call(orchestrator, {:execute_check, name, spec}, spec.timeout + 1_000)}
+    parallel_tasks =
+      Enum.map(parallel_checks, fn {name, spec} ->
+        Task.async(fn ->
+          {name, GenServer.call(orchestrator, {:execute_check, name, spec}, spec.timeout + 1_000)}
+        end)
       end)
-    end)
 
     # Execute sequential checks one by one
-    sequential_results = Enum.map(sequential_checks, fn {name, spec} ->
-      {name, GenServer.call(orchestrator, {:execute_check, name, spec}, spec.timeout + 1_000)}
-    end)
+    sequential_results =
+      Enum.map(sequential_checks, fn {name, spec} ->
+        {name, GenServer.call(orchestrator, {:execute_check, name, spec}, spec.timeout + 1_000)}
+      end)
 
     # Collect parallel results
-    parallel_results = parallel_tasks
-    |> Task.await_many(config.timeout)
+    parallel_results =
+      parallel_tasks
+      |> Task.await_many(config.timeout)
 
     # Combine results
     Map.new(parallel_results ++ sequential_results)
@@ -359,25 +368,28 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
         if config.verbose do
           Logger.error("Check #{check_name} failed: #{inspect(e)}")
         end
+
         {:error, "Exception: #{Exception.message(e)}"}
     catch
       :exit, reason ->
         if config.verbose do
           Logger.error("Check #{check_name} exited: #{inspect(reason)}")
         end
+
         {:error, "Exit: #{inspect(reason)}"}
     end
   end
 
   defp execute_mix_task_check(module, args, timeout) do
-    task = Task.async(fn ->
-      case apply(Mix.Task, :run, [module, args]) do
-        :ok -> {:ok, 0}
-        {:error, count} when is_integer(count) -> {:ok, count}
-        {:error, reason} -> {:error, reason}
-        other -> {:error, "Unexpected result: #{inspect(other)}"}
-      end
-    end)
+    task =
+      Task.async(fn ->
+        case apply(Mix.Task, :run, [module, args]) do
+          :ok -> {:ok, 0}
+          {:error, count} when is_integer(count) -> {:ok, count}
+          {:error, reason} -> {:error, reason}
+          other -> {:error, "Unexpected result: #{inspect(other)}"}
+        end
+      end)
 
     case Task.yield(task, timeout) || Task.shutdown(task) do
       {:ok, result} -> result
@@ -387,16 +399,18 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
 
   defp execute_builtin_check(:compilation, _spec, _config) do
     try do
-      {output, status} = System.cmd("mix", ["compile", "--warnings-as-errors", "--force"],
-        stderr_to_stdout: true,
-        env: [{"MIX_ENV", Mix.env() |> to_string()}]
-      )
+      {output, status} =
+        System.cmd("mix", ["compile", "--warnings-as-errors", "--force"],
+          stderr_to_stdout: true,
+          env: [{"MIX_ENV", Mix.env() |> to_string()}]
+        )
 
-      warnings = output
-      |> String.split("\n")
-      |> Enum.count(fn line ->
-        String.contains?(line, "warning:") and not String.contains?(line, "KuzuNif")
-      end)
+      warnings =
+        output
+        |> String.split("\n")
+        |> Enum.count(fn line ->
+          String.contains?(line, "warning:") and not String.contains?(line, "KuzuNif")
+        end)
 
       if status == 0 and warnings == 0 do
         {:ok, 0}
@@ -414,24 +428,31 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
       {:ok, 0}
     else
       try do
-        {output, _status} = System.cmd("sh", ["-c", "mix dialyzer --ignore-exit-status 2>&1"],
-          stderr_to_stdout: true
-        )
+        {output, _status} =
+          System.cmd("sh", ["-c", "mix dialyzer --ignore-exit-status 2>&1"],
+            stderr_to_stdout: true
+          )
 
         case parse_dialyzer_remaining(output) do
-          0 -> {:ok, 0}
-          count when count > 0 -> {:ok, count}
+          0 ->
+            {:ok, 0}
+
+          count when count > 0 ->
+            {:ok, count}
+
           _ ->
             # Fallback count
-            warnings = output
-            |> String.split("\n")
-            |> Enum.count(fn line ->
-              String.contains?(line, "warning:") and
-                (String.match?(line, ~r/apps\/[^\/]+\/lib\/.*\.ex:\d+:/) or
-                 String.match?(line, ~r/lib\/[^\/]+\/.*\.ex:\d+:/)) and
-                not String.contains?(line, "deps/") and
-                not String.contains?(line, "_build/")
-            end)
+            warnings =
+              output
+              |> String.split("\n")
+              |> Enum.count(fn line ->
+                String.contains?(line, "warning:") and
+                  (String.match?(line, ~r/apps\/[^\/]+\/lib\/.*\.ex:\d+:/) or
+                     String.match?(line, ~r/lib\/[^\/]+\/.*\.ex:\d+:/)) and
+                  not String.contains?(line, "deps/") and
+                  not String.contains?(line, "_build/")
+              end)
+
             {:ok, warnings}
         end
       rescue
@@ -444,20 +465,23 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
     try do
       def_files = Path.wildcard("apps/*/lib/**/*.ex")
 
-      {def_count, spec_count, impl_count} = def_files
-      |> Enum.reduce({0, 0, 0}, fn file, {def_acc, spec_acc, impl_acc} ->
-        content = File.read!(file)
-        lines = String.split(content, "\n")
+      {def_count, spec_count, impl_count} =
+        def_files
+        |> Enum.reduce({0, 0, 0}, fn file, {def_acc, spec_acc, impl_acc} ->
+          content = File.read!(file)
+          lines = String.split(content, "\n")
 
-        defs = lines |> Enum.count(&Regex.match?(~r/^\s*def\s+\w+/, &1))
-        specs = lines |> Enum.count(&Regex.match?(~r/^\s*@spec\s+\w+/, &1))
-        impls = lines |> Enum.count(&Regex.match?(~r/^\s*@impl\s+/, &1))
+          defs = lines |> Enum.count(&Regex.match?(~r/^\s*def\s+\w+/, &1))
+          specs = lines |> Enum.count(&Regex.match?(~r/^\s*@spec\s+\w+/, &1))
+          impls = lines |> Enum.count(&Regex.match?(~r/^\s*@impl\s+/, &1))
 
-        {def_acc + defs, spec_acc + specs, impl_acc + impls}
-      end)
+          {def_acc + defs, spec_acc + specs, impl_acc + impls}
+        end)
 
       functions_needing_specs = max(0, def_count - spec_count - impl_count)
-      effective_coverage = if def_count > 0, do: round((spec_count + impl_count) / def_count * 100), else: 100
+
+      effective_coverage =
+        if def_count > 0, do: round((spec_count + impl_count) / def_count * 100), else: 100
 
       if effective_coverage >= 90 do
         {:ok, 0}
@@ -471,22 +495,24 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
 
   defp execute_builtin_check(:credo, _spec, _config) do
     try do
-      {output, status} = System.cmd("mix", ["credo", "--strict", "--format", "oneline"],
-        stderr_to_stdout: true
-      )
+      {output, status} =
+        System.cmd("mix", ["credo", "--strict", "--format", "oneline"], stderr_to_stdout: true)
 
       if status == 0 do
         {:ok, 0}
       else
         lines = String.split(output, "\n")
-        merge_conflicts = Enum.count(lines, fn line ->
-          String.starts_with?(line, "[C]") and
-            String.contains?(line, "merge conflict marker") and
-            not String.contains?(line, "test/") and
-            not String.contains?(line, "_test.ex") and
-            not String.contains?(line, "credo/check/") and
-            not String.contains?(line, "prismatic_credo/")
-        end)
+
+        merge_conflicts =
+          Enum.count(lines, fn line ->
+            String.starts_with?(line, "[C]") and
+              String.contains?(line, "merge conflict marker") and
+              not String.contains?(line, "test/") and
+              not String.contains?(line, "_test.ex") and
+              not String.contains?(line, "credo/check/") and
+              not String.contains?(line, "prismatic_credo/")
+          end)
+
         {:ok, merge_conflicts}
       end
     rescue
@@ -501,12 +527,14 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
   defp get_checks_for_mode(:critical) do
     @quality_checks
     |> Enum.filter(fn {_, spec} -> spec.critical end)
-    |> Enum.reject(fn {name, _} -> name == :dialyzer end)  # Skip Dialyzer for speed
+    # Skip Dialyzer for speed
+    |> Enum.reject(fn {name, _} -> name == :dialyzer end)
   end
 
   defp get_checks_for_mode(:fast) do
     @quality_checks
-    |> Enum.reject(fn {name, _} -> name in [:dialyzer] end)  # Skip slow checks
+    # Skip slow checks
+    |> Enum.reject(fn {name, _} -> name in [:dialyzer] end)
   end
 
   defp get_checks_for_mode(:full) do
@@ -521,45 +549,53 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
         remaining = total - skipped
         legacy_to_ignore = count_ignorable_legacy_warnings(output)
         max(0, remaining - legacy_to_ignore)
-      _ -> -1
+
+      _ ->
+        -1
     end
   end
 
   defp count_ignorable_legacy_warnings(output) do
     lines = String.split(output, "\n")
 
-    exact_compare_count = Enum.count(lines, fn line ->
-      String.trim(line) == ":exact_compare"
-    end)
+    exact_compare_count =
+      Enum.count(lines, fn line ->
+        String.trim(line) == ":exact_compare"
+      end)
 
-    legacy_count = Enum.count(lines, fn line ->
-      (String.contains?(line, "can never evaluate to 'true'") and
-         (String.contains?(line, "czech_legal/clients") or
-          String.contains?(line, "'unavailable' == 'ok'"))) or
-        (String.contains?(line, "can never evaluate to 'false'") and
-         String.contains?(line, "prismatic_traits/"))
-    end)
+    legacy_count =
+      Enum.count(lines, fn line ->
+        (String.contains?(line, "can never evaluate to 'true'") and
+           (String.contains?(line, "czech_legal/clients") or
+              String.contains?(line, "'unavailable' == 'ok'"))) or
+          (String.contains?(line, "can never evaluate to 'false'") and
+             String.contains?(line, "prismatic_traits/"))
+      end)
 
     exact_compare_count + legacy_count
   end
 
   defp calculate_supreme_score(results) do
-    total_deductions = results
-    |> Enum.map(fn {check_name, result} ->
-      spec = @quality_checks[check_name]
-      weight = spec.weight
+    total_deductions =
+      results
+      |> Enum.map(fn {check_name, result} ->
+        spec = @quality_checks[check_name]
+        weight = spec.weight
 
-      case result do
-        {:ok, 0} -> 0
-        {:ok, count} ->
-          # Progressive penalty based on severity
-          base_penalty = min(count * weight * 0.1, weight)
-          if spec.critical, do: base_penalty * 2, else: base_penalty
-        {:error, _} ->
-          if spec.critical, do: weight * 2, else: weight
-      end
-    end)
-    |> Enum.sum()
+        case result do
+          {:ok, 0} ->
+            0
+
+          {:ok, count} ->
+            # Progressive penalty based on severity
+            base_penalty = min(count * weight * 0.1, weight)
+            if spec.critical, do: base_penalty * 2, else: base_penalty
+
+          {:error, _} ->
+            if spec.critical, do: weight * 2, else: weight
+        end
+      end)
+      |> Enum.sum()
 
     max(0, 100 - round(total_deductions))
   end
@@ -572,25 +608,29 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
       score: score,
       target_time_ms: config.target_time,
       performance_target_met: execution_time <= config.target_time,
-      checks: Enum.map(results, fn {name, result} ->
-        spec = @quality_checks[name]
-        %{
-          name: name,
-          status: case result do
-            {:ok, 0} -> :passed
-            {:ok, _count} -> :violations
-            {:error, _} -> :failed
-          end,
-          violations: case result do
-            {:ok, count} -> count
-            {:error, _} -> "ERROR"
-          end,
-          weight: spec.weight,
-          critical: spec.critical,
-          timeout: spec.timeout,
-          result: result
-        }
-      end),
+      checks:
+        Enum.map(results, fn {name, result} ->
+          spec = @quality_checks[name]
+
+          %{
+            name: name,
+            status:
+              case result do
+                {:ok, 0} -> :passed
+                {:ok, _count} -> :violations
+                {:error, _} -> :failed
+              end,
+            violations:
+              case result do
+                {:ok, count} -> count
+                {:error, _} -> "ERROR"
+              end,
+            weight: spec.weight,
+            critical: spec.critical,
+            timeout: spec.timeout,
+            result: result
+          }
+        end),
       summary: generate_summary(results, score, execution_time)
     }
   end
@@ -598,9 +638,11 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
   defp generate_summary(results, score, execution_time) do
     passed = Enum.count(results, fn {_, result} -> match?({:ok, 0}, result) end)
     failed = Enum.count(results, fn {_, result} -> match?({:error, _}, result) end)
-    violations = Enum.count(results, fn {_, result} ->
-      match?({:ok, count} when count > 0, result)
-    end)
+
+    violations =
+      Enum.count(results, fn {_, result} ->
+        match?({:ok, count} when count > 0, result)
+      end)
 
     %{
       total_checks: length(Map.keys(results)),
@@ -608,13 +650,14 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
       violations: violations,
       failed: failed,
       execution_time_seconds: round(execution_time / 1000),
-      quality_level: case score do
-        s when s >= 98 -> "SUPREME"
-        s when s >= 95 -> "EXCELLENT"
-        s when s >= 90 -> "GOOD"
-        s when s >= 80 -> "ACCEPTABLE"
-        _ -> "FAILED"
-      end
+      quality_level:
+        case score do
+          s when s >= 98 -> "SUPREME"
+          s when s >= 95 -> "EXCELLENT"
+          s when s >= 90 -> "GOOD"
+          s when s >= 80 -> "ACCEPTABLE"
+          _ -> "FAILED"
+        end
     }
   end
 
@@ -646,28 +689,38 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
 
     # Performance summary
-    performance_status = if report.performance_target_met do
-      "✅ WITHIN TARGET"
-    else
-      "⚠️ EXCEEDED TARGET"
-    end
+    performance_status =
+      if report.performance_target_met do
+        "✅ WITHIN TARGET"
+      else
+        "⚠️ EXCEEDED TARGET"
+      end
 
-    Mix.shell().info("⏱️  Execution Time: #{report.execution_time_ms}ms (target: #{report.target_time_ms}ms) #{performance_status}")
+    Mix.shell().info(
+      "⏱️  Execution Time: #{report.execution_time_ms}ms (target: #{report.target_time_ms}ms) #{performance_status}"
+    )
 
     # Quality summary
     summary = report.summary
-    Mix.shell().info("📊 Results: #{summary.passed} passed, #{summary.violations} violations, #{summary.failed} failed")
+
+    Mix.shell().info(
+      "📊 Results: #{summary.passed} passed, #{summary.violations} violations, #{summary.failed} failed"
+    )
 
     # Score
-    score_emoji = case report.score do
-      s when s >= 98 -> "🏆"
-      s when s >= 95 -> "✅"
-      s when s >= 90 -> "✅"
-      s when s >= 80 -> "⚠️"
-      _ -> "❌"
-    end
+    score_emoji =
+      case report.score do
+        s when s >= 98 -> "🏆"
+        s when s >= 95 -> "✅"
+        s when s >= 90 -> "✅"
+        s when s >= 80 -> "⚠️"
+        _ -> "❌"
+      end
 
-    Mix.shell().info("#{score_emoji} QUALITY SCORE: #{report.score}/100 (#{summary.quality_level})")
+    Mix.shell().info(
+      "#{score_emoji} QUALITY SCORE: #{report.score}/100 (#{summary.quality_level})"
+    )
+
     Mix.shell().info("")
 
     # Individual check results
@@ -675,20 +728,23 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
     Mix.shell().info("────────────────────────────────────────────────────────────────")
 
     report.checks
-    |> Enum.sort_by(fn check -> {check.critical && 0 || 1, check.weight} end, :desc)
+    |> Enum.sort_by(fn check -> {(check.critical && 0) || 1, check.weight} end, :desc)
     |> Enum.each(fn check ->
-      status_emoji = case check.status do
-        :passed -> "✅"
-        :violations -> "⚠️"
-        :failed -> "❌"
-      end
+      status_emoji =
+        case check.status do
+          :passed -> "✅"
+          :violations -> "⚠️"
+          :failed -> "❌"
+        end
 
       critical_indicator = if check.critical, do: " [CRITICAL]", else: ""
       weight_indicator = " (#{check.weight}pt)"
 
       check_name = check.name |> to_string() |> String.replace("_", " ") |> String.capitalize()
 
-      Mix.shell().info("#{status_emoji} #{check_name}#{critical_indicator}#{weight_indicator}: #{check.violations} violations")
+      Mix.shell().info(
+        "#{status_emoji} #{check_name}#{critical_indicator}#{weight_indicator}: #{check.violations} violations"
+      )
     end)
 
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
@@ -710,13 +766,18 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
       overage_pct = round((execution_time - target_time) / target_time * 100)
 
       unless config.json do
-        Mix.shell().error("⚠️ PERFORMANCE TARGET EXCEEDED by #{overage_pct}% (#{execution_time}ms > #{target_time}ms)")
+        Mix.shell().error(
+          "⚠️ PERFORMANCE TARGET EXCEEDED by #{overage_pct}% (#{execution_time}ms > #{target_time}ms)"
+        )
+
         Mix.shell().error("   Consider optimizing checks or adjusting target time")
       end
 
       # Only fail on significant performance regression
       if overage_pct > 50 do
-        Mix.raise("PERFORMANCE TARGET EXCEEDED: #{execution_time}ms > #{target_time}ms (#{overage_pct}% over)")
+        Mix.raise(
+          "PERFORMANCE TARGET EXCEEDED: #{execution_time}ms > #{target_time}ms (#{overage_pct}% over)"
+        )
       end
     else
       unless config.json do

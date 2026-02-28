@@ -8,18 +8,20 @@ defmodule PrismaticWeb.Components.AiDriftComponents do
   import PrismaticWeb.CoreComponents, only: [icon: 1]
 
   attr :environment, :string, required: true
+
   def environment_badge(assigns) do
     ~H"""
     <span class={[
       "px-3 py-1 rounded-full text-sm font-medium",
       environment_badge_class(@environment)
     ]}>
-      <%= String.upcase(@environment) %>
+      {String.upcase(@environment)}
     </span>
     """
   end
 
   attr :health, :integer, required: true
+
   def health_status_indicator(assigns) do
     ~H"""
     <div class="flex items-center space-x-2">
@@ -29,13 +31,14 @@ defmodule PrismaticWeb.Components.AiDriftComponents do
       ]}>
       </div>
       <span class="text-sm text-gray-300">
-        Health: <%= @health %>%
+        Health: {@health}%
       </span>
     </div>
     """
   end
 
   attr :current_range, :string, required: true
+
   def time_range_selector(assigns) do
     ~H"""
     <select
@@ -53,6 +56,7 @@ defmodule PrismaticWeb.Components.AiDriftComponents do
   end
 
   attr :enabled, :boolean, required: true
+
   def auto_refresh_toggle(assigns) do
     ~H"""
     <button
@@ -68,7 +72,7 @@ defmodule PrismaticWeb.Components.AiDriftComponents do
       ]}>
       </div>
       <span class="text-sm">
-        <%= if @enabled, do: "Auto Refresh", else: "Manual" %>
+        {if @enabled, do: "Auto Refresh", else: "Manual"}
       </span>
     </button>
     """
@@ -79,6 +83,7 @@ defmodule PrismaticWeb.Components.AiDriftComponents do
   attr :format, :string, default: "number"
   attr :trend, :atom, default: :stable
   attr :alert, :boolean, default: false
+
   def kpi_card(assigns) do
     ~H"""
     <div class={[
@@ -86,11 +91,11 @@ defmodule PrismaticWeb.Components.AiDriftComponents do
       if(@alert, do: "border-red-500", else: "border-gray-700")
     ]}>
       <div class="flex items-center justify-between mb-2">
-        <h3 class="text-sm font-medium text-gray-300"><%= @title %></h3>
+        <h3 class="text-sm font-medium text-gray-300">{@title}</h3>
         <.trend_indicator trend={@trend} />
       </div>
       <div class="text-3xl font-bold text-white">
-        <%= format_kpi_value(@value, @format) %>
+        {format_kpi_value(@value, @format)}
       </div>
       <%= if @alert do %>
         <div class="mt-2 text-sm text-red-400">
@@ -102,6 +107,7 @@ defmodule PrismaticWeb.Components.AiDriftComponents do
   end
 
   attr :trend, :atom, required: true
+
   def trend_indicator(assigns) do
     ~H"""
     <div class={[
@@ -121,24 +127,26 @@ defmodule PrismaticWeb.Components.AiDriftComponents do
   end
 
   slot :inner_block, required: true
+
   def card(assigns) do
     ~H"""
     <div class="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
-      <%= render_slot(@inner_block) %>
+      {render_slot(@inner_block)}
     </div>
     """
   end
 
   attr :title, :string, required: true
   attr :actions, :list, default: []
+
   def card_header(assigns) do
     ~H"""
     <div class="px-6 py-4 border-b border-gray-700 flex items-center justify-between">
-      <h3 class="text-lg font-semibold text-white"><%= @title %></h3>
+      <h3 class="text-lg font-semibold text-white">{@title}</h3>
       <%= if @actions != [] do %>
         <div class="flex items-center space-x-2">
           <%= for action <- @actions do %>
-            <%= action %>
+            {action}
           <% end %>
         </div>
       <% end %>
@@ -147,6 +155,7 @@ defmodule PrismaticWeb.Components.AiDriftComponents do
   end
 
   attr :detections, :list, required: true
+
   def detection_timeline(assigns) do
     ~H"""
     <div class="p-6">
@@ -167,6 +176,7 @@ defmodule PrismaticWeb.Components.AiDriftComponents do
   end
 
   attr :detection, :map, required: true
+
   def detection_event(assigns) do
     ~H"""
     <div class="flex items-center justify-between p-3 bg-gray-700 rounded-lg">
@@ -178,21 +188,21 @@ defmodule PrismaticWeb.Components.AiDriftComponents do
         </div>
         <div>
           <div class="text-sm font-medium text-white">
-            <%= if @detection.detected, do: "Drift Detected", else: "No Drift" %>
+            {if @detection.detected, do: "Drift Detected", else: "No Drift"}
           </div>
           <div class="text-xs text-gray-400">
-            P(<%= Float.round(@detection.probability, 3) %>) |
-            T(<%= Float.round(@detection.threshold, 3) %>) |
-            v<%= @detection.policy_version %>
+            P({Float.round(@detection.probability, 3)}) |
+            T({Float.round(@detection.threshold, 3)}) |
+            v{@detection.policy_version}
           </div>
         </div>
       </div>
       <div class="text-right">
         <div class="text-xs text-gray-400">
-          <%= format_timestamp(@detection.timestamp) %>
+          {format_timestamp(@detection.timestamp)}
         </div>
         <div class="text-xs text-gray-500">
-          <%= @detection.duration %>ms
+          {@detection.duration}ms
         </div>
       </div>
     </div>
@@ -200,6 +210,7 @@ defmodule PrismaticWeb.Components.AiDriftComponents do
   end
 
   attr :policies, :list, required: true
+
   def policy_status_list(assigns) do
     ~H"""
     <div class="p-6">
@@ -220,17 +231,18 @@ defmodule PrismaticWeb.Components.AiDriftComponents do
   end
 
   attr :policy, :map, required: true
+
   def policy_status_item(assigns) do
     ~H"""
     <div class="p-3 bg-gray-700 rounded-lg">
       <div class="flex items-center justify-between mb-2">
-        <div class="font-medium text-white"><%= @policy.name %></div>
+        <div class="font-medium text-white">{@policy.name}</div>
         <.policy_status_badge status={@policy.status} />
       </div>
       <div class="text-sm text-gray-400">
-        Version: <%= @policy.version %> |
-        Profile: <%= @policy.profile %> |
-        Threshold: <%= Float.round(AiDrift.Enterprise.Policy.calculate_threshold(@policy), 3) %>
+        Version: {@policy.version} |
+        Profile: {@policy.profile} |
+        Threshold: {Float.round(AiDrift.Enterprise.Policy.calculate_threshold(@policy), 3)}
       </div>
       <div class="mt-2 flex items-center space-x-2">
         <button
@@ -247,18 +259,20 @@ defmodule PrismaticWeb.Components.AiDriftComponents do
   end
 
   attr :status, :atom, required: true
+
   def policy_status_badge(assigns) do
     ~H"""
     <span class={[
       "px-2 py-1 rounded text-xs font-medium",
       policy_status_class(@status)
     ]}>
-      <%= String.upcase(to_string(@status)) %>
+      {String.upcase(to_string(@status))}
     </span>
     """
   end
 
   attr :metrics, :map, required: true
+
   def calibration_metrics(assigns) do
     ~H"""
     <div class="p-6">
@@ -284,24 +298,26 @@ defmodule PrismaticWeb.Components.AiDriftComponents do
   attr :value, :any, required: true
   attr :format, :string, default: "number"
   attr :alert, :boolean, default: false
+
   def metric_item(assigns) do
     ~H"""
     <div class={[
       "p-3 bg-gray-700 rounded",
       if(@alert, do: "border border-red-500", else: "")
     ]}>
-      <div class="text-xs text-gray-400 mb-1"><%= @label %></div>
+      <div class="text-xs text-gray-400 mb-1">{@label}</div>
       <div class={[
         "text-lg font-semibold",
         if(@alert, do: "text-red-400", else: "text-white")
       ]}>
-        <%= format_kpi_value(@value, @format) %>
+        {format_kpi_value(@value, @format)}
       </div>
     </div>
     """
   end
 
   attr :deployments, :list, required: true
+
   def deployment_history(assigns) do
     ~H"""
     <div class="p-6">
@@ -322,27 +338,28 @@ defmodule PrismaticWeb.Components.AiDriftComponents do
   end
 
   attr :deployment, :map, required: true
+
   def deployment_item(assigns) do
     ~H"""
     <div class="p-3 bg-gray-700 rounded-lg">
       <div class="flex items-center justify-between mb-2">
         <div class="font-medium text-white">
-          <%= @deployment.policy_name %> v<%= @deployment.policy_version %>
+          {@deployment.policy_name} v{@deployment.policy_version}
         </div>
         <.deployment_status_badge status={@deployment.status} />
       </div>
       <div class="text-sm text-gray-400">
-        <%= @deployment.environment %> | <%= @deployment.rollout_strategy %>
+        {@deployment.environment} | {@deployment.rollout_strategy}
         <%= if @deployment.is_rollback do %>
           | ROLLBACK
         <% end %>
       </div>
       <div class="mt-2 flex items-center justify-between">
         <div class="text-xs text-gray-500">
-          <%= format_timestamp(@deployment.started_at) %>
+          {format_timestamp(@deployment.started_at)}
         </div>
         <div class="text-xs text-gray-500">
-          <%= if @deployment.duration, do: "#{@deployment.duration}s", else: "Running..." %>
+          {if @deployment.duration, do: "#{@deployment.duration}s", else: "Running..."}
         </div>
       </div>
     </div>
@@ -350,18 +367,20 @@ defmodule PrismaticWeb.Components.AiDriftComponents do
   end
 
   attr :status, :atom, required: true
+
   def deployment_status_badge(assigns) do
     ~H"""
     <span class={[
       "px-2 py-1 rounded text-xs font-medium",
       deployment_status_class(@status)
     ]}>
-      <%= String.upcase(to_string(@status)) %>
+      {String.upcase(to_string(@status))}
     </span>
     """
   end
 
   attr :alerts, :list, required: true
+
   def alerts_panel(assigns) do
     ~H"""
     <div class="p-6">
@@ -382,6 +401,7 @@ defmodule PrismaticWeb.Components.AiDriftComponents do
   end
 
   attr :alert, :map, required: true
+
   def alert_item(assigns) do
     ~H"""
     <div class={[
@@ -393,14 +413,14 @@ defmodule PrismaticWeb.Components.AiDriftComponents do
           <div class="flex items-center space-x-2 mb-1">
             <.alert_icon severity={@alert.severity} />
             <span class="font-medium text-white">
-              <%= severity_label(@alert.severity) %>
+              {severity_label(@alert.severity)}
             </span>
           </div>
-          <div class="text-sm text-gray-300"><%= @alert.message %></div>
+          <div class="text-sm text-gray-300">{@alert.message}</div>
           <div class="text-xs text-gray-500 mt-1">
-            <%= format_timestamp(@alert.timestamp) %>
+            {format_timestamp(@alert.timestamp)}
             <%= if @alert.policy_id do %>
-              | Policy: <%= @alert.policy_id %>
+              | Policy: {@alert.policy_id}
             <% end %>
           </div>
         </div>
@@ -413,6 +433,7 @@ defmodule PrismaticWeb.Components.AiDriftComponents do
   end
 
   attr :severity, :atom, required: true
+
   def alert_icon(assigns) do
     ~H"""
     <%= case @severity do %>

@@ -10,14 +10,15 @@ defmodule PrismaticCompetitiveIntelligence.Monitor.Analyzer do
   Detect significant changes in collected data.
   """
   def detect_changes(vendor, new_data) do
-    changes = [
-      detect_pricing_changes(vendor, new_data),
-      detect_product_changes(vendor, new_data),
-      detect_strategic_changes(vendor, new_data),
-      detect_personnel_changes(vendor, new_data)
-    ]
-    |> List.flatten()
-    |> Enum.filter(& &1)
+    changes =
+      [
+        detect_pricing_changes(vendor, new_data),
+        detect_product_changes(vendor, new_data),
+        detect_strategic_changes(vendor, new_data),
+        detect_personnel_changes(vendor, new_data)
+      ]
+      |> List.flatten()
+      |> Enum.filter(& &1)
 
     {:ok, changes}
   end
@@ -25,7 +26,8 @@ defmodule PrismaticCompetitiveIntelligence.Monitor.Analyzer do
   # Private change detection functions
   defp detect_pricing_changes(vendor, _new_data) do
     # Simulate pricing change detection
-    if :rand.uniform(100) < 15 do  # 15% chance of pricing change
+    # 15% chance of pricing change
+    if :rand.uniform(100) < 15 do
       %{
         type: :pricing_change,
         severity: :medium,
@@ -43,7 +45,8 @@ defmodule PrismaticCompetitiveIntelligence.Monitor.Analyzer do
 
   defp detect_product_changes(vendor, _new_data) do
     # Simulate product change detection
-    if :rand.uniform(100) < 8 do  # 8% chance of product change
+    # 8% chance of product change
+    if :rand.uniform(100) < 8 do
       %{
         type: :product_update,
         severity: :low,
@@ -60,7 +63,8 @@ defmodule PrismaticCompetitiveIntelligence.Monitor.Analyzer do
 
   defp detect_strategic_changes(vendor, _new_data) do
     # Simulate strategic change detection
-    if :rand.uniform(100) < 5 do  # 5% chance of strategic change
+    # 5% chance of strategic change
+    if :rand.uniform(100) < 5 do
       %{
         type: :strategic_announcement,
         severity: :high,
@@ -77,7 +81,8 @@ defmodule PrismaticCompetitiveIntelligence.Monitor.Analyzer do
 
   defp detect_personnel_changes(vendor, _new_data) do
     # Simulate personnel change detection
-    if :rand.uniform(100) < 10 do  # 10% chance of personnel change
+    # 10% chance of personnel change
+    if :rand.uniform(100) < 10 do
       %{
         type: :personnel_change,
         severity: :medium,

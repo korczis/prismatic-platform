@@ -106,7 +106,16 @@ defmodule Mix.Tasks.Test.Supreme do
       nmnd_enforcement: :blocking
     },
     production: %{
-      types: [:unit, :integration, :property, :contract, :end_to_end, :regression, :benchmark, :quality_enforcement],
+      types: [
+        :unit,
+        :integration,
+        :property,
+        :contract,
+        :end_to_end,
+        :regression,
+        :benchmark,
+        :quality_enforcement
+      ],
       parallel_runners: 6,
       coverage_target: 100.0,
       performance_validation: :exhaustive,
@@ -116,37 +125,44 @@ defmodule Mix.Tasks.Test.Supreme do
 
   @impl Mix.Task
   def run(args) do
-    Logger.info("🎯 ARCHER SUPREME: Comprehensive Testing Framework v#{@testing_framework_version}")
+    Logger.info(
+      "🎯 ARCHER SUPREME: Comprehensive Testing Framework v#{@testing_framework_version}"
+    )
+
     Logger.info("🛡️  NO MERCY/NO DOUBTS Authority: ACTIVATED")
 
-    {opts, _args, _invalid} = OptionParser.parse(args,
-      strict: [
-        profile: :string,
-        apps: :string,
-        types: :string,
-        coverage_target: :float,
-        force: :boolean,
-        nmnd_strict: :boolean,
-        parallel: :integer,
-        verbose: :boolean,
-        output: :string
-      ],
-      aliases: [p: :profile, a: :apps, t: :types, v: :verbose]
-    )
+    {opts, _args, _invalid} =
+      OptionParser.parse(args,
+        strict: [
+          profile: :string,
+          apps: :string,
+          types: :string,
+          coverage_target: :float,
+          force: :boolean,
+          nmnd_strict: :boolean,
+          parallel: :integer,
+          verbose: :boolean,
+          output: :string
+        ],
+        aliases: [p: :profile, a: :apps, t: :types, v: :verbose]
+      )
 
     start_time = System.monotonic_time()
 
-    mission_context = initialize_mission_context(opts)
-    |> validate_mission_parameters()
-    |> display_mission_briefing()
+    mission_context =
+      initialize_mission_context(opts)
+      |> validate_mission_parameters()
+      |> display_mission_briefing()
 
-    execution_result = mission_context
-    |> execute_comprehensive_testing()
-    |> enforce_nmnd_quality_gates()
-    |> generate_supreme_report()
-    |> archive_mission_results()
+    execution_result =
+      mission_context
+      |> execute_comprehensive_testing()
+      |> enforce_nmnd_quality_gates()
+      |> generate_supreme_report()
+      |> archive_mission_results()
 
-    duration = System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
+    duration =
+      System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
 
     display_mission_completion(execution_result, duration)
     handle_mission_outcome(execution_result, opts)
@@ -180,6 +196,7 @@ defmodule Mix.Tasks.Test.Supreme do
     # Validate apps exist
     if context.apps != :all do
       missing_apps = Enum.reject(context.apps, &app_exists?/1)
+
       if not Enum.empty?(missing_apps) do
         Mix.raise("Missing apps: #{Enum.join(missing_apps, ", ")}")
       end
@@ -188,8 +205,11 @@ defmodule Mix.Tasks.Test.Supreme do
     # Validate test types
     valid_types = Keyword.keys(@test_runners)
     invalid_types = context.test_types -- valid_types
+
     if not Enum.empty?(invalid_types) do
-      Mix.raise("Invalid test types: #{Enum.join(invalid_types, ", ")}. Valid types: #{Enum.join(valid_types, ", ")}")
+      Mix.raise(
+        "Invalid test types: #{Enum.join(invalid_types, ", ")}. Valid types: #{Enum.join(valid_types, ", ")}"
+      )
     end
 
     # Validate coverage target
@@ -228,9 +248,10 @@ defmodule Mix.Tasks.Test.Supreme do
     target_apps = resolve_target_apps(context.apps)
 
     # Execute test runners based on selected types
-    test_results = context.test_types
-    |> Enum.map(&{&1, get_test_runner(&1)})
-    |> execute_test_runners(target_apps, context)
+    test_results =
+      context.test_types
+      |> Enum.map(&{&1, get_test_runner(&1)})
+      |> execute_test_runners(target_apps, context)
 
     %{
       context: context,
@@ -251,7 +272,9 @@ defmodule Mix.Tasks.Test.Supreme do
   end
 
   defp execute_runners_parallel(runner_configs, target_apps, context) do
-    Logger.info("⚡ Executing #{length(runner_configs)} test runners in parallel (max: #{context.parallel_runners})")
+    Logger.info(
+      "⚡ Executing #{length(runner_configs)} test runners in parallel (max: #{context.parallel_runners})"
+    )
 
     runner_configs
     |> Task.async_stream(
@@ -262,7 +285,9 @@ defmodule Mix.Tasks.Test.Supreme do
       timeout: :infinity
     )
     |> Enum.map(fn
-      {:ok, result} -> result
+      {:ok, result} ->
+        result
+
       {:exit, reason} ->
         Logger.error("Test runner failed: #{inspect(reason)}")
         {:error, reason}
@@ -288,22 +313,26 @@ defmodule Mix.Tasks.Test.Supreme do
 
     try do
       result = runner_module.execute(target_apps, build_runner_opts(context))
-      duration = System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
+
+      duration =
+        System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
 
       Logger.info("✅ #{type} tests completed in #{duration}ms")
       {type, Map.put(result, :duration_ms, duration)}
-
     rescue
       error ->
-        duration = System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
+        duration =
+          System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
+
         Logger.error("❌ #{type} tests failed: #{inspect(error)}")
 
-        {type, %{
-          type: type,
-          success: false,
-          error: inspect(error),
-          duration_ms: duration
-        }}
+        {type,
+         %{
+           type: type,
+           success: false,
+           error: inspect(error),
+           duration_ms: duration
+         }}
     end
   end
 
@@ -311,22 +340,27 @@ defmodule Mix.Tasks.Test.Supreme do
     Logger.info("🛡️  Enforcing NO MERCY/NO DOUBTS Quality Gates")
 
     # Always run quality enforcement for production and CI profiles
-    should_enforce = execution_result.context.profile in [:production, :ci] or
-                    execution_result.context.nmnd_strict
+    should_enforce =
+      execution_result.context.profile in [:production, :ci] or
+        execution_result.context.nmnd_strict
 
     if should_enforce do
-      quality_result = Mix.Tasks.Test.Supreme.QualityEnforcer.execute(
-        execution_result.test_results,
-        build_runner_opts(execution_result.context)
-      )
+      quality_result =
+        Mix.Tasks.Test.Supreme.QualityEnforcer.execute(
+          execution_result.test_results,
+          build_runner_opts(execution_result.context)
+        )
 
       %{
-        execution_result |
-        quality_enforcement: quality_result,
-        overall_success: execution_result.overall_success && quality_result.success
+        execution_result
+        | quality_enforcement: quality_result,
+          overall_success: execution_result.overall_success && quality_result.success
       }
     else
-      Logger.info("ℹ️  Quality enforcement skipped for #{execution_result.context.profile} profile")
+      Logger.info(
+        "ℹ️  Quality enforcement skipped for #{execution_result.context.profile} profile"
+      )
+
       execution_result
     end
   end
@@ -355,12 +389,13 @@ defmodule Mix.Tasks.Test.Supreme do
     Logger.info("📊 Supreme report generated: #{json_report_path}")
     Logger.info("📋 Summary report: #{summary_report_path}")
 
-    %{execution_result |
-      report_paths: %{
-        json: json_report_path,
-        summary: summary_report_path,
-        dashboard: Map.get(execution_result, :dashboard_path)
-      }
+    %{
+      execution_result
+      | report_paths: %{
+          json: json_report_path,
+          summary: summary_report_path,
+          dashboard: Map.get(execution_result, :dashboard_path)
+        }
     }
   end
 
@@ -408,7 +443,14 @@ defmodule Mix.Tasks.Test.Supreme do
     Logger.info("🗄️  Archiving Mission Results")
 
     # Create mission archive
-    archive_dir = Path.join([".claude", "missions", "supreme", DateTime.to_iso8601(execution_result.context.timestamp, :basic)])
+    archive_dir =
+      Path.join([
+        ".claude",
+        "missions",
+        "supreme",
+        DateTime.to_iso8601(execution_result.context.timestamp, :basic)
+      ])
+
     File.mkdir_p!(archive_dir)
 
     # Copy all reports to archive
@@ -442,7 +484,9 @@ defmodule Mix.Tasks.Test.Supreme do
 
   defp display_mission_completion(execution_result, total_duration) do
     status_emoji = if execution_result.overall_success, do: "✅", else: "❌"
-    status_text = if execution_result.overall_success, do: "MISSION SUCCESS", else: "MISSION FAILURES"
+
+    status_text =
+      if execution_result.overall_success, do: "MISSION SUCCESS", else: "MISSION FAILURES"
 
     Logger.info("""
 
@@ -483,11 +527,13 @@ defmodule Mix.Tasks.Test.Supreme do
 
   defp parse_apps_filter(nil), do: :all
   defp parse_apps_filter("all"), do: :all
+
   defp parse_apps_filter(apps_string) when is_binary(apps_string) do
     apps_string |> String.split(",") |> Enum.map(&String.trim/1)
   end
 
   defp parse_test_types(nil, default_types), do: default_types
+
   defp parse_test_types(types_string, _default_types) when is_binary(types_string) do
     types_string
     |> String.split(",")
@@ -536,8 +582,8 @@ defmodule Mix.Tasks.Test.Supreme do
     test_results
     |> Enum.map(fn {_type, result} ->
       Map.get(result, :tests_count, 0) +
-      Map.get(result, :benchmarks_executed, 0) +
-      Map.get(result, :properties_tested, 0)
+        Map.get(result, :benchmarks_executed, 0) +
+        Map.get(result, :properties_tested, 0)
     end)
     |> Enum.sum()
   end
@@ -555,15 +601,16 @@ defmodule Mix.Tasks.Test.Supreme do
     headers = "| Test Type | Status | Duration | Details |"
     separator = "|-----------|--------|----------|---------|"
 
-    rows = test_results
-    |> Enum.map(fn {type, result} ->
-      status_emoji = if Map.get(result, :success, false), do: "✅", else: "❌"
-      duration = "#{Map.get(result, :duration_ms, 0)}ms"
-      details = generate_result_details(result)
+    rows =
+      test_results
+      |> Enum.map(fn {type, result} ->
+        status_emoji = if Map.get(result, :success, false), do: "✅", else: "❌"
+        duration = "#{Map.get(result, :duration_ms, 0)}ms"
+        details = generate_result_details(result)
 
-      "| #{type} | #{status_emoji} | #{duration} | #{details} |"
-    end)
-    |> Enum.join("\n")
+        "| #{type} | #{status_emoji} | #{duration} | #{details} |"
+      end)
+      |> Enum.join("\n")
 
     [headers, separator, rows] |> Enum.join("\n")
   end
@@ -583,6 +630,7 @@ defmodule Mix.Tasks.Test.Supreme do
   defp generate_quality_enforcement_summary(execution_result) do
     if Map.has_key?(execution_result, :quality_enforcement) do
       qe = execution_result.quality_enforcement
+
       """
       **Quality Score**: #{Float.round(qe.quality_score, 1)}/100.0
       **Violations**: #{length(qe.violations)}
@@ -598,25 +646,34 @@ defmodule Mix.Tasks.Test.Supreme do
     recommendations = []
 
     # Add recommendations based on failures
-    recommendations = if not execution_result.overall_success do
-      ["- Review failed test results and address violations immediately" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if not execution_result.overall_success do
+        ["- Review failed test results and address violations immediately" | recommendations]
+      else
+        recommendations
+      end
 
     # Add coverage recommendations
-    recommendations = if execution_result.context.coverage_target < 100.0 do
-      ["- Consider increasing coverage target to 100% for production deployments" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if execution_result.context.coverage_target < 100.0 do
+        [
+          "- Consider increasing coverage target to 100% for production deployments"
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     # Add profile recommendations
-    recommendations = if execution_result.context.profile == :dev do
-      ["- Run with --profile ci before committing to ensure comprehensive validation" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if execution_result.context.profile == :dev do
+        [
+          "- Run with --profile ci before committing to ensure comprehensive validation"
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     if Enum.empty?(recommendations) do
       "- All recommendations met - excellent work! 🎯"

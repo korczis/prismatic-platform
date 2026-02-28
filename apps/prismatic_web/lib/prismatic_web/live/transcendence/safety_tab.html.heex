@@ -1,117 +1,126 @@
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-    <%!-- Safety Controls --%>
-    <div class="space-y-6">
-      <%!-- Emergency Status --%>
-      <div class="bg-black/40 backdrop-blur rounded-lg border border-purple-500/30 p-6">
-        <h3 class="text-xl font-semibold text-white mb-4">Emergency Status</h3>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+  <%!-- Safety Controls --%>
+  <div class="space-y-6">
+    <%!-- Emergency Status --%>
+    <div class="bg-black/40 backdrop-blur rounded-lg border border-purple-500/30 p-6">
+      <h3 class="text-xl font-semibold text-white mb-4">Emergency Status</h3>
 
-        <%= if @emergency_mode do %>
-          <div class="p-4 bg-red-500/20 border border-red-500 rounded-lg mb-4">
-            <div class="flex items-center space-x-3">
-              <span class="text-2xl">🚨</span>
-              <div>
-                <h4 class="text-red-400 font-medium">EMERGENCY MODE ACTIVE</h4>
-                <p class="text-red-300 text-sm">All autonomous operations halted</p>
-              </div>
+      <%= if @emergency_mode do %>
+        <div class="p-4 bg-red-500/20 border border-red-500 rounded-lg mb-4">
+          <div class="flex items-center space-x-3">
+            <span class="text-2xl">🚨</span>
+            <div>
+              <h4 class="text-red-400 font-medium">EMERGENCY MODE ACTIVE</h4>
+              <p class="text-red-300 text-sm">All autonomous operations halted</p>
             </div>
           </div>
-          <button phx-click="clear_emergency"
-                  class="w-full px-4 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors">
-            Clear Emergency Mode
-          </button>
-        <% else %>
-          <div class="p-4 bg-green-500/20 border border-green-500 rounded-lg mb-4">
-            <div class="flex items-center space-x-3">
-              <span class="text-2xl">✅</span>
-              <div>
-                <h4 class="text-green-400 font-medium">Normal Operation</h4>
-                <p class="text-green-300 text-sm">All systems operational</p>
-              </div>
+        </div>
+        <button
+          phx-click="clear_emergency"
+          class="w-full px-4 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors"
+        >
+          Clear Emergency Mode
+        </button>
+      <% else %>
+        <div class="p-4 bg-green-500/20 border border-green-500 rounded-lg mb-4">
+          <div class="flex items-center space-x-3">
+            <span class="text-2xl">✅</span>
+            <div>
+              <h4 class="text-green-400 font-medium">Normal Operation</h4>
+              <p class="text-green-300 text-sm">All systems operational</p>
             </div>
           </div>
-          <button phx-click="emergency_stop"
-                  class="w-full px-4 py-3 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors">
-            🚨 Emergency Stop
-          </button>
-        <% end %>
-      </div>
+        </div>
+        <button
+          phx-click="emergency_stop"
+          class="w-full px-4 py-3 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors"
+        >
+          🚨 Emergency Stop
+        </button>
+      <% end %>
+    </div>
 
-      <%!-- Safety Level Control --%>
-      <div class="bg-black/40 backdrop-blur rounded-lg border border-purple-500/30 p-6">
-        <h3 class="text-xl font-semibold text-white mb-4">Safety Level</h3>
+    <%!-- Safety Level Control --%>
+    <div class="bg-black/40 backdrop-blur rounded-lg border border-purple-500/30 p-6">
+      <h3 class="text-xl font-semibold text-white mb-4">Safety Level</h3>
 
-        <div class="space-y-3">
-          <%= for {level, description} <- [
+      <div class="space-y-3">
+        <%= for {level, description} <- [
             {"strict", "Maximum safety - All changes require approval"},
             {"moderate", "Balanced safety - Minor changes auto-approved"},
             {"minimal", "Low safety - Most changes auto-approved"}
           ] do %>
-            <label class="flex items-center space-x-3 p-3 bg-gray-800/50 rounded-lg cursor-pointer hover:bg-gray-700/50">
-              <input type="radio"
-                     name="safety_level"
-                     value={level}
-                     checked={@safety_level == level}
-                     phx-click="adjust_safety_level"
-                     phx-value-level={level}
-                     class="text-purple-600 focus:ring-purple-500 focus:ring-offset-gray-800">
-              <div>
-                <div class="text-purple-300 font-medium capitalize"><%= level %></div>
-                <div class="text-sm text-purple-500"><%= description %></div>
-              </div>
-            </label>
-          <% end %>
-        </div>
-      </div>
-    </div>
-
-    <%!-- System Snapshots --%>
-    <div class="bg-black/40 backdrop-blur rounded-lg border border-purple-500/30 p-6">
-      <div class="flex items-center justify-between mb-6">
-        <h3 class="text-xl font-semibold text-white">System Snapshots</h3>
-        <button phx-click="create_snapshot"
-                phx-value-description={"Manual snapshot - #{DateTime.utc_now() |> DateTime.to_date()}"}
-                class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded font-medium text-sm transition-colors">
-          📸 Create Snapshot
-        </button>
-      </div>
-
-      <div class="space-y-3 max-h-96 overflow-y-auto">
-        <%= for snapshot <- @snapshots do %>
-          <div class="p-4 bg-gray-800/50 rounded-lg">
-            <div class="flex items-start justify-between mb-2">
-              <div class="flex-1">
-                <h4 class="font-medium text-blue-300"><%= snapshot.description %></h4>
-                <div class="text-sm text-blue-500 mt-1">
-                  Created: <%= snapshot.created_at %>
-                </div>
-                <div class="text-sm text-blue-500">
-                  Size: <%= snapshot.size_mb %> MB
-                </div>
-              </div>
-              <button phx-click="restore_snapshot"
-                      phx-value-snapshot_id={snapshot.id}
-                      class="px-3 py-1 bg-purple-600 hover:bg-purple-700 text-white rounded text-sm font-medium transition-colors">
-                🔄 Restore
-              </button>
+          <label class="flex items-center space-x-3 p-3 bg-gray-800/50 rounded-lg cursor-pointer hover:bg-gray-700/50">
+            <input
+              type="radio"
+              name="safety_level"
+              value={level}
+              checked={@safety_level == level}
+              phx-click="adjust_safety_level"
+              phx-value-level={level}
+              class="text-purple-600 focus:ring-purple-500 focus:ring-offset-gray-800"
+            />
+            <div>
+              <div class="text-purple-300 font-medium capitalize">{level}</div>
+              <div class="text-sm text-purple-500">{description}</div>
             </div>
-
-            <%= if snapshot.metadata do %>
-              <div class="text-xs text-blue-400 mt-2">
-                Fitness: <%= snapshot.metadata.fitness %> |
-                Apps: <%= snapshot.metadata.app_count %> |
-                Quality: <%= snapshot.metadata.quality_score %>
-              </div>
-            <% end %>
-          </div>
-        <% end %>
-
-        <%= if length(@snapshots) == 0 do %>
-          <div class="text-center py-8 text-purple-400/60">
-            No snapshots available
-            <br>
-            <span class="text-xs">Create your first snapshot for rollback protection</span>
-          </div>
+          </label>
         <% end %>
       </div>
     </div>
   </div>
+
+  <%!-- System Snapshots --%>
+  <div class="bg-black/40 backdrop-blur rounded-lg border border-purple-500/30 p-6">
+    <div class="flex items-center justify-between mb-6">
+      <h3 class="text-xl font-semibold text-white">System Snapshots</h3>
+      <button
+        phx-click="create_snapshot"
+        phx-value-description={"Manual snapshot - #{DateTime.utc_now() |> DateTime.to_date()}"}
+        class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded font-medium text-sm transition-colors"
+      >
+        📸 Create Snapshot
+      </button>
+    </div>
+
+    <div class="space-y-3 max-h-96 overflow-y-auto">
+      <%= for snapshot <- @snapshots do %>
+        <div class="p-4 bg-gray-800/50 rounded-lg">
+          <div class="flex items-start justify-between mb-2">
+            <div class="flex-1">
+              <h4 class="font-medium text-blue-300">{snapshot.description}</h4>
+              <div class="text-sm text-blue-500 mt-1">
+                Created: {snapshot.created_at}
+              </div>
+              <div class="text-sm text-blue-500">
+                Size: {snapshot.size_mb} MB
+              </div>
+            </div>
+            <button
+              phx-click="restore_snapshot"
+              phx-value-snapshot_id={snapshot.id}
+              class="px-3 py-1 bg-purple-600 hover:bg-purple-700 text-white rounded text-sm font-medium transition-colors"
+            >
+              🔄 Restore
+            </button>
+          </div>
+
+          <%= if snapshot.metadata do %>
+            <div class="text-xs text-blue-400 mt-2">
+              Fitness: {snapshot.metadata.fitness} |
+              Apps: {snapshot.metadata.app_count} |
+              Quality: {snapshot.metadata.quality_score}
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+
+      <%= if length(@snapshots) == 0 do %>
+        <div class="text-center py-8 text-purple-400/60">
+          No snapshots available <br />
+          <span class="text-xs">Create your first snapshot for rollback protection</span>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

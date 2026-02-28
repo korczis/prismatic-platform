@@ -105,7 +105,8 @@ defmodule PrismaticCompetitiveIntelligence.AnalyzerTest do
       assert {:ok, result} = Analyzer.identify_tech_gaps(opts)
 
       # All opportunities should meet the innovation threshold
-      assert Enum.all?(result.advantage_opportunities, &(&1.strategic_value >= 0.9 * 0.8))  # strategic_value = innovation_potential * market_size_factor
+      # strategic_value = innovation_potential * market_size_factor
+      assert Enum.all?(result.advantage_opportunities, &(&1.strategic_value >= 0.9 * 0.8))
     end
 
     test "supports domain-specific analysis" do

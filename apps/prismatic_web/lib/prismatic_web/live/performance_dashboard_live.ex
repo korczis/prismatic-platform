@@ -29,7 +29,8 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
     memory_growth_mb_hour: 100
   }
 
-  @check_interval 5_000  # 5 seconds
+  # 5 seconds
+  @check_interval 5_000
 
   ## LiveView Callbacks
 
@@ -68,8 +69,9 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
 
     # Update historical data
     historical_metrics = [
-      %{timestamp: DateTime.utc_now(), metrics: current_metrics} |
-      Enum.take(socket.assigns.historical_metrics, 119)  # Keep last 2 hours (5s intervals)
+      %{timestamp: DateTime.utc_now(), metrics: current_metrics}
+      # Keep last 2 hours (5s intervals)
+      | Enum.take(socket.assigns.historical_metrics, 119)
     ]
 
     # Calculate performance score
@@ -102,7 +104,8 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
       |> assign(:heatmap_data, heatmap_data)
       |> push_event("update-performance-charts", %{
         metrics: current_metrics,
-        historical: Enum.take(historical_metrics, 20),  # Last 20 data points
+        # Last 20 data points
+        historical: Enum.take(historical_metrics, 20),
         heatmap: heatmap_data
       })
 
@@ -131,7 +134,7 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
 
   @impl true
   def handle_info({:performance_violation, violation}, socket) do
-    violations = [violation | socket.assigns.violations] |> Enum.take(10)
+    violations = Enum.take([violation | socket.assigns.violations], 10)
 
     socket =
       socket
@@ -205,9 +208,7 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
     # Clean up ETS tables
     cleanup_old_ets_data()
 
-    socket =
-      socket
-      |> put_flash(:info, "🧹 Memory cleanup completed")
+    socket = put_flash(socket, :info, "🧹 Memory cleanup completed")
 
     {:noreply, socket}
   end
@@ -264,17 +265,17 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
 
     # Add some realistic variation
     %{
-      base_metrics |
-      page_load_ms: base_metrics.page_load_ms + (:rand.uniform(20) - 10),
-      liveview_mount_ms: base_metrics.liveview_mount_ms + (:rand.uniform(15) - 7),
-      api_response_ms: base_metrics.api_response_ms + (:rand.uniform(10) - 5),
-      osint_execution_ms: base_metrics.osint_execution_ms + (:rand.uniform(500) - 250),
-      database_query_ms: base_metrics.database_query_ms + (:rand.uniform(8) - 4),
-      ets_access_ms: base_metrics.ets_access_ms + ((:rand.uniform(3) - 1) / 10),
-      memory_mb: div(:erlang.memory(:total), 1024 * 1024),
-      process_count: :erlang.system_info(:process_count),
-      scheduler_utilization: base_metrics.scheduler_utilization + (:rand.uniform(10) - 5),
-      network_latency_ms: base_metrics.network_latency_ms + (:rand.uniform(4) - 2)
+      base_metrics
+      | page_load_ms: base_metrics.page_load_ms + (:rand.uniform(20) - 10),
+        liveview_mount_ms: base_metrics.liveview_mount_ms + (:rand.uniform(15) - 7),
+        api_response_ms: base_metrics.api_response_ms + (:rand.uniform(10) - 5),
+        osint_execution_ms: base_metrics.osint_execution_ms + (:rand.uniform(500) - 250),
+        database_query_ms: base_metrics.database_query_ms + (:rand.uniform(8) - 4),
+        ets_access_ms: base_metrics.ets_access_ms + (:rand.uniform(3) - 1) / 10,
+        memory_mb: div(:erlang.memory(:total), 1024 * 1024),
+        process_count: :erlang.system_info(:process_count),
+        scheduler_utilization: base_metrics.scheduler_utilization + (:rand.uniform(10) - 5),
+        network_latency_ms: base_metrics.network_latency_ms + (:rand.uniform(4) - 2)
     }
   end
 
@@ -292,10 +293,11 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
     # Weighted average (higher weights for critical metrics)
     weights = [1.5, 1.3, 1.5, 0.8, 1.0, 1.2]
 
-    weighted_sum = scores
-    |> Enum.zip(weights)
-    |> Enum.map(fn {score, weight} -> score * weight end)
-    |> Enum.sum()
+    weighted_sum =
+      scores
+      |> Enum.zip(weights)
+      |> Enum.map(fn {score, weight} -> score * weight end)
+      |> Enum.sum()
 
     total_weight = Enum.sum(weights)
 
@@ -306,7 +308,7 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
     if current <= threshold do
       100.0
     else
-      max(0.0, 100.0 - ((current - threshold) / threshold * 100))
+      max(0.0, 100.0 - (current - threshold) / threshold * 100)
     end
   end
 
@@ -322,70 +324,90 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
   defp detect_violations(metrics) do
     violations = []
 
-    violations = if metrics.page_load_ms > @performance_thresholds.page_load_ms do
-      [%{
-        type: :page_load_violation,
-        severity: :critical,
-        current: metrics.page_load_ms,
-        threshold: @performance_thresholds.page_load_ms,
-        description: "Page loads exceed #{@performance_thresholds.page_load_ms}ms threshold",
-        timestamp: DateTime.utc_now()
-      } | violations]
-    else
-      violations
-    end
+    violations =
+      if metrics.page_load_ms > @performance_thresholds.page_load_ms do
+        [
+          %{
+            type: :page_load_violation,
+            severity: :critical,
+            current: metrics.page_load_ms,
+            threshold: @performance_thresholds.page_load_ms,
+            description: "Page loads exceed #{@performance_thresholds.page_load_ms}ms threshold",
+            timestamp: DateTime.utc_now()
+          }
+          | violations
+        ]
+      else
+        violations
+      end
 
-    violations = if metrics.liveview_mount_ms > @performance_thresholds.liveview_mount_ms do
-      [%{
-        type: :liveview_violation,
-        severity: :critical,
-        current: metrics.liveview_mount_ms,
-        threshold: @performance_thresholds.liveview_mount_ms,
-        description: "LiveView mounts exceed #{@performance_thresholds.liveview_mount_ms}ms threshold",
-        timestamp: DateTime.utc_now()
-      } | violations]
-    else
-      violations
-    end
+    violations =
+      if metrics.liveview_mount_ms > @performance_thresholds.liveview_mount_ms do
+        [
+          %{
+            type: :liveview_violation,
+            severity: :critical,
+            current: metrics.liveview_mount_ms,
+            threshold: @performance_thresholds.liveview_mount_ms,
+            description: "LiveView mounts exceed #{@performance_thresholds.liveview_mount_ms}ms threshold",
+            timestamp: DateTime.utc_now()
+          }
+          | violations
+        ]
+      else
+        violations
+      end
 
-    violations = if metrics.api_response_ms > @performance_thresholds.api_response_ms do
-      [%{
-        type: :api_violation,
-        severity: :critical,
-        current: metrics.api_response_ms,
-        threshold: @performance_thresholds.api_response_ms,
-        description: "API responses exceed #{@performance_thresholds.api_response_ms}ms threshold",
-        timestamp: DateTime.utc_now()
-      } | violations]
-    else
-      violations
-    end
+    violations =
+      if metrics.api_response_ms > @performance_thresholds.api_response_ms do
+        [
+          %{
+            type: :api_violation,
+            severity: :critical,
+            current: metrics.api_response_ms,
+            threshold: @performance_thresholds.api_response_ms,
+            description: "API responses exceed #{@performance_thresholds.api_response_ms}ms threshold",
+            timestamp: DateTime.utc_now()
+          }
+          | violations
+        ]
+      else
+        violations
+      end
 
-    violations = if metrics.osint_execution_ms > @performance_thresholds.osint_execution_ms do
-      [%{
-        type: :osint_violation,
-        severity: :warning,
-        current: metrics.osint_execution_ms,
-        threshold: @performance_thresholds.osint_execution_ms,
-        description: "OSINT execution exceeds #{@performance_thresholds.osint_execution_ms}ms threshold",
-        timestamp: DateTime.utc_now()
-      } | violations]
-    else
-      violations
-    end
+    violations =
+      if metrics.osint_execution_ms > @performance_thresholds.osint_execution_ms do
+        [
+          %{
+            type: :osint_violation,
+            severity: :warning,
+            current: metrics.osint_execution_ms,
+            threshold: @performance_thresholds.osint_execution_ms,
+            description: "OSINT execution exceeds #{@performance_thresholds.osint_execution_ms}ms threshold",
+            timestamp: DateTime.utc_now()
+          }
+          | violations
+        ]
+      else
+        violations
+      end
 
-    violations = if metrics.database_query_ms > @performance_thresholds.database_query_ms do
-      [%{
-        type: :database_violation,
-        severity: :medium,
-        current: metrics.database_query_ms,
-        threshold: @performance_thresholds.database_query_ms,
-        description: "Database queries exceed #{@performance_thresholds.database_query_ms}ms threshold",
-        timestamp: DateTime.utc_now()
-      } | violations]
-    else
-      violations
-    end
+    violations =
+      if metrics.database_query_ms > @performance_thresholds.database_query_ms do
+        [
+          %{
+            type: :database_violation,
+            severity: :medium,
+            current: metrics.database_query_ms,
+            threshold: @performance_thresholds.database_query_ms,
+            description: "Database queries exceed #{@performance_thresholds.database_query_ms}ms threshold",
+            timestamp: DateTime.utc_now()
+          }
+          | violations
+        ]
+      else
+        violations
+      end
 
     violations
   end
@@ -394,14 +416,16 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
     if length(historical_metrics) < 10 do
       :insufficient_data
     else
-      recent_memory = historical_metrics
-      |> Enum.take(10)
-      |> Enum.map(&(&1.metrics.memory_mb))
+      recent_memory =
+        historical_metrics
+        |> Enum.take(10)
+        |> Enum.map(& &1.metrics.memory_mb)
 
-      older_memory = historical_metrics
-      |> Enum.drop(10)
-      |> Enum.take(10)
-      |> Enum.map(&(&1.metrics.memory_mb))
+      older_memory =
+        historical_metrics
+        |> Enum.drop(10)
+        |> Enum.take(10)
+        |> Enum.map(& &1.metrics.memory_mb)
 
       if length(older_memory) < 5 do
         :insufficient_data
@@ -424,38 +448,50 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
     bottlenecks = []
 
     # Check for consistently slow components
-    bottlenecks = if current_metrics.page_load_ms > 200 do
-      [%{
-        component: :page_load,
-        severity: :high,
-        description: "Page loads consistently above 200ms",
-        recommendation: "Implement advanced caching and optimize critical path"
-      } | bottlenecks]
-    else
-      bottlenecks
-    end
+    bottlenecks =
+      if current_metrics.page_load_ms > 200 do
+        [
+          %{
+            component: :page_load,
+            severity: :high,
+            description: "Page loads consistently above 200ms",
+            recommendation: "Implement advanced caching and optimize critical path"
+          }
+          | bottlenecks
+        ]
+      else
+        bottlenecks
+      end
 
-    bottlenecks = if current_metrics.database_query_ms > 40 do
-      [%{
-        component: :database,
-        severity: :medium,
-        description: "Database queries consistently above 40ms",
-        recommendation: "Add missing indexes and optimize slow queries"
-      } | bottlenecks]
-    else
-      bottlenecks
-    end
+    bottlenecks =
+      if current_metrics.database_query_ms > 40 do
+        [
+          %{
+            component: :database,
+            severity: :medium,
+            description: "Database queries consistently above 40ms",
+            recommendation: "Add missing indexes and optimize slow queries"
+          }
+          | bottlenecks
+        ]
+      else
+        bottlenecks
+      end
 
-    bottlenecks = if current_metrics.memory_mb > 200 do
-      [%{
-        component: :memory,
-        severity: :medium,
-        description: "Memory usage above 200MB",
-        recommendation: "Investigate potential memory leaks"
-      } | bottlenecks]
-    else
-      bottlenecks
-    end
+    bottlenecks =
+      if current_metrics.memory_mb > 200 do
+        [
+          %{
+            component: :memory,
+            severity: :medium,
+            description: "Memory usage above 200MB",
+            recommendation: "Investigate potential memory leaks"
+          }
+          | bottlenecks
+        ]
+      else
+        bottlenecks
+      end
 
     bottlenecks
   end
@@ -465,8 +501,10 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
       %{}
     else
       # Generate heatmap data for different time periods
-      recent_data = Enum.take(historical_metrics, 12)  # Last minute
-      hourly_data = Enum.take(historical_metrics, 120) # Last 10 minutes
+      # Last minute
+      recent_data = Enum.take(historical_metrics, 12)
+      # Last 10 minutes
+      hourly_data = Enum.take(historical_metrics, 120)
 
       %{
         recent: calculate_heatmap_values(recent_data),
@@ -479,9 +517,12 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
     if length(metrics_list) == 0 do
       %{}
     else
-      avg_page_load = metrics_list |> Enum.map(&(&1.metrics.page_load_ms)) |> Enum.sum() |> div(length(metrics_list))
-      avg_api_response = metrics_list |> Enum.map(&(&1.metrics.api_response_ms)) |> Enum.sum() |> div(length(metrics_list))
-      avg_database = metrics_list |> Enum.map(&(&1.metrics.database_query_ms)) |> Enum.sum() |> div(length(metrics_list))
+      avg_page_load = metrics_list |> Enum.map(& &1.metrics.page_load_ms) |> Enum.sum() |> div(length(metrics_list))
+
+      avg_api_response =
+        metrics_list |> Enum.map(& &1.metrics.api_response_ms) |> Enum.sum() |> div(length(metrics_list))
+
+      avg_database = metrics_list |> Enum.map(& &1.metrics.database_query_ms) |> Enum.sum() |> div(length(metrics_list))
 
       %{
         page_load: calculate_heat_value(avg_page_load, @performance_thresholds.page_load_ms),
@@ -493,11 +534,16 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
 
   defp calculate_heat_value(current, threshold) do
     ratio = current / threshold
+
     cond do
-      ratio <= 0.7 -> "cool"      # Well below threshold
-      ratio <= 0.9 -> "warm"      # Close to threshold
-      ratio <= 1.1 -> "hot"       # At or slightly above threshold
-      true -> "critical"          # Well above threshold
+      # Well below threshold
+      ratio <= 0.7 -> "cool"
+      # Close to threshold
+      ratio <= 0.9 -> "warm"
+      # At or slightly above threshold
+      ratio <= 1.1 -> "hot"
+      # Well above threshold
+      true -> "critical"
     end
   end
 
@@ -505,8 +551,7 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
     case enforcement_level do
       :emergency ->
         # Block operations and force optimization
-        socket
-        |> put_flash(:error, "🚨 EMERGENCY: Performance critical - operations blocked")
+        put_flash(socket, :error, "🚨 EMERGENCY: Performance critical - operations blocked")
 
       :critical ->
         # Trigger auto-optimization
@@ -530,8 +575,7 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
         end
 
       :warning ->
-        socket
-        |> put_flash(:info, "⚠️ Performance degradation detected - monitoring closely")
+        put_flash(socket, :info, "⚠️ Performance degradation detected - monitoring closely")
 
       :optimal ->
         socket
@@ -545,14 +589,15 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
       2000 -> :ok
     end
 
-    improvement = case component do
-      :ets_cache -> 25.0
-      :database -> 30.0
-      :redis_sessions -> 40.0
-      :memory -> 20.0
-      :osint_tools -> 35.0
-      _ -> 15.0
-    end
+    improvement =
+      case component do
+        :ets_cache -> 25.0
+        :database -> 30.0
+        :redis_sessions -> 40.0
+        :memory -> 20.0
+        :osint_tools -> 35.0
+        _ -> 15.0
+      end
 
     %{
       component: component,
@@ -593,7 +638,7 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
       1500 -> :ok
     end
 
-    optimization_targets = violations |> Enum.map(&(&1.type)) |> Enum.uniq()
+    optimization_targets = violations |> Enum.map(& &1.type) |> Enum.uniq()
 
     %{
       component: :auto,
@@ -649,6 +694,7 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
       "bg-green-900 text-green-300"
     else
       ratio = current / threshold
+
       cond do
         ratio <= 1.2 -> "bg-yellow-900 text-yellow-300"
         ratio <= 1.5 -> "bg-orange-900 text-orange-300"
@@ -662,6 +708,7 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
       "OK"
     else
       ratio = current / threshold
+
       cond do
         ratio <= 1.2 -> "WARNING"
         ratio <= 1.5 -> "CRITICAL"

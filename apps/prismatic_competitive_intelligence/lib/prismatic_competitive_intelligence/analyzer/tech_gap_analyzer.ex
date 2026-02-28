@@ -190,7 +190,11 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer.TechGapAnalyzer do
         amazon: 32,
         crowdstrike: 28
       },
-      talent_acquisition_strategies: [:university_partnerships, :startup_acquihires, :competitive_poaching]
+      talent_acquisition_strategies: [
+        :university_partnerships,
+        :startup_acquihires,
+        :competitive_poaching
+      ]
     }
   end
 
@@ -269,8 +273,18 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer.TechGapAnalyzer do
       average_acquisition_size: "$250M",
       strategic_rationales: [:capability_acquisition, :talent_acquisition, :market_expansion],
       recent_notable_deals: [
-        %{acquirer: :crowdstrike, target: "AI Startup", value: "$400M", rationale: :ai_capabilities},
-        %{acquirer: :palo_alto, target: "Cloud Security", value: "$600M", rationale: :platform_expansion}
+        %{
+          acquirer: :crowdstrike,
+          target: "AI Startup",
+          value: "$400M",
+          rationale: :ai_capabilities
+        },
+        %{
+          acquirer: :palo_alto,
+          target: "Cloud Security",
+          value: "$600M",
+          rationale: :platform_expansion
+        }
       ]
     }
   end

@@ -11,8 +11,8 @@ defmodule PrismaticWeb.Contexts.GlossaryContextComprehensiveTest do
 
   import ExUnit.CaptureLog
 
-  alias PrismaticWeb.Contexts.GlossaryContext
   alias Prismatic.Glossary.GlossaryIndexer
+  alias PrismaticWeb.Contexts.GlossaryContext
 
   @moduletag :integration
 
@@ -56,14 +56,15 @@ defmodule PrismaticWeb.Contexts.GlossaryContextComprehensiveTest do
     test "filters by both domain and complexity" do
       setup_sample_terms()
 
-      filtered = GlossaryContext.list_glossary_terms(
-        domain: "elixir",
-        complexity: "advanced"
-      )
+      filtered =
+        GlossaryContext.list_glossary_terms(
+          domain: "elixir",
+          complexity: "advanced"
+        )
 
       assert Enum.all?(filtered, fn term ->
-        term.domain == "elixir" and term.complexity == "advanced"
-      end)
+               term.domain == "elixir" and term.complexity == "advanced"
+             end)
     end
 
     test "applies limit when specified" do
@@ -93,10 +94,11 @@ defmodule PrismaticWeb.Contexts.GlossaryContextComprehensiveTest do
 
     test "gracefully handles Meilisearch errors" do
       # Mock a failure scenario
-      log = capture_log(fn ->
-        terms = GlossaryContext.list_glossary_terms()
-        assert is_list(terms)
-      end)
+      log =
+        capture_log(fn ->
+          terms = GlossaryContext.list_glossary_terms()
+          assert is_list(terms)
+        end)
 
       # Should not crash even if backend fails
       refute log =~ "crash"
@@ -214,19 +216,22 @@ defmodule PrismaticWeb.Contexts.GlossaryContextComprehensiveTest do
       results = GlossaryContext.search_glossary_terms("concurrent")
 
       assert length(results) > 0
+
       assert Enum.any?(results, fn term ->
-        String.downcase(term.description) =~ "concurrent"
-      end)
+               String.downcase(term.description) =~ "concurrent"
+             end)
     end
 
     test "handles typos with tolerance" do
       setup_sample_terms()
 
       # Test if search is tolerant of typos
-      results = GlossaryContext.search_glossary_terms("supervison")  # missing 'i'
+      # missing 'i'
+      results = GlossaryContext.search_glossary_terms("supervison")
 
       # Meilisearch should find "supervision" terms despite typo
-      assert length(results) >= 0  # May or may not find matches based on index
+      # May or may not find matches based on index
+      assert length(results) >= 0
     end
 
     test "searches are case-insensitive" do
@@ -352,10 +357,11 @@ defmodule PrismaticWeb.Contexts.GlossaryContextComprehensiveTest do
 
   describe "seed_glossary_terms/0" do
     test "triggers term indexing successfully" do
-      log = capture_log(fn ->
-        result = GlossaryContext.seed_glossary_terms()
-        assert result == :ok
-      end)
+      log =
+        capture_log(fn ->
+          result = GlossaryContext.seed_glossary_terms()
+          assert result == :ok
+        end)
 
       # Should not contain error messages
       refute log =~ "error"
@@ -464,12 +470,12 @@ defmodule PrismaticWeb.Contexts.GlossaryContextComprehensiveTest do
     test "handles multiple simultaneous reads" do
       setup_sample_terms()
 
-      tasks = 1..10
-      |> Enum.map(fn _ ->
-        Task.async(fn ->
-          GlossaryContext.list_glossary_terms()
+      tasks =
+        Enum.map(1..10, fn _ ->
+          Task.async(fn ->
+            GlossaryContext.list_glossary_terms()
+          end)
         end)
-      end)
 
       results = Enum.map(tasks, &Task.await/1)
 
@@ -483,12 +489,12 @@ defmodule PrismaticWeb.Contexts.GlossaryContextComprehensiveTest do
 
       search_terms = ["actor", "supervision", "genserver", "elixir"]
 
-      tasks = search_terms
-      |> Enum.map(fn term ->
-        Task.async(fn ->
-          GlossaryContext.search_glossary_terms(term)
+      tasks =
+        Enum.map(search_terms, fn term ->
+          Task.async(fn ->
+            GlossaryContext.search_glossary_terms(term)
+          end)
         end)
-      end)
 
       results = Enum.map(tasks, &Task.await/1)
 
@@ -511,9 +517,10 @@ defmodule PrismaticWeb.Contexts.GlossaryContextComprehensiveTest do
 
       # All operations should succeed
       assert length(results) == 4
+
       assert Enum.all?(results, fn result ->
-        is_list(result) or is_integer(result) or is_map(result)
-      end)
+               is_list(result) or is_integer(result) or is_map(result)
+             end)
     end
   end
 
@@ -634,7 +641,8 @@ defmodule PrismaticWeb.Contexts.GlossaryContextComprehensiveTest do
       "domain" => "test",
       "complexity" => "beginner",
       "tags" => [],
-      "related_terms" => "not-a-list",  # This should be a list
+      # This should be a list
+      "related_terms" => "not-a-list",
       "content_length" => 100
     }
 
@@ -671,13 +679,11 @@ defmodule PrismaticWeb.Contexts.GlossaryContextComprehensiveTest do
     :timer.sleep(100)
   end
 
+  # This would clear the Meilisearch index
+  # Implementation depends on how GlossaryIndexer works
   defp clear_glossary_index do
-    # This would clear the Meilisearch index
-    # Implementation depends on how GlossaryIndexer works
-    try do
-      GlossaryIndexer.clear_index()
-    rescue
-      _ -> :ok
-    end
+    GlossaryIndexer.clear_index()
+  rescue
+    _ -> :ok
   end
 end

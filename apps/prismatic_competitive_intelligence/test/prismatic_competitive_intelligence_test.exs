@@ -163,11 +163,15 @@ defmodule PrismaticCompetitiveIntelligenceTest do
       assert length(weaknesses.weaknesses) > 0
 
       # Synthesize market intelligence
-      assert {:ok, intelligence} = PrismaticCompetitiveIntelligence.synthesize_market_intelligence()
+      assert {:ok, intelligence} =
+               PrismaticCompetitiveIntelligence.synthesize_market_intelligence()
+
       assert Map.has_key?(intelligence, :opportunities)
 
       # Generate comprehensive report
-      assert {:ok, report} = PrismaticCompetitiveIntelligence.generate_report(%{type: :comprehensive})
+      assert {:ok, report} =
+               PrismaticCompetitiveIntelligence.generate_report(%{type: :comprehensive})
+
       assert Map.has_key?(report, :executive_summary)
 
       # Get dashboard data

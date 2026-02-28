@@ -26,7 +26,7 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
 
   require Logger
 
-  @compile {:no_warn_undefined, [PrismaticOsintCore.ToolRegistry]}
+  @compile {:no_warn_undefined, [ToolRegistry]}
 
   @impl true
   def mount(_params, _session, socket) when socket.assigns.live_action == :index_redirect do
@@ -268,8 +268,10 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
     # SEO metadata for main OSINT tools page
     seo_data = %{
       title: "OSINT Tools - 127+ Intelligence Sources | Prismatic Platform",
-      description: "Comprehensive collection of 127+ OSINT intelligence tools including Czech Republic sources, global databases, sanctions screening, and professional investigation resources.",
-      keywords: "OSINT, intelligence tools, investigation, Czech Republic, ARES, global intelligence, sanctions screening, business registry, court records",
+      description:
+        "Comprehensive collection of 127+ OSINT intelligence tools including Czech Republic sources, global databases, sanctions screening, and professional investigation resources.",
+      keywords:
+        "OSINT, intelligence tools, investigation, Czech Republic, ARES, global intelligence, sanctions screening, business registry, court records",
       canonical_url: "/osint/tools",
       breadcrumbs: [
         %{name: "Home", url: "/"},
@@ -290,7 +292,8 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
       "@context" => "https://schema.org",
       "@type" => "CollectionPage",
       "name" => "OSINT Intelligence Tools",
-      "description" => "Professional OSINT intelligence tools for investigators, researchers, and security professionals",
+      "description" =>
+        "Professional OSINT intelligence tools for investigators, researchers, and security professionals",
       "mainEntity" => %{
         "@type" => "ItemList",
         "numberOfItems" => Map.get(statistics, :total_tools, 127),

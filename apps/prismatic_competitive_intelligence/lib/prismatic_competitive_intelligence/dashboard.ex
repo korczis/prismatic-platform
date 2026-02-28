@@ -32,7 +32,6 @@ defmodule PrismaticCompetitiveIntelligence.Dashboard do
          {:ok, competitive_threats} <- get_competitive_threats(),
          {:ok, opportunities} <- get_strategic_opportunities(),
          {:ok, kpis} <- get_executive_kpis() do
-
       dashboard_data = %{
         timestamp: DateTime.utc_now(),
         monitoring_status: monitoring_status,
@@ -66,16 +65,17 @@ defmodule PrismaticCompetitiveIntelligence.Dashboard do
     max_alerts = Map.get(opts, :max_alerts, 20)
 
     # Collect alerts from various sources
-    alerts = [
-      create_competitive_move_alerts(),
-      create_market_shift_alerts(),
-      create_threat_level_alerts(),
-      create_opportunity_alerts()
-    ]
-    |> List.flatten()
-    |> filter_by_priority(priority_threshold)
-    |> sort_by_urgency()
-    |> Enum.take(max_alerts)
+    alerts =
+      [
+        create_competitive_move_alerts(),
+        create_market_shift_alerts(),
+        create_threat_level_alerts(),
+        create_opportunity_alerts()
+      ]
+      |> List.flatten()
+      |> filter_by_priority(priority_threshold)
+      |> sort_by_urgency()
+      |> Enum.take(max_alerts)
 
     {:ok, alerts}
   end
@@ -183,9 +183,11 @@ defmodule PrismaticCompetitiveIntelligence.Dashboard do
           vendor_coverage: calculate_vendor_coverage(status.active_monitors),
           alert_pipeline_status: :operational
         }
+
         {:ok, enhanced_status}
 
-      error -> error
+      error ->
+        error
     end
   end
 
@@ -331,7 +333,8 @@ defmodule PrismaticCompetitiveIntelligence.Dashboard do
 
     Enum.sort_by(alerts, fn alert ->
       urgency_index = Enum.find_index(urgency_order, &(&1 == alert.urgency)) || 0
-      -urgency_index  # Negative for descending order
+      # Negative for descending order
+      -urgency_index
     end)
   end
 
@@ -364,8 +367,9 @@ defmodule PrismaticCompetitiveIntelligence.Dashboard do
   end
 
   defp calculate_vendor_coverage(active_monitors) do
-    total_major_vendors = 15  # Total number of major cybersecurity vendors
-    coverage_percentage = (length(active_monitors) / total_major_vendors) * 100
+    # Total number of major cybersecurity vendors
+    total_major_vendors = 15
+    coverage_percentage = length(active_monitors) / total_major_vendors * 100
 
     %{
       monitored_vendors: length(active_monitors),

@@ -60,8 +60,6 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
     "prismatic_agents"
   ]
 
-
-
   def execute(apps, opts) do
     Logger.info("🌐 End-to-End Testing - Complete User Workflows")
 
@@ -72,11 +70,13 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
 
     results =
       e2e_apps
-      |> execute_e2e_tests_sequential(opts)  # Sequential for resource management
+      # Sequential for resource management
+      |> execute_e2e_tests_sequential(opts)
       |> validate_e2e_coverage()
       |> generate_e2e_report()
 
-    duration = System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
+    duration =
+      System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
 
     %{
       type: :end_to_end,
@@ -100,7 +100,7 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
 
   defp is_priority_app?(app) do
     app in @priority_apps ||
-    String.contains?(app, ["web", "api", "osint", "agents"])
+      String.contains?(app, ["web", "api", "osint", "agents"])
   end
 
   defp has_e2e_tests?(app) do
@@ -152,11 +152,12 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
     existing_tests = discover_app_e2e_tests(app)
 
     # Generate missing E2E tests for critical apps
-    generated_tests = if is_priority_app?(app) && Enum.empty?(existing_tests) do
-      generate_e2e_tests_for_app(app)
-    else
-      []
-    end
+    generated_tests =
+      if is_priority_app?(app) && Enum.empty?(existing_tests) do
+        generate_e2e_tests_for_app(app)
+      else
+        []
+      end
 
     all_tests = existing_tests ++ generated_tests
 
@@ -360,7 +361,9 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
         cleanup_e2e_environment(test_suite, app)
 
         journey_results = extract_journey_results(result)
-        duration = System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
+
+        duration =
+          System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
 
         %{
           name: test_suite.name,
@@ -375,6 +378,7 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
         }
       else
         Logger.error("E2E environment setup failed for #{test_suite.name}")
+
         %{
           name: test_suite.name,
           app: app,
@@ -382,7 +386,6 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
           success: false
         }
       end
-
     rescue
       error ->
         Logger.error("E2E test suite failed: #{inspect(error)}")
@@ -563,10 +566,30 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
   defp simulate_user_navigation_test do
     %{
       journeys: [
-        %{name: "landing_to_dashboard", passed: true, duration_ms: 234, details: "Navigation successful"},
-        %{name: "liveview_updates", passed: true, duration_ms: 89, details: "Real-time updates working"},
-        %{name: "form_submission", passed: true, duration_ms: 456, details: "Form validation passed"},
-        %{name: "error_display", passed: true, duration_ms: 123, details: "Error handling verified"}
+        %{
+          name: "landing_to_dashboard",
+          passed: true,
+          duration_ms: 234,
+          details: "Navigation successful"
+        },
+        %{
+          name: "liveview_updates",
+          passed: true,
+          duration_ms: 89,
+          details: "Real-time updates working"
+        },
+        %{
+          name: "form_submission",
+          passed: true,
+          duration_ms: 456,
+          details: "Form validation passed"
+        },
+        %{
+          name: "error_display",
+          passed: true,
+          duration_ms: 123,
+          details: "Error handling verified"
+        }
       ]
     }
   end
@@ -574,10 +597,30 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
   defp simulate_api_workflow_test do
     %{
       journeys: [
-        %{name: "authentication_flow", passed: true, duration_ms: 167, details: "Token auth successful"},
-        %{name: "osint_api_call", passed: true, duration_ms: 2134, details: "OSINT data retrieved"},
-        %{name: "batch_operations", passed: true, duration_ms: 3456, details: "Batch processing completed"},
-        %{name: "rate_limiting", passed: true, duration_ms: 5678, details: "Rate limit handling verified"}
+        %{
+          name: "authentication_flow",
+          passed: true,
+          duration_ms: 167,
+          details: "Token auth successful"
+        },
+        %{
+          name: "osint_api_call",
+          passed: true,
+          duration_ms: 2134,
+          details: "OSINT data retrieved"
+        },
+        %{
+          name: "batch_operations",
+          passed: true,
+          duration_ms: 3456,
+          details: "Batch processing completed"
+        },
+        %{
+          name: "rate_limiting",
+          passed: true,
+          duration_ms: 5678,
+          details: "Rate limit handling verified"
+        }
       ]
     }
   end
@@ -585,10 +628,30 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
   defp simulate_osint_workflow_test do
     %{
       journeys: [
-        %{name: "email_osint_collection", passed: true, duration_ms: 4567, details: "Email data collected"},
-        %{name: "progress_tracking", passed: true, duration_ms: 234, details: "Progress updates working"},
-        %{name: "report_generation", passed: true, duration_ms: 1234, details: "Report generated"},
-        %{name: "session_persistence", passed: true, duration_ms: 89, details: "Session data maintained"}
+        %{
+          name: "email_osint_collection",
+          passed: true,
+          duration_ms: 4567,
+          details: "Email data collected"
+        },
+        %{
+          name: "progress_tracking",
+          passed: true,
+          duration_ms: 234,
+          details: "Progress updates working"
+        },
+        %{
+          name: "report_generation",
+          passed: true,
+          duration_ms: 1234,
+          details: "Report generated"
+        },
+        %{
+          name: "session_persistence",
+          passed: true,
+          duration_ms: 89,
+          details: "Session data maintained"
+        }
       ]
     }
   end
@@ -596,10 +659,30 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
   defp simulate_email_investigation_test do
     %{
       journeys: [
-        %{name: "email_validation", passed: true, duration_ms: 45, details: "Email format validated"},
-        %{name: "multi_source_collection", passed: true, duration_ms: 6789, details: "Multiple sources queried"},
-        %{name: "evidence_aggregation", passed: true, duration_ms: 1567, details: "Evidence synthesized"},
-        %{name: "case_management", passed: true, duration_ms: 234, details: "Investigation case created"}
+        %{
+          name: "email_validation",
+          passed: true,
+          duration_ms: 45,
+          details: "Email format validated"
+        },
+        %{
+          name: "multi_source_collection",
+          passed: true,
+          duration_ms: 6789,
+          details: "Multiple sources queried"
+        },
+        %{
+          name: "evidence_aggregation",
+          passed: true,
+          duration_ms: 1567,
+          details: "Evidence synthesized"
+        },
+        %{
+          name: "case_management",
+          passed: true,
+          duration_ms: 234,
+          details: "Investigation case created"
+        }
       ]
     }
   end
@@ -607,10 +690,30 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
   defp simulate_business_intelligence_test do
     %{
       journeys: [
-        %{name: "ico_lookup", passed: true, duration_ms: 1234, details: "IČO successfully looked up"},
-        %{name: "entity_discovery", passed: true, duration_ms: 2345, details: "Related entities found"},
-        %{name: "risk_assessment", passed: true, duration_ms: 1567, details: "Risk score calculated"},
-        %{name: "compliance_check", passed: true, duration_ms: 890, details: "Compliance verified"}
+        %{
+          name: "ico_lookup",
+          passed: true,
+          duration_ms: 1234,
+          details: "IČO successfully looked up"
+        },
+        %{
+          name: "entity_discovery",
+          passed: true,
+          duration_ms: 2345,
+          details: "Related entities found"
+        },
+        %{
+          name: "risk_assessment",
+          passed: true,
+          duration_ms: 1567,
+          details: "Risk score calculated"
+        },
+        %{
+          name: "compliance_check",
+          passed: true,
+          duration_ms: 890,
+          details: "Compliance verified"
+        }
       ]
     }
   end
@@ -618,9 +721,24 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
   defp simulate_multi_backend_test do
     %{
       journeys: [
-        %{name: "write_replication", passed: true, duration_ms: 345, details: "Data replicated across backends"},
-        %{name: "cache_performance", passed: true, duration_ms: 23, details: "Cache hit successful"},
-        %{name: "cache_miss_recovery", passed: true, duration_ms: 156, details: "Cache miss handled"},
+        %{
+          name: "write_replication",
+          passed: true,
+          duration_ms: 345,
+          details: "Data replicated across backends"
+        },
+        %{
+          name: "cache_performance",
+          passed: true,
+          duration_ms: 23,
+          details: "Cache hit successful"
+        },
+        %{
+          name: "cache_miss_recovery",
+          passed: true,
+          duration_ms: 156,
+          details: "Cache miss handled"
+        },
         %{name: "data_migration", passed: true, duration_ms: 5678, details: "Migration completed"}
       ]
     }
@@ -629,10 +747,30 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
   defp simulate_agent_deployment_test do
     %{
       journeys: [
-        %{name: "agent_upload", passed: true, duration_ms: 567, details: "Agent uploaded successfully"},
-        %{name: "agent_execution", passed: true, duration_ms: 2345, details: "Agent executed task"},
-        %{name: "performance_monitoring", passed: true, duration_ms: 123, details: "Metrics collected"},
-        %{name: "failure_recovery", passed: true, duration_ms: 678, details: "Recovery successful"}
+        %{
+          name: "agent_upload",
+          passed: true,
+          duration_ms: 567,
+          details: "Agent uploaded successfully"
+        },
+        %{
+          name: "agent_execution",
+          passed: true,
+          duration_ms: 2345,
+          details: "Agent executed task"
+        },
+        %{
+          name: "performance_monitoring",
+          passed: true,
+          duration_ms: 123,
+          details: "Metrics collected"
+        },
+        %{
+          name: "failure_recovery",
+          passed: true,
+          duration_ms: 678,
+          details: "Recovery successful"
+        }
       ]
     }
   end
@@ -640,10 +778,30 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
   defp simulate_performance_journey_test do
     %{
       journeys: [
-        %{name: "page_load_performance", passed: true, duration_ms: 198, details: "Page loaded in 198ms"},
-        %{name: "liveview_mount_performance", passed: true, duration_ms: 134, details: "LiveView mounted in 134ms"},
-        %{name: "large_dataset_rendering", passed: true, duration_ms: 456, details: "Large data rendered in 456ms"},
-        %{name: "concurrent_user_performance", passed: true, duration_ms: 234, details: "10 concurrent users handled"}
+        %{
+          name: "page_load_performance",
+          passed: true,
+          duration_ms: 198,
+          details: "Page loaded in 198ms"
+        },
+        %{
+          name: "liveview_mount_performance",
+          passed: true,
+          duration_ms: 134,
+          details: "LiveView mounted in 134ms"
+        },
+        %{
+          name: "large_dataset_rendering",
+          passed: true,
+          duration_ms: 456,
+          details: "Large data rendered in 456ms"
+        },
+        %{
+          name: "concurrent_user_performance",
+          passed: true,
+          duration_ms: 234,
+          details: "10 concurrent users handled"
+        }
       ]
     }
   end
@@ -651,10 +809,30 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
   defp simulate_external_integration_test do
     %{
       journeys: [
-        %{name: "czech_registry_integration", passed: true, duration_ms: 1234, details: "Registry API successful"},
-        %{name: "llm_provider_integration", passed: true, duration_ms: 2345, details: "LLM response received"},
-        %{name: "meilisearch_integration", passed: true, duration_ms: 456, details: "Search indexed and queried"},
-        %{name: "circuit_breaker_fallback", passed: true, duration_ms: 123, details: "Fallback activated"}
+        %{
+          name: "czech_registry_integration",
+          passed: true,
+          duration_ms: 1234,
+          details: "Registry API successful"
+        },
+        %{
+          name: "llm_provider_integration",
+          passed: true,
+          duration_ms: 2345,
+          details: "LLM response received"
+        },
+        %{
+          name: "meilisearch_integration",
+          passed: true,
+          duration_ms: 456,
+          details: "Search indexed and queried"
+        },
+        %{
+          name: "circuit_breaker_fallback",
+          passed: true,
+          duration_ms: 123,
+          details: "Fallback activated"
+        }
       ]
     }
   end
@@ -662,8 +840,18 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
   defp simulate_general_journey_test do
     %{
       journeys: [
-        %{name: "general_journey_1", passed: true, duration_ms: 123, details: "General journey completed"},
-        %{name: "general_journey_2", passed: true, duration_ms: 456, details: "Journey successful"}
+        %{
+          name: "general_journey_1",
+          passed: true,
+          duration_ms: 123,
+          details: "General journey completed"
+        },
+        %{
+          name: "general_journey_2",
+          passed: true,
+          duration_ms: 456,
+          details: "Journey successful"
+        }
       ]
     }
   end
@@ -709,9 +897,10 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
     if Enum.empty?(app_results) do
       100.0
     else
-      total_coverage = app_results
-      |> Enum.map(& &1.coverage)
-      |> Enum.sum()
+      total_coverage =
+        app_results
+        |> Enum.map(& &1.coverage)
+        |> Enum.sum()
 
       total_coverage / length(app_results)
     end
@@ -725,7 +914,7 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
       passed_journeys = Enum.sum(Enum.map(test_results, & &1.journeys_passed))
 
       if total_journeys > 0 do
-        (passed_journeys / total_journeys) * 100.0
+        passed_journeys / total_journeys * 100.0
       else
         100.0
       end

@@ -434,11 +434,13 @@ defmodule Prismatic.Database.ConnectionPoolOptimizer do
   end
 
   defp calculate_average_wait_time([]), do: 0.0
+
   defp calculate_average_wait_time(times) do
     Enum.sum(times) / length(times)
   end
 
   defp calculate_percentile([], _percentile), do: 0.0
+
   defp calculate_percentile(values, percentile) when is_number(percentile) do
     sorted = Enum.sort(values)
     count = length(sorted)

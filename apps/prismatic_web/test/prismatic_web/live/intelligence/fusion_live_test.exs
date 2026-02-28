@@ -1,5 +1,6 @@
 defmodule PrismaticWeb.Intelligence.FusionLiveTest do
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   @moduletag :integration
@@ -61,7 +62,7 @@ defmodule PrismaticWeb.Intelligence.FusionLiveTest do
     test "shows reset workflow button", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/intelligence/fusion")
 
-      assert view |> has_element?("button[phx-click='reset_workflow']")
+      assert has_element?(view, "button[phx-click='reset_workflow']")
     end
 
     test "validates entity form submission", %{conn: conn} do

@@ -61,10 +61,12 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
   alias Prismatic.Intelligence.Fusion.WorkflowState
 
   # Configuration
-  @session_timeout_ms 30 * 60 * 1000  # 30 minutes
+  # 30 minutes
+  @session_timeout_ms 30 * 60 * 1000
   @max_retry_attempts 3
   @retry_backoff_base_ms 1_000
-  @cleanup_interval_ms 5 * 60 * 1000   # 5 minutes
+  # 5 minutes
+  @cleanup_interval_ms 5 * 60 * 1000
 
   # Valid state transitions
   @valid_transitions %{
@@ -91,29 +93,30 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
 
   @type session_id :: String.t()
   @type entity_type :: :email | :domain | :ip | :ico | :phone | :person
-  @type workflow_type :: :comprehensive_investigation | :czech_company_investigation | :domain_investigation
+  @type workflow_type ::
+          :comprehensive_investigation | :czech_company_investigation | :domain_investigation
   @type session_status :: :active | :completed | :failed | :terminated
 
   @type session_params :: %{
-    target_entity: String.t(),
-    entity_type: entity_type(),
-    user_id: String.t(),
-    workflow_type: workflow_type(),
-    options: map()
-  }
+          target_entity: String.t(),
+          entity_type: entity_type(),
+          user_id: String.t(),
+          workflow_type: workflow_type(),
+          options: map()
+        }
 
   @type session :: %{
-    session_id: session_id(),
-    target_entity: String.t(),
-    entity_type: entity_type(),
-    user_id: String.t(),
-    workflow_type: workflow_type(),
-    status: session_status(),
-    workflow_state: WorkflowState.t(),
-    created_at: DateTime.t(),
-    updated_at: DateTime.t(),
-    options: map()
-  }
+          session_id: session_id(),
+          target_entity: String.t(),
+          entity_type: entity_type(),
+          user_id: String.t(),
+          workflow_type: workflow_type(),
+          status: session_status(),
+          workflow_state: WorkflowState.t(),
+          created_at: DateTime.t(),
+          updated_at: DateTime.t(),
+          options: map()
+        }
 
   # ============================================================================
   # Public API
@@ -188,7 +191,7 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
   - `{:error, :session_not_found}` - Session does not exist
   """
   @spec update_session_state(session_id(), WorkflowState.phase(), map()) ::
-    {:ok, session()} | {:error, term()}
+          {:ok, session()} | {:error, term()}
   def update_session_state(session_id, new_phase, metadata \\ %{}) do
     GenServer.call(__MODULE__, {:update_session_state, session_id, new_phase, metadata}, 15_000)
   end
@@ -308,17 +311,18 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
     cleanup_timer = Process.send_after(self(), :cleanup_expired_sessions, @cleanup_interval_ms)
 
     # Setup telemetry
-    telemetry_ref = :telemetry.attach_many(
-      "session_coordinator_telemetry",
-      [
-        [:prismatic, :intelligence_fusion, :session, :created],
-        [:prismatic, :intelligence_fusion, :session, :completed],
-        [:prismatic, :intelligence_fusion, :session, :failed],
-        [:prismatic, :intelligence_fusion, :workflow_state, :transitioned]
-      ],
-      &__MODULE__.handle_telemetry/4,
-      nil
-    )
+    telemetry_ref =
+      :telemetry.attach_many(
+        "session_coordinator_telemetry",
+        [
+          [:prismatic, :intelligence_fusion, :session, :created],
+          [:prismatic, :intelligence_fusion, :session, :completed],
+          [:prismatic, :intelligence_fusion, :session, :failed],
+          [:prismatic, :intelligence_fusion, :workflow_state, :transitioned]
+        ],
+        &__MODULE__.handle_telemetry/4,
+        nil
+      )
 
     state = %__MODULE__{
       sessions: %{},
@@ -373,7 +377,9 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
           }
         )
 
-        Logger.info("[SessionCoordinator] Created session #{session_id} for #{session.target_entity}")
+        Logger.info(
+          "[SessionCoordinator] Created session #{session_id} for #{session.target_entity}"
+        )
 
         {:reply, {:ok, session_id}, %{state | sessions: new_sessions}}
 
@@ -402,11 +408,12 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
 
         case validate_state_transition(current_phase, new_phase) do
           :ok ->
-            updated_workflow_state = WorkflowState.transition_to(
-              session.workflow_state,
-              new_phase,
-              metadata
-            )
+            updated_workflow_state =
+              WorkflowState.transition_to(
+                session.workflow_state,
+                new_phase,
+                metadata
+              )
 
             updated_session = %{
               session
@@ -434,7 +441,9 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
               }
             )
 
-            Logger.info("[SessionCoordinator] Session #{session_id} transitioned #{current_phase} → #{new_phase}")
+            Logger.info(
+              "[SessionCoordinator] Session #{session_id} transitioned #{current_phase} → #{new_phase}"
+            )
 
             # Handle phase-specific logic
             handle_phase_transition(updated_session, current_phase, new_phase)
@@ -445,6 +454,7 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
             Logger.warning(
               "[SessionCoordinator] Invalid state transition #{current_phase} → #{new_phase}: #{inspect(reason)}"
             )
+
             {:reply, {:error, :invalid_state_transition}, state}
         end
     end
@@ -457,10 +467,11 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
         {:reply, {:error, :session_not_found}, state}
 
       session ->
-        updated_workflow_state = WorkflowState.update_metadata(
-          session.workflow_state,
-          metadata
-        )
+        updated_workflow_state =
+          WorkflowState.update_metadata(
+            session.workflow_state,
+            metadata
+          )
 
         updated_session = %{
           session
@@ -534,21 +545,30 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
   def handle_cast({:start_osint_phase, session_id, osint_params}, state) do
     case Map.get(state.sessions, session_id) do
       nil ->
-        Logger.warning("[SessionCoordinator] OSINT start requested for unknown session: #{session_id}")
+        Logger.warning(
+          "[SessionCoordinator] OSINT start requested for unknown session: #{session_id}"
+        )
+
         {:noreply, state}
 
       session ->
         Logger.info("[SessionCoordinator] Starting OSINT phase for session #{session_id}")
 
         # Update to OSINT collection phase
-        {:ok, _updated_session} = update_session_state(session_id, :osint_collection, %{
-          osint_start_time: DateTime.utc_now() |> DateTime.truncate(:second),
-          osint_params: osint_params
-        })
+        {:ok, _updated_session} =
+          update_session_state(session_id, :osint_collection, %{
+            osint_start_time: DateTime.utc_now() |> DateTime.truncate(:second),
+            osint_params: osint_params
+          })
 
         # Trigger OSINT tools execution (async)
         Task.start(fn ->
-          execute_osint_tools(session_id, session.target_entity, session.entity_type, osint_params)
+          execute_osint_tools(
+            session_id,
+            session.target_entity,
+            session.entity_type,
+            osint_params
+          )
         end)
 
         {:noreply, state}
@@ -652,7 +672,9 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
         {:noreply, state}
 
       _session ->
-        Logger.error("[SessionCoordinator] System error in session #{session_id}: #{inspect(error_event.error)}")
+        Logger.error(
+          "[SessionCoordinator] System error in session #{session_id}: #{inspect(error_event.error)}"
+        )
 
         # Transition to error recovery or failed state
         error_metadata = %{
@@ -676,7 +698,8 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
 
       _session ->
         # Add evidence to session metadata
-        evidence_with_timestamp = Map.put(evidence, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
+        evidence_with_timestamp =
+          Map.put(evidence, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
 
         update_session_metadata(session_id, %{
           evidence: evidence_with_timestamp
@@ -699,7 +722,7 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
       state.sessions
       |> Enum.split_with(fn {_id, session} ->
         DateTime.compare(session.updated_at, cutoff_time) == :lt and
-        session.workflow_state.current_phase not in [:completed, :failed]
+          session.workflow_state.current_phase not in [:completed, :failed]
       end)
 
     # Cleanup expired sessions
@@ -826,24 +849,33 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
 
     try do
       # Execute tools in parallel
-      results = tools
-      |> Task.async_stream(fn tool_name ->
-        execute_single_osint_tool(tool_name, target_entity, entity_type, timeout)
-      end, max_concurrency: 3, timeout: timeout + 5_000)
-      |> Enum.map(fn
-        {:ok, result} -> result
-        {:exit, reason} -> {:error, {:tool_execution_failed, reason}}
-      end)
+      results =
+        tools
+        |> Task.async_stream(
+          fn tool_name ->
+            execute_single_osint_tool(tool_name, target_entity, entity_type, timeout)
+          end,
+          max_concurrency: 3,
+          timeout: timeout + 5_000
+        )
+        |> Enum.map(fn
+          {:ok, result} -> result
+          {:exit, reason} -> {:error, {:tool_execution_failed, reason}}
+        end)
 
       # Collect successful findings
-      findings = Enum.filter(results, &match?({:ok, _}, &1))
-      |> Enum.map(fn {:ok, finding} -> finding end)
+      findings =
+        Enum.filter(results, &match?({:ok, _}, &1))
+        |> Enum.map(fn {:ok, finding} -> finding end)
 
       # Check for errors
-      errors = Enum.filter(results, &match?({:error, _}, &1))
-      |> Enum.map(fn {:error, error} -> error end)
+      errors =
+        Enum.filter(results, &match?({:error, _}, &1))
+        |> Enum.map(fn {:error, error} -> error end)
 
-      Logger.info("[SessionCoordinator] OSINT execution completed: #{length(findings)} findings, #{length(errors)} errors")
+      Logger.info(
+        "[SessionCoordinator] OSINT execution completed: #{length(findings)} findings, #{length(errors)} errors"
+      )
 
       # Publish completion event
       handle_osint_event(%{
@@ -852,7 +884,6 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
         findings: findings,
         errors: errors
       })
-
     rescue
       error ->
         Logger.error("[SessionCoordinator] OSINT execution error: #{inspect(error)}")
@@ -875,46 +906,49 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
 
     case tool_name do
       "email-intelligence-specialist" ->
-        {:ok, %{
-          tool_name: tool_name,
-          data: %{
-            email: target_entity,
-            breach_count: :rand.uniform(5),
-            reputation_score: :rand.uniform() * 0.8 + 0.2
-          },
-          confidence: :rand.uniform() * 0.4 + 0.6,
-          execution_time_ms: :rand.uniform(2000) + 500
-        }}
+        {:ok,
+         %{
+           tool_name: tool_name,
+           data: %{
+             email: target_entity,
+             breach_count: :rand.uniform(5),
+             reputation_score: :rand.uniform() * 0.8 + 0.2
+           },
+           confidence: :rand.uniform() * 0.4 + 0.6,
+           execution_time_ms: :rand.uniform(2000) + 500
+         }}
 
       "osint-engines-specialist" ->
-        {:ok, %{
-          tool_name: tool_name,
-          data: %{
-            social_profiles: :rand.uniform(3),
-            mentions: :rand.uniform(20),
-            associated_domains: [:rand.uniform(5)]
-          },
-          confidence: :rand.uniform() * 0.3 + 0.5,
-          execution_time_ms: :rand.uniform(3000) + 1000
-        }}
+        {:ok,
+         %{
+           tool_name: tool_name,
+           data: %{
+             social_profiles: :rand.uniform(3),
+             mentions: :rand.uniform(20),
+             associated_domains: [:rand.uniform(5)]
+           },
+           confidence: :rand.uniform() * 0.3 + 0.5,
+           execution_time_ms: :rand.uniform(3000) + 1000
+         }}
 
       "czech-business-intelligence-specialist" when entity_type == :ico ->
-        {:ok, %{
-          tool_name: tool_name,
-          data: %{
-            company_name: "Test Company s.r.o.",
-            business_registry_data: %{
-              founded: "2020-01-01",
-              status: "active"
-            },
-            financial_data: %{
-              revenue: :rand.uniform(10_000_000),
-              employees: :rand.uniform(100)
-            }
-          },
-          confidence: :rand.uniform() * 0.2 + 0.8,
-          execution_time_ms: :rand.uniform(5000) + 2000
-        }}
+        {:ok,
+         %{
+           tool_name: tool_name,
+           data: %{
+             company_name: "Test Company s.r.o.",
+             business_registry_data: %{
+               founded: "2020-01-01",
+               status: "active"
+             },
+             financial_data: %{
+               revenue: :rand.uniform(10_000_000),
+               employees: :rand.uniform(100)
+             }
+           },
+           confidence: :rand.uniform() * 0.2 + 0.8,
+           execution_time_ms: :rand.uniform(5000) + 2000
+         }}
 
       _ ->
         {:error, {:unknown_tool, tool_name}}
@@ -933,7 +967,9 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
   end
 
   defp handle_osint_completion(session, findings) do
-    Logger.info("[SessionCoordinator] OSINT collection completed for session #{session.session_id}")
+    Logger.info(
+      "[SessionCoordinator] OSINT collection completed for session #{session.session_id}"
+    )
 
     # Update session with findings
     update_session_state(session.session_id, :dd_processing, %{
@@ -991,7 +1027,6 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
         session_id: session_id,
         entity: entity
       })
-
     rescue
       error ->
         Logger.error("[SessionCoordinator] DD entity creation failed: #{inspect(error)}")
@@ -1007,7 +1042,9 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
   end
 
   defp handle_dd_entity_creation(session, entity) do
-    Logger.info("[SessionCoordinator] DD entity created for session #{session.session_id}: #{entity.id}")
+    Logger.info(
+      "[SessionCoordinator] DD entity created for session #{session.session_id}: #{entity.id}"
+    )
 
     # Update session state
     update_session_state(session.session_id, :academy_generation, %{
@@ -1062,7 +1099,6 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
         session_id: session_id,
         case_info: case_info
       })
-
     rescue
       error ->
         Logger.error("[SessionCoordinator] Academy case generation failed: #{inspect(error)}")
@@ -1078,7 +1114,9 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
   end
 
   defp handle_academy_case_generation(session, case_info) do
-    Logger.info("[SessionCoordinator] Academy case generated for session #{session.session_id}: #{case_info.case_id}")
+    Logger.info(
+      "[SessionCoordinator] Academy case generated for session #{session.session_id}: #{case_info.case_id}"
+    )
 
     # Complete the workflow
     update_session_state(session.session_id, :completed, %{
@@ -1091,7 +1129,9 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
       academy_case: case_info
     })
 
-    Logger.info("[SessionCoordinator] Intelligence fusion workflow completed for session #{session.session_id}")
+    Logger.info(
+      "[SessionCoordinator] Intelligence fusion workflow completed for session #{session.session_id}"
+    )
   end
 
   defp handle_error_with_retry(session, error_type, error_details) do
@@ -1138,10 +1178,12 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
   defp publish_session_event(session_id, event_name, payload) do
     session_topic = "intelligence_fusion:session:#{session_id}"
 
-    message = {event_name, Map.merge(payload, %{
-      session_id: session_id,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-    })}
+    message =
+      {event_name,
+       Map.merge(payload, %{
+         session_id: session_id,
+         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+       })}
 
     Phoenix.PubSub.broadcast(Prismatic.PubSub, session_topic, message)
 
@@ -1230,13 +1272,14 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
   end
 
   defp calculate_estimated_duration(entity) do
-    base_duration = case entity.identifier_type do
-      :email -> 30
-      :domain -> 45
-      :ico -> 60
-      :ip -> 35
-      _ -> 40
-    end
+    base_duration =
+      case entity.identifier_type do
+        :email -> 30
+        :domain -> 45
+        :ico -> 60
+        :ip -> 35
+        _ -> 40
+      end
 
     # Adjust based on complexity
     complexity_factor = Map.get(entity.metadata, :osint_source_count, 1) / 3.0
@@ -1276,7 +1319,10 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
   # Telemetry handler
   @spec handle_telemetry(list(), map(), map(), any()) :: :ok
   def handle_telemetry(event_name, measurements, metadata, _config) do
-    Logger.debug("[SessionCoordinator] Telemetry: #{inspect(event_name)} - #{inspect(measurements)} - #{inspect(metadata)}")
+    Logger.debug(
+      "[SessionCoordinator] Telemetry: #{inspect(event_name)} - #{inspect(measurements)} - #{inspect(metadata)}"
+    )
+
     :ok
   end
 end

@@ -9,9 +9,9 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
   use ExUnit.Case, async: false
   use ExUnitProperties
 
+  alias Prismatic.Glossary.GlossaryIndexer
   alias PrismaticWeb.Contexts.GlossaryContext
   alias PrismaticWeb.GlossaryLive
-  alias Prismatic.Glossary.GlossaryIndexer
 
   @moduletag :property_test
 
@@ -19,16 +19,16 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
 
   def glossary_term_generator do
     gen all(
-      id <- string_alphanumeric(),
-      title <- string_non_empty(),
-      description <- string_non_empty(),
-      domain <- member_of(["elixir", "otp", "search", "web", "database", "security"]),
-      complexity <- member_of(["beginner", "intermediate", "advanced", "expert"]),
-      tags <- list_of(string_alphanumeric(), max_length: 10),
-      content_length <- positive_integer(),
-      weight <- integer(1..100),
-      related_terms <- list_of(string_alphanumeric(), max_length: 5)
-    ) do
+          id <- string_alphanumeric(),
+          title <- string_non_empty(),
+          description <- string_non_empty(),
+          domain <- member_of(["elixir", "otp", "search", "web", "database", "security"]),
+          complexity <- member_of(["beginner", "intermediate", "advanced", "expert"]),
+          tags <- list_of(string_alphanumeric(), max_length: 10),
+          content_length <- positive_integer(),
+          weight <- integer(1..100),
+          related_terms <- list_of(string_alphanumeric(), max_length: 5)
+        ) do
       %{
         "id" => slugify(id),
         "title" => title,
@@ -79,10 +79,10 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
   describe "list_glossary_terms/1 properties" do
     property "always returns a list" do
       check all(
-        domain <- domain_filter_generator(),
-        complexity <- complexity_filter_generator(),
-        max_runs: 50
-      ) do
+              domain <- domain_filter_generator(),
+              complexity <- complexity_filter_generator(),
+              max_runs: 50
+            ) do
         opts = build_filter_opts(domain, complexity)
         result = GlossaryContext.list_glossary_terms(opts)
 
@@ -92,9 +92,9 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
 
     property "filtered results are subset of unfiltered" do
       check all(
-        domain <- member_of(["elixir", "otp", "search"]),
-        max_runs: 20
-      ) do
+              domain <- member_of(["elixir", "otp", "search"]),
+              max_runs: 20
+            ) do
         setup_terms_for_property_test()
 
         all_terms = GlossaryContext.list_glossary_terms()
@@ -105,17 +105,17 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
 
         # All filtered terms should match the filter
         assert Enum.all?(filtered_terms, fn term ->
-          term.domain == domain
-        end)
+                 term.domain == domain
+               end)
       end
     end
 
     property "combining filters narrows results" do
       check all(
-        domain <- member_of(["elixir", "otp"]),
-        complexity <- member_of(["beginner", "advanced"]),
-        max_runs: 20
-      ) do
+              domain <- member_of(["elixir", "otp"]),
+              complexity <- member_of(["beginner", "advanced"]),
+              max_runs: 20
+            ) do
         setup_terms_for_property_test()
 
         domain_only = GlossaryContext.list_glossary_terms(domain: domain)
@@ -128,16 +128,16 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
 
         # All combined results should match both filters
         assert Enum.all?(combined, fn term ->
-          term.domain == domain and term.complexity == complexity
-        end)
+                 term.domain == domain and term.complexity == complexity
+               end)
       end
     end
 
     property "limit option is respected" do
       check all(
-        limit <- integer(1..100),
-        max_runs: 20
-      ) do
+              limit <- integer(1..100),
+              max_runs: 20
+            ) do
         setup_terms_for_property_test()
 
         result = GlossaryContext.list_glossary_terms(limit: limit)
@@ -150,9 +150,9 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
   describe "search_glossary_terms/1 properties" do
     property "always returns a list for any string input" do
       check all(
-        query <- search_query_generator(),
-        max_runs: 100
-      ) do
+              query <- search_query_generator(),
+              max_runs: 100
+            ) do
         result = GlossaryContext.search_glossary_terms(query)
 
         assert is_list(result)
@@ -161,9 +161,9 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
 
     property "empty or nil search returns empty list" do
       check all(
-        empty_query <- member_of(["", "   ", nil]),
-        max_runs: 10
-      ) do
+              empty_query <- member_of(["", "   ", nil]),
+              max_runs: 10
+            ) do
         result = GlossaryContext.search_glossary_terms(empty_query)
 
         assert result == []
@@ -172,9 +172,9 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
 
     property "non-string input returns empty list" do
       check all(
-        invalid_input <- one_of([integer(), float(), list_of(integer()), map_of(atom(:alphanumeric), integer())]),
-        max_runs: 50
-      ) do
+              invalid_input <- one_of([integer(), float(), list_of(integer()), map_of(atom(:alphanumeric), integer())]),
+              max_runs: 50
+            ) do
         result = GlossaryContext.search_glossary_terms(invalid_input)
 
         assert result == []
@@ -183,9 +183,9 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
 
     property "search results contain query terms" do
       check all(
-        query <- string(:alphanumeric, min_length: 3, max_length: 10),
-        max_runs: 30
-      ) do
+              query <- string(:alphanumeric, min_length: 3, max_length: 10),
+              max_runs: 30
+            ) do
         # Skip if query is too short or common
         if String.length(query) >= 3 do
           setup_terms_with_content(query)
@@ -195,9 +195,9 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
           # If we get results, they should be relevant
           if length(results) > 0 do
             assert Enum.any?(results, fn term ->
-              String.downcase(term.title) =~ String.downcase(query) or
-              String.downcase(term.description) =~ String.downcase(query)
-            end)
+                     String.downcase(term.title) =~ String.downcase(query) or
+                       String.downcase(term.description) =~ String.downcase(query)
+                   end)
           end
         end
       end
@@ -205,9 +205,9 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
 
     property "search is case insensitive" do
       check all(
-        base_query <- string(:alphanumeric, min_length: 4, max_length: 8),
-        max_runs: 20
-      ) do
+              base_query <- string(:alphanumeric, min_length: 4, max_length: 8),
+              max_runs: 20
+            ) do
         setup_terms_with_content(base_query)
 
         lowercase_results = GlossaryContext.search_glossary_terms(String.downcase(base_query))
@@ -222,9 +222,9 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
   describe "get_glossary_term_by_slug/1 properties" do
     property "returns consistent results for same input" do
       check all(
-        slug <- string(:alphanumeric, min_length: 1, max_length: 20),
-        max_runs: 50
-      ) do
+              slug <- string(:alphanumeric, min_length: 1, max_length: 20),
+              max_runs: 50
+            ) do
         result1 = GlossaryContext.get_glossary_term_by_slug(slug)
         result2 = GlossaryContext.get_glossary_term_by_slug(slug)
 
@@ -235,9 +235,9 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
 
     property "returns tuple format" do
       check all(
-        slug <- string(:alphanumeric),
-        max_runs: 50
-      ) do
+              slug <- string(:alphanumeric),
+              max_runs: 50
+            ) do
         result = GlossaryContext.get_glossary_term_by_slug(slug)
 
         # Should always return a tuple
@@ -248,6 +248,7 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
           {:ok, term} ->
             assert is_map(term)
             assert Map.has_key?(term, :id)
+
           {:error, :not_found} ->
             assert true
         end
@@ -256,10 +257,10 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
 
     property "whitespace is handled correctly" do
       check all(
-        base_slug <- string(:alphanumeric, min_length: 3),
-        whitespace <- string([?\s, ?\t, ?\n], max_length: 5),
-        max_runs: 30
-      ) do
+              base_slug <- string(:alphanumeric, min_length: 3),
+              whitespace <- string([?\s, ?\t, ?\n], max_length: 5),
+              max_runs: 30
+            ) do
         padded_slug = whitespace <> base_slug <> whitespace
 
         result_padded = GlossaryContext.get_glossary_term_by_slug(padded_slug)
@@ -276,9 +277,9 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
   describe "get_related_terms/1 properties" do
     property "always returns a list" do
       check all(
-        slug <- string(:alphanumeric),
-        max_runs: 50
-      ) do
+              slug <- string(:alphanumeric),
+              max_runs: 50
+            ) do
         result = GlossaryContext.get_related_terms(slug)
 
         assert is_list(result)
@@ -287,15 +288,15 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
 
     property "related terms have valid structure" do
       check all(
-        slug <- string(:alphanumeric, min_length: 3),
-        max_runs: 30
-      ) do
+              slug <- string(:alphanumeric, min_length: 3),
+              max_runs: 30
+            ) do
         result = GlossaryContext.get_related_terms(slug)
 
         # All returned items should be valid term maps
         assert Enum.all?(result, fn term ->
-          is_map(term) and Map.has_key?(term, :id) and Map.has_key?(term, :title)
-        end)
+                 is_map(term) and Map.has_key?(term, :id) and Map.has_key?(term, :title)
+               end)
       end
     end
   end
@@ -320,10 +321,23 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
 
         # Check required assigns exist
         required_assigns = [
-          :page_title, :current_page, :all_terms, :filtered_terms, :terms,
-          :search, :domain_filter, :complexity_filter, :view_mode,
-          :sort_field, :sort_direction, :page, :total_pages, :total_count,
-          :domains, :complexity_levels, :complexity_stats
+          :page_title,
+          :current_page,
+          :all_terms,
+          :filtered_terms,
+          :terms,
+          :search,
+          :domain_filter,
+          :complexity_filter,
+          :view_mode,
+          :sort_field,
+          :sort_direction,
+          :page,
+          :total_pages,
+          :total_count,
+          :domains,
+          :complexity_levels,
+          :complexity_stats
         ]
 
         Enum.each(required_assigns, fn assign ->
@@ -348,9 +362,9 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
   describe "LiveView event handling properties" do
     property "search events don't crash with any string input" do
       check all(
-        search_value <- search_query_generator(),
-        max_runs: 50
-      ) do
+              search_value <- search_query_generator(),
+              max_runs: 50
+            ) do
         socket = create_test_socket()
         {:ok, socket} = GlossaryLive.mount(nil, nil, socket)
 
@@ -364,10 +378,10 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
 
     property "filter events maintain state consistency" do
       check all(
-        domain <- domain_filter_generator(),
-        complexity <- complexity_filter_generator(),
-        max_runs: 30
-      ) do
+              domain <- domain_filter_generator(),
+              complexity <- complexity_filter_generator(),
+              max_runs: 30
+            ) do
         socket = create_test_socket()
         {:ok, socket} = GlossaryLive.mount(nil, nil, socket)
 
@@ -388,9 +402,9 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
 
     property "pagination maintains bounds" do
       check all(
-        page_str <- string(:alphanumeric),
-        max_runs: 50
-      ) do
+              page_str <- string(:alphanumeric),
+              max_runs: 50
+            ) do
         socket = create_test_socket()
         {:ok, socket} = GlossaryLive.mount(nil, nil, socket)
 
@@ -406,9 +420,9 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
 
     property "sort field changes are handled correctly" do
       check all(
-        sort_field <- member_of(["title", "domain", "complexity", "date_updated", "invalid"]),
-        max_runs: 30
-      ) do
+              sort_field <- member_of(["title", "domain", "complexity", "date_updated", "invalid"]),
+              max_runs: 30
+            ) do
         socket = create_test_socket()
         {:ok, socket} = GlossaryLive.mount(nil, nil, socket)
 
@@ -425,9 +439,9 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
   describe "data integrity properties" do
     property "atomization preserves data structure" do
       check all(
-        term_map <- glossary_term_generator(),
-        max_runs: 50
-      ) do
+              term_map <- glossary_term_generator(),
+              max_runs: 50
+            ) do
         # Test the private atomize_term function indirectly
         # by checking that processed terms have correct structure
 
@@ -443,10 +457,10 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
 
     property "pagination math is correct" do
       check all(
-        total_count <- positive_integer(),
-        per_page <- integer(1..100),
-        max_runs: 50
-      ) do
+              total_count <- positive_integer(),
+              per_page <- integer(1..100),
+              max_runs: 50
+            ) do
         # Test pagination calculation
         total_pages = max(ceil(total_count / per_page), 1)
 
@@ -460,17 +474,18 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
   describe "error handling properties" do
     property "graceful degradation with backend failures" do
       check all(
-        query <- search_query_generator(),
-        max_runs: 20
-      ) do
+              query <- search_query_generator(),
+              max_runs: 20
+            ) do
         # Test that functions don't crash even if backend is unavailable
         # This might require mocking, but basic test is that no exception is raised
 
-        result = try do
-          GlossaryContext.search_glossary_terms(query)
-        rescue
-          _ -> []
-        end
+        result =
+          try do
+            GlossaryContext.search_glossary_terms(query)
+          rescue
+            _ -> []
+          end
 
         assert is_list(result)
       end
@@ -577,7 +592,7 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
       assigns: %{},
       endpoint: PrismaticWeb.Endpoint,
       router: PrismaticWeb.Router,
-      view: PrismaticWeb.GlossaryLive
+      view: GlossaryLive
     }
   end
 

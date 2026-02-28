@@ -68,21 +68,21 @@ defmodule PrismaticAiRouter.Analytics do
   ]
 
   @type analytics_request :: %{
-    type: atom(),
-    time_range: atom(),
-    include_trends: boolean(),
-    include_predictions: boolean(),
-    filters: map()
-  }
+          type: atom(),
+          time_range: atom(),
+          include_trends: boolean(),
+          include_predictions: boolean(),
+          filters: map()
+        }
 
   @type analytics_result :: %{
-    summary: map(),
-    performance: map(),
-    cost_analysis: map(),
-    trends: map(),
-    predictions: map(),
-    metadata: map()
-  }
+          summary: map(),
+          performance: map(),
+          cost_analysis: map(),
+          trends: map(),
+          predictions: map(),
+          metadata: map()
+        }
 
   # Client API
 
@@ -210,7 +210,8 @@ defmodule PrismaticAiRouter.Analytics do
         min_quality_threshold: 0.85
       )
   """
-  @spec get_cost_optimization_recommendations(pid(), keyword()) :: {:ok, [map()]} | {:error, term()}
+  @spec get_cost_optimization_recommendations(pid(), keyword()) ::
+          {:ok, [map()]} | {:error, term()}
   def get_cost_optimization_recommendations(analytics_pid, opts \\ []) do
     GenServer.call(analytics_pid, {:get_cost_optimization_recommendations, opts}, 15_000)
   end
@@ -239,7 +240,11 @@ defmodule PrismaticAiRouter.Analytics do
   """
   @spec get_performance_predictions(pid(), atom(), keyword()) :: {:ok, map()} | {:error, term()}
   def get_performance_predictions(analytics_pid, prediction_horizon, opts \\ []) do
-    GenServer.call(analytics_pid, {:get_performance_predictions, prediction_horizon, opts}, 20_000)
+    GenServer.call(
+      analytics_pid,
+      {:get_performance_predictions, prediction_horizon, opts},
+      20_000
+    )
   end
 
   # GenServer Implementation
@@ -247,21 +252,23 @@ defmodule PrismaticAiRouter.Analytics do
   @impl GenServer
   def init(opts) do
     # Create ETS tables for analytics storage
-    analytics_table = :ets.new(:analytics_data, [
-      :set,
-      :public,
-      :named_table,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    analytics_table =
+      :ets.new(:analytics_data, [
+        :set,
+        :public,
+        :named_table,
+        read_concurrency: true,
+        write_concurrency: true
+      ])
 
-    reports_table = :ets.new(:generated_reports, [
-      :ordered_set,
-      :public,
-      :named_table,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    reports_table =
+      :ets.new(:generated_reports, [
+        :ordered_set,
+        :public,
+        :named_table,
+        read_concurrency: true,
+        write_concurrency: true
+      ])
 
     config = %{
       report_generation_interval_ms: Keyword.get(opts, :report_generation_interval_ms, 3_600_000),
@@ -280,7 +287,9 @@ defmodule PrismaticAiRouter.Analytics do
     # Schedule periodic report generation
     schedule_report_generation(config.report_generation_interval_ms)
 
-    Logger.info("[Analytics] Started with trend analysis: #{config.trend_analysis_enabled}, predictive modeling: #{config.predictive_modeling_enabled}")
+    Logger.info(
+      "[Analytics] Started with trend analysis: #{config.trend_analysis_enabled}, predictive modeling: #{config.predictive_modeling_enabled}"
+    )
 
     {:ok, state}
   end
@@ -396,10 +405,11 @@ defmodule PrismaticAiRouter.Analytics do
   @impl GenServer
   def code_change("1.1.0", old_state, _extra) do
     # Add advanced analytics features
-    new_config = Map.merge(old_state.config, %{
-      ml_predictions_enabled: true,
-      anomaly_detection_enabled: true
-    })
+    new_config =
+      Map.merge(old_state.config, %{
+        ml_predictions_enabled: true,
+        anomaly_detection_enabled: true
+      })
 
     new_state = %{old_state | config: new_config}
     Logger.info("[Analytics] Hot code upgrade to v1.1.0 - added ML features")
@@ -432,20 +442,22 @@ defmodule PrismaticAiRouter.Analytics do
     }
 
     # Add trends if requested
-    analytics_with_trends = if include_trends and state.config.trend_analysis_enabled do
-      trends = generate_trend_analysis(time_range, filters)
-      Map.put(analytics, :trends, trends)
-    else
-      analytics
-    end
+    analytics_with_trends =
+      if include_trends and state.config.trend_analysis_enabled do
+        trends = generate_trend_analysis(time_range, filters)
+        Map.put(analytics, :trends, trends)
+      else
+        analytics
+      end
 
     # Add predictions if requested
-    final_analytics = if include_predictions and state.config.predictive_modeling_enabled do
-      predictions = generate_predictive_analytics(time_range, filters)
-      Map.put(analytics_with_trends, :predictions, predictions)
-    else
-      analytics_with_trends
-    end
+    final_analytics =
+      if include_predictions and state.config.predictive_modeling_enabled do
+        predictions = generate_predictive_analytics(time_range, filters)
+        Map.put(analytics_with_trends, :predictions, predictions)
+      else
+        analytics_with_trends
+      end
 
     # Cache the result
     cache_timestamp = System.system_time(:millisecond)
@@ -731,7 +743,7 @@ defmodule PrismaticAiRouter.Analytics do
     ]
     |> Enum.filter(fn rec ->
       rec.impact.cost_reduction >= target_reduction and
-      rec.impact.quality_impact >= (min_quality - 1.0)
+        rec.impact.quality_impact >= min_quality - 1.0
     end)
   end
 
@@ -781,6 +793,7 @@ defmodule PrismaticAiRouter.Analytics do
   defp generate_cache_key(opts) do
     # Create a cache key from options
     sorted_opts = Enum.sort(opts)
+
     :crypto.hash(:md5, inspect(sorted_opts))
     |> Base.encode16()
     |> String.slice(0, 16)
@@ -790,7 +803,7 @@ defmodule PrismaticAiRouter.Analytics do
     # Generate mock time series data for charts
     Enum.map(1..hours, fn hour ->
       %{
-        timestamp: System.system_time(:millisecond) - (hour * 3600 * 1000),
+        timestamp: System.system_time(:millisecond) - hour * 3600 * 1000,
         value: :rand.uniform() * 100 + 50
       }
     end)

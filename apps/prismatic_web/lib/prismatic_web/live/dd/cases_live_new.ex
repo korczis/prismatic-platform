@@ -3811,7 +3811,9 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       end)
 
     notes_entry =
-      if case_data.notes != "" do
+      if case_data.notes == "" do
+        []
+      else
         preview =
           case_data.notes
           |> String.slice(0, 120)
@@ -3828,8 +3830,6 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             sort_key: case_data.updated_at
           }
         ]
-      else
-        []
       end
 
     status_entry = %{

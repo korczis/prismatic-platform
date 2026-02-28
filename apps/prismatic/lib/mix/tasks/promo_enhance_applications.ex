@@ -51,226 +51,902 @@ defmodule Mix.Tasks.Promo.EnhanceApplications do
       teaser: "epistemic-confidence",
       name: "Academic Research & Epistemology",
       domain: "epistemology and academic research methodology",
-      terms: ["epistemic warrant", "belief justification", "Bayesian updating", "falsifiability", "paradigm theory", "peer review", "meta-analysis", "systematic review", "research validity", "reproducibility crisis"],
-      methods: ["Bayesian inference", "causal modeling", "graph-theoretic analysis", "formal epistemology", "belief revision theory"],
-      tools: ["Lean4 theorem prover", "Isabelle/HOL", "probabilistic programming languages", "structural equation modeling"],
-      refs: ["Quine (1951) 'Two Dogmas of Empiricism'", "Kuhn (1962) 'The Structure of Scientific Revolutions'", "Popper (1959) 'The Logic of Scientific Discovery'", "Goldman (1999) 'Knowledge in a Social World'", "Williamson (2000) 'Knowledge and Its Limits'"]
+      terms: [
+        "epistemic warrant",
+        "belief justification",
+        "Bayesian updating",
+        "falsifiability",
+        "paradigm theory",
+        "peer review",
+        "meta-analysis",
+        "systematic review",
+        "research validity",
+        "reproducibility crisis"
+      ],
+      methods: [
+        "Bayesian inference",
+        "causal modeling",
+        "graph-theoretic analysis",
+        "formal epistemology",
+        "belief revision theory"
+      ],
+      tools: [
+        "Lean4 theorem prover",
+        "Isabelle/HOL",
+        "probabilistic programming languages",
+        "structural equation modeling"
+      ],
+      refs: [
+        "Quine (1951) 'Two Dogmas of Empiricism'",
+        "Kuhn (1962) 'The Structure of Scientific Revolutions'",
+        "Popper (1959) 'The Logic of Scientific Discovery'",
+        "Goldman (1999) 'Knowledge in a Social World'",
+        "Williamson (2000) 'Knowledge and Its Limits'"
+      ]
     },
     "algorithmic-trading-finance" => %{
       teaser: "trading-signal",
       name: "Algorithmic Trading & Finance",
       domain: "quantitative finance and algorithmic trading systems",
-      terms: ["alpha generation", "market microstructure", "order book dynamics", "latency arbitrage", "risk-adjusted returns", "Sharpe ratio", "value-at-risk", "Monte Carlo simulation", "stochastic calculus", "portfolio optimization"],
-      methods: ["mean-variance optimization", "reinforcement learning for portfolio management", "statistical arbitrage", "high-frequency trading algorithms", "time series analysis"],
-      tools: ["QuantLib", "PyAlgoTrade", "CCXT", "Apache Kafka for event streams", "TimescaleDB for tick data"],
-      refs: ["Black & Scholes (1973) 'The Pricing of Options'", "Markowitz (1952) 'Portfolio Selection'", "Fama (1970) 'Efficient Capital Markets'", "Lo (2004) 'The Adaptive Markets Hypothesis'", "Cont (2001) 'Empirical Properties of Asset Returns'"]
+      terms: [
+        "alpha generation",
+        "market microstructure",
+        "order book dynamics",
+        "latency arbitrage",
+        "risk-adjusted returns",
+        "Sharpe ratio",
+        "value-at-risk",
+        "Monte Carlo simulation",
+        "stochastic calculus",
+        "portfolio optimization"
+      ],
+      methods: [
+        "mean-variance optimization",
+        "reinforcement learning for portfolio management",
+        "statistical arbitrage",
+        "high-frequency trading algorithms",
+        "time series analysis"
+      ],
+      tools: [
+        "QuantLib",
+        "PyAlgoTrade",
+        "CCXT",
+        "Apache Kafka for event streams",
+        "TimescaleDB for tick data"
+      ],
+      refs: [
+        "Black & Scholes (1973) 'The Pricing of Options'",
+        "Markowitz (1952) 'Portfolio Selection'",
+        "Fama (1970) 'Efficient Capital Markets'",
+        "Lo (2004) 'The Adaptive Markets Hypothesis'",
+        "Cont (2001) 'Empirical Properties of Asset Returns'"
+      ]
     },
     "arts-creative-simulation" => %{
       teaser: "color-harmony",
       name: "Arts & Creative Simulation",
       domain: "computational creativity and generative art systems",
-      terms: ["generative adversarial networks", "style transfer", "procedural generation", "aesthetic evaluation", "creative autonomy", "emergent aesthetics", "parametric design", "algorithmic composition", "interactive fiction", "digital phenomenology"],
-      methods: ["evolutionary art algorithms", "constraint satisfaction for composition", "Markov chain text generation", "neural style transfer", "diffusion models"],
+      terms: [
+        "generative adversarial networks",
+        "style transfer",
+        "procedural generation",
+        "aesthetic evaluation",
+        "creative autonomy",
+        "emergent aesthetics",
+        "parametric design",
+        "algorithmic composition",
+        "interactive fiction",
+        "digital phenomenology"
+      ],
+      methods: [
+        "evolutionary art algorithms",
+        "constraint satisfaction for composition",
+        "Markov chain text generation",
+        "neural style transfer",
+        "diffusion models"
+      ],
       tools: ["Processing", "p5.js", "TouchDesigner", "Max/MSP", "SuperCollider"],
-      refs: ["Boden (2004) 'The Creative Mind: Myths and Mechanisms'", "Colton (2012) 'Computational Creativity Theory'", "Galanter (2003) 'What is Generative Art?'", "McCormack (2012) 'Computers and Creativity'", "Manovich (2001) 'The Language of New Media'"]
+      refs: [
+        "Boden (2004) 'The Creative Mind: Myths and Mechanisms'",
+        "Colton (2012) 'Computational Creativity Theory'",
+        "Galanter (2003) 'What is Generative Art?'",
+        "McCormack (2012) 'Computers and Creativity'",
+        "Manovich (2001) 'The Language of New Media'"
+      ]
     },
     "business-organizational-training" => %{
       teaser: "roi-calculator",
       name: "Business & Organizational Training",
       domain: "organizational learning and corporate training systems",
-      terms: ["competency modeling", "Kirkpatrick evaluation model", "spaced repetition", "adaptive learning paths", "knowledge management", "organizational resilience", "learning analytics", "microlearning", "performance support systems", "talent development"],
-      methods: ["instructional design frameworks (ADDIE, SAM)", "competency gap analysis", "learning experience design", "gamification mechanics", "scenario-based learning"],
-      tools: ["Learning Management Systems", "xAPI/SCORM", "Articulate Storyline", "adaptive learning platforms", "business simulation engines"],
-      refs: ["Kirkpatrick (1994) 'Evaluating Training Programs'", "Senge (1990) 'The Fifth Discipline'", "Kolb (1984) 'Experiential Learning'", "Nonaka & Takeuchi (1995) 'The Knowledge-Creating Company'", "Argyris (1977) 'Double Loop Learning in Organizations'"]
+      terms: [
+        "competency modeling",
+        "Kirkpatrick evaluation model",
+        "spaced repetition",
+        "adaptive learning paths",
+        "knowledge management",
+        "organizational resilience",
+        "learning analytics",
+        "microlearning",
+        "performance support systems",
+        "talent development"
+      ],
+      methods: [
+        "instructional design frameworks (ADDIE, SAM)",
+        "competency gap analysis",
+        "learning experience design",
+        "gamification mechanics",
+        "scenario-based learning"
+      ],
+      tools: [
+        "Learning Management Systems",
+        "xAPI/SCORM",
+        "Articulate Storyline",
+        "adaptive learning platforms",
+        "business simulation engines"
+      ],
+      refs: [
+        "Kirkpatrick (1994) 'Evaluating Training Programs'",
+        "Senge (1990) 'The Fifth Discipline'",
+        "Kolb (1984) 'Experiential Learning'",
+        "Nonaka & Takeuchi (1995) 'The Knowledge-Creating Company'",
+        "Argyris (1977) 'Double Loop Learning in Organizations'"
+      ]
     },
     "communication-media" => %{
       teaser: "sentiment-meter",
       name: "Communication & Media",
       domain: "communication theory and media analytics",
-      terms: ["sentiment analysis", "discourse analysis", "narrative framing", "media literacy", "information cascades", "echo chambers", "algorithmic curation", "disinformation detection", "audience segmentation", "transmedia storytelling"],
-      methods: ["natural language processing", "network analysis of information spread", "computational linguistics", "frame analysis", "topic modeling"],
+      terms: [
+        "sentiment analysis",
+        "discourse analysis",
+        "narrative framing",
+        "media literacy",
+        "information cascades",
+        "echo chambers",
+        "algorithmic curation",
+        "disinformation detection",
+        "audience segmentation",
+        "transmedia storytelling"
+      ],
+      methods: [
+        "natural language processing",
+        "network analysis of information spread",
+        "computational linguistics",
+        "frame analysis",
+        "topic modeling"
+      ],
       tools: ["spaCy", "NLTK", "Gephi for network visualization", "MediaCloud", "CrowdTangle"],
-      refs: ["McLuhan (1964) 'Understanding Media'", "Shannon & Weaver (1949) 'Mathematical Theory of Communication'", "Castells (2009) 'Communication Power'", "Habermas (1981) 'Theory of Communicative Action'", "Wardle & Derakhshan (2017) 'Information Disorder'"]
+      refs: [
+        "McLuhan (1964) 'Understanding Media'",
+        "Shannon & Weaver (1949) 'Mathematical Theory of Communication'",
+        "Castells (2009) 'Communication Power'",
+        "Habermas (1981) 'Theory of Communicative Action'",
+        "Wardle & Derakhshan (2017) 'Information Disorder'"
+      ]
     },
     "consciousness-research" => %{
       teaser: "awareness-dial",
       name: "Consciousness Research",
       domain: "consciousness studies and phenomenological computation",
-      terms: ["integrated information theory", "global workspace theory", "phenomenal consciousness", "neural correlates of consciousness", "qualia", "hard problem of consciousness", "metacognition", "attentional processing", "binding problem", "emergence"],
-      methods: ["information integration measurement (Phi)", "perturbational complexity index", "neurophenomenology", "dynamical systems analysis", "recurrence quantification"],
-      tools: ["brain-computer interfaces", "EEG/fMRI analysis toolkits", "neural network models of consciousness", "formal complexity measures", "causal analysis frameworks"],
-      refs: ["Tononi (2004) 'Information Integration Theory of Consciousness'", "Chalmers (1996) 'The Conscious Mind'", "Baars (1988) 'A Cognitive Theory of Consciousness'", "Koch (2004) 'The Quest for Consciousness'", "Dehaene (2014) 'Consciousness and the Brain'"]
+      terms: [
+        "integrated information theory",
+        "global workspace theory",
+        "phenomenal consciousness",
+        "neural correlates of consciousness",
+        "qualia",
+        "hard problem of consciousness",
+        "metacognition",
+        "attentional processing",
+        "binding problem",
+        "emergence"
+      ],
+      methods: [
+        "information integration measurement (Phi)",
+        "perturbational complexity index",
+        "neurophenomenology",
+        "dynamical systems analysis",
+        "recurrence quantification"
+      ],
+      tools: [
+        "brain-computer interfaces",
+        "EEG/fMRI analysis toolkits",
+        "neural network models of consciousness",
+        "formal complexity measures",
+        "causal analysis frameworks"
+      ],
+      refs: [
+        "Tononi (2004) 'Information Integration Theory of Consciousness'",
+        "Chalmers (1996) 'The Conscious Mind'",
+        "Baars (1988) 'A Cognitive Theory of Consciousness'",
+        "Koch (2004) 'The Quest for Consciousness'",
+        "Dehaene (2014) 'Consciousness and the Brain'"
+      ]
     },
     "content-moderation-manipulation" => %{
       teaser: "toxicity-scanner",
       name: "Content Moderation & Manipulation",
       domain: "content safety and manipulation detection systems",
-      terms: ["adversarial content generation", "deepfake detection", "coordinated inauthentic behavior", "platform integrity", "content provenance", "automated content moderation", "trust and safety", "hate speech classifiers", "bot detection", "influence operations"],
-      methods: ["multi-modal classification", "adversarial training", "provenance tracking", "network-based detection of coordinated behavior", "temporal pattern analysis"],
+      terms: [
+        "adversarial content generation",
+        "deepfake detection",
+        "coordinated inauthentic behavior",
+        "platform integrity",
+        "content provenance",
+        "automated content moderation",
+        "trust and safety",
+        "hate speech classifiers",
+        "bot detection",
+        "influence operations"
+      ],
+      methods: [
+        "multi-modal classification",
+        "adversarial training",
+        "provenance tracking",
+        "network-based detection of coordinated behavior",
+        "temporal pattern analysis"
+      ],
       tools: ["Perspective API", "Jigsaw", "ClaimBuster", "botometer", "media forensics toolkits"],
-      refs: ["Gillespie (2018) 'Custodians of the Internet'", "Benkler et al. (2018) 'Network Propaganda'", "Zuboff (2019) 'The Age of Surveillance Capitalism'", "Chesney & Citron (2019) 'Deep Fakes: A Looming Challenge'", "Woolley & Howard (2016) 'Computational Propaganda'"]
+      refs: [
+        "Gillespie (2018) 'Custodians of the Internet'",
+        "Benkler et al. (2018) 'Network Propaganda'",
+        "Zuboff (2019) 'The Age of Surveillance Capitalism'",
+        "Chesney & Citron (2019) 'Deep Fakes: A Looming Challenge'",
+        "Woolley & Howard (2016) 'Computational Propaganda'"
+      ]
     },
     "crisis-intervention-negotiation" => %{
       teaser: "escalation-meter",
       name: "Crisis Intervention & Negotiation",
       domain: "crisis management and negotiation science",
-      terms: ["behavioral change stairway model", "active listening", "tactical empathy", "crisis stabilization", "de-escalation techniques", "hostage negotiation", "incident command system", "psychological first aid", "threat assessment", "critical incident stress"],
-      methods: ["motivational interviewing", "cognitive behavioral intervention", "behavioral threat assessment", "multi-agency coordination protocols", "simulation-based training"],
-      tools: ["crisis management platforms", "communication intercept systems", "decision support systems", "real-time analytics dashboards", "training simulation environments"],
-      refs: ["Fisher & Ury (1981) 'Getting to Yes'", "Voss (2016) 'Never Split the Difference'", "Greenstone (2005) 'The Elements of Police Hostage and Crisis Negotiations'", "Regehr (2011) 'Crisis Theory and Social Work Treatment'", "Vecchi et al. (2005) 'Crisis Negotiation'"]
+      terms: [
+        "behavioral change stairway model",
+        "active listening",
+        "tactical empathy",
+        "crisis stabilization",
+        "de-escalation techniques",
+        "hostage negotiation",
+        "incident command system",
+        "psychological first aid",
+        "threat assessment",
+        "critical incident stress"
+      ],
+      methods: [
+        "motivational interviewing",
+        "cognitive behavioral intervention",
+        "behavioral threat assessment",
+        "multi-agency coordination protocols",
+        "simulation-based training"
+      ],
+      tools: [
+        "crisis management platforms",
+        "communication intercept systems",
+        "decision support systems",
+        "real-time analytics dashboards",
+        "training simulation environments"
+      ],
+      refs: [
+        "Fisher & Ury (1981) 'Getting to Yes'",
+        "Voss (2016) 'Never Split the Difference'",
+        "Greenstone (2005) 'The Elements of Police Hostage and Crisis Negotiations'",
+        "Regehr (2011) 'Crisis Theory and Social Work Treatment'",
+        "Vecchi et al. (2005) 'Crisis Negotiation'"
+      ]
     },
     "cross-disciplinary-meta-simulation" => %{
       teaser: "domain-radar",
       name: "Cross-Disciplinary Meta-Simulation",
       domain: "meta-simulation and cross-disciplinary integration",
-      terms: ["ontology alignment", "model interoperability", "semantic bridging", "multi-fidelity simulation", "federated modeling", "domain-specific languages", "simulation orchestration", "cross-domain transfer", "meta-modeling", "scenario composition"],
-      methods: ["co-simulation frameworks", "ontology mapping algorithms", "multi-resolution modeling", "simulation coupling", "federated learning across domains"],
-      tools: ["FMI/FMU standard", "HLA (High Level Architecture)", "Apache Jena for ontologies", "Protege", "model transformation engines"],
-      refs: ["Tolk (2012) 'Engineering Principles of Combat Modeling and Distributed Simulation'", "Vangheluwe (2000) 'DEVS as a Common Denominator for Multi-Formalism Modelling'", "Mittal & Tolk (2019) 'Complexity Challenges in Cyber Physical Systems'", "Page et al. (2004) 'The DSEEP Process'", "Gruber (1993) 'A Translation Approach to Portable Ontology Specifications'"]
+      terms: [
+        "ontology alignment",
+        "model interoperability",
+        "semantic bridging",
+        "multi-fidelity simulation",
+        "federated modeling",
+        "domain-specific languages",
+        "simulation orchestration",
+        "cross-domain transfer",
+        "meta-modeling",
+        "scenario composition"
+      ],
+      methods: [
+        "co-simulation frameworks",
+        "ontology mapping algorithms",
+        "multi-resolution modeling",
+        "simulation coupling",
+        "federated learning across domains"
+      ],
+      tools: [
+        "FMI/FMU standard",
+        "HLA (High Level Architecture)",
+        "Apache Jena for ontologies",
+        "Protege",
+        "model transformation engines"
+      ],
+      refs: [
+        "Tolk (2012) 'Engineering Principles of Combat Modeling and Distributed Simulation'",
+        "Vangheluwe (2000) 'DEVS as a Common Denominator for Multi-Formalism Modelling'",
+        "Mittal & Tolk (2019) 'Complexity Challenges in Cyber Physical Systems'",
+        "Page et al. (2004) 'The DSEEP Process'",
+        "Gruber (1993) 'A Translation Approach to Portable Ontology Specifications'"
+      ]
     },
     "defense-security" => %{
       teaser: "threat-matrix",
       name: "Defense & Security",
       domain: "defense systems and security operations",
-      terms: ["threat intelligence", "kill chain methodology", "MITRE ATT&CK framework", "red team operations", "cyber resilience", "defense in depth", "situation awareness", "command and control", "electromagnetic spectrum operations", "asymmetric warfare"],
-      methods: ["threat modeling (STRIDE, DREAD)", "penetration testing", "adversary emulation", "wargaming and tabletop exercises", "vulnerability assessment"],
+      terms: [
+        "threat intelligence",
+        "kill chain methodology",
+        "MITRE ATT&CK framework",
+        "red team operations",
+        "cyber resilience",
+        "defense in depth",
+        "situation awareness",
+        "command and control",
+        "electromagnetic spectrum operations",
+        "asymmetric warfare"
+      ],
+      methods: [
+        "threat modeling (STRIDE, DREAD)",
+        "penetration testing",
+        "adversary emulation",
+        "wargaming and tabletop exercises",
+        "vulnerability assessment"
+      ],
       tools: ["MITRE ATT&CK Navigator", "Maltego", "Wireshark", "CALDERA", "OpenCTI"],
-      refs: ["Clausewitz (1832) 'On War'", "Hutchins et al. (2011) 'Intelligence-Driven Computer Network Defense'", "NIST SP 800-53 Security Controls", "NATO CCDCOE Publications", "Sun Tzu 'The Art of War'"]
+      refs: [
+        "Clausewitz (1832) 'On War'",
+        "Hutchins et al. (2011) 'Intelligence-Driven Computer Network Defense'",
+        "NIST SP 800-53 Security Controls",
+        "NATO CCDCOE Publications",
+        "Sun Tzu 'The Art of War'"
+      ]
     },
     "developer-tooling-runtime" => %{
       teaser: "complexity-calc",
       name: "Developer Tooling & Runtime",
       domain: "developer experience and runtime system engineering",
-      terms: ["abstract syntax tree", "language server protocol", "incremental compilation", "hot code reloading", "garbage collection tuning", "JIT compilation", "developer experience metrics", "build system optimization", "code generation", "runtime introspection"],
-      methods: ["static analysis", "symbolic execution", "profile-guided optimization", "program synthesis", "delta debugging"],
-      tools: ["BEAM VM", "LLVM toolchain", "Tree-sitter", "LSP implementations", "perf/flamegraph tools"],
-      refs: ["Aho et al. (2006) 'Compilers: Principles, Techniques, and Tools'", "Armstrong (2007) 'Programming Erlang'", "Virding et al. (1996) 'Concurrent Programming in Erlang'", "Lattner & Adve (2004) 'LLVM: A Compilation Framework'", "Jones (1996) 'Garbage Collection'"]
+      terms: [
+        "abstract syntax tree",
+        "language server protocol",
+        "incremental compilation",
+        "hot code reloading",
+        "garbage collection tuning",
+        "JIT compilation",
+        "developer experience metrics",
+        "build system optimization",
+        "code generation",
+        "runtime introspection"
+      ],
+      methods: [
+        "static analysis",
+        "symbolic execution",
+        "profile-guided optimization",
+        "program synthesis",
+        "delta debugging"
+      ],
+      tools: [
+        "BEAM VM",
+        "LLVM toolchain",
+        "Tree-sitter",
+        "LSP implementations",
+        "perf/flamegraph tools"
+      ],
+      refs: [
+        "Aho et al. (2006) 'Compilers: Principles, Techniques, and Tools'",
+        "Armstrong (2007) 'Programming Erlang'",
+        "Virding et al. (1996) 'Concurrent Programming in Erlang'",
+        "Lattner & Adve (2004) 'LLVM: A Compilation Framework'",
+        "Jones (1996) 'Garbage Collection'"
+      ]
     },
     "documentation-knowledge-systems" => %{
       teaser: "doc-coverage",
       name: "Documentation & Knowledge Systems",
       domain: "knowledge management and documentation engineering",
-      terms: ["knowledge graphs", "semantic search", "document lifecycle management", "information architecture", "content strategy", "technical writing", "API documentation", "docs-as-code", "knowledge base curation", "contextual help systems"],
-      methods: ["taxonomy design", "controlled vocabulary management", "topic-based authoring", "content reuse strategies", "readability analysis"],
+      terms: [
+        "knowledge graphs",
+        "semantic search",
+        "document lifecycle management",
+        "information architecture",
+        "content strategy",
+        "technical writing",
+        "API documentation",
+        "docs-as-code",
+        "knowledge base curation",
+        "contextual help systems"
+      ],
+      methods: [
+        "taxonomy design",
+        "controlled vocabulary management",
+        "topic-based authoring",
+        "content reuse strategies",
+        "readability analysis"
+      ],
       tools: ["Zola", "Sphinx", "MkDocs", "Meilisearch", "knowledge graph databases"],
-      refs: ["Davenport & Prusak (1998) 'Working Knowledge'", "Redish (2012) 'Letting Go of the Words'", "Baker (2013) 'Every Page is Page One'", "Gentle (2012) 'Conversation and Community'", "Pratt (2021) 'Docs Like Code'"]
+      refs: [
+        "Davenport & Prusak (1998) 'Working Knowledge'",
+        "Redish (2012) 'Letting Go of the Words'",
+        "Baker (2013) 'Every Page is Page One'",
+        "Gentle (2012) 'Conversation and Community'",
+        "Pratt (2021) 'Docs Like Code'"
+      ]
     },
     "education-adaptive-tutoring" => %{
       teaser: "learning-path",
       name: "Education & Adaptive Tutoring",
       domain: "adaptive learning systems and intelligent tutoring",
-      terms: ["zone of proximal development", "mastery learning", "knowledge tracing", "Bayesian knowledge tracing", "item response theory", "scaffolding", "formative assessment", "learning analytics", "cognitive load theory", "spaced repetition"],
-      methods: ["knowledge space theory", "Bayesian networks for learner modeling", "reinforcement learning for curriculum optimization", "natural language tutoring", "collaborative filtering for content recommendation"],
-      tools: ["OpenStax Tutor", "Carnegie Learning", "ALEKS", "Khan Academy algorithms", "LTI integration frameworks"],
-      refs: ["Vygotsky (1978) 'Mind in Society'", "Bloom (1984) 'The 2 Sigma Problem'", "Anderson et al. (1995) 'Cognitive Tutors'", "VanLehn (2011) 'The Relative Effectiveness of Human Tutoring'", "Sweller (1988) 'Cognitive Load During Problem Solving'"]
+      terms: [
+        "zone of proximal development",
+        "mastery learning",
+        "knowledge tracing",
+        "Bayesian knowledge tracing",
+        "item response theory",
+        "scaffolding",
+        "formative assessment",
+        "learning analytics",
+        "cognitive load theory",
+        "spaced repetition"
+      ],
+      methods: [
+        "knowledge space theory",
+        "Bayesian networks for learner modeling",
+        "reinforcement learning for curriculum optimization",
+        "natural language tutoring",
+        "collaborative filtering for content recommendation"
+      ],
+      tools: [
+        "OpenStax Tutor",
+        "Carnegie Learning",
+        "ALEKS",
+        "Khan Academy algorithms",
+        "LTI integration frameworks"
+      ],
+      refs: [
+        "Vygotsky (1978) 'Mind in Society'",
+        "Bloom (1984) 'The 2 Sigma Problem'",
+        "Anderson et al. (1995) 'Cognitive Tutors'",
+        "VanLehn (2011) 'The Relative Effectiveness of Human Tutoring'",
+        "Sweller (1988) 'Cognitive Load During Problem Solving'"
+      ]
     },
     "engineering-systems-design" => %{
       teaser: "sla-calculator",
       name: "Engineering & Systems Design",
       domain: "systems engineering and reliability design",
-      terms: ["fault tolerance", "graceful degradation", "service level objectives", "chaos engineering", "reliability engineering", "systems thinking", "feedback loops", "emergent behavior", "resilience patterns", "capacity planning"],
-      methods: ["failure mode and effects analysis (FMEA)", "fault tree analysis", "reliability block diagrams", "Monte Carlo reliability simulation", "site reliability engineering practices"],
+      terms: [
+        "fault tolerance",
+        "graceful degradation",
+        "service level objectives",
+        "chaos engineering",
+        "reliability engineering",
+        "systems thinking",
+        "feedback loops",
+        "emergent behavior",
+        "resilience patterns",
+        "capacity planning"
+      ],
+      methods: [
+        "failure mode and effects analysis (FMEA)",
+        "fault tree analysis",
+        "reliability block diagrams",
+        "Monte Carlo reliability simulation",
+        "site reliability engineering practices"
+      ],
       tools: ["Chaos Monkey", "Gremlin", "Prometheus", "Grafana", "PagerDuty"],
-      refs: ["Meadows (2008) 'Thinking in Systems'", "Beyer et al. (2016) 'Site Reliability Engineering'", "Hollnagel (2012) 'FRAM: The Functional Resonance Analysis Method'", "Leveson (2011) 'Engineering a Safer World'", "Woods (2015) 'Four Concepts for Resilience'"]
+      refs: [
+        "Meadows (2008) 'Thinking in Systems'",
+        "Beyer et al. (2016) 'Site Reliability Engineering'",
+        "Hollnagel (2012) 'FRAM: The Functional Resonance Analysis Method'",
+        "Leveson (2011) 'Engineering a Safer World'",
+        "Woods (2015) 'Four Concepts for Resilience'"
+      ]
     },
     "ethics-moral-philosophy" => %{
       teaser: "ethics-weigher",
       name: "Ethics & Moral Philosophy",
       domain: "computational ethics and moral philosophy",
-      terms: ["moral reasoning", "ethical frameworks", "value alignment", "trolley problem", "moral foundations theory", "deontological ethics", "consequentialism", "virtue ethics", "moral uncertainty", "ethical AI governance"],
-      methods: ["moral graph construction", "deontic logic formalization", "preference learning for value alignment", "moral uncertainty quantification", "ethical impact assessment"],
-      tools: ["deontic logic provers", "ethical decision support systems", "value-sensitive design frameworks", "AI fairness toolkits", "moral reasoning simulators"],
-      refs: ["Rawls (1971) 'A Theory of Justice'", "Singer (2011) 'Practical Ethics'", "Floridi (2013) 'The Ethics of Information'", "Russell (2019) 'Human Compatible'", "Haidt (2012) 'The Righteous Mind'"]
+      terms: [
+        "moral reasoning",
+        "ethical frameworks",
+        "value alignment",
+        "trolley problem",
+        "moral foundations theory",
+        "deontological ethics",
+        "consequentialism",
+        "virtue ethics",
+        "moral uncertainty",
+        "ethical AI governance"
+      ],
+      methods: [
+        "moral graph construction",
+        "deontic logic formalization",
+        "preference learning for value alignment",
+        "moral uncertainty quantification",
+        "ethical impact assessment"
+      ],
+      tools: [
+        "deontic logic provers",
+        "ethical decision support systems",
+        "value-sensitive design frameworks",
+        "AI fairness toolkits",
+        "moral reasoning simulators"
+      ],
+      refs: [
+        "Rawls (1971) 'A Theory of Justice'",
+        "Singer (2011) 'Practical Ethics'",
+        "Floridi (2013) 'The Ethics of Information'",
+        "Russell (2019) 'Human Compatible'",
+        "Haidt (2012) 'The Righteous Mind'"
+      ]
     },
     "experimental-labs-ui-demonstrations" => %{
       teaser: "ab-test",
       name: "Experimental Labs & UI Demonstrations",
       domain: "experimental design and user interface research",
-      terms: ["A/B testing", "multivariate testing", "statistical significance", "effect size", "user experience metrics", "interaction design patterns", "progressive disclosure", "information scent", "cognitive walkthrough", "usability heuristics"],
-      methods: ["randomized controlled trials", "Bayesian A/B testing", "sequential testing", "multi-armed bandit optimization", "eye-tracking analysis"],
-      tools: ["Optimizely", "LaunchDarkly", "Hotjar", "Figma prototyping", "Playwright for automated testing"],
-      refs: ["Nielsen (1993) 'Usability Engineering'", "Kohavi et al. (2020) 'Trustworthy Online Controlled Experiments'", "Norman (2013) 'The Design of Everyday Things'", "Shneiderman (2016) 'The New ABCs of Research'", "Cooper (2014) 'About Face: The Essentials of Interaction Design'"]
+      terms: [
+        "A/B testing",
+        "multivariate testing",
+        "statistical significance",
+        "effect size",
+        "user experience metrics",
+        "interaction design patterns",
+        "progressive disclosure",
+        "information scent",
+        "cognitive walkthrough",
+        "usability heuristics"
+      ],
+      methods: [
+        "randomized controlled trials",
+        "Bayesian A/B testing",
+        "sequential testing",
+        "multi-armed bandit optimization",
+        "eye-tracking analysis"
+      ],
+      tools: [
+        "Optimizely",
+        "LaunchDarkly",
+        "Hotjar",
+        "Figma prototyping",
+        "Playwright for automated testing"
+      ],
+      refs: [
+        "Nielsen (1993) 'Usability Engineering'",
+        "Kohavi et al. (2020) 'Trustworthy Online Controlled Experiments'",
+        "Norman (2013) 'The Design of Everyday Things'",
+        "Shneiderman (2016) 'The New ABCs of Research'",
+        "Cooper (2014) 'About Face: The Essentials of Interaction Design'"
+      ]
     },
     "gaming-simulation" => %{
       teaser: "game-fsm",
       name: "Gaming & Simulation",
       domain: "game AI and simulation systems",
-      terms: ["finite state machines", "behavior trees", "utility AI", "Monte Carlo tree search", "procedural content generation", "emergent gameplay", "agent-based modeling", "game balance", "NPC intelligence", "narrative generation"],
-      methods: ["hierarchical task networks", "goal-oriented action planning", "influence maps", "A* pathfinding with dynamic obstacles", "evolutionary game theory"],
-      tools: ["Unity ML-Agents", "Unreal Engine Blueprints", "GOAP frameworks", "OpenAI Gym", "PettingZoo multi-agent environments"],
-      refs: ["Millington & Funge (2009) 'Artificial Intelligence for Games'", "Yannakakis & Togelius (2018) 'Artificial Intelligence and Games'", "Schell (2008) 'The Art of Game Design'", "Russell & Norvig (2020) 'Artificial Intelligence: A Modern Approach'", "Togelius et al. (2011) 'Search-Based Procedural Content Generation'"]
+      terms: [
+        "finite state machines",
+        "behavior trees",
+        "utility AI",
+        "Monte Carlo tree search",
+        "procedural content generation",
+        "emergent gameplay",
+        "agent-based modeling",
+        "game balance",
+        "NPC intelligence",
+        "narrative generation"
+      ],
+      methods: [
+        "hierarchical task networks",
+        "goal-oriented action planning",
+        "influence maps",
+        "A* pathfinding with dynamic obstacles",
+        "evolutionary game theory"
+      ],
+      tools: [
+        "Unity ML-Agents",
+        "Unreal Engine Blueprints",
+        "GOAP frameworks",
+        "OpenAI Gym",
+        "PettingZoo multi-agent environments"
+      ],
+      refs: [
+        "Millington & Funge (2009) 'Artificial Intelligence for Games'",
+        "Yannakakis & Togelius (2018) 'Artificial Intelligence and Games'",
+        "Schell (2008) 'The Art of Game Design'",
+        "Russell & Norvig (2020) 'Artificial Intelligence: A Modern Approach'",
+        "Togelius et al. (2011) 'Search-Based Procedural Content Generation'"
+      ]
     },
     "intelligence-counter-intelligence" => %{
       teaser: "intel-cycle",
       name: "Intelligence & Counter-Intelligence",
       domain: "intelligence analysis and counter-intelligence operations",
-      terms: ["intelligence cycle", "structured analytic techniques", "analysis of competing hypotheses", "collection management", "counterintelligence", "signals intelligence", "open source intelligence", "human intelligence", "all-source analysis", "intelligence preparation"],
-      methods: ["ACH (Analysis of Competing Hypotheses)", "structured brainstorming", "red team analysis", "key assumptions check", "indicators and warnings analysis"],
-      tools: ["Analyst's Notebook", "Palantir Gotham", "Maltego", "OSINT Framework", "link analysis tools"],
-      refs: ["Heuer (1999) 'Psychology of Intelligence Analysis'", "Clark (2019) 'Intelligence Analysis: A Target-Centric Approach'", "Lowenthal (2020) 'Intelligence: From Secrets to Policy'", "Pherson & Pherson (2020) 'Critical Thinking for Strategic Intelligence'", "Kent (1949) 'Strategic Intelligence for American World Policy'"]
+      terms: [
+        "intelligence cycle",
+        "structured analytic techniques",
+        "analysis of competing hypotheses",
+        "collection management",
+        "counterintelligence",
+        "signals intelligence",
+        "open source intelligence",
+        "human intelligence",
+        "all-source analysis",
+        "intelligence preparation"
+      ],
+      methods: [
+        "ACH (Analysis of Competing Hypotheses)",
+        "structured brainstorming",
+        "red team analysis",
+        "key assumptions check",
+        "indicators and warnings analysis"
+      ],
+      tools: [
+        "Analyst's Notebook",
+        "Palantir Gotham",
+        "Maltego",
+        "OSINT Framework",
+        "link analysis tools"
+      ],
+      refs: [
+        "Heuer (1999) 'Psychology of Intelligence Analysis'",
+        "Clark (2019) 'Intelligence Analysis: A Target-Centric Approach'",
+        "Lowenthal (2020) 'Intelligence: From Secrets to Policy'",
+        "Pherson & Pherson (2020) 'Critical Thinking for Strategic Intelligence'",
+        "Kent (1949) 'Strategic Intelligence for American World Policy'"
+      ]
     },
     "legal-governance-systems" => %{
       teaser: "compliance-score",
       name: "Legal & Governance Systems",
       domain: "legal technology and governance frameworks",
-      terms: ["regulatory compliance", "smart contracts", "legal reasoning", "dispute resolution", "data protection", "GDPR", "NIS2 Directive", "corporate governance", "risk management", "audit trail"],
-      methods: ["legal ontology construction", "automated compliance checking", "natural language processing for legal text", "formal verification of regulations", "regulatory impact analysis"],
-      tools: ["contract analysis platforms", "compliance management systems", "e-discovery tools", "regulatory change management", "legal knowledge bases"],
-      refs: ["Fuller (1964) 'The Morality of Law'", "Susskind (2017) 'Tomorrow's Lawyers'", "Lessig (2006) 'Code: And Other Laws of Cyberspace'", "Surden (2014) 'Computable Contracts'", "Ashley (2017) 'Artificial Intelligence and Legal Analytics'"]
+      terms: [
+        "regulatory compliance",
+        "smart contracts",
+        "legal reasoning",
+        "dispute resolution",
+        "data protection",
+        "GDPR",
+        "NIS2 Directive",
+        "corporate governance",
+        "risk management",
+        "audit trail"
+      ],
+      methods: [
+        "legal ontology construction",
+        "automated compliance checking",
+        "natural language processing for legal text",
+        "formal verification of regulations",
+        "regulatory impact analysis"
+      ],
+      tools: [
+        "contract analysis platforms",
+        "compliance management systems",
+        "e-discovery tools",
+        "regulatory change management",
+        "legal knowledge bases"
+      ],
+      refs: [
+        "Fuller (1964) 'The Morality of Law'",
+        "Susskind (2017) 'Tomorrow's Lawyers'",
+        "Lessig (2006) 'Code: And Other Laws of Cyberspace'",
+        "Surden (2014) 'Computable Contracts'",
+        "Ashley (2017) 'Artificial Intelligence and Legal Analytics'"
+      ]
     },
     "medical-healthcare-systems" => %{
       teaser: "risk-assessment",
       name: "Medical & Healthcare Systems",
       domain: "health informatics and clinical decision support",
-      terms: ["clinical decision support", "electronic health records", "diagnostic accuracy", "evidence-based medicine", "patient safety", "pharmacovigilance", "medical imaging", "precision medicine", "health information exchange", "clinical pathways"],
-      methods: ["clinical trial design", "systematic review methodology", "Bayesian diagnostic reasoning", "survival analysis", "health technology assessment"],
-      tools: ["HL7 FHIR", "SNOMED CT", "ICD-11", "clinical NLP systems", "medical imaging AI (DICOM)"],
-      refs: ["Sackett et al. (1996) 'Evidence-Based Medicine'", "Shortliffe & Cimino (2014) 'Biomedical Informatics'", "Topol (2019) 'Deep Medicine'", "Musen et al. (2014) 'Clinical Decision Support Systems'", "Wachter (2015) 'The Digital Doctor'"]
+      terms: [
+        "clinical decision support",
+        "electronic health records",
+        "diagnostic accuracy",
+        "evidence-based medicine",
+        "patient safety",
+        "pharmacovigilance",
+        "medical imaging",
+        "precision medicine",
+        "health information exchange",
+        "clinical pathways"
+      ],
+      methods: [
+        "clinical trial design",
+        "systematic review methodology",
+        "Bayesian diagnostic reasoning",
+        "survival analysis",
+        "health technology assessment"
+      ],
+      tools: [
+        "HL7 FHIR",
+        "SNOMED CT",
+        "ICD-11",
+        "clinical NLP systems",
+        "medical imaging AI (DICOM)"
+      ],
+      refs: [
+        "Sackett et al. (1996) 'Evidence-Based Medicine'",
+        "Shortliffe & Cimino (2014) 'Biomedical Informatics'",
+        "Topol (2019) 'Deep Medicine'",
+        "Musen et al. (2014) 'Clinical Decision Support Systems'",
+        "Wachter (2015) 'The Digital Doctor'"
+      ]
     },
     "multi-agent-societies" => %{
       teaser: "agent-dynamics",
       name: "Multi-Agent Societies",
       domain: "multi-agent systems and artificial societies",
-      terms: ["agent communication languages", "social simulation", "emergent social norms", "mechanism design", "coalition formation", "reputation systems", "collective intelligence", "swarm behavior", "Nash equilibrium", "cooperative game theory"],
-      methods: ["agent-based modeling", "evolutionary game theory", "auction mechanism design", "belief-desire-intention architecture", "organizational self-assembly"],
+      terms: [
+        "agent communication languages",
+        "social simulation",
+        "emergent social norms",
+        "mechanism design",
+        "coalition formation",
+        "reputation systems",
+        "collective intelligence",
+        "swarm behavior",
+        "Nash equilibrium",
+        "cooperative game theory"
+      ],
+      methods: [
+        "agent-based modeling",
+        "evolutionary game theory",
+        "auction mechanism design",
+        "belief-desire-intention architecture",
+        "organizational self-assembly"
+      ],
       tools: ["NetLogo", "MASON", "Jason/AgentSpeak", "JADE framework", "Mesa (Python ABM)"],
-      refs: ["Wooldridge (2009) 'An Introduction to MultiAgent Systems'", "Epstein & Axtell (1996) 'Growing Artificial Societies'", "Axelrod (1984) 'The Evolution of Cooperation'", "Shoham & Leyton-Brown (2009) 'Multiagent Systems'", "Jennings (2000) 'On Agent-Based Software Engineering'"]
+      refs: [
+        "Wooldridge (2009) 'An Introduction to MultiAgent Systems'",
+        "Epstein & Axtell (1996) 'Growing Artificial Societies'",
+        "Axelrod (1984) 'The Evolution of Cooperation'",
+        "Shoham & Leyton-Brown (2009) 'Multiagent Systems'",
+        "Jennings (2000) 'On Agent-Based Software Engineering'"
+      ]
     },
     "neuroscience-neurobiology" => %{
       teaser: "neurotransmitter",
       name: "Neuroscience & Neurobiology",
       domain: "computational neuroscience and neurobiological modeling",
-      terms: ["neural coding", "synaptic plasticity", "connectomics", "neural oscillations", "neurotransmitter dynamics", "cortical column models", "Hebbian learning", "spike-timing dependent plasticity", "neural population dynamics", "brain-computer interfaces"],
-      methods: ["Hodgkin-Huxley modeling", "spiking neural networks", "dynamic causal modeling", "connectome analysis", "neural mass models"],
-      tools: ["NEURON simulator", "Brian2", "Allen Brain Atlas", "FreeSurfer", "MNE-Python for EEG/MEG"],
-      refs: ["Kandel et al. (2021) 'Principles of Neural Science'", "Dayan & Abbott (2001) 'Theoretical Neuroscience'", "Sporns (2010) 'Networks of the Brain'", "Gerstner et al. (2014) 'Neuronal Dynamics'", "Buzsaki (2006) 'Rhythms of the Brain'"]
+      terms: [
+        "neural coding",
+        "synaptic plasticity",
+        "connectomics",
+        "neural oscillations",
+        "neurotransmitter dynamics",
+        "cortical column models",
+        "Hebbian learning",
+        "spike-timing dependent plasticity",
+        "neural population dynamics",
+        "brain-computer interfaces"
+      ],
+      methods: [
+        "Hodgkin-Huxley modeling",
+        "spiking neural networks",
+        "dynamic causal modeling",
+        "connectome analysis",
+        "neural mass models"
+      ],
+      tools: [
+        "NEURON simulator",
+        "Brian2",
+        "Allen Brain Atlas",
+        "FreeSurfer",
+        "MNE-Python for EEG/MEG"
+      ],
+      refs: [
+        "Kandel et al. (2021) 'Principles of Neural Science'",
+        "Dayan & Abbott (2001) 'Theoretical Neuroscience'",
+        "Sporns (2010) 'Networks of the Brain'",
+        "Gerstner et al. (2014) 'Neuronal Dynamics'",
+        "Buzsaki (2006) 'Rhythms of the Brain'"
+      ]
     },
     "philosophy-metaphysics" => %{
       teaser: "argument-validator",
       name: "Philosophy & Metaphysics",
       domain: "formal philosophy and metaphysical reasoning systems",
-      terms: ["modal logic", "possible worlds semantics", "ontological commitment", "mereology", "temporal logic", "personal identity", "free will", "causation", "abstract objects", "grounding relations"],
-      methods: ["formal ontology construction", "thought experiment formalization", "modal logic theorem proving", "conceptual analysis", "reflective equilibrium"],
-      tools: ["Lean4 theorem prover", "Coq proof assistant", "logical framework implementations", "ontology editors", "argument mapping tools"],
-      refs: ["Kripke (1980) 'Naming and Necessity'", "Lewis (1986) 'On the Plurality of Worlds'", "Quine (1948) 'On What There Is'", "Chalmers (2012) 'Constructing the World'", "Sider (2011) 'Writing the Book of the World'"]
+      terms: [
+        "modal logic",
+        "possible worlds semantics",
+        "ontological commitment",
+        "mereology",
+        "temporal logic",
+        "personal identity",
+        "free will",
+        "causation",
+        "abstract objects",
+        "grounding relations"
+      ],
+      methods: [
+        "formal ontology construction",
+        "thought experiment formalization",
+        "modal logic theorem proving",
+        "conceptual analysis",
+        "reflective equilibrium"
+      ],
+      tools: [
+        "Lean4 theorem prover",
+        "Coq proof assistant",
+        "logical framework implementations",
+        "ontology editors",
+        "argument mapping tools"
+      ],
+      refs: [
+        "Kripke (1980) 'Naming and Necessity'",
+        "Lewis (1986) 'On the Plurality of Worlds'",
+        "Quine (1948) 'On What There Is'",
+        "Chalmers (2012) 'Constructing the World'",
+        "Sider (2011) 'Writing the Book of the World'"
+      ]
     },
     "psychology-psychiatry" => %{
       teaser: "mood-wheel",
       name: "Psychology & Psychiatry",
       domain: "computational psychology and psychiatric modeling",
-      terms: ["cognitive behavioral therapy", "psychometrics", "affective computing", "clinical assessment", "therapeutic alliance", "diagnostic criteria", "cognitive distortions", "attachment theory", "positive psychology", "neuroplasticity"],
-      methods: ["ecological momentary assessment", "computational phenotyping", "network analysis of symptoms", "experience sampling methodology", "psychophysiological measurement"],
-      tools: ["REDCap", "Qualtrics", "psychometric R packages", "digital phenotyping platforms", "EMA apps"],
-      refs: ["Beck (1979) 'Cognitive Therapy and the Emotional Disorders'", "Kahneman (2011) 'Thinking, Fast and Slow'", "American Psychiatric Association (2013) 'DSM-5'", "Borsboom (2017) 'Network Theory of Mental Disorders'", "Seligman (2011) 'Flourish'"]
+      terms: [
+        "cognitive behavioral therapy",
+        "psychometrics",
+        "affective computing",
+        "clinical assessment",
+        "therapeutic alliance",
+        "diagnostic criteria",
+        "cognitive distortions",
+        "attachment theory",
+        "positive psychology",
+        "neuroplasticity"
+      ],
+      methods: [
+        "ecological momentary assessment",
+        "computational phenotyping",
+        "network analysis of symptoms",
+        "experience sampling methodology",
+        "psychophysiological measurement"
+      ],
+      tools: [
+        "REDCap",
+        "Qualtrics",
+        "psychometric R packages",
+        "digital phenotyping platforms",
+        "EMA apps"
+      ],
+      refs: [
+        "Beck (1979) 'Cognitive Therapy and the Emotional Disorders'",
+        "Kahneman (2011) 'Thinking, Fast and Slow'",
+        "American Psychiatric Association (2013) 'DSM-5'",
+        "Borsboom (2017) 'Network Theory of Mental Disorders'",
+        "Seligman (2011) 'Flourish'"
+      ]
     },
     "sustainability-ecology" => %{
       teaser: "carbon-calc",
       name: "Sustainability & Ecology",
       domain: "ecological modeling and sustainability systems",
-      terms: ["carbon footprint", "lifecycle assessment", "circular economy", "ecosystem services", "biodiversity metrics", "planetary boundaries", "regenerative design", "environmental impact assessment", "climate modeling", "resource efficiency"],
-      methods: ["systems dynamics modeling", "agent-based ecological modeling", "material flow analysis", "input-output analysis", "environmental life cycle assessment"],
+      terms: [
+        "carbon footprint",
+        "lifecycle assessment",
+        "circular economy",
+        "ecosystem services",
+        "biodiversity metrics",
+        "planetary boundaries",
+        "regenerative design",
+        "environmental impact assessment",
+        "climate modeling",
+        "resource efficiency"
+      ],
+      methods: [
+        "systems dynamics modeling",
+        "agent-based ecological modeling",
+        "material flow analysis",
+        "input-output analysis",
+        "environmental life cycle assessment"
+      ],
       tools: ["SimaPro", "OpenLCA", "STELLA", "NetLogo ecology models", "GIS/remote sensing"],
-      refs: ["Rockstrom et al. (2009) 'Planetary Boundaries'", "Meadows et al. (1972) 'The Limits to Growth'", "Raworth (2017) 'Doughnut Economics'", "Costanza et al. (1997) 'The Value of Ecosystem Services'", "Ellen MacArthur Foundation (2013) 'Towards the Circular Economy'"]
+      refs: [
+        "Rockstrom et al. (2009) 'Planetary Boundaries'",
+        "Meadows et al. (1972) 'The Limits to Growth'",
+        "Raworth (2017) 'Doughnut Economics'",
+        "Costanza et al. (1997) 'The Value of Ecosystem Services'",
+        "Ellen MacArthur Foundation (2013) 'Towards the Circular Economy'"
+      ]
     }
   }
 
@@ -291,7 +967,11 @@ defmodule Mix.Tasks.Promo.EnhanceApplications do
         case Map.get(@category_config, category_filter) do
           nil ->
             Mix.shell().error("Unknown category: #{category_filter}")
-            Mix.shell().info("Available: #{@category_config |> Map.keys() |> Enum.sort() |> Enum.join(", ")}")
+
+            Mix.shell().info(
+              "Available: #{@category_config |> Map.keys() |> Enum.sort() |> Enum.join(", ")}"
+            )
+
             System.halt(1)
 
           _ ->
@@ -301,40 +981,42 @@ defmodule Mix.Tasks.Promo.EnhanceApplications do
         @category_config |> Enum.sort_by(fn {k, _} -> k end)
       end
 
-    total_enhanced = Enum.reduce(categories, 0, fn {cat_slug, cat_config}, acc ->
-      cat_dir = Path.join(content_root, cat_slug)
+    total_enhanced =
+      Enum.reduce(categories, 0, fn {cat_slug, cat_config}, acc ->
+        cat_dir = Path.join(content_root, cat_slug)
 
-      pages =
-        cat_dir
-        |> Path.join("*.md")
-        |> Path.wildcard()
-        |> Enum.reject(&String.ends_with?(&1, "_index.md"))
-        |> Enum.sort()
+        pages =
+          cat_dir
+          |> Path.join("*.md")
+          |> Path.wildcard()
+          |> Enum.reject(&String.ends_with?(&1, "_index.md"))
+          |> Enum.sort()
 
-      pages = if limit, do: Enum.take(pages, limit), else: pages
+        pages = if limit, do: Enum.take(pages, limit), else: pages
 
-      if stats_only do
-        Mix.shell().info("  #{cat_slug}: #{length(pages)} pages (teaser: #{cat_config.teaser})")
-        acc + length(pages)
-      else
-        if verbose do
-          Mix.shell().info("\n--- #{cat_config.name} (#{length(pages)} pages) ---")
-        end
-
-        count = Enum.reduce(pages, 0, fn path, page_acc ->
-          case enhance_page(path, cat_slug, cat_config, dry_run, verbose) do
-            :ok -> page_acc + 1
-            :error -> page_acc
+        if stats_only do
+          Mix.shell().info("  #{cat_slug}: #{length(pages)} pages (teaser: #{cat_config.teaser})")
+          acc + length(pages)
+        else
+          if verbose do
+            Mix.shell().info("\n--- #{cat_config.name} (#{length(pages)} pages) ---")
           end
-        end)
 
-        if verbose do
-          Mix.shell().info("  Enhanced: #{count}/#{length(pages)}")
+          count =
+            Enum.reduce(pages, 0, fn path, page_acc ->
+              case enhance_page(path, cat_slug, cat_config, dry_run, verbose) do
+                :ok -> page_acc + 1
+                :error -> page_acc
+              end
+            end)
+
+          if verbose do
+            Mix.shell().info("  Enhanced: #{count}/#{length(pages)}")
+          end
+
+          acc + count
         end
-
-        acc + count
-      end
-    end)
+      end)
 
     total_categories = length(categories)
 
@@ -342,7 +1024,10 @@ defmodule Mix.Tasks.Promo.EnhanceApplications do
       Mix.shell().info("\nTotal: #{total_enhanced} pages across #{total_categories} categories")
     else
       mode = if dry_run, do: " (DRY RUN)", else: ""
-      Mix.shell().info("\nEnhanced #{total_enhanced} application pages across #{total_categories} categories#{mode}")
+
+      Mix.shell().info(
+        "\nEnhanced #{total_enhanced} application pages across #{total_categories} categories#{mode}"
+      )
     end
 
     :ok
@@ -360,7 +1045,10 @@ defmodule Mix.Tasks.Promo.EnhanceApplications do
     content = File.read!(path)
     {frontmatter, _body} = parse_frontmatter(content)
 
-    title = frontmatter["title"] || Path.basename(path, ".md") |> String.replace("-", " ") |> capitalize_words()
+    title =
+      frontmatter["title"] ||
+        Path.basename(path, ".md") |> String.replace("-", " ") |> capitalize_words()
+
     keywords = frontmatter["keywords"] || []
     description = frontmatter["description"] || ""
 
@@ -399,13 +1087,19 @@ defmodule Mix.Tasks.Promo.EnhanceApplications do
       line = String.trim(line)
 
       cond do
-        String.starts_with?(line, "#") -> acc
-        String.starts_with?(line, "[") -> acc
+        String.starts_with?(line, "#") ->
+          acc
+
+        String.starts_with?(line, "[") ->
+          acc
+
         String.contains?(line, " = ") ->
           [key | rest] = String.split(line, " = ", parts: 2)
           value = Enum.join(rest, " = ") |> String.trim() |> unquote_toml()
           Map.put(acc, String.trim(key), value)
-        true -> acc
+
+        true ->
+          acc
       end
     end)
   end
@@ -440,13 +1134,18 @@ defmodule Mix.Tasks.Promo.EnhanceApplications do
         _ -> [title]
       end
 
-    kw_toml = keyword_list |> Enum.map(&("\"#{&1}\"")) |> Enum.join(", ")
+    kw_toml = keyword_list |> Enum.map(&"\"#{&1}\"") |> Enum.join(", ")
     _terms_sample = Enum.take(cat.terms, 5) |> Enum.join(", ")
     methods_sample = Enum.take(cat.methods, 3) |> Enum.join(", ")
     _tools_sample = Enum.take(cat.tools, 3) |> Enum.join(", ")
 
     title_lower = String.downcase(title)
-    abstract_seed = if description != "" and not String.contains?(description, "Prismatic-native application within"), do: description, else: nil
+
+    abstract_seed =
+      if description != "" and
+           not String.contains?(description, "Prismatic-native application within"),
+         do: description,
+         else: nil
 
     """
     +++

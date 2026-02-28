@@ -13,71 +13,87 @@ defmodule PrismaticTelemetryPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticTelemetry
-
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+
+  # Generates a valid event_name: a non-empty list of atoms like [:prismatic, :test]
+  defp event_name_gen do
+    StreamData.list_of(
+      StreamData.member_of([:prismatic, :test, :event, :metric, :request, :response]),
+      min_length: 1,
+      max_length: 4
+    )
+  end
+
+  # Generates a valid metadata map with string/atom keys and simple values
+  defp metadata_gen do
+    StreamData.map_of(
+      StreamData.atom(:alphanumeric),
+      StreamData.one_of([
+        StreamData.integer(),
+        StreamData.string(:alphanumeric, min_length: 0, max_length: 20),
+        StreamData.boolean(),
+        StreamData.atom(:alphanumeric)
+      ]),
+      max_length: 5
+    )
+  end
+
+  # Generates a valid measurements map with numeric values
+  defp measurements_gen do
+    StreamData.map_of(
+      StreamData.atom(:alphanumeric),
+      StreamData.integer(),
+      max_length: 5
+    )
+  end
 
   @tag :property
   property "emit/3 satisfies properties" do
-    check all event_name <- non_empty_string(),
-            measurements <- StreamData.term(),
-            metadata <- StreamData.term() do
-      # Type preservation: function returns without crashing
+    check all event_name <- event_name_gen(),
+            measurements <- measurements_gen(),
+            metadata <- metadata_gen() do
       result = PrismaticTelemetry.emit(event_name, measurements, metadata)
-      assert result != nil or is_nil(result)
-
+      assert result == :ok
     end
   end
 
   @tag :property
   property "counter/3 satisfies properties" do
-    check all event_name <- non_empty_string(),
-            value <- StreamData.term(),
-            metadata <- StreamData.term() do
-      # Type preservation: function returns without crashing
+    check all event_name <- event_name_gen(),
+            value <- StreamData.positive_integer(),
+            metadata <- metadata_gen() do
       result = PrismaticTelemetry.counter(event_name, value, metadata)
-      assert result != nil or is_nil(result)
-
+      assert result == :ok
     end
   end
 
   @tag :property
   property "timing/3 satisfies properties" do
-    check all event_name <- non_empty_string(),
-            duration_ms <- StreamData.float(min: 0.0, max: 1.0),
-            metadata <- StreamData.term() do
-      # Type preservation: function returns without crashing
+    check all event_name <- event_name_gen(),
+            duration_ms <- StreamData.positive_integer(),
+            metadata <- metadata_gen() do
       result = PrismaticTelemetry.timing(event_name, duration_ms, metadata)
-      assert result != nil or is_nil(result)
-
+      assert result == :ok
     end
   end
 
   @tag :property
   property "gauge/3 satisfies properties" do
-    check all event_name <- non_empty_string(),
-            value <- StreamData.term(),
-            metadata <- StreamData.term() do
-      # Type preservation: function returns without crashing
+    check all event_name <- event_name_gen(),
+            value <- StreamData.one_of([StreamData.integer(), StreamData.float()]),
+            metadata <- metadata_gen() do
       result = PrismaticTelemetry.gauge(event_name, value, metadata)
-      assert result != nil or is_nil(result)
-
+      assert result == :ok
     end
   end
 
   @tag :property
   property "measure/3 satisfies properties" do
-    check all event_name <- non_empty_string(),
-            metadata <- StreamData.term(),
-            fun <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticTelemetry.measure(event_name, metadata, fun)
-      assert result != nil or is_nil(result)
-
+    check all event_name <- event_name_gen(),
+            metadata <- metadata_gen(),
+            return_value <- StreamData.integer() do
+      result = PrismaticTelemetry.measure(event_name, metadata, fn -> return_value end)
+      assert result == return_value
     end
   end
-
 end

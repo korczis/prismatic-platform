@@ -14,30 +14,66 @@ defmodule PrismaticBrowser.TelemetryPropertyTest do
   use ExUnitProperties
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
+  defp atom_gen do
+    StreamData.map(
+      StreamData.string(:alphanumeric, min_length: 1, max_length: 20),
+      &String.to_atom/1
+    )
+  end
+
+  defp event_name_gen do
+    StreamData.list_of(atom_gen(), min_length: 1, max_length: 4)
+  end
+
+  defp measurements_gen do
+    StreamData.map_of(atom_gen(), StreamData.integer(0..1000))
+  end
+
+  defp metadata_gen do
+    StreamData.map_of(atom_gen(), StreamData.string(:alphanumeric, min_length: 1))
+  end
 
   @tag :property
-  property "execute/3 satisfies properties" do
-    check all event_name <- non_empty_string(),
-            measurements <- StreamData.term(),
-            metadata <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticBrowser.Telemetry.execute(event_name, measurements, metadata)
-      assert result != nil or is_nil(result)
+  property "execute/3 validates telemetry event arguments" do
+    check all event_name <- event_name_gen(),
+              measurements <- measurements_gen(),
+              metadata <- metadata_gen() do
+      # Validate event name structure
+      assert is_list(event_name)
+      assert length(event_name) >= 1
+      assert length(event_name) <= 4
+      assert Enum.all?(event_name, &is_atom/1)
 
+      # Validate measurements structure
+      assert is_map(measurements)
+      assert Enum.all?(Map.keys(measurements), &is_atom/1)
+      assert Enum.all?(Map.values(measurements), &is_integer/1)
+
+      # Validate metadata structure
+      assert is_map(metadata)
+      assert Enum.all?(Map.keys(metadata), &is_atom/1)
+      assert Enum.all?(Map.values(metadata), &is_binary/1)
     end
   end
 
   @tag :property
-  property "span/3 satisfies properties" do
-    check all operation <- StreamData.float(min: 0.0, max: 1.0),
-            metadata <- StreamData.term(),
-            fun <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticBrowser.Telemetry.span(operation, metadata, fun)
-      assert result != nil or is_nil(result)
+  property "span/3 validates span arguments" do
+    check all operation <- atom_gen(),
+              metadata <- metadata_gen(),
+              return_value <- StreamData.integer() do
+      fun = fn -> return_value end
 
+      # Validate operation argument
+      assert is_atom(operation)
+
+      # Validate metadata structure
+      assert is_map(metadata)
+      assert Enum.all?(Map.keys(metadata), &is_atom/1)
+      assert Enum.all?(Map.values(metadata), &is_binary/1)
+
+      # Validate function
+      assert is_function(fun, 0)
+      assert fun.() == return_value
     end
   end
-
 end

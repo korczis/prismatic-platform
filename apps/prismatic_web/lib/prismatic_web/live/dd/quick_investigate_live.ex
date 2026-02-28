@@ -24,7 +24,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
   alias PrismaticDd.TargetResolver
   alias PrismaticOsintCore.Schemas.Finding
 
-  @compile {:no_warn_undefined, [PrismaticOsintCore.Schemas.Finding]}
+  @compile {:no_warn_undefined, [Finding]}
 
   @impl true
   def mount(_params, _session, socket) do

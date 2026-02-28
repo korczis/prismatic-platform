@@ -78,7 +78,8 @@ defmodule PrismaticCompetitiveIntelligence.Synthesizer.DataFusion do
       strategic_initiatives: identify_strategic_initiatives(competitive_intelligence),
       regulatory_impact: assess_regulatory_impact(regulatory_intelligence),
       partnership_landscape: map_partnership_ecosystem(competitive_intelligence),
-      strategic_risks: synthesize_strategic_risks(competitive_intelligence, regulatory_intelligence)
+      strategic_risks:
+        synthesize_strategic_risks(competitive_intelligence, regulatory_intelligence)
     }
   end
 
@@ -98,11 +99,12 @@ defmodule PrismaticCompetitiveIntelligence.Synthesizer.DataFusion do
     vendor_analysis = Map.get(competitive_intel, :vendor_analysis, [])
 
     Enum.map(vendor_analysis, fn vendor ->
-      enhanced_vendor = Map.merge(vendor, %{
-        analyst_ratings: get_analyst_ratings(vendor.vendor, industry_reports),
-        market_perception: get_market_perception(vendor.vendor, industry_reports),
-        strategic_position: assess_strategic_position(vendor)
-      })
+      enhanced_vendor =
+        Map.merge(vendor, %{
+          analyst_ratings: get_analyst_ratings(vendor.vendor, industry_reports),
+          market_perception: get_market_perception(vendor.vendor, industry_reports),
+          strategic_position: assess_strategic_position(vendor)
+        })
 
       enhanced_vendor
     end)
@@ -167,11 +169,12 @@ defmodule PrismaticCompetitiveIntelligence.Synthesizer.DataFusion do
     segments = Map.get(market_research, :customer_segments, %{})
 
     Map.new(segments, fn {segment, data} ->
-      enhanced_data = Map.merge(data, %{
-        competitive_landscape: get_segment_competition(segment, industry_reports),
-        growth_drivers: get_segment_drivers(segment, industry_reports),
-        challenges: get_segment_challenges(segment, industry_reports)
-      })
+      enhanced_data =
+        Map.merge(data, %{
+          competitive_landscape: get_segment_competition(segment, industry_reports),
+          growth_drivers: get_segment_drivers(segment, industry_reports),
+          challenges: get_segment_challenges(segment, industry_reports)
+        })
 
       {segment, enhanced_data}
     end)
@@ -190,7 +193,9 @@ defmodule PrismaticCompetitiveIntelligence.Synthesizer.DataFusion do
   end
 
   # Placeholder implementations for complex analysis functions
-  defp get_analyst_ratings(_vendor, _industry_reports), do: %{gartner: "Leader", forrester: "Strong Performer"}
+  defp get_analyst_ratings(_vendor, _industry_reports),
+    do: %{gartner: "Leader", forrester: "Strong Performer"}
+
   defp get_market_perception(_vendor, _industry_reports), do: :positive
   defp assess_strategic_position(_vendor), do: :strong
   defp detect_positioning_changes(_competitive_intel), do: []

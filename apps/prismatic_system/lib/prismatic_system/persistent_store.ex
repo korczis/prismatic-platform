@@ -292,6 +292,7 @@ defmodule PrismaticSystem.PersistentStore do
       {:error, reason} ->
         Logger.warning("Mnesia initialization failed: #{inspect(reason)}, falling back to ETS")
         initialize_backend(:ets)
+
       _ ->
         Logger.warning("Mnesia initialization failed, falling back to ETS")
         initialize_backend(:ets)
@@ -304,6 +305,7 @@ defmodule PrismaticSystem.PersistentStore do
       nil ->
         Logger.warning("No external database configuration found, falling back to ETS")
         initialize_backend(:ets)
+
       config ->
         with :ok <- validate_external_config(config),
              {:ok, pool} <- setup_connection_pool(config),
@@ -312,7 +314,10 @@ defmodule PrismaticSystem.PersistentStore do
           {:ok, {:external_pool, pool}}
         else
           {:error, reason} ->
-            Logger.warning("External database initialization failed: #{inspect(reason)}, falling back to ETS")
+            Logger.warning(
+              "External database initialization failed: #{inspect(reason)}, falling back to ETS"
+            )
+
             initialize_backend(:ets)
         end
     end
@@ -463,7 +468,9 @@ defmodule PrismaticSystem.PersistentStore do
   defp ensure_mnesia_schema do
     if Code.ensure_loaded?(:mnesia) do
       case apply(:mnesia, :system_info, [:db_nodes]) do
-        [_|_] -> :ok
+        [_ | _] ->
+          :ok
+
         [] ->
           case apply(:mnesia, :create_schema, [[Node.self()]]) do
             :ok -> :ok
@@ -510,6 +517,7 @@ defmodule PrismaticSystem.PersistentStore do
   # External database backend implementation functions
   defp validate_external_config(config) do
     required_keys = [:database, :username, :hostname]
+
     case Enum.find(required_keys, &(not Map.has_key?(config, &1))) do
       nil -> :ok
       missing_key -> {:error, {:missing_config_key, missing_key}}
@@ -547,7 +555,8 @@ defmodule PrismaticSystem.PersistentStore do
   end
 
   # Backend-specific storage functions
-  defp store_in_backend(storage_key, stored_event, %{ets_table: ets_table}) when is_reference(ets_table) do
+  defp store_in_backend(storage_key, stored_event, %{ets_table: ets_table})
+       when is_reference(ets_table) do
     # ETS backend
     :ets.insert(ets_table, {storage_key, stored_event})
     :ok
@@ -557,6 +566,7 @@ defmodule PrismaticSystem.PersistentStore do
     # Mnesia backend
     if Code.ensure_loaded?(:mnesia) do
       record = {:persistent_event, storage_key, stored_event, elem(storage_key, 0)}
+
       case apply(:mnesia, :dirty_write, [:persistent_events, record]) do
         :ok -> :ok
         {:aborted, reason} -> {:error, {:mnesia_write_failed, reason}}
@@ -569,21 +579,25 @@ defmodule PrismaticSystem.PersistentStore do
   defp store_in_backend(storage_key, stored_event, %{ets_table: {:external_pool, pool}}) do
     # External database backend
     case :poolboy.transaction(pool, fn worker ->
-      # Simplified SQL insert - in production would use proper prepared statements
-      query = """
-      INSERT INTO persistent_events (storage_key, event_data, timestamp)
-      VALUES ($1, $2, $3)
-      ON CONFLICT (storage_key) DO UPDATE SET
-        event_data = EXCLUDED.event_data,
-        timestamp = EXCLUDED.timestamp
-      """
+           # Simplified SQL insert - in production would use proper prepared statements
+           query = """
+           INSERT INTO persistent_events (storage_key, event_data, timestamp)
+           VALUES ($1, $2, $3)
+           ON CONFLICT (storage_key) DO UPDATE SET
+             event_data = EXCLUDED.event_data,
+             timestamp = EXCLUDED.timestamp
+           """
 
-      GenServer.call(worker, {:query, query, [
-        inspect(storage_key),
-        Jason.encode!(stored_event),
-        elem(storage_key, 0)
-      ]})
-    end) do
+           GenServer.call(
+             worker,
+             {:query, query,
+              [
+                inspect(storage_key),
+                Jason.encode!(stored_event),
+                elem(storage_key, 0)
+              ]}
+           )
+         end) do
       {:ok, _result} -> :ok
       {:error, reason} -> {:error, {:external_db_error, reason}}
     end

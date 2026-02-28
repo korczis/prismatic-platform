@@ -72,16 +72,17 @@ defmodule Mix.Tasks.Quality.Monitor do
 
   @impl Mix.Task
   def run(args) do
-    {opts, _, _} = OptionParser.parse(args,
-      strict: [
-        dashboard: :boolean,
-        status: :boolean,
-        history: :boolean,
-        alerts: :boolean,
-        daemon: :boolean,
-        continuous: :boolean
-      ]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        strict: [
+          dashboard: :boolean,
+          status: :boolean,
+          history: :boolean,
+          alerts: :boolean,
+          daemon: :boolean,
+          continuous: :boolean
+        ]
+      )
 
     cond do
       opts[:dashboard] ->
@@ -140,10 +141,11 @@ defmodule Mix.Tasks.Quality.Monitor do
     {score, metrics, execution_time} = perform_quality_check()
 
     # Update state
-    new_state = %{state |
-      last_check: DateTime.utc_now(),
-      current_score: score,
-      performance_metrics: metrics
+    new_state = %{
+      state
+      | last_check: DateTime.utc_now(),
+        current_score: score,
+        performance_metrics: metrics
     }
 
     # Store in history
@@ -202,11 +204,12 @@ defmodule Mix.Tasks.Quality.Monitor do
 
     try do
       # Run supreme quality gates
-      {output, exit_code} = System.cmd(
-        "mix",
-        ["quality.gates_supreme", "--json"],
-        stderr_to_stdout: true
-      )
+      {output, exit_code} =
+        System.cmd(
+          "mix",
+          ["quality.gates_supreme", "--json"],
+          stderr_to_stdout: true
+        )
 
       execution_time = System.monotonic_time(:millisecond) - start_time
 
@@ -269,31 +272,42 @@ defmodule Mix.Tasks.Quality.Monitor do
     alerts = []
 
     # Score alerts
-    alerts = cond do
-      score < config.critical_threshold ->
-        [create_alert(:critical_quality, score, "Quality score critically low") | alerts]
+    alerts =
+      cond do
+        score < config.critical_threshold ->
+          [create_alert(:critical_quality, score, "Quality score critically low") | alerts]
 
-      score < config.alert_threshold ->
-        [create_alert(:quality_warning, score, "Quality score below threshold") | alerts]
+        score < config.alert_threshold ->
+          [create_alert(:quality_warning, score, "Quality score below threshold") | alerts]
 
-      true ->
-        alerts
-    end
+        true ->
+          alerts
+      end
 
     # Performance alerts
-    alerts = if execution_time > config.performance_threshold do
-      [create_alert(:performance_regression, execution_time, "Quality check execution too slow") | alerts]
-    else
-      alerts
-    end
+    alerts =
+      if execution_time > config.performance_threshold do
+        [
+          create_alert(
+            :performance_regression,
+            execution_time,
+            "Quality check execution too slow"
+          )
+          | alerts
+        ]
+      else
+        alerts
+      end
 
     # Trend alerts
     trend = calculate_trend()
-    alerts = if trend && trend.direction == :declining && trend.severity > 0.1 do
-      [create_alert(:quality_trend_decline, trend.severity, "Quality trend declining") | alerts]
-    else
-      alerts
-    end
+
+    alerts =
+      if trend && trend.direction == :declining && trend.severity > 0.1 do
+        [create_alert(:quality_trend_decline, trend.severity, "Quality trend declining") | alerts]
+      else
+        alerts
+      end
 
     alerts
   end
@@ -321,13 +335,17 @@ defmodule Mix.Tasks.Quality.Monitor do
       :ets.insert(@quality_alerts_table, {alert.id, alert})
 
       # Log alert
-      log_level = case alert.severity do
-        :critical -> :error
-        :warning -> :warning
-        :info -> :info
-      end
+      log_level =
+        case alert.severity do
+          :critical -> :error
+          :warning -> :warning
+          :info -> :info
+        end
 
-      Logger.log(log_level, "Quality Alert [#{alert.type}]: #{alert.message} (value: #{alert.value})")
+      Logger.log(
+        log_level,
+        "Quality Alert [#{alert.type}]: #{alert.message} (value: #{alert.value})"
+      )
 
       # Send notifications (if configured)
       send_alert_notification(alert, config)
@@ -369,12 +387,14 @@ defmodule Mix.Tasks.Quality.Monitor do
 
   defp calculate_trend do
     # Get recent scores for trend analysis
-    recent_scores = :ets.select(@quality_history_table, [
-      {{:"$1", :"$2"}, [], [{{:"$1", {:map_get, :score, :"$2"}}}]}
-    ])
-    |> Enum.sort_by(fn {timestamp, _} -> timestamp end, DateTime)
-    |> Enum.take(-10)  # Last 10 measurements
-    |> Enum.map(fn {_, score} -> score end)
+    recent_scores =
+      :ets.select(@quality_history_table, [
+        {{:"$1", :"$2"}, [], [{{:"$1", {:map_get, :score, :"$2"}}}]}
+      ])
+      |> Enum.sort_by(fn {timestamp, _} -> timestamp end, DateTime)
+      # Last 10 measurements
+      |> Enum.take(-10)
+      |> Enum.map(fn {_, score} -> score end)
 
     if length(recent_scores) < 3 do
       nil
@@ -392,28 +412,33 @@ defmodule Mix.Tasks.Quality.Monitor do
     x_mean = Enum.sum(x_values) / n
     y_mean = Enum.sum(y_values) / n
 
-    numerator = Enum.zip(x_values, y_values)
-    |> Enum.map(fn {x, y} -> (x - x_mean) * (y - y_mean) end)
-    |> Enum.sum()
+    numerator =
+      Enum.zip(x_values, y_values)
+      |> Enum.map(fn {x, y} -> (x - x_mean) * (y - y_mean) end)
+      |> Enum.sum()
 
-    denominator = x_values
-    |> Enum.map(fn x -> (x - x_mean) * (x - x_mean) end)
-    |> Enum.sum()
+    denominator =
+      x_values
+      |> Enum.map(fn x -> (x - x_mean) * (x - x_mean) end)
+      |> Enum.sum()
 
     if denominator == 0 do
       nil
     else
       slope = numerator / denominator
-      direction = cond do
-        slope > 0.5 -> :improving
-        slope < -0.5 -> :declining
-        true -> :stable
-      end
+
+      direction =
+        cond do
+          slope > 0.5 -> :improving
+          slope < -0.5 -> :declining
+          true -> :stable
+        end
 
       %{
         direction: direction,
         slope: slope,
-        severity: abs(slope) / 10,  # Normalize severity
+        # Normalize severity
+        severity: abs(slope) / 10,
         latest_score: List.last(scores),
         change: List.last(scores) - List.first(scores)
       }
@@ -476,12 +501,16 @@ defmodule Mix.Tasks.Quality.Monitor do
         end
 
         if status.trend do
-          trend_icon = case status.trend.direction do
-            :improving -> "📈"
-            :declining -> "📉"
-            :stable -> "➖"
-          end
-          Mix.shell().info("#{trend_icon} Trend: #{String.upcase(to_string(status.trend.direction))}")
+          trend_icon =
+            case status.trend.direction do
+              :improving -> "📈"
+              :declining -> "📉"
+              :stable -> "➖"
+            end
+
+          Mix.shell().info(
+            "#{trend_icon} Trend: #{String.upcase(to_string(status.trend.direction))}"
+          )
         end
     end
 
@@ -505,14 +534,17 @@ defmodule Mix.Tasks.Quality.Monitor do
         quality_level = record.metrics[:quality_level] || "UNKNOWN"
         execution_time = record.execution_time
 
-        score_icon = cond do
-          record.score >= 95 -> "🏆"
-          record.score >= 90 -> "✅"
-          record.score >= 80 -> "⚠️"
-          true -> "❌"
-        end
+        score_icon =
+          cond do
+            record.score >= 95 -> "🏆"
+            record.score >= 90 -> "✅"
+            record.score >= 80 -> "⚠️"
+            true -> "❌"
+          end
 
-        Mix.shell().info("#{score_icon} #{timestamp_str} | Score: #{record.score}/100 | #{quality_level} | #{execution_time}ms")
+        Mix.shell().info(
+          "#{score_icon} #{timestamp_str} | Score: #{record.score}/100 | #{quality_level} | #{execution_time}ms"
+        )
       end)
     end
 
@@ -533,17 +565,23 @@ defmodule Mix.Tasks.Quality.Monitor do
       Enum.each(alerts, fn alert ->
         timestamp_str = Calendar.strftime(alert.timestamp, "%H:%M:%S")
 
-        severity_icon = case alert.severity do
-          :critical -> "🔴"
-          :warning -> "🟡"
-          :info -> "🔵"
-        end
+        severity_icon =
+          case alert.severity do
+            :critical -> "🔴"
+            :warning -> "🟡"
+            :info -> "🔵"
+          end
 
-        Mix.shell().info("#{severity_icon} [#{timestamp_str}] #{String.upcase(to_string(alert.type))}")
+        Mix.shell().info(
+          "#{severity_icon} [#{timestamp_str}] #{String.upcase(to_string(alert.type))}"
+        )
+
         Mix.shell().info("   #{alert.message}")
+
         if alert.value do
           Mix.shell().info("   Value: #{alert.value}")
         end
+
         Mix.shell().info("")
       end)
     end
@@ -612,7 +650,8 @@ defmodule Mix.Tasks.Quality.Monitor do
       {{:"$1", :"$2"}, [], [:"$2"]}
     ])
     |> Enum.sort_by(fn record -> record.timestamp end, DateTime)
-    |> Enum.take(-10)  # Last 10 records
+    # Last 10 records
+    |> Enum.take(-10)
   end
 
   defp get_active_alerts do

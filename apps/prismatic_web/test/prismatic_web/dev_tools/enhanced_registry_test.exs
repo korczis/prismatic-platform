@@ -15,6 +15,7 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
   """
 
   use ExUnit.Case, async: true
+
   alias PrismaticWeb.DevTools.EnhancedRegistry
 
   # Test data for comprehensive coverage
@@ -79,9 +80,9 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
       GenServer.stop(pid, :normal)
 
       # Verify ETS tables are cleaned up
-      refute :ets.info(:dev_tools_registry) != :undefined
-      refute :ets.info(:dev_tools_widgets) != :undefined
-      refute :ets.info(:dev_tools_search_index) != :undefined
+      assert :ets.info(:dev_tools_registry) == :undefined
+      assert :ets.info(:dev_tools_widgets) == :undefined
+      assert :ets.info(:dev_tools_search_index) == :undefined
     end
 
     test "handles abnormal termination and restart" do
@@ -109,12 +110,13 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
       {:ok, pid} = EnhancedRegistry.start_link([])
 
       # Register multiple tools
-      tools = for i <- 1..10 do
-        config = Map.put(@test_tool_config, :slug, "test-tool-#{i}")
-        config = Map.put(config, :title, "Test Tool #{i}")
-        EnhancedRegistry.register_tool("test-module-#{i}", config)
-        config
-      end
+      tools =
+        for i <- 1..10 do
+          config = Map.put(@test_tool_config, :slug, "test-tool-#{i}")
+          config = Map.put(config, :title, "Test Tool #{i}")
+          EnhancedRegistry.register_tool("test-module-#{i}", config)
+          config
+        end
 
       # Verify all tools are registered
       registered_tools = EnhancedRegistry.list_tools()
@@ -193,10 +195,10 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
         "TestModule",
         "Test.Module",
         "PrismaticWeb.DevTools.TestTool",
-        :"TestModule"
+        :TestModule
       ]
 
-      for (module_name) <- valid_modules do
+      for module_name <- valid_modules do
         slug = "test-tool-#{:erlang.phash2(module_name)}"
         config = Map.put(@test_tool_config, :slug, slug)
         result = EnhancedRegistry.register_tool(module_name, config)
@@ -207,11 +209,12 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
     end
 
     test "manages widget registration correctly", %{pid: _pid} do
-      config_with_widgets = Map.put(@test_tool_config, :widgets, [
-        %{type: :metrics, title: "Metrics", size: :large, data_source: :metrics},
-        %{type: :chart, title: "Chart", size: :medium, data_source: :chart_data},
-        %{type: :table, title: "Table", size: :large, data_source: :table_data}
-      ])
+      config_with_widgets =
+        Map.put(@test_tool_config, :widgets, [
+          %{type: :metrics, title: "Metrics", size: :large, data_source: :metrics},
+          %{type: :chart, title: "Chart", size: :medium, data_source: :chart_data},
+          %{type: :table, title: "Table", size: :large, data_source: :table_data}
+        ])
 
       EnhancedRegistry.register_tool("TestModule", config_with_widgets)
 
@@ -303,12 +306,13 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
       on_exit(fn -> GenServer.stop(pid, :normal) end)
 
       # Register tool with complex widget configuration
-      widget_config = Map.put(@test_tool_config, :widgets, [
-        %{type: :metrics, title: "Performance Metrics", size: :large, realtime: true, data_source: :performance},
-        %{type: :chart, title: "Usage Timeline", size: :medium, chart_type: "line", data_source: :usage},
-        %{type: :table, title: "Recent Events", size: :large, sortable: true, data_source: :events},
-        %{type: :terminal, title: "Live Logs", size: :medium, realtime: true, data_source: :logs}
-      ])
+      widget_config =
+        Map.put(@test_tool_config, :widgets, [
+          %{type: :metrics, title: "Performance Metrics", size: :large, realtime: true, data_source: :performance},
+          %{type: :chart, title: "Usage Timeline", size: :medium, chart_type: "line", data_source: :usage},
+          %{type: :table, title: "Recent Events", size: :large, sortable: true, data_source: :events},
+          %{type: :terminal, title: "Live Logs", size: :medium, realtime: true, data_source: :logs}
+        ])
 
       EnhancedRegistry.register_tool("WidgetTestModule", widget_config)
 
@@ -347,7 +351,8 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
     test "manages realtime widgets" do
       realtime_widgets = EnhancedRegistry.get_realtime_widgets()
       realtime_count = Enum.count(realtime_widgets, & &1.realtime)
-      assert realtime_count >= 2  # metrics and terminal are realtime
+      # metrics and terminal are realtime
+      assert realtime_count >= 2
     end
   end
 
@@ -358,27 +363,30 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
 
       # Register tools with searchable content
       search_tools = [
-        {"DatabaseTool", Map.merge(@test_tool_config, %{
-          slug: "database-monitor",
-          title: "Database Monitor",
-          description: "Monitor database performance and queries",
-          category: :database,
-          search_indexes: ["database", "performance", "sql"]
-        })},
-        {"NetworkTool", Map.merge(@test_tool_config, %{
-          slug: "network-analyzer",
-          title: "Network Analyzer",
-          description: "Analyze network traffic and connections",
-          category: :network,
-          search_indexes: ["network", "traffic", "connections"]
-        })},
-        {"TestTool", Map.merge(@test_tool_config, %{
-          slug: "test-runner",
-          title: "Test Runner",
-          description: "Execute and manage test suites",
-          category: :testing,
-          search_indexes: ["test", "runner", "suite"]
-        })}
+        {"DatabaseTool",
+         Map.merge(@test_tool_config, %{
+           slug: "database-monitor",
+           title: "Database Monitor",
+           description: "Monitor database performance and queries",
+           category: :database,
+           search_indexes: ["database", "performance", "sql"]
+         })},
+        {"NetworkTool",
+         Map.merge(@test_tool_config, %{
+           slug: "network-analyzer",
+           title: "Network Analyzer",
+           description: "Analyze network traffic and connections",
+           category: :network,
+           search_indexes: ["network", "traffic", "connections"]
+         })},
+        {"TestTool",
+         Map.merge(@test_tool_config, %{
+           slug: "test-runner",
+           title: "Test Runner",
+           description: "Execute and manage test suites",
+           category: :testing,
+           search_indexes: ["test", "runner", "suite"]
+         })}
       ]
 
       for {module, config} <- search_tools do
@@ -456,11 +464,13 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
     test "limits search results appropriately" do
       # Add many tools with similar names
       for i <- 1..100 do
-        config = Map.merge(@test_tool_config, %{
-          slug: "test-tool-#{i}",
-          title: "Test Tool #{i}",
-          description: "Test tool number #{i}"
-        })
+        config =
+          Map.merge(@test_tool_config, %{
+            slug: "test-tool-#{i}",
+            title: "Test Tool #{i}",
+            description: "Test tool number #{i}"
+          })
+
         EnhancedRegistry.register_tool("TestModule#{i}", config)
       end
 
@@ -482,16 +492,19 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
       start_time = System.monotonic_time(:millisecond)
 
       for i <- 1..1000 do
-        config = Map.merge(@test_tool_config, %{
-          slug: "tool-#{i}",
-          title: "Tool #{i}",
-          description: "Tool number #{i}"
-        })
+        config =
+          Map.merge(@test_tool_config, %{
+            slug: "tool-#{i}",
+            title: "Tool #{i}",
+            description: "Tool number #{i}"
+          })
+
         EnhancedRegistry.register_tool("Module#{i}", config)
       end
 
       registration_time = System.monotonic_time(:millisecond) - start_time
-      assert registration_time < 5000  # Should complete in under 5 seconds
+      # Should complete in under 5 seconds
+      assert registration_time < 5000
 
       # Test retrieval performance
       start_time = System.monotonic_time(:millisecond)
@@ -499,18 +512,21 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
       retrieval_time = System.monotonic_time(:millisecond) - start_time
 
       assert length(tools) == 1000
-      assert retrieval_time < 100  # Should retrieve in under 100ms
+      # Should retrieve in under 100ms
+      assert retrieval_time < 100
     end
 
     test "search performance with large dataset" do
       # Register tools with varied content
       for i <- 1..500 do
-        config = Map.merge(@test_tool_config, %{
-          slug: "search-tool-#{i}",
-          title: "Search Tool #{i}",
-          description: "Searchable tool for testing performance #{i}",
-          search_indexes: ["search", "performance", "tool#{i}"]
-        })
+        config =
+          Map.merge(@test_tool_config, %{
+            slug: "search-tool-#{i}",
+            title: "Search Tool #{i}",
+            description: "Searchable tool for testing performance #{i}",
+            search_indexes: ["search", "performance", "tool#{i}"]
+          })
+
         EnhancedRegistry.register_tool("SearchModule#{i}", config)
       end
 
@@ -520,7 +536,8 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
       search_time = System.monotonic_time(:millisecond) - start_time
 
       assert length(results) > 0
-      assert search_time < 50  # Should search in under 50ms
+      # Should search in under 50ms
+      assert search_time < 50
     end
 
     test "memory usage remains reasonable" do
@@ -529,14 +546,16 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
 
       # Register many tools
       for i <- 1..100 do
-        config = Map.merge(@test_tool_config, %{
-          slug: "memory-tool-#{i}",
-          title: "Memory Tool #{i}",
-          widgets: [
-            %{type: :metrics, title: "Metrics #{i}", size: :large, data_source: :"metrics_#{i}"},
-            %{type: :chart, title: "Chart #{i}", size: :medium, data_source: :"chart_#{i}"}
-          ]
-        })
+        config =
+          Map.merge(@test_tool_config, %{
+            slug: "memory-tool-#{i}",
+            title: "Memory Tool #{i}",
+            widgets: [
+              %{type: :metrics, title: "Metrics #{i}", size: :large, data_source: :"metrics_#{i}"},
+              %{type: :chart, title: "Chart #{i}", size: :medium, data_source: :"chart_#{i}"}
+            ]
+          })
+
         EnhancedRegistry.register_tool("MemoryModule#{i}", config)
       end
 
@@ -557,15 +576,18 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
 
     test "handles concurrent tool registration" do
       # Spawn multiple processes registering tools simultaneously
-      tasks = for i <- 1..20 do
-        Task.async(fn ->
-          config = Map.merge(@test_tool_config, %{
-            slug: "concurrent-tool-#{i}",
-            title: "Concurrent Tool #{i}"
-          })
-          EnhancedRegistry.register_tool("ConcurrentModule#{i}", config)
-        end)
-      end
+      tasks =
+        for i <- 1..20 do
+          Task.async(fn ->
+            config =
+              Map.merge(@test_tool_config, %{
+                slug: "concurrent-tool-#{i}",
+                title: "Concurrent Tool #{i}"
+              })
+
+            EnhancedRegistry.register_tool("ConcurrentModule#{i}", config)
+          end)
+        end
 
       # Wait for all tasks to complete
       results = Task.await_many(tasks, 5000)
@@ -581,33 +603,40 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
     test "handles concurrent reads and writes" do
       # Register initial tools
       for i <- 1..10 do
-        config = Map.merge(@test_tool_config, %{
-          slug: "rw-tool-#{i}",
-          title: "RW Tool #{i}"
-        })
+        config =
+          Map.merge(@test_tool_config, %{
+            slug: "rw-tool-#{i}",
+            title: "RW Tool #{i}"
+          })
+
         EnhancedRegistry.register_tool("RWModule#{i}", config)
       end
 
       # Spawn readers and writers
-      read_tasks = for _i <- 1..10 do
-        Task.async(fn ->
-          for _j <- 1..100 do
-            EnhancedRegistry.list_tools()
-            EnhancedRegistry.search_tools("RW")
-          end
-          :ok
-        end)
-      end
+      read_tasks =
+        for _i <- 1..10 do
+          Task.async(fn ->
+            for _j <- 1..100 do
+              EnhancedRegistry.list_tools()
+              EnhancedRegistry.search_tools("RW")
+            end
 
-      write_tasks = for i <- 11..15 do
-        Task.async(fn ->
-          config = Map.merge(@test_tool_config, %{
-            slug: "rw-new-tool-#{i}",
-            title: "RW New Tool #{i}"
-          })
-          EnhancedRegistry.register_tool("RWNewModule#{i}", config)
-        end)
-      end
+            :ok
+          end)
+        end
+
+      write_tasks =
+        for i <- 11..15 do
+          Task.async(fn ->
+            config =
+              Map.merge(@test_tool_config, %{
+                slug: "rw-new-tool-#{i}",
+                title: "RW New Tool #{i}"
+              })
+
+            EnhancedRegistry.register_tool("RWNewModule#{i}", config)
+          end)
+        end
 
       # Wait for all tasks
       read_results = Task.await_many(read_tasks, 5000)
@@ -625,10 +654,12 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
     test "handles process crashes during operations" do
       # Register some tools
       for i <- 1..5 do
-        config = Map.merge(@test_tool_config, %{
-          slug: "crash-tool-#{i}",
-          title: "Crash Tool #{i}"
-        })
+        config =
+          Map.merge(@test_tool_config, %{
+            slug: "crash-tool-#{i}",
+            title: "Crash Tool #{i}"
+          })
+
         EnhancedRegistry.register_tool("CrashModule#{i}", config)
       end
 
@@ -644,11 +675,16 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
 
       # Registry should still be functional
       tools = EnhancedRegistry.list_tools()
-      assert length(tools) >= 5  # Original tools should still be there
+      # Original tools should still be there
+      assert length(tools) >= 5
 
       # Should still accept new registrations
-      result = EnhancedRegistry.register_tool("PostCrashModule",
-        Map.put(@test_tool_config, :slug, "post-crash"))
+      result =
+        EnhancedRegistry.register_tool(
+          "PostCrashModule",
+          Map.put(@test_tool_config, :slug, "post-crash")
+        )
+
       assert result == :ok
     end
   end
@@ -662,13 +698,20 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
 
     test "handles malformed tool configurations gracefully" do
       malformed_configs = [
-        %{},  # Empty config
-        %{slug: nil, title: "Test"},  # Nil slug
-        %{slug: "", title: "Test"},   # Empty slug
-        %{slug: "test", title: nil},  # Nil title
-        %{slug: "test", title: ""},   # Empty title
-        %{slug: "test", title: "Test", widgets: "invalid"},  # Invalid widgets
-        %{slug: "test", title: "Test", shortcuts: :invalid}, # Invalid shortcuts
+        # Empty config
+        %{},
+        # Nil slug
+        %{slug: nil, title: "Test"},
+        # Empty slug
+        %{slug: "", title: "Test"},
+        # Nil title
+        %{slug: "test", title: nil},
+        # Empty title
+        %{slug: "test", title: ""},
+        # Invalid widgets
+        %{slug: "test", title: "Test", widgets: "invalid"},
+        # Invalid shortcuts
+        %{slug: "test", title: "Test", shortcuts: :invalid}
       ]
 
       for config <- malformed_configs do
@@ -693,34 +736,41 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
       assert tools == []
 
       # Should still accept new registrations
-      result = EnhancedRegistry.register_tool("NewModule",
-        Map.put(@test_tool_config, :slug, "new-tool"))
+      result =
+        EnhancedRegistry.register_tool(
+          "NewModule",
+          Map.put(@test_tool_config, :slug, "new-tool")
+        )
+
       assert result == :ok
     end
 
     test "handles very long configuration values" do
-      long_string = String.duplicate("a", 10000)
-      long_config = Map.merge(@test_tool_config, %{
-        title: long_string,
-        description: long_string,
-        slug: "long-config-test"
-      })
+      long_string = String.duplicate("a", 10_000)
+
+      long_config =
+        Map.merge(@test_tool_config, %{
+          title: long_string,
+          description: long_string,
+          slug: "long-config-test"
+        })
 
       # Should handle long strings without crashing
       result = EnhancedRegistry.register_tool("LongModule", long_config)
       assert result == :ok
 
       {:ok, tool} = EnhancedRegistry.get_tool("long-config-test")
-      assert String.length(tool.title) == 10000
+      assert String.length(tool.title) == 10_000
     end
 
     test "handles special characters in configuration" do
-      special_config = Map.merge(@test_tool_config, %{
-        slug: "special-chars",
-        title: "Special Çhars: æøå ñ 中文 🎉",
-        description: "Tool with special characters: <>&\"'",
-        search_indexes: ["spéçiål", "chárß", "測試"]
-      })
+      special_config =
+        Map.merge(@test_tool_config, %{
+          slug: "special-chars",
+          title: "Special Çhars: æøå ñ 中文 🎉",
+          description: "Tool with special characters: <>&\"'",
+          search_indexes: ["spéçiål", "chárß", "測試"]
+        })
 
       result = EnhancedRegistry.register_tool("SpecialModule", special_config)
       assert result == :ok
@@ -736,10 +786,12 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
     test "handles rapid registration and deregistration" do
       # Rapidly register and check tools
       for i <- 1..50 do
-        config = Map.merge(@test_tool_config, %{
-          slug: "rapid-#{i}",
-          title: "Rapid #{i}"
-        })
+        config =
+          Map.merge(@test_tool_config, %{
+            slug: "rapid-#{i}",
+            title: "Rapid #{i}"
+          })
+
         result = EnhancedRegistry.register_tool("RapidModule#{i}", config)
         assert result == :ok
 
@@ -856,7 +908,9 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
       assert EnhancedRegistry.search_tools("test") == []
 
       # Should still accept new registrations
-      result = EnhancedRegistry.register_enhanced_tool(RecoveryModule, Map.put(@test_tool_config, :slug, "recovery-tool"))
+      result =
+        EnhancedRegistry.register_enhanced_tool(RecoveryModule, Map.put(@test_tool_config, :slug, "recovery-tool"))
+
       assert result == :ok
     end
 
@@ -888,13 +942,16 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
         Map.put(@test_tool_config, :metadata, %{self_ref: :self_reference}),
 
         # Configuration with binary data
-        Map.put(@test_tool_config, :binary_data, :crypto.strong_rand_bytes(10240)),  # 10KB binary
+        # 10KB binary
+        Map.put(@test_tool_config, :binary_data, :crypto.strong_rand_bytes(10_240)),
 
         # Configuration with very large lists
         Map.put(@test_tool_config, :large_list, Enum.to_list(1..10_000))
       ]
 
-      Enum.with_index(extreme_configs) |> Enum.each(fn {config, i} ->
+      extreme_configs
+      |> Enum.with_index()
+      |> Enum.each(fn {config, i} ->
         slug = "extreme-config-#{i}"
         config_with_slug = Map.put(config, :slug, slug)
 
@@ -914,17 +971,22 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
 
       # Test with modules that might exist but don't implement the interface
       fake_modules = [
-        String,          # Standard library module
-        Process,         # Built-in module
-        :nonexistent_module,  # Non-existent atom
-        GenServer        # Module that definitely doesn't implement our interface
+        # Standard library module
+        String,
+        # Built-in module
+        Process,
+        # Non-existent atom
+        :nonexistent_module,
+        # Module that definitely doesn't implement our interface
+        GenServer
       ]
 
       # These should not cause crashes during discovery
       Enum.each(fake_modules, fn module ->
         # Try to register (this will fail validation, but shouldn't crash)
         result = EnhancedRegistry.register_enhanced_tool(module, @test_tool_config)
-        assert result == :ok  # Should succeed regardless of module type
+        # Should succeed regardless of module type
+        assert result == :ok
       end)
     end
 
@@ -941,8 +1003,10 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
         # Right-to-left scripts
         Map.merge(@test_tool_config, %{
           slug: "unicode-test-2",
-          title: "כלי בדיקה",  # Hebrew
-          description: "أداة اختبار"  # Arabic
+          # Hebrew
+          title: "כלי בדיקה",
+          # Arabic
+          description: "أداة اختبار"
         }),
 
         # Combining characters
@@ -965,18 +1029,20 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
 
     test "handles resource exhaustion during widget processing" do
       # Create configuration with extremely large widget data
-      massive_widgets = for i <- 1..1000 do
-        %{
-          type: :massive,
-          title: "Massive Widget #{i}",
-          size: :extra_large,
-          data: String.duplicate("WIDGET_DATA_#{i}", 1000),  # ~13KB per widget
-          config: %{
-            large_array: Enum.to_list(1..(i*100)),
-            binary_data: :crypto.strong_rand_bytes(1024)
+      massive_widgets =
+        for i <- 1..1000 do
+          %{
+            type: :massive,
+            title: "Massive Widget #{i}",
+            size: :extra_large,
+            # ~13KB per widget
+            data: String.duplicate("WIDGET_DATA_#{i}", 1000),
+            config: %{
+              large_array: Enum.to_list(1..(i * 100)),
+              binary_data: :crypto.strong_rand_bytes(1024)
+            }
           }
-        }
-      end
+        end
 
       resource_config = Map.put(@test_tool_config, :widgets, massive_widgets)
       resource_config = Map.put(resource_config, :slug, "resource-exhaustion-test")
@@ -1016,7 +1082,8 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
         Enum.each(tables_to_corrupt, fn table ->
           if :ets.whereis(table) != :undefined do
             :ets.delete(table)
-            Process.sleep(5)  # Small delay between deletions
+            # Small delay between deletions
+            Process.sleep(5)
           end
         end)
       end)
@@ -1029,8 +1096,12 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
       assert is_list(tools_after_cascade)
 
       # Should accept new registrations after cascade
-      recovery_result = EnhancedRegistry.register_enhanced_tool(RecoveryModule,
-                                                               Map.put(@test_tool_config, :slug, "post-cascade"))
+      recovery_result =
+        EnhancedRegistry.register_enhanced_tool(
+          RecoveryModule,
+          Map.put(@test_tool_config, :slug, "post-cascade")
+        )
+
       assert recovery_result == :ok
     end
 
@@ -1042,7 +1113,9 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
         Map.merge(@test_tool_config, %{slug: "search-3", title: "Test Tool", description: "Testing framework"})
       ]
 
-      Enum.with_index(search_tools) |> Enum.each(fn {config, i} ->
+      search_tools
+      |> Enum.with_index()
+      |> Enum.each(fn {config, i} ->
         EnhancedRegistry.register_enhanced_tool(String.to_atom("SearchModule#{i}"), config)
       end)
 
@@ -1056,7 +1129,8 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
       # Search should handle corrupted state gracefully
       corrupted_results = EnhancedRegistry.search_tools("Tool")
       assert is_list(corrupted_results)
-      assert corrupted_results == []  # Expected with empty table
+      # Expected with empty table
+      assert corrupted_results == []
     end
 
     test "handles widget data corruption and recovery" do
@@ -1117,7 +1191,9 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
         })
       ]
 
-      Enum.with_index(layout_tools) |> Enum.each(fn {config, i} ->
+      layout_tools
+      |> Enum.with_index()
+      |> Enum.each(fn {config, i} ->
         EnhancedRegistry.register_enhanced_tool(String.to_atom("LayoutModule#{i}"), config)
       end)
 
@@ -1131,7 +1207,8 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
       # Layout generation should handle corruption gracefully
       corrupted_layout = EnhancedRegistry.get_dashboard_layout()
       assert is_list(corrupted_layout)
-      assert corrupted_layout == []  # Expected with no widgets
+      # Expected with no widgets
+      assert corrupted_layout == []
     end
   end
 
@@ -1146,29 +1223,31 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
       # Spawn a large number of concurrent registration processes
       concurrency_level = 200
 
-      registration_tasks = for i <- 1..concurrency_level do
-        Task.async(fn ->
-          config = Map.merge(@test_tool_config, %{
-            slug: "massive-concurrent-#{i}",
-            title: "Massive Concurrent Tool #{i}",
-            widgets: [
-              %{type: :metrics, title: "Metrics #{i}", data_source: "metrics_#{i}"},
-              %{type: :chart, title: "Chart #{i}", data_source: "chart_#{i}"}
-            ],
-            shortcuts: [
-              %{key: "#{rem(i, 10)}", action: "action_#{i}", description: "Action #{i}"}
-            ]
-          })
+      registration_tasks =
+        for i <- 1..concurrency_level do
+          Task.async(fn ->
+            config =
+              Map.merge(@test_tool_config, %{
+                slug: "massive-concurrent-#{i}",
+                title: "Massive Concurrent Tool #{i}",
+                widgets: [
+                  %{type: :metrics, title: "Metrics #{i}", data_source: "metrics_#{i}"},
+                  %{type: :chart, title: "Chart #{i}", data_source: "chart_#{i}"}
+                ],
+                shortcuts: [
+                  %{key: "#{rem(i, 10)}", action: "action_#{i}", description: "Action #{i}"}
+                ]
+              })
 
-          result = EnhancedRegistry.register_enhanced_tool(String.to_atom("MassiveConcurrentModule#{i}"), config)
+            result = EnhancedRegistry.register_enhanced_tool(String.to_atom("MassiveConcurrentModule#{i}"), config)
 
-          # Also perform immediate reads to test consistency
-          EnhancedRegistry.get_enhanced_tool("massive-concurrent-#{i}")
-          EnhancedRegistry.get_tool_widgets("massive-concurrent-#{i}")
+            # Also perform immediate reads to test consistency
+            EnhancedRegistry.get_enhanced_tool("massive-concurrent-#{i}")
+            EnhancedRegistry.get_tool_widgets("massive-concurrent-#{i}")
 
-          result
-        end)
-      end
+            result
+          end)
+        end
 
       # Wait for all registrations
       results = Task.await_many(registration_tasks, 30_000)
@@ -1181,7 +1260,8 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
       assert length(final_tools) == concurrency_level
 
       # Verify each tool has correct data
-      for i <- 1..10 do  # Sample check
+      # Sample check
+      for i <- 1..10 do
         {:ok, tool} = EnhancedRegistry.get_enhanced_tool("massive-concurrent-#{i}")
         assert tool.title == "Massive Concurrent Tool #{i}"
 
@@ -1203,6 +1283,7 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
             EnhancedRegistry.get_enhanced_tool("test-tool")
             Process.sleep(1)
           end
+
           :reads_completed
         end),
 
@@ -1213,30 +1294,36 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
             EnhancedRegistry.get_all_shortcuts()
             Process.sleep(1)
           end
+
           :widgets_completed
         end),
 
         # Task 3: Continuous search operations
         Task.async(fn ->
           search_terms = ["test", "tool", "enhanced", "widget"]
+
           for _ <- 1..400 do
             term = Enum.random(search_terms)
             EnhancedRegistry.search_tools(term)
             Process.sleep(1)
           end
+
           :search_completed
         end),
 
         # Task 4: Concurrent modifications
         Task.async(fn ->
           for i <- 1..50 do
-            config = Map.merge(@test_tool_config, %{
-              slug: "atomic-mod-#{i}",
-              title: "Atomic Modification #{i}"
-            })
+            config =
+              Map.merge(@test_tool_config, %{
+                slug: "atomic-mod-#{i}",
+                title: "Atomic Modification #{i}"
+              })
+
             EnhancedRegistry.register_enhanced_tool(String.to_atom("AtomicModModule#{i}"), config)
             Process.sleep(5)
           end
+
           :modifications_completed
         end)
       ]
@@ -1247,7 +1334,8 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
 
       # Verify final state consistency
       final_tools = EnhancedRegistry.list_enhanced_tools()
-      assert length(final_tools) >= 51  # Original + 50 new ones
+      # Original + 50 new ones
+      assert length(final_tools) >= 51
 
       # All operations should have completed successfully
       assert :reads_completed in results
@@ -1258,93 +1346,101 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
 
     test "prevents race conditions in dashboard layout generation" do
       # Register tools with various widget configurations
-      dashboard_tools = for i <- 1..20 do
-        widgets = for j <- 1..3 do
-          %{
-            type: Enum.random([:metrics, :chart, :table, :logs]),
-            title: "Widget #{i}-#{j}",
-            size: Enum.random([:small, :medium, :large]),
-            realtime: rem(i + j, 2) == 0
-          }
+      dashboard_tools =
+        for i <- 1..20 do
+          widgets =
+            for j <- 1..3 do
+              %{
+                type: Enum.random([:metrics, :chart, :table, :logs]),
+                title: "Widget #{i}-#{j}",
+                size: Enum.random([:small, :medium, :large]),
+                realtime: rem(i + j, 2) == 0
+              }
+            end
+
+          config =
+            Map.merge(@test_tool_config, %{
+              slug: "dashboard-#{i}",
+              title: "Dashboard Tool #{i}",
+              widgets: widgets
+            })
+
+          EnhancedRegistry.register_enhanced_tool(String.to_atom("DashboardModule#{i}"), config)
+          config
         end
 
-        config = Map.merge(@test_tool_config, %{
-          slug: "dashboard-#{i}",
-          title: "Dashboard Tool #{i}",
-          widgets: widgets
-        })
-
-        EnhancedRegistry.register_enhanced_tool(String.to_atom("DashboardModule#{i}"), config)
-        config
-      end
-
       # Concurrent dashboard layout generation
-      layout_tasks = for _ <- 1..50 do
-        Task.async(fn ->
-          layout = EnhancedRegistry.get_dashboard_layout()
+      layout_tasks =
+        for _ <- 1..50 do
+          Task.async(fn ->
+            layout = EnhancedRegistry.get_dashboard_layout()
 
-          # Verify layout consistency
-          assert is_list(layout)
+            # Verify layout consistency
+            assert is_list(layout)
 
-          # Each layout item should have required fields
-          Enum.each(layout, fn item ->
-            assert Map.has_key?(item, :tool_slug)
-            assert Map.has_key?(item, :widget_type)
-            assert Map.has_key?(item, :widget_title)
-            assert Map.has_key?(item, :size)
-            assert Map.has_key?(item, :position)
-            assert Map.has_key?(item, :realtime)
+            # Each layout item should have required fields
+            Enum.each(layout, fn item ->
+              assert Map.has_key?(item, :tool_slug)
+              assert Map.has_key?(item, :widget_type)
+              assert Map.has_key?(item, :widget_title)
+              assert Map.has_key?(item, :size)
+              assert Map.has_key?(item, :position)
+              assert Map.has_key?(item, :realtime)
+            end)
+
+            length(layout)
           end)
-
-          length(layout)
-        end)
-      end
+        end
 
       # All layout generations should complete successfully
       layout_results = Task.await_many(layout_tasks, 10_000)
       assert Enum.all?(layout_results, &is_integer/1)
 
       # All results should be consistent (same number of widgets)
-      expected_count = length(dashboard_tools) * 3  # 20 tools * 3 widgets each
+      # 20 tools * 3 widgets each
+      expected_count = length(dashboard_tools) * 3
       assert Enum.all?(layout_results, &(&1 == expected_count))
     end
 
     test "stress tests concurrent search operations with consistency" do
       # Register tools with overlapping search terms
-      search_test_tools = for i <- 1..50 do
-        search_terms = ["database", "network", "security", "performance", "monitoring"]
-        selected_terms = Enum.take_random(search_terms, 2)
+      search_test_tools =
+        for i <- 1..50 do
+          search_terms = ["database", "network", "security", "performance", "monitoring"]
+          selected_terms = Enum.take_random(search_terms, 2)
 
-        config = Map.merge(@test_tool_config, %{
-          slug: "search-stress-#{i}",
-          title: "#{Enum.join(selected_terms, " ")} Tool #{i}",
-          description: "Tool for #{Enum.join(selected_terms, " and ")} operations",
-          category: Enum.random([:testing, :performance, :documentation, :security])
-        })
+          config =
+            Map.merge(@test_tool_config, %{
+              slug: "search-stress-#{i}",
+              title: "#{Enum.join(selected_terms, " ")} Tool #{i}",
+              description: "Tool for #{Enum.join(selected_terms, " and ")} operations",
+              category: Enum.random([:testing, :performance, :documentation, :security])
+            })
 
-        EnhancedRegistry.register_enhanced_tool(String.to_atom("SearchStressModule#{i}"), config)
-        config
-      end
+          EnhancedRegistry.register_enhanced_tool(String.to_atom("SearchStressModule#{i}"), config)
+          config
+        end
 
       # Concurrent search operations
-      search_tasks = for i <- 1..100 do
-        Task.async(fn ->
-          search_terms = ["database", "network", "security", "performance", "monitoring", "tool", "#{i}"]
-          results = []
+      search_tasks =
+        for i <- 1..100 do
+          Task.async(fn ->
+            search_terms = ["database", "network", "security", "performance", "monitoring", "tool", "#{i}"]
+            results = []
 
-          for term <- search_terms do
-            search_result = EnhancedRegistry.search_tools(term)
-            results = [search_result | results]
-          end
+            for term <- search_terms do
+              search_result = EnhancedRegistry.search_tools(term)
+              results = [search_result | results]
+            end
 
-          # Verify all search results are consistent
-          assert Enum.all?(results, &is_list/1)
+            # Verify all search results are consistent
+            assert Enum.all?(results, &is_list/1)
 
-          # Return summary statistics
-          total_results = Enum.reduce(results, 0, &(length(&1) + &2))
-          {i, total_results}
-        end)
-      end
+            # Return summary statistics
+            total_results = Enum.reduce(results, 0, &(length(&1) + &2))
+            {i, total_results}
+          end)
+        end
 
       search_results = Task.await_many(search_tasks, 15_000)
       assert length(search_results) == 100
@@ -1389,7 +1485,7 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
         result = operation.()
 
         # Invariant: Operations should never crash
-        assert result != nil
+        assert result
 
         # Invariant: List operations should always return lists
         if is_list(result) do
@@ -1412,27 +1508,33 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
 
     test "verifies search result ordering and consistency invariants" do
       # Property: Search results should be deterministic and consistent
-      search_tools = for i <- 1..30 do
-        priority = rem(i, 3)  # 0, 1, or 2
-        config = Map.merge(@test_tool_config, %{
-          slug: "search-order-#{i}",
-          title: "Priority #{priority} Search Tool #{i}",
-          description: "Tool with priority #{priority} for search testing",
-          category: case priority do
-            0 -> :testing
-            1 -> :performance
-            2 -> :documentation
-          end
-        })
+      search_tools =
+        for i <- 1..30 do
+          # 0, 1, or 2
+          priority = rem(i, 3)
 
-        EnhancedRegistry.register_enhanced_tool(String.to_atom("SearchOrderModule#{i}"), config)
-        {i, priority}
-      end
+          config =
+            Map.merge(@test_tool_config, %{
+              slug: "search-order-#{i}",
+              title: "Priority #{priority} Search Tool #{i}",
+              description: "Tool with priority #{priority} for search testing",
+              category:
+                case priority do
+                  0 -> :testing
+                  1 -> :performance
+                  2 -> :documentation
+                end
+            })
+
+          EnhancedRegistry.register_enhanced_tool(String.to_atom("SearchOrderModule#{i}"), config)
+          {i, priority}
+        end
 
       # Multiple identical searches should return identical results
-      search_results = for _ <- 1..10 do
-        EnhancedRegistry.search_tools("Priority")
-      end
+      search_results =
+        for _ <- 1..10 do
+          EnhancedRegistry.search_tools("Priority")
+        end
 
       # Invariant: All search results should be identical
       first_result = hd(search_results)
@@ -1457,26 +1559,31 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
 
     test "validates widget-tool relationship invariants" do
       # Property: Widget-tool relationships should remain consistent
-      widget_test_tools = for i <- 1..20 do
-        widget_count = rem(i, 5) + 1  # 1-5 widgets per tool
-        widgets = for j <- 1..widget_count do
-          %{
-            type: Enum.random([:metrics, :chart, :table, :logs, :terminal]),
-            title: "Widget #{j} for Tool #{i}",
-            size: Enum.random([:small, :medium, :large]),
-            data_source: "data_source_#{i}_#{j}"
-          }
+      widget_test_tools =
+        for i <- 1..20 do
+          # 1-5 widgets per tool
+          widget_count = rem(i, 5) + 1
+
+          widgets =
+            for j <- 1..widget_count do
+              %{
+                type: Enum.random([:metrics, :chart, :table, :logs, :terminal]),
+                title: "Widget #{j} for Tool #{i}",
+                size: Enum.random([:small, :medium, :large]),
+                data_source: "data_source_#{i}_#{j}"
+              }
+            end
+
+          config =
+            Map.merge(@test_tool_config, %{
+              slug: "widget-invariant-#{i}",
+              title: "Widget Invariant Tool #{i}",
+              widgets: widgets
+            })
+
+          EnhancedRegistry.register_enhanced_tool(String.to_atom("WidgetInvariantModule#{i}"), config)
+          {i, widget_count}
         end
-
-        config = Map.merge(@test_tool_config, %{
-          slug: "widget-invariant-#{i}",
-          title: "Widget Invariant Tool #{i}",
-          widgets: widgets
-        })
-
-        EnhancedRegistry.register_enhanced_tool(String.to_atom("WidgetInvariantModule#{i}"), config)
-        {i, widget_count}
-      end
 
       # Verify widget-tool relationship invariants
       Enum.each(widget_test_tools, fn {i, expected_widget_count} ->
@@ -1507,7 +1614,7 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
 
     test "verifies performance metrics mathematical consistency" do
       # Property: Performance metrics should follow mathematical rules
-      perf_tool_config = Map.merge(@test_tool_config, %{slug: "perf-invariant"})
+      perf_tool_config = Map.put(@test_tool_config, :slug, "perf-invariant")
       EnhancedRegistry.register_enhanced_tool(PerfModule, perf_tool_config)
 
       # Get baseline metrics
@@ -1522,7 +1629,9 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
       # Invariant: Numeric values should be valid
       assert is_number(baseline_metrics.avg_response_time) and baseline_metrics.avg_response_time >= 0
       assert is_integer(baseline_metrics.total_calls) and baseline_metrics.total_calls >= 0
-      assert is_float(baseline_metrics.error_rate) and baseline_metrics.error_rate >= 0.0 and baseline_metrics.error_rate <= 100.0
+
+      assert is_float(baseline_metrics.error_rate) and baseline_metrics.error_rate >= 0.0 and
+               baseline_metrics.error_rate <= 100.0
     end
 
     test "validates configuration validation invariants" do
@@ -1534,21 +1643,30 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
       ]
 
       invalid_configs = [
-        %{},  # Empty
-        Map.delete(@test_tool_config, :slug),  # Missing slug
-        Map.delete(@test_tool_config, :title), # Missing title
-        Map.put(@test_tool_config, :slug, ""), # Empty slug
-        Map.put(@test_tool_config, :title, nil) # Nil title
+        # Empty
+        %{},
+        # Missing slug
+        Map.delete(@test_tool_config, :slug),
+        # Missing title
+        Map.delete(@test_tool_config, :title),
+        # Empty slug
+        Map.put(@test_tool_config, :slug, ""),
+        # Nil title
+        Map.put(@test_tool_config, :title, nil)
       ]
 
       # Invariant: Valid configurations should always succeed
-      Enum.with_index(valid_configs) |> Enum.each(fn {config, i} ->
+      valid_configs
+      |> Enum.with_index()
+      |> Enum.each(fn {config, i} ->
         result = EnhancedRegistry.register_enhanced_tool(String.to_atom("ValidModule#{i}"), config)
         assert result == :ok
       end)
 
       # Invariant: Invalid configurations should always fail consistently
-      Enum.with_index(invalid_configs) |> Enum.each(fn {config, i} ->
+      invalid_configs
+      |> Enum.with_index()
+      |> Enum.each(fn {config, i} ->
         # Should fail validation (exact error may vary, but should not crash)
         result = EnhancedRegistry.register_enhanced_tool(String.to_atom("InvalidModule#{i}"), config)
         # Either succeeds (lenient validation) or fails predictably
@@ -1569,33 +1687,40 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
       initial_memory = :erlang.memory(:processes)
 
       # Create memory pressure with large tool configurations
-      memory_pressure_tasks = for i <- 1..100 do
-        Task.async(fn ->
-          # Large configuration data
-          large_description = String.duplicate("Memory pressure test tool description. ", 1000)  # ~38KB
-          large_widgets = for j <- 1..50 do
-            %{
-              type: :memory_intensive,
-              title: "Memory Widget #{i}-#{j}",
-              size: :extra_large,
-              data: String.duplicate("WIDGET_DATA", 500),  # ~5KB per widget
-              config: %{
-                memory_data: :crypto.strong_rand_bytes(1024),  # 1KB random data
-                large_list: Enum.to_list(1..(j*100))
-              }
-            }
-          end
+      memory_pressure_tasks =
+        for i <- 1..100 do
+          Task.async(fn ->
+            # Large configuration data
+            # ~38KB
+            large_description = String.duplicate("Memory pressure test tool description. ", 1000)
 
-          config = Map.merge(@test_tool_config, %{
-            slug: "memory-pressure-#{i}",
-            title: "Memory Pressure Tool #{i}",
-            description: large_description,
-            widgets: large_widgets
-          })
+            large_widgets =
+              for j <- 1..50 do
+                %{
+                  type: :memory_intensive,
+                  title: "Memory Widget #{i}-#{j}",
+                  size: :extra_large,
+                  # ~5KB per widget
+                  data: String.duplicate("WIDGET_DATA", 500),
+                  config: %{
+                    # 1KB random data
+                    memory_data: :crypto.strong_rand_bytes(1024),
+                    large_list: Enum.to_list(1..(j * 100))
+                  }
+                }
+              end
 
-          EnhancedRegistry.register_enhanced_tool(String.to_atom("MemoryPressureModule#{i}"), config)
-        end)
-      end
+            config =
+              Map.merge(@test_tool_config, %{
+                slug: "memory-pressure-#{i}",
+                title: "Memory Pressure Tool #{i}",
+                description: large_description,
+                widgets: large_widgets
+              })
+
+            EnhancedRegistry.register_enhanced_tool(String.to_atom("MemoryPressureModule#{i}"), config)
+          end)
+        end
 
       # Execute under memory pressure
       results = Task.await_many(memory_pressure_tasks, 30_000)
@@ -1621,31 +1746,35 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
 
       # Simulate application stopping (we can't actually stop it, but test resilience)
       # Registry should handle potential application state changes
-      stress_results = for _ <- 1..50 do
-        EnhancedRegistry.list_enhanced_tools()
-      end
+      stress_results =
+        for _ <- 1..50 do
+          EnhancedRegistry.list_enhanced_tools()
+        end
 
       assert Enum.all?(stress_results, &is_list/1)
     end
 
     test "handles cross-node communication simulation" do
       # Simulate distributed environment scenarios
-      node_configs = for i <- 1..10 do
-        # Simulate tools from different "nodes"
-        node_name = "node#{rem(i, 3)}@host"
-        config = Map.merge(@test_tool_config, %{
-          slug: "distributed-#{i}",
-          title: "Distributed Tool #{i}",
-          node_info: %{
-            node: node_name,
-            cluster_id: "cluster_#{rem(i, 2)}",
-            region: "region_#{rem(i, 4)}"
-          }
-        })
+      node_configs =
+        for i <- 1..10 do
+          # Simulate tools from different "nodes"
+          node_name = "node#{rem(i, 3)}@host"
 
-        EnhancedRegistry.register_enhanced_tool(String.to_atom("DistributedModule#{i}"), config)
-        {node_name, config}
-      end
+          config =
+            Map.merge(@test_tool_config, %{
+              slug: "distributed-#{i}",
+              title: "Distributed Tool #{i}",
+              node_info: %{
+                node: node_name,
+                cluster_id: "cluster_#{rem(i, 2)}",
+                region: "region_#{rem(i, 4)}"
+              }
+            })
+
+          EnhancedRegistry.register_enhanced_tool(String.to_atom("DistributedModule#{i}"), config)
+          {node_name, config}
+        end
 
       # Verify distributed-like behavior
       all_tools = EnhancedRegistry.list_enhanced_tools()
@@ -1682,13 +1811,14 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
       ]
 
       # Simulate external monitoring load
-      monitoring_tasks = for i <- 1..20 do
-        Task.async(fn ->
-          query = Enum.random(monitoring_queries)
-          result = query.()
-          {i, result}
-        end)
-      end
+      monitoring_tasks =
+        for i <- 1..20 do
+          Task.async(fn ->
+            query = Enum.random(monitoring_queries)
+            result = query.()
+            {i, result}
+          end)
+        end
 
       monitoring_results = Task.await_many(monitoring_tasks, 10_000)
       assert length(monitoring_results) == 20
@@ -1696,7 +1826,7 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
       # All monitoring queries should succeed
       Enum.each(monitoring_results, fn {task_id, result} ->
         assert is_integer(task_id)
-        assert result != nil
+        assert result
         # Result should be appropriate type (list, map, or number)
         assert is_list(result) or is_map(result) or is_number(result)
       end)
@@ -1704,18 +1834,21 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
 
     test "handles time-based operations and scheduling edge cases" do
       # Test behavior across different time zones and time changes
-      time_configs = for i <- 1..10 do
-        # Simulate tools registered at different times
-        config = Map.merge(@test_tool_config, %{
-          slug: "time-test-#{i}",
-          title: "Time Test Tool #{i}",
-          timestamp: DateTime.add(DateTime.utc_now(), i * 3600),  # Spread across 10 hours
-          timezone: "UTC#{if rem(i, 2) == 0, do: "+", else: "-"}#{rem(i, 12)}"
-        })
+      time_configs =
+        for i <- 1..10 do
+          # Simulate tools registered at different times
+          config =
+            Map.merge(@test_tool_config, %{
+              slug: "time-test-#{i}",
+              title: "Time Test Tool #{i}",
+              # Spread across 10 hours
+              timestamp: DateTime.add(DateTime.utc_now(), i * 3600),
+              timezone: "UTC#{if rem(i, 2) == 0, do: "+", else: "-"}#{rem(i, 12)}"
+            })
 
-        EnhancedRegistry.register_enhanced_tool(String.to_atom("TimeModule#{i}"), config)
-        config
-      end
+          EnhancedRegistry.register_enhanced_tool(String.to_atom("TimeModule#{i}"), config)
+          config
+        end
 
       # Operations should work regardless of time-based metadata
       time_tools = EnhancedRegistry.list_enhanced_tools()
@@ -1730,12 +1863,14 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
       # Test behavior when file system operations might be involved
       # (Registry doesn't directly use file system, but test resilience)
 
-      io_intensive_config = Map.merge(@test_tool_config, %{
-        slug: "io-test",
-        title: "I/O Test Tool",
-        large_binary: :crypto.strong_rand_bytes(1024 * 1024),  # 1MB binary data
-        file_paths: (for i <- 1..100, do: "/tmp/test_file_#{i}.dat")
-      })
+      io_intensive_config =
+        Map.merge(@test_tool_config, %{
+          slug: "io-test",
+          title: "I/O Test Tool",
+          # 1MB binary data
+          large_binary: :crypto.strong_rand_bytes(1024 * 1024),
+          file_paths: for(i <- 1..100, do: "/tmp/test_file_#{i}.dat")
+        })
 
       # Should handle large binary data without I/O issues
       result = EnhancedRegistry.register_enhanced_tool(IOModule, io_intensive_config)
@@ -1748,40 +1883,43 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
 
     test "handles garbage collection and memory management edge cases" do
       # Create scenario that will trigger garbage collection
-      gc_configs = for i <- 1..200 do
-        # Create objects that will pressure GC
-        large_data = for j <- 1..100 do
-          %{
-            id: "#{i}_#{j}",
-            data: String.duplicate("GC_TEST_DATA", j),
-            binary: :crypto.strong_rand_bytes(512),
-            list: Enum.to_list(1..(j*10))
-          }
+      gc_configs =
+        for i <- 1..200 do
+          # Create objects that will pressure GC
+          large_data =
+            for j <- 1..100 do
+              %{
+                id: "#{i}_#{j}",
+                data: String.duplicate("GC_TEST_DATA", j),
+                binary: :crypto.strong_rand_bytes(512),
+                list: Enum.to_list(1..(j * 10))
+              }
+            end
+
+          config =
+            Map.merge(@test_tool_config, %{
+              slug: "gc-test-#{i}",
+              title: "GC Test Tool #{i}",
+              gc_pressure_data: large_data,
+              widgets: [
+                %{
+                  type: :gc_intensive,
+                  title: "GC Widget #{i}",
+                  data: large_data,
+                  binary_payload: :crypto.strong_rand_bytes(2048)
+                }
+              ]
+            })
+
+          EnhancedRegistry.register_enhanced_tool(String.to_atom("GCModule#{i}"), config)
+
+          # Trigger GC periodically
+          if rem(i, 50) == 0 do
+            :erlang.garbage_collect()
+          end
+
+          config
         end
-
-        config = Map.merge(@test_tool_config, %{
-          slug: "gc-test-#{i}",
-          title: "GC Test Tool #{i}",
-          gc_pressure_data: large_data,
-          widgets: [
-            %{
-              type: :gc_intensive,
-              title: "GC Widget #{i}",
-              data: large_data,
-              binary_payload: :crypto.strong_rand_bytes(2048)
-            }
-          ]
-        })
-
-        EnhancedRegistry.register_enhanced_tool(String.to_atom("GCModule#{i}"), config)
-
-        # Trigger GC periodically
-        if rem(i, 50) == 0 do
-          :erlang.garbage_collect()
-        end
-
-        config
-      end
 
       # Force garbage collection
       :erlang.garbage_collect()
@@ -1795,7 +1933,8 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
       assert length(search_results) == 200
 
       dashboard = EnhancedRegistry.get_dashboard_layout()
-      assert length(dashboard) == 200  # One widget per tool
+      # One widget per tool
+      assert length(dashboard) == 200
     end
   end
 end

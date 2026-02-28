@@ -9,6 +9,7 @@ defmodule PrismaticWeb.DashboardRegressionTest do
   """
 
   use PrismaticWebWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   @impl true
@@ -69,11 +70,12 @@ defmodule PrismaticWeb.DashboardRegressionTest do
 
     test "navigation component renders correct dashboard links", %{conn: conn} do
       # Test the navigation component directly
-      html = render_component(&PrismaticWeb.Components.Navigation.navbar/1, %{
-        user_signed_in: true,
-        user_email: "test@example.com",
-        current_path: "/"
-      })
+      html =
+        render_component(&PrismaticWeb.Components.Navigation.navbar/1, %{
+          user_signed_in: true,
+          user_email: "test@example.com",
+          current_path: "/"
+        })
 
       assert html =~ ~s(navigate="/hub/dashboard") || html =~ ~s(href="/hub/dashboard")
       refute html =~ ~s(navigate="/dashboard") && !String.contains?(html, "/hub/dashboard")

@@ -78,10 +78,10 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
     )
 
     with {:ok, market_intelligence} <- gather_market_intelligence(target_profile),
-         {:ok, ai_enriched_prospects} <- generate_ai_enriched_prospects(target_profile, generation_params, market_intelligence),
+         {:ok, ai_enriched_prospects} <-
+           generate_ai_enriched_prospects(target_profile, generation_params, market_intelligence),
          {:ok, qualified_prospects} <- apply_predictive_qualification(ai_enriched_prospects),
          {:ok, pipeline_projection} <- project_pipeline_value(qualified_prospects) do
-
       # Broadcast generation results for real-time tracking
       broadcast_generation_results(%{
         prospects_generated: length(qualified_prospects),
@@ -95,13 +95,14 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
         estimated_pipeline_value: pipeline_projection.total_value
       )
 
-      {:ok, %{
-        prospects: qualified_prospects,
-        confidence_score: pipeline_projection.confidence,
-        projected_pipeline: pipeline_projection,
-        market_intelligence: market_intelligence,
-        generation_timestamp: DateTime.utc_now()
-      }}
+      {:ok,
+       %{
+         prospects: qualified_prospects,
+         confidence_score: pipeline_projection.confidence,
+         projected_pipeline: pipeline_projection,
+         market_intelligence: market_intelligence,
+         generation_timestamp: DateTime.utc_now()
+       }}
     else
       {:error, reason} = error ->
         Logger.error("[AI Sales Engine] Lead generation failed", reason: inspect(reason))
@@ -141,19 +142,19 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
          {:ok, optimization_insights} <- generate_optimization_insights(sequence_config, performance_analysis),
          {:ok, optimized_sequence} <- apply_ai_optimizations(sequence_config, optimization_insights),
          {:ok, improvement_projection} <- project_performance_improvement(optimized_sequence, performance_analysis) do
-
       Logger.info("[AI Sales Engine] Sequence optimization complete",
         projected_improvement: "#{Float.round(improvement_projection.lift_percentage, 1)}%",
         confidence: improvement_projection.confidence
       )
 
-      {:ok, %{
-        optimized_sequence: optimized_sequence,
-        projected_improvement: improvement_projection.lift_percentage,
-        confidence: improvement_projection.confidence,
-        optimization_insights: optimization_insights,
-        optimization_timestamp: DateTime.utc_now()
-      }}
+      {:ok,
+       %{
+         optimized_sequence: optimized_sequence,
+         projected_improvement: improvement_projection.lift_percentage,
+         confidence: improvement_projection.confidence,
+         optimization_insights: optimization_insights,
+         optimization_timestamp: DateTime.utc_now()
+       }}
     else
       {:error, reason} = error ->
         Logger.error("[AI Sales Engine] Sequence optimization failed", reason: inspect(reason))
@@ -190,7 +191,6 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
          {:ok, dynamic_persona} <- generate_dynamic_persona(prospect, behavioral_analysis),
          {:ok, engagement_strategy} <- craft_optimal_engagement_strategy(prospect, dynamic_persona),
          {:ok, outcome_prediction} <- predict_engagement_outcome(engagement_strategy, behavioral_analysis) do
-
       # Execute the engagement strategy
       execute_engagement_actions(prospect_id, engagement_strategy)
 
@@ -200,19 +200,21 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
         engagement_type: engagement_strategy.primary_approach
       )
 
-      {:ok, %{
-        engagement_strategy: engagement_strategy,
-        predicted_outcome: outcome_prediction,
-        next_actions: generate_next_actions(engagement_strategy, outcome_prediction),
-        behavioral_insights: behavioral_analysis,
-        execution_timestamp: DateTime.utc_now()
-      }}
+      {:ok,
+       %{
+         engagement_strategy: engagement_strategy,
+         predicted_outcome: outcome_prediction,
+         next_actions: generate_next_actions(engagement_strategy, outcome_prediction),
+         behavioral_insights: behavioral_analysis,
+         execution_timestamp: DateTime.utc_now()
+       }}
     else
       {:error, reason} = error ->
         Logger.error("[AI Sales Engine] Intelligent engagement failed",
           prospect_id: prospect_id,
           reason: inspect(reason)
         )
+
         error
     end
   end
@@ -245,7 +247,6 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
          {:ok, acceleration_strategies} <- generate_acceleration_strategies(deal_analysis, acceleration_mode),
          {:ok, execution_plan} <- create_acceleration_execution_plan(acceleration_strategies),
          {:ok, timeline_projection} <- calculate_timeline_reduction(execution_plan, deal_analysis) do
-
       # Begin acceleration execution
       initiate_acceleration_execution(deal_id, execution_plan)
 
@@ -255,19 +256,21 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
         success_probability: timeline_projection.success_probability
       )
 
-      {:ok, %{
-        acceleration_plan: execution_plan,
-        timeline_reduction: timeline_projection.reduction_percentage,
-        success_probability: timeline_projection.success_probability,
-        bottlenecks_identified: length(bottleneck_identification),
-        execution_start: DateTime.utc_now()
-      }}
+      {:ok,
+       %{
+         acceleration_plan: execution_plan,
+         timeline_reduction: timeline_projection.reduction_percentage,
+         success_probability: timeline_projection.success_probability,
+         bottlenecks_identified: length(bottleneck_identification),
+         execution_start: DateTime.utc_now()
+       }}
     else
       {:error, reason} = error ->
         Logger.error("[AI Sales Engine] Deal acceleration failed",
           deal_id: deal_id,
           reason: inspect(reason)
         )
+
         error
     end
   end
@@ -301,7 +304,6 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
          {:ok, enterprise_opportunities} <- identify_enterprise_opportunities(executive_mapping),
          {:ok, engagement_strategies} <- craft_executive_engagement_strategies(enterprise_opportunities),
          {:ok, pipeline_projection} <- project_fortune_500_pipeline(enterprise_opportunities, engagement_strategies) do
-
       # Initiate Fortune 500 engagement sequences
       initiate_fortune_500_campaigns(enterprise_opportunities, engagement_strategies)
 
@@ -311,13 +313,14 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
         executive_contacts_mapped: length(executive_mapping)
       )
 
-      {:ok, %{
-        fortune_500_pipeline: pipeline_projection,
-        executive_contacts: executive_mapping,
-        engagement_strategy: engagement_strategies,
-        enterprise_opportunities: enterprise_opportunities,
-        generation_timestamp: DateTime.utc_now()
-      }}
+      {:ok,
+       %{
+         fortune_500_pipeline: pipeline_projection,
+         executive_contacts: executive_mapping,
+         engagement_strategy: engagement_strategies,
+         enterprise_opportunities: enterprise_opportunities,
+         generation_timestamp: DateTime.utc_now()
+       }}
     else
       {:error, reason} = error ->
         Logger.error("[AI Sales Engine] Fortune 500 pipeline generation failed", reason: inspect(reason))
@@ -344,7 +347,6 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
          {:ok, ai_insights} <- generate_ai_performance_insights(current_metrics),
          {:ok, predictive_analytics} <- generate_predictive_sales_analytics(current_metrics),
          {:ok, optimization_recs} <- generate_optimization_recommendations(current_metrics, ai_insights) do
-
       analytics = %{
         performance_metrics: current_metrics,
         ai_insights: ai_insights,
@@ -383,48 +385,56 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
 
   defp generate_ai_enriched_prospects(target_profile, generation_params, _market_intelligence) do
     # AI-powered prospect generation using pattern recognition and predictive modeling
-    prospects = Enum.map(1..generation_params.target_quantity, fn i ->
-      %{
-        id: Ecto.UUID.generate(),
-        name: "Executive #{i}",
-        title: Enum.random(["CISO", "CTO", "CEO", "VP Security", "VP IT"]),
-        company: "Fortune #{500 + i} Corp",
-        industry: target_profile.industry,
-        company_size: target_profile.company_size,
-        email: "executive#{i}@fortune#{500 + i}.com",
-        linkedin_url: "https://linkedin.com/in/executive#{i}",
-        ai_confidence_score: :rand.uniform() * 0.4 + 0.6, # 0.6-1.0 range
-        pain_point_alignment: :rand.uniform() * 0.3 + 0.7, # 0.7-1.0 range
-        buying_intent_signals: Enum.random([["budget_approval", "technology_evaluation"], ["compliance_deadline"], ["security_incident"]]),
-        decision_maker_influence: :rand.uniform() * 0.2 + 0.8, # 0.8-1.0 range
-        estimated_budget: Enum.random([500_000, 1_000_000, 2_500_000, 5_000_000]),
-        timeline_urgency: Enum.random([:immediate, :quarter, :year]),
-        competitive_vulnerabilities: ["legacy_system", "security_gaps", "compliance_risk"]
-      }
-    end)
+    prospects =
+      Enum.map(1..generation_params.target_quantity, fn i ->
+        %{
+          id: Ecto.UUID.generate(),
+          name: "Executive #{i}",
+          title: Enum.random(["CISO", "CTO", "CEO", "VP Security", "VP IT"]),
+          company: "Fortune #{500 + i} Corp",
+          industry: target_profile.industry,
+          company_size: target_profile.company_size,
+          email: "executive#{i}@fortune#{500 + i}.com",
+          linkedin_url: "https://linkedin.com/in/executive#{i}",
+          # 0.6-1.0 range
+          ai_confidence_score: :rand.uniform() * 0.4 + 0.6,
+          # 0.7-1.0 range
+          pain_point_alignment: :rand.uniform() * 0.3 + 0.7,
+          buying_intent_signals:
+            Enum.random([["budget_approval", "technology_evaluation"], ["compliance_deadline"], ["security_incident"]]),
+          # 0.8-1.0 range
+          decision_maker_influence: :rand.uniform() * 0.2 + 0.8,
+          estimated_budget: Enum.random([500_000, 1_000_000, 2_500_000, 5_000_000]),
+          timeline_urgency: Enum.random([:immediate, :quarter, :year]),
+          competitive_vulnerabilities: ["legacy_system", "security_gaps", "compliance_risk"]
+        }
+      end)
 
     {:ok, prospects}
   end
 
   defp apply_predictive_qualification(prospects) do
     # AI-powered qualification using machine learning models
-    qualified_prospects = Enum.filter(prospects, fn prospect ->
-      qualification_score =
-        prospect.ai_confidence_score * 0.3 +
-        prospect.pain_point_alignment * 0.3 +
-        prospect.decision_maker_influence * 0.4
+    qualified_prospects =
+      Enum.filter(prospects, fn prospect ->
+        qualification_score =
+          prospect.ai_confidence_score * 0.3 +
+            prospect.pain_point_alignment * 0.3 +
+            prospect.decision_maker_influence * 0.4
 
-      qualification_score >= 0.75 # High qualification threshold
-    end)
+        # High qualification threshold
+        qualification_score >= 0.75
+      end)
 
     # Add qualification insights
-    enriched_prospects = Enum.map(qualified_prospects, fn prospect ->
-      Map.put(prospect, :qualification_insights, %{
-        strength_factors: ["Strong budget authority", "Clear pain points", "Implementation timeline"],
-        risk_factors: ["Competitive evaluation", "Status quo bias"],
-        engagement_recommendation: "Executive-level approach with ROI focus"
-      })
-    end)
+    enriched_prospects =
+      Enum.map(qualified_prospects, fn prospect ->
+        Map.put(prospect, :qualification_insights, %{
+          strength_factors: ["Strong budget authority", "Clear pain points", "Implementation timeline"],
+          risk_factors: ["Competitive evaluation", "Status quo bias"],
+          engagement_recommendation: "Executive-level approach with ROI focus"
+        })
+      end)
 
     {:ok, enriched_prospects}
   end
@@ -437,7 +447,8 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
     pipeline_projection = %{
       total_prospects: total_prospects,
       average_deal_size: avg_deal_size,
-      total_value: total_prospects * avg_deal_size * 0.25, # 25% conversion assumption
+      # 25% conversion assumption
+      total_value: total_prospects * avg_deal_size * 0.25,
       confidence: 0.89,
       projected_close_rate: 0.25,
       timeline_projection: %{
@@ -496,26 +507,28 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
 
   defp apply_ai_optimizations(sequence_config, _optimization_insights) do
     # Apply AI recommendations to sequence configuration
-    optimized_sequence = Map.merge(sequence_config, %{
-      timing_strategy: %{
-        send_days: ["Tuesday", "Wednesday", "Thursday"],
-        send_times: ["10:00 AM", "11:00 AM", "2:00 PM"],
-        timezone: "ET",
-        follow_up_intervals: [3, 7, 14] # days
-      },
-      content_strategy: %{
-        personalization_level: :high,
-        roi_focus: true,
-        industry_references: true,
-        case_study_inclusion: true
-      },
-      channel_strategy: %{
-        primary_channel: :linkedin,
-        secondary_channel: :email,
-        tertiary_channel: :phone,
-        multi_touch_enabled: true
-      }
-    })
+    optimized_sequence =
+      Map.merge(sequence_config, %{
+        timing_strategy: %{
+          send_days: ["Tuesday", "Wednesday", "Thursday"],
+          send_times: ["10:00 AM", "11:00 AM", "2:00 PM"],
+          timezone: "ET",
+          # days
+          follow_up_intervals: [3, 7, 14]
+        },
+        content_strategy: %{
+          personalization_level: :high,
+          roi_focus: true,
+          industry_references: true,
+          case_study_inclusion: true
+        },
+        channel_strategy: %{
+          primary_channel: :linkedin,
+          secondary_channel: :email,
+          tertiary_channel: :phone,
+          multi_touch_enabled: true
+        }
+      })
 
     {:ok, optimized_sequence}
   end
@@ -523,7 +536,8 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
   defp project_performance_improvement(_optimized_sequence, _performance_analysis) do
     # Project performance improvement from optimizations
     improvement = %{
-      lift_percentage: 47.3, # Projected improvement
+      # Projected improvement
+      lift_percentage: 47.3,
       confidence: 0.84,
       impact_areas: %{
         open_rate_improvement: 0.23,
@@ -539,25 +553,27 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
     # Enhanced prospect profiling with AI enrichment
     case ProspectManager.get_prospect(prospect_id) do
       {:ok, base_prospect} ->
-        enhanced_prospect = Map.merge(base_prospect, %{
-          ai_behavioral_profile: %{
-            communication_style: :analytical,
-            decision_making_approach: :consensus_driven,
-            risk_tolerance: :moderate,
-            urgency_drivers: ["compliance_deadline", "budget_cycle"],
-            influence_network: ["board_pressure", "regulatory_requirements"]
-          },
-          engagement_history: %{
-            previous_interactions: 3,
-            response_patterns: ["quick_email_responses", "prefers_morning_meetings"],
-            content_preferences: ["technical_details", "peer_references"],
-            objection_patterns: ["budget_concerns", "implementation_complexity"]
-          }
-        })
+        enhanced_prospect =
+          Map.merge(base_prospect, %{
+            ai_behavioral_profile: %{
+              communication_style: :analytical,
+              decision_making_approach: :consensus_driven,
+              risk_tolerance: :moderate,
+              urgency_drivers: ["compliance_deadline", "budget_cycle"],
+              influence_network: ["board_pressure", "regulatory_requirements"]
+            },
+            engagement_history: %{
+              previous_interactions: 3,
+              response_patterns: ["quick_email_responses", "prefers_morning_meetings"],
+              content_preferences: ["technical_details", "peer_references"],
+              objection_patterns: ["budget_concerns", "implementation_complexity"]
+            }
+          })
 
         {:ok, enhanced_prospect}
 
-      error -> error
+      error ->
+        error
     end
   end
 
@@ -709,26 +725,27 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
 
   defp generate_acceleration_strategies(_deal_analysis, acceleration_mode) do
     # Generate deal acceleration strategies based on mode
-    strategies = case acceleration_mode do
-      :breakthrough ->
-        [
-          %{strategy: "executive_sponsor_engagement", impact: :high, timeline: "1-2 weeks"},
-          %{strategy: "technical_deep_dive_acceleration", impact: :high, timeline: "1 week"},
-          %{strategy: "competitive_differentiation_campaign", impact: :medium, timeline: "ongoing"},
-          %{strategy: "urgency_creation_through_value_demonstration", impact: :high, timeline: "2 weeks"}
-        ]
+    strategies =
+      case acceleration_mode do
+        :breakthrough ->
+          [
+            %{strategy: "executive_sponsor_engagement", impact: :high, timeline: "1-2 weeks"},
+            %{strategy: "technical_deep_dive_acceleration", impact: :high, timeline: "1 week"},
+            %{strategy: "competitive_differentiation_campaign", impact: :medium, timeline: "ongoing"},
+            %{strategy: "urgency_creation_through_value_demonstration", impact: :high, timeline: "2 weeks"}
+          ]
 
-      :aggressive ->
-        [
-          %{strategy: "stakeholder_alignment_acceleration", impact: :medium, timeline: "2-3 weeks"},
-          %{strategy: "proposal_fast_track", impact: :medium, timeline: "1 week"}
-        ]
+        :aggressive ->
+          [
+            %{strategy: "stakeholder_alignment_acceleration", impact: :medium, timeline: "2-3 weeks"},
+            %{strategy: "proposal_fast_track", impact: :medium, timeline: "1 week"}
+          ]
 
-      :standard ->
-        [
-          %{strategy: "regular_follow_up_optimization", impact: :low, timeline: "ongoing"}
-        ]
-    end
+        :standard ->
+          [
+            %{strategy: "regular_follow_up_optimization", impact: :low, timeline: "ongoing"}
+          ]
+      end
 
     {:ok, strategies}
   end
@@ -816,46 +833,50 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
 
   defp map_executive_decision_makers(fortune_500_intelligence) do
     # Map executive decision makers across Fortune 500 targets
-    executive_mapping = Enum.flat_map(fortune_500_intelligence.target_companies, fn company ->
-      [
-        %{
-          company: company.name,
-          name: "#{company.name} CISO",
-          title: "Chief Information Security Officer",
-          influence_level: :high,
-          decision_authority: :primary,
-          contact_approach: "security_innovation_focus"
-        },
-        %{
-          company: company.name,
-          name: "#{company.name} CTO",
-          title: "Chief Technology Officer",
-          influence_level: :high,
-          decision_authority: :influencer,
-          contact_approach: "technical_architecture_focus"
-        }
-      ]
-    end)
+    executive_mapping =
+      Enum.flat_map(fortune_500_intelligence.target_companies, fn company ->
+        [
+          %{
+            company: company.name,
+            name: "#{company.name} CISO",
+            title: "Chief Information Security Officer",
+            influence_level: :high,
+            decision_authority: :primary,
+            contact_approach: "security_innovation_focus"
+          },
+          %{
+            company: company.name,
+            name: "#{company.name} CTO",
+            title: "Chief Technology Officer",
+            influence_level: :high,
+            decision_authority: :influencer,
+            contact_approach: "technical_architecture_focus"
+          }
+        ]
+      end)
 
     {:ok, executive_mapping}
   end
 
   defp identify_enterprise_opportunities(executive_mapping) do
     # Identify high-value enterprise opportunities
-    opportunities = Enum.map(executive_mapping, fn executive ->
-      %{
-        company: executive.company,
-        contact: executive,
-        opportunity_value: Enum.random([2_000_000, 5_000_000, 10_000_000, 25_000_000]),
-        probability: :rand.uniform() * 0.3 + 0.6, # 0.6-0.9 range
-        timeline: Enum.random(["Q2 2026", "Q3 2026", "Q4 2026"]),
-        strategic_importance: :enterprise_flagship,
-        competitive_situation: %{
-          incumbent: Enum.random(["CrowdStrike", "SentinelOne", "Palo Alto"]),
-          switching_probability: :rand.uniform() * 0.4 + 0.4 # 0.4-0.8 range
+    opportunities =
+      Enum.map(executive_mapping, fn executive ->
+        %{
+          company: executive.company,
+          contact: executive,
+          opportunity_value: Enum.random([2_000_000, 5_000_000, 10_000_000, 25_000_000]),
+          # 0.6-0.9 range
+          probability: :rand.uniform() * 0.3 + 0.6,
+          timeline: Enum.random(["Q2 2026", "Q3 2026", "Q4 2026"]),
+          strategic_importance: :enterprise_flagship,
+          competitive_situation: %{
+            incumbent: Enum.random(["CrowdStrike", "SentinelOne", "Palo Alto"]),
+            # 0.4-0.8 range
+            switching_probability: :rand.uniform() * 0.4 + 0.4
+          }
         }
-      }
-    end)
+      end)
 
     {:ok, opportunities}
   end
@@ -887,7 +908,9 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
   defp project_fortune_500_pipeline(enterprise_opportunities, _engagement_strategies) do
     # Project Fortune 500 pipeline value and probabilities
     total_value = enterprise_opportunities |> Enum.map(& &1.opportunity_value) |> Enum.sum()
-    weighted_value = enterprise_opportunities
+
+    weighted_value =
+      enterprise_opportunities
       |> Enum.map(&(&1.opportunity_value * &1.probability))
       |> Enum.sum()
       |> round()
@@ -915,7 +938,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
     :ok
   end
 
-  defp collect_current_performance_metrics() do
+  defp collect_current_performance_metrics do
     # Collect comprehensive current performance metrics
     metrics = %{
       pipeline: %{
@@ -973,7 +996,8 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
   defp generate_predictive_sales_analytics(_current_metrics) do
     # Generate predictive analytics for sales performance
     predictive_analytics = %{
-      growth_projection: 42.7, # Percentage
+      # Percentage
+      growth_projection: 42.7,
       pipeline_forecast: %{
         q1_2026: 22_000_000,
         q2_2026: 28_000_000,
@@ -1069,7 +1093,8 @@ defmodule PrismaticWeb.AiSalesAcceleration.Engine do
     %{
       relationship_approach: :consultative_partnership,
       trust_building_tactics: ["Industry expertise demonstration", "Peer introductions", "Value-add insights"],
-      engagement_frequency: :moderate,  # Fixed frequency since _behavioral_analysis is unused
+      # Fixed frequency since _behavioral_analysis is unused
+      engagement_frequency: :moderate,
       personalization_level: :high
     }
   end

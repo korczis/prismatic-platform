@@ -238,7 +238,9 @@ defmodule Prismatic.Contract.IntelligenceFusionContractsTest do
       assert :source_entity in result.missing_fields
 
       # Test case parameters validation
-      invalid_difficulty = put_in(valid_academy_request, [:case_parameters, :difficulty], :invalid)
+      invalid_difficulty =
+        put_in(valid_academy_request, [:case_parameters, :difficulty], :invalid)
+
       assert {:ok, result} = validate_academy_case_request_contract(invalid_difficulty)
       assert result.valid == false
       assert "invalid difficulty level" in result.errors
@@ -347,35 +349,39 @@ defmodule Prismatic.Contract.IntelligenceFusionContractsTest do
       session_id = "perf_test_#{System.unique_integer()}"
 
       # Create session for performance testing
-      {:ok, session_id} = SessionCoordinator.create_session(%{
-        target_entity: "performance@test.com",
-        entity_type: :email,
-        user_id: "perf_test_user",
-        workflow_type: :comprehensive_investigation,
-        options: %{test_mode: true, performance_test: true}
-      })
+      {:ok, session_id} =
+        SessionCoordinator.create_session(%{
+          target_entity: "performance@test.com",
+          entity_type: :email,
+          user_id: "perf_test_user",
+          workflow_type: :comprehensive_investigation,
+          options: %{test_mode: true, performance_test: true}
+        })
 
       start_time = System.monotonic_time(:millisecond)
 
       # Execute OSINT phase
-      :ok = SessionCoordinator.start_osint_phase(session_id, %{
-        tools: ["email-intelligence-specialist"],
-        timeout: 3000
-      })
+      :ok =
+        SessionCoordinator.start_osint_phase(session_id, %{
+          tools: ["email-intelligence-specialist"],
+          timeout: 3000
+        })
 
       # Wait for completion or timeout
-      end_time = case wait_for_session_state(session_id, :dd_processing, 3000) do
-        {:ok, _session} ->
-          System.monotonic_time(:millisecond)
-        {:error, :timeout} ->
-          System.monotonic_time(:millisecond)
-      end
+      end_time =
+        case wait_for_session_state(session_id, :dd_processing, 3000) do
+          {:ok, _session} ->
+            System.monotonic_time(:millisecond)
+
+          {:error, :timeout} ->
+            System.monotonic_time(:millisecond)
+        end
 
       duration_ms = end_time - start_time
 
       # Performance contract: OSINT processing should complete within 3 seconds
       assert duration_ms < 3000,
-        "OSINT processing took #{duration_ms}ms, exceeds 3000ms contract"
+             "OSINT processing took #{duration_ms}ms, exceeds 3000ms contract"
 
       # Cleanup
       SessionCoordinator.terminate_session(session_id, :performance_test_complete)
@@ -386,16 +392,19 @@ defmodule Prismatic.Contract.IntelligenceFusionContractsTest do
       initial_memory = :erlang.memory(:total)
 
       # Create multiple concurrent sessions to test memory usage
-      session_ids = for i <- 1..5 do
-        {:ok, session_id} = SessionCoordinator.create_session(%{
-          target_entity: "memory_test_#{i}@example.com",
-          entity_type: :email,
-          user_id: "memory_test_user_#{i}",
-          workflow_type: :comprehensive_investigation,
-          options: %{test_mode: true}
-        })
-        session_id
-      end
+      session_ids =
+        for i <- 1..5 do
+          {:ok, session_id} =
+            SessionCoordinator.create_session(%{
+              target_entity: "memory_test_#{i}@example.com",
+              entity_type: :email,
+              user_id: "memory_test_user_#{i}",
+              workflow_type: :comprehensive_investigation,
+              options: %{test_mode: true}
+            })
+
+          session_id
+        end
 
       peak_memory = :erlang.memory(:total)
       memory_increase = peak_memory - initial_memory
@@ -408,15 +417,19 @@ defmodule Prismatic.Contract.IntelligenceFusionContractsTest do
       final_memory = :erlang.memory(:total)
 
       # Memory contract: Should not increase by more than 50MB for 5 sessions
-      max_increase = 50 * 1024 * 1024  # 50MB in bytes
+      # 50MB in bytes
+      max_increase = 50 * 1024 * 1024
+
       assert memory_increase < max_increase,
-        "Memory increase #{memory_increase} bytes exceeds #{max_increase} bytes contract"
+             "Memory increase #{memory_increase} bytes exceeds #{max_increase} bytes contract"
 
       # Memory cleanup contract: Should return to within 10MB of initial after cleanup
-      cleanup_threshold = 10 * 1024 * 1024  # 10MB
+      # 10MB
+      cleanup_threshold = 10 * 1024 * 1024
       memory_diff = abs(final_memory - initial_memory)
+
       assert memory_diff < cleanup_threshold,
-        "Memory not properly cleaned up, diff #{memory_diff} bytes exceeds #{cleanup_threshold} bytes"
+             "Memory not properly cleaned up, diff #{memory_diff} bytes exceeds #{cleanup_threshold} bytes"
     end
   end
 
@@ -432,21 +445,23 @@ defmodule Prismatic.Contract.IntelligenceFusionContractsTest do
     required_fields = [:event_type, :session_id, :findings, :timestamp]
     missing_fields = required_fields -- Map.keys(payload)
 
-    errors = if missing_fields != [] do
-      errors
-    else
-      errors
-      |> validate_event_type(payload[:event_type])
-      |> validate_session_id(payload[:session_id])
-      |> validate_findings_list(payload[:findings])
-      |> validate_timestamp(payload[:timestamp])
-    end
+    errors =
+      if missing_fields != [] do
+        errors
+      else
+        errors
+        |> validate_event_type(payload[:event_type])
+        |> validate_session_id(payload[:session_id])
+        |> validate_findings_list(payload[:findings])
+        |> validate_timestamp(payload[:timestamp])
+      end
 
-    {:ok, %{
-      valid: missing_fields == [] and errors == [],
-      errors: errors,
-      missing_fields: missing_fields
-    }}
+    {:ok,
+     %{
+       valid: missing_fields == [] and errors == [],
+       errors: errors,
+       missing_fields: missing_fields
+     }}
   end
 
   defp validate_finding_contract(finding) do
@@ -457,19 +472,21 @@ defmodule Prismatic.Contract.IntelligenceFusionContractsTest do
     required_fields = [:tool, :data, :confidence, :timestamp]
     missing_fields = required_fields -- Map.keys(finding)
 
-    errors = if missing_fields != [] do
-      errors
-    else
-      errors
-      |> validate_confidence_score(finding[:confidence])
-      |> validate_tool_name(finding[:tool])
-    end
+    errors =
+      if missing_fields != [] do
+        errors
+      else
+        errors
+        |> validate_confidence_score(finding[:confidence])
+        |> validate_tool_name(finding[:tool])
+      end
 
-    {:ok, %{
-      valid: missing_fields == [] and errors == [],
-      errors: errors,
-      missing_fields: missing_fields
-    }}
+    {:ok,
+     %{
+       valid: missing_fields == [] and errors == [],
+       errors: errors,
+       missing_fields: missing_fields
+     }}
   end
 
   defp validate_osint_error_contract(error_event) do
@@ -480,18 +497,20 @@ defmodule Prismatic.Contract.IntelligenceFusionContractsTest do
     required_fields = [:event_type, :session_id, :tool_id, :error, :timestamp]
     missing_fields = required_fields -- Map.keys(error_event)
 
-    errors = if missing_fields != [] do
-      errors
-    else
-      errors
-      |> validate_error_structure(error_event[:error])
-    end
+    errors =
+      if missing_fields != [] do
+        errors
+      else
+        errors
+        |> validate_error_structure(error_event[:error])
+      end
 
-    {:ok, %{
-      valid: missing_fields == [] and errors == [],
-      errors: errors,
-      missing_fields: missing_fields
-    }}
+    {:ok,
+     %{
+       valid: missing_fields == [] and errors == [],
+       errors: errors,
+       missing_fields: missing_fields
+     }}
   end
 
   defp validate_dd_entity_request_contract(request) do
@@ -501,36 +520,41 @@ defmodule Prismatic.Contract.IntelligenceFusionContractsTest do
     required_fields = [:entity_type, :identifier, :osint_findings]
     missing_fields = required_fields -- Map.keys(request)
 
-    errors = if missing_fields != [] do
-      errors
-    else
-      errors
-      |> validate_entity_type(request[:entity_type])
-    end
+    errors =
+      if missing_fields != [] do
+        errors
+      else
+        errors
+        |> validate_entity_type(request[:entity_type])
+      end
 
-    {:ok, %{
-      valid: missing_fields == [] and errors == [],
-      errors: errors,
-      missing_fields: missing_fields
-    }}
+    {:ok,
+     %{
+       valid: missing_fields == [] and errors == [],
+       errors: errors,
+       missing_fields: missing_fields
+     }}
   end
 
   defp validate_dd_entity_response_contract(response) do
     errors = []
 
     entity = response[:entity]
-    errors = if entity == nil do
-      ["entity is required" | errors]
-    else
-      errors
-      |> validate_entity_id(entity[:id])
-    end
 
-    {:ok, %{
-      valid: errors == [],
-      errors: errors,
-      missing_fields: []
-    }}
+    errors =
+      if entity == nil do
+        ["entity is required" | errors]
+      else
+        errors
+        |> validate_entity_id(entity[:id])
+      end
+
+    {:ok,
+     %{
+       valid: errors == [],
+       errors: errors,
+       missing_fields: []
+     }}
   end
 
   defp validate_academy_case_request_contract(request) do
@@ -540,55 +564,64 @@ defmodule Prismatic.Contract.IntelligenceFusionContractsTest do
     required_fields = [:source_entity, :case_parameters]
     missing_fields = required_fields -- Map.keys(request)
 
-    errors = if missing_fields != [] do
-      errors
-    else
-      case_params = request[:case_parameters]
-      errors
-      |> validate_difficulty_level(case_params[:difficulty])
-    end
+    errors =
+      if missing_fields != [] do
+        errors
+      else
+        case_params = request[:case_parameters]
 
-    {:ok, %{
-      valid: missing_fields == [] and errors == [],
-      errors: errors,
-      missing_fields: missing_fields
-    }}
+        errors
+        |> validate_difficulty_level(case_params[:difficulty])
+      end
+
+    {:ok,
+     %{
+       valid: missing_fields == [] and errors == [],
+       errors: errors,
+       missing_fields: missing_fields
+     }}
   end
 
   defp validate_academy_case_response_contract(response) do
     errors = []
 
     case_data = response[:case]
-    errors = if case_data == nil do
-      ["case is required" | errors]
-    else
-      errors
-      |> validate_case_id(case_data[:case_id])
-    end
 
-    {:ok, %{
-      valid: errors == [],
-      errors: errors,
-      missing_fields: []
-    }}
+    errors =
+      if case_data == nil do
+        ["case is required" | errors]
+      else
+        errors
+        |> validate_case_id(case_data[:case_id])
+      end
+
+    {:ok,
+     %{
+       valid: errors == [],
+       errors: errors,
+       missing_fields: []
+     }}
   end
 
   defp validate_state_change_event_contract(event) do
     errors = []
 
     payload = event[:payload]
-    errors = if payload == nil do
-      ["payload is required" | errors]
-    else
-      errors
-      |> validate_payload_session_id(payload[:session_id])
-    end
 
-    {:ok, %{
-      valid: errors == [],
-      errors: errors,
-      missing_fields: []
-    }}
+    errors =
+      if payload == nil do
+        ["payload is required" | errors]
+      else
+        errors
+        |> validate_payload_session_id(payload[:session_id])
+      end
+
+    {:ok,
+     %{
+       valid: errors == [],
+       errors: errors,
+       missing_fields: []
+     }}
   end
 
   defp validate_workflow_error_event_contract(event) do
@@ -597,18 +630,20 @@ defmodule Prismatic.Contract.IntelligenceFusionContractsTest do
     payload = event[:payload]
     error = payload[:error]
 
-    errors = cond do
-      payload == nil -> ["payload is required" | errors]
-      error == nil -> ["payload.error is required" | errors]
-      error[:phase] == nil -> ["payload.error.phase is required" | errors]
-      true -> errors
-    end
+    errors =
+      cond do
+        payload == nil -> ["payload is required" | errors]
+        error == nil -> ["payload.error is required" | errors]
+        error[:phase] == nil -> ["payload.error.phase is required" | errors]
+        true -> errors
+      end
 
-    {:ok, %{
-      valid: errors == [],
-      errors: errors,
-      missing_fields: []
-    }}
+    {:ok,
+     %{
+       valid: errors == [],
+       errors: errors,
+       missing_fields: []
+     }}
   end
 
   # ============================================================================
@@ -627,9 +662,11 @@ defmodule Prismatic.Contract.IntelligenceFusionContractsTest do
   defp validate_timestamp(errors, %DateTime{}), do: errors
   defp validate_timestamp(errors, _), do: ["timestamp must be DateTime" | errors]
 
-  defp validate_confidence_score(errors, score) when is_number(score) and score >= 0.0 and score <= 1.0 do
+  defp validate_confidence_score(errors, score)
+       when is_number(score) and score >= 0.0 and score <= 1.0 do
     errors
   end
+
   defp validate_confidence_score(errors, _) do
     ["confidence must be between 0.0 and 1.0" | errors]
   end
@@ -644,19 +681,23 @@ defmodule Prismatic.Contract.IntelligenceFusionContractsTest do
       errors
     end
   end
+
   defp validate_error_structure(errors, _), do: ["error must be map" | errors]
 
   defp validate_entity_type(errors, type) when type in [:email, :domain, :ico, :ip, :phone] do
     errors
   end
+
   defp validate_entity_type(errors, _), do: ["invalid entity_type" | errors]
 
   defp validate_entity_id(errors, id) when is_binary(id), do: errors
   defp validate_entity_id(errors, _), do: ["entity.id is required" | errors]
 
-  defp validate_difficulty_level(errors, level) when level in [:beginner, :intermediate, :advanced] do
+  defp validate_difficulty_level(errors, level)
+       when level in [:beginner, :intermediate, :advanced] do
     errors
   end
+
   defp validate_difficulty_level(errors, _), do: ["invalid difficulty level" | errors]
 
   defp validate_case_id(errors, id) when is_binary(id), do: errors
@@ -666,7 +707,12 @@ defmodule Prismatic.Contract.IntelligenceFusionContractsTest do
   defp validate_payload_session_id(errors, _), do: ["payload.session_id is required" | errors]
 
   defp wait_for_session_state(session_id, target_state, timeout) do
-    wait_for_session_state_with_timeout(session_id, target_state, timeout, System.monotonic_time(:millisecond))
+    wait_for_session_state_with_timeout(
+      session_id,
+      target_state,
+      timeout,
+      System.monotonic_time(:millisecond)
+    )
   end
 
   defp wait_for_session_state_with_timeout(session_id, target_state, timeout, start_time) do

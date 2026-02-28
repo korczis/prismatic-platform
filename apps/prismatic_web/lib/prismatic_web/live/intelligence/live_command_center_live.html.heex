@@ -14,7 +14,7 @@
             if(@auto_refresh, do: "bg-green-600 text-white", else: "bg-gray-600 text-gray-300")
           ]}
         >
-          <%= if @auto_refresh, do: "Auto Refresh ON", else: "Auto Refresh OFF" %>
+          {if @auto_refresh, do: "Auto Refresh ON", else: "Auto Refresh OFF"}
         </button>
         <button
           phx-click="trigger_test_event"
@@ -25,8 +25,8 @@
       </div>
     </div>
   </div>
-
-  <!-- Navigation Tabs -->
+  
+<!-- Navigation Tabs -->
   <div class="border-b border-gray-800 bg-gray-900 px-6">
     <nav class="flex space-x-8">
       <%= for tab <- ~w(overview sessions correlations workflows threats) do %>
@@ -41,13 +41,13 @@
             )
           ]}
         >
-          <%= String.capitalize(tab) %>
+          {String.capitalize(tab)}
         </button>
       <% end %>
     </nav>
   </div>
-
-  <!-- Tab Content -->
+  
+<!-- Tab Content -->
   <div class="flex-1 p-6">
     <%= case @active_tab do %>
       <% "overview" -> %>
@@ -59,94 +59,96 @@
             <div class="space-y-3">
               <div class="flex justify-between">
                 <span class="text-gray-400">Active Sessions</span>
-                <span class="text-white font-medium"><%= @orchestrator_stats.active_sessions %></span>
+                <span class="text-white font-medium">{@orchestrator_stats.active_sessions}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Events Processed</span>
-                <span class="text-white font-medium"><%= @orchestrator_stats.events_processed %></span>
+                <span class="text-white font-medium">{@orchestrator_stats.events_processed}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Sessions Created</span>
-                <span class="text-white font-medium"><%= @orchestrator_stats.sessions_created %></span>
+                <span class="text-white font-medium">{@orchestrator_stats.sessions_created}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Uptime</span>
-                <span class="text-white font-medium"><%= format_duration(@orchestrator_stats.uptime_ms) %></span>
+                <span class="text-white font-medium">{format_duration(@orchestrator_stats.uptime_ms)}</span>
               </div>
             </div>
           </div>
-
-          <!-- Correlator Stats -->
+          
+<!-- Correlator Stats -->
           <div class="bg-gray-900 rounded-lg p-6 border border-gray-800">
             <h3 class="text-lg font-semibold text-white mb-4">Event Correlator</h3>
             <div class="space-y-3">
               <div class="flex justify-between">
                 <span class="text-gray-400">Correlations Found</span>
-                <span class="text-white font-medium"><%= @correlator_stats.correlations_found %></span>
+                <span class="text-white font-medium">{@correlator_stats.correlations_found}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Patterns Detected</span>
-                <span class="text-white font-medium"><%= @correlator_stats.patterns_detected %></span>
+                <span class="text-white font-medium">{@correlator_stats.patterns_detected}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Correlation Rate</span>
-                <span class="text-white font-medium"><%= Float.round(@correlator_stats.correlation_rate * 100, 1) %>%</span>
+                <span class="text-white font-medium">{Float.round(@correlator_stats.correlation_rate * 100, 1)}%</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Active Sessions</span>
-                <span class="text-white font-medium"><%= @correlator_stats.active_sessions %></span>
+                <span class="text-white font-medium">{@correlator_stats.active_sessions}</span>
               </div>
             </div>
           </div>
-
-          <!-- Workflow Stats -->
+          
+<!-- Workflow Stats -->
           <div class="bg-gray-900 rounded-lg p-6 border border-gray-800">
             <h3 class="text-lg font-semibold text-white mb-4">Adaptive Workflows</h3>
             <div class="space-y-3">
               <div class="flex justify-between">
                 <span class="text-gray-400">Adaptations Made</span>
-                <span class="text-white font-medium"><%= @workflow_stats.adaptations_made %></span>
+                <span class="text-white font-medium">{@workflow_stats.adaptations_made}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Active Workflows</span>
-                <span class="text-white font-medium"><%= @workflow_stats.active_workflows %></span>
+                <span class="text-white font-medium">{@workflow_stats.active_workflows}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Templates</span>
-                <span class="text-white font-medium"><%= @workflow_stats.workflow_templates %></span>
+                <span class="text-white font-medium">{@workflow_stats.workflow_templates}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Effectiveness</span>
-                <span class="text-white font-medium"><%= Float.round(@workflow_stats.average_adaptation_effectiveness * 100, 1) %>%</span>
+                <span class="text-white font-medium">
+                  {Float.round(@workflow_stats.average_adaptation_effectiveness * 100, 1)}%
+                </span>
               </div>
             </div>
           </div>
-
-          <!-- Threat Assessment Stats -->
+          
+<!-- Threat Assessment Stats -->
           <div class="bg-gray-900 rounded-lg p-6 border border-gray-800">
             <h3 class="text-lg font-semibold text-white mb-4">Threat Assessment</h3>
             <div class="space-y-3">
               <div class="flex justify-between">
                 <span class="text-gray-400">Assessments Done</span>
-                <span class="text-white font-medium"><%= @threat_stats.assessments_performed %></span>
+                <span class="text-white font-medium">{@threat_stats.assessments_performed}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Predictions Made</span>
-                <span class="text-white font-medium"><%= @threat_stats.predictions_made %></span>
+                <span class="text-white font-medium">{@threat_stats.predictions_made}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Avg Confidence</span>
-                <span class="text-white font-medium"><%= Float.round(@threat_stats.average_confidence * 100, 1) %>%</span>
+                <span class="text-white font-medium">{Float.round(@threat_stats.average_confidence * 100, 1)}%</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-400">Active Sessions</span>
-                <span class="text-white font-medium"><%= @threat_stats.active_sessions %></span>
+                <span class="text-white font-medium">{@threat_stats.active_sessions}</span>
               </div>
             </div>
           </div>
         </div>
-
-        <!-- Recent Events -->
+        
+<!-- Recent Events -->
         <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
           <!-- Event Stream -->
           <div class="bg-gray-900 rounded-lg border border-gray-800">
@@ -170,15 +172,18 @@
                             :critical_threat -> "bg-red-500"
                             _ -> "bg-gray-500"
                           end
-                        ]}></div>
+                        ]}>
+                        </div>
                         <div>
-                          <p class="text-white font-medium"><%= String.replace(to_string(event.type), "_", " ") |> String.capitalize() %></p>
+                          <p class="text-white font-medium">
+                            {String.replace(to_string(event.type), "_", " ") |> String.capitalize()}
+                          </p>
                           <%= if event[:session_id] do %>
-                            <p class="text-gray-400 text-sm">Session: <%= String.slice(event.session_id, 0, 8) %>...</p>
+                            <p class="text-gray-400 text-sm">Session: {String.slice(event.session_id, 0, 8)}...</p>
                           <% end %>
                         </div>
                       </div>
-                      <span class="text-gray-400 text-sm"><%= format_timestamp(event.timestamp) %></span>
+                      <span class="text-gray-400 text-sm">{format_timestamp(event.timestamp)}</span>
                     </div>
                   <% end %>
                 </div>
@@ -187,8 +192,8 @@
               <% end %>
             </div>
           </div>
-
-          <!-- Threat Level Distribution -->
+          
+<!-- Threat Level Distribution -->
           <div class="bg-gray-900 rounded-lg border border-gray-800">
             <div class="p-6 border-b border-gray-800">
               <h3 class="text-lg font-semibold text-white">Threat Level Distribution</h3>
@@ -201,10 +206,10 @@
                       <div class="flex items-center space-x-2">
                         <div class={["w-3 h-3 rounded-full", threat_level_color(level)]}></div>
                         <span class={["font-medium", threat_level_text_color(level)]}>
-                          <%= String.capitalize(to_string(level)) %>
+                          {String.capitalize(to_string(level))}
                         </span>
                       </div>
-                      <span class="text-white font-medium"><%= count %></span>
+                      <span class="text-white font-medium">{count}</span>
                     </div>
                   <% end %>
                 </div>
@@ -214,7 +219,6 @@
             </div>
           </div>
         </div>
-
       <% "sessions" -> %>
         <!-- Sessions Management -->
         <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
@@ -237,8 +241,8 @@
                   <option value="email">Email</option>
                 </select>
               </div>
-
-              <!-- Entity Identifier -->
+              
+<!-- Entity Identifier -->
               <div>
                 <label class="block text-sm font-medium text-gray-300 mb-2">Entity Identifier</label>
                 <input
@@ -251,8 +255,8 @@
                   required
                 />
               </div>
-
-              <!-- Monitoring Streams -->
+              
+<!-- Monitoring Streams -->
               <div>
                 <label class="block text-sm font-medium text-gray-300 mb-2">Monitoring Streams</label>
                 <div class="space-y-2">
@@ -265,13 +269,13 @@
                         checked={stream in @new_session_form.monitoring_streams}
                         class="mr-2 bg-gray-800 border-gray-600 text-blue-600 focus:ring-blue-500"
                       />
-                      <span class="text-gray-300 capitalize"><%= stream %></span>
+                      <span class="text-gray-300 capitalize">{stream}</span>
                     </label>
                   <% end %>
                 </div>
               </div>
-
-              <!-- Auto Escalation -->
+              
+<!-- Auto Escalation -->
               <div>
                 <label class="flex items-center">
                   <input
@@ -294,8 +298,8 @@
               </button>
             </form>
           </div>
-
-          <!-- Session Details -->
+          
+<!-- Session Details -->
           <div class="xl:col-span-2 bg-gray-900 rounded-lg border border-gray-800">
             <div class="p-6 border-b border-gray-800">
               <h3 class="text-lg font-semibold text-white">Session Details</h3>
@@ -307,28 +311,27 @@
                   <div class="grid grid-cols-2 gap-4">
                     <div>
                       <span class="text-gray-400">Session ID:</span>
-                      <p class="text-white font-mono text-sm"><%= @selected_session_id %></p>
+                      <p class="text-white font-mono text-sm">{@selected_session_id}</p>
                     </div>
                     <div>
                       <span class="text-gray-400">Entity:</span>
                       <p class="text-white">
                         <%= if @session_details[:session_data] do %>
-                          <%= @session_details.session_data.entity.type |> to_string() |> String.capitalize() %>:
-                          <%= @session_details.session_data.entity.identifier %>
+                          {@session_details.session_data.entity.type |> to_string() |> String.capitalize()}: {@session_details.session_data.entity.identifier}
                         <% end %>
                       </p>
                     </div>
                   </div>
-
-                  <!-- Event History -->
+                  
+<!-- Event History -->
                   <div>
                     <h4 class="text-white font-medium mb-3">Recent Events</h4>
                     <%= if length(@session_details[:event_history] || []) > 0 do %>
                       <div class="space-y-2 max-h-48 overflow-y-auto">
                         <%= for event <- Enum.take(@session_details.event_history, 10) do %>
                           <div class="flex items-center justify-between p-3 bg-gray-800 rounded">
-                            <span class="text-gray-300"><%= event[:type] || "Unknown" %></span>
-                            <span class="text-gray-400 text-sm"><%= format_timestamp(event[:timestamp]) %></span>
+                            <span class="text-gray-300">{event[:type] || "Unknown"}</span>
+                            <span class="text-gray-400 text-sm">{format_timestamp(event[:timestamp])}</span>
                           </div>
                         <% end %>
                       </div>
@@ -336,8 +339,8 @@
                       <p class="text-gray-400">No events yet</p>
                     <% end %>
                   </div>
-
-                  <!-- Actions -->
+                  
+<!-- Actions -->
                   <div class="flex space-x-3">
                     <button
                       phx-click="stop_session"
@@ -354,7 +357,6 @@
             </div>
           </div>
         </div>
-
       <% "correlations" -> %>
         <!-- Correlations View -->
         <div class="bg-gray-900 rounded-lg border border-gray-800">
@@ -367,21 +369,21 @@
                 <%= for correlation <- Enum.take(@correlations, 20) do %>
                   <div class="p-4 bg-gray-800 rounded-lg">
                     <div class="flex items-center justify-between mb-2">
-                      <h4 class="text-white font-medium"><%= correlation.rule_name %></h4>
+                      <h4 class="text-white font-medium">{correlation.rule_name}</h4>
                       <span class="text-blue-400 font-medium">
-                        Confidence: <%= format_confidence(correlation.confidence) %>
+                        Confidence: {format_confidence(correlation.confidence)}
                       </span>
                     </div>
-                    <p class="text-gray-300 text-sm mb-3"><%= correlation.description %></p>
+                    <p class="text-gray-300 text-sm mb-3">{correlation.description}</p>
                     <div class="flex items-center justify-between text-sm">
                       <span class="text-gray-400">
-                        Events: <%= length(correlation.correlating_events) + 1 %>
+                        Events: {length(correlation.correlating_events) + 1}
                       </span>
                       <span class="text-gray-400">
-                        Window: <%= format_duration(correlation.correlation_window_ms) %>
+                        Window: {format_duration(correlation.correlation_window_ms)}
                       </span>
                       <span class="text-gray-400">
-                        Detected: <%= format_timestamp(correlation.detected_at) %>
+                        Detected: {format_timestamp(correlation.detected_at)}
                       </span>
                     </div>
                   </div>
@@ -392,7 +394,6 @@
             <% end %>
           </div>
         </div>
-
       <% "workflows" -> %>
         <!-- Workflows View -->
         <div class="bg-gray-900 rounded-lg border border-gray-800">
@@ -405,21 +406,21 @@
                 <%= for workflow_data <- Enum.take(@active_workflows, 20) do %>
                   <div class="p-4 bg-gray-800 rounded-lg">
                     <div class="flex items-center justify-between mb-2">
-                      <h4 class="text-white font-medium"><%= workflow_data.workflow.workflow_name %></h4>
+                      <h4 class="text-white font-medium">{workflow_data.workflow.workflow_name}</h4>
                       <span class="text-green-400 font-medium">
-                        Priority: <%= workflow_data.workflow.priority %>
+                        Priority: {workflow_data.workflow.priority}
                       </span>
                     </div>
-                    <p class="text-gray-300 text-sm mb-3"><%= workflow_data.workflow.description %></p>
+                    <p class="text-gray-300 text-sm mb-3">{workflow_data.workflow.description}</p>
                     <div class="flex items-center justify-between text-sm">
                       <span class="text-gray-400">
-                        Steps: <%= length(workflow_data.workflow.workflow_steps) %>
+                        Steps: {length(workflow_data.workflow.workflow_steps)}
                       </span>
                       <span class="text-gray-400">
-                        Duration: <%= format_duration(workflow_data.workflow.estimated_duration_ms) %>
+                        Duration: {format_duration(workflow_data.workflow.estimated_duration_ms)}
                       </span>
                       <span class="text-gray-400">
-                        Session: <%= String.slice(workflow_data.session_id, 0, 8) %>...
+                        Session: {String.slice(workflow_data.session_id, 0, 8)}...
                       </span>
                     </div>
                   </div>
@@ -430,7 +431,6 @@
             <% end %>
           </div>
         </div>
-
       <% "threats" -> %>
         <!-- Threats View -->
         <div class="bg-gray-900 rounded-lg border border-gray-800">
@@ -446,9 +446,9 @@
                       <div class="flex items-center space-x-3">
                         <div class={["w-4 h-4 rounded-full", threat_level_color(threat_level)]}></div>
                         <div>
-                          <p class="text-white font-medium">Session: <%= String.slice(session_id, 0, 8) %>...</p>
+                          <p class="text-white font-medium">Session: {String.slice(session_id, 0, 8)}...</p>
                           <p class={["text-sm font-medium", threat_level_text_color(threat_level)]}>
-                            <%= String.capitalize(to_string(threat_level)) %> Threat Level
+                            {String.capitalize(to_string(threat_level))} Threat Level
                           </p>
                         </div>
                       </div>
@@ -468,7 +468,6 @@
             <% end %>
           </div>
         </div>
-
       <% _ -> %>
         <div class="text-center py-12">
           <p class="text-gray-400">Tab content not implemented</p>

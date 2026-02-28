@@ -127,7 +127,9 @@ defmodule Prismatic.GitLab.TimeTracker do
     state = restore_state(table)
     schedule_persist()
 
-    Logger.info("[TimeTracker] Initialized with #{length(state.completed_sessions)} restored sessions")
+    Logger.info(
+      "[TimeTracker] Initialized with #{length(state.completed_sessions)} restored sessions"
+    )
 
     {:ok, state}
   end
@@ -151,7 +153,9 @@ defmodule Prismatic.GitLab.TimeTracker do
       %{session_id: session.id, issue_iid: session.issue_iid}
     )
 
-    Logger.info("[TimeTracker] Session started: #{session.id}, issue: #{inspect(session.issue_iid)}")
+    Logger.info(
+      "[TimeTracker] Session started: #{session.id}, issue: #{inspect(session.issue_iid)}"
+    )
 
     {:reply, {:ok, session}, new_state}
   end
@@ -386,8 +390,7 @@ defmodule Prismatic.GitLab.TimeTracker do
     data =
       %{
         active_session: session_to_map(state.active_session),
-        completed_sessions:
-          Enum.map(Enum.take(state.completed_sessions, 10), &session_to_map/1),
+        completed_sessions: Enum.map(Enum.take(state.completed_sessions, 10), &session_to_map/1),
         persisted_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       }
       |> Jason.encode!(pretty: true)

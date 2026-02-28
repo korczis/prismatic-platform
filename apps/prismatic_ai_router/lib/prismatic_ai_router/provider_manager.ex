@@ -74,32 +74,32 @@ defmodule PrismaticAiRouter.ProviderManager do
   ]
 
   @type provider_config :: %{
-    type: :ollama | :anthropic | :openai | :openrouter,
-    base_url: String.t(),
-    api_key: String.t() | nil,
-    models: [String.t()],
-    cost_tier: :free | :low | :medium | :premium,
-    capabilities: [atom()],
-    enabled: boolean(),
-    timeout_ms: pos_integer()
-  }
+          type: :ollama | :anthropic | :openai | :openrouter,
+          base_url: String.t(),
+          api_key: String.t() | nil,
+          models: [String.t()],
+          cost_tier: :free | :low | :medium | :premium,
+          capabilities: [atom()],
+          enabled: boolean(),
+          timeout_ms: pos_integer()
+        }
 
   @type health_status :: %{
-    healthy: boolean(),
-    last_check: integer(),
-    response_time_ms: float(),
-    error_message: String.t() | nil,
-    consecutive_failures: non_neg_integer(),
-    uptime_percentage: float()
-  }
+          healthy: boolean(),
+          last_check: integer(),
+          response_time_ms: float(),
+          error_message: String.t() | nil,
+          consecutive_failures: non_neg_integer(),
+          uptime_percentage: float()
+        }
 
   @type circuit_breaker :: %{
-    state: :closed | :open | :half_open,
-    failure_count: non_neg_integer(),
-    last_failure_time: integer() | nil,
-    failure_threshold: pos_integer(),
-    recovery_timeout: pos_integer()
-  }
+          state: :closed | :open | :half_open,
+          failure_count: non_neg_integer(),
+          last_failure_time: integer() | nil,
+          failure_threshold: pos_integer(),
+          recovery_timeout: pos_integer()
+        }
 
   # Client API
 
@@ -227,32 +227,37 @@ defmodule PrismaticAiRouter.ProviderManager do
     providers = load_provider_configurations(opts)
 
     # Initialize health status for each provider
-    health_status = Enum.map(providers, fn {provider, _config} ->
-      {provider, %{
-        healthy: false,
-        last_check: 0,
-        response_time_ms: 0.0,
-        error_message: nil,
-        consecutive_failures: 0,
-        uptime_percentage: 0.0
-      }}
-    end)
-    |> Enum.into(%{})
+    health_status =
+      Enum.map(providers, fn {provider, _config} ->
+        {provider,
+         %{
+           healthy: false,
+           last_check: 0,
+           response_time_ms: 0.0,
+           error_message: nil,
+           consecutive_failures: 0,
+           uptime_percentage: 0.0
+         }}
+      end)
+      |> Enum.into(%{})
 
     # Initialize circuit breakers
-    circuit_breakers = Enum.map(providers, fn {provider, _config} ->
-      {provider, %{
-        state: :closed,
-        failure_count: 0,
-        last_failure_time: nil,
-        failure_threshold: @failure_threshold,
-        recovery_timeout: @recovery_timeout
-      }}
-    end)
-    |> Enum.into(%{})
+    circuit_breakers =
+      Enum.map(providers, fn {provider, _config} ->
+        {provider,
+         %{
+           state: :closed,
+           failure_count: 0,
+           last_failure_time: nil,
+           failure_threshold: @failure_threshold,
+           recovery_timeout: @recovery_timeout
+         }}
+      end)
+      |> Enum.into(%{})
 
     config = %{
-      health_check_interval_ms: Keyword.get(opts, :health_check_interval_ms, @default_health_check_interval)
+      health_check_interval_ms:
+        Keyword.get(opts, :health_check_interval_ms, @default_health_check_interval)
     }
 
     state = %__MODULE__{
@@ -289,10 +294,11 @@ defmodule PrismaticAiRouter.ProviderManager do
         health = Map.get(state.health_status, provider, %{})
         circuit_breaker = Map.get(state.circuit_breakers, provider, %{})
 
-        info = Map.merge(provider_config, %{
-          health_status: health,
-          circuit_breaker: circuit_breaker
-        })
+        info =
+          Map.merge(provider_config, %{
+            health_status: health,
+            circuit_breaker: circuit_breaker
+          })
 
         {:reply, {:ok, info}, state}
     end
@@ -324,7 +330,9 @@ defmodule PrismaticAiRouter.ProviderManager do
         updated_config = Map.put(current_config, :enabled, enabled)
         updated_providers = Map.put(state.providers, provider, updated_config)
 
-        Logger.info("[ProviderManager] #{if enabled, do: "Enabled", else: "Disabled"} provider #{provider}")
+        Logger.info(
+          "[ProviderManager] #{if enabled, do: "Enabled", else: "Disabled"} provider #{provider}"
+        )
 
         {:reply, :ok, %{state | providers: updated_providers}}
     end
@@ -349,56 +357,67 @@ defmodule PrismaticAiRouter.ProviderManager do
     start_time = System.monotonic_time(:microsecond)
 
     # Perform health checks for all enabled providers
-    enabled_providers = Enum.filter(state.providers, fn {_provider, config} ->
-      Map.get(config, :enabled, true)
-    end)
+    enabled_providers =
+      Enum.filter(state.providers, fn {_provider, config} ->
+        Map.get(config, :enabled, true)
+      end)
 
     # Run health checks concurrently
-    health_check_tasks = Enum.map(enabled_providers, fn {provider, config} ->
-      Task.async(fn ->
-        {provider, perform_provider_health_check(provider, config)}
+    health_check_tasks =
+      Enum.map(enabled_providers, fn {provider, config} ->
+        Task.async(fn ->
+          {provider, perform_provider_health_check(provider, config)}
+        end)
       end)
-    end)
 
     # Collect results with timeout
-    health_results = Task.yield_many(health_check_tasks, 15_000)
-    |> Enum.map(fn {task, result} ->
-      case result do
-        {:ok, {provider, health_result}} ->
-          {provider, health_result}
+    health_results =
+      Task.yield_many(health_check_tasks, 15_000)
+      |> Enum.map(fn {task, result} ->
+        case result do
+          {:ok, {provider, health_result}} ->
+            {provider, health_result}
 
-        nil ->
-          # Timeout
-          Task.shutdown(task, :brutal_kill)
-          provider = get_provider_from_task(task, enabled_providers)
-          {provider, {:error, :timeout}}
+          nil ->
+            # Timeout
+            Task.shutdown(task, :brutal_kill)
+            provider = get_provider_from_task(task, enabled_providers)
+            {provider, {:error, :timeout}}
 
-        {:error, reason} ->
-          provider = get_provider_from_task(task, enabled_providers)
-          {provider, {:error, reason}}
-      end
-    end)
+          {:error, reason} ->
+            provider = get_provider_from_task(task, enabled_providers)
+            {provider, {:error, reason}}
+        end
+      end)
 
     # Update health status and circuit breakers
     {updated_health_status, updated_circuit_breakers} =
-      update_health_and_circuit_breakers(health_results, state.health_status, state.circuit_breakers)
+      update_health_and_circuit_breakers(
+        health_results,
+        state.health_status,
+        state.circuit_breakers
+      )
 
     end_time = System.monotonic_time(:microsecond)
     duration_ms = (end_time - start_time) / 1000
 
-    updated_state = %{state |
-      health_status: updated_health_status,
-      circuit_breakers: updated_circuit_breakers,
-      health_check_count: state.health_check_count + 1,
-      last_health_check: System.system_time(:millisecond)
+    updated_state = %{
+      state
+      | health_status: updated_health_status,
+        circuit_breakers: updated_circuit_breakers,
+        health_check_count: state.health_check_count + 1,
+        last_health_check: System.system_time(:millisecond)
     }
 
     # Log health check summary
-    healthy_count = Enum.count(updated_health_status, fn {_provider, status} ->
-      Map.get(status, :healthy, false)
-    end)
+    healthy_count =
+      Enum.count(updated_health_status, fn {_provider, status} ->
+        Map.get(status, :healthy, false)
+      end)
 
-    Logger.debug("[ProviderManager] Health check completed in #{Float.round(duration_ms, 2)}ms: #{healthy_count}/#{map_size(updated_health_status)} providers healthy")
+    Logger.debug(
+      "[ProviderManager] Health check completed in #{Float.round(duration_ms, 2)}ms: #{healthy_count}/#{map_size(updated_health_status)} providers healthy"
+    )
 
     # Emit telemetry
     :telemetry.execute(
@@ -504,45 +523,49 @@ defmodule PrismaticAiRouter.ProviderManager do
     start_time = System.monotonic_time(:microsecond)
 
     try do
-      result = case config.type do
-        :ollama -> health_check_ollama(config)
-        :anthropic -> health_check_anthropic(config)
-        :openai -> health_check_openai(config)
-        :openrouter -> health_check_openrouter(config)
-        _ -> {:error, :unsupported_provider_type}
-      end
+      result =
+        case config.type do
+          :ollama -> health_check_ollama(config)
+          :anthropic -> health_check_anthropic(config)
+          :openai -> health_check_openai(config)
+          :openrouter -> health_check_openrouter(config)
+          _ -> {:error, :unsupported_provider_type}
+        end
 
       end_time = System.monotonic_time(:microsecond)
       response_time_ms = (end_time - start_time) / 1000
 
       case result do
         :ok ->
-          {:ok, %{
-            healthy: true,
-            response_time_ms: response_time_ms,
-            error_message: nil,
-            last_check: System.system_time(:millisecond)
-          }}
+          {:ok,
+           %{
+             healthy: true,
+             response_time_ms: response_time_ms,
+             error_message: nil,
+             last_check: System.system_time(:millisecond)
+           }}
 
         {:error, reason} ->
-          {:error, %{
-            healthy: false,
-            response_time_ms: response_time_ms,
-            error_message: inspect(reason),
-            last_check: System.system_time(:millisecond)
-          }}
+          {:error,
+           %{
+             healthy: false,
+             response_time_ms: response_time_ms,
+             error_message: inspect(reason),
+             last_check: System.system_time(:millisecond)
+           }}
       end
     rescue
       error ->
         end_time = System.monotonic_time(:microsecond)
         response_time_ms = (end_time - start_time) / 1000
 
-        {:error, %{
-          healthy: false,
-          response_time_ms: response_time_ms,
-          error_message: inspect(error),
-          last_check: System.system_time(:millisecond)
-        }}
+        {:error,
+         %{
+           healthy: false,
+           response_time_ms: response_time_ms,
+           error_message: inspect(error),
+           last_check: System.system_time(:millisecond)
+         }}
     end
   end
 
@@ -578,13 +601,14 @@ defmodule PrismaticAiRouter.ProviderManager do
 
       # Make a minimal request to verify the API key
       case Req.post("https://api.anthropic.com/v1/messages",
-           json: %{
-             model: "claude-3-haiku-20240307",
-             max_tokens: 1,
-             messages: [%{role: "user", content: "hi"}]
-           },
-           headers: headers,
-           connect_options: [timeout: Map.get(config, :timeout_ms, 30_000)]) do
+             json: %{
+               model: "claude-3-haiku-20240307",
+               max_tokens: 1,
+               messages: [%{role: "user", content: "hi"}]
+             },
+             headers: headers,
+             connect_options: [timeout: Map.get(config, :timeout_ms, 30_000)]
+           ) do
         {:ok, %{status: 200}} -> :ok
         {:ok, %{status: 401}} -> {:error, :invalid_api_key}
         {:ok, %{status: 429}} -> {:error, :rate_limited}
@@ -607,8 +631,9 @@ defmodule PrismaticAiRouter.ProviderManager do
 
       # List models endpoint is lightweight for health check
       case Req.get("https://api.openai.com/v1/models",
-           headers: headers,
-           connect_options: [timeout: Map.get(config, :timeout_ms, 30_000)]) do
+             headers: headers,
+             connect_options: [timeout: Map.get(config, :timeout_ms, 30_000)]
+           ) do
         {:ok, %{status: 200}} -> :ok
         {:ok, %{status: 401}} -> {:error, :invalid_api_key}
         {:ok, %{status: 429}} -> {:error, :rate_limited}
@@ -631,8 +656,9 @@ defmodule PrismaticAiRouter.ProviderManager do
 
       # Check OpenRouter models endpoint
       case Req.get("https://openrouter.ai/api/v1/models",
-           headers: headers,
-           connect_options: [timeout: Map.get(config, :timeout_ms, 30_000)]) do
+             headers: headers,
+             connect_options: [timeout: Map.get(config, :timeout_ms, 30_000)]
+           ) do
         {:ok, %{status: 200}} -> :ok
         {:ok, %{status: 401}} -> {:error, :invalid_api_key}
         {:ok, %{status: 429}} -> {:error, :rate_limited}
@@ -643,17 +669,22 @@ defmodule PrismaticAiRouter.ProviderManager do
   end
 
   defp update_health_and_circuit_breakers(health_results, current_health, current_breakers) do
-    {updated_health, updated_breakers} = Enum.reduce(health_results, {current_health, current_breakers},
-      fn {provider, health_result}, {health_acc, breaker_acc} ->
+    {updated_health, updated_breakers} =
+      Enum.reduce(health_results, {current_health, current_breakers}, fn {provider, health_result},
+                                                                         {health_acc, breaker_acc} ->
         current_status = Map.get(health_acc, provider, %{})
         current_breaker = Map.get(breaker_acc, provider, %{})
 
         case health_result do
           {:ok, new_health} ->
             # Provider is healthy
-            updated_health_status = Map.merge(current_status, Map.merge(new_health, %{
-              consecutive_failures: 0
-            }))
+            updated_health_status =
+              Map.merge(
+                current_status,
+                Map.merge(new_health, %{
+                  consecutive_failures: 0
+                })
+              )
 
             # Update circuit breaker - success
             updated_breaker = update_circuit_breaker_success(current_breaker)
@@ -667,9 +698,13 @@ defmodule PrismaticAiRouter.ProviderManager do
             # Provider is unhealthy
             consecutive_failures = Map.get(current_status, :consecutive_failures, 0) + 1
 
-            updated_health_status = Map.merge(current_status, Map.merge(error_health, %{
-              consecutive_failures: consecutive_failures
-            }))
+            updated_health_status =
+              Map.merge(
+                current_status,
+                Map.merge(error_health, %{
+                  consecutive_failures: consecutive_failures
+                })
+              )
 
             # Update circuit breaker - failure
             updated_breaker = update_circuit_breaker_failure(current_breaker)
@@ -689,6 +724,7 @@ defmodule PrismaticAiRouter.ProviderManager do
       :half_open ->
         # Recovery successful
         %{breaker | state: :closed, failure_count: 0}
+
       _ ->
         # Reset failure count
         %{breaker | failure_count: 0}
@@ -702,14 +738,10 @@ defmodule PrismaticAiRouter.ProviderManager do
     cond do
       new_failure_count >= breaker.failure_threshold and breaker.state == :closed ->
         # Open the circuit breaker
-        %{breaker |
-          state: :open,
-          failure_count: 0,
-          last_failure_time: current_time
-        }
+        %{breaker | state: :open, failure_count: 0, last_failure_time: current_time}
 
       breaker.state == :open and
-      current_time - (breaker.last_failure_time || 0) > breaker.recovery_timeout ->
+          current_time - (breaker.last_failure_time || 0) > breaker.recovery_timeout ->
         # Try half-open state
         %{breaker | state: :half_open}
 
@@ -721,9 +753,10 @@ defmodule PrismaticAiRouter.ProviderManager do
 
   defp calculate_next_health_check_interval(health_status, config) do
     # Adapt check interval based on provider health
-    unhealthy_count = Enum.count(health_status, fn {_provider, status} ->
-      not Map.get(status, :healthy, false)
-    end)
+    unhealthy_count =
+      Enum.count(health_status, fn {_provider, status} ->
+        not Map.get(status, :healthy, false)
+      end)
 
     base_interval = config.health_check_interval_ms
 

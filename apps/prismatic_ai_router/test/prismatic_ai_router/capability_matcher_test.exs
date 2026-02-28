@@ -24,21 +24,22 @@ defmodule PrismaticAiRouter.CapabilityMatcherTest do
       required_capabilities = [:code_generation]
       request = %{type: :code_generation, language: :elixir}
 
-      assert {:ok, matches} = CapabilityMatcher.find_matching_models(
-        PerformanceTracker,
-        required_capabilities,
-        request
-      )
+      assert {:ok, matches} =
+               CapabilityMatcher.find_matching_models(
+                 PerformanceTracker,
+                 required_capabilities,
+                 request
+               )
 
       assert length(matches) > 0
 
       for match <- matches do
         assert %{
-          provider: _provider,
-          model: _model,
-          capabilities: capabilities,
-          match_score: score
-        } = match
+                 provider: _provider,
+                 model: _model,
+                 capabilities: capabilities,
+                 match_score: score
+               } = match
 
         assert :code_generation in capabilities
         assert is_float(score) and score >= 0.0 and score <= 1.0
@@ -55,16 +56,18 @@ defmodule PrismaticAiRouter.CapabilityMatcherTest do
         content_analysis: %{mathematical: true}
       }
 
-      assert {:ok, matches} = CapabilityMatcher.find_matching_models(
-        PerformanceTracker,
-        required_capabilities,
-        request
-      )
+      assert {:ok, matches} =
+               CapabilityMatcher.find_matching_models(
+                 PerformanceTracker,
+                 required_capabilities,
+                 request
+               )
 
       # Should find models with both text_completion and mathematical capabilities
-      math_capable_models = Enum.filter(matches, fn match ->
-        :mathematical in match.capabilities
-      end)
+      math_capable_models =
+        Enum.filter(matches, fn match ->
+          :mathematical in match.capabilities
+        end)
 
       assert length(math_capable_models) > 0
     end
@@ -73,11 +76,12 @@ defmodule PrismaticAiRouter.CapabilityMatcherTest do
       required_capabilities = [:code_generation, :elixir_specific]
       request = %{type: :code_generation, language: :elixir, complexity: :high}
 
-      assert {:ok, matches} = CapabilityMatcher.find_matching_models(
-        PerformanceTracker,
-        required_capabilities,
-        request
-      )
+      assert {:ok, matches} =
+               CapabilityMatcher.find_matching_models(
+                 PerformanceTracker,
+                 required_capabilities,
+                 request
+               )
 
       # Results should be sorted by match_score descending
       scores = Enum.map(matches, & &1.match_score)
@@ -100,11 +104,12 @@ defmodule PrismaticAiRouter.CapabilityMatcherTest do
         }
       }
 
-      assert {:ok, matches} = CapabilityMatcher.find_matching_models(
-        PerformanceTracker,
-        required_capabilities,
-        request
-      )
+      assert {:ok, matches} =
+               CapabilityMatcher.find_matching_models(
+                 PerformanceTracker,
+                 required_capabilities,
+                 request
+               )
 
       # All matches should meet the constraints
       for match <- matches do
@@ -117,11 +122,12 @@ defmodule PrismaticAiRouter.CapabilityMatcherTest do
       required_capabilities = []
       request = %{type: :general, prompt: "Any model works"}
 
-      assert {:ok, matches} = CapabilityMatcher.find_matching_models(
-        PerformanceTracker,
-        required_capabilities,
-        request
-      )
+      assert {:ok, matches} =
+               CapabilityMatcher.find_matching_models(
+                 PerformanceTracker,
+                 required_capabilities,
+                 request
+               )
 
       # Should return all available models
       assert length(matches) > 0
@@ -131,11 +137,12 @@ defmodule PrismaticAiRouter.CapabilityMatcherTest do
       required_capabilities = [:impossible_capability]
       request = %{type: :impossible}
 
-      assert {:ok, matches} = CapabilityMatcher.find_matching_models(
-        PerformanceTracker,
-        required_capabilities,
-        request
-      )
+      assert {:ok, matches} =
+               CapabilityMatcher.find_matching_models(
+                 PerformanceTracker,
+                 required_capabilities,
+                 request
+               )
 
       assert matches == []
     end
@@ -147,11 +154,12 @@ defmodule PrismaticAiRouter.CapabilityMatcherTest do
       required_capability = :code_generation
       context = %{}
 
-      score = CapabilityMatcher.score_model_capability(
-        model_capabilities,
-        required_capability,
-        context
-      )
+      score =
+        CapabilityMatcher.score_model_capability(
+          model_capabilities,
+          required_capability,
+          context
+        )
 
       assert score >= 0.8
     end
@@ -161,11 +169,12 @@ defmodule PrismaticAiRouter.CapabilityMatcherTest do
       required_capability = :reasoning
       context = %{}
 
-      score = CapabilityMatcher.score_model_capability(
-        model_capabilities,
-        required_capability,
-        context
-      )
+      score =
+        CapabilityMatcher.score_model_capability(
+          model_capabilities,
+          required_capability,
+          context
+        )
 
       assert score >= 0.3 and score < 0.8
     end
@@ -175,11 +184,12 @@ defmodule PrismaticAiRouter.CapabilityMatcherTest do
       required_capability = :code_generation
       context = %{}
 
-      score = CapabilityMatcher.score_model_capability(
-        model_capabilities,
-        required_capability,
-        context
-      )
+      score =
+        CapabilityMatcher.score_model_capability(
+          model_capabilities,
+          required_capability,
+          context
+        )
 
       assert score < 0.3
     end
@@ -194,17 +204,19 @@ defmodule PrismaticAiRouter.CapabilityMatcherTest do
         domain: :technical
       }
 
-      base_score = CapabilityMatcher.score_model_capability(
-        model_capabilities,
-        required_capability,
-        %{}
-      )
+      base_score =
+        CapabilityMatcher.score_model_capability(
+          model_capabilities,
+          required_capability,
+          %{}
+        )
 
-      boosted_score = CapabilityMatcher.score_model_capability(
-        model_capabilities,
-        required_capability,
-        context
-      )
+      boosted_score =
+        CapabilityMatcher.score_model_capability(
+          model_capabilities,
+          required_capability,
+          context
+        )
 
       # Context should generally improve scores for relevant models
       assert boosted_score >= base_score
@@ -220,10 +232,11 @@ defmodule PrismaticAiRouter.CapabilityMatcherTest do
         content_analysis: %{mathematical: true}
       }
 
-      enhanced = CapabilityMatcher.enhance_capabilities_from_context(
-        base_capabilities,
-        request
-      )
+      enhanced =
+        CapabilityMatcher.enhance_capabilities_from_context(
+          base_capabilities,
+          request
+        )
 
       assert :mathematical in enhanced
     end
@@ -236,10 +249,11 @@ defmodule PrismaticAiRouter.CapabilityMatcherTest do
         type: :code_generation
       }
 
-      enhanced = CapabilityMatcher.enhance_capabilities_from_context(
-        base_capabilities,
-        request
-      )
+      enhanced =
+        CapabilityMatcher.enhance_capabilities_from_context(
+          base_capabilities,
+          request
+        )
 
       assert :code_generation in enhanced
     end
@@ -252,10 +266,11 @@ defmodule PrismaticAiRouter.CapabilityMatcherTest do
         language: :elixir
       }
 
-      enhanced = CapabilityMatcher.enhance_capabilities_from_context(
-        base_capabilities,
-        request
-      )
+      enhanced =
+        CapabilityMatcher.enhance_capabilities_from_context(
+          base_capabilities,
+          request
+        )
 
       assert :elixir_specific in enhanced
     end
@@ -264,10 +279,11 @@ defmodule PrismaticAiRouter.CapabilityMatcherTest do
       base_capabilities = [:text_completion, :analysis]
       request = %{prompt: "Simple request"}
 
-      enhanced = CapabilityMatcher.enhance_capabilities_from_context(
-        base_capabilities,
-        request
-      )
+      enhanced =
+        CapabilityMatcher.enhance_capabilities_from_context(
+          base_capabilities,
+          request
+        )
 
       assert :text_completion in enhanced
       assert :analysis in enhanced
@@ -277,10 +293,11 @@ defmodule PrismaticAiRouter.CapabilityMatcherTest do
       base_capabilities = [:text_completion]
       request = %{}
 
-      enhanced = CapabilityMatcher.enhance_capabilities_from_context(
-        base_capabilities,
-        request
-      )
+      enhanced =
+        CapabilityMatcher.enhance_capabilities_from_context(
+          base_capabilities,
+          request
+        )
 
       assert enhanced == base_capabilities
     end
@@ -362,12 +379,27 @@ defmodule PrismaticAiRouter.CapabilityMatcherTest do
       relationships = CapabilityMatcher.get_capability_relationships()
 
       expected_capabilities = [
-        :text_completion, :code_generation, :analysis, :reasoning,
-        :mathematical, :translation, :summarization, :creative_writing,
-        :technical_writing, :research, :planning, :problem_solving,
-        :data_analysis, :image_analysis, :audio_processing,
-        :conversation, :instruction_following, :format_following,
-        :elixir_specific, :python_specific, :javascript_specific
+        :text_completion,
+        :code_generation,
+        :analysis,
+        :reasoning,
+        :mathematical,
+        :translation,
+        :summarization,
+        :creative_writing,
+        :technical_writing,
+        :research,
+        :planning,
+        :problem_solving,
+        :data_analysis,
+        :image_analysis,
+        :audio_processing,
+        :conversation,
+        :instruction_following,
+        :format_following,
+        :elixir_specific,
+        :python_specific,
+        :javascript_specific
       ]
 
       for capability <- expected_capabilities do
@@ -378,34 +410,38 @@ defmodule PrismaticAiRouter.CapabilityMatcherTest do
 
   describe "edge cases" do
     test "handles nil inputs gracefully" do
-      assert {:ok, []} = CapabilityMatcher.find_matching_models(
-        PerformanceTracker,
-        nil,
-        %{}
-      )
+      assert {:ok, []} =
+               CapabilityMatcher.find_matching_models(
+                 PerformanceTracker,
+                 nil,
+                 %{}
+               )
     end
 
     test "handles invalid performance tracker" do
-      assert {:error, _reason} = CapabilityMatcher.find_matching_models(
-        :invalid_tracker,
-        [:text_completion],
-        %{}
-      )
+      assert {:error, _reason} =
+               CapabilityMatcher.find_matching_models(
+                 :invalid_tracker,
+                 [:text_completion],
+                 %{}
+               )
     end
 
     test "handles very large capability lists" do
-      large_capability_list = for i <- 1..100 do
-        String.to_atom("capability_#{i}")
-      end
+      large_capability_list =
+        for i <- 1..100 do
+          String.to_atom("capability_#{i}")
+        end
 
       request = %{type: :stress_test}
 
       # Should not crash with large input
-      assert {:ok, _matches} = CapabilityMatcher.find_matching_models(
-        PerformanceTracker,
-        large_capability_list,
-        request
-      )
+      assert {:ok, _matches} =
+               CapabilityMatcher.find_matching_models(
+                 PerformanceTracker,
+                 large_capability_list,
+                 request
+               )
     end
   end
 end

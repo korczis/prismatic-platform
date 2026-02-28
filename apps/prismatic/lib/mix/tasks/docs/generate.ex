@@ -39,20 +39,21 @@ defmodule Mix.Tasks.Docs.Generate do
 
   @impl Mix.Task
   def run(args) do
-    {opts, _args, _invalid} = OptionParser.parse(args,
-      switches: [
-        output: :string,
-        api_only: :boolean,
-        user_guides_only: :boolean,
-        troubleshooting_only: :boolean,
-        module_docs_only: :boolean,
-        architecture_only: :boolean,
-        app: :string,
-        include_dev: :boolean,
-        include_examples: :boolean,
-        verbose: :boolean
-      ]
-    )
+    {opts, _args, _invalid} =
+      OptionParser.parse(args,
+        switches: [
+          output: :string,
+          api_only: :boolean,
+          user_guides_only: :boolean,
+          troubleshooting_only: :boolean,
+          module_docs_only: :boolean,
+          architecture_only: :boolean,
+          app: :string,
+          include_dev: :boolean,
+          include_examples: :boolean,
+          verbose: :boolean
+        ]
+      )
 
     Mix.Task.run("app.start")
 
@@ -78,13 +79,14 @@ defmodule Mix.Tasks.Docs.Generate do
       start_time: System.monotonic_time(:millisecond)
     }
 
-    final_results = Enum.reduce(tasks, results, fn task, acc ->
-      if config.verbose do
-        Mix.Shell.IO.info("📝 Generating #{task}...")
-      end
+    final_results =
+      Enum.reduce(tasks, results, fn task, acc ->
+        if config.verbose do
+          Mix.Shell.IO.info("📝 Generating #{task}...")
+        end
 
-      execute_generation_task(task, config, acc)
-    end)
+        execute_generation_task(task, config, acc)
+      end)
 
     # Generate index and navigation
     generate_documentation_index(config)
@@ -102,6 +104,7 @@ defmodule Mix.Tasks.Docs.Generate do
 
     if length(final_results.errors) > 0 do
       Mix.Shell.IO.info("\n❌ Errors encountered:")
+
       Enum.each(final_results.errors, fn error ->
         Mix.Shell.IO.info("  - #{error}")
       end)
@@ -109,6 +112,7 @@ defmodule Mix.Tasks.Docs.Generate do
 
     if length(final_results.warnings) > 0 do
       Mix.Shell.IO.info("\n⚠️  Warnings:")
+
       Enum.each(final_results.warnings, fn warning ->
         Mix.Shell.IO.info("  - #{warning}")
       end)
@@ -160,12 +164,23 @@ defmodule Mix.Tasks.Docs.Generate do
 
   defp get_generation_tasks(opts) do
     cond do
-      opts[:api_only] -> [:api_documentation]
-      opts[:user_guides_only] -> [:user_guides]
-      opts[:troubleshooting_only] -> [:troubleshooting]
-      opts[:module_docs_only] -> [:module_documentation]
-      opts[:architecture_only] -> [:architecture]
-      true -> [:api_documentation, :module_documentation, :user_guides, :troubleshooting, :architecture]
+      opts[:api_only] ->
+        [:api_documentation]
+
+      opts[:user_guides_only] ->
+        [:user_guides]
+
+      opts[:troubleshooting_only] ->
+        [:troubleshooting]
+
+      opts[:module_docs_only] ->
+        [:module_documentation]
+
+      opts[:architecture_only] ->
+        [:architecture]
+
+      true ->
+        [:api_documentation, :module_documentation, :user_guides, :troubleshooting, :architecture]
     end
   end
 
@@ -218,11 +233,12 @@ defmodule Mix.Tasks.Docs.Generate do
     file_count = file_count + generate_endpoint_docs(config)
 
     # Generate SDK examples if requested
-    file_count = if config.include_examples do
-      file_count + generate_sdk_examples(config)
-    else
-      file_count
-    end
+    file_count =
+      if config.include_examples do
+        file_count + generate_sdk_examples(config)
+      else
+        file_count
+      end
 
     file_count
   end
@@ -233,7 +249,8 @@ defmodule Mix.Tasks.Docs.Generate do
       info: %{
         title: "Prismatic Platform API",
         version: "1.0.0",
-        description: "Comprehensive API for the Prismatic Platform - AI-driven intelligence and automation.",
+        description:
+          "Comprehensive API for the Prismatic Platform - AI-driven intelligence and automation.",
         contact: %{
           name: "Prismatic Platform Support",
           url: "https://github.com/korczis/prismatic-platform",
@@ -294,7 +311,8 @@ defmodule Mix.Tasks.Docs.Generate do
     json_file = Path.join([config.output_path, "api", "openapi.json"])
     File.write!(json_file, json_content)
 
-    2 # Two files generated
+    # Two files generated
+    2
   end
 
   defp generate_api_paths do
@@ -467,7 +485,8 @@ defmodule Mix.Tasks.Docs.Generate do
     output_file = Path.join([config.output_path, "api", "endpoints.md"])
     File.write!(output_file, endpoints_content)
 
-    1 # One file generated
+    # One file generated
+    1
   end
 
   defp generate_sdk_examples(config) do
@@ -906,18 +925,23 @@ defmodule Mix.Tasks.Docs.Generate do
     files_generated = files_generated + generate_module_overview(apps, config)
 
     # Generate per-app documentation
-    files_generated = Enum.reduce(apps, files_generated, fn app, acc ->
-      try do
-        if config.verbose do
-          Mix.Shell.IO.info("    Generating docs for #{app}...")
+    files_generated =
+      Enum.reduce(apps, files_generated, fn app, acc ->
+        try do
+          if config.verbose do
+            Mix.Shell.IO.info("    Generating docs for #{app}...")
+          end
+
+          acc + generate_app_documentation(app, config)
+        rescue
+          error ->
+            Mix.Shell.IO.info(
+              "    Warning: Failed to generate docs for #{app}: #{inspect(error)}"
+            )
+
+            acc
         end
-        acc + generate_app_documentation(app, config)
-      rescue
-        error ->
-          Mix.Shell.IO.info("    Warning: Failed to generate docs for #{app}: #{inspect(error)}")
-          acc
-      end
-    end)
+      end)
 
     files_generated
   end
@@ -1029,20 +1053,22 @@ defmodule Mix.Tasks.Docs.Generate do
     Enum.map(apps, fn app ->
       app_path = Path.join(["apps", app])
 
-      description = case File.read(Path.join([app_path, "CLAUDE.md"])) do
-        {:ok, content} ->
-          # Extract first line after heading as description
-          content
-          |> String.split("\n")
-          |> Enum.drop_while(&(!String.starts_with?(&1, "##")))
-          |> Enum.drop(1)
-          |> Enum.take_while(&(!String.starts_with?(&1, "#")))
-          |> Enum.join(" ")
-          |> String.trim()
-          |> String.slice(0, 100)
-        {:error, _} ->
-          "Umbrella application"
-      end
+      description =
+        case File.read(Path.join([app_path, "CLAUDE.md"])) do
+          {:ok, content} ->
+            # Extract first line after heading as description
+            content
+            |> String.split("\n")
+            |> Enum.drop_while(&(!String.starts_with?(&1, "##")))
+            |> Enum.drop(1)
+            |> Enum.take_while(&(!String.starts_with?(&1, "#")))
+            |> Enum.join(" ")
+            |> String.trim()
+            |> String.slice(0, 100)
+
+          {:error, _} ->
+            "Umbrella application"
+        end
 
       "| **#{app}** | #{description} |"
     end)
@@ -1063,8 +1089,9 @@ defmodule Mix.Tasks.Docs.Generate do
 
     Enum.map(categories, fn {category, category_apps} ->
       filtered_apps = category_apps |> Enum.filter(&(&1 in apps))
+
       if length(filtered_apps) > 0 do
-        app_list = filtered_apps |> Enum.map(&("- `#{&1}`")) |> Enum.join("\n")
+        app_list = filtered_apps |> Enum.map(&"- `#{&1}`") |> Enum.join("\n")
         "### #{category}\n\n#{app_list}\n"
       end
     end)
@@ -1152,10 +1179,11 @@ defmodule Mix.Tasks.Docs.Generate do
     # Check if app exists
     if File.dir?(app_path) do
       # Read app-specific documentation
-      claude_md_content = case File.read(Path.join([app_path, "CLAUDE.md"])) do
-        {:ok, content} -> content
-        {:error, _} -> generate_default_app_doc(app)
-      end
+      claude_md_content =
+        case File.read(Path.join([app_path, "CLAUDE.md"])) do
+          {:ok, content} -> content
+          {:error, _} -> generate_default_app_doc(app)
+        end
 
       # Generate module list for the app
       module_list = generate_app_module_list(app_path)
@@ -1222,18 +1250,24 @@ defmodule Mix.Tasks.Docs.Generate do
       |> Path.wildcard()
       |> Enum.map(fn file_path ->
         relative_path = Path.relative_to(file_path, lib_path)
-        module_name = relative_path
+
+        module_name =
+          relative_path
           |> String.replace("/", ".")
           |> String.replace_suffix(".ex", "")
           |> Macro.camelize()
 
         "- `#{module_name}` - #{relative_path}"
       end)
-      |> Enum.take(10) # Limit to first 10 modules
+      # Limit to first 10 modules
+      |> Enum.take(10)
       |> case do
-        [] -> "No modules found."
+        [] ->
+          "No modules found."
+
         modules ->
           result = Enum.join(modules, "\n")
+
           if length(modules) == 10 do
             result <> "\n\n*(Additional modules not shown)*"
           else
@@ -1249,7 +1283,8 @@ defmodule Mix.Tasks.Docs.Generate do
     test_path = Path.join([app_path, "test"])
 
     if File.dir?(test_path) do
-      test_files = test_path
+      test_files =
+        test_path
         |> Path.join("**/*_test.exs")
         |> Path.wildcard()
 
@@ -2666,7 +2701,8 @@ defmodule Mix.Tasks.Docs.Generate do
     else
       File.ls!("apps")
       |> Enum.filter(&File.dir?("apps/#{&1}"))
-      |> Enum.take(5) # Limit for now
+      # Limit for now
+      |> Enum.take(5)
     end
   end
 
@@ -2769,9 +2805,11 @@ defmodule Mix.Tasks.Docs.Generate do
           %{acc | directories: [item | acc.directories]}
         else
           stat = File.stat!(item_path)
-          %{acc |
-            files: [%{name: item, size: stat.size} | acc.files],
-            total_size: acc.total_size + stat.size
+
+          %{
+            acc
+            | files: [%{name: item, size: stat.size} | acc.files],
+              total_size: acc.total_size + stat.size
           }
         end
       end)

@@ -27,82 +27,6 @@ if System.get_env("RELEASE_MODE") do
 end
 
 # ============================================================================
-# DATABASE POOL OPTIMIZATION
-# ============================================================================
-
-# Reduce database pool sizes for development efficiency
-config :prismatic, Prismatic.Repo,
-  # Reduce from 10 to 5 for memory efficiency
-  pool_size: 5,
-  # Increase timeouts to reduce connection churn
-  queue_target: 1000,
-  queue_interval: 10_000,
-  # Longer timeout for complex queries
-  timeout: 45_000,
-  # Enable connection pooling optimizations
-  pool_timeout: 5000,
-  # Additional memory optimizations
-  parameters: [
-    application_name: "prismatic_optimized",
-    tcp_keepalives_idle: "300",
-    tcp_keepalives_interval: "60",
-    tcp_keepalives_count: "3"
-  ]
-
-# ============================================================================
-# OBAN BACKGROUND JOBS OPTIMIZATION
-# ============================================================================
-
-config :prismatic, Oban,
-  # Reduce queue worker counts for memory efficiency
-  queues: [
-    # Critical queues with minimal workers
-    default: 2,
-    events: 1,
-    mailers: 1,
-    # OSINT processing with controlled concurrency
-    osint_fetch: 2,
-    osint_enrichment: 1,
-    osint_validation: 1,
-    # Data processing queues
-    data_sync: 1,
-    long_running: 1,
-    # Academy and quality systems
-    academy: 1,
-    quality_gates: 1,
-    # Reduced crawler concurrency
-    crawler: 1
-  ],
-  # Memory-efficient plugin configuration
-  plugins: [
-    # Reduce gossip frequency to save memory
-    {Oban.Plugins.Gossip, interval: 30_000},
-    # Less frequent lifeline checks
-    {Oban.Plugins.Lifeline, rescue_after: 1_800_000},
-    # Optimize pruner for memory
-    {Oban.Plugins.Pruner, max_age: 300}
-  ],
-  # Global memory limits
-  global_limit: 10,
-  # Reduce shutdown timeout
-  shutdown_timeout: 10_000
-
-# ============================================================================
-# PHOENIX LIVE VIEW OPTIMIZATIONS
-# ============================================================================
-
-config :phoenix_live_view,
-  # Disable expensive runtime checks in production
-  enable_expensive_runtime_checks: false,
-  # Optimize live socket configuration
-  live_socket_opts: [
-    # Reduce ping interval to free connections faster
-    ping_interval: 45_000,
-    # Optimize reconnection
-    reconnect_after_ms: [100, 500, 1000, 2000, 5000]
-  ]
-
-# ============================================================================
 # COMPILATION AND BUILD OPTIMIZATIONS
 # ============================================================================
 
@@ -127,18 +51,86 @@ config :esbuild,
       --tree-shaking
       --memory-limit=256
     ),
+
+    # ============================================================================
+    # OBAN BACKGROUND JOBS OPTIMIZATION
+    # ============================================================================
+
     cd: Path.expand("../apps/prismatic_web/assets", __DIR__),
     env: %{"NODE_PATH" => [Path.expand("../deps", __DIR__), Mix.Project.build_path()]}
   ]
 
+config :phoenix_live_view,
+  # Disable expensive runtime checks in production
+  enable_expensive_runtime_checks: false,
+  # Optimize live socket configuration
+  live_socket_opts: [
+    # Reduce ping interval to free connections faster
+    ping_interval: 45_000,
+    # Optimize reconnection
+    reconnect_after_ms: [100, 500, 1000, 2000, 5000]
+  ]
+
+config :prismatic, Oban,
+  # Reduce queue worker counts for memory efficiency
+  queues: [
+    # Critical queues with minimal workers
+    default: 2,
+    events: 1,
+    mailers: 1,
+    # OSINT processing with controlled concurrency
+    osint_fetch: 2,
+    osint_enrichment: 1,
+    osint_validation: 1,
+    # Data processing queues
+    data_sync: 1,
+    long_running: 1,
+    # Academy and quality systems
+    academy: 1,
+    quality_gates: 1,
+    # Reduced crawler concurrency
+    crawler: 1
+  ],
+
+  # ============================================================================
+  # PHOENIX LIVE VIEW OPTIMIZATIONS
+  # Memory-efficient plugin configuration
+  # ============================================================================
+  # Reduce gossip frequency to save memory
+  plugins: [
+    {Oban.Plugins.Gossip, interval: 30_000},
+    # Less frequent lifeline checks
+    {Oban.Plugins.Lifeline, rescue_after: 1_800_000},
+    # Optimize pruner for memory
+    {Oban.Plugins.Pruner, max_age: 300}
+  ],
+  # Global memory limits
+  global_limit: 10,
+  # Reduce shutdown timeout
+  shutdown_timeout: 10_000
+
 # ============================================================================
-# TELEMETRY OPTIMIZATION
+# DATABASE POOL OPTIMIZATION
 # ============================================================================
 
-# Reduce telemetry overhead
-config :telemetry,
-  # Optimize event handling
-  max_listeners_per_event: 5
+# Reduce database pool sizes for development efficiency
+config :prismatic, Prismatic.Repo,
+  # Reduce from 10 to 5 for memory efficiency
+  pool_size: 5,
+  # Increase timeouts to reduce connection churn
+  queue_target: 1000,
+  queue_interval: 10_000,
+  # Longer timeout for complex queries
+  timeout: 45_000,
+  # Enable connection pooling optimizations
+  pool_timeout: 5000,
+  # Additional memory optimizations
+  parameters: [
+    application_name: "prismatic_optimized",
+    tcp_keepalives_idle: "300",
+    tcp_keepalives_interval: "60",
+    tcp_keepalives_count: "3"
+  ]
 
 # ============================================================================
 # ETS TABLE OPTIMIZATION
@@ -157,6 +149,15 @@ config :prismatic_storage_core,
   ]
 
 # ============================================================================
+# TELEMETRY OPTIMIZATION
+# ============================================================================
+
+# Reduce telemetry overhead
+config :telemetry,
+  # Optimize event handling
+  max_listeners_per_event: 5
+
+# ============================================================================
 # PROCESS OPTIMIZATION
 # ============================================================================
 
@@ -166,8 +167,8 @@ if System.get_env("RELEASE_MODE") do
     # More frequent garbage collection
     garbage_collection: %{
       min_heap_size: 233,
-      min_bin_vheap_size: 46422,
-      fullsweep_after: 65535
+      min_bin_vheap_size: 46_422,
+      fullsweep_after: 65_535
     }
 end
 
@@ -180,7 +181,8 @@ config :prismatic,
   # Cache configuration for memory efficiency
   cache_config: %{
     # Reduce default TTLs
-    default_ttl: 300_000,  # 5 minutes
+    # 5 minutes
+    default_ttl: 300_000,
     # Limit cache sizes
     max_cache_size: 1000,
     # Enable cache cleanup

@@ -226,8 +226,21 @@ defmodule PrismaticApi.Cache.RegistryCache do
   @impl true
   def init(opts) do
     # Create ETS tables
-    ensure_ets_table(@ets_table, [:set, :named_table, :public, read_concurrency: true, write_concurrency: true])
-    ensure_ets_table(@hot_set_table, [:set, :named_table, :public, read_concurrency: true, write_concurrency: true])
+    ensure_ets_table(@ets_table, [
+      :set,
+      :named_table,
+      :public,
+      read_concurrency: true,
+      write_concurrency: true
+    ])
+
+    ensure_ets_table(@hot_set_table, [
+      :set,
+      :named_table,
+      :public,
+      read_concurrency: true,
+      write_concurrency: true
+    ])
 
     config = %{
       hot_set_size: Keyword.get(opts, :hot_set_size, 100),
@@ -462,6 +475,7 @@ defmodule PrismaticApi.Cache.RegistryCache do
         rescue
           ArgumentError -> name
         end
+
       _ref ->
         name
     end

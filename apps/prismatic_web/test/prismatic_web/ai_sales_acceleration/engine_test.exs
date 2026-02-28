@@ -33,12 +33,12 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
 
       # Verify result structure
       assert %{
-        prospects: prospects,
-        confidence_score: confidence,
-        projected_pipeline: pipeline,
-        market_intelligence: intelligence,
-        generation_timestamp: timestamp
-      } = results
+               prospects: prospects,
+               confidence_score: confidence,
+               projected_pipeline: pipeline,
+               market_intelligence: intelligence,
+               generation_timestamp: timestamp
+             } = results
 
       # Verify prospects quality
       assert length(prospects) == 50
@@ -47,15 +47,16 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
 
       # Verify prospect structure and quality
       prospect = List.first(prospects)
+
       assert %{
-        id: _id,
-        name: _name,
-        company: _company,
-        ai_confidence_score: ai_score,
-        pain_point_alignment: pain_alignment,
-        decision_maker_influence: dm_influence,
-        qualification_insights: insights
-      } = prospect
+               id: _id,
+               name: _name,
+               company: _company,
+               ai_confidence_score: ai_score,
+               pain_point_alignment: pain_alignment,
+               decision_maker_influence: dm_influence,
+               qualification_insights: insights
+             } = prospect
 
       assert ai_score >= 0.6
       assert pain_alignment >= 0.7
@@ -64,20 +65,20 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
 
       # Verify pipeline projection
       assert %{
-        total_prospects: 50,
-        confidence: _confidence,
-        projected_close_rate: close_rate
-      } = pipeline
+               total_prospects: 50,
+               confidence: _confidence,
+               projected_close_rate: close_rate
+             } = pipeline
 
       assert close_rate > 0
       assert close_rate <= 1.0
 
       # Verify market intelligence
       assert %{
-        industry_trends: trends,
-        competitive_landscape: landscape,
-        market_size: size
-      } = intelligence
+               industry_trends: trends,
+               competitive_landscape: landscape,
+               market_size: size
+             } = intelligence
 
       assert is_list(trends)
       assert is_list(landscape)
@@ -111,8 +112,10 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
 
       # Should generate exactly the requested quantity after qualification
       qualified_count = length(results.prospects)
-      assert qualified_count <= 100 # Some may be filtered out by qualification
-      assert qualified_count >= 75  # But should retain most high-quality prospects
+      # Some may be filtered out by qualification
+      assert qualified_count <= 100
+      # But should retain most high-quality prospects
+      assert qualified_count >= 75
 
       # Pipeline value should be proportional to prospect count
       assert results.projected_pipeline.total_prospects == qualified_count
@@ -141,25 +144,26 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
 
       # Verify optimization structure
       assert %{
-        optimized_sequence: optimized,
-        projected_improvement: improvement,
-        confidence: confidence,
-        optimization_insights: insights,
-        optimization_timestamp: timestamp
-      } = optimization
+               optimized_sequence: optimized,
+               projected_improvement: improvement,
+               confidence: confidence,
+               optimization_insights: insights,
+               optimization_timestamp: timestamp
+             } = optimization
 
       # Verify improvement projections
       assert improvement > 0
-      assert improvement <= 100  # Percentage improvement
+      # Percentage improvement
+      assert improvement <= 100
       assert confidence >= 0.5
       assert confidence <= 1.0
 
       # Verify optimized sequence has enhanced strategies
       assert %{
-        timing_strategy: timing,
-        content_strategy: content,
-        channel_strategy: channel
-      } = optimized
+               timing_strategy: timing,
+               content_strategy: content,
+               channel_strategy: channel
+             } = optimized
 
       assert %{send_days: days, send_times: times} = timing
       assert is_list(days)
@@ -170,10 +174,10 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
 
       # Verify insights provide actionable recommendations
       assert %{
-        timing_optimizations: timing_opts,
-        content_optimizations: content_opts,
-        channel_optimizations: channel_opts
-      } = insights
+               timing_optimizations: timing_opts,
+               content_optimizations: content_opts,
+               channel_optimizations: channel_opts
+             } = insights
 
       assert is_list(timing_opts)
       assert is_list(content_opts)
@@ -219,19 +223,19 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
 
       # Verify engagement structure
       assert %{
-        engagement_strategy: strategy,
-        predicted_outcome: outcome,
-        next_actions: actions,
-        behavioral_insights: insights,
-        execution_timestamp: timestamp
-      } = engagement
+               engagement_strategy: strategy,
+               predicted_outcome: outcome,
+               next_actions: actions,
+               behavioral_insights: insights,
+               execution_timestamp: timestamp
+             } = engagement
 
       # Verify strategy components
       assert %{
-        primary_approach: approach,
-        messaging_framework: messaging,
-        engagement_sequence: sequence
-      } = strategy
+               primary_approach: approach,
+               messaging_framework: messaging,
+               engagement_sequence: sequence
+             } = strategy
 
       assert approach in [:consultative_selling, :solution_selling, :challenger_selling]
       assert is_map(messaging)
@@ -239,10 +243,10 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
 
       # Verify outcome prediction
       assert %{
-        success_probability: probability,
-        timeline_prediction: timeline,
-        confidence_level: confidence
-      } = outcome
+               success_probability: probability,
+               timeline_prediction: timeline,
+               confidence_level: confidence
+             } = outcome
 
       assert probability >= 0
       assert probability <= 1
@@ -260,9 +264,9 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
 
       # Verify behavioral insights
       assert %{
-        engagement_receptivity: receptivity,
-        success_probability: _success_prob
-      } = insights
+               engagement_receptivity: receptivity,
+               success_probability: _success_prob
+             } = insights
 
       assert receptivity >= 0
       assert receptivity <= 1
@@ -290,16 +294,18 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
 
       # Verify acceleration structure
       assert %{
-        acceleration_plan: plan,
-        timeline_reduction: reduction,
-        success_probability: probability,
-        bottlenecks_identified: bottleneck_count,
-        execution_start: start_time
-      } = acceleration
+               acceleration_plan: plan,
+               timeline_reduction: reduction,
+               success_probability: probability,
+               bottlenecks_identified: bottleneck_count,
+               execution_start: start_time
+             } = acceleration
 
       # Verify timeline reduction is significant
-      assert reduction >= 30  # At least 30% reduction
-      assert reduction <= 80  # Maximum realistic reduction
+      # At least 30% reduction
+      assert reduction >= 30
+      # Maximum realistic reduction
+      assert reduction <= 80
 
       # Verify success probability is realistic
       assert probability >= 0.5
@@ -307,11 +313,11 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
 
       # Verify acceleration plan has comprehensive strategies
       assert %{
-        immediate_actions: immediate,
-        weekly_milestones: milestones,
-        resource_allocation: resources,
-        success_metrics: metrics
-      } = plan
+               immediate_actions: immediate,
+               weekly_milestones: milestones,
+               resource_allocation: resources,
+               success_metrics: metrics
+             } = plan
 
       assert is_list(immediate)
       assert length(immediate) > 0
@@ -333,10 +339,11 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
       # Test different acceleration modes
       modes = [:standard, :aggressive, :breakthrough]
 
-      results = Enum.map(modes, fn mode ->
-        {:ok, result} = Engine.accelerate_deal_progression(deal_id, mode)
-        {mode, result}
-      end)
+      results =
+        Enum.map(modes, fn mode ->
+          {:ok, result} = Engine.accelerate_deal_progression(deal_id, mode)
+          {mode, result}
+        end)
 
       # Verify breakthrough mode provides maximum reduction
       breakthrough_result = Keyword.get(results, :breakthrough)
@@ -364,20 +371,20 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
 
       # Verify pipeline structure
       assert %{
-        fortune_500_pipeline: f500_pipeline,
-        executive_contacts: contacts,
-        engagement_strategy: strategy,
-        enterprise_opportunities: opportunities,
-        generation_timestamp: timestamp
-      } = pipeline
+               fortune_500_pipeline: f500_pipeline,
+               executive_contacts: contacts,
+               engagement_strategy: strategy,
+               enterprise_opportunities: opportunities,
+               generation_timestamp: timestamp
+             } = pipeline
 
       # Verify Fortune 500 pipeline metrics
       assert %{
-        total_opportunities: total,
-        total_value: value,
-        weighted_value: weighted,
-        success_probability: probability
-      } = f500_pipeline
+               total_opportunities: total,
+               total_value: value,
+               weighted_value: weighted,
+               success_probability: probability
+             } = f500_pipeline
 
       assert total > 0
       assert value > 0
@@ -390,13 +397,14 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
       assert length(contacts) > 0
 
       contact = List.first(contacts)
+
       assert %{
-        company: _company,
-        name: _name,
-        title: title,
-        influence_level: influence,
-        decision_authority: authority
-      } = contact
+               company: _company,
+               name: _name,
+               title: title,
+               influence_level: influence,
+               decision_authority: authority
+             } = contact
 
       assert title in ["Chief Information Security Officer", "Chief Technology Officer"]
       assert influence in [:high, :medium]
@@ -404,10 +412,10 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
 
       # Verify engagement strategy is enterprise-appropriate
       assert %{
-        executive_approach: exec_approach,
-        technical_approach: tech_approach,
-        timeline: timeline
-      } = strategy
+               executive_approach: exec_approach,
+               technical_approach: tech_approach,
+               timeline: timeline
+             } = strategy
 
       assert is_map(exec_approach)
       assert is_map(tech_approach)
@@ -417,7 +425,8 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
       assert is_list(opportunities)
       opportunity = List.first(opportunities)
       assert %{opportunity_value: opp_value} = opportunity
-      assert opp_value >= 1_000_000  # Minimum enterprise deal size
+      # Minimum enterprise deal size
+      assert opp_value >= 1_000_000
 
       # Verify timestamp
       assert %DateTime{} = timestamp
@@ -449,37 +458,37 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
 
       # Verify analytics structure
       assert %{
-        performance_metrics: metrics,
-        ai_insights: insights,
-        predictive_analytics: predictive,
-        optimization_recommendations: recommendations,
-        analytics_timestamp: timestamp
-      } = analytics
+               performance_metrics: metrics,
+               ai_insights: insights,
+               predictive_analytics: predictive,
+               optimization_recommendations: recommendations,
+               analytics_timestamp: timestamp
+             } = analytics
 
       # Verify performance metrics comprehensiveness
       assert %{
-        pipeline: pipeline,
-        conversion_rates: conversions,
-        activity_metrics: activities,
-        revenue_metrics: revenue
-      } = metrics
+               pipeline: pipeline,
+               conversion_rates: conversions,
+               activity_metrics: activities,
+               revenue_metrics: revenue
+             } = metrics
 
       # Pipeline metrics
       assert %{
-        total_value: _value,
-        qualified_opportunities: _opps,
-        average_deal_size: avg_deal,
-        velocity: _velocity
-      } = pipeline
+               total_value: _value,
+               qualified_opportunities: _opps,
+               average_deal_size: avg_deal,
+               velocity: _velocity
+             } = pipeline
 
       assert avg_deal > 0
 
       # Conversion rates
       assert %{
-        lead_to_opportunity: lead_conv,
-        opportunity_to_closed_won: opp_conv,
-        overall_conversion: overall_conv
-      } = conversions
+               lead_to_opportunity: lead_conv,
+               opportunity_to_closed_won: opp_conv,
+               overall_conversion: overall_conv
+             } = conversions
 
       assert lead_conv >= 0 and lead_conv <= 1
       assert opp_conv >= 0 and opp_conv <= 1
@@ -487,11 +496,11 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
 
       # Verify AI insights provide actionable intelligence
       assert %{
-        pipeline_health: health,
-        optimization_opportunities: opt_opps,
-        trend_analysis: trends,
-        predictive_insights: pred_insights
-      } = insights
+               pipeline_health: health,
+               optimization_opportunities: opt_opps,
+               trend_analysis: trends,
+               predictive_insights: pred_insights
+             } = insights
 
       assert health in [:strong, :moderate, :weak]
       assert is_list(opt_opps)
@@ -500,14 +509,16 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
 
       # Verify predictive analytics
       assert %{
-        growth_projection: growth,
-        pipeline_forecast: forecast,
-        conversion_optimization_potential: conv_opt,
-        velocity_improvement_potential: vel_improvement
-      } = predictive
+               growth_projection: growth,
+               pipeline_forecast: forecast,
+               conversion_optimization_potential: conv_opt,
+               velocity_improvement_potential: vel_improvement
+             } = predictive
 
-      assert growth >= -100  # Can have negative growth
-      assert growth <= 1000  # Reasonable upper bound
+      # Can have negative growth
+      assert growth >= -100
+      # Reasonable upper bound
+      assert growth <= 1000
       assert is_map(forecast)
       assert is_map(conv_opt)
       assert is_map(vel_improvement)
@@ -517,13 +528,14 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
       assert length(recommendations) > 0
 
       recommendation = List.first(recommendations)
+
       assert %{
-        category: category,
-        recommendation: rec_text,
-        impact: impact,
-        effort: effort,
-        timeline: timeline
-      } = recommendation
+               category: category,
+               recommendation: rec_text,
+               impact: impact,
+               effort: effort,
+               timeline: timeline
+             } = recommendation
 
       assert is_atom(category)
       assert is_binary(rec_text)
@@ -605,19 +617,22 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
       # Test complete workflow from lead generation to deal acceleration
 
       # Step 1: Generate leads
-      {:ok, leads} = Engine.execute_autonomous_lead_generation(
-        %{industry: "cybersecurity", company_size: "enterprise"},
-        %{target_quantity: 10}
-      )
+      {:ok, leads} =
+        Engine.execute_autonomous_lead_generation(
+          %{industry: "cybersecurity", company_size: "enterprise"},
+          %{target_quantity: 10}
+        )
 
       assert length(leads.prospects) > 0
 
       # Step 2: Execute intelligent engagement for first prospect
       first_prospect = List.first(leads.prospects)
-      {:ok, engagement} = Engine.execute_intelligent_engagement(
-        first_prospect.id,
-        %{stage: "initial_outreach"}
-      )
+
+      {:ok, engagement} =
+        Engine.execute_intelligent_engagement(
+          first_prospect.id,
+          %{stage: "initial_outreach"}
+        )
 
       assert engagement.predicted_outcome.success_probability > 0
 

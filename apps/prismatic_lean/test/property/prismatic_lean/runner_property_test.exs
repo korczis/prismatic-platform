@@ -13,16 +13,13 @@ defmodule PrismaticLean.RunnerPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticLean.Runner
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+  # Generator helpers (unused but kept for consistency with 3NL pattern)
 
   @tag :property
+  @tag :external
   property "run/1 satisfies properties" do
-    check all(code <- StreamData.term()) do
+    check all(code <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticLean.Runner.run(code)
       assert result != nil or is_nil(result)

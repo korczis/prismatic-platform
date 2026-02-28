@@ -23,12 +23,15 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
 
   use PrismaticWeb, :live_view
 
-  alias AiDrift.Production.{MonitoringDashboard, IntegrationManager}
-
   import PrismaticWeb.CoreComponents
 
-  @refresh_interval 5_000  # 5 seconds
-  @chart_update_interval 2_000  # 2 seconds for charts
+  alias AiDrift.Production.IntegrationManager
+  alias AiDrift.Production.MonitoringDashboard
+
+  # 5 seconds
+  @refresh_interval 5_000
+  # 2 seconds for charts
+  @chart_update_interval 2_000
 
   def mount(_params, _session, socket) do
     if connected?(socket) do
@@ -67,9 +70,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
   def handle_event("toggle_refresh", _params, socket) do
     auto_refresh = not socket.assigns.auto_refresh
 
-    socket =
-      socket
-      |> assign(:auto_refresh, auto_refresh)
+    socket = assign(socket, :auto_refresh, auto_refresh)
 
     {:noreply, socket}
   end
@@ -242,8 +243,8 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
                   Auto Refresh
                 </label>
               </div>
-
-              <!-- Time Range Selector -->
+              
+    <!-- Time Range Selector -->
               <select
                 phx-change="change_time_range"
                 name="time_range"
@@ -254,19 +255,18 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
                 <option value="6h" selected={@time_range == "6h"}>Last 6 hours</option>
                 <option value="24h" selected={@time_range == "24h"}>Last 24 hours</option>
               </select>
-
-              <!-- Force Refresh Button -->
+              
+    <!-- Force Refresh Button -->
               <button
                 phx-click="force_refresh"
                 class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
               >
-                <.icon name="hero-arrow-path" class="w-4 h-4 mr-1" />
-                Refresh
+                <.icon name="hero-arrow-path" class="w-4 h-4 mr-1" /> Refresh
               </button>
             </div>
           </div>
-
-          <!-- Navigation Tabs -->
+          
+    <!-- Navigation Tabs -->
           <div class="border-b border-gray-200 dark:border-gray-700">
             <nav class="-mb-px flex space-x-8">
               <%= for tab <- ["overview", "ab_testing", "deployments", "performance", "configuration", "compliance", "alerts"] do %>
@@ -281,59 +281,58 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
                     end
                   ]}
                 >
-                  <%= String.replace(tab, "_", " ") |> String.split() |> Enum.map(&String.capitalize/1) |> Enum.join(" ") %>
+                  {String.replace(tab, "_", " ") |> String.split() |> Enum.map(&String.capitalize/1) |> Enum.join(" ")}
                 </.link>
               <% end %>
             </nav>
           </div>
         </div>
       </div>
-
-      <!-- Loading Indicator -->
+      
+    <!-- Loading Indicator -->
       <div :if={@loading} class="flex justify-center items-center py-12">
         <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
         <span class="ml-2 text-sm text-gray-600 dark:text-gray-400">Loading dashboard data...</span>
       </div>
-
-      <!-- Dashboard Content -->
+      
+    <!-- Dashboard Content -->
       <div :if={not @loading} class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="space-y-8">
-
-          <!-- Overview Tab -->
+          
+    <!-- Overview Tab -->
           <div :if={@selected_tab == "overview"}>
             <.render_overview_tab assigns />
           </div>
-
-          <!-- A/B Testing Tab -->
+          
+    <!-- A/B Testing Tab -->
           <div :if={@selected_tab == "ab_testing"}>
             <.render_ab_testing_tab assigns />
           </div>
-
-          <!-- Deployments Tab -->
+          
+    <!-- Deployments Tab -->
           <div :if={@selected_tab == "deployments"}>
             <.render_deployments_tab assigns />
           </div>
-
-          <!-- Performance Tab -->
+          
+    <!-- Performance Tab -->
           <div :if={@selected_tab == "performance"}>
             <.render_performance_tab assigns />
           </div>
-
-          <!-- Configuration Tab -->
+          
+    <!-- Configuration Tab -->
           <div :if={@selected_tab == "configuration"}>
             <.render_configuration_tab assigns />
           </div>
-
-          <!-- Compliance Tab -->
+          
+    <!-- Compliance Tab -->
           <div :if={@selected_tab == "compliance"}>
             <.render_compliance_tab assigns />
           </div>
-
-          <!-- Alerts Tab -->
+          
+    <!-- Alerts Tab -->
           <div :if={@selected_tab == "alerts"}>
             <.render_alerts_tab assigns />
           </div>
-
         </div>
       </div>
     </div>
@@ -419,10 +418,10 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
               <div class="flex justify-between items-start">
                 <div>
                   <h4 class="font-medium text-gray-900 dark:text-white">
-                    Test: <%= test.name %>
+                    Test: {test.name}
                   </h4>
                   <p class="text-sm text-gray-500 dark:text-gray-400">
-                    Traffic Split: <%= test.traffic_split %>
+                    Traffic Split: {test.traffic_split}
                   </p>
                 </div>
                 <span class={[
@@ -433,22 +432,22 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
                     :failed -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
                   end
                 ]}>
-                  <%= String.capitalize(to_string(test.status)) %>
+                  {String.capitalize(to_string(test.status))}
                 </span>
               </div>
-
-              <!-- Test Results -->
+              
+    <!-- Test Results -->
               <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="text-center">
                   <p class="text-sm text-gray-500 dark:text-gray-400">Success Rate Lift</p>
                   <p class="text-lg font-medium text-gray-900 dark:text-white">
-                    <%= test.results.success_rate_lift %>%
+                    {test.results.success_rate_lift}%
                   </p>
                 </div>
                 <div class="text-center">
                   <p class="text-sm text-gray-500 dark:text-gray-400">Latency Improvement</p>
                   <p class="text-lg font-medium text-gray-900 dark:text-white">
-                    <%= test.results.latency_improvement %>%
+                    {test.results.latency_improvement}%
                   </p>
                 </div>
                 <div class="text-center">
@@ -461,7 +460,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
                       "text-gray-600 dark:text-gray-400"
                     end
                   ]}>
-                    <%= if test.results.significant, do: "Yes", else: "No" %>
+                    {if test.results.significant, do: "Yes", else: "No"}
                   </p>
                 </div>
               </div>
@@ -469,8 +468,8 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
           <% end %>
         </div>
       </div>
-
-      <!-- A/B Test Statistics -->
+      
+    <!-- A/B Test Statistics -->
       <.chart_card title="A/B Test Performance Comparison" chart_id="ab-comparison-chart" />
     </div>
     """
@@ -488,29 +487,26 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
             phx-click="show_deploy_modal"
             class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
           >
-            <.icon name="hero-rocket-launch" class="w-4 h-4 mr-2" />
-            Deploy New Policy
+            <.icon name="hero-rocket-launch" class="w-4 h-4 mr-2" /> Deploy New Policy
           </button>
 
           <button
             phx-click="show_canary_modal"
             class="inline-flex items-center justify-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
           >
-            <.icon name="hero-beaker" class="w-4 h-4 mr-2" />
-            Canary Deploy
+            <.icon name="hero-beaker" class="w-4 h-4 mr-2" /> Canary Deploy
           </button>
 
           <button
             phx-click="emergency_rollback"
             class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700"
           >
-            <.icon name="hero-exclamation-triangle" class="w-4 h-4 mr-2" />
-            Emergency Rollback
+            <.icon name="hero-exclamation-triangle" class="w-4 h-4 mr-2" /> Emergency Rollback
           </button>
         </div>
       </div>
-
-      <!-- Active Deployments -->
+      
+    <!-- Active Deployments -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Active Deployments</h3>
 
@@ -524,13 +520,13 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
               <div class="flex justify-between items-start mb-4">
                 <div>
                   <h4 class="font-medium text-gray-900 dark:text-white">
-                    Deployment: <%= deployment.id %>
+                    Deployment: {deployment.id}
                   </h4>
                   <p class="text-sm text-gray-500 dark:text-gray-400">
-                    Policy: <%= deployment.policy_version %>
+                    Policy: {deployment.policy_version}
                   </p>
                   <p class="text-sm text-gray-500 dark:text-gray-400">
-                    Strategy: <%= deployment.strategy %>
+                    Strategy: {deployment.strategy}
                   </p>
                 </div>
 
@@ -544,12 +540,12 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
                   </button>
                 </div>
               </div>
-
-              <!-- Progress Bar -->
+              
+    <!-- Progress Bar -->
               <div class="mb-4">
                 <div class="flex justify-between text-sm mb-1">
                   <span class="text-gray-600 dark:text-gray-400">Progress</span>
-                  <span class="text-gray-900 dark:text-white"><%= deployment.progress %>%</span>
+                  <span class="text-gray-900 dark:text-white">{deployment.progress}%</span>
                 </div>
                 <div class="w-full bg-gray-200 rounded-full h-2">
                   <div
@@ -559,31 +555,31 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
                   </div>
                 </div>
               </div>
-
-              <!-- Deployment Metrics -->
+              
+    <!-- Deployment Metrics -->
               <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
                 <div>
                   <p class="text-gray-500 dark:text-gray-400">Success Rate</p>
                   <p class="font-medium text-gray-900 dark:text-white">
-                    <%= deployment.success_rate %>%
+                    {deployment.success_rate}%
                   </p>
                 </div>
                 <div>
                   <p class="text-gray-500 dark:text-gray-400">Latency P95</p>
                   <p class="font-medium text-gray-900 dark:text-white">
-                    <%= deployment.latency_p95 %>ms
+                    {deployment.latency_p95}ms
                   </p>
                 </div>
                 <div>
                   <p class="text-gray-500 dark:text-gray-400">Error Rate</p>
                   <p class="font-medium text-gray-900 dark:text-white">
-                    <%= deployment.error_rate %>%
+                    {deployment.error_rate}%
                   </p>
                 </div>
                 <div>
                   <p class="text-gray-500 dark:text-gray-400">Traffic Split</p>
                   <p class="font-medium text-gray-900 dark:text-white">
-                    <%= deployment.traffic_split %>
+                    {deployment.traffic_split}
                   </p>
                 </div>
               </div>
@@ -591,8 +587,8 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Deployment History Chart -->
+      
+    <!-- Deployment History Chart -->
       <.chart_card title="Deployment Timeline" chart_id="deployment-timeline-chart" />
     </div>
     """
@@ -609,34 +605,34 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
           <div class="flex justify-between items-center">
             <span class="text-sm text-gray-600 dark:text-gray-400">Decision Latency P95</span>
             <span class="text-sm font-medium text-gray-900 dark:text-white">
-              <%= @performance_data.decision_latency_p95 %>ms
+              {@performance_data.decision_latency_p95}ms
             </span>
           </div>
 
           <div class="flex justify-between items-center">
             <span class="text-sm text-gray-600 dark:text-gray-400">Cache Hit Rate</span>
             <span class="text-sm font-medium text-gray-900 dark:text-white">
-              <%= Float.round(@performance_data.cache_hit_rate * 100, 1) %>%
+              {Float.round(@performance_data.cache_hit_rate * 100, 1)}%
             </span>
           </div>
 
           <div class="flex justify-between items-center">
             <span class="text-sm text-gray-600 dark:text-gray-400">GPU Utilization</span>
             <span class="text-sm font-medium text-gray-900 dark:text-white">
-              <%= Float.round(@performance_data.gpu_utilization * 100, 1) %>%
+              {Float.round(@performance_data.gpu_utilization * 100, 1)}%
             </span>
           </div>
 
           <div class="flex justify-between items-center">
             <span class="text-sm text-gray-600 dark:text-gray-400">Memory Efficiency</span>
             <span class="text-sm font-medium text-gray-900 dark:text-white">
-              <%= Float.round(@performance_data.memory_efficiency * 100, 1) %>%
+              {Float.round(@performance_data.memory_efficiency * 100, 1)}%
             </span>
           </div>
         </div>
       </div>
-
-      <!-- Optimization Stats -->
+      
+    <!-- Optimization Stats -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Optimization Statistics</h3>
 
@@ -644,27 +640,27 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
           <div class="flex justify-between items-center">
             <span class="text-sm text-gray-600 dark:text-gray-400">Algorithm Cache Entries</span>
             <span class="text-sm font-medium text-gray-900 dark:text-white">
-              <%= @optimization_stats.algorithm_cache_entries %>
+              {@optimization_stats.algorithm_cache_entries}
             </span>
           </div>
 
           <div class="flex justify-between items-center">
             <span class="text-sm text-gray-600 dark:text-gray-400">Optimization Success Rate</span>
             <span class="text-sm font-medium text-gray-900 dark:text-white">
-              <%= Float.round(@optimization_stats.success_rate * 100, 1) %>%
+              {Float.round(@optimization_stats.success_rate * 100, 1)}%
             </span>
           </div>
 
           <div class="flex justify-between items-center">
             <span class="text-sm text-gray-600 dark:text-gray-400">Avg Optimization Time</span>
             <span class="text-sm font-medium text-gray-900 dark:text-white">
-              <%= @optimization_stats.avg_time %>ms
+              {@optimization_stats.avg_time}ms
             </span>
           </div>
         </div>
       </div>
-
-      <!-- Performance Charts -->
+      
+    <!-- Performance Charts -->
       <.chart_card title="Latency Trends" chart_id="latency-trends-chart" />
       <.chart_card title="Throughput Trends" chart_id="throughput-trends-chart" />
     </div>
@@ -683,29 +679,26 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
             phx-click="show_config_modal"
             class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700"
           >
-            <.icon name="hero-cog-8-tooth" class="w-4 h-4 mr-2" />
-            Update Config
+            <.icon name="hero-cog-8-tooth" class="w-4 h-4 mr-2" /> Update Config
           </button>
 
           <button
             phx-click="validate_config"
             class="inline-flex items-center justify-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
           >
-            <.icon name="hero-check-circle" class="w-4 h-4 mr-2" />
-            Validate
+            <.icon name="hero-check-circle" class="w-4 h-4 mr-2" /> Validate
           </button>
 
           <button
             phx-click="rollback_config"
             class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-orange-600 hover:bg-orange-700"
           >
-            <.icon name="hero-arrow-uturn-left" class="w-4 h-4 mr-2" />
-            Rollback
+            <.icon name="hero-arrow-uturn-left" class="w-4 h-4 mr-2" /> Rollback
           </button>
         </div>
       </div>
-
-      <!-- Current Configuration -->
+      
+    <!-- Current Configuration -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Current Configuration</h3>
 
@@ -716,19 +709,19 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
               <div class="flex justify-between">
                 <dt class="text-sm text-gray-600 dark:text-gray-400">Decision Timeout</dt>
                 <dd class="text-sm font-medium text-gray-900 dark:text-white">
-                  <%= @config_data.decision_timeout %>ms
+                  {@config_data.decision_timeout}ms
                 </dd>
               </div>
               <div class="flex justify-between">
                 <dt class="text-sm text-gray-600 dark:text-gray-400">Parameter Update Timeout</dt>
                 <dd class="text-sm font-medium text-gray-900 dark:text-white">
-                  <%= @config_data.parameter_update_timeout %>ms
+                  {@config_data.parameter_update_timeout}ms
                 </dd>
               </div>
               <div class="flex justify-between">
                 <dt class="text-sm text-gray-600 dark:text-gray-400">Max Concurrent Decisions</dt>
                 <dd class="text-sm font-medium text-gray-900 dark:text-white">
-                  <%= @config_data.max_concurrent_decisions %>
+                  {@config_data.max_concurrent_decisions}
                 </dd>
               </div>
             </dl>
@@ -740,27 +733,27 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
               <div class="flex justify-between">
                 <dt class="text-sm text-gray-600 dark:text-gray-400">Confidence Level</dt>
                 <dd class="text-sm font-medium text-gray-900 dark:text-white">
-                  <%= @config_data.policy_defaults.confidence_level %>
+                  {@config_data.policy_defaults.confidence_level}
                 </dd>
               </div>
               <div class="flex justify-between">
                 <dt class="text-sm text-gray-600 dark:text-gray-400">Bootstrap Samples</dt>
                 <dd class="text-sm font-medium text-gray-900 dark:text-white">
-                  <%= @config_data.policy_defaults.bootstrap_samples %>
+                  {@config_data.policy_defaults.bootstrap_samples}
                 </dd>
               </div>
               <div class="flex justify-between">
                 <dt class="text-sm text-gray-600 dark:text-gray-400">Stability Scale</dt>
                 <dd class="text-sm font-medium text-gray-900 dark:text-white">
-                  <%= @config_data.policy_defaults.stability_scale %>
+                  {@config_data.policy_defaults.stability_scale}
                 </dd>
               </div>
             </dl>
           </div>
         </div>
       </div>
-
-      <!-- Configuration History -->
+      
+    <!-- Configuration History -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Configuration History</h3>
 
@@ -769,10 +762,10 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
             <div class="flex items-center justify-between py-2 border-b border-gray-200 dark:border-gray-600">
               <div>
                 <p class="text-sm font-medium text-gray-900 dark:text-white">
-                  Version: <%= version.version %>
+                  Version: {version.version}
                 </p>
                 <p class="text-xs text-gray-500 dark:text-gray-400">
-                  <%= version.human_readable %>
+                  {version.human_readable}
                 </p>
               </div>
 
@@ -812,24 +805,24 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
                 ]}>
                 </div>
                 <span class="text-sm font-medium text-gray-900 dark:text-white">
-                  <%= String.upcase(to_string(framework)) %>
+                  {String.upcase(to_string(framework))}
                 </span>
               </div>
 
               <div class="text-right">
                 <span class="text-sm font-medium text-gray-900 dark:text-white">
-                  <%= Float.round(status.score * 100, 1) %>%
+                  {Float.round(status.score * 100, 1)}%
                 </span>
                 <p class="text-xs text-gray-500 dark:text-gray-400">
-                  <%= String.capitalize(to_string(status.status)) %>
+                  {String.capitalize(to_string(status.status))}
                 </p>
               </div>
             </div>
           <% end %>
         </div>
       </div>
-
-      <!-- Audit Trail Health -->
+      
+    <!-- Audit Trail Health -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Audit Trail Health</h3>
 
@@ -837,30 +830,30 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
           <div class="flex justify-between items-center">
             <span class="text-sm text-gray-600 dark:text-gray-400">Completeness</span>
             <span class="text-sm font-medium text-gray-900 dark:text-white">
-              <%= Float.round(@audit_health.completeness * 100, 1) %>%
+              {Float.round(@audit_health.completeness * 100, 1)}%
             </span>
           </div>
 
           <div class="flex justify-between items-center">
             <span class="text-sm text-gray-600 dark:text-gray-400">Integrity</span>
             <span class="text-sm font-medium text-gray-900 dark:text-white">
-              <%= Float.round(@audit_health.integrity * 100, 1) %>%
+              {Float.round(@audit_health.integrity * 100, 1)}%
             </span>
           </div>
 
           <div class="flex justify-between items-center">
             <span class="text-sm text-gray-600 dark:text-gray-400">Retention Compliance</span>
             <span class="text-sm font-medium text-gray-900 dark:text-white">
-              <%= Float.round(@audit_health.retention_compliance * 100, 1) %>%
+              {Float.round(@audit_health.retention_compliance * 100, 1)}%
             </span>
           </div>
         </div>
       </div>
-
-      <!-- Compliance Timeline Chart -->
+      
+    <!-- Compliance Timeline Chart -->
       <.chart_card title="Compliance Score Timeline" chart_id="compliance-timeline-chart" />
-
-      <!-- Governance Metrics -->
+      
+    <!-- Governance Metrics -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Governance Metrics</h3>
 
@@ -868,21 +861,21 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
           <div class="flex justify-between items-center">
             <span class="text-sm text-gray-600 dark:text-gray-400">Active Workflows</span>
             <span class="text-sm font-medium text-gray-900 dark:text-white">
-              <%= @governance_metrics.active_workflows %>
+              {@governance_metrics.active_workflows}
             </span>
           </div>
 
           <div class="flex justify-between items-center">
             <span class="text-sm text-gray-600 dark:text-gray-400">Pending Approvals</span>
             <span class="text-sm font-medium text-gray-900 dark:text-white">
-              <%= @governance_metrics.pending_approvals %>
+              {@governance_metrics.pending_approvals}
             </span>
           </div>
 
           <div class="flex justify-between items-center">
             <span class="text-sm text-gray-600 dark:text-gray-400">Policy Violations (24h)</span>
             <span class="text-sm font-medium text-gray-900 dark:text-white">
-              <%= @governance_metrics.policy_violations_24h %>
+              {@governance_metrics.policy_violations_24h}
             </span>
           </div>
         </div>
@@ -917,8 +910,8 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
           color="green"
         />
       </div>
-
-      <!-- Active Alerts -->
+      
+    <!-- Active Alerts -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Active Alerts</h3>
 
@@ -957,16 +950,16 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
                       }
                     />
                     <h4 class="font-medium text-gray-900 dark:text-white">
-                      <%= alert.type |> to_string() |> String.replace("_", " ") |> String.capitalize() %>
+                      {alert.type |> to_string() |> String.replace("_", " ") |> String.capitalize()}
                     </h4>
                   </div>
 
                   <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                    <%= alert.message %>
+                    {alert.message}
                   </p>
 
                   <p class="mt-1 text-xs text-gray-500 dark:text-gray-500">
-                    <%= format_timestamp(alert.timestamp) %>
+                    {format_timestamp(alert.timestamp)}
                   </p>
                 </div>
 
@@ -992,8 +985,8 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Alert Trends Chart -->
+      
+    <!-- Alert Trends Chart -->
       <.chart_card title="Alert Trends" chart_id="alert-trends-chart" />
     </div>
     """
@@ -1012,10 +1005,10 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
           <div class="ml-5 w-0 flex-1">
             <dl>
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
-                <%= @title %>
+                {@title}
               </dt>
               <dd class="text-lg font-medium text-gray-900 dark:text-white">
-                <%= @value %>
+                {@value}
               </dd>
             </dl>
           </div>
@@ -1029,7 +1022,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
     ~H"""
     <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
       <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
-        <%= @title %>
+        {@title}
       </h3>
       <div class="h-64">
         <canvas id={@chart_id} class="w-full h-full"></canvas>
@@ -1047,10 +1040,10 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
           <div class="ml-3 w-0 flex-1">
             <dl>
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
-                <%= @title %>
+                {@title}
               </dt>
               <dd class="text-lg font-medium text-gray-900 dark:text-white">
-                <%= @count %>
+                {@count}
               </dd>
             </dl>
           </div>
@@ -1092,18 +1085,15 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
   end
 
   defp refresh_dashboard_data(socket) do
-    socket
-    |> assign(:dashboard_data, get_mock_dashboard_data())
+    assign(socket, :dashboard_data, get_mock_dashboard_data())
   end
 
   defp refresh_ab_testing_data(socket) do
-    socket
-    |> assign(:ab_tests, get_mock_ab_tests())
+    assign(socket, :ab_tests, get_mock_ab_tests())
   end
 
   defp refresh_deployments_data(socket) do
-    socket
-    |> assign(:deployments, get_mock_deployments())
+    assign(socket, :deployments, get_mock_deployments())
   end
 
   defp refresh_performance_data(socket) do
@@ -1147,8 +1137,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
   end
 
   defp update_chart_data(socket) do
-    socket
-    |> assign(:chart_data, generate_updated_chart_data())
+    assign(socket, :chart_data, generate_updated_chart_data())
   end
 
   defp schedule_refresh do
@@ -1279,7 +1268,8 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
         type: :high_latency,
         severity: :warning,
         message: "P95 latency exceeded 100ms threshold for 5 minutes",
-        timestamp: System.monotonic_time(:millisecond) - 300_000  # 5 minutes ago
+        # 5 minutes ago
+        timestamp: System.monotonic_time(:millisecond) - 300_000
       }
     ]
   end
@@ -1304,6 +1294,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
 
   defp generate_updated_chart_data do
     now = System.monotonic_time(:millisecond)
+
     %{
       decisions: [%{timestamp: now, value: 750 + :rand.uniform(100)}],
       latency: [%{timestamp: now, value: 80 + :rand.uniform(40)}],

@@ -38,15 +38,15 @@ defmodule PrismaticWeb.Security.SecurityDashboardLive do
                       Security Score
                     </dt>
                     <dd class="text-lg font-medium text-gray-900 dark:text-gray-100">
-                      <%= @security_metrics.security_score %>/100
+                      {@security_metrics.security_score}/100
                     </dd>
                   </dl>
                 </div>
               </div>
             </div>
           </div>
-
-          <!-- Placeholder for additional sections -->
+          
+    <!-- Placeholder for additional sections -->
           <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
             <div class="px-4 py-5 sm:p-6">
               <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-gray-100">
@@ -64,35 +64,33 @@ defmodule PrismaticWeb.Security.SecurityDashboardLive do
   end
 
   # Helper functions
+  # Integration with SecurityMonitoring and ComplianceAutomation
   defp get_security_metrics do
-    # Integration with SecurityMonitoring and ComplianceAutomation
-    try do
-      monitoring_data = PrismaticWeb.Security.SecurityMonitoring.get_dashboard_data()
-      compliance_status = PrismaticWeb.Security.ComplianceAutomation.get_compliance_status()
+    monitoring_data = PrismaticWeb.Security.SecurityMonitoring.get_dashboard_data()
+    compliance_status = PrismaticWeb.Security.ComplianceAutomation.get_compliance_status()
 
+    %{
+      security_score: monitoring_data[:security_score] || 85,
+      compliance_score: compliance_status.overall_compliance,
+      active_threats: length(monitoring_data[:active_threats] || []),
+      blocked_ips: monitoring_data[:blocked_ips_count] || 0,
+      recent_incidents: monitoring_data[:total_events_last_hour] || 0,
+      owasp_compliance: get_framework_score(compliance_status, :owasp_asvs),
+      gdpr_compliance: get_framework_score(compliance_status, :gdpr),
+      last_assessment: compliance_status.last_assessment
+    }
+  rescue
+    _ ->
       %{
-        security_score: monitoring_data[:security_score] || 85,
-        compliance_score: compliance_status.overall_compliance,
-        active_threats: length(monitoring_data[:active_threats] || []),
-        blocked_ips: monitoring_data[:blocked_ips_count] || 0,
-        recent_incidents: monitoring_data[:total_events_last_hour] || 0,
-        owasp_compliance: get_framework_score(compliance_status, :owasp_asvs),
-        gdpr_compliance: get_framework_score(compliance_status, :gdpr),
-        last_assessment: compliance_status.last_assessment
+        security_score: 85,
+        compliance_score: :unknown,
+        active_threats: 0,
+        blocked_ips: 0,
+        recent_incidents: 0,
+        owasp_compliance: :unknown,
+        gdpr_compliance: :unknown,
+        last_assessment: nil
       }
-    rescue
-      _ ->
-        %{
-          security_score: 85,
-          compliance_score: :unknown,
-          active_threats: 0,
-          blocked_ips: 0,
-          recent_incidents: 0,
-          owasp_compliance: :unknown,
-          gdpr_compliance: :unknown,
-          last_assessment: nil
-        }
-    end
   end
 
   defp get_framework_score(compliance_status, framework) do

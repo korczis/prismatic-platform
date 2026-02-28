@@ -14,6 +14,7 @@ defmodule Mix.Tasks.Health.Monitor do
     case opts do
       {[status: true], [], []} ->
         display_health_status()
+
       _ ->
         Mix.shell().info("🩺 Prismatic Platform Health Monitor")
         Mix.shell().info("Usage: mix health.monitor --status")
@@ -29,13 +30,15 @@ defmodule Mix.Tasks.Health.Monitor do
 
     # Display results
     for {app, health} <- apps_health do
-      icon = case health.status do
-        :healthy -> "✅"
-        :degraded -> "⚠️"
-        :critical -> "❌"
-      end
+      icon =
+        case health.status do
+          :healthy -> "✅"
+          :degraded -> "⚠️"
+          :critical -> "❌"
+        end
 
       Mix.shell().info("#{icon} #{app}: #{String.upcase(to_string(health.status))}")
+
       if health.details do
         Mix.shell().info("    #{health.details}")
       end
@@ -43,14 +46,19 @@ defmodule Mix.Tasks.Health.Monitor do
 
     # Overall health
     overall_status = calculate_overall_health(apps_health)
-    overall_icon = case overall_status do
-      :healthy -> "✅"
-      :degraded -> "⚠️"
-      :critical -> "❌"
-    end
+
+    overall_icon =
+      case overall_status do
+        :healthy -> "✅"
+        :degraded -> "⚠️"
+        :critical -> "❌"
+      end
 
     Mix.shell().info("")
-    Mix.shell().info("#{overall_icon} Overall System Health: #{String.upcase(to_string(overall_status))}")
+
+    Mix.shell().info(
+      "#{overall_icon} Overall System Health: #{String.upcase(to_string(overall_status))}"
+    )
   end
 
   defp check_applications_health do
@@ -58,17 +66,20 @@ defmodule Mix.Tasks.Health.Monitor do
 
     Enum.map(core_apps, fn app ->
       started_apps = Application.started_applications() |> Enum.map(&elem(&1, 0))
-      health = if app in started_apps do
-        %{status: :healthy, details: "Application running"}
-      else
-        # Check if application is available but not started
-        case Application.load(app) do
-          :ok ->
-            %{status: :degraded, details: "Application loaded but not started"}
-          {:error, _} ->
-            %{status: :critical, details: "Application not available"}
+
+      health =
+        if app in started_apps do
+          %{status: :healthy, details: "Application running"}
+        else
+          # Check if application is available but not started
+          case Application.load(app) do
+            :ok ->
+              %{status: :degraded, details: "Application loaded but not started"}
+
+            {:error, _} ->
+              %{status: :critical, details: "Application not available"}
+          end
         end
-      end
 
       {app, health}
     end)

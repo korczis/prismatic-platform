@@ -235,7 +235,10 @@ defmodule Mix.Tasks.Promo.CrossrefApplications do
 
     Mix.shell().info("Building article index...")
     article_index = build_article_index()
-    Mix.shell().info("  #{map_size(article_index)} articles indexed across #{length(list_categories())} categories")
+
+    Mix.shell().info(
+      "  #{map_size(article_index)} articles indexed across #{length(list_categories())} categories"
+    )
 
     glossary_slugs = build_glossary_index()
     Mix.shell().info("  #{MapSet.size(glossary_slugs)} glossary terms available")
@@ -507,9 +510,14 @@ defmodule Mix.Tasks.Promo.CrossrefApplications do
     if Regex.match?(pattern, text) do
       # Replace first occurrence, preserving the original casing from the text
       new_text =
-        Regex.replace(pattern, text, fn _, matched_text ->
-          "[#{matched_text}](@/glossary/#{slug}.md)"
-        end, global: false)
+        Regex.replace(
+          pattern,
+          text,
+          fn _, matched_text ->
+            "[#{matched_text}](@/glossary/#{slug}.md)"
+          end,
+          global: false
+        )
 
       {:replaced, new_text}
     else

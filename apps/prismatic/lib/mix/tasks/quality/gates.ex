@@ -428,7 +428,9 @@ defmodule Mix.Tasks.Quality.Gates do
     try do
       # Run quick performance verification using our new Benchee framework
       case System.cmd("mix", ["benchee.verify", "--level", "critical", "--quick"],
-                      stderr_to_stdout: true, cd: File.cwd!()) do
+             stderr_to_stdout: true,
+             cd: File.cwd!()
+           ) do
         {_output, 0} ->
           # All critical performance budgets met
           {:ok, 0}

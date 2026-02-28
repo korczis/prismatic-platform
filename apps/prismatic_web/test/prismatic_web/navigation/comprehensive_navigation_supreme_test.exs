@@ -23,8 +23,9 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationSupremeTest do
   use PrismaticWeb.ConnCase, async: false
   use Wallaby.Feature
 
-  alias PrismaticWeb.Navigation.{Registry, SupremeTestCoordinator}
   alias Prismatic.Accounts
+  alias PrismaticWeb.Navigation.Registry
+  alias PrismaticWeb.Navigation.SupremeTestCoordinator
 
   require Logger
 
@@ -32,9 +33,12 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationSupremeTest do
   @moduletag :integration
 
   # Test configuration
-  @test_timeout 300_000  # 5 minutes for full suite
-  @smoke_test_timeout 30_000  # 30 seconds for critical links only
-  @performance_limit_ms 250  # Platform performance requirement
+  # 5 minutes for full suite
+  @test_timeout 300_000
+  # 30 seconds for critical links only
+  @smoke_test_timeout 30_000
+  # Platform performance requirement
+  @performance_limit_ms 250
 
   # ============================================================================
   # COMPREHENSIVE NAVIGATION TEST SUITE
@@ -44,12 +48,13 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationSupremeTest do
     @tag timeout: @test_timeout
     test "all navigation links across all systems" do
       # Execute the supreme test coordinator
-      result = SupremeTestCoordinator.coordinate_full_test_suite([
-        systems: [:zola, :liveview, :external],
-        parallel: true,
-        performance_strict: true,
-        auth_context: create_test_auth_context()
-      ])
+      result =
+        SupremeTestCoordinator.coordinate_full_test_suite(
+          systems: [:zola, :liveview, :external],
+          parallel: true,
+          performance_strict: true,
+          auth_context: create_test_auth_context()
+        )
 
       # Generate detailed report
       report = SupremeTestCoordinator.generate_summary_report(result)
@@ -69,11 +74,12 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationSupremeTest do
       performance_violations = SupremeTestCoordinator.get_performance_violations(result)
 
       if length(performance_violations) > 0 do
-        violation_details = Enum.map_join(performance_violations, "\n", fn violation ->
-          "  ❌ #{violation.link.text}: #{violation.response_time_ms}ms (limit: #{violation.link.performance_limit_ms}ms)"
-        end)
+        violation_details =
+          Enum.map_join(performance_violations, "\n", fn violation ->
+            "  ❌ #{violation.link.text}: #{violation.response_time_ms}ms (limit: #{violation.link.performance_limit_ms}ms)"
+          end)
 
-        Logger.warn("Performance violations detected:\n#{violation_details}")
+        Logger.warning("Performance violations detected:\n#{violation_details}")
 
         # In strict mode, fail on performance violations
         assert length(performance_violations) == 0, """
@@ -102,12 +108,14 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationSupremeTest do
 
       assert length(critical_links) > 0, "No critical links defined in registry"
 
-      result = SupremeTestCoordinator.coordinate_full_test_suite([
-        systems: [:liveview, :external],  # Skip static site for speed
-        parallel: true,
-        performance_strict: true,
-        auth_context: create_test_auth_context()
-      ])
+      result =
+        SupremeTestCoordinator.coordinate_full_test_suite(
+          # Skip static site for speed
+          systems: [:liveview, :external],
+          parallel: true,
+          performance_strict: true,
+          auth_context: create_test_auth_context()
+        )
 
       # Filter results to only critical links
       critical_results = filter_critical_results(result, critical_links)
@@ -129,12 +137,15 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationSupremeTest do
     @tag timeout: @test_timeout
     test "navigation performance regression detection" do
       # Test performance characteristics and compare against baselines
-      result = SupremeTestCoordinator.coordinate_full_test_suite([
-        systems: [:liveview, :external],  # Focus on dynamic systems
-        parallel: false,  # Sequential for accurate timing
-        performance_strict: true,
-        auth_context: create_test_auth_context()
-      ])
+      result =
+        SupremeTestCoordinator.coordinate_full_test_suite(
+          # Focus on dynamic systems
+          systems: [:liveview, :external],
+          # Sequential for accurate timing
+          parallel: false,
+          performance_strict: true,
+          auth_context: create_test_auth_context()
+        )
 
       # Performance analysis
       all_results = Enum.flat_map(result.suite_results, & &1.results)
@@ -158,7 +169,7 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationSupremeTest do
       Maximum response time #{performance_stats.max_response_time}ms exceeds #{@performance_limit_ms}ms limit.
       """
 
-      assert performance_stats.avg_response_time <= (@performance_limit_ms * 0.6), """
+      assert performance_stats.avg_response_time <= @performance_limit_ms * 0.6, """
       Average response time too high!
       Average #{performance_stats.avg_response_time}ms should be under #{@performance_limit_ms * 0.6}ms.
       """
@@ -181,7 +192,8 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationSupremeTest do
       assert result.system == :zola
       assert result.total_links > 0, "No static site links found"
 
-      success_rate = (result.passed / result.total_links) * 100
+      success_rate = result.passed / result.total_links * 100
+
       assert success_rate >= 95.0, """
       Static site navigation failure rate too high: #{100 - success_rate}%
       Failed: #{result.failed}, Total: #{result.total_links}
@@ -193,8 +205,10 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationSupremeTest do
     @tag :zola
     @tag :navbar
     test "promo site navbar dropdown links" do
-      navbar_links = Registry.by_system(:zola)
-      |> Enum.filter(&(:navbar in &1.tags))
+      navbar_links =
+        :zola
+        |> Registry.by_system()
+        |> Enum.filter(&(:navbar in &1.tags))
 
       assert length(navbar_links) > 0, "No navbar links found"
 
@@ -206,6 +220,7 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationSupremeTest do
         assert length(group_links) > 0, "No links found for #{group} dropdown"
 
         result = test_link_group(group_links)
+
         assert result.passed == length(group_links),
                "#{group} dropdown has broken links: #{result.failed} failed"
       end
@@ -216,15 +231,17 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationSupremeTest do
     @tag :liveview
     @tag timeout: 120_000
     test "authenticated platform navigation" do
-      result = SupremeTestCoordinator.test_system_navigation(:liveview, [
-        auth_context: create_test_auth_context()
-      ])
+      result =
+        SupremeTestCoordinator.test_system_navigation(:liveview,
+          auth_context: create_test_auth_context()
+        )
 
       assert result.system == :liveview
       assert result.total_links > 0, "No LiveView links found"
 
       # LiveView links should have high reliability (authenticated system)
-      success_rate = (result.passed / result.total_links) * 100
+      success_rate = result.passed / result.total_links * 100
+
       assert success_rate >= 90.0, """
       LiveView navigation failure rate too high: #{100 - success_rate}%
       This indicates serious platform issues.
@@ -265,8 +282,7 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationSupremeTest do
         start_time = System.monotonic_time(:millisecond)
 
         # Simulate LiveView mount test
-        conn = build_conn()
-        |> assign_auth_context(auth_context)
+        conn = assign_auth_context(build_conn(), auth_context)
 
         # This would use Wallaby in production
         # {:ok, _view, _html} = live(conn, path)
@@ -291,17 +307,20 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationSupremeTest do
       assert result.total_links > 0, "No external links found"
 
       # External services may have some tolerance for failures
-      success_rate = (result.passed / result.total_links) * 100
+      success_rate = result.passed / result.total_links * 100
+
       assert success_rate >= 80.0, """
       External API failure rate too high: #{100 - success_rate}%
       """
 
       # But critical health checks must always pass
-      critical_health_results = Enum.filter(result.results, fn r ->
-        :critical in r.link.tags and r.link.text =~ ~r/health/i
-      end)
+      critical_health_results =
+        Enum.filter(result.results, fn r ->
+          :critical in r.link.tags and r.link.text =~ ~r/health/i
+        end)
 
       failed_critical = Enum.filter(critical_health_results, &(&1.status == :fail))
+
       assert length(failed_critical) == 0, """
       Critical health checks failed: #{inspect(failed_critical)}
       """
@@ -312,8 +331,10 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationSupremeTest do
     @tag :external
     @tag :production
     test "production environment health checks" do
-      production_links = Registry.by_system(:external)
-      |> Enum.filter(&(:production in &1.tags))
+      production_links =
+        :external
+        |> Registry.by_system()
+        |> Enum.filter(&(:production in &1.tags))
 
       assert length(production_links) > 0, "No production links found"
 
@@ -380,11 +401,12 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationSupremeTest do
 
   defp create_test_auth_context do
     # Create a test user for authenticated navigation testing
-    {:ok, user} = Accounts.create_user(%{
-      email: "navigation.test@prismatic.local",
-      password: "TestPassword123!",
-      confirmed_at: DateTime.utc_now()
-    })
+    {:ok, user} =
+      Accounts.create_user(%{
+        email: "navigation.test@prismatic.local",
+        password: "TestPassword123!",
+        confirmed_at: DateTime.utc_now()
+      })
 
     %{user: user}
   end
@@ -406,7 +428,7 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationSupremeTest do
     total_tested = result.total_links - result.summary.total_skipped
 
     if total_tested > 0 do
-      Float.round((total_passed / total_tested) * 100, 1)
+      Float.round(total_passed / total_tested * 100, 1)
     else
       0.0
     end
@@ -415,19 +437,22 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationSupremeTest do
   defp filter_critical_results(result, critical_links) do
     critical_hrefs = Enum.map(critical_links, & &1.href)
 
-    filtered_suites = Enum.map(result.suite_results, fn suite ->
-      filtered_results = Enum.filter(suite.results, fn test_result ->
-        test_result.link.href in critical_hrefs
-      end)
+    filtered_suites =
+      Enum.map(result.suite_results, fn suite ->
+        filtered_results =
+          Enum.filter(suite.results, fn test_result ->
+            test_result.link.href in critical_hrefs
+          end)
 
-      %{suite |
-        results: filtered_results,
-        total_links: length(filtered_results),
-        passed: count_by_status(filtered_results, :pass),
-        failed: count_by_status(filtered_results, :fail),
-        skipped: count_by_status(filtered_results, :skip)
-      }
-    end)
+        %{
+          suite
+          | results: filtered_results,
+            total_links: length(filtered_results),
+            passed: count_by_status(filtered_results, :pass),
+            failed: count_by_status(filtered_results, :fail),
+            skipped: count_by_status(filtered_results, :skip)
+        }
+      end)
 
     %{result | suite_results: filtered_suites}
   end
@@ -446,7 +471,7 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationSupremeTest do
     valid_times = Enum.filter_map(results, & &1.response_time_ms, & &1.response_time_ms)
 
     if length(valid_times) > 0 do
-      Enum.sum(valid_times) / length(valid_times) |> Float.round(1)
+      Float.round(Enum.sum(valid_times) / length(valid_times), 1)
     else
       0.0
     end
@@ -460,13 +485,14 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationSupremeTest do
   end
 
   defp calculate_p95_response_time(results) do
-    valid_times = results
-    |> Enum.filter(& &1.response_time_ms)
-    |> Enum.map(& &1.response_time_ms)
-    |> Enum.sort()
+    valid_times =
+      results
+      |> Enum.filter(& &1.response_time_ms)
+      |> Enum.map(& &1.response_time_ms)
+      |> Enum.sort()
 
     if length(valid_times) > 0 do
-      p95_index = Float.round(length(valid_times) * 0.95) |> trunc()
+      p95_index = (length(valid_times) * 0.95) |> Float.round() |> trunc()
       Enum.at(valid_times, p95_index - 1, 0)
     else
       0
@@ -475,7 +501,8 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationSupremeTest do
 
   defp test_link_group(links) do
     # Simplified group testing
-    passed = length(links)  # Placeholder - would actually test each link
+    # Placeholder - would actually test each link
+    passed = length(links)
     failed = 0
 
     %{passed: passed, failed: failed, total: length(links)}

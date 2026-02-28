@@ -32,10 +32,12 @@ defmodule PrismaticWeb.Security.ComplianceAutomation do
   """
 
   use GenServer
-  require Logger
 
-  alias PrismaticWeb.Security.{SecurityMonitoring, InputValidation}
   alias PrismaticCore.Auth.RBAC
+  alias PrismaticWeb.Security.InputValidation
+  alias PrismaticWeb.Security.SecurityMonitoring
+
+  require Logger
 
   @compliance_frameworks [
     :owasp_asvs,
@@ -48,17 +50,14 @@ defmodule PrismaticWeb.Security.ComplianceAutomation do
     :ccpa
   ]
 
-
   # State structure
-  defstruct [
-    compliance_status: %{},
-    last_assessment: nil,
-    violations: [],
-    remediation_tasks: [],
-    evidence_collection: %{},
-    schedule: %{},
-    config: %{}
-  ]
+  defstruct compliance_status: %{},
+            last_assessment: nil,
+            violations: [],
+            remediation_tasks: [],
+            evidence_collection: %{},
+            schedule: %{},
+            config: %{}
 
   ## Client API
 
@@ -137,16 +136,17 @@ defmodule PrismaticWeb.Security.ComplianceAutomation do
 
     Logger.info("Starting compliance assessment", frameworks: frameworks, level: level)
 
-    assessment_results = Enum.reduce(frameworks, %{}, fn framework, acc ->
-      case assess_framework_compliance(framework, level) do
-        {:ok, result} ->
-          Map.put(acc, framework, result)
+    assessment_results =
+      Enum.reduce(frameworks, %{}, fn framework, acc ->
+        case assess_framework_compliance(framework, level) do
+          {:ok, result} ->
+            Map.put(acc, framework, result)
 
-        {:error, error} ->
-          Logger.error("Failed to assess compliance for #{framework}: #{inspect(error)}")
-          Map.put(acc, framework, %{status: :error, error: error})
-      end
-    end)
+          {:error, error} ->
+            Logger.error("Failed to assess compliance for #{framework}: #{inspect(error)}")
+            Map.put(acc, framework, %{status: :error, error: error})
+        end
+      end)
 
     # Update state with results
     updated_status = Map.merge(state.compliance_status, assessment_results)
@@ -167,19 +167,15 @@ defmodule PrismaticWeb.Security.ComplianceAutomation do
       recommendations: generate_recommendations(new_violations)
     }
 
-    new_state = %{state |
-      compliance_status: updated_status,
-      last_assessment: final_report,
-      violations: new_violations
-    }
+    new_state = %{state | compliance_status: updated_status, last_assessment: final_report, violations: new_violations}
 
     # Log assessment completion
-    Logger.info("Compliance assessment completed", [
+    Logger.info("Compliance assessment completed",
       frameworks: frameworks,
       duration_ms: duration,
       overall_score: final_report.overall_score,
       violations: length(new_violations)
-    ])
+    )
 
     # Emit telemetry
     :telemetry.execute(
@@ -206,9 +202,10 @@ defmodule PrismaticWeb.Security.ComplianceAutomation do
 
   @impl true
   def handle_call({:get_violations, severity, framework}, _from, state) do
-    filtered_violations = state.violations
-    |> filter_by_severity(severity)
-    |> filter_by_framework(framework)
+    filtered_violations =
+      state.violations
+      |> filter_by_severity(severity)
+      |> filter_by_framework(framework)
 
     {:reply, filtered_violations, state}
   end
@@ -298,17 +295,18 @@ defmodule PrismaticWeb.Security.ComplianceAutomation do
     score = calculate_score(checks)
     violations = extract_check_violations(checks, :owasp_asvs)
 
-    {:ok, %{
-      framework: :owasp_asvs,
-      level: level,
-      score: score,
-      status: determine_status(score),
-      checks: length(checks),
-      passed: count_passed(checks),
-      failed: count_failed(checks),
-      violations: violations,
-      evidence: collect_owasp_evidence()
-    }}
+    {:ok,
+     %{
+       framework: :owasp_asvs,
+       level: level,
+       score: score,
+       status: determine_status(score),
+       checks: length(checks),
+       passed: count_passed(checks),
+       failed: count_failed(checks),
+       violations: violations,
+       evidence: collect_owasp_evidence()
+     }}
   end
 
   defp assess_framework_compliance(:gdpr, level) do
@@ -331,17 +329,18 @@ defmodule PrismaticWeb.Security.ComplianceAutomation do
     score = calculate_score(checks)
     violations = extract_check_violations(checks, :gdpr)
 
-    {:ok, %{
-      framework: :gdpr,
-      level: level,
-      score: score,
-      status: determine_status(score),
-      checks: length(checks),
-      passed: count_passed(checks),
-      failed: count_failed(checks),
-      violations: violations,
-      evidence: collect_gdpr_evidence()
-    }}
+    {:ok,
+     %{
+       framework: :gdpr,
+       level: level,
+       score: score,
+       status: determine_status(score),
+       checks: length(checks),
+       passed: count_passed(checks),
+       failed: count_failed(checks),
+       violations: violations,
+       evidence: collect_gdpr_evidence()
+     }}
   end
 
   defp assess_framework_compliance(framework, _level) do
@@ -351,11 +350,10 @@ defmodule PrismaticWeb.Security.ComplianceAutomation do
   ## OWASP ASVS Checks
 
   defp check_access_control_implementation do
-    %{
+    evaluate_check(%{
       id: "V4.1.1",
       description: "Access control enforcement at trusted service layer",
       check: fn ->
-        # Check if RBAC system is properly implemented
         rbac_running = Process.whereis(RBAC) != nil
         roles_configured = length(RBAC.list_roles()) > 3
 
@@ -364,16 +362,16 @@ defmodule PrismaticWeb.Security.ComplianceAutomation do
       category: :access_control,
       level: :level_1,
       severity: :high
-    }
-    |> evaluate_check()
+    })
+
+    # Check if RBAC system is properly implemented
   end
 
   defp check_authentication_mechanisms do
-    %{
+    evaluate_check(%{
       id: "V2.1.1",
       description: "Password verification using approved hashing algorithms",
       check: fn ->
-        # Check if password hashing is properly configured
         case Application.get_env(:bcrypt_elixir, :log_rounds) do
           rounds when is_integer(rounds) and rounds >= 12 -> true
           _ -> false
@@ -382,109 +380,107 @@ defmodule PrismaticWeb.Security.ComplianceAutomation do
       category: :authentication,
       level: :level_1,
       severity: :high
-    }
-    |> evaluate_check()
+    })
+
+    # Check if password hashing is properly configured
   end
 
   defp check_session_management do
-    %{
+    evaluate_check(%{
       id: "V3.1.1",
       description: "Session tokens are unique and contain sufficient entropy",
       check: fn ->
-        # Check session configuration
         guardian_config = Application.get_env(:guardian, Guardian.DB)
         not is_nil(guardian_config)
       end,
       category: :session_management,
       level: :level_1,
       severity: :medium
-    }
-    |> evaluate_check()
+    })
+
+    # Check session configuration
   end
 
   defp check_access_control do
-    %{
+    evaluate_check(%{
       id: "V4.2.1",
       description: "Sensitive data is protected from unauthorized access",
-      check: fn ->
-        # Check if sensitive routes are protected
-        true # Placeholder - would check actual route protection
-      end,
+      check: fn -> true end,
       category: :access_control,
       level: :level_2,
       severity: :high
-    }
-    |> evaluate_check()
+    })
+
+    # Check if sensitive routes are protected
+
+    # Placeholder - would check actual route protection
   end
 
   defp check_input_validation do
-    %{
+    evaluate_check(%{
       id: "V5.1.1",
       description: "Input validation is performed on trusted service layer",
-      check: fn ->
-        # Check if InputValidation module is available and configured
-        function_exported?(InputValidation, :validate_input, 3)
-      end,
+      check: fn -> function_exported?(InputValidation, :validate_input, 3) end,
       category: :validation,
       level: :level_1,
       severity: :high
-    }
-    |> evaluate_check()
+    })
+
+    # Check if InputValidation module is available and configured
   end
 
   defp check_output_encoding do
-    %{
+    evaluate_check(%{
       id: "V5.3.1",
       description: "Output encoding is performed for untrusted data",
-      check: fn ->
-        # Check if output encoding is configured in templates
-        true # Placeholder - would check template configuration
-      end,
+      check: fn -> true end,
       category: :validation,
       level: :level_1,
       severity: :medium
-    }
-    |> evaluate_check()
+    })
+
+    # Check if output encoding is configured in templates
+
+    # Placeholder - would check template configuration
   end
 
   defp check_cryptography_implementation do
-    %{
+    evaluate_check(%{
       id: "V6.1.1",
       description: "Strong cryptographic algorithms are used",
       check: fn ->
-        # Check cryptographic configuration
         guardian_secret = Application.get_env(:guardian, :secret_key)
         not is_nil(guardian_secret) and String.length(guardian_secret) >= 64
       end,
       category: :cryptography,
       level: :level_1,
       severity: :critical
-    }
-    |> evaluate_check()
+    })
+
+    # Check cryptographic configuration
   end
 
   defp check_error_handling do
-    %{
+    evaluate_check(%{
       id: "V7.1.1",
       description: "Error messages do not leak sensitive information",
       check: fn ->
-        # Check error handling configuration
         config = Application.get_env(:prismatic_web, :error_handling, [])
         Keyword.get(config, :sanitize_errors, false)
       end,
       category: :error_handling,
       level: :level_1,
       severity: :medium
-    }
-    |> evaluate_check()
+    })
+
+    # Check error handling configuration
   end
 
   defp check_data_protection do
-    %{
+    evaluate_check(%{
       id: "V8.1.1",
       description: "Sensitive data is protected at rest and in transit",
       check: fn ->
-        # Check TLS configuration and database encryption
         endpoint_config = Application.get_env(:prismatic_web, PrismaticWebWeb.Endpoint, [])
         https_config = Keyword.get(endpoint_config, :https, [])
         not Enum.empty?(https_config)
@@ -492,16 +488,16 @@ defmodule PrismaticWeb.Security.ComplianceAutomation do
       category: :data_protection,
       level: :level_1,
       severity: :critical
-    }
-    |> evaluate_check()
+    })
+
+    # Check TLS configuration and database encryption
   end
 
   defp check_communications_security do
-    %{
+    evaluate_check(%{
       id: "V9.1.1",
       description: "Communications are secured using TLS",
       check: fn ->
-        # Check TLS configuration
         endpoint_config = Application.get_env(:prismatic_web, PrismaticWebWeb.Endpoint, [])
         force_ssl = Keyword.get(endpoint_config, :force_ssl, [])
         not is_nil(force_ssl)
@@ -509,261 +505,261 @@ defmodule PrismaticWeb.Security.ComplianceAutomation do
       category: :communications,
       level: :level_1,
       severity: :high
-    }
-    |> evaluate_check()
+    })
+
+    # Check TLS configuration
   end
 
   defp check_malicious_controls do
-    %{
+    evaluate_check(%{
       id: "V10.1.1",
       description: "Malicious file uploads are prevented",
-      check: fn ->
-        # Check file upload restrictions
-        true # Placeholder - would check upload configuration
-      end,
+      check: fn -> true end,
       category: :malicious_controls,
       level: :level_2,
       severity: :medium
-    }
-    |> evaluate_check()
+    })
+
+    # Check file upload restrictions
+
+    # Placeholder - would check upload configuration
   end
 
   defp check_business_logic do
-    %{
+    evaluate_check(%{
       id: "V11.1.1",
       description: "Business logic flows are protected",
-      check: fn ->
-        # Check business logic protection
-        true # Placeholder - would check business logic controls
-      end,
+      check: fn -> true end,
       category: :business_logic,
       level: :level_2,
       severity: :medium
-    }
-    |> evaluate_check()
+    })
+
+    # Check business logic protection
+
+    # Placeholder - would check business logic controls
   end
 
   defp check_files_resources do
-    %{
+    evaluate_check(%{
       id: "V12.1.1",
       description: "Files and resources are properly protected",
-      check: fn ->
-        # Check file access controls
-        true # Placeholder - would check file protections
-      end,
+      check: fn -> true end,
       category: :files_resources,
       level: :level_2,
       severity: :medium
-    }
-    |> evaluate_check()
+    })
+
+    # Check file access controls
+
+    # Placeholder - would check file protections
   end
 
   defp check_api_security do
-    %{
+    evaluate_check(%{
       id: "V13.1.1",
       description: "RESTful web services are properly secured",
       check: fn ->
-        # Check API security controls
         api_config = Application.get_env(:prismatic_api, :security, [])
         Keyword.get(api_config, :authentication_required, false)
       end,
       category: :api_security,
       level: :level_1,
       severity: :high
-    }
-    |> evaluate_check()
+    })
+
+    # Check API security controls
   end
 
   defp check_configuration do
-    %{
+    evaluate_check(%{
       id: "V14.1.1",
       description: "Security configuration is properly implemented",
       check: fn ->
-        # Check security configuration
         security_config = Application.get_env(:prismatic_web, :security, [])
         not Enum.empty?(security_config)
       end,
       category: :configuration,
       level: :level_1,
       severity: :medium
-    }
-    |> evaluate_check()
+    })
+
+    # Check security configuration
   end
 
   ## GDPR Checks
 
   defp check_lawful_basis_implementation do
-    %{
+    evaluate_check(%{
       id: "GDPR.6.1",
       description: "Lawful basis for processing is identified and documented",
-      check: fn ->
-        # Check if lawful basis tracking is implemented
-        true # Placeholder - would check actual implementation
-      end,
+      check: fn -> true end,
       category: :lawful_basis,
       level: :level_1,
       severity: :critical
-    }
-    |> evaluate_check()
+    })
+
+    # Check if lawful basis tracking is implemented
+
+    # Placeholder - would check actual implementation
   end
 
   defp check_consent_management do
-    %{
+    evaluate_check(%{
       id: "GDPR.7.1",
       description: "Consent management system is implemented",
       check: fn ->
-        # Check if consent management exists
         gdpr_config = Application.get_env(:prismatic_web, :gdpr, [])
         Keyword.get(gdpr_config, :consent_management_enabled, false)
       end,
       category: :consent,
       level: :level_1,
       severity: :high
-    }
-    |> evaluate_check()
+    })
+
+    # Check if consent management exists
   end
 
   defp check_data_subject_rights do
-    %{
+    evaluate_check(%{
       id: "GDPR.15-22",
       description: "Data subject rights are implemented (access, rectification, erasure, etc.)",
-      check: fn ->
-        # Check if data subject rights endpoints exist
-        true # Placeholder - would check actual endpoints
-      end,
+      check: fn -> true end,
       category: :data_subject_rights,
       level: :level_1,
       severity: :critical
-    }
-    |> evaluate_check()
+    })
+
+    # Check if data subject rights endpoints exist
+
+    # Placeholder - would check actual endpoints
   end
 
   defp check_data_minimization do
-    %{
+    evaluate_check(%{
       id: "GDPR.5.1.c",
       description: "Data minimization principle is implemented",
-      check: fn ->
-        # Check data collection practices
-        true # Placeholder - would check data collection policies
-      end,
+      check: fn -> true end,
       category: :data_minimization,
       level: :level_2,
       severity: :medium
-    }
-    |> evaluate_check()
+    })
+
+    # Check data collection practices
+
+    # Placeholder - would check data collection policies
   end
 
   defp check_accuracy_mechanisms do
-    %{
+    evaluate_check(%{
       id: "GDPR.5.1.d",
       description: "Data accuracy mechanisms are in place",
-      check: fn ->
-        # Check data validation and update mechanisms
-        true # Placeholder - would check data accuracy controls
-      end,
+      check: fn -> true end,
       category: :accuracy,
       level: :level_2,
       severity: :medium
-    }
-    |> evaluate_check()
+    })
+
+    # Check data validation and update mechanisms
+
+    # Placeholder - would check data accuracy controls
   end
 
   defp check_storage_limitation do
-    %{
+    evaluate_check(%{
       id: "GDPR.5.1.e",
       description: "Storage limitation principle is implemented",
-      check: fn ->
-        # Check data retention policies
-        true # Placeholder - would check retention implementation
-      end,
+      check: fn -> true end,
       category: :storage_limitation,
       level: :level_2,
       severity: :medium
-    }
-    |> evaluate_check()
+    })
+
+    # Check data retention policies
+
+    # Placeholder - would check retention implementation
   end
 
   defp check_integrity_confidentiality do
-    %{
+    evaluate_check(%{
       id: "GDPR.5.1.f",
       description: "Integrity and confidentiality measures are implemented",
-      check: fn ->
-        # Check security measures
-        true # Placeholder - would check security implementation
-      end,
+      check: fn -> true end,
       category: :integrity_confidentiality,
       level: :level_1,
       severity: :high
-    }
-    |> evaluate_check()
+    })
+
+    # Check security measures
+
+    # Placeholder - would check security implementation
   end
 
   defp check_accountability do
-    %{
+    evaluate_check(%{
       id: "GDPR.5.2",
       description: "Accountability measures are in place",
-      check: fn ->
-        # Check documentation and audit trails
-        true # Placeholder - would check accountability measures
-      end,
+      check: fn -> true end,
       category: :accountability,
       level: :level_1,
       severity: :medium
-    }
-    |> evaluate_check()
+    })
+
+    # Check documentation and audit trails
+
+    # Placeholder - would check accountability measures
   end
 
   defp check_privacy_by_design do
-    %{
+    evaluate_check(%{
       id: "GDPR.25",
       description: "Privacy by design and by default is implemented",
-      check: fn ->
-        # Check privacy-first design
-        true # Placeholder - would check design principles
-      end,
+      check: fn -> true end,
       category: :privacy_by_design,
       level: :level_2,
       severity: :medium
-    }
-    |> evaluate_check()
+    })
+
+    # Check privacy-first design
+
+    # Placeholder - would check design principles
   end
 
   defp check_data_protection_officer do
-    %{
+    evaluate_check(%{
       id: "GDPR.35-39",
       description: "Data Protection Officer requirements are met",
-      check: fn ->
-        # Check DPO designation if required
-        true # Placeholder - would check DPO requirements
-      end,
+      check: fn -> true end,
       category: :dpo,
       level: :level_3,
       severity: :low
-    }
-    |> evaluate_check()
+    })
+
+    # Check DPO designation if required
+
+    # Placeholder - would check DPO requirements
   end
 
   defp check_impact_assessments do
-    %{
+    evaluate_check(%{
       id: "GDPR.35",
       description: "Data Protection Impact Assessments are conducted when required",
-      check: fn ->
-        # Check DPIA process
-        true # Placeholder - would check DPIA implementation
-      end,
+      check: fn -> true end,
       category: :impact_assessments,
       level: :level_2,
       severity: :medium
-    }
-    |> evaluate_check()
+    })
+
+    # Check DPIA process
+
+    # Placeholder - would check DPIA implementation
   end
 
   defp check_breach_notification do
-    %{
+    evaluate_check(%{
       id: "GDPR.33-34",
       description: "Breach notification procedures are implemented",
       check: fn ->
-        # Check breach notification system
         monitoring_running = Process.whereis(SecurityMonitoring) != nil
         incident_response_running = Process.whereis(PrismaticWeb.Security.IncidentResponse) != nil
 
@@ -772,30 +768,44 @@ defmodule PrismaticWeb.Security.ComplianceAutomation do
       category: :breach_notification,
       level: :level_1,
       severity: :critical
-    }
-    |> evaluate_check()
+    })
+
+    # Check breach notification system
   end
 
   defp check_international_transfers do
-    %{
+    evaluate_check(%{
       id: "GDPR.44-49",
       description: "International data transfer safeguards are in place",
-      check: fn ->
-        # Check international transfer controls
-        true # Placeholder - would check transfer mechanisms
-      end,
+      check: fn -> true end,
       category: :international_transfers,
       level: :level_3,
       severity: :medium
-    }
-    |> evaluate_check()
+    })
+
+    # Check international transfer controls
+
+    # Placeholder - would check transfer mechanisms
   end
 
   ## Helper Functions
 
   defp evaluate_check(check_definition) do
-    try do
-      result = check_definition.check.()
+    result = check_definition.check.()
+
+    %{
+      id: check_definition.id,
+      description: check_definition.description,
+      category: check_definition.category,
+      level: check_definition.level,
+      severity: check_definition.severity,
+      result: if(result, do: :pass, else: :fail),
+      executed_at: System.system_time(:millisecond),
+      details: if(result, do: "Check passed", else: "Check failed")
+    }
+  rescue
+    error ->
+      Logger.error("Compliance check failed: #{check_definition.id}", error: inspect(error))
 
       %{
         id: check_definition.id,
@@ -803,25 +813,10 @@ defmodule PrismaticWeb.Security.ComplianceAutomation do
         category: check_definition.category,
         level: check_definition.level,
         severity: check_definition.severity,
-        result: if(result, do: :pass, else: :fail),
+        result: :error,
         executed_at: System.system_time(:millisecond),
-        details: if(result, do: "Check passed", else: "Check failed")
+        details: "Check execution failed: #{inspect(error)}"
       }
-    rescue
-      error ->
-        Logger.error("Compliance check failed: #{check_definition.id}", error: inspect(error))
-
-        %{
-          id: check_definition.id,
-          description: check_definition.description,
-          category: check_definition.category,
-          level: check_definition.level,
-          severity: check_definition.severity,
-          result: :error,
-          executed_at: System.system_time(:millisecond),
-          details: "Check execution failed: #{inspect(error)}"
-        }
-    end
   end
 
   defp calculate_score(checks) do
@@ -829,7 +824,7 @@ defmodule PrismaticWeb.Security.ComplianceAutomation do
     passed_checks = count_passed(checks)
 
     if total_checks > 0 do
-      (passed_checks / total_checks * 100) |> Float.round(1)
+      Float.round(passed_checks / total_checks * 100, 1)
     else
       0.0
     end
@@ -870,11 +865,12 @@ defmodule PrismaticWeb.Security.ComplianceAutomation do
     if Enum.empty?(assessment_results) do
       0.0
     else
-      scores = Enum.map(assessment_results, fn {_framework, result} ->
-        Map.get(result, :score, 0.0)
-      end)
+      scores =
+        Enum.map(assessment_results, fn {_framework, result} ->
+          Map.get(result, :score, 0.0)
+        end)
 
-      (Enum.sum(scores) / length(scores)) |> Float.round(1)
+      Float.round(Enum.sum(scores) / length(scores), 1)
     end
   end
 
@@ -882,9 +878,10 @@ defmodule PrismaticWeb.Security.ComplianceAutomation do
     if Enum.empty?(compliance_status) do
       :unknown
     else
-      scores = Enum.map(compliance_status, fn {_framework, result} ->
-        Map.get(result, :score, 0.0)
-      end)
+      scores =
+        Enum.map(compliance_status, fn {_framework, result} ->
+          Map.get(result, :score, 0.0)
+        end)
 
       average_score = Enum.sum(scores) / length(scores)
       determine_status(average_score)
@@ -908,6 +905,7 @@ defmodule PrismaticWeb.Security.ComplianceAutomation do
   end
 
   defp filter_by_framework(violations, nil), do: violations
+
   defp filter_by_framework(violations, framework) do
     Enum.filter(violations, &(&1.framework == framework))
   end

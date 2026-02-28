@@ -215,8 +215,8 @@ defmodule PrismaticSecurity do
   # Private helper functions
 
   defp check_application_running do
-    case Application.get_application(__MODULE__) do
-      {:ok, app} when not is_nil(app) -> :ok
+    case Application.started_applications() |> List.keyfind(:prismatic_security, 0) do
+      {:prismatic_security, _desc, _vsn} -> :ok
       _ -> {:error, "PrismaticSecurity application not running"}
     end
   end

@@ -12,6 +12,7 @@ defmodule PrismaticWeb.Intelligence.LiveCommandCenterLive do
   """
 
   use PrismaticWeb, :live_view
+
   require Logger
 
   # Safe runtime wrappers for optional PrismaticLiveIntelligence modules
@@ -143,12 +144,13 @@ defmodule PrismaticWeb.Intelligence.LiveCommandCenterLive do
   def handle_event("update_session_form", %{"field" => field, "value" => value}, socket) do
     form = socket.assigns.new_session_form
 
-    updated_form = case field do
-      "entity_type" -> %{form | entity_type: value}
-      "entity_identifier" -> %{form | entity_identifier: value}
-      "auto_escalation" -> %{form | auto_escalation: value == "true"}
-      _ -> form
-    end
+    updated_form =
+      case field do
+        "entity_type" -> %{form | entity_type: value}
+        "entity_identifier" -> %{form | entity_identifier: value}
+        "auto_escalation" -> %{form | auto_escalation: value == "true"}
+        _ -> form
+      end
 
     {:noreply, assign(socket, :new_session_form, updated_form)}
   end
@@ -166,8 +168,12 @@ defmodule PrismaticWeb.Intelligence.LiveCommandCenterLive do
     case safe_call(PrismaticLiveIntelligence, :get_live_session, [session_id], {:error, :module_not_available}) do
       {:ok, session_data} ->
         # Get additional session information
-        {:ok, correlations} = safe_call(PrismaticLiveIntelligence.EventCorrelator, :get_correlations, [session_id], {:ok, []})
-        {:ok, event_history} = safe_call(PrismaticLiveIntelligence.EventCorrelator, :get_event_history, [session_id, 50, nil], {:ok, []})
+        {:ok, correlations} =
+          safe_call(PrismaticLiveIntelligence.EventCorrelator, :get_correlations, [session_id], {:ok, []})
+
+        {:ok, event_history} =
+          safe_call(PrismaticLiveIntelligence.EventCorrelator, :get_event_history, [session_id, 50, nil], {:ok, []})
+
         {:ok, predictions} = safe_call(PrismaticLiveIntelligence.ThreatAssessment, :predict, [session_id], {:ok, []})
 
         session_details = %{
@@ -189,7 +195,12 @@ defmodule PrismaticWeb.Intelligence.LiveCommandCenterLive do
 
   @impl true
   def handle_event("stop_session", %{"session_id" => session_id}, socket) do
-    case safe_call(PrismaticLiveIntelligence.LiveOrchestrator, :stop_session, [session_id], {:error, :module_not_available}) do
+    case safe_call(
+           PrismaticLiveIntelligence.LiveOrchestrator,
+           :stop_session,
+           [session_id],
+           {:error, :module_not_available}
+         ) do
       :ok ->
         {:noreply, put_flash(socket, :info, "Session stopped: #{session_id}")}
 
@@ -229,14 +240,14 @@ defmodule PrismaticWeb.Intelligence.LiveCommandCenterLive do
     Logger.info("New live intelligence session started: #{session_id}")
 
     socket =
-      socket
-      |> update(:recent_events, fn events ->
+      update(socket, :recent_events, fn events ->
         event = %{
           type: :session_started,
           session_id: session_id,
           data: data,
           timestamp: System.system_time(:millisecond)
         }
+
         [event | Enum.take(events, 49)]
       end)
 
@@ -259,6 +270,7 @@ defmodule PrismaticWeb.Intelligence.LiveCommandCenterLive do
           correlation: correlation,
           timestamp: System.system_time(:millisecond)
         }
+
         [event | Enum.take(events, 49)]
       end)
 
@@ -281,6 +293,7 @@ defmodule PrismaticWeb.Intelligence.LiveCommandCenterLive do
           pattern: pattern,
           timestamp: System.system_time(:millisecond)
         }
+
         [event | Enum.take(events, 49)]
       end)
 
@@ -303,6 +316,7 @@ defmodule PrismaticWeb.Intelligence.LiveCommandCenterLive do
           workflow_name: workflow.workflow_name,
           timestamp: System.system_time(:millisecond)
         }
+
         [event | Enum.take(events, 49)]
       end)
 
@@ -326,6 +340,7 @@ defmodule PrismaticWeb.Intelligence.LiveCommandCenterLive do
           new_level: event_data.new_threat_level,
           timestamp: event_data.changed_at
         }
+
         [event | Enum.take(events, 49)]
       end)
 
@@ -346,6 +361,7 @@ defmodule PrismaticWeb.Intelligence.LiveCommandCenterLive do
           threat_level: event_data.new_threat_level,
           timestamp: event_data.changed_at
         }
+
         [event | Enum.take(events, 49)]
       end)
 
@@ -368,22 +384,20 @@ defmodule PrismaticWeb.Intelligence.LiveCommandCenterLive do
 
   # Private functions
   defp refresh_statistics(socket) do
-    try do
-      {:ok, orchestrator_stats} = safe_call(PrismaticLiveIntelligence.LiveOrchestrator, :get_statistics, [], {:ok, %{}})
-      {:ok, correlator_stats} = safe_call(PrismaticLiveIntelligence.EventCorrelator, :get_statistics, [], {:ok, %{}})
-      {:ok, workflow_stats} = safe_call(PrismaticLiveIntelligence.AdaptiveWorkflow, :get_statistics, [], {:ok, %{}})
-      {:ok, threat_stats} = safe_call(PrismaticLiveIntelligence.ThreatAssessment, :get_statistics, [], {:ok, %{}})
+    {:ok, orchestrator_stats} = safe_call(PrismaticLiveIntelligence.LiveOrchestrator, :get_statistics, [], {:ok, %{}})
+    {:ok, correlator_stats} = safe_call(PrismaticLiveIntelligence.EventCorrelator, :get_statistics, [], {:ok, %{}})
+    {:ok, workflow_stats} = safe_call(PrismaticLiveIntelligence.AdaptiveWorkflow, :get_statistics, [], {:ok, %{}})
+    {:ok, threat_stats} = safe_call(PrismaticLiveIntelligence.ThreatAssessment, :get_statistics, [], {:ok, %{}})
 
+    socket
+    |> assign(:orchestrator_stats, orchestrator_stats)
+    |> assign(:correlator_stats, correlator_stats)
+    |> assign(:workflow_stats, workflow_stats)
+    |> assign(:threat_stats, threat_stats)
+  rescue
+    error ->
+      Logger.error("Failed to refresh statistics: #{inspect(error)}")
       socket
-      |> assign(:orchestrator_stats, orchestrator_stats)
-      |> assign(:correlator_stats, correlator_stats)
-      |> assign(:workflow_stats, workflow_stats)
-      |> assign(:threat_stats, threat_stats)
-    rescue
-      error ->
-        Logger.error("Failed to refresh statistics: #{inspect(error)}")
-        socket
-    end
   end
 
   defp format_duration(ms) when is_number(ms) do
@@ -423,5 +437,4 @@ defmodule PrismaticWeb.Intelligence.LiveCommandCenterLive do
   end
 
   defp format_confidence(_), do: "N/A"
-
 end

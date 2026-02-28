@@ -16,7 +16,12 @@
             class="inline-flex items-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500"
           >
             <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+              />
             </svg>
             Refresh
           </button>
@@ -24,8 +29,8 @@
       </div>
     </div>
   </div>
-
-  <!-- Statistics Cards -->
+  
+<!-- Statistics Cards -->
   <div class="mx-auto max-w-7xl px-4 py-6">
     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
       <div class="overflow-hidden rounded-lg bg-gray-800 shadow">
@@ -34,14 +39,14 @@
             <div class="flex-shrink-0">
               <div class="h-8 w-8 rounded-md bg-blue-600 p-1">
                 <svg class="h-6 w-6 text-white" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
             </div>
             <div class="ml-5 w-0 flex-1">
               <dl>
                 <dt class="text-sm font-medium text-gray-400 truncate">Total Entities</dt>
-                <dd class="text-lg font-medium text-white"><%= @statistics.total %></dd>
+                <dd class="text-lg font-medium text-white">{@statistics.total}</dd>
               </dl>
             </div>
           </div>
@@ -54,14 +59,14 @@
             <div class="flex-shrink-0">
               <div class="h-8 w-8 rounded-md bg-green-600 p-1">
                 <svg class="h-6 w-6 text-white" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z"/>
+                  <path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z" />
                 </svg>
               </div>
             </div>
             <div class="ml-5 w-0 flex-1">
               <dl>
                 <dt class="text-sm font-medium text-gray-400 truncate">OSINT Tools</dt>
-                <dd class="text-lg font-medium text-white"><%= Map.get(@statistics.by_type, :osint_tool, 0) %></dd>
+                <dd class="text-lg font-medium text-white">{Map.get(@statistics.by_type, :osint_tool, 0)}</dd>
               </dl>
             </div>
           </div>
@@ -74,14 +79,14 @@
             <div class="flex-shrink-0">
               <div class="h-8 w-8 rounded-md bg-purple-600 p-1">
                 <svg class="h-6 w-6 text-white" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/>
+                  <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z" />
                 </svg>
               </div>
             </div>
             <div class="ml-5 w-0 flex-1">
               <dl>
                 <dt class="text-sm font-medium text-gray-400 truncate">Academy Topics</dt>
-                <dd class="text-lg font-medium text-white"><%= Map.get(@statistics.by_type, :academy_topic, 0) %></dd>
+                <dd class="text-lg font-medium text-white">{Map.get(@statistics.by_type, :academy_topic, 0)}</dd>
               </dl>
             </div>
           </div>
@@ -94,14 +99,14 @@
             <div class="flex-shrink-0">
               <div class="h-8 w-8 rounded-md bg-orange-600 p-1">
                 <svg class="h-6 w-6 text-white" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/>
+                  <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" />
                 </svg>
               </div>
             </div>
             <div class="ml-5 w-0 flex-1">
               <dl>
                 <dt class="text-sm font-medium text-gray-400 truncate">DD Sources</dt>
-                <dd class="text-lg font-medium text-white"><%= Map.get(@statistics.by_type, :dd_source, 0) %></dd>
+                <dd class="text-lg font-medium text-white">{Map.get(@statistics.by_type, :dd_source, 0)}</dd>
               </dl>
             </div>
           </div>
@@ -109,8 +114,8 @@
       </div>
     </div>
   </div>
-
-  <!-- Search and Filters -->
+  
+<!-- Search and Filters -->
   <div class="mx-auto max-w-7xl px-4 pb-6">
     <div class="bg-gray-800 rounded-lg p-6">
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-4">
@@ -120,7 +125,12 @@
           <div class="relative">
             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                />
               </svg>
             </div>
             <input
@@ -135,8 +145,8 @@
             />
           </div>
         </div>
-
-        <!-- Type Filter -->
+        
+<!-- Type Filter -->
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-2">Entity Type</label>
           <select
@@ -150,8 +160,8 @@
             <option value="dd_source" selected={@selected_type == :dd_source}>DD Sources</option>
           </select>
         </div>
-
-        <!-- Capability Filter -->
+        
+<!-- Capability Filter -->
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-2">Capability</label>
           <select
@@ -162,7 +172,7 @@
             <option value="all" selected={@selected_capability == :all}>All Capabilities</option>
             <%= for cap <- @capabilities do %>
               <option value={cap} selected={@selected_capability == cap}>
-                <%= String.capitalize(to_string(cap)) %>
+                {String.capitalize(to_string(cap))}
               </option>
             <% end %>
           </select>
@@ -170,8 +180,8 @@
       </div>
     </div>
   </div>
-
-  <!-- Entities Grid -->
+  
+<!-- Entities Grid -->
   <div class="mx-auto max-w-7xl px-4 pb-12">
     <%= if @loading do %>
       <div class="flex justify-center py-12">
@@ -183,52 +193,52 @@
           <div class="bg-gray-800 rounded-lg p-6 hover:bg-gray-750 transition-colors">
             <div class="flex items-center justify-between mb-3">
               <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{type_color(entity.type)}"}>
-                <%= format_type(entity.type) %>
+                {format_type(entity.type)}
               </span>
               <%= if entity.module do %>
                 <code class="text-xs text-gray-400 truncate max-w-32" title={inspect(entity.module)}>
-                  <%= inspect(entity.module) |> String.replace("Elixir.", "") %>
+                  {inspect(entity.module) |> String.replace("Elixir.", "")}
                 </code>
               <% end %>
             </div>
 
             <h3 class="text-lg font-medium text-white mb-2 truncate" title={entity.name}>
-              <%= entity.name %>
+              {entity.name}
             </h3>
 
             <p class="text-sm text-gray-400 mb-4 line-clamp-2" title={entity.description}>
-              <%= if entity.description != "", do: entity.description, else: "No description available" %>
+              {if entity.description != "", do: entity.description, else: "No description available"}
             </p>
-
-            <!-- Capabilities -->
+            
+<!-- Capabilities -->
             <%= if length(entity.capabilities) > 0 do %>
               <div class="mb-3">
                 <div class="flex flex-wrap gap-1">
                   <%= for cap <- Enum.take(entity.capabilities, 3) do %>
                     <span class="inline-flex items-center px-2 py-0.5 rounded text-xs bg-indigo-900 text-indigo-200">
-                      <%= String.capitalize(to_string(cap)) %>
+                      {String.capitalize(to_string(cap))}
                     </span>
                   <% end %>
                   <%= if length(entity.capabilities) > 3 do %>
                     <span class="inline-flex items-center px-2 py-0.5 rounded text-xs bg-gray-700 text-gray-300">
-                      +<%= length(entity.capabilities) - 3 %> more
+                      +{length(entity.capabilities) - 3} more
                     </span>
                   <% end %>
                 </div>
               </div>
             <% end %>
-
-            <!-- Tags -->
+            
+<!-- Tags -->
             <%= if length(entity.tags) > 0 do %>
               <div class="flex flex-wrap gap-1">
                 <%= for tag <- Enum.take(entity.tags, 2) do %>
                   <span class="inline-flex items-center px-2 py-0.5 rounded text-xs bg-gray-700 text-gray-300">
-                    <%= tag %>
+                    {tag}
                   </span>
                 <% end %>
                 <%= if length(entity.tags) > 2 do %>
                   <span class="inline-flex items-center px-2 py-0.5 rounded text-xs bg-gray-600 text-gray-400">
-                    +<%= length(entity.tags) - 2 %> tags
+                    +{length(entity.tags) - 2} tags
                   </span>
                 <% end %>
               </div>
@@ -240,7 +250,12 @@
       <%= if length(@entities) == 0 do %>
         <div class="text-center py-12">
           <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 12h6m-6-4h6m2 5.291A7.962 7.962 0 0112 6c-3.314 0-6.237 2.015-7.465 5.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9.172 16.172a4 4 0 015.656 0M9 12h6m-6-4h6m2 5.291A7.962 7.962 0 0112 6c-3.314 0-6.237 2.015-7.465 5.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
           </svg>
           <h3 class="mt-2 text-sm font-medium text-gray-300">No entities found</h3>
           <p class="mt-1 text-sm text-gray-400">

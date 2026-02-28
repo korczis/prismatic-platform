@@ -171,7 +171,13 @@ defmodule PrismaticSystem.AutoHeal do
     safety_checks = Keyword.get(opts, :safety_checks_enabled, true)
 
     # Initialize recovery history table
-    history_table = ensure_ets_table(@recovery_history_table, [:ordered_set, :public, :named_table, {:read_concurrency, true}])
+    history_table =
+      ensure_ets_table(@recovery_history_table, [
+        :ordered_set,
+        :public,
+        :named_table,
+        {:read_concurrency, true}
+      ])
 
     # Initialize circuit breaker state
     circuit_breaker = %{
@@ -306,6 +312,7 @@ defmodule PrismaticSystem.AutoHeal do
         rescue
           ArgumentError -> name
         end
+
       _ref ->
         name
     end

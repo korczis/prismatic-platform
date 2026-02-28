@@ -100,8 +100,10 @@ defmodule PrismaticWeb.CoreComponents do
   @spec button(term()) :: term()
   def button(%{rest: rest} = assigns) do
     variants = %{
-      "primary" => "text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-800 font-medium rounded-lg text-sm px-5 py-2.5",
-      nil => "text-white bg-indigo-600/80 hover:bg-indigo-600 focus:ring-4 focus:ring-indigo-800 font-medium rounded-lg text-sm px-5 py-2.5"
+      "primary" =>
+        "text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-800 font-medium rounded-lg text-sm px-5 py-2.5",
+      nil =>
+        "text-white bg-indigo-600/80 hover:bg-indigo-600 focus:ring-4 focus:ring-indigo-800 font-medium rounded-lg text-sm px-5 py-2.5"
     }
 
     assigns =
@@ -223,7 +225,11 @@ defmodule PrismaticWeb.CoreComponents do
         <select
           id={@id}
           name={@name}
-          class={[@class || "w-full bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 p-2.5", @errors != [] && (@error_class || "border-red-500 focus:ring-red-500 focus:border-red-500")]}
+          class={[
+            @class ||
+              "w-full bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 p-2.5",
+            @errors != [] && (@error_class || "border-red-500 focus:ring-red-500 focus:border-red-500")
+          ]}
           multiple={@multiple}
           {@rest}
         >
@@ -247,7 +253,8 @@ defmodule PrismaticWeb.CoreComponents do
           id={@id}
           name={@name}
           class={[
-            @class || "w-full bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 p-2.5",
+            @class ||
+              "w-full bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 p-2.5",
             @errors != [] && (@error_class || "border-red-500 focus:ring-red-500 focus:border-red-500")
           ]}
           {@rest}
@@ -272,7 +279,8 @@ defmodule PrismaticWeb.CoreComponents do
           id={@id}
           value={Phoenix.HTML.Form.normalize_value(@type, @value)}
           class={[
-            @class || "w-full bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 p-2.5",
+            @class ||
+              "w-full bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 p-2.5",
             @errors != [] && (@error_class || "border-red-500 focus:ring-red-500 focus:border-red-500")
           ]}
           {@rest}

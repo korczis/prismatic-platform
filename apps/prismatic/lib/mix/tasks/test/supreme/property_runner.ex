@@ -50,7 +50,10 @@ defmodule Mix.Tasks.Test.Supreme.PropertyRunner do
     app_analyses =
       if parallel do
         apps
-        |> Task.async_stream(&analyse_app(&1, project_root, verbose), ordered: false, timeout: 120_000)
+        |> Task.async_stream(&analyse_app(&1, project_root, verbose),
+          ordered: false,
+          timeout: 120_000
+        )
         |> Enum.map(fn {:ok, result} -> result end)
       else
         Enum.map(apps, &analyse_app(&1, project_root, verbose))
@@ -249,7 +252,9 @@ defmodule Mix.Tasks.Test.Supreme.PropertyRunner do
       }
     rescue
       e ->
-        Logger.error("[PropertyRunner] failed to run tests for #{app_name}: #{Exception.message(e)}")
+        Logger.error(
+          "[PropertyRunner] failed to run tests for #{app_name}: #{Exception.message(e)}"
+        )
 
         %{
           app: app_name,

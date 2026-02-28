@@ -28,9 +28,11 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
       add :version, :string, null: false
       add :cost_fp, :float, null: false
       add :cost_fn, :float, null: false
-      add :profile, :string, null: false # conservative, balanced, aggressive
+      # conservative, balanced, aggressive
+      add :profile, :string, null: false
       add :tests, {:array, :string}, null: false, default: []
-      add :calibration_method, :string, null: false # platt, isotonic
+      # platt, isotonic
+      add :calibration_method, :string, null: false
       add :derived_threshold, :float, null: false
       add :is_active, :boolean, default: false
       add :environment, :string, null: false, default: "development"
@@ -48,19 +50,33 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
     create index(:ai_drift_policies, [:environment, :is_active])
     create index(:ai_drift_policies, [:version])
     create index(:ai_drift_policies, [:created_by])
-    create unique_index(:ai_drift_policies, [:name, :version], name: :ai_drift_policies_name_version_idx)
-    create unique_index(:ai_drift_policies, [:environment, :is_active], where: "is_active = true", name: :ai_drift_policies_single_active_idx)
+
+    create unique_index(:ai_drift_policies, [:name, :version],
+             name: :ai_drift_policies_name_version_idx
+           )
+
+    create unique_index(:ai_drift_policies, [:environment, :is_active],
+             where: "is_active = true",
+             name: :ai_drift_policies_single_active_idx
+           )
 
     # ai_drift_policy_versions - Version history tracking
     create table(:ai_drift_policy_versions, primary_key: false) do
       add :id, :binary_id, primary_key: true, default: fragment("uuid_generate_v4()")
-      add :policy_id, references(:ai_drift_policies, on_delete: :delete_all, type: :binary_id), null: false
+
+      add :policy_id, references(:ai_drift_policies, on_delete: :delete_all, type: :binary_id),
+        null: false
+
       add :version, :string, null: false
       add :changes, :map, default: %{}
       add :changelog, :text
       add :created_by, :string, null: false
-      add :activation_status, :string, default: "draft" # draft, active, deprecated, archived
-      add :parent_version_id, references(:ai_drift_policy_versions, on_delete: :nilify_all, type: :binary_id)
+      # draft, active, deprecated, archived
+      add :activation_status, :string, default: "draft"
+
+      add :parent_version_id,
+          references(:ai_drift_policy_versions, on_delete: :nilify_all, type: :binary_id)
+
       add :metadata, :map, default: %{}
 
       timestamps(type: :utc_datetime)
@@ -71,15 +87,24 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
     create index(:ai_drift_policy_versions, [:version])
     create index(:ai_drift_policy_versions, [:activation_status])
     create index(:ai_drift_policy_versions, [:parent_version_id])
-    create unique_index(:ai_drift_policy_versions, [:policy_id, :version], name: :ai_drift_policy_versions_policy_version_idx)
+
+    create unique_index(:ai_drift_policy_versions, [:policy_id, :version],
+             name: :ai_drift_policy_versions_policy_version_idx
+           )
 
     # ai_drift_deployments - Deployment tracking with rollout strategies
     create table(:ai_drift_deployments, primary_key: false) do
       add :id, :binary_id, primary_key: true, default: fragment("uuid_generate_v4()")
-      add :policy_id, references(:ai_drift_policies, on_delete: :restrict, type: :binary_id), null: false
-      add :environment, :string, null: false # development, staging, production
-      add :rollout_strategy, :string, null: false # immediate, canary, blue_green
-      add :status, :string, null: false, default: "pending" # pending, in_progress, completed, failed, rolled_back
+
+      add :policy_id, references(:ai_drift_policies, on_delete: :restrict, type: :binary_id),
+        null: false
+
+      # development, staging, production
+      add :environment, :string, null: false
+      # immediate, canary, blue_green
+      add :rollout_strategy, :string, null: false
+      # pending, in_progress, completed, failed, rolled_back
+      add :status, :string, null: false, default: "pending"
       add :progress, :integer, default: 0
       add :canary_percentage, :integer
       add :health_metrics, :map, default: %{}
@@ -106,9 +131,15 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
     # ai_drift_audit_logs - Full forensic audit trail
     create table(:ai_drift_audit_logs, primary_key: false) do
       add :id, :binary_id, primary_key: true, default: fragment("uuid_generate_v4()")
-      add :policy_id, references(:ai_drift_policies, on_delete: :restrict, type: :binary_id), null: false
-      add :policy_version_id, references(:ai_drift_policy_versions, on_delete: :restrict, type: :binary_id)
-      add :action, :string, null: false # policy_created, policy_updated, version_created, deployment_started, etc
+
+      add :policy_id, references(:ai_drift_policies, on_delete: :restrict, type: :binary_id),
+        null: false
+
+      add :policy_version_id,
+          references(:ai_drift_policy_versions, on_delete: :restrict, type: :binary_id)
+
+      # policy_created, policy_updated, version_created, deployment_started, etc
+      add :action, :string, null: false
       add :actor, :string, null: false
       add :metadata, :map, default: %{}
       add :changes, :map, default: %{}
@@ -133,17 +164,25 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
     # ai_drift_decisions - Detection decisions with full forensic context
     create table(:ai_drift_decisions, primary_key: false) do
       add :id, :binary_id, primary_key: true, default: fragment("uuid_generate_v4()")
-      add :policy_id, references(:ai_drift_policies, on_delete: :restrict, type: :binary_id), null: false
+
+      add :policy_id, references(:ai_drift_policies, on_delete: :restrict, type: :binary_id),
+        null: false
+
       add :request_id, :string, null: false
       add :detected, :boolean, null: false
       add :probability, :float, null: false
       add :threshold, :float, null: false
       add :policy_version, :string, null: false
-      add :ensemble_scores, :map, default: %{} # Raw ensemble test outputs
-      add :calibration_data, :map, default: %{} # Calibration layer outputs
-      add :uncertainty_data, :map, default: %{} # Uncertainty quantification
-      add :monitoring_data, :map, default: %{} # Layer 5 monitoring results
-      add :artifact_data, :map, default: %{} # Forensic stamps
+      # Raw ensemble test outputs
+      add :ensemble_scores, :map, default: %{}
+      # Calibration layer outputs
+      add :calibration_data, :map, default: %{}
+      # Uncertainty quantification
+      add :uncertainty_data, :map, default: %{}
+      # Layer 5 monitoring results
+      add :monitoring_data, :map, default: %{}
+      # Forensic stamps
+      add :artifact_data, :map, default: %{}
       add :gates_passed, :boolean
       add :reference_sample_size, :integer
       add :observed_sample_size, :integer
@@ -151,7 +190,8 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
       add :environment, :string, null: false
       add :model_name, :string
       add :model_version, :string
-      add :drift_type, :string # distribution_shift, concept_drift, data_quality
+      # distribution_shift, concept_drift, data_quality
+      add :drift_type, :string
       add :confidence_score, :float
 
       timestamps(type: :utc_datetime, updated_at: false)
@@ -171,11 +211,17 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
     # ai_drift_calibrations - Calibration parameters and validation
     create table(:ai_drift_calibrations, primary_key: false) do
       add :id, :binary_id, primary_key: true, default: fragment("uuid_generate_v4()")
-      add :policy_id, references(:ai_drift_policies, on_delete: :delete_all, type: :binary_id), null: false
-      add :method, :string, null: false # platt, isotonic
-      add :parameters, :map, default: %{} # Serialized calibration parameters
+
+      add :policy_id, references(:ai_drift_policies, on_delete: :delete_all, type: :binary_id),
+        null: false
+
+      # platt, isotonic
+      add :method, :string, null: false
+      # Serialized calibration parameters
+      add :parameters, :map, default: %{}
       add :training_data_size, :integer, null: false
-      add :validation_metrics, :map, default: %{} # ECE, Brier score, etc
+      # ECE, Brier score, etc
+      add :validation_metrics, :map, default: %{}
       add :is_active, :boolean, default: false
       add :trained_at, :utc_datetime, null: false
       add :expires_at, :utc_datetime
@@ -195,7 +241,11 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
     create index(:ai_drift_calibrations, [:environment])
     create index(:ai_drift_calibrations, [:trained_at])
     create index(:ai_drift_calibrations, [:expires_at])
-    create unique_index(:ai_drift_calibrations, [:policy_id, :is_active], where: "is_active = true", name: :ai_drift_calibrations_single_active_idx)
+
+    create unique_index(:ai_drift_calibrations, [:policy_id, :is_active],
+             where: "is_active = true",
+             name: :ai_drift_calibrations_single_active_idx
+           )
 
     # ai_drift_golden_cases - Golden dataset for regression testing
     create table(:ai_drift_golden_cases, primary_key: false) do
@@ -205,8 +255,10 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
       add :reference_data, {:array, :float}, null: false
       add :observed_data, {:array, :float}, null: false
       add :expected_drift, :boolean, null: false
-      add :category, :string, null: false # no_drift, shift_drift, scale_drift, complex_drift
-      add :difficulty_level, :string, default: "medium" # easy, medium, hard, expert
+      # no_drift, shift_drift, scale_drift, complex_drift
+      add :category, :string, null: false
+      # easy, medium, hard, expert
+      add :difficulty_level, :string, default: "medium"
       add :synthetic, :boolean, default: true
       add :source_description, :text
       add :tags, {:array, :string}, default: []
@@ -224,20 +276,26 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
     create index(:ai_drift_golden_cases, [:difficulty_level])
     create index(:ai_drift_golden_cases, [:is_active])
     create index(:ai_drift_golden_cases, [:last_tested_at])
-    create unique_index(:ai_drift_golden_cases, [:case_id], name: :ai_drift_golden_cases_case_id_idx)
+
+    create unique_index(:ai_drift_golden_cases, [:case_id],
+             name: :ai_drift_golden_cases_case_id_idx
+           )
 
     # ai_drift_monitoring - System monitoring and health metrics
     create table(:ai_drift_monitoring, primary_key: false) do
       add :id, :binary_id, primary_key: true, default: fragment("uuid_generate_v4()")
       add :policy_id, references(:ai_drift_policies, on_delete: :delete_all, type: :binary_id)
-      add :metric_type, :string, null: false # calibration_drift, system_health, performance, error_rate
+      # calibration_drift, system_health, performance, error_rate
+      add :metric_type, :string, null: false
       add :metric_name, :string, null: false
       add :metric_value, :float, null: false
       add :threshold, :float
-      add :status, :string, null: false, default: "normal" # normal, warning, critical
+      # normal, warning, critical
+      add :status, :string, null: false, default: "normal"
       add :details, :map, default: %{}
       add :environment, :string, null: false
-      add :component, :string # ensemble, calibration, uncertainty, monitoring
+      # ensemble, calibration, uncertainty, monitoring
+      add :component, :string
       add :alert_sent, :boolean, default: false
       add :resolution_notes, :text
       add :resolved_at, :utc_datetime
@@ -259,83 +317,135 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
     # TimescaleDB hypertable for time-series data (decisions and monitoring)
     if System.get_env("ENABLE_TIMESCALEDB") == "true" do
       execute """
-      SELECT create_hypertable('ai_drift_decisions', 'inserted_at',
-        chunk_time_interval => INTERVAL '1 day',
-        if_not_exists => TRUE
-      )
-      """, ""
+              SELECT create_hypertable('ai_drift_decisions', 'inserted_at',
+                chunk_time_interval => INTERVAL '1 day',
+                if_not_exists => TRUE
+              )
+              """,
+              ""
 
       execute """
-      SELECT create_hypertable('ai_drift_monitoring', 'inserted_at',
-        chunk_time_interval => INTERVAL '1 hour',
-        if_not_exists => TRUE
-      )
-      """, ""
+              SELECT create_hypertable('ai_drift_monitoring', 'inserted_at',
+                chunk_time_interval => INTERVAL '1 hour',
+                if_not_exists => TRUE
+              )
+              """,
+              ""
     end
 
     # Performance optimizations with partial indexes
-    create index(:ai_drift_decisions, [:inserted_at], where: "detected = true", name: :ai_drift_decisions_drift_detected_time_idx)
-    create index(:ai_drift_monitoring, [:inserted_at], where: "status != 'normal'", name: :ai_drift_monitoring_alerts_time_idx)
+    create index(:ai_drift_decisions, [:inserted_at],
+             where: "detected = true",
+             name: :ai_drift_decisions_drift_detected_time_idx
+           )
+
+    create index(:ai_drift_monitoring, [:inserted_at],
+             where: "status != 'normal'",
+             name: :ai_drift_monitoring_alerts_time_idx
+           )
 
     # Trigger for automatic audit logging
     execute """
-    CREATE OR REPLACE FUNCTION ai_drift_policy_audit_trigger()
-    RETURNS TRIGGER AS $$
-    BEGIN
-      IF TG_OP = 'INSERT' THEN
-        INSERT INTO ai_drift_audit_logs (policy_id, action, actor, changes, metadata)
-        VALUES (NEW.id, 'policy_created', COALESCE(NEW.created_by, 'system'), row_to_json(NEW), '{}');
-        RETURN NEW;
-      ELSIF TG_OP = 'UPDATE' THEN
-        INSERT INTO ai_drift_audit_logs (policy_id, action, actor, changes, metadata)
-        VALUES (NEW.id, 'policy_updated', COALESCE(NEW.created_by, 'system'),
-                json_build_object('old', row_to_json(OLD), 'new', row_to_json(NEW)), '{}');
-        RETURN NEW;
-      ELSIF TG_OP = 'DELETE' THEN
-        INSERT INTO ai_drift_audit_logs (policy_id, action, actor, changes, metadata)
-        VALUES (OLD.id, 'policy_deleted', 'system', row_to_json(OLD), '{}');
-        RETURN OLD;
-      END IF;
-      RETURN NULL;
-    END;
-    $$ LANGUAGE plpgsql;
-    """, ""
+            CREATE OR REPLACE FUNCTION ai_drift_policy_audit_trigger()
+            RETURNS TRIGGER AS $$
+            BEGIN
+              IF TG_OP = 'INSERT' THEN
+                INSERT INTO ai_drift_audit_logs (policy_id, action, actor, changes, metadata)
+                VALUES (NEW.id, 'policy_created', COALESCE(NEW.created_by, 'system'), row_to_json(NEW), '{}');
+                RETURN NEW;
+              ELSIF TG_OP = 'UPDATE' THEN
+                INSERT INTO ai_drift_audit_logs (policy_id, action, actor, changes, metadata)
+                VALUES (NEW.id, 'policy_updated', COALESCE(NEW.created_by, 'system'),
+                        json_build_object('old', row_to_json(OLD), 'new', row_to_json(NEW)), '{}');
+                RETURN NEW;
+              ELSIF TG_OP = 'DELETE' THEN
+                INSERT INTO ai_drift_audit_logs (policy_id, action, actor, changes, metadata)
+                VALUES (OLD.id, 'policy_deleted', 'system', row_to_json(OLD), '{}');
+                RETURN OLD;
+              END IF;
+              RETURN NULL;
+            END;
+            $$ LANGUAGE plpgsql;
+            """,
+            ""
 
     execute """
-    CREATE TRIGGER ai_drift_policies_audit_trigger
-      AFTER INSERT OR UPDATE OR DELETE ON ai_drift_policies
-      FOR EACH ROW EXECUTE FUNCTION ai_drift_policy_audit_trigger();
-    """, ""
+            CREATE TRIGGER ai_drift_policies_audit_trigger
+              AFTER INSERT OR UPDATE OR DELETE ON ai_drift_policies
+              FOR EACH ROW EXECUTE FUNCTION ai_drift_policy_audit_trigger();
+            """,
+            ""
 
     # Add constraints for data integrity
-    execute "ALTER TABLE ai_drift_policies ADD CONSTRAINT cost_fp_positive CHECK (cost_fp > 0)", ""
-    execute "ALTER TABLE ai_drift_policies ADD CONSTRAINT cost_fn_positive CHECK (cost_fn > 0)", ""
-    execute "ALTER TABLE ai_drift_policies ADD CONSTRAINT derived_threshold_range CHECK (derived_threshold >= 0 AND derived_threshold <= 1)", ""
-    execute "ALTER TABLE ai_drift_policies ADD CONSTRAINT valid_profile CHECK (profile IN ('conservative', 'balanced', 'aggressive'))", ""
-    execute "ALTER TABLE ai_drift_policies ADD CONSTRAINT valid_calibration_method CHECK (calibration_method IN ('platt', 'isotonic'))", ""
+    execute "ALTER TABLE ai_drift_policies ADD CONSTRAINT cost_fp_positive CHECK (cost_fp > 0)",
+            ""
 
-    execute "ALTER TABLE ai_drift_deployments ADD CONSTRAINT progress_range CHECK (progress >= 0 AND progress <= 100)", ""
-    execute "ALTER TABLE ai_drift_deployments ADD CONSTRAINT canary_percentage_range CHECK (canary_percentage IS NULL OR (canary_percentage > 0 AND canary_percentage <= 50))", ""
-    execute "ALTER TABLE ai_drift_deployments ADD CONSTRAINT valid_environment CHECK (environment IN ('development', 'staging', 'production'))", ""
-    execute "ALTER TABLE ai_drift_deployments ADD CONSTRAINT valid_rollout_strategy CHECK (rollout_strategy IN ('immediate', 'canary', 'blue_green'))", ""
-    execute "ALTER TABLE ai_drift_deployments ADD CONSTRAINT valid_status CHECK (status IN ('pending', 'in_progress', 'completed', 'failed', 'rolled_back'))", ""
+    execute "ALTER TABLE ai_drift_policies ADD CONSTRAINT cost_fn_positive CHECK (cost_fn > 0)",
+            ""
 
-    execute "ALTER TABLE ai_drift_decisions ADD CONSTRAINT probability_range CHECK (probability >= 0 AND probability <= 1)", ""
-    execute "ALTER TABLE ai_drift_decisions ADD CONSTRAINT threshold_range CHECK (threshold >= 0 AND threshold <= 1)", ""
-    execute "ALTER TABLE ai_drift_decisions ADD CONSTRAINT sample_sizes_positive CHECK (reference_sample_size > 0 AND observed_sample_size > 0)", ""
+    execute "ALTER TABLE ai_drift_policies ADD CONSTRAINT derived_threshold_range CHECK (derived_threshold >= 0 AND derived_threshold <= 1)",
+            ""
 
-    execute "ALTER TABLE ai_drift_golden_cases ADD CONSTRAINT valid_category CHECK (category IN ('no_drift', 'shift_drift', 'scale_drift', 'complex_drift'))", ""
-    execute "ALTER TABLE ai_drift_golden_cases ADD CONSTRAINT valid_difficulty CHECK (difficulty_level IN ('easy', 'medium', 'hard', 'expert'))", ""
+    execute "ALTER TABLE ai_drift_policies ADD CONSTRAINT valid_profile CHECK (profile IN ('conservative', 'balanced', 'aggressive'))",
+            ""
+
+    execute "ALTER TABLE ai_drift_policies ADD CONSTRAINT valid_calibration_method CHECK (calibration_method IN ('platt', 'isotonic'))",
+            ""
+
+    execute "ALTER TABLE ai_drift_deployments ADD CONSTRAINT progress_range CHECK (progress >= 0 AND progress <= 100)",
+            ""
+
+    execute "ALTER TABLE ai_drift_deployments ADD CONSTRAINT canary_percentage_range CHECK (canary_percentage IS NULL OR (canary_percentage > 0 AND canary_percentage <= 50))",
+            ""
+
+    execute "ALTER TABLE ai_drift_deployments ADD CONSTRAINT valid_environment CHECK (environment IN ('development', 'staging', 'production'))",
+            ""
+
+    execute "ALTER TABLE ai_drift_deployments ADD CONSTRAINT valid_rollout_strategy CHECK (rollout_strategy IN ('immediate', 'canary', 'blue_green'))",
+            ""
+
+    execute "ALTER TABLE ai_drift_deployments ADD CONSTRAINT valid_status CHECK (status IN ('pending', 'in_progress', 'completed', 'failed', 'rolled_back'))",
+            ""
+
+    execute "ALTER TABLE ai_drift_decisions ADD CONSTRAINT probability_range CHECK (probability >= 0 AND probability <= 1)",
+            ""
+
+    execute "ALTER TABLE ai_drift_decisions ADD CONSTRAINT threshold_range CHECK (threshold >= 0 AND threshold <= 1)",
+            ""
+
+    execute "ALTER TABLE ai_drift_decisions ADD CONSTRAINT sample_sizes_positive CHECK (reference_sample_size > 0 AND observed_sample_size > 0)",
+            ""
+
+    execute "ALTER TABLE ai_drift_golden_cases ADD CONSTRAINT valid_category CHECK (category IN ('no_drift', 'shift_drift', 'scale_drift', 'complex_drift'))",
+            ""
+
+    execute "ALTER TABLE ai_drift_golden_cases ADD CONSTRAINT valid_difficulty CHECK (difficulty_level IN ('easy', 'medium', 'hard', 'expert'))",
+            ""
 
     # Comments for documentation
-    execute "COMMENT ON TABLE ai_drift_policies IS 'Core AI drift detection policies with cost models and risk profiles'", ""
-    execute "COMMENT ON TABLE ai_drift_policy_versions IS 'Version history tracking for policy changes and activations'", ""
-    execute "COMMENT ON TABLE ai_drift_deployments IS 'Deployment tracking with rollout strategies and health monitoring'", ""
-    execute "COMMENT ON TABLE ai_drift_audit_logs IS 'Complete forensic audit trail for all policy and deployment changes'", ""
-    execute "COMMENT ON TABLE ai_drift_decisions IS 'Drift detection decisions with full 5-layer pipeline context'", ""
-    execute "COMMENT ON TABLE ai_drift_calibrations IS 'Calibration parameters and validation metrics for drift models'", ""
-    execute "COMMENT ON TABLE ai_drift_golden_cases IS 'Golden dataset for regression testing and pipeline validation'", ""
-    execute "COMMENT ON TABLE ai_drift_monitoring IS 'System monitoring metrics and health status tracking'", ""
+    execute "COMMENT ON TABLE ai_drift_policies IS 'Core AI drift detection policies with cost models and risk profiles'",
+            ""
+
+    execute "COMMENT ON TABLE ai_drift_policy_versions IS 'Version history tracking for policy changes and activations'",
+            ""
+
+    execute "COMMENT ON TABLE ai_drift_deployments IS 'Deployment tracking with rollout strategies and health monitoring'",
+            ""
+
+    execute "COMMENT ON TABLE ai_drift_audit_logs IS 'Complete forensic audit trail for all policy and deployment changes'",
+            ""
+
+    execute "COMMENT ON TABLE ai_drift_decisions IS 'Drift detection decisions with full 5-layer pipeline context'",
+            ""
+
+    execute "COMMENT ON TABLE ai_drift_calibrations IS 'Calibration parameters and validation metrics for drift models'",
+            ""
+
+    execute "COMMENT ON TABLE ai_drift_golden_cases IS 'Golden dataset for regression testing and pipeline validation'",
+            ""
+
+    execute "COMMENT ON TABLE ai_drift_monitoring IS 'System monitoring metrics and health status tracking'",
+            ""
   end
 
   def down do

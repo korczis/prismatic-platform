@@ -4,14 +4,13 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
 
   # PrismaticCrawler.StateManager is a planned module not yet implemented;
   # calls are wrapped in rescue blocks for graceful fallback.
-  @compile {:no_warn_undefined, PrismaticCrawler.StateManager}
-
   alias PrismaticWeb.Contexts.Investigations
   alias PrismaticWeb.Contexts.Osint
-
-  # ARCHER SUPREME SECURITY: Import analysis type validator for secure OSINT operations
   alias PrismaticWeb.Security.AnalysisTypeValidator
 
+  @compile {:no_warn_undefined, PrismaticCrawler.StateManager}
+
+  # ARCHER SUPREME SECURITY: Import analysis type validator for secure OSINT operations
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do

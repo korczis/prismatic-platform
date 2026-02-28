@@ -52,5 +52,4 @@ defmodule PrismaticWeb.PageController do
         redirect(conn, to: "/dashboard/visitors")
     end
   end
-
 end

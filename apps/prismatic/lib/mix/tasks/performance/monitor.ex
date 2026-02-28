@@ -19,22 +19,23 @@ defmodule Mix.Tasks.Performance.Monitor do
   def run(args) do
     Mix.Task.run("app.start")
 
-    {options, _, _} = OptionParser.parse(args,
-      switches: [
-        watch: :boolean,
-        memory: :boolean,
-        json: :boolean,
-        interval: :integer,
-        help: :boolean
-      ],
-      aliases: [
-        w: :watch,
-        m: :memory,
-        j: :json,
-        i: :interval,
-        h: :help
-      ]
-    )
+    {options, _, _} =
+      OptionParser.parse(args,
+        switches: [
+          watch: :boolean,
+          memory: :boolean,
+          json: :boolean,
+          interval: :integer,
+          help: :boolean
+        ],
+        aliases: [
+          w: :watch,
+          m: :memory,
+          j: :json,
+          i: :interval,
+          h: :help
+        ]
+      )
 
     if options[:help] do
       show_help()
@@ -60,10 +61,16 @@ defmodule Mix.Tasks.Performance.Monitor do
 
     Stream.repeatedly(fn ->
       show_current_metrics(options)
-      receive do after interval -> :ok end
+
+      receive do
+      after
+        interval -> :ok
+      end
+
       clear_screen()
     end)
-    |> Enum.take(1000)  # Prevent infinite loop
+    # Prevent infinite loop
+    |> Enum.take(1000)
   end
 
   defp show_current_metrics(options) do
@@ -114,21 +121,24 @@ defmodule Mix.Tasks.Performance.Monitor do
 
   defp collect_ets_metrics do
     tables = :ets.all()
-    table_info = Enum.map(tables, fn table ->
-      try do
-        info = :ets.info(table)
-        %{
-          name: table,
-          size: info[:size] || 0,
-          memory: info[:memory] || 0,
-          type: info[:type]
-        }
-      rescue
-        _ -> nil
-      end
-    end)
-    |> Enum.reject(&is_nil/1)
-    |> Enum.sort_by(& &1.memory, :desc)
+
+    table_info =
+      Enum.map(tables, fn table ->
+        try do
+          info = :ets.info(table)
+
+          %{
+            name: table,
+            size: info[:size] || 0,
+            memory: info[:memory] || 0,
+            type: info[:type]
+          }
+        rescue
+          _ -> nil
+        end
+      end)
+      |> Enum.reject(&is_nil/1)
+      |> Enum.sort_by(& &1.memory, :desc)
 
     %{
       count: length(tables),
@@ -142,9 +152,10 @@ defmodule Mix.Tasks.Performance.Monitor do
 
     %{
       applications_count: length(applications),
-      applications: Enum.map(applications, fn {app, _, version} ->
-        %{name: app, version: version}
-      end),
+      applications:
+        Enum.map(applications, fn {app, _, version} ->
+          %{name: app, version: version}
+        end),
       supervisors: count_supervisors()
     }
   end
@@ -170,9 +181,13 @@ defmodule Mix.Tasks.Performance.Monitor do
               {module, _, _} ->
                 module_name = to_string(module)
                 String.contains?(module_name, "Supervisor")
-              _ -> false
+
+              _ ->
+                false
             end
-          _ -> false
+
+          _ ->
+            false
         end
       rescue
         _ -> false
@@ -203,7 +218,11 @@ defmodule Mix.Tasks.Performance.Monitor do
 
     Mix.Shell.IO.info("🧠 MEMORY OVERVIEW")
     Mix.Shell.IO.info("  Total:     #{format_bytes(memory.total)}")
-    Mix.Shell.IO.info("  Process:   #{format_bytes(memory.process)} (#{format_bytes(memory.process_used)} used)")
+
+    Mix.Shell.IO.info(
+      "  Process:   #{format_bytes(memory.process)} (#{format_bytes(memory.process_used)} used)"
+    )
+
     Mix.Shell.IO.info("  System:    #{format_bytes(memory.system)}")
     Mix.Shell.IO.info("  Binary:    #{format_bytes(memory.binary)}")
     Mix.Shell.IO.info("  ETS:       #{format_bytes(memory.ets)}")
@@ -221,9 +240,12 @@ defmodule Mix.Tasks.Performance.Monitor do
 
     if length(ets.largest_tables) > 0 do
       Mix.Shell.IO.info("  Largest:")
+
       Enum.take(ets.largest_tables, 5)
       |> Enum.each(fn table ->
-        Mix.Shell.IO.info("    #{table.name}: #{format_bytes(table.memory)} (#{table.size} items)")
+        Mix.Shell.IO.info(
+          "    #{table.name}: #{format_bytes(table.memory)} (#{table.size} items)"
+        )
       end)
     end
 
@@ -237,6 +259,7 @@ defmodule Mix.Tasks.Performance.Monitor do
     Mix.Shell.IO.info("")
 
     total = memory.total
+
     categories = [
       {"Processes", memory.process},
       {"System", memory.system},
@@ -249,7 +272,10 @@ defmodule Mix.Tasks.Performance.Monitor do
     Enum.each(categories, fn {name, value} ->
       percentage = Float.round(value / total * 100, 1)
       bar = create_bar(percentage)
-      Mix.Shell.IO.info("  #{String.pad_trailing(name, 12)} #{format_bytes(value)} #{bar} #{percentage}%")
+
+      Mix.Shell.IO.info(
+        "  #{String.pad_trailing(name, 12)} #{format_bytes(value)} #{bar} #{percentage}%"
+      )
     end)
 
     Mix.Shell.IO.info("")

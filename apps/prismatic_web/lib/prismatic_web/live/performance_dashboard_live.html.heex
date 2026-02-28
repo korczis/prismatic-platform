@@ -20,8 +20,8 @@
       </div>
     </div>
   </div>
-
-  <!-- Main Content -->
+  
+<!-- Main Content -->
   <div class="px-6 py-6 space-y-6">
     <!-- Quick Actions & Status -->
     <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
@@ -40,8 +40,8 @@
           </div>
         </div>
       </div>
-
-      <!-- Memory Usage -->
+      
+<!-- Memory Usage -->
       <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
         <div class="flex items-center justify-between">
           <div>
@@ -56,8 +56,8 @@
           </div>
         </div>
       </div>
-
-      <!-- Active Violations -->
+      
+<!-- Active Violations -->
       <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
         <div class="flex items-center justify-between">
           <div>
@@ -76,8 +76,8 @@
           </div>
         </div>
       </div>
-
-      <!-- Process Count -->
+      
+<!-- Process Count -->
       <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
         <div class="flex items-center justify-between">
           <div>
@@ -93,8 +93,8 @@
         </div>
       </div>
     </div>
-
-    <!-- Performance Metrics Grid -->
+    
+<!-- Performance Metrics Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
       <!-- Page Load Performance -->
       <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
@@ -110,13 +110,15 @@
             <div class="text-sm text-gray-400">Target: {Map.get(@performance_thresholds, :page_load_ms)}ms</div>
           </div>
           <div class="text-right">
-            <div class="text-lg text-gray-300">{Float.round((@current_metrics.page_load_ms / Map.get(@performance_thresholds, :page_load_ms)) * 100, 1)}%</div>
+            <div class="text-lg text-gray-300">
+              {Float.round(@current_metrics.page_load_ms / Map.get(@performance_thresholds, :page_load_ms) * 100, 1)}%
+            </div>
             <div class="text-xs text-gray-500">of threshold</div>
           </div>
         </div>
       </div>
-
-      <!-- LiveView Performance -->
+      
+<!-- LiveView Performance -->
       <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-semibold text-white">LiveView Mounts</h3>
@@ -130,13 +132,18 @@
             <div class="text-sm text-gray-400">Target: {Map.get(@performance_thresholds, :liveview_mount_ms)}ms</div>
           </div>
           <div class="text-right">
-            <div class="text-lg text-gray-300">{Float.round((@current_metrics.liveview_mount_ms / Map.get(@performance_thresholds, :liveview_mount_ms)) * 100, 1)}%</div>
+            <div class="text-lg text-gray-300">
+              {Float.round(
+                @current_metrics.liveview_mount_ms / Map.get(@performance_thresholds, :liveview_mount_ms) * 100,
+                1
+              )}%
+            </div>
             <div class="text-xs text-gray-500">of threshold</div>
           </div>
         </div>
       </div>
-
-      <!-- API Performance -->
+      
+<!-- API Performance -->
       <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-semibold text-white">API Responses</h3>
@@ -150,13 +157,18 @@
             <div class="text-sm text-gray-400">Target: {Map.get(@performance_thresholds, :api_response_ms)}ms</div>
           </div>
           <div class="text-right">
-            <div class="text-lg text-gray-300">{Float.round((@current_metrics.api_response_ms / Map.get(@performance_thresholds, :api_response_ms)) * 100, 1)}%</div>
+            <div class="text-lg text-gray-300">
+              {Float.round(
+                @current_metrics.api_response_ms / Map.get(@performance_thresholds, :api_response_ms) * 100,
+                1
+              )}%
+            </div>
             <div class="text-xs text-gray-500">of threshold</div>
           </div>
         </div>
       </div>
-
-      <!-- OSINT Performance -->
+      
+<!-- OSINT Performance -->
       <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-semibold text-white">OSINT Execution</h3>
@@ -167,16 +179,23 @@
         <div class="flex items-center justify-between">
           <div>
             <div class="text-2xl font-bold">{Float.round(@current_metrics.osint_execution_ms / 1000, 2)}s</div>
-            <div class="text-sm text-gray-400">Target: {div(Map.get(@performance_thresholds, :osint_execution_ms), 1000)}s</div>
+            <div class="text-sm text-gray-400">
+              Target: {div(Map.get(@performance_thresholds, :osint_execution_ms), 1000)}s
+            </div>
           </div>
           <div class="text-right">
-            <div class="text-lg text-gray-300">{Float.round((@current_metrics.osint_execution_ms / Map.get(@performance_thresholds, :osint_execution_ms)) * 100, 1)}%</div>
+            <div class="text-lg text-gray-300">
+              {Float.round(
+                @current_metrics.osint_execution_ms / Map.get(@performance_thresholds, :osint_execution_ms) * 100,
+                1
+              )}%
+            </div>
             <div class="text-xs text-gray-500">of threshold</div>
           </div>
         </div>
       </div>
-
-      <!-- Database Performance -->
+      
+<!-- Database Performance -->
       <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-semibold text-white">Database Queries</h3>
@@ -190,13 +209,18 @@
             <div class="text-sm text-gray-400">Target: {Map.get(@performance_thresholds, :database_query_ms)}ms</div>
           </div>
           <div class="text-right">
-            <div class="text-lg text-gray-300">{Float.round((@current_metrics.database_query_ms / Map.get(@performance_thresholds, :database_query_ms)) * 100, 1)}%</div>
+            <div class="text-lg text-gray-300">
+              {Float.round(
+                @current_metrics.database_query_ms / Map.get(@performance_thresholds, :database_query_ms) * 100,
+                1
+              )}%
+            </div>
             <div class="text-xs text-gray-500">of threshold</div>
           </div>
         </div>
       </div>
-
-      <!-- ETS Performance -->
+      
+<!-- ETS Performance -->
       <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-semibold text-white">ETS Access</h3>
@@ -207,17 +231,21 @@
         <div class="flex items-center justify-between">
           <div>
             <div class="text-2xl font-bold">{Float.round(@current_metrics.ets_access_ms, 2)}ms</div>
-            <div class="text-sm text-gray-400">Target: {Float.round(Map.get(@performance_thresholds, :ets_access_ms), 1)}ms</div>
+            <div class="text-sm text-gray-400">
+              Target: {Float.round(Map.get(@performance_thresholds, :ets_access_ms), 1)}ms
+            </div>
           </div>
           <div class="text-right">
-            <div class="text-lg text-gray-300">{Float.round((@current_metrics.ets_access_ms / Map.get(@performance_thresholds, :ets_access_ms)) * 100, 1)}%</div>
+            <div class="text-lg text-gray-300">
+              {Float.round(@current_metrics.ets_access_ms / Map.get(@performance_thresholds, :ets_access_ms) * 100, 1)}%
+            </div>
             <div class="text-xs text-gray-500">of threshold</div>
           </div>
         </div>
       </div>
     </div>
-
-    <!-- Optimization Controls -->
+    
+<!-- Optimization Controls -->
     <div class="bg-gray-800 rounded-lg border border-gray-700">
       <div class="px-6 py-4 border-b border-gray-700">
         <h3 class="text-lg font-semibold text-white">Performance Optimization</h3>
@@ -230,7 +258,9 @@
               <div>
                 <div class="text-sm font-medium text-blue-200">Optimization Running</div>
                 <div class="text-xs text-blue-300">
-                  Component: {@optimization_status.component} | Started: {DateTime.to_time(@optimization_status.started_at)}
+                  Component: {@optimization_status.component} | Started: {DateTime.to_time(
+                    @optimization_status.started_at
+                  )}
                 </div>
               </div>
             </div>
@@ -330,8 +360,8 @@
         </div>
       </div>
     </div>
-
-    <!-- Violations & Bottlenecks -->
+    
+<!-- Violations & Bottlenecks -->
     <%= if length(@violations) > 0 or length(@bottlenecks) > 0 do %>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Active Violations -->
@@ -360,8 +390,8 @@
             </div>
           </div>
         <% end %>
-
-        <!-- Bottlenecks -->
+        
+<!-- Bottlenecks -->
         <%= if length(@bottlenecks) > 0 do %>
           <div class="bg-yellow-900/20 border border-yellow-700 rounded-lg">
             <div class="px-6 py-4 border-b border-yellow-700">
@@ -386,8 +416,8 @@
         <% end %>
       </div>
     <% end %>
-
-    <!-- Performance Chart Container -->
+    
+<!-- Performance Chart Container -->
     <div class="bg-gray-800 rounded-lg border border-gray-700">
       <div class="px-6 py-4 border-b border-gray-700">
         <h3 class="text-lg font-semibold text-white">Real-time Performance Trends</h3>

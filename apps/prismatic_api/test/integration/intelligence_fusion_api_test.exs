@@ -65,17 +65,19 @@ defmodule PrismaticApi.Integration.IntelligenceFusionApiTest do
     def get_session_state(session_id) when is_binary(session_id) do
       case String.starts_with?(session_id, "test-session-") do
         true ->
-          {:ok, %{
-            session_id: session_id,
-            entity: %{type: :company, identifier: "Test Company"},
-            status: :initializing,
-            osint_results: %{},
-            dd_entity_id: nil,
-            academy_cases: [],
-            evidence_chain: [],
-            started_at: DateTime.utc_now(),
-            updated_at: DateTime.utc_now()
-          }}
+          {:ok,
+           %{
+             session_id: session_id,
+             entity: %{type: :company, identifier: "Test Company"},
+             status: :initializing,
+             osint_results: %{},
+             dd_entity_id: nil,
+             academy_cases: [],
+             evidence_chain: [],
+             started_at: DateTime.utc_now(),
+             updated_at: DateTime.utc_now()
+           }}
+
         false ->
           {:error, :not_found}
       end
@@ -97,17 +99,19 @@ defmodule PrismaticApi.Integration.IntelligenceFusionApiTest do
     def trigger_next_phase(session_id) when is_binary(session_id) do
       case String.starts_with?(session_id, "test-session-") do
         true ->
-          {:ok, %{
-            session_id: session_id,
-            entity: %{type: :company, identifier: "Test Company"},
-            status: :osint_running,
-            osint_results: %{},
-            dd_entity_id: nil,
-            academy_cases: [],
-            evidence_chain: [%{phase: :osint_started, timestamp: DateTime.utc_now()}],
-            started_at: DateTime.utc_now(),
-            updated_at: DateTime.utc_now()
-          }}
+          {:ok,
+           %{
+             session_id: session_id,
+             entity: %{type: :company, identifier: "Test Company"},
+             status: :osint_running,
+             osint_results: %{},
+             dd_entity_id: nil,
+             academy_cases: [],
+             evidence_chain: [%{phase: :osint_started, timestamp: DateTime.utc_now()}],
+             started_at: DateTime.utc_now(),
+             updated_at: DateTime.utc_now()
+           }}
+
         false ->
           {:error, :not_found}
       end
@@ -122,22 +126,23 @@ defmodule PrismaticApi.Integration.IntelligenceFusionApiTest do
     """
     @spec list_sessions() :: {:ok, [map()]}
     def list_sessions do
-      {:ok, [
-        %{
-          session_id: "test-session-1",
-          entity: %{type: :company, identifier: "Company A"},
-          status: :complete,
-          started_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now()
-        },
-        %{
-          session_id: "test-session-2",
-          entity: %{type: :person, identifier: "John Doe"},
-          status: :osint_running,
-          started_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now()
-        }
-      ]}
+      {:ok,
+       [
+         %{
+           session_id: "test-session-1",
+           entity: %{type: :company, identifier: "Company A"},
+           status: :complete,
+           started_at: DateTime.utc_now(),
+           updated_at: DateTime.utc_now()
+         },
+         %{
+           session_id: "test-session-2",
+           entity: %{type: :person, identifier: "John Doe"},
+           status: :osint_running,
+           started_at: DateTime.utc_now(),
+           updated_at: DateTime.utc_now()
+         }
+       ]}
     end
 
     @doc """
@@ -169,24 +174,25 @@ defmodule PrismaticApi.Integration.IntelligenceFusionApiTest do
     """
     @spec get_statistics() :: {:ok, map()}
     def get_statistics do
-      {:ok, %{
-        active_sessions: 2,
-        total_sessions: 10,
-        sessions_by_status: %{
-          initializing: 0,
-          osint_running: 1,
-          dd_processing: 0,
-          academy_generating: 0,
-          complete: 1
-        },
-        sessions_by_entity_type: %{
-          company: 8,
-          person: 2,
-          domain: 0
-        },
-        average_completion_time: 45_000,
-        success_rate: 95.0
-      }}
+      {:ok,
+       %{
+         active_sessions: 2,
+         total_sessions: 10,
+         sessions_by_status: %{
+           initializing: 0,
+           osint_running: 1,
+           dd_processing: 0,
+           academy_generating: 0,
+           complete: 1
+         },
+         sessions_by_entity_type: %{
+           company: 8,
+           person: 2,
+           domain: 0
+         },
+         average_completion_time: 45_000,
+         success_rate: 95.0
+       }}
     end
   end
 
@@ -235,12 +241,18 @@ defmodule PrismaticApi.Integration.IntelligenceFusionApiTest do
       method_mapping = Enum.into(endpoints, %{}, fn ep -> {ep.function, ep.http_method} end)
 
       # Verify expected HTTP method mappings
-      assert method_mapping[:start_session] == :post      # Complex parameter (map)
-      assert method_mapping[:get_session_state] == :get   # Single string parameter
-      assert method_mapping[:trigger_next_phase] == :post # Function name suggests POST
-      assert method_mapping[:list_sessions] == :get       # No parameters, list operation
-      assert method_mapping[:stop_session] == :delete     # Function name suggests DELETE
-      assert method_mapping[:get_statistics] == :get      # No parameters, get operation
+      # Complex parameter (map)
+      assert method_mapping[:start_session] == :post
+      # Single string parameter
+      assert method_mapping[:get_session_state] == :get
+      # Function name suggests POST
+      assert method_mapping[:trigger_next_phase] == :post
+      # No parameters, list operation
+      assert method_mapping[:list_sessions] == :get
+      # Function name suggests DELETE
+      assert method_mapping[:stop_session] == :delete
+      # No parameters, get operation
+      assert method_mapping[:get_statistics] == :get
     end
 
     test "endpoint definitions have correct app_name mapping" do
@@ -297,6 +309,7 @@ defmodule PrismaticApi.Integration.IntelligenceFusionApiTest do
             assert endpoint_def.app_name == app_name
             assert endpoint_def.action_name == action_name
             assert endpoint_def.module == MockPrismaticIntelligenceFusion
+
           {:error, :not_found} ->
             flunk("Expected to find endpoint #{app_name}/#{action_name}")
         end
@@ -350,7 +363,7 @@ defmodule PrismaticApi.Integration.IntelligenceFusionApiTest do
       tag_names = Enum.map(spec.tags, & &1.name)
       assert "intelligence_fusion" in tag_names
 
-      intelligence_fusion_tag = Enum.find(spec.tags, & &1.name == "intelligence_fusion")
+      intelligence_fusion_tag = Enum.find(spec.tags, &(&1.name == "intelligence_fusion"))
       assert intelligence_fusion_tag.description =~ "Intelligence Fusion"
     end
   end
@@ -452,7 +465,9 @@ defmodule PrismaticApi.Integration.IntelligenceFusionApiTest do
       for endpoint <- endpoints do
         # All endpoints should have docs
         assert endpoint.doc != nil, "#{endpoint.function} missing documentation"
-        assert String.length(endpoint.doc) > 50, "#{endpoint.function} has insufficient documentation"
+
+        assert String.length(endpoint.doc) > 50,
+               "#{endpoint.function} has insufficient documentation"
 
         # Documentation should contain parameter descriptions
         assert endpoint.doc =~ "Parameters" or endpoint.doc =~ "Returns",
@@ -464,17 +479,17 @@ defmodule PrismaticApi.Integration.IntelligenceFusionApiTest do
       endpoints = Scanner.scan_module(MockPrismaticIntelligenceFusion)
 
       # start_session should have 1 parameter (map)
-      start_session_ep = Enum.find(endpoints, & &1.function == :start_session)
+      start_session_ep = Enum.find(endpoints, &(&1.function == :start_session))
       assert start_session_ep.arity == 1
       assert length(start_session_ep.param_specs) == 1
 
       # get_session_state should have 1 parameter (string)
-      get_state_ep = Enum.find(endpoints, & &1.function == :get_session_state)
+      get_state_ep = Enum.find(endpoints, &(&1.function == :get_session_state))
       assert get_state_ep.arity == 1
       assert length(get_state_ep.param_specs) == 1
 
       # list_sessions should have 0 parameters
-      list_sessions_ep = Enum.find(endpoints, & &1.function == :list_sessions)
+      list_sessions_ep = Enum.find(endpoints, &(&1.function == :list_sessions))
       assert list_sessions_ep.arity == 0
       assert length(list_sessions_ep.param_specs) == 0
     end

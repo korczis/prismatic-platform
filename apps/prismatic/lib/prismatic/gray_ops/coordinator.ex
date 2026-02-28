@@ -473,5 +473,4 @@ defmodule Prismatic.GrayOps.Coordinator do
       }
     }
   end
-
 end

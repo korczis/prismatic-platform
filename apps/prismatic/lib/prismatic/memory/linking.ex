@@ -155,10 +155,10 @@ defmodule Prismatic.Memory.Linking do
     start_time = System.monotonic_time(:millisecond)
 
     with {:ok, candidates} <- find_candidate_entities(entity_data, systems, strategies),
-         {:ok, matches} <- score_and_filter_matches(entity_data, candidates, threshold, max_matches),
+         {:ok, matches} <-
+           score_and_filter_matches(entity_data, candidates, threshold, max_matches),
          {:ok, links} <- maybe_create_links(entity_data, matches, create_links),
          :ok <- maybe_broadcast_resolution_event(entity_data, matches, links) do
-
       end_time = System.monotonic_time(:millisecond)
       processing_time = end_time - start_time
 
@@ -174,7 +174,10 @@ defmodule Prismatic.Memory.Linking do
         threshold_used: threshold
       }
 
-      Logger.info("Entity resolution completed for #{inspect(Map.get(entity_data, :id, "unknown"))}: #{length(matches)} matches, #{length(links)} links")
+      Logger.info(
+        "Entity resolution completed for #{inspect(Map.get(entity_data, :id, "unknown"))}: #{length(matches)} matches, #{length(links)} links"
+      )
+
       {:ok, resolution_result}
     else
       {:error, reason} = error ->
@@ -212,7 +215,6 @@ defmodule Prismatic.Memory.Linking do
          :ok <- index_entity_link(validated_source, link_id),
          :ok <- index_entity_link(validated_dest, link_id),
          :ok <- maybe_broadcast_link_event(:created, link_id, validated_source, validated_dest) do
-
       link_result = %{
         link_id: link_id,
         source: validated_source,
@@ -222,7 +224,10 @@ defmodule Prismatic.Memory.Linking do
         bidirectional: true
       }
 
-      Logger.debug("Created bidirectional link #{link_id}: #{validated_source.system}:#{validated_source.id} ↔ #{validated_dest.system}:#{validated_dest.id}")
+      Logger.debug(
+        "Created bidirectional link #{link_id}: #{validated_source.system}:#{validated_source.id} ↔ #{validated_dest.system}:#{validated_dest.id}"
+      )
+
       {:ok, link_result}
     else
       {:error, reason} = error ->
@@ -247,12 +252,15 @@ defmodule Prismatic.Memory.Linking do
     with {:ok, link_info} <- get_link_by_id(link_id),
          :ok <- remove_link_from_storage(link_id),
          :ok <- remove_entity_index_entries(link_info),
-         :ok <- maybe_broadcast_link_event(:removed, link_id, link_info.source, link_info.destination) do
-
+         :ok <-
+           maybe_broadcast_link_event(:removed, link_id, link_info.source, link_info.destination) do
       Logger.info("Removed link #{link_id}: #{reason}")
       :ok
     else
-      {:error, :not_found} -> :ok  # Already removed
+      # Already removed
+      {:error, :not_found} ->
+        :ok
+
       {:error, reason} = error ->
         Logger.error("Failed to remove link #{link_id}: #{inspect(reason)}")
         error
@@ -288,22 +296,27 @@ defmodule Prismatic.Memory.Linking do
     entity_key = extract_entity_key(entity_identifier)
 
     with {:ok, link_ids} <- get_links_for_entity(entity_key),
-         {:ok, filtered_links} <- filter_and_score_links(link_ids, entity_key, %{
-           systems: systems_filter,
-           link_types: link_types_filter,
-           min_confidence: min_confidence
-         }),
-         {:ok, linked_entities} <- resolve_linked_entities(filtered_links, entity_key, include_metadata) do
-
+         {:ok, filtered_links} <-
+           filter_and_score_links(link_ids, entity_key, %{
+             systems: systems_filter,
+             link_types: link_types_filter,
+             min_confidence: min_confidence
+           }),
+         {:ok, linked_entities} <-
+           resolve_linked_entities(filtered_links, entity_key, include_metadata) do
       # Sort by confidence and limit results
-      sorted_entities = linked_entities
-                        |> Enum.sort_by(& &1.confidence, :desc)
-                        |> Enum.take(max_results)
+      sorted_entities =
+        linked_entities
+        |> Enum.sort_by(& &1.confidence, :desc)
+        |> Enum.take(max_results)
 
       {:ok, sorted_entities}
     else
       {:error, reason} = error ->
-        Logger.error("Failed to get linked entities for #{inspect(entity_identifier)}: #{inspect(reason)}")
+        Logger.error(
+          "Failed to get linked entities for #{inspect(entity_identifier)}: #{inspect(reason)}"
+        )
+
         error
     end
   end
@@ -333,14 +346,16 @@ defmodule Prismatic.Memory.Linking do
     entity_key = extract_entity_key(entity_identifier)
 
     with {:ok, source_data} <- gather_entity_data_from_systems(entity_key, target_systems),
-         {:ok, sync_plan} <- create_synchronization_plan(source_data, strategy, conflict_resolution),
+         {:ok, sync_plan} <-
+           create_synchronization_plan(source_data, strategy, conflict_resolution),
          {:ok, result} <- execute_synchronization_plan(sync_plan, dry_run),
          :ok <- maybe_broadcast_sync_event(entity_key, target_systems, result) do
-
       if dry_run do
         Logger.info("Sync preview for #{entity_key}: #{inspect(result)}")
       else
-        Logger.info("Successfully synchronized #{entity_key} across #{length(target_systems)} systems")
+        Logger.info(
+          "Successfully synchronized #{entity_key} across #{length(target_systems)} systems"
+        )
       end
 
       :ok
@@ -360,8 +375,21 @@ defmodule Prismatic.Memory.Linking do
   @spec init() :: :ok
   def init do
     # Create ETS tables for fast link lookups
-    :ets.new(@links_table, [:set, :public, :named_table, read_concurrency: true, write_concurrency: true])
-    :ets.new(@entity_index_table, [:bag, :public, :named_table, read_concurrency: true, write_concurrency: true])
+    :ets.new(@links_table, [
+      :set,
+      :public,
+      :named_table,
+      read_concurrency: true,
+      write_concurrency: true
+    ])
+
+    :ets.new(@entity_index_table, [
+      :bag,
+      :public,
+      :named_table,
+      read_concurrency: true,
+      write_concurrency: true
+    ])
 
     Logger.info("Memory linking system initialized")
     :ok
@@ -383,7 +411,6 @@ defmodule Prismatic.Memory.Linking do
          {:ok, system_distribution} <- count_links_by_system(),
          {:ok, confidence_distribution} <- analyze_confidence_distribution(),
          {:ok, performance_metrics} <- get_performance_metrics() do
-
       statistics = %{
         total_links: get_total_link_count(),
         links_by_type: link_counts,
@@ -417,44 +444,48 @@ defmodule Prismatic.Memory.Linking do
     results = %{}
 
     # Cleanup expired links
-    results = if Keyword.get(options, :cleanup_expired, true) do
-      case cleanup_expired_links() do
-        {:ok, cleanup_result} -> Map.put(results, :cleanup, cleanup_result)
-        {:error, reason} -> Map.put(results, :cleanup, {:error, reason})
+    results =
+      if Keyword.get(options, :cleanup_expired, true) do
+        case cleanup_expired_links() do
+          {:ok, cleanup_result} -> Map.put(results, :cleanup, cleanup_result)
+          {:error, reason} -> Map.put(results, :cleanup, {:error, reason})
+        end
+      else
+        results
       end
-    else
-      results
-    end
 
     # Revalidate links
-    results = if Keyword.get(options, :revalidate_links, true) do
-      case revalidate_existing_links() do
-        {:ok, revalidation_result} -> Map.put(results, :revalidation, revalidation_result)
-        {:error, reason} -> Map.put(results, :revalidation, {:error, reason})
+    results =
+      if Keyword.get(options, :revalidate_links, true) do
+        case revalidate_existing_links() do
+          {:ok, revalidation_result} -> Map.put(results, :revalidation, revalidation_result)
+          {:error, reason} -> Map.put(results, :revalidation, {:error, reason})
+        end
+      else
+        results
       end
-    else
-      results
-    end
 
     # Optimize indexes
-    results = if Keyword.get(options, :optimize_indexes, true) do
-      case optimize_ets_indexes() do
-        {:ok, optimization_result} -> Map.put(results, :optimization, optimization_result)
-        {:error, reason} -> Map.put(results, :optimization, {:error, reason})
+    results =
+      if Keyword.get(options, :optimize_indexes, true) do
+        case optimize_ets_indexes() do
+          {:ok, optimization_result} -> Map.put(results, :optimization, optimization_result)
+          {:error, reason} -> Map.put(results, :optimization, {:error, reason})
+        end
+      else
+        results
       end
-    else
-      results
-    end
 
     # Sync inconsistencies
-    results = if Keyword.get(options, :sync_inconsistencies, true) do
-      case sync_system_inconsistencies() do
-        {:ok, sync_result} -> Map.put(results, :sync, sync_result)
-        {:error, reason} -> Map.put(results, :sync, {:error, reason})
+    results =
+      if Keyword.get(options, :sync_inconsistencies, true) do
+        case sync_system_inconsistencies() do
+          {:ok, sync_result} -> Map.put(results, :sync, sync_result)
+          {:error, reason} -> Map.put(results, :sync, {:error, reason})
+        end
+      else
+        results
       end
-    else
-      results
-    end
 
     end_time = System.monotonic_time(:millisecond)
     duration = end_time - start_time
@@ -469,14 +500,17 @@ defmodule Prismatic.Memory.Linking do
     candidates = []
 
     # Apply each strategy across specified systems
-    candidates = Enum.reduce(strategies, candidates, fn strategy, acc ->
-      case apply_resolution_strategy(strategy, entity_data, systems) do
-        {:ok, strategy_candidates} -> acc ++ strategy_candidates
-        {:error, reason} ->
-          Logger.warning("Resolution strategy #{strategy} failed: #{inspect(reason)}")
-          acc
-      end
-    end)
+    candidates =
+      Enum.reduce(strategies, candidates, fn strategy, acc ->
+        case apply_resolution_strategy(strategy, entity_data, systems) do
+          {:ok, strategy_candidates} ->
+            acc ++ strategy_candidates
+
+          {:error, reason} ->
+            Logger.warning("Resolution strategy #{strategy} failed: #{inspect(reason)}")
+            acc
+        end
+      end)
 
     # Remove duplicates and limit results
     unique_candidates = deduplicate_candidates(candidates)
@@ -609,14 +643,15 @@ defmodule Prismatic.Memory.Linking do
   end
 
   defp score_and_filter_matches(entity_data, candidates, threshold, max_matches) do
-    scored_matches = candidates
-                     |> Enum.map(fn candidate ->
-                       score = calculate_similarity_score(entity_data, candidate)
-                       Map.put(candidate, :similarity_score, score)
-                     end)
-                     |> Enum.filter(fn candidate -> candidate.similarity_score >= threshold end)
-                     |> Enum.sort_by(& &1.similarity_score, :desc)
-                     |> Enum.take(max_matches)
+    scored_matches =
+      candidates
+      |> Enum.map(fn candidate ->
+        score = calculate_similarity_score(entity_data, candidate)
+        Map.put(candidate, :similarity_score, score)
+      end)
+      |> Enum.filter(fn candidate -> candidate.similarity_score >= threshold end)
+      |> Enum.sort_by(& &1.similarity_score, :desc)
+      |> Enum.take(max_matches)
 
     {:ok, scored_matches}
   end
@@ -642,12 +677,14 @@ defmodule Prismatic.Memory.Linking do
     # External validation (10% weight)
     validation_score = calculate_external_validation(entity_data, candidate)
 
-    scores = text_scores ++ [{structural_score, 0.3}, {temporal_score, 0.2}, {validation_score, 0.1}]
+    scores =
+      text_scores ++ [{structural_score, 0.3}, {temporal_score, 0.2}, {validation_score, 0.1}]
 
     # Weighted average
-    total_score = Enum.reduce(scores, 0, fn {score, weight}, acc ->
-      acc + (score * weight)
-    end)
+    total_score =
+      Enum.reduce(scores, 0, fn {score, weight}, acc ->
+        acc + score * weight
+      end)
 
     max(0.0, min(1.0, total_score))
   end
@@ -689,6 +726,7 @@ defmodule Prismatic.Memory.Linking do
   end
 
   defp maybe_create_links(_entity_data, _matches, false), do: {:ok, []}
+
   defp maybe_create_links(entity_data, matches, true) do
     source_entity = %{
       system: :resolved,
@@ -696,26 +734,30 @@ defmodule Prismatic.Memory.Linking do
       data: entity_data
     }
 
-    links = Enum.map(matches, fn match ->
-      case create_link(source_entity, match, %{
-        type: :same_entity,
-        confidence: match.similarity_score,
-        strategy: :automatic_resolution
-      }) do
-        {:ok, link} -> link
-        {:error, reason} ->
-          Logger.warning("Failed to create automatic link: #{inspect(reason)}")
-          nil
-      end
-    end)
-    |> Enum.reject(&is_nil/1)
+    links =
+      Enum.map(matches, fn match ->
+        case create_link(source_entity, match, %{
+               type: :same_entity,
+               confidence: match.similarity_score,
+               strategy: :automatic_resolution
+             }) do
+          {:ok, link} ->
+            link
+
+          {:error, reason} ->
+            Logger.warning("Failed to create automatic link: #{inspect(reason)}")
+            nil
+        end
+      end)
+      |> Enum.reject(&is_nil/1)
 
     {:ok, links}
   end
 
   ## Private Functions - Link Management
 
-  defp validate_entity_reference(%{system: system, id: id} = entity) when is_atom(system) and is_binary(id) do
+  defp validate_entity_reference(%{system: system, id: id} = entity)
+       when is_atom(system) and is_binary(id) do
     if system in get_config().supported_systems do
       {:ok, entity}
     else
@@ -804,19 +846,22 @@ defmodule Prismatic.Memory.Linking do
   end
 
   defp get_links_for_entity(entity_key) do
-    link_ids = :ets.lookup(@entity_index_table, entity_key)
-               |> Enum.map(fn {_key, link_id} -> link_id end)
+    link_ids =
+      :ets.lookup(@entity_index_table, entity_key)
+      |> Enum.map(fn {_key, link_id} -> link_id end)
+
     {:ok, link_ids}
   end
 
   defp filter_and_score_links(link_ids, entity_key, filters) do
-    links = Enum.map(link_ids, fn link_id ->
-      case :ets.lookup(@links_table, link_id) do
-        [{^link_id, link_data}] -> link_data
-        [] -> nil
-      end
-    end)
-    |> Enum.reject(&is_nil/1)
+    links =
+      Enum.map(link_ids, fn link_id ->
+        case :ets.lookup(@links_table, link_id) do
+          [{^link_id, link_data}] -> link_data
+          [] -> nil
+        end
+      end)
+      |> Enum.reject(&is_nil/1)
 
     # Apply filters
     filtered_links = apply_link_filters(links, entity_key, filters)
@@ -832,6 +877,7 @@ defmodule Prismatic.Memory.Linking do
   end
 
   defp filter_by_systems(links, nil), do: links
+
   defp filter_by_systems(links, systems) when is_list(systems) do
     Enum.filter(links, fn link ->
       link.source.system in systems or link.destination.system in systems
@@ -839,6 +885,7 @@ defmodule Prismatic.Memory.Linking do
   end
 
   defp filter_by_link_types(links, nil), do: links
+
   defp filter_by_link_types(links, types) when is_list(types) do
     Enum.filter(links, fn link ->
       link.metadata.type in types
@@ -860,31 +907,33 @@ defmodule Prismatic.Memory.Linking do
   end
 
   defp resolve_linked_entities(links, entity_key, include_metadata) do
-    linked_entities = Enum.map(links, fn link ->
-      # Determine which entity is the "other" one
-      source_key = "#{link.source.system}:#{link.source.id}"
-      _dest_key = "#{link.destination.system}:#{link.destination.id}"
+    linked_entities =
+      Enum.map(links, fn link ->
+        # Determine which entity is the "other" one
+        source_key = "#{link.source.system}:#{link.source.id}"
+        _dest_key = "#{link.destination.system}:#{link.destination.id}"
 
-      other_entity = if source_key == entity_key do
-        link.destination
-      else
-        link.source
-      end
+        other_entity =
+          if source_key == entity_key do
+            link.destination
+          else
+            link.source
+          end
 
-      base_entity = %{
-        system: other_entity.system,
-        id: other_entity.id,
-        confidence: link.metadata.confidence,
-        link_type: link.metadata.type,
-        link_id: link.id
-      }
+        base_entity = %{
+          system: other_entity.system,
+          id: other_entity.id,
+          confidence: link.metadata.confidence,
+          link_type: link.metadata.type,
+          link_id: link.id
+        }
 
-      if include_metadata do
-        Map.put(base_entity, :link_metadata, link.metadata)
-      else
-        base_entity
-      end
-    end)
+        if include_metadata do
+          Map.put(base_entity, :link_metadata, link.metadata)
+        else
+          base_entity
+        end
+      end)
 
     {:ok, linked_entities}
   end
@@ -893,10 +942,11 @@ defmodule Prismatic.Memory.Linking do
 
   defp gather_entity_data_from_systems(_entity_key, systems) do
     # Gather entity data from each specified system
-    system_data = Enum.map(systems, fn system ->
-      {system, %{data: "placeholder", last_modified: DateTime.utc_now()}}
-    end)
-    |> Enum.into(%{})
+    system_data =
+      Enum.map(systems, fn system ->
+        {system, %{data: "placeholder", last_modified: DateTime.utc_now()}}
+      end)
+      |> Enum.into(%{})
 
     {:ok, system_data}
   end
@@ -966,20 +1016,24 @@ defmodule Prismatic.Memory.Linking do
 
   defp count_links_by_type do
     links = :ets.tab2list(@links_table)
-    type_counts = links
-                  |> Enum.map(fn {_id, link} -> link.metadata.type end)
-                  |> Enum.frequencies()
+
+    type_counts =
+      links
+      |> Enum.map(fn {_id, link} -> link.metadata.type end)
+      |> Enum.frequencies()
 
     {:ok, type_counts}
   end
 
   defp count_links_by_system do
     links = :ets.tab2list(@links_table)
-    system_pairs = links
-                   |> Enum.map(fn {_id, link} ->
-                     "#{link.source.system}-#{link.destination.system}"
-                   end)
-                   |> Enum.frequencies()
+
+    system_pairs =
+      links
+      |> Enum.map(fn {_id, link} ->
+        "#{link.source.system}-#{link.destination.system}"
+      end)
+      |> Enum.frequencies()
 
     {:ok, system_pairs}
   end
@@ -989,7 +1043,8 @@ defmodule Prismatic.Memory.Linking do
     confidences = Enum.map(links, fn {_id, link} -> link.metadata.confidence end)
 
     distribution = %{
-      mean: if(length(confidences) > 0, do: Enum.sum(confidences) / length(confidences), else: 0.0),
+      mean:
+        if(length(confidences) > 0, do: Enum.sum(confidences) / length(confidences), else: 0.0),
       min: if(length(confidences) > 0, do: Enum.min(confidences), else: 0.0),
       max: if(length(confidences) > 0, do: Enum.max(confidences), else: 0.0),
       count: length(confidences)
@@ -999,11 +1054,12 @@ defmodule Prismatic.Memory.Linking do
   end
 
   defp get_performance_metrics do
-    {:ok, %{
-      avg_resolution_time_ms: 0,
-      cache_hit_rate: 0.0,
-      index_efficiency: 1.0
-    }}
+    {:ok,
+     %{
+       avg_resolution_time_ms: 0,
+       cache_hit_rate: 0.0,
+       index_efficiency: 1.0
+     }}
   end
 
   defp calculate_system_health do

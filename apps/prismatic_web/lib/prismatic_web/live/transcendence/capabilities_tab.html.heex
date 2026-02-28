@@ -1,90 +1,90 @@
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-    <%!-- Discovered Capabilities --%>
-    <div class="bg-black/40 backdrop-blur rounded-lg border border-purple-500/30 p-6">
-      <div class="flex items-center justify-between mb-6">
-        <h3 class="text-xl font-semibold text-white">Discovered Capabilities</h3>
-        <div class="text-sm text-purple-300"><%= length(@capabilities.discovered) %> discovered</div>
-      </div>
-
-      <div class="space-y-3 max-h-96 overflow-y-auto">
-        <%= for capability <- @capabilities.discovered do %>
-          <div class="p-4 bg-gradient-to-r from-green-500/10 to-blue-500/10 border border-green-500/30 rounded-lg">
-            <div class="flex items-start justify-between mb-2">
-              <h4 class="font-medium text-green-300"><%= capability.name %></h4>
-              <div class="px-2 py-1 bg-green-500/20 border border-green-500 rounded-full text-xs text-green-400">
-                <%= capability.confidence %>% confidence
-              </div>
-            </div>
-            <p class="text-sm text-green-200 mb-2"><%= capability.description %></p>
-            <div class="flex items-center justify-between text-xs">
-              <span class="text-green-400">Type: <%= capability.type %></span>
-              <span class="text-green-500">Discovered: <%= capability.discovered_at %></span>
-            </div>
-          </div>
-        <% end %>
-      </div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+  <%!-- Discovered Capabilities --%>
+  <div class="bg-black/40 backdrop-blur rounded-lg border border-purple-500/30 p-6">
+    <div class="flex items-center justify-between mb-6">
+      <h3 class="text-xl font-semibold text-white">Discovered Capabilities</h3>
+      <div class="text-sm text-purple-300">{length(@capabilities.discovered)} discovered</div>
     </div>
 
-    <%!-- Predicted Capabilities --%>
-    <div class="bg-black/40 backdrop-blur rounded-lg border border-purple-500/30 p-6">
-      <div class="flex items-center justify-between mb-6">
-        <h3 class="text-xl font-semibold text-white">ML Predictions</h3>
-        <div class="text-sm text-purple-300"><%= length(@capabilities.predicted) %> predicted</div>
-      </div>
-
-      <div class="space-y-3 max-h-96 overflow-y-auto">
-        <%= for prediction <- @capabilities.predicted do %>
-          <div class="p-4 bg-gradient-to-r from-purple-500/10 to-pink-500/10 border border-purple-500/30 rounded-lg">
-            <div class="flex items-start justify-between mb-2">
-              <h4 class="font-medium text-purple-300"><%= prediction.name %></h4>
-              <div class="px-2 py-1 bg-purple-500/20 border border-purple-500 rounded-full text-xs text-purple-400">
-                <%= prediction.probability %>% probability
-              </div>
-            </div>
-            <p class="text-sm text-purple-200 mb-2"><%= prediction.description %></p>
-            <div class="flex items-center justify-between text-xs">
-              <span class="text-purple-400">Impact: <%= prediction.impact %></span>
-              <span class="text-purple-500">ETA: <%= prediction.estimated_discovery %></span>
+    <div class="space-y-3 max-h-96 overflow-y-auto">
+      <%= for capability <- @capabilities.discovered do %>
+        <div class="p-4 bg-gradient-to-r from-green-500/10 to-blue-500/10 border border-green-500/30 rounded-lg">
+          <div class="flex items-start justify-between mb-2">
+            <h4 class="font-medium text-green-300">{capability.name}</h4>
+            <div class="px-2 py-1 bg-green-500/20 border border-green-500 rounded-full text-xs text-green-400">
+              {capability.confidence}% confidence
             </div>
           </div>
-        <% end %>
-      </div>
-    </div>
-
-    <%!-- Capability Discovery Analytics --%>
-    <div class="lg:col-span-2 bg-black/40 backdrop-blur rounded-lg border border-purple-500/30 p-6">
-      <h3 class="text-xl font-semibold text-white mb-6">Discovery Analytics</h3>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <%!-- Discovery Progress Chart --%>
-        <div>
-          <h4 class="text-lg font-medium text-purple-300 mb-4">Discovery Progress</h4>
-          <div class="h-64">
-            <canvas id="capability-discovery-chart" class="w-full h-full"></canvas>
+          <p class="text-sm text-green-200 mb-2">{capability.description}</p>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-green-400">Type: {capability.type}</span>
+            <span class="text-green-500">Discovered: {capability.discovered_at}</span>
           </div>
         </div>
+      <% end %>
+    </div>
+  </div>
 
-        <%!-- Capability Categories --%>
-        <div>
-          <h4 class="text-lg font-medium text-purple-300 mb-4">Categories</h4>
-          <div class="space-y-3">
-            <%= for {category, count, color} <- [
+  <%!-- Predicted Capabilities --%>
+  <div class="bg-black/40 backdrop-blur rounded-lg border border-purple-500/30 p-6">
+    <div class="flex items-center justify-between mb-6">
+      <h3 class="text-xl font-semibold text-white">ML Predictions</h3>
+      <div class="text-sm text-purple-300">{length(@capabilities.predicted)} predicted</div>
+    </div>
+
+    <div class="space-y-3 max-h-96 overflow-y-auto">
+      <%= for prediction <- @capabilities.predicted do %>
+        <div class="p-4 bg-gradient-to-r from-purple-500/10 to-pink-500/10 border border-purple-500/30 rounded-lg">
+          <div class="flex items-start justify-between mb-2">
+            <h4 class="font-medium text-purple-300">{prediction.name}</h4>
+            <div class="px-2 py-1 bg-purple-500/20 border border-purple-500 rounded-full text-xs text-purple-400">
+              {prediction.probability}% probability
+            </div>
+          </div>
+          <p class="text-sm text-purple-200 mb-2">{prediction.description}</p>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-purple-400">Impact: {prediction.impact}</span>
+            <span class="text-purple-500">ETA: {prediction.estimated_discovery}</span>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <%!-- Capability Discovery Analytics --%>
+  <div class="lg:col-span-2 bg-black/40 backdrop-blur rounded-lg border border-purple-500/30 p-6">
+    <h3 class="text-xl font-semibold text-white mb-6">Discovery Analytics</h3>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <%!-- Discovery Progress Chart --%>
+      <div>
+        <h4 class="text-lg font-medium text-purple-300 mb-4">Discovery Progress</h4>
+        <div class="h-64">
+          <canvas id="capability-discovery-chart" class="w-full h-full"></canvas>
+        </div>
+      </div>
+
+      <%!-- Capability Categories --%>
+      <div>
+        <h4 class="text-lg font-medium text-purple-300 mb-4">Categories</h4>
+        <div class="space-y-3">
+          <%= for {category, count, color} <- [
               {"Agent Architectures", 8, "blue"},
               {"Workflow Optimizations", 12, "green"},
               {"Performance Improvements", 6, "purple"},
               {"Security Enhancements", 4, "red"},
               {"Integration Opportunities", 5, "yellow"}
             ] do %>
-              <div class="flex items-center justify-between p-3 bg-gray-800/50 rounded-lg">
-                <span class="text-purple-300"><%= category %></span>
-                <div class="flex items-center space-x-2">
-                  <div class={"w-3 h-3 bg-#{color}-500 rounded-full"}></div>
-                  <span class="text-white font-medium"><%= count %></span>
-                </div>
+            <div class="flex items-center justify-between p-3 bg-gray-800/50 rounded-lg">
+              <span class="text-purple-300">{category}</span>
+              <div class="flex items-center space-x-2">
+                <div class={"w-3 h-3 bg-#{color}-500 rounded-full"}></div>
+                <span class="text-white font-medium">{count}</span>
               </div>
-            <% end %>
-          </div>
+            </div>
+          <% end %>
         </div>
       </div>
     </div>
   </div>
+</div>

@@ -15,6 +15,15 @@ defmodule PrismaticSecurityTest do
       # Start the application for testing
       Application.ensure_all_started(:prismatic_security)
 
+      # Start the required GenServers manually if they're not running
+      unless GenServer.whereis(PrismaticSecurity.AlertManager) do
+        start_supervised!(PrismaticSecurity.AlertManager)
+      end
+
+      unless GenServer.whereis(PrismaticSecurity.ComplianceReporter) do
+        start_supervised!(PrismaticSecurity.ComplianceReporter)
+      end
+
       assert PrismaticSecurity.health_check() == :ok
     end
   end
@@ -31,8 +40,8 @@ defmodule PrismaticSecurityTest do
 
       try do
         {:ok, result} = PrismaticSecurity.scan_repository(temp_dir)
-        assert result.status == :pass
-        assert result.summary.files_scanned == 0
+        assert result.status == :safe
+        assert result.scanned_files == 0
       after
         File.rm_rf!(temp_dir)
       end

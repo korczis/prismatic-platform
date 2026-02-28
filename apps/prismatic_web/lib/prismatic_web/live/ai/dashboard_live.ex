@@ -84,7 +84,7 @@ defmodule PrismaticWeb.AI.DashboardLive do
 
     request = %{
       type: String.to_existing_atom(test_type),
-      prompt: "Dashboard test request - #{DateTime.utc_now() |> DateTime.to_iso8601()}"
+      prompt: "Dashboard test request - #{DateTime.to_iso8601(DateTime.utc_now())}"
     }
 
     case safe_call(PrismaticAiRouter, :route_request, [request], {:error, :module_not_available}) do
@@ -167,7 +167,8 @@ defmodule PrismaticWeb.AI.DashboardLive do
 
   defp load_analytics(socket) do
     time_range = %{
-      start_time: System.system_time(:millisecond) - 3600_000, # Last hour
+      # Last hour
+      start_time: System.system_time(:millisecond) - 3_600_000,
       end_time: System.system_time(:millisecond)
     }
 

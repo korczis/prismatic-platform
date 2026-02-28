@@ -50,11 +50,14 @@ defmodule PrismaticApiWeb.HealthController do
     case Health.platform_health() do
       {:ok, platform_health} ->
         # Determine HTTP status based on health
-        http_status = case platform_health.overall_score do
-          score when score >= 0.95 -> 200
-          score when score >= 0.80 -> 206  # Partial Content
-          _ -> 503  # Service Unavailable
-        end
+        http_status =
+          case platform_health.overall_score do
+            score when score >= 0.95 -> 200
+            # Partial Content
+            score when score >= 0.80 -> 206
+            # Service Unavailable
+            _ -> 503
+          end
 
         conn
         |> put_status(http_status)
@@ -111,11 +114,13 @@ defmodule PrismaticApiWeb.HealthController do
           timestamp: DateTime.utc_now(),
           deployment_readiness: %{
             ready: false,
-            blocking_issues: [%{
-              type: :readiness_check_failed,
-              message: "Could not assess deployment readiness",
-              details: inspect(reason)
-            }],
+            blocking_issues: [
+              %{
+                type: :readiness_check_failed,
+                message: "Could not assess deployment readiness",
+                details: inspect(reason)
+              }
+            ],
             recommendation: "EMERGENCY_BLOCK"
           }
         })
@@ -159,12 +164,13 @@ defmodule PrismaticApiWeb.HealthController do
     case Health.app_health(app_name) do
       {:ok, %{status: status, health: health_data}} ->
         # HTTP status based on app health
-        http_status = case status do
-          :healthy -> 200
-          :degraded -> 206
-          :unhealthy -> 503
-          :unknown -> 503
-        end
+        http_status =
+          case status do
+            :healthy -> 200
+            :degraded -> 206
+            :unhealthy -> 503
+            :unknown -> 503
+          end
 
         conn
         |> put_status(http_status)
@@ -264,7 +270,8 @@ defmodule PrismaticApiWeb.HealthController do
       # Trigger health refresh in PlatformCoordinator
       :ok = PrismaticHealth.PlatformCoordinator.start_monitoring()
 
-      if Code.ensure_loaded?(PrismaticApi.Discovery.Registry) and function_exported?(PrismaticApi.Discovery.Registry, :rescan, 0) do
+      if Code.ensure_loaded?(PrismaticApi.Discovery.Registry) and
+           function_exported?(PrismaticApi.Discovery.Registry, :rescan, 0) do
         PrismaticApi.Discovery.Registry.rescan()
       else
         :ok
@@ -343,7 +350,10 @@ defmodule PrismaticApiWeb.HealthController do
           tier1_score: %{type: :number},
           tier2_score: %{type: :number},
           overall_score: %{type: :number},
-          recommendation: %{type: :string, enum: ["DEPLOY", "DEPLOY_WITH_CAUTION", "BLOCK", "EMERGENCY_BLOCK"]}
+          recommendation: %{
+            type: :string,
+            enum: ["DEPLOY", "DEPLOY_WITH_CAUTION", "BLOCK", "EMERGENCY_BLOCK"]
+          }
         },
         required: [:ready, :blocking_issues, :recommendation]
       },

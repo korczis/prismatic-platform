@@ -408,6 +408,7 @@ defmodule PrismaticStorageEcto.AdapterPropertyTest do
 
   defp simulate_put(key, value) do
     store = get_store()
+    # Store as simple value for non-TTL tests
     put_store(Map.put(store, key, value))
     :ok
   end
@@ -419,7 +420,8 @@ defmodule PrismaticStorageEcto.AdapterPropertyTest do
   defp simulate_get(key) do
     case Map.get(get_store(), key) do
       nil -> {:error, :not_found}
-      value -> {:ok, value}
+      %{value: stored_value, ttl: _ttl} -> {:ok, stored_value}  # Handle TTL structure with stored value
+      value -> {:ok, value}  # Handle simple value structure
     end
   end
 
@@ -461,21 +463,29 @@ defmodule PrismaticStorageEcto.AdapterPropertyTest do
   end
 
   defp build_condition_sql(:eq, field, value) do
-    "#{field} = #{value}"
+    "#{field} = #{format_sql_value(value)}"
   end
 
   defp build_condition_sql(:gt, field, value) do
-    "#{field} > #{value}"
+    "#{field} > #{format_sql_value(value)}"
   end
 
   defp build_condition_sql(:lt, field, value) do
-    "#{field} < #{value}"
+    "#{field} < #{format_sql_value(value)}"
   end
 
   defp build_condition_sql(:in, field, values) do
     values_str = Enum.map_join(values, ", ", &"'#{escape_query_param(&1)}'")
     "#{field} IN (#{values_str})"
   end
+
+  # Format values for SQL interpolation in tests
+  defp format_sql_value(value) when is_binary(value), do: "'#{escape_query_param(value)}'"
+  defp format_sql_value(value) when is_number(value), do: to_string(value)
+  defp format_sql_value(value) when is_boolean(value), do: to_string(value)
+  defp format_sql_value(value) when is_map(value), do: "'#{Jason.encode!(value)}'"
+  defp format_sql_value(value) when is_list(value), do: "'#{Jason.encode!(value)}'"
+  defp format_sql_value(value), do: "'#{inspect(value)}'"
 
   defp build_condition_sql(:like, field, pattern) do
     "#{field} LIKE '#{escape_query_param(pattern)}'"
@@ -492,25 +502,44 @@ defmodule PrismaticStorageEcto.AdapterPropertyTest do
   defp escape_query_param(value), do: to_string(value)
 
   defp simulate_transaction(fun) do
+    # Save current store state for rollback
+    original_store = get_store()
+
     try do
       result = fun.()
 
       case result do
-        {:error, _} = error -> error
+        {:error, _} = error ->
+          # Rollback: restore original store state
+          put_store(original_store)
+          error
         :ok -> {:ok, :ok}
         {:ok, _} = ok -> {:ok, ok}
         other -> {:ok, other}
       end
     rescue
-      e -> {:error, e}
+      e ->
+        # Rollback on exception
+        put_store(original_store)
+        {:error, e}
     end
   end
 
-  defp simulate_put_with_ttl(_key, _value, _ttl), do: :ok
+  defp simulate_put_with_ttl(key, value, ttl) do
+    # Store the item with its TTL in the simulated store
+    store = get_store()
+    item_data = %{value: value, ttl: ttl, created_at: System.monotonic_time()}
+    put_store(Map.put(store, key, item_data))
+    :ok
+  end
 
-  defp simulate_check_expired(_key, elapsed) do
-    # In real implementation, would check actual TTL
-    elapsed > 0
+  defp simulate_check_expired(key, elapsed_time) do
+    # Check if item is expired based on its stored TTL
+    store = get_store()
+    case Map.get(store, key) do
+      nil -> true  # Item doesn't exist, consider it expired
+      %{ttl: ttl} -> elapsed_time >= ttl
+    end
   end
 end
 

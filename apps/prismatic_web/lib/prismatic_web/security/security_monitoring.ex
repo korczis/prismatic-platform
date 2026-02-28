@@ -51,9 +51,10 @@ defmodule PrismaticWeb.Security.SecurityMonitoring do
   """
 
   use GenServer
-  require Logger
 
   alias PrismaticWeb.Security.IncidentResponse
+
+  require Logger
 
   @security_events [
     :failed_login,
@@ -86,23 +87,26 @@ defmodule PrismaticWeb.Security.SecurityMonitoring do
   }
 
   @alert_thresholds %{
-    failed_login: 10,          # 10 failures in window
-    injection_attempt: 1,      # Any injection attempt
-    privilege_escalation_attempt: 1, # Any privilege escalation
-    brute_force_attack: 3,     # 3 coordinated attacks
-    suspicious_ip_activity: 5  # 5 suspicious actions
+    # 10 failures in window
+    failed_login: 10,
+    # Any injection attempt
+    injection_attempt: 1,
+    # Any privilege escalation
+    privilege_escalation_attempt: 1,
+    # 3 coordinated attacks
+    brute_force_attack: 3,
+    # 5 suspicious actions
+    suspicious_ip_activity: 5
   }
 
   # State structure
-  defstruct [
-    events: [],
-    metrics: %{},
-    blocked_ips: MapSet.new(),
-    threat_patterns: %{},
-    alert_cache: %{},
-    last_cleanup: nil,
-    config: %{}
-  ]
+  defstruct events: [],
+            metrics: %{},
+            blocked_ips: MapSet.new(),
+            threat_patterns: %{},
+            alert_cache: %{},
+            last_cleanup: nil,
+            config: %{}
 
   ## Client API
 
@@ -143,7 +147,8 @@ defmodule PrismaticWeb.Security.SecurityMonitoring do
   @spec get_recent_events(keyword()) :: [map()]
   def get_recent_events(opts \\ []) do
     limit = Keyword.get(opts, :limit, 100)
-    since = Keyword.get(opts, :since, System.system_time(:millisecond) - 3600 * 1000) # 1 hour
+    # 1 hour
+    since = Keyword.get(opts, :since, System.system_time(:millisecond) - 3600 * 1000)
     GenServer.call(__MODULE__, {:get_events, limit, since}, 5_000)
   end
 
@@ -186,7 +191,8 @@ defmodule PrismaticWeb.Security.SecurityMonitoring do
   @impl true
   def init(_opts) do
     # Schedule periodic cleanup
-    Process.send_after(self(), :cleanup_old_events, 60_000) # Every minute
+    # Every minute
+    Process.send_after(self(), :cleanup_old_events, 60_000)
 
     # Subscribe to telemetry events
     :telemetry.attach_many(
@@ -220,23 +226,25 @@ defmodule PrismaticWeb.Security.SecurityMonitoring do
     }
 
     # Add to events list
-    updated_events = [event | state.events] |> Enum.take(1000) # Keep last 1000 events
+    # Keep last 1000 events
+    updated_events = Enum.take([event | state.events], 1000)
 
     # Update metrics
     updated_metrics = update_metrics(state.metrics, event)
 
     # Check for threats
-    new_state = %{state | events: updated_events, metrics: updated_metrics}
-    |> check_for_threats(event)
-    |> maybe_trigger_alerts(event)
+    new_state =
+      %{state | events: updated_events, metrics: updated_metrics}
+      |> check_for_threats(event)
+      |> maybe_trigger_alerts(event)
 
     # Log the event
-    Logger.warning("Security event: #{event_type}", [
+    Logger.warning("Security event: #{event_type}",
       event_id: event.id,
       severity: event.severity,
       metadata: event.metadata,
       timestamp: event.timestamp
-    ])
+    )
 
     {:noreply, new_state}
   end
@@ -248,9 +256,10 @@ defmodule PrismaticWeb.Security.SecurityMonitoring do
 
   @impl true
   def handle_call({:get_events, limit, since}, _from, state) do
-    filtered_events = state.events
-    |> Enum.filter(&(&1.timestamp >= since))
-    |> Enum.take(limit)
+    filtered_events =
+      state.events
+      |> Enum.filter(&(&1.timestamp >= since))
+      |> Enum.take(limit)
 
     {:reply, filtered_events, state}
   end
@@ -271,12 +280,12 @@ defmodule PrismaticWeb.Security.SecurityMonitoring do
     Process.send_after(self(), {:auto_unblock, ip_address}, unblock_time)
 
     # Log the block
-    Logger.warning("IP address blocked", [
+    Logger.warning("IP address blocked",
       ip: ip_address,
       duration_minutes: duration_minutes,
       reason: reason,
       timestamp: System.system_time(:millisecond)
-    ])
+    )
 
     {:reply, :ok, %{state | blocked_ips: updated_blocked}}
   end
@@ -285,10 +294,10 @@ defmodule PrismaticWeb.Security.SecurityMonitoring do
   def handle_call({:unblock_ip, ip_address}, _from, state) do
     updated_blocked = MapSet.delete(state.blocked_ips, ip_address)
 
-    Logger.info("IP address unblocked", [
+    Logger.info("IP address unblocked",
       ip: ip_address,
       timestamp: System.system_time(:millisecond)
-    ])
+    )
 
     {:reply, :ok, %{state | blocked_ips: updated_blocked}}
   end
@@ -333,26 +342,22 @@ defmodule PrismaticWeb.Security.SecurityMonitoring do
     # Schedule next cleanup
     Process.send_after(self(), :cleanup_old_events, 60_000)
 
-    Logger.debug("Cleaned up old security events", [
+    Logger.debug("Cleaned up old security events",
       removed_count: length(state.events) - length(fresh_events),
       remaining_count: length(fresh_events)
-    ])
+    )
 
-    {:noreply, %{state |
-      events: fresh_events,
-      metrics: updated_metrics,
-      last_cleanup: now
-    }}
+    {:noreply, %{state | events: fresh_events, metrics: updated_metrics, last_cleanup: now}}
   end
 
   @impl true
   def handle_info({:auto_unblock, ip_address}, state) do
     updated_blocked = MapSet.delete(state.blocked_ips, ip_address)
 
-    Logger.info("IP address auto-unblocked", [
+    Logger.info("IP address auto-unblocked",
       ip: ip_address,
       timestamp: System.system_time(:millisecond)
-    ])
+    )
 
     {:noreply, %{state | blocked_ips: updated_blocked}}
   end
@@ -360,16 +365,16 @@ defmodule PrismaticWeb.Security.SecurityMonitoring do
   @impl true
   def handle_info({:direct_brute_force_event, event}, state) do
     # Handle brute force event without recursive call
-    updated_events = [event | state.events] |> Enum.take(1000)
+    updated_events = Enum.take([event | state.events], 1000)
     updated_metrics = update_metrics(state.metrics, event)
 
     # Log the brute force attack
-    Logger.error("BRUTE FORCE ATTACK DETECTED", [
+    Logger.error("BRUTE FORCE ATTACK DETECTED",
       event_id: event.id,
       severity: event.severity,
       metadata: event.metadata,
       timestamp: event.timestamp
-    ])
+    )
 
     # Trigger incident response directly
     IncidentResponse.trigger_immediate_response(:brute_force_attack, event.metadata)
@@ -380,7 +385,8 @@ defmodule PrismaticWeb.Security.SecurityMonitoring do
   # Telemetry event handler
   defp handle_telemetry_event([:phoenix, :endpoint, :stop], measurements, metadata, %{monitoring_pid: pid}) do
     # Check for suspicious response patterns
-    if measurements.duration > 10_000_000 do # > 10 seconds
+    # > 10 seconds
+    if measurements.duration > 10_000_000 do
       send(pid, {:suspicious_response_time, measurements, metadata})
     end
   end
@@ -389,7 +395,9 @@ defmodule PrismaticWeb.Security.SecurityMonitoring do
     GenServer.cast(pid, {:log_event, :failed_login, metadata, System.system_time(:millisecond)})
   end
 
-  defp handle_telemetry_event([:prismatic_web, :security, :threat_detected], _measurements, metadata, %{monitoring_pid: pid}) do
+  defp handle_telemetry_event([:prismatic_web, :security, :threat_detected], _measurements, metadata, %{
+         monitoring_pid: pid
+       }) do
     threat_type = Map.get(metadata, :threat_type, :unknown_threat)
     GenServer.cast(pid, {:log_event, threat_type, metadata, System.system_time(:millisecond)})
   end
@@ -423,7 +431,8 @@ defmodule PrismaticWeb.Security.SecurityMonitoring do
     # Check for brute force patterns
     if event.type == :failed_login and event.metadata[:ip] do
       ip = event.metadata.ip
-      recent_failures = count_recent_events_for_ip(state.events, ip, :failed_login, 300_000) # 5 minutes
+      # 5 minutes
+      recent_failures = count_recent_events_for_ip(state.events, ip, :failed_login, 300_000)
 
       if recent_failures >= 10 do
         # Create brute force event directly instead of recursive call
@@ -470,21 +479,26 @@ defmodule PrismaticWeb.Security.SecurityMonitoring do
 
   defp should_alert?(state, event, threshold) do
     case event.severity do
-      :critical -> true
-      :high when threshold <= 1 -> true
+      :critical ->
+        true
+
+      :high when threshold <= 1 ->
+        true
+
       _ ->
-        recent_count = count_recent_events(state.events, event.type, 3600_000) # 1 hour
+        # 1 hour
+        recent_count = count_recent_events(state.events, event.type, 3_600_000)
         recent_count >= threshold
     end
   end
 
   defp trigger_alert(event) do
-    Logger.error("SECURITY ALERT: #{event.type}", [
+    Logger.error("SECURITY ALERT: #{event.type}",
       event_id: event.id,
       severity: event.severity,
       metadata: event.metadata,
       alert_timestamp: System.system_time(:millisecond)
-    ])
+    )
 
     # Send to notification channels
     send_notifications(event)
@@ -507,10 +521,11 @@ defmodule PrismaticWeb.Security.SecurityMonitoring do
 
   defp count_recent_events_for_ip(events, ip, event_type, window_ms) do
     cutoff = System.system_time(:millisecond) - window_ms
+
     Enum.count(events, fn event ->
       event.type == event_type and
-      event.timestamp >= cutoff and
-      get_in(event.metadata, [:ip]) == ip
+        event.timestamp >= cutoff and
+        get_in(event.metadata, [:ip]) == ip
     end)
   end
 
@@ -531,7 +546,7 @@ defmodule PrismaticWeb.Security.SecurityMonitoring do
     events
     |> Enum.group_by(fn event ->
       # Round timestamp to hour
-      div(event.timestamp, 3600_000) * 3600_000
+      div(event.timestamp, 3_600_000) * 3_600_000
     end)
     |> Enum.map(fn {hour, hour_events} ->
       %{
@@ -546,23 +561,25 @@ defmodule PrismaticWeb.Security.SecurityMonitoring do
 
   defp calculate_security_score(state) do
     base_score = 100
-    recent_events = Enum.filter(state.events, &(&1.timestamp >= System.system_time(:millisecond) - 3600_000))
+    recent_events = Enum.filter(state.events, &(&1.timestamp >= System.system_time(:millisecond) - 3_600_000))
 
-    deductions = Enum.reduce(recent_events, 0, fn event, acc ->
-      case event.severity do
-        :critical -> acc + 20
-        :high -> acc + 10
-        :medium -> acc + 3
-        :low -> acc + 1
-      end
-    end)
+    deductions =
+      Enum.reduce(recent_events, 0, fn event, acc ->
+        case event.severity do
+          :critical -> acc + 20
+          :high -> acc + 10
+          :medium -> acc + 3
+          :low -> acc + 1
+        end
+      end)
 
     max(0, base_score - deductions)
   end
 
   defp get_active_threats(state) do
     now = System.system_time(:millisecond)
-    recent_window = now - 300_000 # 5 minutes
+    # 5 minutes
+    recent_window = now - 300_000
 
     state.events
     |> Enum.filter(&(&1.timestamp >= recent_window))

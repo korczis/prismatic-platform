@@ -194,7 +194,10 @@ defmodule Prismatic.Memory.Decay.Scheduler do
         Logger.info("Memory decay scheduler started (interval: #{state.config.interval}ms)")
         %{state | status: :running, next_run: calculate_next_run(state.config.interval)}
       else
-        Logger.info("Memory decay scheduler initialized but not started (disabled or manual start)")
+        Logger.info(
+          "Memory decay scheduler initialized but not started (disabled or manual start)"
+        )
+
         %{state | status: :paused}
       end
 
@@ -264,7 +267,8 @@ defmodule Prismatic.Memory.Decay.Scheduler do
   @impl true
   def handle_call(:resume, _from, state) do
     if state.config.enabled do
-      schedule_decay_cycle(0)  # Immediate execution
+      # Immediate execution
+      schedule_decay_cycle(0)
       next_run = calculate_next_run(state.config.interval)
       new_state = %{state | status: :running, next_run: next_run}
       Logger.info("Memory decay scheduler resumed")
@@ -319,19 +323,26 @@ defmodule Prismatic.Memory.Decay.Scheduler do
   @impl true
   def handle_info(:reset_circuit_breaker, state) do
     Logger.info("Circuit breaker reset - resuming decay operations")
-    new_state = %{state |
-      circuit_state: :closed,
-      circuit_opened_at: nil,
-      failures: [],
-      failure_count: 0
+
+    new_state = %{
+      state
+      | circuit_state: :closed,
+        circuit_opened_at: nil,
+        failures: [],
+        failure_count: 0
     }
+
     {:noreply, new_state}
   end
 
   @impl true
   def terminate(reason, state) do
     Logger.info("Memory decay scheduler terminating: #{inspect(reason)}")
-    Logger.info("Final statistics: cycles=#{state.cycle_count}, success=#{state.success_count}, failures=#{state.failure_count}")
+
+    Logger.info(
+      "Final statistics: cycles=#{state.cycle_count}, success=#{state.success_count}, failures=#{state.failure_count}"
+    )
+
     :ok
   end
 
@@ -358,11 +369,12 @@ defmodule Prismatic.Memory.Decay.Scheduler do
     Logger.debug("Starting memory decay cycle #{state.cycle_count + 1}")
 
     try do
-      decay_result = Decay.perform_maintenance([
-        auto_decay: true,
-        auto_purge: true,
-        update_statistics: true
-      ])
+      decay_result =
+        Decay.perform_maintenance(
+          auto_decay: true,
+          auto_purge: true,
+          update_statistics: true
+        )
 
       end_time = System.monotonic_time(:millisecond)
       duration = end_time - start_time
@@ -396,16 +408,17 @@ defmodule Prismatic.Memory.Decay.Scheduler do
     new_failures = if length(state.failures) > 0, do: [], else: state.failures
     failure_count = if length(state.failures) > 0, do: 0, else: state.failure_count
 
-    %{state |
-      cycle_count: state.cycle_count + 1,
-      success_count: state.success_count + 1,
-      failure_count: failure_count,
-      failures: new_failures,
-      last_run: DateTime.utc_now(),
-      performance_metrics: new_performance,
-      decay_statistics: new_decay_stats,
-      circuit_state: :closed,
-      circuit_opened_at: nil
+    %{
+      state
+      | cycle_count: state.cycle_count + 1,
+        success_count: state.success_count + 1,
+        failure_count: failure_count,
+        failures: new_failures,
+        last_run: DateTime.utc_now(),
+        performance_metrics: new_performance,
+        decay_statistics: new_decay_stats,
+        circuit_state: :closed,
+        circuit_opened_at: nil
     }
   end
 
@@ -421,28 +434,31 @@ defmodule Prismatic.Memory.Decay.Scheduler do
 
     # Keep only failures within the failure window
     window_start = DateTime.utc_now() |> DateTime.add(-state.config.failure_window, :millisecond)
-    recent_failures = [failure | state.failures]
-                      |> Enum.filter(fn f -> DateTime.compare(f.timestamp, window_start) == :gt end)
 
-    new_state = %{state |
-      cycle_count: state.cycle_count + 1,
-      failure_count: state.failure_count + 1,
-      failures: recent_failures,
-      last_run: DateTime.utc_now()
+    recent_failures =
+      [failure | state.failures]
+      |> Enum.filter(fn f -> DateTime.compare(f.timestamp, window_start) == :gt end)
+
+    new_state = %{
+      state
+      | cycle_count: state.cycle_count + 1,
+        failure_count: state.failure_count + 1,
+        failures: recent_failures,
+        last_run: DateTime.utc_now()
     }
 
     # Check if circuit breaker should open
     if length(recent_failures) >= state.config.max_failures do
-      Logger.warning("Circuit breaker opening - too many failures (#{length(recent_failures)}/#{state.config.max_failures})")
+      Logger.warning(
+        "Circuit breaker opening - too many failures (#{length(recent_failures)}/#{state.config.max_failures})"
+      )
+
       reset_delay = state.config.failure_window * 2
 
       # Schedule circuit breaker reset
       Process.send_after(self(), :reset_circuit_breaker, reset_delay)
 
-      %{new_state |
-        circuit_state: :open,
-        circuit_opened_at: DateTime.utc_now()
-      }
+      %{new_state | circuit_state: :open, circuit_opened_at: DateTime.utc_now()}
     else
       new_state
     end
@@ -452,12 +468,17 @@ defmodule Prismatic.Memory.Decay.Scheduler do
     new_total = metrics.total_duration_ms + duration
     new_avg = new_total / max(1, metrics.avg_duration_ms + 1)
 
-    %{metrics |
-      avg_duration_ms: new_avg,
-      total_duration_ms: new_total,
-      max_duration_ms: max(metrics.max_duration_ms, duration),
-      min_duration_ms: if(is_nil(metrics.min_duration_ms), do: duration, else: min(metrics.min_duration_ms, duration)),
-      last_duration_ms: duration
+    %{
+      metrics
+      | avg_duration_ms: new_avg,
+        total_duration_ms: new_total,
+        max_duration_ms: max(metrics.max_duration_ms, duration),
+        min_duration_ms:
+          if(is_nil(metrics.min_duration_ms),
+            do: duration,
+            else: min(metrics.min_duration_ms, duration)
+          ),
+        last_duration_ms: duration
     }
   end
 
@@ -469,11 +490,12 @@ defmodule Prismatic.Memory.Decay.Scheduler do
     updated = Map.get(decay_result, :successful, 0)
     purged = Map.get(purge_result, :purged, 0)
 
-    %{stats |
-      total_processed: stats.total_processed + processed,
-      total_updated: stats.total_updated + updated,
-      total_purged: stats.total_purged + purged,
-      last_batch_size: processed
+    %{
+      stats
+      | total_processed: stats.total_processed + processed,
+        total_updated: stats.total_updated + updated,
+        total_purged: stats.total_purged + purged,
+        last_batch_size: processed
     }
   end
 
@@ -508,25 +530,29 @@ defmodule Prismatic.Memory.Decay.Scheduler do
 
   defp perform_health_check(state) do
     # Check circuit breaker health
-    circuit_health = case state.circuit_state do
-      :closed -> :healthy
-      :open -> :circuit_open
-    end
+    circuit_health =
+      case state.circuit_state do
+        :closed -> :healthy
+        :open -> :circuit_open
+      end
 
     # Check recent failure rate
     failure_rate = calculate_recent_failure_rate(state)
-    failure_health = case failure_rate do
-      rate when rate < 0.1 -> :healthy
-      rate when rate < 0.3 -> :degraded
-      _ -> :unhealthy
-    end
+
+    failure_health =
+      case failure_rate do
+        rate when rate < 0.1 -> :healthy
+        rate when rate < 0.3 -> :degraded
+        _ -> :unhealthy
+      end
 
     # Overall health assessment
-    overall_health = case {circuit_health, failure_health} do
-      {:healthy, :healthy} -> :healthy
-      {:healthy, :degraded} -> :degraded
-      _ -> :unhealthy
-    end
+    overall_health =
+      case {circuit_health, failure_health} do
+        {:healthy, :healthy} -> :healthy
+        {:healthy, :degraded} -> :degraded
+        _ -> :unhealthy
+      end
 
     # Log health status if degraded or unhealthy
     case overall_health do
@@ -534,10 +560,14 @@ defmodule Prismatic.Memory.Decay.Scheduler do
         Logger.debug("Memory decay scheduler health check: healthy")
 
       :degraded ->
-        Logger.warning("Memory decay scheduler health check: degraded (failure_rate=#{failure_rate})")
+        Logger.warning(
+          "Memory decay scheduler health check: degraded (failure_rate=#{failure_rate})"
+        )
 
       :unhealthy ->
-        Logger.error("Memory decay scheduler health check: unhealthy (circuit=#{circuit_health}, failures=#{failure_health})")
+        Logger.error(
+          "Memory decay scheduler health check: unhealthy (circuit=#{circuit_health}, failures=#{failure_health})"
+        )
     end
 
     state
@@ -565,10 +595,21 @@ defmodule Prismatic.Memory.Decay.Scheduler do
   end
 
   defp validate_config_key(:enabled, value) when is_boolean(value), do: {:ok, value}
-  defp validate_config_key(:interval, value) when is_integer(value) and value > 0, do: {:ok, value}
-  defp validate_config_key(:batch_size, value) when is_integer(value) and value > 0, do: {:ok, value}
-  defp validate_config_key(:max_failures, value) when is_integer(value) and value > 0, do: {:ok, value}
-  defp validate_config_key(:failure_window, value) when is_integer(value) and value > 0, do: {:ok, value}
-  defp validate_config_key(:health_check_interval, value) when is_integer(value) and value > 0, do: {:ok, value}
+
+  defp validate_config_key(:interval, value) when is_integer(value) and value > 0,
+    do: {:ok, value}
+
+  defp validate_config_key(:batch_size, value) when is_integer(value) and value > 0,
+    do: {:ok, value}
+
+  defp validate_config_key(:max_failures, value) when is_integer(value) and value > 0,
+    do: {:ok, value}
+
+  defp validate_config_key(:failure_window, value) when is_integer(value) and value > 0,
+    do: {:ok, value}
+
+  defp validate_config_key(:health_check_interval, value) when is_integer(value) and value > 0,
+    do: {:ok, value}
+
   defp validate_config_key(key, _value), do: {:error, "Invalid configuration key: #{key}"}
 end

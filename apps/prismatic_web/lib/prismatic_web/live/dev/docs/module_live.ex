@@ -120,10 +120,7 @@ defmodule PrismaticWeb.DevTools.Docs.ModuleLive do
             {inspect(@module_atom)}
           </h1>
           <p class="text-gray-400">
-            {@app_name} &bull;
-            {length(@function_docs)} functions &bull;
-            {length(@specs)} specs &bull;
-            {length(@types)} types
+            {@app_name} &bull; {length(@function_docs)} functions &bull; {length(@specs)} specs &bull; {length(@types)} types
           </p>
         </div>
         <div class="flex-shrink-0">
@@ -141,8 +138,8 @@ defmodule PrismaticWeb.DevTools.Docs.ModuleLive do
             types={@types}
             callbacks={@callbacks}
           />
-
-          <!-- Quick Stats -->
+          
+    <!-- Quick Stats -->
           <div class="mt-4 bg-gray-800 border border-gray-700 rounded-lg p-4 space-y-3">
             <h4 class="text-xs font-semibold text-gray-400 uppercase tracking-wide">Stats</h4>
             <div class="space-y-2">
@@ -172,37 +169,34 @@ defmodule PrismaticWeb.DevTools.Docs.ModuleLive do
           </div>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="lg:col-span-3 space-y-8">
         <!-- Module Documentation -->
         <section class="bg-gray-800 border border-gray-700 rounded-lg p-6">
           <h2 class="text-xl font-semibold text-white mb-4 flex items-center gap-2">
-            <.icon name="hero-document-text" class="w-5 h-5 text-indigo-400" />
-            Module Documentation
+            <.icon name="hero-document-text" class="w-5 h-5 text-indigo-400" /> Module Documentation
           </h2>
           <div class="prose prose-invert prose-sm max-w-none">
             {raw(format_doc_content(@module_doc.doc))}
           </div>
         </section>
-
-        <!-- Types Section -->
+        
+    <!-- Types Section -->
         <%= if @types != [] do %>
           <section class="bg-gray-800 border border-gray-700 rounded-lg p-6">
             <h2 class="text-xl font-semibold text-white mb-4 flex items-center gap-2">
-              <.icon name="hero-tag" class="w-5 h-5 text-blue-400" />
-              Types ({length(@types)})
+              <.icon name="hero-tag" class="w-5 h-5 text-blue-400" /> Types ({length(@types)})
             </h2>
             <.type_display types={@types} />
           </section>
         <% end %>
-
-        <!-- Callbacks Section -->
+        
+    <!-- Callbacks Section -->
         <%= if @callbacks != [] do %>
           <section class="bg-gray-800 border border-gray-700 rounded-lg p-6">
             <h2 class="text-xl font-semibold text-white mb-4 flex items-center gap-2">
-              <.icon name="hero-arrow-right-circle" class="w-5 h-5 text-amber-400" />
-              Callbacks ({length(@callbacks)})
+              <.icon name="hero-arrow-right-circle" class="w-5 h-5 text-amber-400" /> Callbacks ({length(@callbacks)})
             </h2>
             <div class="space-y-4">
               <div
@@ -218,12 +212,11 @@ defmodule PrismaticWeb.DevTools.Docs.ModuleLive do
             </div>
           </section>
         <% end %>
-
-        <!-- Functions Section -->
+        
+    <!-- Functions Section -->
         <section class="bg-gray-800 border border-gray-700 rounded-lg p-6">
           <h2 class="text-xl font-semibold text-white mb-4 flex items-center gap-2">
-            <.icon name="hero-code-bracket" class="w-5 h-5 text-green-400" />
-            Functions ({length(@function_docs)})
+            <.icon name="hero-code-bracket" class="w-5 h-5 text-green-400" /> Functions ({length(@function_docs)})
           </h2>
 
           <%= if @function_docs == [] do %>
@@ -243,8 +236,8 @@ defmodule PrismaticWeb.DevTools.Docs.ModuleLive do
                     {func.type}
                   </span>
                 </div>
-
-                <!-- Inline spec for this function -->
+                
+    <!-- Inline spec for this function -->
                 <%= if func.metadata[:spec] do %>
                   <div class="mb-3 bg-gray-900 border border-gray-700 rounded-md px-3 py-2">
                     <span class="text-xs font-medium text-purple-400 uppercase tracking-wide">@spec</span>
@@ -259,13 +252,12 @@ defmodule PrismaticWeb.DevTools.Docs.ModuleLive do
             </div>
           <% end %>
         </section>
-
-        <!-- All Specs Summary -->
+        
+    <!-- All Specs Summary -->
         <%= if @specs != [] do %>
           <section class="bg-gray-800 border border-gray-700 rounded-lg p-6">
             <h2 class="text-xl font-semibold text-white mb-4 flex items-center gap-2">
-              <.icon name="hero-clipboard-document-list" class="w-5 h-5 text-purple-400" />
-              All Specs ({length(@specs)})
+              <.icon name="hero-clipboard-document-list" class="w-5 h-5 text-purple-400" /> All Specs ({length(@specs)})
             </h2>
             <.spec_display specs={@specs} />
           </section>
@@ -288,9 +280,7 @@ defmodule PrismaticWeb.DevTools.Docs.ModuleLive do
 
   defp param_to_module(param) when is_binary(param) do
     # Convert URL param format "Elixir-Foo-Bar" or "Elixir.Foo.Bar" to module atom
-    module_string =
-      param
-      |> String.replace("-", ".")
+    module_string = String.replace(param, "-", ".")
 
     # Ensure it starts with "Elixir." prefix
     module_string =

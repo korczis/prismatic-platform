@@ -61,9 +61,12 @@ defmodule PrismaticAiRouter.PerformanceTracker do
   @trends_table :ai_router_trends
 
   # Metric retention periods (milliseconds)
-  @hot_data_retention 24 * 60 * 60 * 1000  # 24 hours
-  @warm_data_retention 7 * 24 * 60 * 60 * 1000  # 7 days
-  @trend_data_retention 30 * 24 * 60 * 60 * 1000  # 30 days
+  # 24 hours
+  @hot_data_retention 24 * 60 * 60 * 1000
+  # 7 days
+  @warm_data_retention 7 * 24 * 60 * 60 * 1000
+  # 30 days
+  @trend_data_retention 30 * 24 * 60 * 60 * 1000
 
   defstruct [
     :metrics_table,
@@ -77,29 +80,29 @@ defmodule PrismaticAiRouter.PerformanceTracker do
   ]
 
   @type metrics :: %{
-    latency_ms: float(),
-    accuracy_score: float(),
-    cost_usd: float(),
-    success: boolean(),
-    error_type: atom() | nil,
-    timestamp: integer(),
-    metadata: map()
-  }
+          latency_ms: float(),
+          accuracy_score: float(),
+          cost_usd: float(),
+          success: boolean(),
+          error_type: atom() | nil,
+          timestamp: integer(),
+          metadata: map()
+        }
 
   @type aggregated_metrics :: %{
-    count: non_neg_integer(),
-    avg_latency_ms: float(),
-    p50_latency_ms: float(),
-    p95_latency_ms: float(),
-    p99_latency_ms: float(),
-    avg_accuracy: float(),
-    success_rate: float(),
-    total_cost_usd: float(),
-    avg_cost_per_request: float(),
-    error_breakdown: map(),
-    period_start: integer(),
-    period_end: integer()
-  }
+          count: non_neg_integer(),
+          avg_latency_ms: float(),
+          p50_latency_ms: float(),
+          p95_latency_ms: float(),
+          p99_latency_ms: float(),
+          avg_accuracy: float(),
+          success_rate: float(),
+          total_cost_usd: float(),
+          avg_cost_per_request: float(),
+          error_breakdown: map(),
+          period_start: integer(),
+          period_end: integer()
+        }
 
   # Client API
 
@@ -306,7 +309,9 @@ defmodule PrismaticAiRouter.PerformanceTracker do
     schedule_aggregation(config.aggregation_interval_ms)
     schedule_cleanup(config.cleanup_interval_ms)
 
-    Logger.info("[PerformanceTracker] Started with aggregation interval: #{config.aggregation_interval_ms}ms")
+    Logger.info(
+      "[PerformanceTracker] Started with aggregation interval: #{config.aggregation_interval_ms}ms"
+    )
 
     {:ok, state}
   end
@@ -317,11 +322,13 @@ defmodule PrismaticAiRouter.PerformanceTracker do
 
     # Create metric record
     metric_key = {provider, model, timestamp, :rand.uniform(1_000_000)}
-    metric_record = Map.merge(metrics, %{
-      provider: provider,
-      model: model,
-      timestamp: timestamp
-    })
+
+    metric_record =
+      Map.merge(metrics, %{
+        provider: provider,
+        model: model,
+        timestamp: timestamp
+      })
 
     # Store in ETS
     :ets.insert(state.metrics_table, {metric_key, metric_record})
@@ -349,7 +356,9 @@ defmodule PrismaticAiRouter.PerformanceTracker do
       end_time = System.monotonic_time(:microsecond)
       duration_ms = (end_time - start_time) / 1000
 
-      Logger.debug("[PerformanceTracker] Metric aggregation completed in #{Float.round(duration_ms, 2)}ms")
+      Logger.debug(
+        "[PerformanceTracker] Metric aggregation completed in #{Float.round(duration_ms, 2)}ms"
+      )
 
       updated_state = %{state | aggregation_count: state.aggregation_count + 1}
       {:noreply, updated_state}
@@ -417,7 +426,9 @@ defmodule PrismaticAiRouter.PerformanceTracker do
       end_time = System.monotonic_time(:microsecond)
       duration_ms = (end_time - start_time) / 1000
 
-      Logger.info("[PerformanceTracker] Cleaned #{cleaned_count} old metrics in #{Float.round(duration_ms, 2)}ms")
+      Logger.info(
+        "[PerformanceTracker] Cleaned #{cleaned_count} old metrics in #{Float.round(duration_ms, 2)}ms"
+      )
 
       updated_state = %{state | cleanup_count: state.cleanup_count + 1}
       schedule_cleanup(state.config.cleanup_interval_ms)
@@ -434,10 +445,12 @@ defmodule PrismaticAiRouter.PerformanceTracker do
   @impl GenServer
   def code_change("1.1.0", old_state, _extra) do
     # Add new fields for enhanced analytics
-    new_state = Map.merge(old_state, %{
-      anomaly_detection_enabled: true,
-      predictive_modeling_enabled: true
-    })
+    new_state =
+      Map.merge(old_state, %{
+        anomaly_detection_enabled: true,
+        predictive_modeling_enabled: true
+      })
+
     Logger.info("[PerformanceTracker] Hot code upgrade to v1.1.0 completed")
     {:ok, new_state}
   end
@@ -476,14 +489,17 @@ defmodule PrismaticAiRouter.PerformanceTracker do
     cutoff_time = current_time - aggregation_window
 
     # Group metrics by provider and model
-    metrics_by_model = :ets.select(state.metrics_table, [
-      {{{:"$1", :"$2", :"$3", :_}, :"$4"}, [{:>=, :"$3", {:const, cutoff_time}}], [{{:"$1", :"$2", :"$4"}}]}
-    ])
+    metrics_by_model =
+      :ets.select(state.metrics_table, [
+        {{{:"$1", :"$2", :"$3", :_}, :"$4"}, [{:>=, :"$3", {:const, cutoff_time}}],
+         [{{:"$1", :"$2", :"$4"}}]}
+      ])
 
     # Group and aggregate
-    grouped_metrics = Enum.group_by(metrics_by_model, fn {provider, model, _metrics} ->
-      {provider, model}
-    end)
+    grouped_metrics =
+      Enum.group_by(metrics_by_model, fn {provider, model, _metrics} ->
+        {provider, model}
+      end)
 
     Enum.each(grouped_metrics, fn {{provider, model}, metrics_list} ->
       raw_metrics = Enum.map(metrics_list, fn {_provider, _model, metrics} -> metrics end)
@@ -497,7 +513,8 @@ defmodule PrismaticAiRouter.PerformanceTracker do
     :ok
   end
 
-  defp aggregate_metric_list(metrics_list) when is_list(metrics_list) and length(metrics_list) > 0 do
+  defp aggregate_metric_list(metrics_list)
+       when is_list(metrics_list) and length(metrics_list) > 0 do
     count = length(metrics_list)
 
     # Extract numeric values
@@ -527,7 +544,8 @@ defmodule PrismaticAiRouter.PerformanceTracker do
 
   defp aggregate_metric_list(_), do: %{}
 
-  defp percentile(sorted_list, percentile_value) when is_list(sorted_list) and length(sorted_list) > 0 do
+  defp percentile(sorted_list, percentile_value)
+       when is_list(sorted_list) and length(sorted_list) > 0 do
     index = trunc(percentile_value * (length(sorted_list) - 1))
     Enum.at(sorted_list, index, 0.0)
   end
@@ -552,9 +570,12 @@ defmodule PrismaticAiRouter.PerformanceTracker do
 
     # Find aggregated metrics
     pattern = {{provider, model, :_}, :_}
-    matches = :ets.select(state.aggregates_table, [
-      {pattern, [{:>=, :"$1", {:const, start_time}}, {:"=<", :"$1", {:const, end_time}}], [:"$_"]}
-    ])
+
+    matches =
+      :ets.select(state.aggregates_table, [
+        {pattern, [{:>=, :"$1", {:const, start_time}}, {:"=<", :"$1", {:const, end_time}}],
+         [:"$_"]}
+      ])
 
     if Enum.empty?(matches) do
       {:error, :not_found}
@@ -562,12 +583,13 @@ defmodule PrismaticAiRouter.PerformanceTracker do
       aggregates = Enum.map(matches, fn {_key, aggregate} -> aggregate end)
       combined_metrics = combine_aggregates(aggregates)
 
-      result = if include_trends do
-        trends = extract_trends(provider, model, state)
-        Map.put(combined_metrics, :trends, trends)
-      else
-        combined_metrics
-      end
+      result =
+        if include_trends do
+          trends = extract_trends(provider, model, state)
+          Map.put(combined_metrics, :trends, trends)
+        else
+          combined_metrics
+        end
 
       {:ok, result}
     end
@@ -579,9 +601,12 @@ defmodule PrismaticAiRouter.PerformanceTracker do
 
     # Find all metrics for this provider
     pattern = {{provider, :_, :_}, :_}
-    matches = :ets.select(state.aggregates_table, [
-      {pattern, [{:>=, :"$1", {:const, start_time}}, {:"=<", :"$1", {:const, end_time}}], [:"$_"]}
-    ])
+
+    matches =
+      :ets.select(state.aggregates_table, [
+        {pattern, [{:>=, :"$1", {:const, start_time}}, {:"=<", :"$1", {:const, end_time}}],
+         [:"$_"]}
+      ])
 
     if Enum.empty?(matches) do
       {:error, :not_found}
@@ -598,9 +623,12 @@ defmodule PrismaticAiRouter.PerformanceTracker do
 
     # Find all metrics
     pattern = {{:_, :_, :_}, :_}
-    matches = :ets.select(state.aggregates_table, [
-      {pattern, [{:>=, :"$1", {:const, start_time}}, {:"=<", :"$1", {:const, end_time}}], [:"$_"]}
-    ])
+
+    matches =
+      :ets.select(state.aggregates_table, [
+        {pattern, [{:>=, :"$1", {:const, start_time}}, {:"=<", :"$1", {:const, end_time}}],
+         [:"$_"]}
+      ])
 
     if Enum.empty?(matches) do
       {:error, :not_found}
@@ -609,12 +637,13 @@ defmodule PrismaticAiRouter.PerformanceTracker do
       combined_metrics = combine_aggregates(aggregates)
 
       # Add system-specific metrics
-      system_metrics = Map.merge(combined_metrics, %{
-        total_metrics_recorded: state.total_metrics_recorded,
-        aggregation_count: state.aggregation_count,
-        cleanup_count: state.cleanup_count,
-        uptime_ms: DateTime.diff(DateTime.utc_now(), state.start_time, :millisecond)
-      })
+      system_metrics =
+        Map.merge(combined_metrics, %{
+          total_metrics_recorded: state.total_metrics_recorded,
+          aggregation_count: state.aggregation_count,
+          cleanup_count: state.cleanup_count,
+          uptime_ms: DateTime.diff(DateTime.utc_now(), state.start_time, :millisecond)
+        })
 
       {:ok, system_metrics}
     end
@@ -627,43 +656,60 @@ defmodule PrismaticAiRouter.PerformanceTracker do
 
     # Get all model metrics
     pattern = {{:_, :_, :_}, :_}
-    matches = :ets.select(state.aggregates_table, [
-      {pattern, [{:>=, :"$1", {:const, start_time}}, {:"=<", :"$1", {:const, end_time}}], [:"$_"]}
-    ])
+
+    matches =
+      :ets.select(state.aggregates_table, [
+        {pattern, [{:>=, :"$1", {:const, start_time}}, {:"=<", :"$1", {:const, end_time}}],
+         [:"$_"]}
+      ])
 
     # Group by model
-    grouped = Enum.group_by(matches, fn {{provider, model, _timestamp}, _aggregate} ->
-      {provider, model}
-    end)
+    grouped =
+      Enum.group_by(matches, fn {{provider, model, _timestamp}, _aggregate} ->
+        {provider, model}
+      end)
 
     # Calculate scores for each model
-    scored_models = Enum.map(grouped, fn {{provider, model}, model_matches} ->
-      aggregates = Enum.map(model_matches, fn {_key, aggregate} -> aggregate end)
-      combined = combine_aggregates(aggregates)
+    scored_models =
+      Enum.map(grouped, fn {{provider, model}, model_matches} ->
+        aggregates = Enum.map(model_matches, fn {_key, aggregate} -> aggregate end)
+        combined = combine_aggregates(aggregates)
 
-      score = case sort_by do
-        :latency -> 1000.0 / max(Map.get(combined, :avg_latency_ms, 1000.0), 1.0)  # Lower latency = higher score
-        :accuracy -> Map.get(combined, :avg_accuracy, 0.0)
-        :reliability -> Map.get(combined, :success_rate, 0.0)
-        :cost_efficiency ->
-          accuracy = Map.get(combined, :avg_accuracy, 0.0)
-          cost = Map.get(combined, :avg_cost_per_request, 0.01)
-          accuracy / max(cost, 0.001)  # Higher accuracy per dollar = higher score
-        _ -> 0.0
-      end
+        score =
+          case sort_by do
+            # Lower latency = higher score
+            :latency ->
+              1000.0 / max(Map.get(combined, :avg_latency_ms, 1000.0), 1.0)
 
-      %{
-        provider: provider,
-        model: model,
-        score: score,
-        metrics: combined
-      }
-    end)
+            :accuracy ->
+              Map.get(combined, :avg_accuracy, 0.0)
+
+            :reliability ->
+              Map.get(combined, :success_rate, 0.0)
+
+            :cost_efficiency ->
+              accuracy = Map.get(combined, :avg_accuracy, 0.0)
+              cost = Map.get(combined, :avg_cost_per_request, 0.01)
+              # Higher accuracy per dollar = higher score
+              accuracy / max(cost, 0.001)
+
+            _ ->
+              0.0
+          end
+
+        %{
+          provider: provider,
+          model: model,
+          score: score,
+          metrics: combined
+        }
+      end)
 
     # Sort and limit
-    leaderboard = scored_models
-    |> Enum.sort_by(& &1.score, :desc)
-    |> Enum.take(limit)
+    leaderboard =
+      scored_models
+      |> Enum.sort_by(& &1.score, :desc)
+      |> Enum.take(limit)
 
     {:ok, leaderboard}
   end
@@ -675,20 +721,25 @@ defmodule PrismaticAiRouter.PerformanceTracker do
 
     # Get recent metrics
     pattern = {{:_, :_, :_}, :_}
-    matches = :ets.select(state.aggregates_table, [
-      {pattern, [{:>=, :"$1", {:const, start_time}}, {:"=<", :"$1", {:const, end_time}}], [:"$_"]}
-    ])
+
+    matches =
+      :ets.select(state.aggregates_table, [
+        {pattern, [{:>=, :"$1", {:const, start_time}}, {:"=<", :"$1", {:const, end_time}}],
+         [:"$_"]}
+      ])
 
     anomalies = []
 
     # Group by model and detect anomalies
-    grouped = Enum.group_by(matches, fn {{provider, model, _timestamp}, _aggregate} ->
-      {provider, model}
-    end)
+    grouped =
+      Enum.group_by(matches, fn {{provider, model, _timestamp}, _aggregate} ->
+        {provider, model}
+      end)
 
-    model_anomalies = Enum.flat_map(grouped, fn {{provider, model}, model_matches} ->
-      detect_model_anomalies(provider, model, model_matches, sensitivity)
-    end)
+    model_anomalies =
+      Enum.flat_map(grouped, fn {{provider, model}, model_matches} ->
+        detect_model_anomalies(provider, model, model_matches, sensitivity)
+      end)
 
     all_anomalies = anomalies ++ model_anomalies
 
@@ -697,7 +748,8 @@ defmodule PrismaticAiRouter.PerformanceTracker do
 
   defp detect_model_anomalies(provider, model, model_matches, sensitivity) do
     if length(model_matches) < 3 do
-      []  # Need at least 3 data points
+      # Need at least 3 data points
+      []
     else
       aggregates = Enum.map(model_matches, fn {_key, aggregate} -> aggregate end)
 
@@ -738,11 +790,12 @@ defmodule PrismaticAiRouter.PerformanceTracker do
       variance = Enum.sum(Enum.map(values, fn x -> :math.pow(x - mean, 2) end)) / length(values)
       std_dev = :math.sqrt(variance)
 
-      threshold_multiplier = case sensitivity do
-        :high -> 1.5
-        :medium -> 2.0
-        :low -> 2.5
-      end
+      threshold_multiplier =
+        case sensitivity do
+          :high -> 1.5
+          :medium -> 2.0
+          :low -> 2.5
+        end
 
       threshold = std_dev * threshold_multiplier
 
@@ -751,11 +804,12 @@ defmodule PrismaticAiRouter.PerformanceTracker do
         abs(value - mean) > threshold
       end)
       |> Enum.map(fn {value, index} ->
-        severity = cond do
-          abs(value - mean) > threshold * 2 -> :critical
-          abs(value - mean) > threshold * 1.5 -> :high
-          true -> :medium
-        end
+        severity =
+          cond do
+            abs(value - mean) > threshold * 2 -> :critical
+            abs(value - mean) > threshold * 1.5 -> :high
+            true -> :medium
+          end
 
         direction = if value > mean, do: :increase, else: :decrease
 
@@ -784,9 +838,13 @@ defmodule PrismaticAiRouter.PerformanceTracker do
       avg_latency = weighted_average(aggregates, :avg_latency_ms, :count)
       avg_accuracy = weighted_average(aggregates, :avg_accuracy, :count)
       total_cost = Enum.sum(Enum.map(aggregates, & &1.total_cost_usd))
-      total_successes = Enum.sum(Enum.map(aggregates, fn agg ->
-        trunc(agg.count * agg.success_rate)
-      end))
+
+      total_successes =
+        Enum.sum(
+          Enum.map(aggregates, fn agg ->
+            trunc(agg.count * agg.success_rate)
+          end)
+        )
 
       %{
         count: total_count,
@@ -809,9 +867,12 @@ defmodule PrismaticAiRouter.PerformanceTracker do
     if total_weight == 0 do
       0.0
     else
-      weighted_sum = Enum.sum(Enum.map(aggregates, fn agg ->
-        Map.get(agg, value_key, 0.0) * Map.get(agg, weight_key, 0)
-      end))
+      weighted_sum =
+        Enum.sum(
+          Enum.map(aggregates, fn agg ->
+            Map.get(agg, value_key, 0.0) * Map.get(agg, weight_key, 0)
+          end)
+        )
 
       weighted_sum / total_weight
     end
@@ -820,12 +881,14 @@ defmodule PrismaticAiRouter.PerformanceTracker do
   defp extract_trends(provider, model, state) do
     # Get historical data for trend analysis
     current_time = System.system_time(:millisecond)
-    week_ago = current_time - (7 * 24 * 60 * 60 * 1000)
+    week_ago = current_time - 7 * 24 * 60 * 60 * 1000
 
     pattern = {{provider, model, :_}, :_}
-    matches = :ets.select(state.aggregates_table, [
-      {pattern, [{:>=, :"$1", {:const, week_ago}}], [:"$_"]}
-    ])
+
+    matches =
+      :ets.select(state.aggregates_table, [
+        {pattern, [{:>=, :"$1", {:const, week_ago}}], [:"$_"]}
+      ])
 
     if length(matches) < 2 do
       %{trend: :insufficient_data}
@@ -852,7 +915,7 @@ defmodule PrismaticAiRouter.PerformanceTracker do
     first_avg = Enum.sum(first_half) / length(first_half)
     second_avg = Enum.sum(second_half) / length(second_half)
 
-    change_percent = ((second_avg - first_avg) / first_avg) * 100
+    change_percent = (second_avg - first_avg) / first_avg * 100
 
     cond do
       change_percent > 5 -> :improving
@@ -867,26 +930,29 @@ defmodule PrismaticAiRouter.PerformanceTracker do
     case String.split(identifier, "/", parts: 2) do
       [provider_str, model] ->
         # Safe provider atom conversion with whitelist
-        provider = case provider_str do
-          "anthropic" -> :anthropic
-          "openai" -> :openai
-          "ollama" -> :ollama
-          "openrouter" -> :openrouter
-          "huggingface" -> :huggingface
-          "cohere" -> :cohere
-          "palm" -> :palm
-          _ -> :unknown
-        end
+        provider =
+          case provider_str do
+            "anthropic" -> :anthropic
+            "openai" -> :openai
+            "ollama" -> :ollama
+            "openrouter" -> :openrouter
+            "huggingface" -> :huggingface
+            "cohere" -> :cohere
+            "palm" -> :palm
+            _ -> :unknown
+          end
+
         {provider, model}
 
       [model] ->
         # Try to infer provider from model name
-        provider = cond do
-          String.contains?(model, "claude") -> :anthropic
-          String.contains?(model, "gpt") -> :openai
-          String.contains?(model, ["qwen", "llama", "deepseek"]) -> :ollama
-          true -> :unknown
-        end
+        provider =
+          cond do
+            String.contains?(model, "claude") -> :anthropic
+            String.contains?(model, "gpt") -> :openai
+            String.contains?(model, ["qwen", "llama", "deepseek"]) -> :ollama
+            true -> :unknown
+          end
 
         {provider, model}
     end
@@ -897,16 +963,16 @@ defmodule PrismaticAiRouter.PerformanceTracker do
 
     case time_range do
       :last_hour ->
-        {current_time - (60 * 60 * 1000), current_time}
+        {current_time - 60 * 60 * 1000, current_time}
 
       :last_day ->
-        {current_time - (24 * 60 * 60 * 1000), current_time}
+        {current_time - 24 * 60 * 60 * 1000, current_time}
 
       :last_week ->
-        {current_time - (7 * 24 * 60 * 60 * 1000), current_time}
+        {current_time - 7 * 24 * 60 * 60 * 1000, current_time}
 
       _ ->
-        {current_time - (24 * 60 * 60 * 1000), current_time}
+        {current_time - 24 * 60 * 60 * 1000, current_time}
     end
   end
 

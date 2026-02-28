@@ -605,7 +605,8 @@ defmodule Mix.Tasks.Benchee.Dashboard do
         Mix.shell().error("No benchmark results found. Run benchmarks first with: mix benchee")
         System.halt(1)
 
-      path -> path
+      path ->
+        path
     end
   end
 
@@ -693,7 +694,8 @@ defmodule Mix.Tasks.Benchee.Dashboard do
       Map.has_key?(data, "timestamp") ->
         data["timestamp"]
 
-      String.contains?(file, "2024") || String.contains?(file, "2025") || String.contains?(file, "2026") ->
+      String.contains?(file, "2024") || String.contains?(file, "2025") ||
+          String.contains?(file, "2026") ->
         # Extract from filename
         case Regex.run(~r/(\d{4}-\d{2}-\d{2})/, file) do
           [_, date] -> "#{date}T00:00:00Z"
@@ -715,7 +717,8 @@ defmodule Mix.Tasks.Benchee.Dashboard do
       totalBenchmarks: total_benchmarks,
       budgetCompliance: Float.round(budget_compliance, 1),
       criticalViolations: violations,
-      appsChange: 0,  # Would calculate from historical data
+      # Would calculate from historical data
+      appsChange: 0,
       benchmarksChange: 0,
       complianceChange: 0,
       violationsChange: 0
@@ -748,8 +751,10 @@ defmodule Mix.Tasks.Benchee.Dashboard do
 
   defp calculate_budget_compliance(benchmark_results) do
     # Mock calculation - would integrate with actual budget enforcement
-    total_checks = max(length(benchmark_results) * 5, 1)  # Assume 5 checks per app
-    violations = Enum.random(0..min(total_checks, 10))  # Cap violations for demo
+    # Assume 5 checks per app
+    total_checks = max(length(benchmark_results) * 5, 1)
+    # Cap violations for demo
+    violations = Enum.random(0..min(total_checks, 10))
     compliance = (total_checks - violations) / total_checks * 100
 
     {compliance, violations}
@@ -759,12 +764,13 @@ defmodule Mix.Tasks.Benchee.Dashboard do
     charts = %{}
 
     # Performance trend chart
-    charts = if include_trends do
-      trend_data = generate_trend_data(benchmark_results, trend_days)
-      Map.put(charts, :trend, trend_data)
-    else
-      charts
-    end
+    charts =
+      if include_trends do
+        trend_data = generate_trend_data(benchmark_results, trend_days)
+        Map.put(charts, :trend, trend_data)
+      else
+        charts
+      end
 
     # Budget compliance chart
     compliance_data = generate_compliance_chart_data(benchmark_results)
@@ -773,7 +779,7 @@ defmodule Mix.Tasks.Benchee.Dashboard do
 
   defp generate_trend_data(_benchmark_results, days) do
     # Generate sample trend data
-    dates = for day <- (days-1)..0, do: Date.utc_today() |> Date.add(-day)
+    dates = for day <- (days - 1)..0, do: Date.utc_today() |> Date.add(-day)
 
     %{
       labels: dates,
@@ -898,6 +904,7 @@ defmodule Mix.Tasks.Benchee.Dashboard do
         \r
         #{content}
         """
+
         :gen_tcp.send(client, response)
 
       {:error, _} ->
@@ -907,6 +914,7 @@ defmodule Mix.Tasks.Benchee.Dashboard do
         \r
         Dashboard not found
         """
+
         :gen_tcp.send(client, error_response)
     end
 

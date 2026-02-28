@@ -166,7 +166,14 @@ defmodule PrismaticApi.Cache.ResponseCache do
   @impl true
   def init(opts) do
     # Create ETS tables
-    ensure_ets_table(@ets_table, [:set, :named_table, :public, read_concurrency: true, write_concurrency: true])
+    ensure_ets_table(@ets_table, [
+      :set,
+      :named_table,
+      :public,
+      read_concurrency: true,
+      write_concurrency: true
+    ])
+
     ensure_ets_table(@ets_meta, [:set, :named_table, :public, read_concurrency: true])
 
     config = %{
@@ -482,6 +489,7 @@ defmodule PrismaticApi.Cache.ResponseCache do
         rescue
           ArgumentError -> name
         end
+
       _ref ->
         name
     end

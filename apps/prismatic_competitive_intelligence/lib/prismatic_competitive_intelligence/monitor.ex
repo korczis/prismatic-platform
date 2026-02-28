@@ -342,7 +342,8 @@ defmodule PrismaticCompetitiveIntelligence.Monitor do
     delay =
       case type do
         :normal -> get_collection_interval(vendor)
-        :retry -> 5_000  # 5 seconds for retry
+        # 5 seconds for retry
+        :retry -> 5_000
       end
 
     Process.send_after(self(), {:collect_data, vendor}, delay)
@@ -356,22 +357,31 @@ defmodule PrismaticCompetitiveIntelligence.Monitor do
 
   defp get_collection_interval(vendor) do
     case @vendors[vendor][:monitoring_frequency] do
-      :hourly -> 3_600_000   # 1 hour
-      :daily -> 86_400_000   # 24 hours
-      _ -> 3_600_000         # Default to 1 hour
+      # 1 hour
+      :hourly -> 3_600_000
+      # 24 hours
+      :daily -> 86_400_000
+      # Default to 1 hour
+      _ -> 3_600_000
     end
   end
 
   defp update_metrics(metrics, result) do
     total = metrics.total_requests + 1
-    successful = if result == :success, do: metrics.successful_requests + 1, else: metrics.successful_requests
+
+    successful =
+      if result == :success,
+        do: metrics.successful_requests + 1,
+        else: metrics.successful_requests
+
     failed = if result == :failure, do: metrics.failed_requests + 1, else: metrics.failed_requests
 
     %{
       total_requests: total,
       successful_requests: successful,
       failed_requests: failed,
-      average_response_time: metrics.average_response_time  # Would be updated with actual timing
+      # Would be updated with actual timing
+      average_response_time: metrics.average_response_time
     }
   end
 

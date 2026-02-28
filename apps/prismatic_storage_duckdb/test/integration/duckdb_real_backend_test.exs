@@ -31,7 +31,7 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
       PrismaticStorageCore.Traits.Transactional
     ]
 
-  alias PrismaticStorage.Test.{RealBackends, StorageFactory}
+  alias PrismaticStorageDuckdb.Test.{RealBackends, StorageFactory}
   alias PrismaticStorageDuckdb
 
   @moduletag :integration

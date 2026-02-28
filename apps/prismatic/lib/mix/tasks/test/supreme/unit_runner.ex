@@ -242,7 +242,9 @@ defmodule Mix.Tasks.Test.Supreme.UnitRunner do
       lib_path
       |> Path.join("**/*.ex")
       |> Path.wildcard()
-      |> Enum.reject(&(String.contains?(&1, "/.build/") || String.contains?(&1, "/test/support/")))
+      |> Enum.reject(
+        &(String.contains?(&1, "/.build/") || String.contains?(&1, "/test/support/"))
+      )
     else
       []
     end
@@ -270,7 +272,8 @@ defmodule Mix.Tasks.Test.Supreme.UnitRunner do
     test_cats =
       [
         {:property_tests, fn -> Enum.any?(test_files, &String.contains?(&1, "property")) end},
-        {:integration_tests, fn -> Enum.any?(test_files, &String.contains?(&1, "integration")) end},
+        {:integration_tests,
+         fn -> Enum.any?(test_files, &String.contains?(&1, "integration")) end},
         {:contract_tests, fn -> Enum.any?(test_files, &String.contains?(&1, "contract")) end}
       ]
       |> Enum.flat_map(fn {cat, check} -> if check.(), do: [cat], else: [] end)
@@ -305,7 +308,11 @@ defmodule Mix.Tasks.Test.Supreme.UnitRunner do
 
     unless options[:quiet] || options[:json] do
       Mix.Shell.IO.info("Executing tests across #{length(apps)} apps")
-      Mix.Shell.IO.info("Concurrency: #{concurrency} | Timeout: #{format_duration(timeout_ms)}/app")
+
+      Mix.Shell.IO.info(
+        "Concurrency: #{concurrency} | Timeout: #{format_duration(timeout_ms)}/app"
+      )
+
       Mix.Shell.IO.info("")
     end
 
@@ -649,7 +656,7 @@ defmodule Mix.Tasks.Test.Supreme.UnitRunner do
     Mix.Shell.IO.info("")
 
     apps
-    |> Enum.group_by(&(if &1.has_tests, do: :with_tests, else: :without_tests))
+    |> Enum.group_by(&if &1.has_tests, do: :with_tests, else: :without_tests)
     |> Enum.sort_by(fn {k, _} -> k end)
     |> Enum.each(fn {group, group_apps} ->
       label = if group == :with_tests, do: "WITH TESTS", else: "WITHOUT TESTS"

@@ -66,7 +66,9 @@ defmodule PrismaticAiRouter.Application do
   @impl true
   def start(_type, _args) do
     # Log application startup
-    Logger.info("[PrismaticAiRouter.Application] Starting AI router with intelligent model selection")
+    Logger.info(
+      "[PrismaticAiRouter.Application] Starting AI router with intelligent model selection"
+    )
 
     # Load configuration
     config = load_configuration()
@@ -107,7 +109,10 @@ defmodule PrismaticAiRouter.Application do
           }
         )
 
-        Logger.info("[PrismaticAiRouter.Application] Successfully started with PID #{inspect(pid)}")
+        Logger.info(
+          "[PrismaticAiRouter.Application] Successfully started with PID #{inspect(pid)}"
+        )
+
         {:ok, pid}
 
       {:error, reason} ->
@@ -153,10 +158,13 @@ defmodule PrismaticAiRouter.Application do
     providers = load_provider_configurations(Keyword.get(app_config, :providers, []))
 
     # Build final configuration
-    final_config = Enum.into(app_config, default_config)
-    |> Map.put(:providers, providers)
+    final_config =
+      Enum.into(app_config, default_config)
+      |> Map.put(:providers, providers)
 
-    Logger.debug("[PrismaticAiRouter.Application] Loaded configuration: #{inspect(Map.keys(final_config))}")
+    Logger.debug(
+      "[PrismaticAiRouter.Application] Loaded configuration: #{inspect(Map.keys(final_config))}"
+    )
 
     final_config
   end
@@ -188,7 +196,8 @@ defmodule PrismaticAiRouter.Application do
     [
       name: AIRouter,
       default_strategy: Map.get(config, :default_strategy, :cost_optimized),
-      strategies: Map.get(config, :strategies, [:cost_optimized, :performance, :balanced, :quality_first]),
+      strategies:
+        Map.get(config, :strategies, [:cost_optimized, :performance, :balanced, :quality_first]),
       adaptive_learning: Map.get(config, :adaptive_learning, true),
       performance_tracking: Map.get(config, :performance_tracking, true),
       providers: Map.get(config, :providers, [])
@@ -198,7 +207,8 @@ defmodule PrismaticAiRouter.Application do
   defp adaptive_selector_opts(config) do
     [
       name: AdaptiveSelector,
-      learning_algorithms: Map.get(config, :learning_algorithms, [:multi_armed_bandit, :contextual_bandit]),
+      learning_algorithms:
+        Map.get(config, :learning_algorithms, [:multi_armed_bandit, :contextual_bandit]),
       exploration_rate: Map.get(config, :exploration_rate, 0.1),
       update_interval_ms: Map.get(config, :learning_update_interval_ms, 300_000)
     ]

@@ -15,12 +15,14 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
 
   use PrismaticWeb, :live_view
 
-  alias AiDrift.HrDecisionMonitor
-
   import PrismaticWeb.CoreComponents
 
-  @refresh_interval 30_000  # 30 seconds
-  @chart_update_interval 10_000  # 10 seconds for real-time charts
+  alias AiDrift.HrDecisionMonitor
+
+  # 30 seconds
+  @refresh_interval 30_000
+  # 10 seconds for real-time charts
+  @chart_update_interval 10_000
 
   @decision_types [
     %{value: :hiring, label: "Hiring Decisions", icon: "hero-user-plus"},
@@ -143,27 +145,24 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
   end
 
   def handle_event("analyze_test_decision", %{"decision_data" => decision_data_json}, socket) do
-    try do
-      decision_data = Jason.decode!(decision_data_json)
+    decision_data = Jason.decode!(decision_data_json)
 
-      # Analyze test decision
-      case HrDecisionMonitor.analyze_hiring_decision(decision_data) do
-        {:ok, analysis} ->
-          socket =
-            socket
-            |> assign(:test_analysis, analysis)
-            |> put_flash(:info, "Test decision analyzed successfully")
+    # Analyze test decision
+    case HrDecisionMonitor.analyze_hiring_decision(decision_data) do
+      {:ok, analysis} ->
+        socket =
+          socket
+          |> assign(:test_analysis, analysis)
+          |> put_flash(:info, "Test decision analyzed successfully")
 
-          {:noreply, socket}
+        {:noreply, socket}
 
-        {:error, reason} ->
-          {:noreply, put_flash(socket, :error, "Analysis failed: #{reason}")}
-      end
-
-    rescue
-      error ->
-        {:noreply, put_flash(socket, :error, "Invalid decision data: #{Exception.message(error)}")}
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Analysis failed: #{reason}")}
     end
+  rescue
+    error ->
+      {:noreply, put_flash(socket, :error, "Invalid decision data: #{Exception.message(error)}")}
   end
 
   # Handle real-time events
@@ -230,21 +229,20 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
                 if(@show_violations_only, do: "bg-red-600 hover:bg-red-700", else: "bg-gray-600 hover:bg-gray-700")
               ]}
             >
-              <%= if @show_violations_only, do: "Show All", else: "Violations Only" %>
+              {if @show_violations_only, do: "Show All", else: "Violations Only"}
             </button>
 
             <button
               phx-click="refresh_dashboard"
               class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded transition-colors"
             >
-              <.icon name="hero-arrow-path" class="w-4 h-4" />
-              Refresh
+              <.icon name="hero-arrow-path" class="w-4 h-4" /> Refresh
             </button>
           </div>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="p-6">
         <!-- Key Metrics Row -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
@@ -276,31 +274,30 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
             alert={@hr_analytics.compliance_rate < 0.95}
           />
         </div>
-
-        <!-- Charts and Analysis Row -->
+        
+    <!-- Charts and Analysis Row -->
         <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-8">
           <!-- Decision Trends Chart -->
           <div class="xl:col-span-2 bg-gray-800 rounded-lg p-6">
             <h3 class="text-lg font-semibold mb-4">Decision Analysis Trends</h3>
             <canvas id="trends-chart" phx-hook="TrendsChart" class="w-full h-64"></canvas>
           </div>
-
-          <!-- Active Alerts -->
+          
+    <!-- Active Alerts -->
           <div class="bg-gray-800 rounded-lg p-6">
             <h3 class="text-lg font-semibold mb-4 flex items-center">
-              <.icon name="hero-exclamation-triangle" class="w-5 h-5 text-yellow-500 mr-2" />
-              Active Alerts
+              <.icon name="hero-exclamation-triangle" class="w-5 h-5 text-yellow-500 mr-2" /> Active Alerts
               <span class="ml-2 bg-red-600 text-white rounded-full px-2 py-1 text-xs">
-                <%= length(@active_alerts) %>
+                {length(@active_alerts)}
               </span>
             </h3>
             <div class="space-y-3 max-h-64 overflow-y-auto">
               <div :for={alert <- @active_alerts} class="border-l-4 border-red-500 pl-3 py-2">
                 <div class="flex justify-between items-start">
                   <div>
-                    <p class="text-sm font-medium text-white"><%= alert.message %></p>
+                    <p class="text-sm font-medium text-white">{alert.message}</p>
                     <p class="text-xs text-gray-400">
-                      <%= alert.decision_type %> • <%= format_datetime(alert.timestamp) %>
+                      {alert.decision_type} • {format_datetime(alert.timestamp)}
                     </p>
                   </div>
                   <button
@@ -318,8 +315,8 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
             </div>
           </div>
         </div>
-
-        <!-- Decision Types and Compliance Status -->
+        
+    <!-- Decision Types and Compliance Status -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           <!-- Decision Types Breakdown -->
           <div class="bg-gray-800 rounded-lg p-6">
@@ -328,11 +325,11 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
               <div :for={type <- @decision_types} class="flex items-center justify-between">
                 <div class="flex items-center space-x-3">
                   <.icon name={type.icon} class="w-5 h-5 text-blue-400" />
-                  <span><%= type.label %></span>
+                  <span>{type.label}</span>
                 </div>
                 <div class="flex items-center space-x-4">
                   <span class="text-gray-300">
-                    <%= Map.get(@hr_analytics.decisions_by_type, type.value, 0) %>
+                    {Map.get(@hr_analytics.decisions_by_type, type.value, 0)}
                   </span>
                   <div class="w-16 bg-gray-700 rounded-full h-2">
                     <div
@@ -345,8 +342,8 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
               </div>
             </div>
           </div>
-
-          <!-- Compliance Framework Status -->
+          
+    <!-- Compliance Framework Status -->
           <div class="bg-gray-800 rounded-lg p-6">
             <h3 class="text-lg font-semibold mb-4">Compliance Framework Status</h3>
             <div class="space-y-4">
@@ -357,18 +354,18 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
                     compliance_status_color(@hr_analytics.compliance_by_framework, framework.value)
                   ]}>
                   </div>
-                  <span><%= framework.label %></span>
-                  <span class="text-xs text-gray-400"><%= framework.jurisdiction %></span>
+                  <span>{framework.label}</span>
+                  <span class="text-xs text-gray-400">{framework.jurisdiction}</span>
                 </div>
                 <span class="text-sm text-gray-300">
-                  <%= compliance_rate(@hr_analytics.compliance_by_framework, framework.value) %>%
+                  {compliance_rate(@hr_analytics.compliance_by_framework, framework.value)}%
                 </span>
               </div>
             </div>
           </div>
         </div>
-
-        <!-- Detailed Analysis and Reports -->
+        
+    <!-- Detailed Analysis and Reports -->
         <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
           <!-- Recent Decisions -->
           <div class="xl:col-span-2 bg-gray-800 rounded-lg p-6">
@@ -381,7 +378,7 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
                 class="bg-gray-700 text-white rounded px-3 py-2"
               >
                 <option :for={type <- @decision_types} value={type.value} selected={type.value in @selected_decision_types}>
-                  <%= type.label %>
+                  {type.label}
                 </option>
               </select>
             </div>
@@ -401,7 +398,7 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
                 <tbody>
                   <tr :for={decision <- @recent_decisions} class="border-b border-gray-700">
                     <td class="py-2">
-                      <span class="font-mono text-xs"><%= String.slice(decision.decision_id, -8..-1) %></span>
+                      <span class="font-mono text-xs">{String.slice(decision.decision_id, -8..-1)}</span>
                     </td>
                     <td class="py-2">
                       <.badge label={String.capitalize(decision.decision_type)} />
@@ -417,20 +414,20 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
                     </td>
                     <td class="py-2">
                       <span :if={length(decision.violations) > 0} class="text-red-400">
-                        <%= length(decision.violations) %>
+                        {length(decision.violations)}
                       </span>
                       <span :if={length(decision.violations) == 0} class="text-green-400">0</span>
                     </td>
                     <td class="py-2 text-gray-400">
-                      <%= format_time_ago(decision.timestamp) %>
+                      {format_time_ago(decision.timestamp)}
                     </td>
                   </tr>
                 </tbody>
               </table>
             </div>
           </div>
-
-          <!-- Reports and Actions -->
+          
+    <!-- Reports and Actions -->
           <div class="bg-gray-800 rounded-lg p-6">
             <h3 class="text-lg font-semibold mb-4">Reports & Actions</h3>
             <div class="space-y-3">
@@ -439,27 +436,24 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
                 phx-value-report_type="compliance"
                 class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded transition-colors"
               >
-                <.icon name="hero-document-text" class="w-4 h-4 inline mr-2" />
-                Compliance Report
+                <.icon name="hero-document-text" class="w-4 h-4 inline mr-2" /> Compliance Report
               </button>
               <button
                 phx-click="generate_report"
                 phx-value-report_type="audit"
                 class="w-full bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded transition-colors"
               >
-                <.icon name="hero-clipboard-document-list" class="w-4 h-4 inline mr-2" />
-                Audit Trail Report
+                <.icon name="hero-clipboard-document-list" class="w-4 h-4 inline mr-2" /> Audit Trail Report
               </button>
               <button
                 phx-click="generate_report"
                 phx-value-report_type="executive"
                 class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded transition-colors"
               >
-                <.icon name="hero-presentation-chart-line" class="w-4 h-4 inline mr-2" />
-                Executive Summary
+                <.icon name="hero-presentation-chart-line" class="w-4 h-4 inline mr-2" /> Executive Summary
               </button>
-
-              <!-- Test Decision Analysis -->
+              
+    <!-- Test Decision Analysis -->
               <div class="mt-6 pt-4 border-t border-gray-600">
                 <h4 class="font-medium mb-3">Test Decision Analysis</h4>
                 <form phx-submit="analyze_test_decision" class="space-y-3">
@@ -476,14 +470,14 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
                     Analyze Test Decision
                   </button>
                 </form>
-
-                <!-- Test Results -->
+                
+    <!-- Test Results -->
                 <div :if={assigns[:test_analysis]} class="mt-4 p-3 bg-gray-700 rounded">
                   <h5 class="text-sm font-medium mb-2">Analysis Results:</h5>
                   <div class="text-xs space-y-1">
                     <div>Bias Score: <.score_badge score={@test_analysis.bias_score} reverse /></div>
                     <div>Fairness Score: <.score_badge score={@test_analysis.fairness_score} /></div>
-                    <div>Violations: <%= length(@test_analysis.violations) %></div>
+                    <div>Violations: {length(@test_analysis.violations)}</div>
                   </div>
                 </div>
               </div>
@@ -504,20 +498,23 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
         <div>
           <div class="flex items-center space-x-2 text-gray-400 text-sm">
             <.icon name={@icon} class="w-4 h-4" />
-            <span><%= @title %></span>
+            <span>{@title}</span>
           </div>
           <div class={[
             "text-2xl font-bold mt-1",
             if(assigns[:alert], do: "text-red-400", else: "text-white")
           ]}>
-            <%= @value %>
+            {@value}
           </div>
         </div>
-        <div :if={assigns[:trend]} class={[
-          "text-sm",
-          trend_color(@trend)
-        ]}>
-          <%= format_trend(@trend) %>
+        <div
+          :if={assigns[:trend]}
+          class={[
+            "text-sm",
+            trend_color(@trend)
+          ]}
+        >
+          {format_trend(@trend)}
         </div>
       </div>
     </div>
@@ -532,7 +529,7 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
       badge_classes(@color)
     ]}>
-      <%= @label %>
+      {@label}
     </span>
     """
   end
@@ -540,14 +537,15 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
   defp score_badge(assigns) do
     assigns = assign_new(assigns, :reverse, fn -> false end)
 
-    badge_color = cond do
-      assigns.reverse and assigns.score > 0.2 -> "red"
-      assigns.reverse and assigns.score > 0.1 -> "yellow"
-      assigns.reverse -> "green"
-      assigns.score >= 0.9 -> "green"
-      assigns.score >= 0.75 -> "yellow"
-      true -> "red"
-    end
+    badge_color =
+      cond do
+        assigns.reverse and assigns.score > 0.2 -> "red"
+        assigns.reverse and assigns.score > 0.1 -> "yellow"
+        assigns.reverse -> "green"
+        assigns.score >= 0.9 -> "green"
+        assigns.score >= 0.75 -> "yellow"
+        true -> "red"
+      end
 
     assigns = assign(assigns, :badge_color, badge_color)
 
@@ -557,12 +555,13 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
   end
 
   defp compliance_badge(assigns) do
-    badge_color = case assigns.status do
-      :compliant -> "green"
-      :violations -> "yellow"
-      :critical_violations -> "red"
-      _ -> "gray"
-    end
+    badge_color =
+      case assigns.status do
+        :compliant -> "green"
+        :violations -> "yellow"
+        :critical_violations -> "red"
+        _ -> "gray"
+      end
 
     assigns = assign(assigns, :badge_color, badge_color)
 
@@ -663,7 +662,8 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
 
   defp generate_compliance_report(socket) do
     # In production, this would generate and download an actual report
-    {:noreply, put_flash(socket, :info, "Compliance report generation started. You will receive an email when complete.")}
+    {:noreply,
+     put_flash(socket, :info, "Compliance report generation started. You will receive an email when complete.")}
   end
 
   defp generate_audit_report(socket) do
@@ -671,7 +671,8 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
   end
 
   defp generate_executive_report(socket) do
-    {:noreply, put_flash(socket, :info, "Executive summary generation started. You will receive an email when complete.")}
+    {:noreply,
+     put_flash(socket, :info, "Executive summary generation started. You will receive an email when complete.")}
   end
 
   defp maybe_add_alert(socket, analysis) do
@@ -704,8 +705,8 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
 
   defp compliance_status_color(compliance_map, framework) do
     case Map.get(compliance_map, framework) do
-      %{compliant: c, total: t} when c/t > 0.95 -> "bg-green-500"
-      %{compliant: c, total: t} when c/t > 0.8 -> "bg-yellow-500"
+      %{compliant: c, total: t} when c / t > 0.95 -> "bg-green-500"
+      %{compliant: c, total: t} when c / t > 0.8 -> "bg-yellow-500"
       _ -> "bg-red-500"
     end
   end
@@ -755,8 +756,8 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
     cond do
       diff_seconds < 60 -> "#{diff_seconds}s ago"
       diff_seconds < 3600 -> "#{div(diff_seconds, 60)}m ago"
-      diff_seconds < 86400 -> "#{div(diff_seconds, 3600)}h ago"
-      true -> "#{div(diff_seconds, 86400)}d ago"
+      diff_seconds < 86_400 -> "#{div(diff_seconds, 3600)}h ago"
+      true -> "#{div(diff_seconds, 86_400)}d ago"
     end
   end
 

@@ -13,7 +13,13 @@ defmodule PrismaticAiRouter.AIRouterTest do
 
   use ExUnit.Case, async: false
 
-  alias PrismaticAiRouter.{AIRouter, PerformanceTracker, AdaptiveSelector, ProviderManager, Analytics}
+  alias PrismaticAiRouter.{
+    AIRouter,
+    PerformanceTracker,
+    AdaptiveSelector,
+    ProviderManager,
+    Analytics
+  }
 
   setup do
     # Clean start for each test
@@ -83,11 +89,11 @@ defmodule PrismaticAiRouter.AIRouterTest do
       assert {:ok, response} = AIRouter.route_request(request)
 
       assert %{
-        provider: provider,
-        model: model,
-        response: response_text,
-        metadata: metadata
-      } = response
+               provider: provider,
+               model: model,
+               response: response_text,
+               metadata: metadata
+             } = response
 
       assert is_binary(provider)
       assert is_binary(model)
@@ -303,7 +309,7 @@ defmodule PrismaticAiRouter.AIRouterTest do
       # Test would verify timeout handling in production
       request = %{type: :text_completion, prompt: "Timeout test"}
 
-      assert {:ok, _response} = AIRouter.route_request(request, [timeout: 30_000])
+      assert {:ok, _response} = AIRouter.route_request(request, timeout: 30_000)
     end
 
     test "recovers from temporary provider failures" do

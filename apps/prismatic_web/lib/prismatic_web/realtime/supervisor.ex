@@ -31,6 +31,7 @@ defmodule PrismaticWeb.Realtime.Supervisor do
   """
 
   use Supervisor
+
   require Logger
 
   @name __MODULE__
@@ -111,6 +112,7 @@ defmodule PrismaticWeb.Realtime.Supervisor do
           child_id: child_id,
           reason: reason
         )
+
         error
     end
   end
@@ -140,6 +142,7 @@ defmodule PrismaticWeb.Realtime.Supervisor do
 
           # Wait for shutdown with timeout
           ref = Process.monitor(pid)
+
           receive do
             {:DOWN, ^ref, :process, ^pid, _reason} ->
               Logger.info("[Realtime.Supervisor] Child shutdown complete", child_id: child_id)
@@ -148,6 +151,7 @@ defmodule PrismaticWeb.Realtime.Supervisor do
               Logger.warning("[Realtime.Supervisor] Child shutdown timeout, force killing",
                 child_id: child_id
               )
+
               Process.exit(pid, :kill)
           end
 
@@ -165,48 +169,48 @@ defmodule PrismaticWeb.Realtime.Supervisor do
   """
   @spec health_check() :: %{status: atom(), details: map()}
   def health_check do
-    try do
-      children = Supervisor.which_children(@name)
-      running_count = count_running_children(children)
-      total_count = length(children)
+    children = Supervisor.which_children(@name)
+    running_count = count_running_children(children)
+    total_count = length(children)
 
-      # Check if critical components are running
-      critical_components = [:state_sync, :websocket_coordinator]
-      critical_running = Enum.all?(critical_components, fn component ->
+    # Check if critical components are running
+    critical_components = [:state_sync, :websocket_coordinator]
+
+    critical_running =
+      Enum.all?(critical_components, fn component ->
         case Enum.find(children, fn {id, _pid, _type, _modules} -> id == component end) do
           {_id, pid, _type, _modules} when is_pid(pid) -> Process.alive?(pid)
           _ -> false
         end
       end)
 
-      status = if critical_running and running_count == total_count do
+    status =
+      if critical_running and running_count == total_count do
         :healthy
       else
         :degraded
       end
 
+    %{
+      status: status,
+      details: %{
+        children_running: running_count,
+        children_total: total_count,
+        critical_components_ok: critical_running,
+        uptime_seconds: get_supervisor_uptime(),
+        restart_count: get_restart_count()
+      }
+    }
+  rescue
+    error ->
+      Logger.error("[Realtime.Supervisor] Health check failed", error: inspect(error))
+
       %{
-        status: status,
+        status: :unhealthy,
         details: %{
-          children_running: running_count,
-          children_total: total_count,
-          critical_components_ok: critical_running,
-          uptime_seconds: get_supervisor_uptime(),
-          restart_count: get_restart_count()
+          error: inspect(error)
         }
       }
-
-    rescue
-      error ->
-        Logger.error("[Realtime.Supervisor] Health check failed", error: inspect(error))
-
-        %{
-          status: :unhealthy,
-          details: %{
-            error: inspect(error)
-          }
-        }
-    end
   end
 
   # ============================================================================
@@ -256,18 +260,21 @@ defmodule PrismaticWeb.Realtime.Supervisor do
 
   @spec format_child_status({term(), pid() | :undefined, atom(), [module()] | :dynamic}) :: map()
   defp format_child_status({id, pid, type, modules}) do
-    status = case pid do
-      pid when is_pid(pid) ->
-        if Process.alive?(pid) do
-          :running
-        else
-          :dead
-        end
-      :undefined ->
-        :not_started
-      _ ->
-        :unknown
-    end
+    status =
+      case pid do
+        pid when is_pid(pid) ->
+          if Process.alive?(pid) do
+            :running
+          else
+            :dead
+          end
+
+        :undefined ->
+          :not_started
+
+        _ ->
+          :unknown
+      end
 
     %{
       id: id,

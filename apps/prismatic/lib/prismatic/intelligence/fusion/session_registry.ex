@@ -41,9 +41,12 @@ defmodule Prismatic.Intelligence.Fusion.SessionRegistry do
 
   # Configuration
   @ets_table :intelligence_fusion_sessions
-  @default_session_timeout_ms 30 * 60 * 1000  # 30 minutes
-  @default_cleanup_interval_ms 5 * 60 * 1000   # 5 minutes
-  @default_retention_period_ms 24 * 60 * 60 * 1000  # 24 hours
+  # 30 minutes
+  @default_session_timeout_ms 30 * 60 * 1000
+  # 5 minutes
+  @default_cleanup_interval_ms 5 * 60 * 1000
+  # 24 hours
+  @default_retention_period_ms 24 * 60 * 60 * 1000
   @max_sessions_per_user 10
 
   defstruct [
@@ -61,20 +64,20 @@ defmodule Prismatic.Intelligence.Fusion.SessionRegistry do
   @type entity_type :: :email | :domain | :ip | :ico | :phone | :person
 
   @type session_query :: %{
-    user_id: String.t() | nil,
-    entity_type: entity_type() | nil,
-    status: session_status() | nil,
-    workflow_type: atom() | nil,
-    created_after: DateTime.t() | nil,
-    created_before: DateTime.t() | nil
-  }
+          user_id: String.t() | nil,
+          entity_type: entity_type() | nil,
+          status: session_status() | nil,
+          workflow_type: atom() | nil,
+          created_after: DateTime.t() | nil,
+          created_before: DateTime.t() | nil
+        }
 
   @type registry_config :: %{
-    persistence_mode: persistence_mode(),
-    session_timeout_ms: pos_integer(),
-    cleanup_interval_ms: pos_integer(),
-    retention_period_ms: pos_integer()
-  }
+          persistence_mode: persistence_mode(),
+          session_timeout_ms: pos_integer(),
+          cleanup_interval_ms: pos_integer(),
+          retention_period_ms: pos_integer()
+        }
 
   # ============================================================================
   # Public API
@@ -304,13 +307,14 @@ defmodule Prismatic.Intelligence.Fusion.SessionRegistry do
     retention_period_ms = Keyword.get(opts, :retention_period_ms, @default_retention_period_ms)
 
     # Create ETS table
-    ets_table_ref = :ets.new(@ets_table, [
-      :set,
-      :named_table,
-      :public,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    ets_table_ref =
+      :ets.new(@ets_table, [
+        :set,
+        :named_table,
+        :public,
+        read_concurrency: true,
+        write_concurrency: true
+      ])
 
     # Schedule periodic cleanup
     cleanup_timer = Process.send_after(self(), :cleanup_expired_sessions, cleanup_interval_ms)
@@ -358,7 +362,10 @@ defmodule Prismatic.Intelligence.Fusion.SessionRegistry do
             {:reply, :ok, state}
 
           {:error, :session_limit_exceeded} ->
-            Logger.warning("[SessionRegistry] User #{session_data.user_id} exceeded session limit")
+            Logger.warning(
+              "[SessionRegistry] User #{session_data.user_id} exceeded session limit"
+            )
+
             {:reply, {:error, :session_limit_exceeded}, state}
         end
 
@@ -376,9 +383,11 @@ defmodule Prismatic.Intelligence.Fusion.SessionRegistry do
 
       [{_id, current_data, _timestamp}] ->
         timestamp = DateTime.utc_now()
-        merged_data = Map.merge(current_data, updated_data)
-        |> Map.put(:updated_at, timestamp)
-        |> Map.put(:last_accessed_at, timestamp)
+
+        merged_data =
+          Map.merge(current_data, updated_data)
+          |> Map.put(:updated_at, timestamp)
+          |> Map.put(:last_accessed_at, timestamp)
 
         # Update ETS
         :ets.insert(@ets_table, {session_id, merged_data, timestamp})
@@ -435,22 +444,24 @@ defmodule Prismatic.Intelligence.Fusion.SessionRegistry do
     offset = Keyword.get(opts, :offset, 0)
 
     # Get all sessions and filter
-    sessions = :ets.tab2list(@ets_table)
-    |> Enum.map(fn {_id, session_data, _timestamp} -> session_data end)
-    |> filter_sessions(query)
-    |> sort_sessions()
-    |> Enum.drop(offset)
-    |> Enum.take(limit)
+    sessions =
+      :ets.tab2list(@ets_table)
+      |> Enum.map(fn {_id, session_data, _timestamp} -> session_data end)
+      |> filter_sessions(query)
+      |> sort_sessions()
+      |> Enum.drop(offset)
+      |> Enum.take(limit)
 
     {:reply, {:ok, sessions}, state}
   end
 
   @impl true
   def handle_call({:count_sessions, query}, _from, state) do
-    count = :ets.tab2list(@ets_table)
-    |> Enum.map(fn {_id, session_data, _timestamp} -> session_data end)
-    |> filter_sessions(query)
-    |> length()
+    count =
+      :ets.tab2list(@ets_table)
+      |> Enum.map(fn {_id, session_data, _timestamp} -> session_data end)
+      |> filter_sessions(query)
+      |> length()
 
     {:reply, {:ok, count}, state}
   end
@@ -459,15 +470,17 @@ defmodule Prismatic.Intelligence.Fusion.SessionRegistry do
   def handle_call(:get_registry_stats, _from, state) do
     total_sessions = :ets.info(@ets_table, :size)
 
-    sessions_by_status = :ets.tab2list(@ets_table)
-    |> Enum.map(fn {_id, session_data, _timestamp} -> session_data.status end)
-    |> Enum.group_by(& &1)
-    |> Map.new(fn {status, sessions} -> {status, length(sessions)} end)
+    sessions_by_status =
+      :ets.tab2list(@ets_table)
+      |> Enum.map(fn {_id, session_data, _timestamp} -> session_data.status end)
+      |> Enum.group_by(& &1)
+      |> Map.new(fn {status, sessions} -> {status, length(sessions)} end)
 
-    sessions_by_entity_type = :ets.tab2list(@ets_table)
-    |> Enum.map(fn {_id, session_data, _timestamp} -> session_data.entity_type end)
-    |> Enum.group_by(& &1)
-    |> Map.new(fn {type, sessions} -> {type, length(sessions)} end)
+    sessions_by_entity_type =
+      :ets.tab2list(@ets_table)
+      |> Enum.map(fn {_id, session_data, _timestamp} -> session_data.entity_type end)
+      |> Enum.group_by(& &1)
+      |> Map.new(fn {type, sessions} -> {type, length(sessions)} end)
 
     memory_usage = :ets.info(@ets_table, :memory) * :erlang.system_info(:wordsize)
 
@@ -492,11 +505,12 @@ defmodule Prismatic.Intelligence.Fusion.SessionRegistry do
 
   @impl true
   def handle_call(:get_active_sessions_by_user, _from, state) do
-    user_counts = :ets.tab2list(@ets_table)
-    |> Enum.filter(fn {_id, session_data, _timestamp} -> session_data.status == :active end)
-    |> Enum.map(fn {_id, session_data, _timestamp} -> session_data.user_id end)
-    |> Enum.group_by(& &1)
-    |> Map.new(fn {user_id, sessions} -> {user_id, length(sessions)} end)
+    user_counts =
+      :ets.tab2list(@ets_table)
+      |> Enum.filter(fn {_id, session_data, _timestamp} -> session_data.status == :active end)
+      |> Enum.map(fn {_id, session_data, _timestamp} -> session_data.user_id end)
+      |> Enum.group_by(& &1)
+      |> Map.new(fn {user_id, sessions} -> {user_id, length(sessions)} end)
 
     {:reply, {:ok, user_counts}, state}
   end
@@ -512,7 +526,8 @@ defmodule Prismatic.Intelligence.Fusion.SessionRegistry do
     end
 
     # Schedule next cleanup
-    cleanup_timer = Process.send_after(self(), :cleanup_expired_sessions, state.cleanup_interval_ms)
+    cleanup_timer =
+      Process.send_after(self(), :cleanup_expired_sessions, state.cleanup_interval_ms)
 
     {:noreply, %{state | cleanup_timer: cleanup_timer}}
   end
@@ -546,14 +561,20 @@ defmodule Prismatic.Intelligence.Fusion.SessionRegistry do
 
   defp validate_session_data(session_data) do
     required_fields = [
-      :session_id, :user_id, :target_entity, :entity_type,
-      :status, :workflow_state, :created_at, :updated_at
+      :session_id,
+      :user_id,
+      :target_entity,
+      :entity_type,
+      :status,
+      :workflow_state,
+      :created_at,
+      :updated_at
     ]
 
     case Enum.find(required_fields, &(!Map.has_key?(session_data, &1))) do
       nil ->
         if valid_session_status?(session_data.status) and
-           valid_entity_type?(session_data.entity_type) do
+             valid_entity_type?(session_data.entity_type) do
           :ok
         else
           {:error, :invalid_enum_values}
@@ -573,10 +594,11 @@ defmodule Prismatic.Intelligence.Fusion.SessionRegistry do
   end
 
   defp check_user_session_limit(user_id) do
-    active_count = :ets.tab2list(@ets_table)
-    |> Enum.count(fn {_id, session_data, _timestamp} ->
-      session_data.user_id == user_id and session_data.status == :active
-    end)
+    active_count =
+      :ets.tab2list(@ets_table)
+      |> Enum.count(fn {_id, session_data, _timestamp} ->
+        session_data.user_id == user_id and session_data.status == :active
+      end)
 
     if active_count >= @max_sessions_per_user do
       {:error, :session_limit_exceeded}
@@ -588,42 +610,51 @@ defmodule Prismatic.Intelligence.Fusion.SessionRegistry do
   defp filter_sessions(sessions, query) do
     Enum.filter(sessions, fn session ->
       match_user_id?(session, query) and
-      match_entity_type?(session, query) and
-      match_status?(session, query) and
-      match_workflow_type?(session, query) and
-      match_created_after?(session, query) and
-      match_created_before?(session, query)
+        match_entity_type?(session, query) and
+        match_status?(session, query) and
+        match_workflow_type?(session, query) and
+        match_created_after?(session, query) and
+        match_created_before?(session, query)
     end)
   end
 
   defp match_user_id?(session, %{user_id: user_id}) when not is_nil(user_id) do
     session.user_id == user_id
   end
+
   defp match_user_id?(_session, _query), do: true
 
   defp match_entity_type?(session, %{entity_type: entity_type}) when not is_nil(entity_type) do
     session.entity_type == entity_type
   end
+
   defp match_entity_type?(_session, _query), do: true
 
   defp match_status?(session, %{status: status}) when not is_nil(status) do
     session.status == status
   end
+
   defp match_status?(_session, _query), do: true
 
-  defp match_workflow_type?(session, %{workflow_type: workflow_type}) when not is_nil(workflow_type) do
+  defp match_workflow_type?(session, %{workflow_type: workflow_type})
+       when not is_nil(workflow_type) do
     session.workflow_type == workflow_type
   end
+
   defp match_workflow_type?(_session, _query), do: true
 
-  defp match_created_after?(session, %{created_after: created_after}) when not is_nil(created_after) do
+  defp match_created_after?(session, %{created_after: created_after})
+       when not is_nil(created_after) do
     DateTime.compare(session.created_at, created_after) in [:gt, :eq]
   end
+
   defp match_created_after?(_session, _query), do: true
 
-  defp match_created_before?(session, %{created_before: created_before}) when not is_nil(created_before) do
+  defp match_created_before?(session, %{created_before: created_before})
+       when not is_nil(created_before) do
     DateTime.compare(session.created_at, created_before) in [:lt, :eq]
   end
+
   defp match_created_before?(_session, _query), do: true
 
   defp sort_sessions(sessions) do
@@ -635,10 +666,11 @@ defmodule Prismatic.Intelligence.Fusion.SessionRegistry do
     timeout_threshold = DateTime.add(current_time, -state.session_timeout_ms, :millisecond)
     retention_threshold = DateTime.add(current_time, -state.retention_period_ms, :millisecond)
 
-    expired_sessions = :ets.tab2list(@ets_table)
-    |> Enum.filter(fn {_id, session_data, last_access} ->
-      is_session_expired?(session_data, last_access, timeout_threshold, retention_threshold)
-    end)
+    expired_sessions =
+      :ets.tab2list(@ets_table)
+      |> Enum.filter(fn {_id, session_data, last_access} ->
+        is_session_expired?(session_data, last_access, timeout_threshold, retention_threshold)
+      end)
 
     # Remove expired sessions
     for {session_id, _session_data, _timestamp} <- expired_sessions do

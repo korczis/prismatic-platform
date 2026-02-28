@@ -10,10 +10,11 @@ defmodule Prismatic.Memory.DecayTest do
   describe "apply_decay/2" do
     test "applies time-based decay to a memory" do
       # Create test memory with known score
-      {:ok, memory} = create_test_memory(%{
-        score: 1.0,
-        updated_at: DateTime.utc_now() |> DateTime.add(-24, :hour) |> DateTime.truncate(:second)
-      })
+      {:ok, memory} =
+        create_test_memory(%{
+          score: 1.0,
+          updated_at: DateTime.utc_now() |> DateTime.add(-24, :hour) |> DateTime.truncate(:second)
+        })
 
       # Apply decay
       {:ok, result} = Decay.apply_decay(memory.id)
@@ -27,10 +28,11 @@ defmodule Prismatic.Memory.DecayTest do
 
     test "purges memory below minimum threshold" do
       # Create memory with very low score
-      {:ok, memory} = create_test_memory(%{
-        score: 0.05,
-        updated_at: DateTime.utc_now() |> DateTime.add(-48, :hour) |> DateTime.truncate(:second)
-      })
+      {:ok, memory} =
+        create_test_memory(%{
+          score: 0.05,
+          updated_at: DateTime.utc_now() |> DateTime.add(-48, :hour) |> DateTime.truncate(:second)
+        })
 
       # Apply decay with low threshold
       {:ok, result} = Decay.apply_decay(memory.id, min_score: 0.1)
@@ -45,11 +47,12 @@ defmodule Prismatic.Memory.DecayTest do
 
     test "applies access frequency boost" do
       # Create memory with high access count
-      {:ok, memory} = create_test_memory(%{
-        score: 0.8,
-        metadata: %{"access_count" => 50},
-        updated_at: DateTime.utc_now() |> DateTime.add(-12, :hour) |> DateTime.truncate(:second)
-      })
+      {:ok, memory} =
+        create_test_memory(%{
+          score: 0.8,
+          metadata: %{"access_count" => 50},
+          updated_at: DateTime.utc_now() |> DateTime.add(-12, :hour) |> DateTime.truncate(:second)
+        })
 
       {:ok, result} = Decay.apply_decay(memory.id)
 
@@ -60,16 +63,18 @@ defmodule Prismatic.Memory.DecayTest do
 
     test "applies agent importance weighting" do
       # Create memory for high-importance agent
-      {:ok, memory} = create_test_memory(%{
-        score: 0.7,
-        metadata: %{"agent_priority" => "critical"},
-        updated_at: DateTime.utc_now() |> DateTime.add(-24, :hour) |> DateTime.truncate(:second)
-      })
+      {:ok, memory} =
+        create_test_memory(%{
+          score: 0.7,
+          metadata: %{"agent_priority" => "critical"},
+          updated_at: DateTime.utc_now() |> DateTime.add(-24, :hour) |> DateTime.truncate(:second)
+        })
 
       {:ok, result} = Decay.apply_decay(memory.id)
 
       # Importance factor should help preserve the memory
-      assert result.factors.importance == 1.0  # Critical importance = no decay penalty
+      # Critical importance = no decay penalty
+      assert result.factors.importance == 1.0
     end
 
     test "dry run mode returns calculation without applying changes" do
@@ -93,11 +98,12 @@ defmodule Prismatic.Memory.DecayTest do
     test "handles custom decay factors" do
       {:ok, memory} = create_test_memory(%{score: 0.8})
 
-      {:ok, result} = Decay.apply_decay(memory.id,
-        time_factor: 0.9,
-        access_factor: 0.95,
-        importance_factor: 0.85
-      )
+      {:ok, result} =
+        Decay.apply_decay(memory.id,
+          time_factor: 0.9,
+          access_factor: 0.95,
+          importance_factor: 0.85
+        )
 
       assert result.factors.time == 0.9
       assert result.factors.access == 0.95
@@ -108,14 +114,18 @@ defmodule Prismatic.Memory.DecayTest do
   describe "apply_bulk_decay/2" do
     test "processes multiple memories efficiently" do
       # Create multiple test memories
-      memories = for i <- 1..10 do
-        {:ok, memory} = create_test_memory(%{
-          score: 0.5 + (i * 0.05),
-          agent_id: "agent-#{i}",
-          updated_at: DateTime.utc_now() |> DateTime.add(-i, :hour) |> DateTime.truncate(:second)
-        })
-        memory
-      end
+      memories =
+        for i <- 1..10 do
+          {:ok, memory} =
+            create_test_memory(%{
+              score: 0.5 + i * 0.05,
+              agent_id: "agent-#{i}",
+              updated_at:
+                DateTime.utc_now() |> DateTime.add(-i, :hour) |> DateTime.truncate(:second)
+            })
+
+          memory
+        end
 
       memory_ids = Enum.map(memories, & &1.id)
 
@@ -129,10 +139,11 @@ defmodule Prismatic.Memory.DecayTest do
     end
 
     test "handles batch processing with custom batch size" do
-      memories = for i <- 1..25 do
-        {:ok, memory} = create_test_memory(%{agent_id: "agent-#{i}"})
-        memory
-      end
+      memories =
+        for i <- 1..25 do
+          {:ok, memory} = create_test_memory(%{agent_id: "agent-#{i}"})
+          memory
+        end
 
       memory_ids = Enum.map(memories, & &1.id)
 
@@ -143,10 +154,11 @@ defmodule Prismatic.Memory.DecayTest do
     end
 
     test "handles parallel vs sequential processing" do
-      memories = for i <- 1..6 do
-        {:ok, memory} = create_test_memory(%{agent_id: "agent-#{i}"})
-        memory
-      end
+      memories =
+        for i <- 1..6 do
+          {:ok, memory} = create_test_memory(%{agent_id: "agent-#{i}"})
+          memory
+        end
 
       memory_ids = Enum.map(memories, & &1.id)
 
@@ -154,7 +166,8 @@ defmodule Prismatic.Memory.DecayTest do
       {:ok, parallel_result} = Decay.apply_bulk_decay(memory_ids, parallel: true, batch_size: 3)
 
       # Test sequential processing
-      {:ok, sequential_result} = Decay.apply_bulk_decay(memory_ids, parallel: false, batch_size: 3)
+      {:ok, sequential_result} =
+        Decay.apply_bulk_decay(memory_ids, parallel: false, batch_size: 3)
 
       assert parallel_result.total == sequential_result.total
     end
@@ -168,7 +181,7 @@ defmodule Prismatic.Memory.DecayTest do
       for i <- 1..5 do
         create_test_memory(%{
           agent_id: agent_id,
-          score: 0.5 + (i * 0.1),
+          score: 0.5 + i * 0.1,
           updated_at: DateTime.utc_now() |> DateTime.add(-i, :hour) |> DateTime.truncate(:second)
         })
       end
@@ -181,22 +194,25 @@ defmodule Prismatic.Memory.DecayTest do
       {:ok, result} = Decay.apply_agent_decay(agent_id)
 
       assert result.agent_id == agent_id
-      assert result.total == 5  # Only agent's memories processed
+      # Only agent's memories processed
+      assert result.total == 5
     end
   end
 
   describe "purge_low_score_memories/1" do
     test "purges memories below score threshold" do
       # Create memories with various scores
-      low_score_memories = for i <- 1..3 do
-        {:ok, memory} = create_test_memory(%{score: 0.05})
-        memory
-      end
+      low_score_memories =
+        for i <- 1..3 do
+          {:ok, memory} = create_test_memory(%{score: 0.05})
+          memory
+        end
 
-      high_score_memories = for i <- 1..3 do
-        {:ok, memory} = create_test_memory(%{score: 0.8})
-        memory
-      end
+      high_score_memories =
+        for i <- 1..3 do
+          {:ok, memory} = create_test_memory(%{score: 0.8})
+          memory
+        end
 
       {:ok, result} = Decay.purge_low_score_memories(threshold: 0.1)
 
@@ -231,22 +247,26 @@ defmodule Prismatic.Memory.DecayTest do
 
     test "respects age threshold" do
       # Create old low-score memory
-      {:ok, old_memory} = create_test_memory(%{
-        score: 0.05,
-        inserted_at: DateTime.utc_now() |> DateTime.add(-400, :day) |> DateTime.truncate(:second),
-        updated_at: DateTime.utc_now() |> DateTime.add(-400, :day) |> DateTime.truncate(:second)
-      })
+      {:ok, old_memory} =
+        create_test_memory(%{
+          score: 0.05,
+          inserted_at:
+            DateTime.utc_now() |> DateTime.add(-400, :day) |> DateTime.truncate(:second),
+          updated_at: DateTime.utc_now() |> DateTime.add(-400, :day) |> DateTime.truncate(:second)
+        })
 
       # Create recent low-score memory
-      {:ok, recent_memory} = create_test_memory(%{
-        score: 0.05,
-        inserted_at: DateTime.utc_now() |> DateTime.truncate(:second),
-        updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
-      })
+      {:ok, recent_memory} =
+        create_test_memory(%{
+          score: 0.05,
+          inserted_at: DateTime.utc_now() |> DateTime.truncate(:second),
+          updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        })
 
       {:ok, result} = Decay.purge_low_score_memories(threshold: 0.1, max_age_days: 365)
 
-      assert result.purged == 1  # Only old memory
+      # Only old memory
+      assert result.purged == 1
 
       # Verify old memory deleted, recent memory preserved
       refute Repo.get(Memory, old_memory.id)
@@ -294,11 +314,16 @@ defmodule Prismatic.Memory.DecayTest do
 
     test "calculates score distribution correctly" do
       # Create memories in different score ranges
-      create_test_memory(%{score: 0.1})  # very_low
-      create_test_memory(%{score: 0.3})  # low
-      create_test_memory(%{score: 0.5})  # medium
-      create_test_memory(%{score: 0.7})  # high
-      create_test_memory(%{score: 0.9})  # very_high
+      # very_low
+      create_test_memory(%{score: 0.1})
+      # low
+      create_test_memory(%{score: 0.3})
+      # medium
+      create_test_memory(%{score: 0.5})
+      # high
+      create_test_memory(%{score: 0.7})
+      # very_high
+      create_test_memory(%{score: 0.9})
 
       {:ok, stats} = Decay.get_statistics()
 
@@ -313,11 +338,13 @@ defmodule Prismatic.Memory.DecayTest do
     test "calculates health metrics" do
       # Create mix of healthy and problematic memories
       for i <- 1..5 do
-        create_test_memory(%{score: 0.8})  # healthy
+        # healthy
+        create_test_memory(%{score: 0.8})
       end
 
       for i <- 1..2 do
-        create_test_memory(%{score: 0.05})  # problematic
+        # problematic
+        create_test_memory(%{score: 0.05})
       end
 
       {:ok, stats} = Decay.get_statistics()
@@ -372,12 +399,14 @@ defmodule Prismatic.Memory.DecayTest do
         days_old = :rand.uniform(100)
 
         # Create memory with random characteristics
-        {:ok, memory} = create_test_memory(%{
-          score: score,
-          updated_at: DateTime.utc_now()
-                       |> DateTime.add(-days_old, :day)
-                       |> DateTime.truncate(:second)
-        })
+        {:ok, memory} =
+          create_test_memory(%{
+            score: score,
+            updated_at:
+              DateTime.utc_now()
+              |> DateTime.add(-days_old, :day)
+              |> DateTime.truncate(:second)
+          })
 
         {:ok, result} = Decay.apply_decay(memory.id, dry_run: true)
 
@@ -386,7 +415,8 @@ defmodule Prismatic.Memory.DecayTest do
         assert result.new_score <= 1.0
         assert result.factors.time > 0.0
         assert result.factors.time <= 1.0
-        assert result.factors.access >= 1.0  # Access factor should be >= 1
+        # Access factor should be >= 1
+        assert result.factors.access >= 1.0
         assert result.factors.importance > 0.0
         assert result.factors.importance <= 1.0
       end

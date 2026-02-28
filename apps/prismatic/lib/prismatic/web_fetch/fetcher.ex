@@ -1008,6 +1008,7 @@ defmodule Prismatic.WebFetch.Fetcher do
           case GenServer.call(pid, :get_stats, 1_000) do
             %{rate_limiter_status: %{}, cache_status: %{}} ->
               :ok
+
             _ ->
               {:error, :invalid_stats_response}
           end

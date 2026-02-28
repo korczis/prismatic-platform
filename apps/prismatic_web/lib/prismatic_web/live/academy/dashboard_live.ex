@@ -779,44 +779,38 @@ defmodule PrismaticWeb.Academy.DashboardLive do
 
   @spec load_cases() :: [map()]
   defp load_cases do
-    try do
-      case PrismaticAcademy.list_cases() do
-        {:ok, cases} -> cases
-        {:error, _reason} -> []
-      end
-    rescue
-      _error -> []
-    catch
-      :exit, _reason -> []
+    case PrismaticAcademy.list_cases() do
+      {:ok, cases} -> cases
+      {:error, _reason} -> []
     end
+  rescue
+    _error -> []
+  catch
+    :exit, _reason -> []
   end
 
   @spec load_analytics() :: map() | nil
   defp load_analytics do
-    try do
-      case PrismaticAcademy.get_analytics() do
-        {:ok, analytics} -> analytics
-        {:error, _reason} -> nil
-      end
-    rescue
-      _error -> nil
-    catch
-      :exit, _reason -> nil
+    case PrismaticAcademy.get_analytics() do
+      {:ok, analytics} -> analytics
+      {:error, _reason} -> nil
     end
+  rescue
+    _error -> nil
+  catch
+    :exit, _reason -> nil
   end
 
   @spec load_health() :: map() | nil
   defp load_health do
-    try do
-      case PrismaticAcademy.health_check() do
-        {:ok, health} -> health
-        {:error, _reason} -> nil
-      end
-    rescue
-      _error -> nil
-    catch
-      :exit, _reason -> nil
+    case PrismaticAcademy.health_check() do
+      {:ok, health} -> health
+      {:error, _reason} -> nil
     end
+  rescue
+    _error -> nil
+  catch
+    :exit, _reason -> nil
   end
 
   @spec build_stats([map()], map() | nil, map() | nil) :: map()
@@ -928,27 +922,25 @@ defmodule PrismaticWeb.Academy.DashboardLive do
   # New helper functions for Academy Components integration
 
   defp load_interconnections(socket) do
-    try do
-      case PrismaticAcademy.InterconnectionEngine.get_recommendations(nil, %{}) do
-        {:ok, recommendations} ->
-          interconnections = %{
-            total_count: length(recommendations),
-            recommendations: recommendations,
-            related_topics: [],
-            labs: [],
-            glossary: []
-          }
+    case PrismaticAcademy.InterconnectionEngine.get_recommendations(nil, %{}) do
+      {:ok, recommendations} ->
+        interconnections = %{
+          total_count: length(recommendations),
+          recommendations: recommendations,
+          related_topics: [],
+          labs: [],
+          glossary: []
+        }
 
-          assign(socket, :interconnections, interconnections)
+        assign(socket, :interconnections, interconnections)
 
-        {:error, _reason} ->
-          assign(socket, :interconnections, %{})
-      end
-    rescue
-      _error -> assign(socket, :interconnections, %{})
-    catch
-      :exit, _reason -> assign(socket, :interconnections, %{})
+      {:error, _reason} ->
+        assign(socket, :interconnections, %{})
     end
+  rescue
+    _error -> assign(socket, :interconnections, %{})
+  catch
+    :exit, _reason -> assign(socket, :interconnections, %{})
   end
 
   defp build_filters(assigns) do

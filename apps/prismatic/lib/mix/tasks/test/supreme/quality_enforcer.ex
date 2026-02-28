@@ -111,7 +111,8 @@ defmodule Mix.Tasks.Test.Supreme.QualityEnforcer do
       |> enforce_nmnd_doctrine(opts)
       |> generate_enforcement_report(opts)
 
-    duration = System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
+    duration =
+      System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
 
     %{
       type: :quality_enforcement,
@@ -185,6 +186,7 @@ defmodule Mix.Tasks.Test.Supreme.QualityEnforcer do
 
       {:error, warnings} ->
         violations = extract_compilation_violations(warnings)
+
         %{
           domain: :compilation,
           score: 0.0,
@@ -229,6 +231,7 @@ defmodule Mix.Tasks.Test.Supreme.QualityEnforcer do
           }
         else
           score = calculate_credo_score(issues)
+
           %{
             domain: :credo,
             score: score,
@@ -270,6 +273,7 @@ defmodule Mix.Tasks.Test.Supreme.QualityEnforcer do
 
       {:ok, %{warnings: warnings}} ->
         violations = extract_dialyzer_violations(warnings)
+
         %{
           domain: :dialyzer,
           score: 0.0,
@@ -312,6 +316,7 @@ defmodule Mix.Tasks.Test.Supreme.QualityEnforcer do
       }
     else
       violations = extract_typespec_violations(missing_specs)
+
       %{
         domain: :typespec_coverage,
         score: coverage_percentage,
@@ -329,7 +334,9 @@ defmodule Mix.Tasks.Test.Supreme.QualityEnforcer do
     all_test_results = extract_all_test_results(test_results)
     total_tests = count_total_tests(all_test_results)
     failed_tests = count_failed_tests(all_test_results)
-    success_rate = if total_tests > 0, do: ((total_tests - failed_tests) / total_tests) * 100.0, else: 100.0
+
+    success_rate =
+      if total_tests > 0, do: (total_tests - failed_tests) / total_tests * 100.0, else: 100.0
 
     if failed_tests == 0 do
       %{
@@ -342,6 +349,7 @@ defmodule Mix.Tasks.Test.Supreme.QualityEnforcer do
       }
     else
       violations = extract_test_failure_violations(all_test_results)
+
       %{
         domain: :test_success,
         score: success_rate,
@@ -384,6 +392,7 @@ defmodule Mix.Tasks.Test.Supreme.QualityEnforcer do
         }
       else
         score = calculate_performance_score(sla_violations)
+
         %{
           domain: :performance_benchmarks,
           score: score,
@@ -427,6 +436,7 @@ defmodule Mix.Tasks.Test.Supreme.QualityEnforcer do
           }
         else
           score = calculate_security_score(vulnerabilities)
+
           %{
             domain: :security_scanning,
             score: score,
@@ -538,10 +548,10 @@ defmodule Mix.Tasks.Test.Supreme.QualityEnforcer do
     end
 
     %{
-      validation_result |
-      enforcement_level: enforcement_level,
-      blocked_operations: blocked_operations,
-      success: validation_result.success && Enum.empty?(blocked_operations)
+      validation_result
+      | enforcement_level: enforcement_level,
+        blocked_operations: blocked_operations,
+        success: validation_result.success && Enum.empty?(blocked_operations)
     }
   end
 
@@ -570,6 +580,7 @@ defmodule Mix.Tasks.Test.Supreme.QualityEnforcer do
 
   defp execute_single_enforcement_action({:block, violation, message}, _opts) do
     Logger.error("🚫 BLOCKING: #{message} - #{inspect(violation)}")
+
     %{
       action: :block,
       violation: violation,
@@ -580,12 +591,15 @@ defmodule Mix.Tasks.Test.Supreme.QualityEnforcer do
 
   defp execute_single_enforcement_action({:warn, violation, message}, _opts) do
     Logger.warning("⚠️  WARNING: #{message} - #{inspect(violation)}")
-    nil  # Warnings don't block operations
+    # Warnings don't block operations
+    nil
   end
 
   defp determine_overall_enforcement_level(validation_result) do
-    has_critical = Enum.any?(validation_result.critical_violations, & &1.enforcement_level == :critical)
-    has_high = Enum.any?(validation_result.violations, & &1.enforcement_level == :high)
+    has_critical =
+      Enum.any?(validation_result.critical_violations, &(&1.enforcement_level == :critical))
+
+    has_high = Enum.any?(validation_result.violations, &(&1.enforcement_level == :high))
 
     cond do
       has_critical -> :critical_blocking
@@ -653,16 +667,19 @@ defmodule Mix.Tasks.Test.Supreme.QualityEnforcer do
   defp generate_domain_scores_table(validations) do
     validations
     |> Enum.map(fn {domain, validation} ->
-      status_emoji = case validation.status do
-        :pass -> "✅"
-        :warning -> "⚠️"
-        :critical_violation -> "❌"
-      end
+      status_emoji =
+        case validation.status do
+          :pass -> "✅"
+          :warning -> "⚠️"
+          :critical_violation -> "❌"
+        end
 
       "| #{domain} | #{status_emoji} | #{Float.round(validation.score, 1)}% | #{validation.details} |"
     end)
     |> Enum.join("\n")
-    |> (fn rows -> "| Domain | Status | Score | Details |\n|--------|--------|-------|----------|\n#{rows}" end).()
+    |> (fn rows ->
+          "| Domain | Status | Score | Details |\n|--------|--------|-------|----------|\n#{rows}"
+        end).()
   end
 
   defp generate_enforcement_actions_summary(blocked_operations) do
@@ -748,12 +765,14 @@ defmodule Mix.Tasks.Test.Supreme.QualityEnforcer do
 
   defp count_total_tests(_test_results) do
     # Count total tests across all runners
-    100  # Simulated
+    # Simulated
+    100
   end
 
   defp count_failed_tests(_test_results) do
     # Count failed tests across all runners
-    0  # Simulated - NMND requires zero failures
+    # Simulated - NMND requires zero failures
+    0
   end
 
   defp extract_benchmark_results(test_results) do

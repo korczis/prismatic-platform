@@ -8,6 +8,7 @@ defmodule PrismaticWebWeb.AiSalesAccelerationLiveTest do
   """
 
   use PrismaticWebWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   @moduletag :ai_sales_acceleration
@@ -29,12 +30,16 @@ defmodule PrismaticWebWeb.AiSalesAccelerationLiveTest do
       assert html =~ "AI Confidence"
 
       # Verify metrics show actual values
-      assert html =~ "47"  # leads generated today
-      assert html =~ "12"  # meetings booked
-      assert html =~ "3"   # deals accelerated
+      # leads generated today
+      assert html =~ "47"
+      # meetings booked
+      assert html =~ "12"
+      # deals accelerated
+      assert html =~ "3"
 
       # Verify AI confidence display
-      assert html =~ "89.0%"  # AI confidence score
+      # AI confidence score
+      assert html =~ "89.0%"
 
       # Verify navigation tabs are present
       assert html =~ "Dashboard"
@@ -54,9 +59,12 @@ defmodule PrismaticWebWeb.AiSalesAccelerationLiveTest do
       assert html =~ "Competitive Displacement Initiative"
 
       # Verify campaign metrics
-      assert html =~ "347"  # prospects targeted
-      assert html =~ "18.0%" # response rate
-      assert html =~ "62"   # meetings booked
+      # prospects targeted
+      assert html =~ "347"
+      # response rate
+      assert html =~ "18.0%"
+      # meetings booked
+      assert html =~ "62"
     end
 
     test "displays Fortune 500 pipeline overview", %{conn: conn} do
@@ -64,9 +72,12 @@ defmodule PrismaticWebWeb.AiSalesAccelerationLiveTest do
 
       # Verify Fortune 500 pipeline section
       assert html =~ "Fortune 500 Pipeline"
-      assert html =~ "156" # total opportunities
-      assert html =~ "78,500,000" # total value
-      assert html =~ "67.0%" # success probability
+      # total opportunities
+      assert html =~ "156"
+      # total value
+      assert html =~ "78,500,000"
+      # success probability
+      assert html =~ "67.0%"
 
       # Verify pipeline action button
       assert html =~ "Generate New Pipeline"
@@ -78,7 +89,8 @@ defmodule PrismaticWebWeb.AiSalesAccelerationLiveTest do
       # Verify AI insights section
       assert html =~ "AI Insights"
       assert html =~ "Pipeline Health"
-      assert html =~ "Strong" # pipeline health status
+      # pipeline health status
+      assert html =~ "Strong"
 
       # Verify optimization opportunities
       assert html =~ "Optimization Opportunities"
@@ -148,27 +160,36 @@ defmodule PrismaticWebWeb.AiSalesAccelerationLiveTest do
       assert html =~ "Quality Score"
 
       # Verify progress bars
-      assert html =~ "47%" # today's leads progress
-      assert html =~ "89%" # quality score progress
+      # today's leads progress
+      assert html =~ "47%"
+      # quality score progress
+      assert html =~ "89%"
     end
 
     test "shows generation results when available", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/ai-sales-acceleration/lead-generation")
 
       # Simulate lead generation completion
-      send(view.pid, {:lead_generation_complete, %{
-        prospects: Enum.map(1..50, fn i -> %{id: i, name: "Prospect #{i}"} end),
-        confidence_score: 0.94,
-        projected_pipeline: %{total_value: 25_000_000}
-      }})
+      send(
+        view.pid,
+        {:lead_generation_complete,
+         %{
+           prospects: Enum.map(1..50, fn i -> %{id: i, name: "Prospect #{i}"} end),
+           confidence_score: 0.94,
+           projected_pipeline: %{total_value: 25_000_000}
+         }}
+      )
 
       html = render(view)
 
       # Verify results display
       assert html =~ "Latest Results"
-      assert html =~ "50" # prospects generated
-      assert html =~ "94.0%" # confidence score
-      assert html =~ "25,000,000" # projected pipeline
+      # prospects generated
+      assert html =~ "50"
+      # confidence score
+      assert html =~ "94.0%"
+      # projected pipeline
+      assert html =~ "25,000,000"
     end
   end
 
@@ -246,8 +267,10 @@ defmodule PrismaticWebWeb.AiSalesAccelerationLiveTest do
       assert html =~ "Google"
 
       # Verify opportunity values and probabilities
-      assert html =~ "15,000,000" # Microsoft opportunity value
-      assert html =~ "78.0%" # Microsoft probability
+      # Microsoft opportunity value
+      assert html =~ "15,000,000"
+      # Microsoft probability
+      assert html =~ "78.0%"
     end
 
     test "shows Fortune 500 pipeline summary", %{conn: conn} do
@@ -299,10 +322,14 @@ defmodule PrismaticWebWeb.AiSalesAccelerationLiveTest do
 
       # Verify pipeline analytics
       assert html =~ "Pipeline Analytics"
-      assert html =~ "50,000,000" # total pipeline value
-      assert html =~ "156" # qualified opportunities
-      assert html =~ "750,000" # average deal size
-      assert html =~ "16 weeks average" # velocity
+      # total pipeline value
+      assert html =~ "50,000,000"
+      # qualified opportunities
+      assert html =~ "156"
+      # average deal size
+      assert html =~ "750,000"
+      # velocity
+      assert html =~ "16 weeks average"
 
       # Verify conversion rates
       assert html =~ "Conversion Rates"
@@ -322,9 +349,12 @@ defmodule PrismaticWebWeb.AiSalesAccelerationLiveTest do
       {:ok, _view, html} = live(conn, "/ai-sales-acceleration/analytics")
 
       # Verify progress bars show conversion percentages
-      assert html =~ "width: 23%" # lead to opportunity conversion
-      assert html =~ "width: 31%" # opportunity to close conversion
-      assert html =~ "width: 7.1%" # overall conversion (7.1%)
+      # lead to opportunity conversion
+      assert html =~ "width: 23%"
+      # opportunity to close conversion
+      assert html =~ "width: 31%"
+      # overall conversion (7.1%)
+      assert html =~ "width: 7.1%"
     end
 
     test "displays AI optimization recommendations", %{conn: conn} do
@@ -340,7 +370,8 @@ defmodule PrismaticWebWeb.AiSalesAccelerationLiveTest do
       # Verify recommendation details
       assert html =~ "high impact"
       assert html =~ "medium effort"
-      assert html =~ "8-12 weeks" # timeline
+      # timeline
+      assert html =~ "8-12 weeks"
     end
   end
 
@@ -349,11 +380,15 @@ defmodule PrismaticWebWeb.AiSalesAccelerationLiveTest do
       {:ok, view, _html} = live(conn, "/ai-sales-acceleration")
 
       # Simulate lead generation completion message
-      send(view.pid, {:lead_generation_complete, %{
-        prospects: Enum.map(1..100, fn i -> %{id: i, name: "Prospect #{i}"} end),
-        confidence_score: 0.91,
-        projected_pipeline: %{total_value: 50_000_000}
-      }})
+      send(
+        view.pid,
+        {:lead_generation_complete,
+         %{
+           prospects: Enum.map(1..100, fn i -> %{id: i, name: "Prospect #{i}"} end),
+           confidence_score: 0.91,
+           projected_pipeline: %{total_value: 50_000_000}
+         }}
+      )
 
       html = render(view)
 
@@ -365,10 +400,14 @@ defmodule PrismaticWebWeb.AiSalesAccelerationLiveTest do
       {:ok, view, _html} = live(conn, "/ai-sales-acceleration")
 
       # Simulate deal acceleration completion
-      send(view.pid, {:deal_acceleration_complete, "deal_123", %{
-        timeline_reduction: 47.5,
-        success_probability: 0.84
-      }})
+      send(
+        view.pid,
+        {:deal_acceleration_complete, "deal_123",
+         %{
+           timeline_reduction: 47.5,
+           success_probability: 0.84
+         }}
+      )
 
       html = render(view)
 
@@ -380,12 +419,16 @@ defmodule PrismaticWebWeb.AiSalesAccelerationLiveTest do
       {:ok, view, _html} = live(conn, "/ai-sales-acceleration")
 
       # Simulate Fortune 500 pipeline completion
-      send(view.pid, {:fortune_500_pipeline_complete, %{
-        fortune_500_pipeline: %{
-          total_opportunities: 89,
-          total_value: 445_000_000
-        }
-      }})
+      send(
+        view.pid,
+        {:fortune_500_pipeline_complete,
+         %{
+           fortune_500_pipeline: %{
+             total_opportunities: 89,
+             total_value: 445_000_000
+           }
+         }}
+      )
 
       html = render(view)
 
@@ -470,8 +513,10 @@ defmodule PrismaticWebWeb.AiSalesAccelerationLiveTest do
       assert html =~ "animate-pulse"
 
       # Verify status indicators
-      assert html =~ "bg-green-400" # success indicators
-      assert html =~ "bg-blue-400"  # info indicators
+      # success indicators
+      assert html =~ "bg-green-400"
+      # info indicators
+      assert html =~ "bg-blue-400"
     end
 
     test "handles mobile responsiveness classes", %{conn: conn} do
@@ -483,7 +528,8 @@ defmodule PrismaticWebWeb.AiSalesAccelerationLiveTest do
       assert html =~ "lg:col-span-3"
 
       # Verify mobile-friendly navigation
-      assert html =~ "space-x-8" # desktop spacing
+      # desktop spacing
+      assert html =~ "space-x-8"
     end
   end
 
@@ -491,7 +537,7 @@ defmodule PrismaticWebWeb.AiSalesAccelerationLiveTest do
     test "renders within acceptable time limits" do
       start_time = System.monotonic_time()
 
-      {:ok, conn: _conn} = build_conn() |> Plug.Test.init_test_session(%{})
+      {:ok, conn: _conn} = Plug.Test.init_test_session(build_conn(), %{})
       {:ok, _view, _html} = live(build_conn(), "/ai-sales-acceleration")
 
       end_time = System.monotonic_time()
@@ -512,7 +558,7 @@ defmodule PrismaticWebWeb.AiSalesAccelerationLiveTest do
 
       # Should handle gracefully without crashing
       refute html =~ "error"
-      assert view.pid |> Process.alive?()
+      assert Process.alive?(view.pid)
     end
 
     test "maintains state consistency during updates", %{conn: conn} do
@@ -521,17 +567,21 @@ defmodule PrismaticWebWeb.AiSalesAccelerationLiveTest do
       # Perform multiple state updates
       view |> element("button", "Refresh Analytics") |> render_click()
 
-      send(view.pid, {:lead_generation_complete, %{
-        prospects: [],
-        confidence_score: 0.8,
-        projected_pipeline: %{total_value: 0}
-      }})
+      send(
+        view.pid,
+        {:lead_generation_complete,
+         %{
+           prospects: [],
+           confidence_score: 0.8,
+           projected_pipeline: %{total_value: 0}
+         }}
+      )
 
       html = render(view)
 
       # View should remain responsive and consistent
       assert html =~ "AI Sales Acceleration Engine"
-      assert view.pid |> Process.alive?()
+      assert Process.alive?(view.pid)
     end
   end
 end

@@ -229,8 +229,23 @@ defmodule PrismaticApi.Cache.CacheManager do
   @impl true
   def init(opts) do
     # Create L2 ETS tables
-    l2_table = ensure_ets_table(@l2_table, [:set, :named_table, :public, read_concurrency: true, write_concurrency: true])
-    l2_meta = ensure_ets_table(@l2_meta_table, [:set, :named_table, :public, read_concurrency: true, write_concurrency: true])
+    l2_table =
+      ensure_ets_table(@l2_table, [
+        :set,
+        :named_table,
+        :public,
+        read_concurrency: true,
+        write_concurrency: true
+      ])
+
+    l2_meta =
+      ensure_ets_table(@l2_meta_table, [
+        :set,
+        :named_table,
+        :public,
+        read_concurrency: true,
+        write_concurrency: true
+      ])
 
     config = %{
       l1_enabled: Keyword.get(opts, :l1_enabled, true),
@@ -576,6 +591,7 @@ defmodule PrismaticApi.Cache.CacheManager do
         rescue
           ArgumentError -> name
         end
+
       _ref ->
         name
     end

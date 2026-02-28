@@ -70,7 +70,8 @@ defmodule Mix.Tasks.Test.Supreme.RegressionRunner do
     "prismatic_agents"
   ]
 
-  @regression_test_timeout 180_000  # 3 minutes per regression suite
+  # 3 minutes per regression suite
+  @regression_test_timeout 180_000
 
   def execute(apps, opts) do
     Logger.info("🔄 Regression Testing - Historical Compatibility Validation")
@@ -87,7 +88,8 @@ defmodule Mix.Tasks.Test.Supreme.RegressionRunner do
       |> detect_breaking_changes()
       |> generate_regression_report()
 
-    duration = System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
+    duration =
+      System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
 
     %{
       type: :regression,
@@ -113,7 +115,7 @@ defmodule Mix.Tasks.Test.Supreme.RegressionRunner do
 
   defp is_critical_app?(app) do
     app in @critical_apps ||
-    String.contains?(app, ["web", "api", "storage", "osint", "agent"])
+      String.contains?(app, ["web", "api", "storage", "osint", "agent"])
   end
 
   defp has_regression_tests?(app) do
@@ -135,10 +137,13 @@ defmodule Mix.Tasks.Test.Supreme.RegressionRunner do
     regression_results =
       apps
       |> Task.async_stream(&execute_app_regression_tests(&1, opts),
-                           max_concurrency: 4,
-                           timeout: @regression_test_timeout)
+        max_concurrency: 4,
+        timeout: @regression_test_timeout
+      )
       |> Enum.map(fn
-        {:ok, result} -> result
+        {:ok, result} ->
+          result
+
         {:exit, reason} ->
           Logger.error("Regression test timeout or error: #{inspect(reason)}")
           {:error, reason}
@@ -171,11 +176,12 @@ defmodule Mix.Tasks.Test.Supreme.RegressionRunner do
     existing_tests = discover_app_regression_tests(app)
 
     # Generate missing regression tests for critical apps
-    generated_tests = if is_critical_app?(app) && Enum.empty?(existing_tests) do
-      generate_regression_tests_for_app(app)
-    else
-      []
-    end
+    generated_tests =
+      if is_critical_app?(app) && Enum.empty?(existing_tests) do
+        generate_regression_tests_for_app(app)
+      else
+        []
+      end
 
     all_tests = existing_tests ++ generated_tests
 
@@ -414,10 +420,10 @@ defmodule Mix.Tasks.Test.Supreme.RegressionRunner do
         performance_impact: calculate_performance_impact(validation_results, baselines),
         success: all_baselines_passed?(validation_results)
       }
-
     rescue
       error ->
         Logger.error("Regression test suite failed: #{inspect(error)}")
+
         %{
           name: test_suite.name,
           app: app,
@@ -456,10 +462,30 @@ defmodule Mix.Tasks.Test.Supreme.RegressionRunner do
   defp simulate_page_rendering_test(_baselines) do
     %{
       regressions: [
-        %{name: "landing_page_render", passed: true, baseline_comparison: 0.95, details: "Render time within 5% of baseline"},
-        %{name: "dashboard_layout", passed: true, baseline_comparison: 1.0, details: "Layout identical to baseline"},
-        %{name: "liveview_state", passed: true, baseline_comparison: 1.0, details: "State management unchanged"},
-        %{name: "navigation_flows", passed: true, baseline_comparison: 1.0, details: "Navigation patterns preserved"}
+        %{
+          name: "landing_page_render",
+          passed: true,
+          baseline_comparison: 0.95,
+          details: "Render time within 5% of baseline"
+        },
+        %{
+          name: "dashboard_layout",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "Layout identical to baseline"
+        },
+        %{
+          name: "liveview_state",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "State management unchanged"
+        },
+        %{
+          name: "navigation_flows",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "Navigation patterns preserved"
+        }
       ]
     }
   end
@@ -467,10 +493,30 @@ defmodule Mix.Tasks.Test.Supreme.RegressionRunner do
   defp simulate_user_interaction_test(_baselines) do
     %{
       regressions: [
-        %{name: "form_submissions", passed: true, baseline_comparison: 1.0, details: "Form behavior unchanged"},
-        %{name: "validation_messages", passed: true, baseline_comparison: 1.0, details: "Validation consistent"},
-        %{name: "error_handling", passed: true, baseline_comparison: 1.0, details: "Error flows preserved"},
-        %{name: "user_feedback", passed: true, baseline_comparison: 1.0, details: "Feedback patterns maintained"}
+        %{
+          name: "form_submissions",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "Form behavior unchanged"
+        },
+        %{
+          name: "validation_messages",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "Validation consistent"
+        },
+        %{
+          name: "error_handling",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "Error flows preserved"
+        },
+        %{
+          name: "user_feedback",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "Feedback patterns maintained"
+        }
       ]
     }
   end
@@ -478,10 +524,30 @@ defmodule Mix.Tasks.Test.Supreme.RegressionRunner do
   defp simulate_performance_regression_test(_baselines) do
     %{
       regressions: [
-        %{name: "page_load_times", passed: true, baseline_comparison: 1.03, details: "3% slower than baseline"},
-        %{name: "liveview_mount", passed: true, baseline_comparison: 0.98, details: "2% faster than baseline"},
-        %{name: "memory_usage", passed: true, baseline_comparison: 1.01, details: "1% more memory usage"},
-        %{name: "concurrent_handling", passed: true, baseline_comparison: 1.0, details: "Concurrency unchanged"}
+        %{
+          name: "page_load_times",
+          passed: true,
+          baseline_comparison: 1.03,
+          details: "3% slower than baseline"
+        },
+        %{
+          name: "liveview_mount",
+          passed: true,
+          baseline_comparison: 0.98,
+          details: "2% faster than baseline"
+        },
+        %{
+          name: "memory_usage",
+          passed: true,
+          baseline_comparison: 1.01,
+          details: "1% more memory usage"
+        },
+        %{
+          name: "concurrent_handling",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "Concurrency unchanged"
+        }
       ]
     }
   end
@@ -489,10 +555,30 @@ defmodule Mix.Tasks.Test.Supreme.RegressionRunner do
   defp simulate_endpoint_compatibility_test(_baselines) do
     %{
       regressions: [
-        %{name: "response_format", passed: true, baseline_comparison: 1.0, details: "Response format identical"},
-        %{name: "authentication", passed: true, baseline_comparison: 1.0, details: "Auth flow unchanged"},
-        %{name: "error_codes", passed: true, baseline_comparison: 1.0, details: "Error handling consistent"},
-        %{name: "rate_limiting", passed: true, baseline_comparison: 1.0, details: "Rate limits preserved"}
+        %{
+          name: "response_format",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "Response format identical"
+        },
+        %{
+          name: "authentication",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "Auth flow unchanged"
+        },
+        %{
+          name: "error_codes",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "Error handling consistent"
+        },
+        %{
+          name: "rate_limiting",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "Rate limits preserved"
+        }
       ]
     }
   end
@@ -500,9 +586,24 @@ defmodule Mix.Tasks.Test.Supreme.RegressionRunner do
   defp simulate_data_format_test(_baselines) do
     %{
       regressions: [
-        %{name: "json_schema", passed: true, baseline_comparison: 1.0, details: "Schema backward compatible"},
-        %{name: "required_fields", passed: true, baseline_comparison: 1.0, details: "Required fields present"},
-        %{name: "optional_fields", passed: true, baseline_comparison: 1.0, details: "Defaults preserved"},
+        %{
+          name: "json_schema",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "Schema backward compatible"
+        },
+        %{
+          name: "required_fields",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "Required fields present"
+        },
+        %{
+          name: "optional_fields",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "Defaults preserved"
+        },
         %{name: "data_types", passed: true, baseline_comparison: 1.0, details: "Types consistent"}
       ]
     }
@@ -511,10 +612,30 @@ defmodule Mix.Tasks.Test.Supreme.RegressionRunner do
   defp simulate_performance_sla_test(_baselines) do
     %{
       regressions: [
-        %{name: "response_times", passed: true, baseline_comparison: 0.97, details: "3% faster responses"},
-        %{name: "throughput", passed: true, baseline_comparison: 1.02, details: "2% higher throughput"},
-        %{name: "resource_usage", passed: true, baseline_comparison: 1.01, details: "1% more resource usage"},
-        %{name: "error_rates", passed: true, baseline_comparison: 0.95, details: "5% fewer errors"}
+        %{
+          name: "response_times",
+          passed: true,
+          baseline_comparison: 0.97,
+          details: "3% faster responses"
+        },
+        %{
+          name: "throughput",
+          passed: true,
+          baseline_comparison: 1.02,
+          details: "2% higher throughput"
+        },
+        %{
+          name: "resource_usage",
+          passed: true,
+          baseline_comparison: 1.01,
+          details: "1% more resource usage"
+        },
+        %{
+          name: "error_rates",
+          passed: true,
+          baseline_comparison: 0.95,
+          details: "5% fewer errors"
+        }
       ]
     }
   end
@@ -522,10 +643,30 @@ defmodule Mix.Tasks.Test.Supreme.RegressionRunner do
   defp simulate_data_persistence_test(_baselines) do
     %{
       regressions: [
-        %{name: "crud_operations", passed: true, baseline_comparison: 1.0, details: "CRUD behavior unchanged"},
-        %{name: "data_integrity", passed: true, baseline_comparison: 1.0, details: "Constraints preserved"},
-        %{name: "transactions", passed: true, baseline_comparison: 1.0, details: "Transaction behavior consistent"},
-        %{name: "error_patterns", passed: true, baseline_comparison: 1.0, details: "Error handling unchanged"}
+        %{
+          name: "crud_operations",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "CRUD behavior unchanged"
+        },
+        %{
+          name: "data_integrity",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "Constraints preserved"
+        },
+        %{
+          name: "transactions",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "Transaction behavior consistent"
+        },
+        %{
+          name: "error_patterns",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "Error handling unchanged"
+        }
       ]
     }
   end
@@ -533,10 +674,30 @@ defmodule Mix.Tasks.Test.Supreme.RegressionRunner do
   defp simulate_query_performance_test(_baselines) do
     %{
       regressions: [
-        %{name: "query_times", passed: true, baseline_comparison: 0.94, details: "6% faster queries"},
-        %{name: "index_usage", passed: true, baseline_comparison: 1.0, details: "Index patterns maintained"},
-        %{name: "memory_bounds", passed: true, baseline_comparison: 1.03, details: "3% more memory"},
-        %{name: "concurrent_ops", passed: true, baseline_comparison: 1.0, details: "Concurrency preserved"}
+        %{
+          name: "query_times",
+          passed: true,
+          baseline_comparison: 0.94,
+          details: "6% faster queries"
+        },
+        %{
+          name: "index_usage",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "Index patterns maintained"
+        },
+        %{
+          name: "memory_bounds",
+          passed: true,
+          baseline_comparison: 1.03,
+          details: "3% more memory"
+        },
+        %{
+          name: "concurrent_ops",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "Concurrency preserved"
+        }
       ]
     }
   end
@@ -544,10 +705,30 @@ defmodule Mix.Tasks.Test.Supreme.RegressionRunner do
   defp simulate_osint_collection_test(_baselines) do
     %{
       regressions: [
-        %{name: "collection_workflows", passed: true, baseline_comparison: 1.0, details: "Workflows unchanged"},
-        %{name: "source_attribution", passed: true, baseline_comparison: 1.0, details: "Attribution preserved"},
-        %{name: "confidence_scoring", passed: true, baseline_comparison: 1.02, details: "2% higher confidence"},
-        %{name: "result_format", passed: true, baseline_comparison: 1.0, details: "Format compatible"}
+        %{
+          name: "collection_workflows",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "Workflows unchanged"
+        },
+        %{
+          name: "source_attribution",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "Attribution preserved"
+        },
+        %{
+          name: "confidence_scoring",
+          passed: true,
+          baseline_comparison: 1.02,
+          details: "2% higher confidence"
+        },
+        %{
+          name: "result_format",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "Format compatible"
+        }
       ]
     }
   end
@@ -555,10 +736,30 @@ defmodule Mix.Tasks.Test.Supreme.RegressionRunner do
   defp simulate_analysis_quality_test(_baselines) do
     %{
       regressions: [
-        %{name: "analysis_accuracy", passed: true, baseline_comparison: 1.01, details: "1% better accuracy"},
-        %{name: "processing_times", passed: true, baseline_comparison: 0.96, details: "4% faster processing"},
-        %{name: "evidence_quality", passed: true, baseline_comparison: 1.0, details: "Evidence quality maintained"},
-        %{name: "report_generation", passed: true, baseline_comparison: 1.0, details: "Reports unchanged"}
+        %{
+          name: "analysis_accuracy",
+          passed: true,
+          baseline_comparison: 1.01,
+          details: "1% better accuracy"
+        },
+        %{
+          name: "processing_times",
+          passed: true,
+          baseline_comparison: 0.96,
+          details: "4% faster processing"
+        },
+        %{
+          name: "evidence_quality",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "Evidence quality maintained"
+        },
+        %{
+          name: "report_generation",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "Reports unchanged"
+        }
       ]
     }
   end
@@ -566,10 +767,30 @@ defmodule Mix.Tasks.Test.Supreme.RegressionRunner do
   defp simulate_agent_execution_test(_baselines) do
     %{
       regressions: [
-        %{name: "deployment_process", passed: true, baseline_comparison: 1.0, details: "Deployment unchanged"},
-        %{name: "execution_patterns", passed: true, baseline_comparison: 1.0, details: "Patterns preserved"},
-        %{name: "result_collection", passed: true, baseline_comparison: 1.0, details: "Collection consistent"},
-        %{name: "error_handling", passed: true, baseline_comparison: 1.0, details: "Error flows maintained"}
+        %{
+          name: "deployment_process",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "Deployment unchanged"
+        },
+        %{
+          name: "execution_patterns",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "Patterns preserved"
+        },
+        %{
+          name: "result_collection",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "Collection consistent"
+        },
+        %{
+          name: "error_handling",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "Error flows maintained"
+        }
       ]
     }
   end
@@ -577,8 +798,18 @@ defmodule Mix.Tasks.Test.Supreme.RegressionRunner do
   defp simulate_general_regression_test(_baselines) do
     %{
       regressions: [
-        %{name: "general_regression_1", passed: true, baseline_comparison: 1.0, details: "General behavior preserved"},
-        %{name: "general_regression_2", passed: true, baseline_comparison: 0.99, details: "1% improvement"}
+        %{
+          name: "general_regression_1",
+          passed: true,
+          baseline_comparison: 1.0,
+          details: "General behavior preserved"
+        },
+        %{
+          name: "general_regression_2",
+          passed: true,
+          baseline_comparison: 0.99,
+          details: "1% improvement"
+        }
       ]
     }
   end
@@ -606,18 +837,20 @@ defmodule Mix.Tasks.Test.Supreme.RegressionRunner do
   end
 
   defp calculate_performance_impact(regression_results, _baselines) do
-    performance_changes = regression_results
-    |> Enum.map(fn result ->
-      # Calculate percentage change from baseline
-      change = (result.baseline_comparison - 1.0) * 100.0
-      {result.name, change}
-    end)
-    |> Enum.into(%{})
+    performance_changes =
+      regression_results
+      |> Enum.map(fn result ->
+        # Calculate percentage change from baseline
+        change = (result.baseline_comparison - 1.0) * 100.0
+        {result.name, change}
+      end)
+      |> Enum.into(%{})
 
-    average_impact = performance_changes
-    |> Map.values()
-    |> Enum.sum()
-    |> Kernel./(length(performance_changes))
+    average_impact =
+      performance_changes
+      |> Map.values()
+      |> Enum.sum()
+      |> Kernel./(length(performance_changes))
 
     %{
       average_impact: Float.round(average_impact, 2),
@@ -649,9 +882,10 @@ defmodule Mix.Tasks.Test.Supreme.RegressionRunner do
     Logger.info("Breaking changes detected: #{length(breaking_changes)}")
     Logger.info("Performance regressions detected: #{length(performance_regressions)}")
 
-    %{results |
-      breaking_changes: breaking_changes,
-      performance_regressions: performance_regressions
+    %{
+      results
+      | breaking_changes: breaking_changes,
+        performance_regressions: performance_regressions
     }
   end
 
@@ -695,9 +929,10 @@ defmodule Mix.Tasks.Test.Supreme.RegressionRunner do
     if Enum.empty?(app_results) do
       100.0
     else
-      total_compatibility = app_results
-      |> Enum.map(& &1.compatibility_score)
-      |> Enum.sum()
+      total_compatibility =
+        app_results
+        |> Enum.map(& &1.compatibility_score)
+        |> Enum.sum()
 
       total_compatibility / length(app_results)
     end
@@ -711,7 +946,7 @@ defmodule Mix.Tasks.Test.Supreme.RegressionRunner do
       passed_baselines = Enum.sum(Enum.map(test_results, & &1.baselines_passed))
 
       if total_baselines > 0 do
-        (passed_baselines / total_baselines) * 100.0
+        passed_baselines / total_baselines * 100.0
       else
         100.0
       end
@@ -745,11 +980,12 @@ defmodule Mix.Tasks.Test.Supreme.RegressionRunner do
     File.write!(report_path, Jason.encode!(results, pretty: true))
 
     # Update regression baselines if no regressions detected
-    baseline_path = if results.success and length(results.breaking_changes) == 0 do
-      update_regression_baselines(results)
-    else
-      nil
-    end
+    baseline_path =
+      if results.success and length(results.breaking_changes) == 0 do
+        update_regression_baselines(results)
+      else
+        nil
+      end
 
     Logger.info("📊 Regression test report: #{report_path}")
     if baseline_path, do: Logger.info("📈 Regression baselines updated: #{baseline_path}")

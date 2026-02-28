@@ -81,8 +81,11 @@ defmodule Mix.Tasks.Test.Supreme.IntegrationRunner do
 
     relevant_domains = filter_domains(apps)
 
-    log_info(verbose, "IntegrationRunner: #{map_size(relevant_domains)} domains to test: " <>
-      Enum.map_join(Map.keys(relevant_domains), ", ", &to_string/1))
+    log_info(
+      verbose,
+      "IntegrationRunner: #{map_size(relevant_domains)} domains to test: " <>
+        Enum.map_join(Map.keys(relevant_domains), ", ", &to_string/1)
+    )
 
     suite_pairs = build_suite_pairs(relevant_domains, apps)
 
@@ -140,7 +143,9 @@ defmodule Mix.Tasks.Test.Supreme.IntegrationRunner do
       on_timeout: :kill_task
     )
     |> Enum.flat_map(fn
-      {:ok, result} -> [result]
+      {:ok, result} ->
+        [result]
+
       {:exit, reason} ->
         Logger.warning("IntegrationRunner: suite task exited: #{inspect(reason)}")
         []

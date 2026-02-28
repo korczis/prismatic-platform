@@ -1,5 +1,6 @@
 defmodule Prismatic.Memory.Decay.SchedulerTest do
-  use ExUnit.Case, async: false  # Scheduler uses named processes
+  # Scheduler uses named processes
+  use ExUnit.Case, async: false
   use PrismaticCore.DataCase
 
   alias Prismatic.Memory.Decay.Scheduler
@@ -9,11 +10,14 @@ defmodule Prismatic.Memory.Decay.SchedulerTest do
 
   @test_config [
     enabled: true,
-    interval: 100,  # 100ms for fast testing
+    # 100ms for fast testing
+    interval: 100,
     batch_size: 10,
     max_failures: 2,
-    failure_window: 1000,  # 1 second
-    health_check_interval: 50,  # 50ms
+    # 1 second
+    failure_window: 1000,
+    # 50ms
+    health_check_interval: 50,
     auto_start: false,
     name: :test_scheduler
   ]
@@ -106,9 +110,17 @@ defmodule Prismatic.Memory.Decay.SchedulerTest do
       {:ok, status} = Scheduler.status(:test_scheduler)
 
       required_fields = [
-        :enabled, :status, :circuit_state, :next_run, :last_run,
-        :cycle_count, :success_count, :failure_count, :success_rate,
-        :uptime, :config
+        :enabled,
+        :status,
+        :circuit_state,
+        :next_run,
+        :last_run,
+        :cycle_count,
+        :success_count,
+        :failure_count,
+        :success_rate,
+        :uptime,
+        :config
       ]
 
       for field <- required_fields do
@@ -234,11 +246,13 @@ defmodule Prismatic.Memory.Decay.SchedulerTest do
     @tag :integration
     test "executes decay cycles automatically when running" do
       # Use shorter intervals for testing
-      config = Keyword.merge(@test_config, [
-        interval: 50,  # 50ms
-        auto_start: true,
-        enabled: true
-      ])
+      config =
+        Keyword.merge(@test_config,
+          # 50ms
+          interval: 50,
+          auto_start: true,
+          enabled: true
+        )
 
       {:ok, pid} = Scheduler.start_link(config)
 
@@ -257,13 +271,14 @@ defmodule Prismatic.Memory.Decay.SchedulerTest do
     @tag :integration
     test "handles circuit breaker functionality" do
       # Configure for quick failure detection
-      config = Keyword.merge(@test_config, [
-        max_failures: 1,
-        failure_window: 500,
-        auto_start: true,
-        enabled: true,
-        interval: 25
-      ])
+      config =
+        Keyword.merge(@test_config,
+          max_failures: 1,
+          failure_window: 500,
+          auto_start: true,
+          enabled: true,
+          interval: 25
+        )
 
       {:ok, pid} = Scheduler.start_link(config)
 
@@ -279,11 +294,12 @@ defmodule Prismatic.Memory.Decay.SchedulerTest do
 
     @tag :integration
     test "health checks run periodically" do
-      config = Keyword.merge(@test_config, [
-        health_check_interval: 30,
-        auto_start: true,
-        enabled: true
-      ])
+      config =
+        Keyword.merge(@test_config,
+          health_check_interval: 30,
+          auto_start: true,
+          enabled: true
+        )
 
       {:ok, pid} = Scheduler.start_link(config)
 
@@ -410,6 +426,7 @@ defmodule Prismatic.Memory.Decay.SchedulerTest do
         :ok
       else
         current_time = System.monotonic_time(:millisecond)
+
         if current_time - start_time > timeout do
           {:error, :timeout}
         else

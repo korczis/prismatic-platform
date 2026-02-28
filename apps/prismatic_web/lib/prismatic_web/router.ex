@@ -30,8 +30,10 @@ defmodule PrismaticWeb.Router do
 
   use PrismaticWeb, :router
 
+  alias Api.V1.CreditWebhookController
   alias OpenApiSpex.Plug.PutApiSpec
   alias OpenApiSpex.Plug.RenderSpec
+  alias PrismaticWeb.DevTools.Docs.IndexLive
   alias PrismaticWeb.Plugs.APIAuth
   alias PrismaticWeb.Plugs.CerApiAuth
   alias PrismaticWeb.Plugs.CerRateLimiter
@@ -1712,8 +1714,8 @@ defmodule PrismaticWeb.Router do
 
     # Billing Webhooks v1 - Payment provider webhooks (no auth, signature verified)
     scope "/v1/billing/webhooks" do
-      post "/credits", Api.V1.CreditWebhookController, :credits
-      post "/simplified", Api.V1.CreditWebhookController, :simplified
+      post "/credits", CreditWebhookController, :credits
+      post "/simplified", CreditWebhookController, :simplified
     end
   end
 
@@ -2313,8 +2315,8 @@ defmodule PrismaticWeb.Router do
         live "/tools", PrismaticWeb.DevTools.DashboardLive, :index
 
         # Documentation - SEO-friendly hierarchical routes
-        live "/docs", PrismaticWeb.DevTools.Docs.IndexLive, :index
-        live "/docs/:app", PrismaticWeb.DevTools.Docs.IndexLive, :app
+        live "/docs", IndexLive, :index
+        live "/docs/:app", IndexLive, :app
         live "/docs/:app/:module", PrismaticWeb.DevTools.Docs.ModuleLive, :show
 
         # Coverage

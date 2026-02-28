@@ -19,6 +19,7 @@ defmodule PrismaticWeb.DevTools.DocBrowser do
   @docs_table :dev_tools_docs
   @modules_table :dev_tools_modules
   @functions_table :dev_tools_functions
+  @cache_table :dev_tools_doc_cache
 
   @type spec_entry :: %{
           name: atom(),
@@ -120,67 +121,49 @@ defmodule PrismaticWeb.DevTools.DocBrowser do
 
   @spec get_module_specs(atom()) :: [spec_entry()]
   def get_module_specs(module) when is_atom(module) do
-    case Code.Typespec.fetch_specs(module) do
+    cache_key = {:specs, module}
+    module_version = get_module_version(module)
+
+    case get_cached_with_version(cache_key, module_version) do
       {:ok, specs} ->
-        Enum.map(specs, fn {{name, arity}, spec_ast} ->
-          spec_string = format_spec(name, spec_ast)
+        specs
 
-          %{
-            name: name,
-            arity: arity,
-            spec_string: spec_string
-          }
-        end)
-
-      :error ->
-        []
+      {:error, :cache_miss} ->
+        specs = fetch_module_specs(module)
+        cache_with_version(cache_key, specs, module_version)
+        specs
     end
   end
 
   @spec get_module_types(atom()) :: [type_entry()]
   def get_module_types(module) when is_atom(module) do
-    case Code.Typespec.fetch_types(module) do
+    cache_key = {:types, module}
+    module_version = get_module_version(module)
+
+    case get_cached_with_version(cache_key, module_version) do
       {:ok, types} ->
-        Enum.map(types, fn {kind, {name, type_ast, args}} ->
-          arity = length(args)
+        types
 
-          type_string =
-            try do
-              Code.Typespec.type_to_quoted({name, type_ast, args})
-              |> Macro.to_string()
-            rescue
-              _ -> "#{name}/#{arity}"
-            end
-
-          %{
-            name: name,
-            arity: arity,
-            type_string: type_string,
-            kind: kind
-          }
-        end)
-
-      :error ->
-        []
+      {:error, :cache_miss} ->
+        types = fetch_module_types(module)
+        cache_with_version(cache_key, types, module_version)
+        types
     end
   end
 
   @spec get_module_callbacks(atom()) :: [callback_entry()]
   def get_module_callbacks(module) when is_atom(module) do
-    case Code.Typespec.fetch_callbacks(module) do
+    cache_key = {:callbacks, module}
+    module_version = get_module_version(module)
+
+    case get_cached_with_version(cache_key, module_version) do
       {:ok, callbacks} ->
-        Enum.map(callbacks, fn {{name, arity}, spec_ast} ->
-          spec_string = format_spec(name, spec_ast)
+        callbacks
 
-          %{
-            name: name,
-            arity: arity,
-            spec_string: spec_string
-          }
-        end)
-
-      :error ->
-        []
+      {:error, :cache_miss} ->
+        callbacks = fetch_module_callbacks(module)
+        cache_with_version(cache_key, callbacks, module_version)
+        callbacks
     end
   end
 
@@ -192,36 +175,28 @@ defmodule PrismaticWeb.DevTools.DocBrowser do
           total_apps: non_neg_integer()
         }
   def get_stats do
-    apps = list_apps()
+    cache_key = :stats
 
-    all_docs =
+    # Use content-based version for stats (based on number of docs)
+    stats_version =
       case :ets.whereis(@docs_table) do
-        :undefined -> []
-        _ref -> :ets.tab2list(@docs_table) |> Enum.map(fn {_key, entry} -> entry end)
+        :undefined ->
+          "0"
+
+        _ref ->
+          size = :ets.info(@docs_table, :size)
+          Integer.to_string(size)
       end
 
-    module_docs = Enum.filter(all_docs, &(&1.type == :module))
-    function_docs = Enum.filter(all_docs, &(&1.type == :function))
+    case get_cached_with_version(cache_key, stats_version) do
+      {:ok, stats} ->
+        stats
 
-    documented_modules =
-      Enum.count(module_docs, fn doc ->
-        doc.doc != "No documentation available." and doc.doc != ""
-      end)
-
-    specs_count =
-      module_docs
-      |> Enum.map(& &1.module)
-      |> Enum.reduce(0, fn module, acc ->
-        acc + length(get_module_specs(module))
-      end)
-
-    %{
-      total_modules: length(module_docs),
-      documented_modules: documented_modules,
-      total_functions: length(function_docs),
-      specs_count: specs_count,
-      total_apps: length(apps)
-    }
+      {:error, :cache_miss} ->
+        stats = compute_stats()
+        cache_with_version(cache_key, stats, stats_version)
+        stats
+    end
   end
 
   @spec get_app_stats(String.t()) :: %{
@@ -437,6 +412,15 @@ defmodule PrismaticWeb.DevTools.DocBrowser do
           table
       end
     end
+
+    # Initialize cache table
+    case :ets.whereis(@cache_table) do
+      :undefined ->
+        :ets.new(@cache_table, [:named_table, :public, :set, {:read_concurrency, true}])
+
+      _ref ->
+        @cache_table
+    end
   end
 
   defp get_umbrella_apps do
@@ -542,7 +526,12 @@ defmodule PrismaticWeb.DevTools.DocBrowser do
       Logger.warning("[DocBrowser] Failed to generate docs for #{inspect(module)}: #{inspect(error)}")
   end
 
-  defp generate_function_documentation(app_name, module, {{type, name, arity}, _annotation, _signature, doc, _metadata}, specs) do
+  defp generate_function_documentation(
+         app_name,
+         module,
+         {{type, name, arity}, _annotation, _signature, doc, _metadata},
+         specs
+       ) do
     matching_spec =
       Enum.find(specs, fn spec -> spec.name == name and spec.arity == arity end)
 
@@ -563,8 +552,7 @@ defmodule PrismaticWeb.DevTools.DocBrowser do
   end
 
   defp format_spec(name, spec_ast_list) do
-    spec_ast_list
-    |> Enum.map(fn spec_ast ->
+    Enum.map_join(spec_ast_list, "\n", fn spec_ast ->
       try do
         quoted = Code.Typespec.spec_to_quoted(name, spec_ast)
         Macro.to_string(quoted)
@@ -572,10 +560,164 @@ defmodule PrismaticWeb.DevTools.DocBrowser do
         _ -> "#{name}(...)"
       end
     end)
-    |> Enum.join("\n")
   end
 
   defp extract_doc_content(%{"en" => content}), do: content
   defp extract_doc_content(content) when is_binary(content), do: content
   defp extract_doc_content(_), do: "No documentation available."
+
+  # Performance optimization helper functions
+
+  defp get_module_version(module) do
+    # Use module attributes hash as version identifier
+    case module.__info__(:attributes) do
+      attributes when is_list(attributes) ->
+        attributes |> :erlang.phash2() |> Integer.to_string()
+
+      _ ->
+        # Fallback to compilation timestamp
+        case :beam_lib.chunks(module, [:compile_info]) do
+          {:ok, {_mod, [compile_info: info]}} ->
+            time = Keyword.get(info, :time, :calendar.local_time())
+            time |> :erlang.phash2() |> Integer.to_string()
+
+          _ ->
+            "default"
+        end
+    end
+  rescue
+    _ -> "default"
+  end
+
+  defp get_cached_with_version(key, version) do
+    case :ets.whereis(@cache_table) do
+      :undefined ->
+        {:error, :cache_miss}
+
+      _ref ->
+        case :ets.lookup(@cache_table, key) do
+          [{^key, cached_version, data}] when cached_version == version ->
+            {:ok, data}
+
+          _ ->
+            {:error, :cache_miss}
+        end
+    end
+  end
+
+  defp cache_with_version(key, data, version) do
+    case :ets.whereis(@cache_table) do
+      :undefined ->
+        :ok
+
+      _ref ->
+        :ets.insert(@cache_table, {key, version, data})
+        :ok
+    end
+  end
+
+  defp fetch_module_specs(module) do
+    case Code.Typespec.fetch_specs(module) do
+      {:ok, specs} ->
+        Enum.map(specs, fn {{name, arity}, spec_ast} ->
+          spec_string = format_spec(name, spec_ast)
+
+          %{
+            name: name,
+            arity: arity,
+            spec_string: spec_string
+          }
+        end)
+
+      :error ->
+        []
+    end
+  end
+
+  defp fetch_module_types(module) do
+    case Code.Typespec.fetch_types(module) do
+      {:ok, types} ->
+        Enum.map(types, fn {kind, {name, type_ast, args}} ->
+          arity = length(args)
+
+          type_string =
+            try do
+              {name, type_ast, args}
+              |> Code.Typespec.type_to_quoted()
+              |> Macro.to_string()
+            rescue
+              _ -> "#{name}/#{arity}"
+            end
+
+          %{
+            name: name,
+            arity: arity,
+            type_string: type_string,
+            kind: kind
+          }
+        end)
+
+      :error ->
+        []
+    end
+  end
+
+  defp fetch_module_callbacks(module) do
+    case Code.Typespec.fetch_callbacks(module) do
+      {:ok, callbacks} ->
+        Enum.map(callbacks, fn {{name, arity}, spec_ast} ->
+          spec_string = format_spec(name, spec_ast)
+
+          %{
+            name: name,
+            arity: arity,
+            spec_string: spec_string
+          }
+        end)
+
+      :error ->
+        []
+    end
+  end
+
+  defp compute_stats do
+    apps = list_apps()
+
+    all_docs =
+      case :ets.whereis(@docs_table) do
+        :undefined -> []
+        _ref -> @docs_table |> :ets.tab2list() |> Enum.map(fn {_key, entry} -> entry end)
+      end
+
+    module_docs = Enum.filter(all_docs, &(&1.type == :module))
+    function_docs = Enum.filter(all_docs, &(&1.type == :function))
+
+    documented_modules =
+      Enum.count(module_docs, fn doc ->
+        doc.doc != "No documentation available." and doc.doc != ""
+      end)
+
+    # Use parallel computation for specs count
+    specs_count =
+      module_docs
+      |> Enum.map(& &1.module)
+      |> Task.async_stream(
+        &length(get_module_specs(&1)),
+        max_concurrency: System.schedulers_online(),
+        timeout: 5_000,
+        on_timeout: :kill_task
+      )
+      |> Enum.reduce(0, fn
+        {:ok, count}, acc -> acc + count
+        {:exit, :timeout}, acc -> acc
+      end)
+
+    %{
+      total_modules: length(module_docs),
+      documented_modules: documented_modules,
+      total_functions: length(function_docs),
+      specs_count: specs_count,
+      total_apps: length(apps)
+    }
+  end
 end

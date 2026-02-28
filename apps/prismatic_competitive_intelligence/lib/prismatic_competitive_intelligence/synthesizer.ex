@@ -38,7 +38,6 @@ defmodule PrismaticCompetitiveIntelligence.Synthesizer do
          {:ok, strategic_gaps} <- analyze_strategic_gaps(fused_data, opts),
          {:ok, market_map} <- generate_market_map(fused_data, opts),
          {:ok, trends} <- synthesize_trends(fused_data, time_horizon) do
-
       synthesis_result = %{
         synthesis_metadata: %{
           focus: focus,
@@ -52,7 +51,8 @@ defmodule PrismaticCompetitiveIntelligence.Synthesizer do
         strategic_gaps: strategic_gaps,
         market_landscape: market_map,
         trend_analysis: trends,
-        strategic_recommendations: generate_strategic_recommendations(opportunities, strategic_gaps, trends),
+        strategic_recommendations:
+          generate_strategic_recommendations(opportunities, strategic_gaps, trends),
         executive_summary: generate_executive_summary(opportunities, strategic_gaps, trends)
       }
 
@@ -78,8 +78,8 @@ defmodule PrismaticCompetitiveIntelligence.Synthesizer do
     with {:ok, positioning_data} <- collect_positioning_data(competitors, market_segment),
          {:ok, competitive_map} <- create_positioning_map(positioning_data),
          {:ok, positioning_gaps} <- identify_positioning_gaps(competitive_map),
-         {:ok, differentiation_opportunities} <- identify_differentiation_opportunities(competitive_map) do
-
+         {:ok, differentiation_opportunities} <-
+           identify_differentiation_opportunities(competitive_map) do
       result = %{
         market_segment: market_segment,
         competitive_landscape: competitive_map,
@@ -111,14 +111,15 @@ defmodule PrismaticCompetitiveIntelligence.Synthesizer do
     with {:ok, market_data} <- collect_comprehensive_market_data(),
          {:ok, innovation_analysis} <- analyze_innovation_landscape(market_data),
          {:ok, disruption_signals} <- detect_disruption_signals(market_data),
-         {:ok, breakthrough_candidates} <- identify_breakthrough_candidates(
-           innovation_analysis,
-           disruption_signals,
-           innovation_threshold,
-           market_impact_threshold
-         ),
-         {:ok, opportunity_assessment} <- assess_breakthrough_opportunities(breakthrough_candidates) do
-
+         {:ok, breakthrough_candidates} <-
+           identify_breakthrough_candidates(
+             innovation_analysis,
+             disruption_signals,
+             innovation_threshold,
+             market_impact_threshold
+           ),
+         {:ok, opportunity_assessment} <-
+           assess_breakthrough_opportunities(breakthrough_candidates) do
       result = %{
         breakthrough_opportunities: opportunity_assessment,
         innovation_landscape: innovation_analysis,
@@ -151,13 +152,14 @@ defmodule PrismaticCompetitiveIntelligence.Synthesizer do
     }
 
     # Filter data based on focus area
-    filtered_data = case focus do
-      :comprehensive -> raw_data
-      :emerging_threats -> filter_for_emerging_threats(raw_data)
-      :market_expansion -> filter_for_market_expansion(raw_data)
-      :product_innovation -> filter_for_product_innovation(raw_data)
-      _ -> raw_data
-    end
+    filtered_data =
+      case focus do
+        :comprehensive -> raw_data
+        :emerging_threats -> filter_for_emerging_threats(raw_data)
+        :market_expansion -> filter_for_market_expansion(raw_data)
+        :product_innovation -> filter_for_product_innovation(raw_data)
+        _ -> raw_data
+      end
 
     {:ok, filtered_data}
   end
@@ -165,9 +167,27 @@ defmodule PrismaticCompetitiveIntelligence.Synthesizer do
   defp collect_competitive_intelligence do
     %{
       vendor_analysis: [
-        %{vendor: :crowdstrike, market_share: 0.15, growth_rate: 0.25, strengths: [:ai_ml, :cloud_native], weaknesses: [:pricing, :complexity]},
-        %{vendor: :sentinelone, market_share: 0.08, growth_rate: 0.35, strengths: [:automation, :response], weaknesses: [:enterprise_features, :integrations]},
-        %{vendor: :palo_alto, market_share: 0.12, growth_rate: 0.18, strengths: [:platform_integration, :threat_intel], weaknesses: [:innovation_speed, :ui_complexity]}
+        %{
+          vendor: :crowdstrike,
+          market_share: 0.15,
+          growth_rate: 0.25,
+          strengths: [:ai_ml, :cloud_native],
+          weaknesses: [:pricing, :complexity]
+        },
+        %{
+          vendor: :sentinelone,
+          market_share: 0.08,
+          growth_rate: 0.35,
+          strengths: [:automation, :response],
+          weaknesses: [:enterprise_features, :integrations]
+        },
+        %{
+          vendor: :palo_alto,
+          market_share: 0.12,
+          growth_rate: 0.18,
+          strengths: [:platform_integration, :threat_intel],
+          weaknesses: [:innovation_speed, :ui_complexity]
+        }
       ],
       pricing_analysis: %{
         enterprise_avg: "$45/endpoint/month",
@@ -206,13 +226,25 @@ defmodule PrismaticCompetitiveIntelligence.Synthesizer do
     %{
       analyst_predictions: [
         %{analyst: :gartner, prediction: "XDR market consolidation by 2027", confidence: 0.85},
-        %{analyst: :forrester, prediction: "AI-driven security becomes table stakes", confidence: 0.92},
+        %{
+          analyst: :forrester,
+          prediction: "AI-driven security becomes table stakes",
+          confidence: 0.92
+        },
         %{analyst: :idc, prediction: "Cloud-native security platforms dominate", confidence: 0.78}
       ],
       technology_forecasts: [
         %{technology: :quantum_security, maturity_timeline: "5-7 years", market_impact: :high},
-        %{technology: :zero_trust_architecture, maturity_timeline: "2-3 years", market_impact: :very_high},
-        %{technology: :ai_security_operations, maturity_timeline: "1-2 years", market_impact: :high}
+        %{
+          technology: :zero_trust_architecture,
+          maturity_timeline: "2-3 years",
+          market_impact: :very_high
+        },
+        %{
+          technology: :ai_security_operations,
+          maturity_timeline: "1-2 years",
+          market_impact: :high
+        }
       ],
       regulatory_changes: collect_regulatory_forecast()
     }
@@ -224,7 +256,8 @@ defmodule PrismaticCompetitiveIntelligence.Synthesizer do
       %{
         category: :product_strategy,
         priority: :high,
-        recommendation: "Invest heavily in AI/ML security capabilities to capture emerging market",
+        recommendation:
+          "Invest heavily in AI/ML security capabilities to capture emerging market",
         rationale: "Market analysis shows 85% of security decisions will be AI-assisted by 2027",
         timeline: "6-12 months",
         investment_required: "$10-15M"
@@ -241,7 +274,8 @@ defmodule PrismaticCompetitiveIntelligence.Synthesizer do
         category: :competitive_positioning,
         priority: :medium,
         recommendation: "Develop integrated XDR platform to compete with consolidating market",
-        rationale: "Market consolidation trend creates opportunity for comprehensive platform plays",
+        rationale:
+          "Market consolidation trend creates opportunity for comprehensive platform plays",
         timeline: "12-18 months",
         investment_required: "$20-30M"
       }
@@ -270,8 +304,16 @@ defmodule PrismaticCompetitiveIntelligence.Synthesizer do
       },
       recommended_actions: [
         %{action: "Launch AI Security Center of Excellence", timeline: "Q1 2026", budget: "$5M"},
-        %{action: "Acquire mid-market focused security vendor", timeline: "Q2 2026", budget: "$50-100M"},
-        %{action: "Begin quantum security research initiative", timeline: "Q3 2026", budget: "$2M"}
+        %{
+          action: "Acquire mid-market focused security vendor",
+          timeline: "Q2 2026",
+          budget: "$50-100M"
+        },
+        %{
+          action: "Begin quantum security research initiative",
+          timeline: "Q3 2026",
+          budget: "$2M"
+        }
       ]
     }
   end
@@ -402,7 +444,12 @@ defmodule PrismaticCompetitiveIntelligence.Synthesizer do
     %{
       emerging_technologies: [
         %{tech: "quantum_computing", adoption: "early", impact: :high, timeline: "3-5 years"},
-        %{tech: "zero_trust_architecture", adoption: "mainstream", impact: :high, timeline: "1-2 years"},
+        %{
+          tech: "zero_trust_architecture",
+          adoption: "mainstream",
+          impact: :high,
+          timeline: "1-2 years"
+        },
         %{tech: "ai_explainability", adoption: "growing", impact: :medium, timeline: "2-3 years"},
         %{tech: "edge_security", adoption: "emerging", impact: :high, timeline: "2-4 years"}
       ],
@@ -431,7 +478,12 @@ defmodule PrismaticCompetitiveIntelligence.Synthesizer do
     %{
       regulations: [
         %{name: "GDPR", region: :eu, compliance_requirement: :mandatory, impact: :high},
-        %{name: "CCPA", region: :us_california, compliance_requirement: :mandatory, impact: :medium},
+        %{
+          name: "CCPA",
+          region: :us_california,
+          compliance_requirement: :mandatory,
+          impact: :medium
+        },
         %{name: "SOC 2", region: :global, compliance_requirement: :voluntary, impact: :high},
         %{name: "ISO 27001", region: :global, compliance_requirement: :voluntary, impact: :high}
       ],
@@ -459,6 +511,7 @@ defmodule PrismaticCompetitiveIntelligence.Synthesizer do
       }
     }
   end
+
   defp identify_breakthrough_candidates(_, _, _, _), do: {:ok, []}
   defp assess_breakthrough_opportunities(_), do: {:ok, []}
   defp analyze_market_timing(_), do: %{}

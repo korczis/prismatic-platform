@@ -15,20 +15,22 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias PrismaticOsintCore.EntityExtractor
   alias PrismaticOsintCore.InvestigationOrchestrator
   alias PrismaticOsintCore.ToolRegistry
 
   require Logger
 
-  @compile {:no_warn_undefined, [
-    PrismaticOsintCore.EntityExtractor,
-    PrismaticOsintCore.InvestigationOrchestrator,
-    PrismaticOsintCore.ToolRegistry
-  ]}
+  @compile {:no_warn_undefined,
+            [
+              EntityExtractor,
+              InvestigationOrchestrator,
+              ToolRegistry
+            ]}
 
   @impl true
-  @spec mount(map(), map(), Phoenix.LiveView.Socket.t()) :: {:ok, Phoenix.LiveView.Socket.t()}
+  @spec mount(map(), map(), Socket.t()) :: {:ok, Socket.t()}
   def mount(_params, _session, socket) do
     {categories, tools_by_category} = load_tool_catalog()
 
@@ -58,8 +60,8 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
   end
 
   @impl true
-  @spec handle_params(map(), String.t(), Phoenix.LiveView.Socket.t()) ::
-          {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_params(map(), String.t(), Socket.t()) ::
+          {:noreply, Socket.t()}
   def handle_params(%{"id" => id}, _uri, socket) do
     case InvestigationOrchestrator.get_investigation(id) do
       {:ok, investigation} ->
@@ -88,8 +90,8 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
   # ── Events ──────────────────────────────────────────────────────────────
 
   @impl true
-  @spec handle_event(String.t(), map(), Phoenix.LiveView.Socket.t()) ::
-          {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_event(String.t(), map(), Socket.t()) ::
+          {:noreply, Socket.t()}
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     tab_atom = String.to_existing_atom(tab)
     {:noreply, assign(socket, :active_tab, tab_atom)}
@@ -156,9 +158,7 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
           end
 
           tool_statuses =
-            selected
-            |> Enum.map(fn slug -> {slug, :pending} end)
-            |> Enum.into(%{})
+            Map.new(selected, fn slug -> {slug, :pending} end)
 
           socket =
             socket
@@ -241,9 +241,7 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
             end
 
             tool_statuses =
-              selected
-              |> Enum.map(fn slug -> {slug, :pending} end)
-              |> Enum.into(%{})
+              Map.new(selected, fn slug -> {slug, :pending} end)
 
             socket =
               socket
@@ -304,8 +302,7 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
     case Jason.encode(data, pretty: true) do
       {:ok, json} ->
         {:noreply,
-         socket
-         |> push_event("download_file", %{
+         push_event(socket, "download_file", %{
            filename: "osint_investigation_#{Date.utc_today()}.json",
            content: json,
            mime_type: "application/json"
@@ -363,7 +360,7 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
       slug: slug,
       status: :completed,
       data: tool_run.result,
-      completed_at: tool_run.completed_at || DateTime.utc_now() |> DateTime.truncate(:second)
+      completed_at: tool_run.completed_at || DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     results = [result | socket.assigns.results]
@@ -382,7 +379,7 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
       status: :failed,
       data: nil,
       error: error,
-      completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      completed_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     results = [result | socket.assigns.results]
@@ -473,14 +470,12 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
     entities
     |> Map.from_struct()
     |> Enum.reject(fn {_k, v} -> v == [] end)
-    |> Enum.map(fn {k, v} -> {to_string(k), v} end)
-    |> Enum.into(%{})
+    |> Map.new(fn {k, v} -> {to_string(k), v} end)
   rescue
     _ ->
       entities
       |> Enum.reject(fn {_k, v} -> v == [] end)
-      |> Enum.map(fn {k, v} -> {to_string(k), v} end)
-      |> Enum.into(%{})
+      |> Map.new(fn {k, v} -> {to_string(k), v} end)
   end
 
   defp build_results_from_investigation(investigation) do

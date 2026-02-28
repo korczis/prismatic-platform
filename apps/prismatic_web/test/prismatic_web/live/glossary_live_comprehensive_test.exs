@@ -7,11 +7,12 @@ defmodule PrismaticWeb.GlossaryLiveComprehensiveTest do
   """
 
   use PrismaticWeb.ConnCase, async: false
-  import Phoenix.LiveViewTest
-  import ExUnit.CaptureLog
 
-  alias PrismaticWeb.GlossaryLive
+  import ExUnit.CaptureLog
+  import Phoenix.LiveViewTest
+
   alias PrismaticWeb.Contexts.GlossaryContext
+  alias PrismaticWeb.GlossaryLive
 
   @endpoint PrismaticWeb.Endpoint
 
@@ -19,9 +20,10 @@ defmodule PrismaticWeb.GlossaryLiveComprehensiveTest do
     # Setup sample glossary terms for testing
     setup_sample_glossary_terms()
 
-    conn = build_conn()
-    |> assign(:current_user, nil)
-    |> assign(:current_page, :glossary)
+    conn =
+      build_conn()
+      |> assign(:current_user, nil)
+      |> assign(:current_page, :glossary)
 
     {:ok, conn: conn}
   end
@@ -64,9 +66,10 @@ defmodule PrismaticWeb.GlossaryLiveComprehensiveTest do
       complexity_stats = view.assigns.complexity_stats
 
       assert is_list(complexity_stats)
+
       assert Enum.all?(complexity_stats, fn {level, count} ->
-        is_binary(level) and is_integer(count)
-      end)
+               is_binary(level) and is_integer(count)
+             end)
     end
 
     test "extracts domains correctly", %{conn: conn} do
@@ -95,15 +98,16 @@ defmodule PrismaticWeb.GlossaryLiveComprehensiveTest do
       {:ok, view, _html} = live(conn, "/hub/glossary?term_id=actor-model")
 
       assert view.assigns.expanded_term_id == "actor-model"
-      assert view.assigns.expanded_term != nil
+      assert view.assigns.expanded_term
       assert view.assigns.expanded_term.id == "actor-model"
     end
 
     test "handles non-existent term_id gracefully", %{conn: conn} do
-      log = capture_log(fn ->
-        {:ok, view, _html} = live(conn, "/hub/glossary?term_id=nonexistent")
-        assert view.assigns.expanded_term_id == nil
-      end)
+      log =
+        capture_log(fn ->
+          {:ok, view, _html} = live(conn, "/hub/glossary?term_id=nonexistent")
+          assert view.assigns.expanded_term_id == nil
+        end)
 
       # Should not crash but may log an error
     end
@@ -132,8 +136,10 @@ defmodule PrismaticWeb.GlossaryLiveComprehensiveTest do
       view = render_change(view, :search, %{"value" => "actor"})
 
       assert view.assigns.search == "actor"
-      assert view.assigns.page == 1  # Should reset to page 1
-      assert view.assigns.expanded_term_id == nil  # Should clear expansion
+      # Should reset to page 1
+      assert view.assigns.page == 1
+      # Should clear expansion
+      assert view.assigns.expanded_term_id == nil
     end
 
     test "updates filtered terms based on search", %{conn: conn} do
@@ -144,10 +150,11 @@ defmodule PrismaticWeb.GlossaryLiveComprehensiveTest do
 
       # Should filter terms containing "actor"
       filtered_terms = view.assigns.filtered_terms
+
       assert Enum.all?(filtered_terms, fn term ->
-        String.downcase(term.title) =~ "actor" or
-        String.downcase(term.description) =~ "actor"
-      end)
+               String.downcase(term.title) =~ "actor" or
+                 String.downcase(term.description) =~ "actor"
+             end)
     end
 
     test "handles empty search", %{conn: conn} do
@@ -225,9 +232,10 @@ defmodule PrismaticWeb.GlossaryLiveComprehensiveTest do
 
       # Should apply both filters
       filtered_terms = view.assigns.filtered_terms
+
       assert Enum.all?(filtered_terms, fn term ->
-        term.domain == "elixir" and term.complexity == "advanced"
-      end)
+               term.domain == "elixir" and term.complexity == "advanced"
+             end)
     end
 
     test "clears filters correctly", %{conn: conn} do
@@ -237,7 +245,7 @@ defmodule PrismaticWeb.GlossaryLiveComprehensiveTest do
       render_change(view, :filter_domain, %{"domain" => "elixir"})
       render_change(view, :filter_complexity, %{"complexity" => "advanced"})
 
-      original_total = GlossaryContext.list_glossary_terms() |> length()
+      original_total = length(GlossaryContext.list_glossary_terms())
 
       # Clear all filters
       render_click(view, :clear_filters, %{})
@@ -259,7 +267,8 @@ defmodule PrismaticWeb.GlossaryLiveComprehensiveTest do
       # Remove search filter
       render_click(view, :remove_filter, %{"filter" => "search"})
       assert view.assigns.search == ""
-      assert view.assigns.domain_filter == "elixir"  # Should still be set
+      # Should still be set
+      assert view.assigns.domain_filter == "elixir"
 
       # Remove domain filter
       render_click(view, :remove_filter, %{"filter" => "domain"})
@@ -317,8 +326,10 @@ defmodule PrismaticWeb.GlossaryLiveComprehensiveTest do
       render_click(view, :sort, %{"field" => "title"})
 
       assert view.assigns.sort_field == :title
-      assert view.assigns.sort_direction == :asc  # First click is ascending
-      assert view.assigns.page == 1  # Should reset page
+      # First click is ascending
+      assert view.assigns.sort_direction == :asc
+      # Should reset page
+      assert view.assigns.page == 1
 
       # Second click should reverse direction
       render_click(view, :sort, %{"field" => "title"})
@@ -353,7 +364,8 @@ defmodule PrismaticWeb.GlossaryLiveComprehensiveTest do
       render_click(view, :sort, %{"field" => "invalid_field"})
 
       # Should fall back to default
-      assert view.assigns.sort_field == :title  # Default fallback
+      # Default fallback
+      assert view.assigns.sort_field == :title
     end
 
     test "change_sort_field event", %{conn: conn} do
@@ -388,11 +400,13 @@ defmodule PrismaticWeb.GlossaryLiveComprehensiveTest do
         render_click(view, :change_page, %{"page" => "2"})
 
         assert view.assigns.page == 2
-        assert view.assigns.expanded_term_id == nil  # Should clear expansion
+        # Should clear expansion
+        assert view.assigns.expanded_term_id == nil
       else
         # If only one page, test edge case
         render_click(view, :change_page, %{"page" => "2"})
-        assert view.assigns.page == 1  # Should stay on valid page
+        # Should stay on valid page
+        assert view.assigns.page == 1
       end
     end
 
@@ -420,7 +434,8 @@ defmodule PrismaticWeb.GlossaryLiveComprehensiveTest do
       render_change(view, :change_per_page, %{"per_page" => "50"})
 
       assert view.assigns.per_page == 50
-      assert view.assigns.page == 1  # Should reset to page 1
+      # Should reset to page 1
+      assert view.assigns.page == 1
     end
   end
 
@@ -455,6 +470,7 @@ defmodule PrismaticWeb.GlossaryLiveComprehensiveTest do
       {:ok, view, _html} = live(conn, "/hub/glossary")
 
       terms = view.assigns.terms
+
       if length(terms) >= 2 do
         term1 = Enum.at(terms, 0)
         term2 = Enum.at(terms, 1)
@@ -472,12 +488,13 @@ defmodule PrismaticWeb.GlossaryLiveComprehensiveTest do
     test "handles expansion of non-existent term", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/hub/glossary")
 
-      log = capture_log(fn ->
-        render_click(view, :toggle_expand, %{"id" => "nonexistent"})
+      log =
+        capture_log(fn ->
+          render_click(view, :toggle_expand, %{"id" => "nonexistent"})
 
-        # Should handle gracefully
-        assert view.assigns.expanded_term_id == nil or view.assigns.expanded_term_id == "nonexistent"
-      end)
+          # Should handle gracefully
+          assert view.assigns.expanded_term_id == nil or view.assigns.expanded_term_id == "nonexistent"
+        end)
     end
   end
 
@@ -500,7 +517,7 @@ defmodule PrismaticWeb.GlossaryLiveComprehensiveTest do
       render_click(view, :navigate_to_term, %{"slug" => "nonexistent"})
 
       # View should remain functional
-      assert view.assigns.page != nil
+      assert view.assigns.page
     end
   end
 
@@ -654,11 +671,9 @@ defmodule PrismaticWeb.GlossaryLiveComprehensiveTest do
   end
 
   defp clear_glossary_index do
-    try do
-      # This would clear the index - implementation depends on GlossaryIndexer
-      :ok
-    rescue
-      _ -> :ok
-    end
+    # This would clear the index - implementation depends on GlossaryIndexer
+    :ok
+  rescue
+    _ -> :ok
   end
 end

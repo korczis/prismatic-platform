@@ -24,11 +24,13 @@ defmodule PrismaticSystem.PersistentStoreTest do
       # This test validates the fix for the TODO that was causing
       # production deployments to have no distributed persistence option
 
-      {:ok, pid} = PersistentStore.start_link(
-        max_events: @test_max_events,
-        cleanup_interval: @test_cleanup_interval,
-        backend: :mnesia  # This should fallback to ETS gracefully
-      )
+      {:ok, pid} =
+        PersistentStore.start_link(
+          max_events: @test_max_events,
+          cleanup_interval: @test_cleanup_interval,
+          # This should fallback to ETS gracefully
+          backend: :mnesia
+        )
 
       # Verify store is functional after fallback
       event = create_test_event()
@@ -45,11 +47,13 @@ defmodule PrismaticSystem.PersistentStoreTest do
       # Regression test for TODO: Implement external database backend
       # Ensures fallback to ETS works when external DB not configured
 
-      {:ok, pid} = PersistentStore.start_link(
-        max_events: @test_max_events,
-        cleanup_interval: @test_cleanup_interval,
-        backend: :external  # This should fallback to ETS gracefully
-      )
+      {:ok, pid} =
+        PersistentStore.start_link(
+          max_events: @test_max_events,
+          cleanup_interval: @test_cleanup_interval,
+          # This should fallback to ETS gracefully
+          backend: :external
+        )
 
       # Verify store is functional after fallback
       event = create_test_event()
@@ -75,11 +79,12 @@ defmodule PrismaticSystem.PersistentStoreTest do
 
       # In real scenario this would use actual database connection
       # For test, this validates the configuration validation path
-      {:ok, pid} = PersistentStore.start_link(
-        max_events: @test_max_events,
-        cleanup_interval: @test_cleanup_interval,
-        backend: :external
-      )
+      {:ok, pid} =
+        PersistentStore.start_link(
+          max_events: @test_max_events,
+          cleanup_interval: @test_cleanup_interval,
+          backend: :external
+        )
 
       # Clean up test config
       Application.delete_env(:prismatic_system, :external_db_config)

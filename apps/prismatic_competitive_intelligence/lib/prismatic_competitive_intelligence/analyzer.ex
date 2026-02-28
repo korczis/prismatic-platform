@@ -39,15 +39,18 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer do
     Logger.info("Generating strategic predictions for #{vendor}")
 
     horizon = Map.get(opts, :horizon, "6-months")
-    _focus_areas = Map.get(opts, :focus_areas, [:product_development, :acquisitions, :market_expansion])
+
+    _focus_areas =
+      Map.get(opts, :focus_areas, [:product_development, :acquisitions, :market_expansion])
+
     confidence_threshold = Map.get(opts, :confidence_threshold, 0.7)
 
     with {:ok, historical_data} <- get_historical_data(vendor),
          {:ok, market_signals} <- get_market_signals(vendor),
-         {:ok, predictions} <- generate_predictions(vendor, historical_data, market_signals, horizon),
+         {:ok, predictions} <-
+           generate_predictions(vendor, historical_data, market_signals, horizon),
          {:ok, filtered_predictions} <- filter_by_confidence(predictions, confidence_threshold),
          {:ok, strategic_implications} <- analyze_strategic_implications(filtered_predictions) do
-
       result = %{
         vendor: vendor,
         horizon: horizon,
@@ -89,7 +92,8 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer do
     pattern_analysis = PatternRecognizer.identify_weakness_patterns(weakness_analyses)
 
     # Generate exploitation strategies
-    exploitation_strategies = generate_exploitation_strategies(weakness_analyses, pattern_analysis)
+    exploitation_strategies =
+      generate_exploitation_strategies(weakness_analyses, pattern_analysis)
 
     result = %{
       vendors_analyzed: vendors,
@@ -121,13 +125,14 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer do
     with {:ok, patent_analysis} <- TechGapAnalyzer.analyze_patents(domain),
          {:ok, hiring_analysis} <- TechGapAnalyzer.analyze_hiring_patterns(domain),
          {:ok, investment_analysis} <- TechGapAnalyzer.analyze_investments(domain),
-         {:ok, capability_gaps} <- TechGapAnalyzer.identify_capability_gaps([
-           patent_analysis,
-           hiring_analysis,
-           investment_analysis
-         ]),
-         {:ok, advantage_opportunities} <- identify_advantage_opportunities(capability_gaps, innovation_threshold) do
-
+         {:ok, capability_gaps} <-
+           TechGapAnalyzer.identify_capability_gaps([
+             patent_analysis,
+             hiring_analysis,
+             investment_analysis
+           ]),
+         {:ok, advantage_opportunities} <-
+           identify_advantage_opportunities(capability_gaps, innovation_threshold) do
       result = %{
         domain: domain,
         time_horizon: time_horizon,
@@ -183,7 +188,8 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer do
     _time_series_predictions = TimeSeriesPredictor.predict(historical_data, horizon)
 
     # Use PatternRecognizer for behavioral predictions
-    _pattern_predictions = PatternRecognizer.predict_behavior(vendor, historical_data, market_signals)
+    _pattern_predictions =
+      PatternRecognizer.predict_behavior(vendor, historical_data, market_signals)
 
     # Combine predictions using ensemble methods
     predictions = [
@@ -331,17 +337,19 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer do
 
   defp calculate_opportunity_score(strategy) do
     # Simple scoring algorithm based on impact, timeline, and resource requirements
-    impact_score = case strategy.estimated_impact do
-      :high -> 10
-      :medium -> 6
-      :low -> 3
-    end
+    impact_score =
+      case strategy.estimated_impact do
+        :high -> 10
+        :medium -> 6
+        :low -> 3
+      end
 
-    timeline_score = case strategy.implementation_timeline do
-      "3-6 months" -> 10
-      "6-12 months" -> 7
-      "12+ months" -> 4
-    end
+    timeline_score =
+      case strategy.implementation_timeline do
+        "3-6 months" -> 10
+        "6-12 months" -> 7
+        "12+ months" -> 4
+      end
 
     resource_score = 10 - length(strategy.resource_requirements) * 2
 
@@ -374,7 +382,8 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer do
 
   defp generate_investment_recommendations(opportunities) do
     opportunities
-    |> Enum.take(5)  # Top 5 opportunities
+    # Top 5 opportunities
+    |> Enum.take(5)
     |> Enum.map(&create_investment_recommendation/1)
   end
 

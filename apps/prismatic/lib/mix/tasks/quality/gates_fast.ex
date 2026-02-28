@@ -47,15 +47,16 @@ defmodule Mix.Tasks.Quality.GatesFast do
 
   @impl Mix.Task
   def run(args) do
-    {opts, _, _} = OptionParser.parse(args,
-      strict: [
-        fast: :boolean,
-        critical: :boolean,
-        count_only: :boolean,
-        json: :boolean,
-        timeout: :integer
-      ]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        strict: [
+          fast: :boolean,
+          critical: :boolean,
+          count_only: :boolean,
+          json: :boolean,
+          timeout: :integer
+        ]
+      )
 
     start_time = System.monotonic_time(:millisecond)
     timeout = opts[:timeout] || @target_time
@@ -94,18 +95,21 @@ defmodule Mix.Tasks.Quality.GatesFast do
         unless json_output or count_only do
           Mix.shell().error("❌ CRITICAL QUALITY VIOLATIONS DETECTED")
         end
+
         System.halt(1)
 
       execution_time > timeout ->
         unless json_output or count_only do
           Mix.shell().error("❌ PERFORMANCE TARGET EXCEEDED")
         end
+
         System.halt(2)
 
       true ->
         unless json_output or count_only do
           Mix.shell().info("✅ ALL CRITICAL CHECKS PASSED")
         end
+
         :ok
     end
   end
@@ -116,12 +120,13 @@ defmodule Mix.Tasks.Quality.GatesFast do
 
   defp execute_fast_checks(timeout) do
     # Create tasks for parallel execution
-    tasks = @critical_checks
-    |> Enum.map(fn check_name ->
-      Task.async(fn ->
-        {check_name, execute_check(check_name, div(timeout, 2))}
+    tasks =
+      @critical_checks
+      |> Enum.map(fn check_name ->
+        Task.async(fn ->
+          {check_name, execute_check(check_name, div(timeout, 2))}
+        end)
       end)
-    end)
 
     # Await results with timeout
     try do
@@ -137,13 +142,14 @@ defmodule Mix.Tasks.Quality.GatesFast do
 
   defp execute_check(:memory_safety, timeout) do
     try do
-      task = Task.async(fn ->
-        case Mix.Task.run("quality.memory_safety", ["--count-only"]) do
-          :ok -> {:ok, 0}
-          {:error, count} -> {:ok, count}
-          other -> {:error, "Unexpected result: #{inspect(other)}"}
-        end
-      end)
+      task =
+        Task.async(fn ->
+          case Mix.Task.run("quality.memory_safety", ["--count-only"]) do
+            :ok -> {:ok, 0}
+            {:error, count} -> {:ok, count}
+            other -> {:error, "Unexpected result: #{inspect(other)}"}
+          end
+        end)
 
       case Task.yield(task, timeout) || Task.shutdown(task) do
         {:ok, result} -> result
@@ -156,26 +162,29 @@ defmodule Mix.Tasks.Quality.GatesFast do
 
   defp execute_check(:compilation, timeout) do
     try do
-      task = Task.async(fn ->
-        {output, status} = System.cmd(
-          "mix",
-          ["compile", "--warnings-as-errors", "--force"],
-          stderr_to_stdout: true,
-          env: [{"MIX_ENV", Mix.env() |> to_string()}]
-        )
+      task =
+        Task.async(fn ->
+          {output, status} =
+            System.cmd(
+              "mix",
+              ["compile", "--warnings-as-errors", "--force"],
+              stderr_to_stdout: true,
+              env: [{"MIX_ENV", Mix.env() |> to_string()}]
+            )
 
-        warnings = output
-        |> String.split("\n")
-        |> Enum.count(fn line ->
-          String.contains?(line, "warning:") and not String.contains?(line, "KuzuNif")
+          warnings =
+            output
+            |> String.split("\n")
+            |> Enum.count(fn line ->
+              String.contains?(line, "warning:") and not String.contains?(line, "KuzuNif")
+            end)
+
+          if status == 0 and warnings == 0 do
+            {:ok, 0}
+          else
+            {:ok, warnings}
+          end
         end)
-
-        if status == 0 and warnings == 0 do
-          {:ok, 0}
-        else
-          {:ok, warnings}
-        end
-      end)
 
       case Task.yield(task, timeout) || Task.shutdown(task) do
         {:ok, result} -> result
@@ -188,13 +197,14 @@ defmodule Mix.Tasks.Quality.GatesFast do
 
   defp execute_check(:regression_prevention, timeout) do
     try do
-      task = Task.async(fn ->
-        case Mix.Task.run("quality.regression_prevention", ["--mode", "critical_only"]) do
-          :ok -> {:ok, 0}
-          {:error, count} -> {:ok, count}
-          other -> {:error, "Unexpected result: #{inspect(other)}"}
-        end
-      end)
+      task =
+        Task.async(fn ->
+          case Mix.Task.run("quality.regression_prevention", ["--mode", "critical_only"]) do
+            :ok -> {:ok, 0}
+            {:error, count} -> {:ok, count}
+            other -> {:error, "Unexpected result: #{inspect(other)}"}
+          end
+        end)
 
       case Task.yield(task, timeout) || Task.shutdown(task) do
         {:ok, result} -> result
@@ -207,13 +217,14 @@ defmodule Mix.Tasks.Quality.GatesFast do
 
   defp execute_check(:forbidden_patterns, timeout) do
     try do
-      task = Task.async(fn ->
-        case Mix.Task.run("quality.forbidden_patterns", ["--count-only"]) do
-          :ok -> {:ok, 0}
-          {:error, count} -> {:ok, count}
-          other -> {:error, "Unexpected result: #{inspect(other)}"}
-        end
-      end)
+      task =
+        Task.async(fn ->
+          case Mix.Task.run("quality.forbidden_patterns", ["--count-only"]) do
+            :ok -> {:ok, 0}
+            {:error, count} -> {:ok, count}
+            other -> {:error, "Unexpected result: #{inspect(other)}"}
+          end
+        end)
 
       case Task.yield(task, timeout) || Task.shutdown(task) do
         {:ok, result} -> result
@@ -232,7 +243,8 @@ defmodule Mix.Tasks.Quality.GatesFast do
     results
     |> Enum.map(fn
       {_check, {:ok, count}} -> count
-      {_check, {:error, _}} -> 1  # Count errors as violations
+      # Count errors as violations
+      {_check, {:error, _}} -> 1
     end)
     |> Enum.sum()
   end
@@ -277,13 +289,14 @@ defmodule Mix.Tasks.Quality.GatesFast do
     Mix.shell().info("⏱️  Execution Time: #{execution_time}ms")
 
     # Performance assessment
-    performance_status = if execution_time <= @target_time do
-      pct_under = round((@target_time - execution_time) / @target_time * 100)
-      "🚀 #{pct_under}% under target"
-    else
-      pct_over = round((execution_time - @target_time) / @target_time * 100)
-      "⚠️  #{pct_over}% over target"
-    end
+    performance_status =
+      if execution_time <= @target_time do
+        pct_under = round((@target_time - execution_time) / @target_time * 100)
+        "🚀 #{pct_under}% under target"
+      else
+        pct_over = round((execution_time - @target_time) / @target_time * 100)
+        "⚠️  #{pct_over}% over target"
+      end
 
     Mix.shell().info("📊 Performance: #{performance_status}")
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
@@ -299,22 +312,26 @@ defmodule Mix.Tasks.Quality.GatesFast do
       performance_target_met: execution_time <= @target_time,
       total_violations: total_violations,
       status: if(total_violations == 0, do: "passed", else: "failed"),
-      checks: Enum.map(@critical_checks, fn check_name ->
-        result = Map.get(results, check_name, {:error, "not_run"})
-        %{
-          name: check_name,
-          status: case result do
-            {:ok, 0} -> "passed"
-            {:ok, _} -> "violations"
-            {:error, _} -> "error"
-          end,
-          violations: case result do
-            {:ok, count} -> count
-            {:error, _} -> "ERROR"
-          end,
-          result: result
-        }
-      end)
+      checks:
+        Enum.map(@critical_checks, fn check_name ->
+          result = Map.get(results, check_name, {:error, "not_run"})
+
+          %{
+            name: check_name,
+            status:
+              case result do
+                {:ok, 0} -> "passed"
+                {:ok, _} -> "violations"
+                {:error, _} -> "error"
+              end,
+            violations:
+              case result do
+                {:ok, count} -> count
+                {:error, _} -> "ERROR"
+              end,
+            result: result
+          }
+        end)
     }
 
     IO.puts(Jason.encode!(report, pretty: true))

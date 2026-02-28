@@ -107,12 +107,13 @@ defmodule Mix.Tasks.Navigation do
       # Execute test suite
       start_time = System.monotonic_time(:millisecond)
 
-      result = SupremeTestCoordinator.coordinate_full_test_suite([
-        systems: systems,
-        parallel: parallel,
-        timeout_ms: timeout_ms,
-        performance_strict: strict
-      ])
+      result =
+        SupremeTestCoordinator.coordinate_full_test_suite(
+          systems: systems,
+          parallel: parallel,
+          timeout_ms: timeout_ms,
+          performance_strict: strict
+        )
 
       end_time = System.monotonic_time(:millisecond)
       execution_time = end_time - start_time
@@ -144,11 +145,14 @@ defmodule Mix.Tasks.Navigation do
 
       # Performance summary
       perf_violations = length(result.performance_violations)
+
       if perf_violations > 0 do
         Mix.shell().info("⚠️  Performance violations: #{perf_violations}")
       end
 
-      Mix.shell().info("📊 Results: #{result.summary.total_passed}/#{result.total_links} passed (#{execution_time}ms)")
+      Mix.shell().info(
+        "📊 Results: #{result.summary.total_passed}/#{result.total_links} passed (#{execution_time}ms)"
+      )
 
       if exit_code != 0 do
         System.halt(exit_code)
@@ -185,66 +189,77 @@ defmodule Mix.Tasks.Navigation do
       total_links: result.total_links,
       execution_time_ms: result.execution_time_ms,
       overall_status: result.overall_status,
-      violations: Enum.map(result.performance_violations, fn v ->
-        %{
-          url: v.link.href,
-          text: v.link.text,
-          time_ms: v.response_time_ms,
-          limit: v.link.performance_limit_ms
-        }
-      end),
+      violations:
+        Enum.map(result.performance_violations, fn v ->
+          %{
+            url: v.link.href,
+            text: v.link.text,
+            time_ms: v.response_time_ms,
+            limit: v.link.performance_limit_ms
+          }
+        end),
       summary: result.summary
     }
 
     performance_json = Jason.encode!(performance_report, pretty: true)
     File.write!("navigation-performance-report.json", performance_json)
 
-    Mix.shell().info("📄 Exported CI reports: navigation-test-results.xml, navigation-performance-report.json")
+    Mix.shell().info(
+      "📄 Exported CI reports: navigation-test-results.xml, navigation-performance-report.json"
+    )
   end
 
   defp generate_junit_xml(result) do
-    testsuites = Enum.map(result.suite_results, fn suite ->
-      testcases = Enum.map(suite.results, fn test_result ->
-        case_attrs = [
-          name: test_result.link.text,
-          classname: "Navigation.#{String.capitalize(to_string(suite.system))}",
-          time: (test_result.response_time_ms || 0) / 1000.0
+    testsuites =
+      Enum.map(result.suite_results, fn suite ->
+        testcases =
+          Enum.map(suite.results, fn test_result ->
+            case_attrs = [
+              name: test_result.link.text,
+              classname: "Navigation.#{String.capitalize(to_string(suite.system))}",
+              time: (test_result.response_time_ms || 0) / 1000.0
+            ]
+
+            failure_content =
+              case test_result.status do
+                :fail ->
+                  """
+                  <failure message="#{escape_xml(test_result.error)}">
+                  URL: #{test_result.link.href}
+                  Error: #{escape_xml(test_result.error)}
+                  </failure>
+                  """
+
+                :skip ->
+                  """
+                  <skipped message="#{escape_xml(test_result.error || "Skipped")}"/>
+                  """
+
+                _ ->
+                  ""
+              end
+
+            """
+            <testcase #{format_attributes(case_attrs)}>
+            #{failure_content}
+            </testcase>
+            """
+          end)
+
+        suite_attrs = [
+          name: "Navigation.#{String.capitalize(to_string(suite.system))}",
+          tests: suite.total_links,
+          failures: suite.failed,
+          skipped: suite.skipped,
+          time: suite.execution_time_ms / 1000.0
         ]
 
-        failure_content = case test_result.status do
-          :fail -> """
-            <failure message="#{escape_xml(test_result.error)}">
-            URL: #{test_result.link.href}
-            Error: #{escape_xml(test_result.error)}
-            </failure>
-            """
-          :skip -> """
-            <skipped message="#{escape_xml(test_result.error || "Skipped")}"/>
-            """
-          _ -> ""
-        end
-
         """
-        <testcase #{format_attributes(case_attrs)}>
-        #{failure_content}
-        </testcase>
+        <testsuite #{format_attributes(suite_attrs)}>
+        #{Enum.join(testcases, "\n")}
+        </testsuite>
         """
       end)
-
-      suite_attrs = [
-        name: "Navigation.#{String.capitalize(to_string(suite.system))}",
-        tests: suite.total_links,
-        failures: suite.failed,
-        skipped: suite.skipped,
-        time: suite.execution_time_ms / 1000.0
-      ]
-
-      """
-      <testsuite #{format_attributes(suite_attrs)}>
-      #{Enum.join(testcases, "\n")}
-      </testsuite>
-      """
-    end)
 
     """
     <?xml version="1.0" encoding="UTF-8"?>
@@ -294,8 +309,10 @@ defmodule Mix.Tasks.Navigation.Smoke do
 
     # Run with smoke test settings
     Mix.Task.run("navigation", [
-      "--systems", "liveview,external",
-      "--timeout", "30000",
+      "--systems",
+      "liveview,external",
+      "--timeout",
+      "30000",
       "--parallel" | args
     ])
   end
@@ -324,11 +341,13 @@ defmodule Mix.Tasks.Navigation.Performance do
     Mix.Task.run("app.start")
 
     # Focus on performance testing
-    result = SupremeTestCoordinator.coordinate_full_test_suite([
-      systems: [:liveview, :external],
-      parallel: false,  # Sequential for accurate timing
-      performance_strict: true
-    ])
+    result =
+      SupremeTestCoordinator.coordinate_full_test_suite(
+        systems: [:liveview, :external],
+        # Sequential for accurate timing
+        parallel: false,
+        performance_strict: true
+      )
 
     # Detailed performance analysis
     all_results = Enum.flat_map(result.suite_results, & &1.results)
@@ -338,7 +357,7 @@ defmodule Mix.Tasks.Navigation.Performance do
       stats = %{
         min: Enum.min(valid_times),
         max: Enum.max(valid_times),
-        avg: Enum.sum(valid_times) / length(valid_times) |> Float.round(1),
+        avg: (Enum.sum(valid_times) / length(valid_times)) |> Float.round(1),
         median: calculate_median(valid_times),
         p95: calculate_percentile(valid_times, 0.95),
         p99: calculate_percentile(valid_times, 0.99)
@@ -354,10 +373,14 @@ defmodule Mix.Tasks.Navigation.Performance do
 
       # Performance violations
       violations = result.performance_violations
+
       if length(violations) > 0 do
         Mix.shell().info("\n⚠️  Performance Violations (#{length(violations)}):")
+
         Enum.each(violations, fn v ->
-          Mix.shell().info("   #{v.link.text}: #{v.response_time_ms}ms (limit: #{v.link.performance_limit_ms}ms)")
+          Mix.shell().info(
+            "   #{v.link.text}: #{v.response_time_ms}ms (limit: #{v.link.performance_limit_ms}ms)"
+          )
         end)
       else
         Mix.shell().info("\n✅ No performance violations detected")
@@ -378,7 +401,7 @@ defmodule Mix.Tasks.Navigation.Performance do
     if rem(length, 2) == 0 do
       mid1 = Enum.at(sorted, div(length, 2) - 1)
       mid2 = Enum.at(sorted, div(length, 2))
-      (mid1 + mid2) / 2 |> Float.round(1)
+      ((mid1 + mid2) / 2) |> Float.round(1)
     else
       Enum.at(sorted, div(length, 2))
     end
@@ -401,17 +424,22 @@ defmodule Mix.Tasks.Navigation.Performance do
     }
 
     # Append to history
-    history = case File.read(baseline_file) do
-      {:ok, content} ->
-        case Jason.decode(content) do
-          {:ok, data} when is_list(data) -> data
-          {:ok, data} -> [data]  # Convert single entry to list
-          _ -> []
-        end
-      _ -> []
-    end
+    history =
+      case File.read(baseline_file) do
+        {:ok, content} ->
+          case Jason.decode(content) do
+            {:ok, data} when is_list(data) -> data
+            # Convert single entry to list
+            {:ok, data} -> [data]
+            _ -> []
+          end
 
-    updated_history = [baseline_data | Enum.take(history, 99)]  # Keep last 100 entries
+        _ ->
+          []
+      end
+
+    # Keep last 100 entries
+    updated_history = [baseline_data | Enum.take(history, 99)]
     File.write!(baseline_file, Jason.encode!(updated_history, pretty: true))
 
     Mix.shell().info("📊 Stored performance baseline: #{baseline_file}")

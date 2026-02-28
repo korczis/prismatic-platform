@@ -8,6 +8,31 @@ import Config
 # Telemetry Configuration
 # ============================================================================
 
+# Console backend with JSON formatting
+config :logger, :console,
+  format: {PrismaticTelemetry.StructuredLogger, :format},
+  metadata: [
+    :correlation_id,
+    :request_id,
+    :trace_id,
+    :module,
+    :function,
+    :line,
+    :pid,
+    :node,
+    :structured
+  ],
+  # Disable colors for JSON output
+  colors: [enabled: false]
+
+config :logger,
+  # Set compile-time log level
+  compile_time_purge_matching: [
+    [level_lower_than: :info]
+  ],
+  # Runtime log level
+  level: :info
+
 config :prismatic_telemetry,
   # Enable structured JSON logging
   structured_logging: true,
@@ -23,12 +48,15 @@ config :prismatic_telemetry,
   # Error tracking configuration
   error_tracking: %{
     max_recent_errors: 100,
-    alert_threshold: 10,  # errors per minute
+    # errors per minute
+    alert_threshold: 10,
     rate_window_minutes: 5,
+    # ============================================================================
+    # Logger Configuration - Structured JSON Logging
+    # ============================================================================
+    # Event aggregation configuration
     reset_interval_minutes: 60
   },
-
-  # Event aggregation configuration
   event_aggregation: %{
     max_event_types: 1000,
     rate_window_minutes: 5,
@@ -48,34 +76,6 @@ config :prismatic_telemetry,
     "vm.memory" => :debug,
     "vm.system_counts" => :debug
   }
-
-# ============================================================================
-# Logger Configuration - Structured JSON Logging
-# ============================================================================
-
-config :logger,
-  # Set compile-time log level
-  compile_time_purge_matching: [
-    [level_lower_than: :info]
-  ],
-  # Runtime log level
-  level: :info
-
-# Console backend with JSON formatting
-config :logger, :console,
-  format: {PrismaticTelemetry.StructuredLogger, :format},
-  metadata: [
-    :correlation_id,
-    :request_id,
-    :trace_id,
-    :module,
-    :function,
-    :line,
-    :pid,
-    :node,
-    :structured
-  ],
-  colors: [enabled: false]  # Disable colors for JSON output
 
 # ============================================================================
 # Environment-Specific Overrides
@@ -124,6 +124,42 @@ if config_env() == :test do
 end
 
 if config_env() == :prod do
+  config :logger, :error,
+    path: "logs/error.log",
+    level: :error,
+    format: {PrismaticTelemetry.StructuredLogger, :format},
+    metadata: [
+      :correlation_id,
+      :request_id,
+      :trace_id,
+      :module,
+      :function,
+      :line,
+      :pid,
+      :node,
+      :error_message,
+      :stacktrace
+    ]
+
+  config :logger, :info,
+    path: "logs/info.log",
+    level: :info,
+    format: {PrismaticTelemetry.StructuredLogger, :format},
+    metadata: [
+      :correlation_id,
+      :request_id,
+      :trace_id,
+      :module,
+      :function,
+      :line,
+      :pid,
+      :node
+    ]
+
+  # Production logging with log rotation
+  config :logger,
+    backends: [:console, {LoggerFileBackend, :info}, {LoggerFileBackend, :error}]
+
   config :logger,
     level: :info
 
@@ -141,47 +177,22 @@ if config_env() == :prod do
       port: String.to_integer(System.get_env("STATSD_PORT", "8125")),
       prefix: "prismatic"
     ]
-
-  # Production logging with log rotation
-  config :logger,
-    backends: [:console, {LoggerFileBackend, :info}, {LoggerFileBackend, :error}]
-
-  config :logger, :info,
-    path: "logs/info.log",
-    level: :info,
-    format: {PrismaticTelemetry.StructuredLogger, :format},
-    metadata: [
-      :correlation_id,
-      :request_id,
-      :trace_id,
-      :module,
-      :function,
-      :line,
-      :pid,
-      :node
-    ]
-
-  config :logger, :error,
-    path: "logs/error.log",
-    level: :error,
-    format: {PrismaticTelemetry.StructuredLogger, :format},
-    metadata: [
-      :correlation_id,
-      :request_id,
-      :trace_id,
-      :module,
-      :function,
-      :line,
-      :pid,
-      :node,
-      :error_message,
-      :stacktrace
-    ]
 end
 
 # ============================================================================
 # Telemetry Poller Configuration
 # ============================================================================
+
+# Phoenix telemetry configuration
+config :phoenix, :json_library, Jason
+
+# ============================================================================
+# Integration with Other Apps
+# ============================================================================
+
+# Phoenix LiveDashboard integration
+config :phoenix_live_dashboard,
+  metrics: PrismaticTelemetry.Metrics
 
 config :telemetry_poller,
   # Default polling interval
@@ -199,17 +210,6 @@ config :telemetry_poller,
     {PrismaticTelemetry.Application, :dispatch_telemetry_stats, []},
     {PrismaticTelemetry.Application, :dispatch_health_check, []}
   ]
-
-# ============================================================================
-# Integration with Other Apps
-# ============================================================================
-
-# Phoenix LiveDashboard integration
-config :phoenix_live_dashboard,
-  metrics: PrismaticTelemetry.Metrics
-
-# Phoenix telemetry configuration
-config :phoenix, :json_library, Jason
 
 # Ecto telemetry
 config :telemetry_ui,

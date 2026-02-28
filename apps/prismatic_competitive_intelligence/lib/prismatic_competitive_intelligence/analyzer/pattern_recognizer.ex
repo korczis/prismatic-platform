@@ -82,6 +82,7 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer.PatternRecognizer do
   defp generate_response_prediction(vendor, signal, matching_patterns) do
     if length(matching_patterns) > 0 do
       primary_pattern = hd(matching_patterns)
+
       %{
         vendor: vendor,
         trigger_signal: signal,
@@ -106,8 +107,11 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer.PatternRecognizer do
 
   defp calculate_pattern_confidence(patterns) do
     if length(patterns) > 0 do
-      average_frequency = patterns |> Enum.map(& &1.frequency) |> Enum.sum() |> Kernel./(length(patterns))
-      min(average_frequency * 1.1, 1.0)  # Slight boost but cap at 1.0
+      average_frequency =
+        patterns |> Enum.map(& &1.frequency) |> Enum.sum() |> Kernel./(length(patterns))
+
+      # Slight boost but cap at 1.0
+      min(average_frequency * 1.1, 1.0)
     else
       0.0
     end
@@ -119,8 +123,8 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer.PatternRecognizer do
       weakness_analyses
       |> Enum.flat_map(fn analysis ->
         (analysis.strategic_weaknesses || []) ++
-        (analysis.operational_weaknesses || []) ++
-        (analysis.financial_weaknesses || [])
+          (analysis.operational_weaknesses || []) ++
+          (analysis.financial_weaknesses || [])
       end)
       |> Enum.group_by(& &1.category)
       |> Enum.map(fn {category, weaknesses} ->
@@ -130,8 +134,9 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer.PatternRecognizer do
           severity: calculate_average_severity(weaknesses)
         }
       end)
-      |> Enum.filter(&(&1.frequency > 1))  # Only common weaknesses
-      |> Enum.sort_by(&(&1.frequency), :desc)
+      # Only common weaknesses
+      |> Enum.filter(&(&1.frequency > 1))
+      |> Enum.sort_by(& &1.frequency, :desc)
 
     all_weaknesses
   end
@@ -156,15 +161,16 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer.PatternRecognizer do
   end
 
   defp calculate_average_severity(weaknesses) do
-    severity_scores = Enum.map(weaknesses, fn weakness ->
-      case weakness.severity do
-        :low -> 1
-        :medium -> 2
-        :high -> 3
-        :critical -> 4
-        _ -> 2
-      end
-    end)
+    severity_scores =
+      Enum.map(weaknesses, fn weakness ->
+        case weakness.severity do
+          :low -> 1
+          :medium -> 2
+          :high -> 3
+          :critical -> 4
+          _ -> 2
+        end
+      end)
 
     average_score = Enum.sum(severity_scores) / length(severity_scores)
 

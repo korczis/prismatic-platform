@@ -70,13 +70,13 @@ defmodule PrismaticAiRouter.CapabilityMatcher do
 
   @type capability :: atom()
   @type model_info :: %{
-    provider: atom(),
-    name: String.t(),
-    capabilities: [capability()],
-    performance_tier: :basic | :standard | :premium | :elite,
-    cost_tier: :free | :low | :medium | :premium,
-    specialty_domains: [atom()]
-  }
+          provider: atom(),
+          name: String.t(),
+          capabilities: [capability()],
+          performance_tier: :basic | :standard | :premium | :elite,
+          cost_tier: :free | :low | :medium | :premium,
+          specialty_domains: [atom()]
+        }
   @type matching_result :: {:ok, [model_info()]} | {:error, term()}
 
   # Model capability database
@@ -151,7 +151,16 @@ defmodule PrismaticAiRouter.CapabilityMatcher do
         }
       },
       "claude-3-sonnet" => %{
-        capabilities: [:chat, :reasoning, :analysis, :code, :vision, :function_calling, :creative, :multilingual],
+        capabilities: [
+          :chat,
+          :reasoning,
+          :analysis,
+          :code,
+          :vision,
+          :function_calling,
+          :creative,
+          :multilingual
+        ],
         performance_tier: :premium,
         cost_tier: :medium,
         specialty_domains: [:general, :research, :creative_writing],
@@ -167,7 +176,18 @@ defmodule PrismaticAiRouter.CapabilityMatcher do
         }
       },
       "claude-3-opus" => %{
-        capabilities: [:chat, :reasoning, :analysis, :code, :vision, :function_calling, :creative, :multilingual, :mathematical, :scientific],
+        capabilities: [
+          :chat,
+          :reasoning,
+          :analysis,
+          :code,
+          :vision,
+          :function_calling,
+          :creative,
+          :multilingual,
+          :mathematical,
+          :scientific
+        ],
         performance_tier: :elite,
         cost_tier: :premium,
         specialty_domains: [:research, :scientific_analysis, :complex_reasoning],
@@ -202,7 +222,16 @@ defmodule PrismaticAiRouter.CapabilityMatcher do
         }
       },
       "gpt-4" => %{
-        capabilities: [:chat, :reasoning, :analysis, :code, :vision, :function_calling, :mathematical, :creative],
+        capabilities: [
+          :chat,
+          :reasoning,
+          :analysis,
+          :code,
+          :vision,
+          :function_calling,
+          :mathematical,
+          :creative
+        ],
         performance_tier: :premium,
         cost_tier: :premium,
         specialty_domains: [:general, :research, :programming],
@@ -218,7 +247,17 @@ defmodule PrismaticAiRouter.CapabilityMatcher do
         }
       },
       "gpt-4-turbo" => %{
-        capabilities: [:chat, :reasoning, :analysis, :code, :vision, :function_calling, :mathematical, :creative, :multilingual],
+        capabilities: [
+          :chat,
+          :reasoning,
+          :analysis,
+          :code,
+          :vision,
+          :function_calling,
+          :mathematical,
+          :creative,
+          :multilingual
+        ],
         performance_tier: :premium,
         cost_tier: :medium,
         specialty_domains: [:general, :research, :programming, :multimodal],
@@ -299,12 +338,15 @@ defmodule PrismaticAiRouter.CapabilityMatcher do
         filtered_models = apply_constraints(candidate_models, request)
 
         # Score models based on capability strength and performance
-        scored_models = score_models(filtered_models, enhanced_capabilities, performance_tracker, request)
+        scored_models =
+          score_models(filtered_models, enhanced_capabilities, performance_tracker, request)
 
         # Sort by score (highest first) and return
         sorted_models = Enum.sort_by(scored_models, & &1.match_score, :desc)
 
-        Logger.debug("[CapabilityMatcher] Found #{length(sorted_models)} matching models for capabilities: #{inspect(enhanced_capabilities)}")
+        Logger.debug(
+          "[CapabilityMatcher] Found #{length(sorted_models)} matching models for capabilities: #{inspect(enhanced_capabilities)}"
+        )
 
         {:ok, sorted_models}
       end
@@ -419,10 +461,11 @@ defmodule PrismaticAiRouter.CapabilityMatcher do
 
   defp enhance_capabilities_from_context(base_capabilities, request) do
     # Add domain-specific capabilities
-    domain_caps = case Map.get(request, :domain) do
-      nil -> []
-      domain -> get_domain_capabilities(domain)
-    end
+    domain_caps =
+      case Map.get(request, :domain) do
+        nil -> []
+        domain -> get_domain_capabilities(domain)
+      end
 
     # Add capabilities based on task analysis
     task_caps = infer_capabilities_from_task(request)
@@ -440,25 +483,38 @@ defmodule PrismaticAiRouter.CapabilityMatcher do
     task_type = Map.get(request, :task_type, :general)
 
     # Infer from task type
-    type_capabilities = case task_type do
-      :code -> [:code, :reasoning]
-      :analysis -> [:analysis, :reasoning]
-      :translation -> [:multilingual, :translation]
-      :intelligence -> [:analysis, :reasoning, :osint]
-      :education -> [:chat, :creative, :reasoning]
-      :mathematical -> [:mathematical, :reasoning]
-      _ -> []
-    end
+    type_capabilities =
+      case task_type do
+        :code -> [:code, :reasoning]
+        :analysis -> [:analysis, :reasoning]
+        :translation -> [:multilingual, :translation]
+        :intelligence -> [:analysis, :reasoning, :osint]
+        :education -> [:chat, :creative, :reasoning]
+        :mathematical -> [:mathematical, :reasoning]
+        _ -> []
+      end
 
     # Infer from task content keywords
-    keyword_capabilities = cond do
-      String.contains?(String.downcase(task), ["vision", "image", "visual"]) -> [:vision]
-      String.contains?(String.downcase(task), ["function", "tool", "api"]) -> [:function_calling]
-      String.contains?(String.downcase(task), ["embed", "vector", "similarity"]) -> [:embeddings]
-      String.contains?(String.downcase(task), ["creative", "story", "write"]) -> [:creative]
-      String.contains?(String.downcase(task), ["math", "calculate", "formula"]) -> [:mathematical]
-      true -> []
-    end
+    keyword_capabilities =
+      cond do
+        String.contains?(String.downcase(task), ["vision", "image", "visual"]) ->
+          [:vision]
+
+        String.contains?(String.downcase(task), ["function", "tool", "api"]) ->
+          [:function_calling]
+
+        String.contains?(String.downcase(task), ["embed", "vector", "similarity"]) ->
+          [:embeddings]
+
+        String.contains?(String.downcase(task), ["creative", "story", "write"]) ->
+          [:creative]
+
+        String.contains?(String.downcase(task), ["math", "calculate", "formula"]) ->
+          [:mathematical]
+
+        true ->
+          []
+      end
 
     type_capabilities ++ keyword_capabilities
   end
@@ -478,6 +534,7 @@ defmodule PrismaticAiRouter.CapabilityMatcher do
     |> Enum.flat_map(fn {provider, models} ->
       Enum.filter(models, fn {_name, info} ->
         model_capabilities = Map.get(info, :capabilities, [])
+
         Enum.all?(required_capabilities, fn cap ->
           cap in model_capabilities
         end)
@@ -499,17 +556,21 @@ defmodule PrismaticAiRouter.CapabilityMatcher do
 
   defp apply_cost_constraints(models, constraints) do
     case Map.get(constraints, :max_cost_usd) do
-      nil -> models
+      nil ->
+        models
+
       max_cost when max_cost <= 0.001 ->
         # Very low cost - only free models
         Enum.filter(models, fn model ->
           Map.get(model, :cost_tier) == :free
         end)
+
       max_cost when max_cost <= 0.01 ->
         # Low cost - free and low-cost models
         Enum.filter(models, fn model ->
           Map.get(model, :cost_tier) in [:free, :low]
         end)
+
       _max_cost ->
         # Higher budget - all models acceptable
         models
@@ -518,13 +579,16 @@ defmodule PrismaticAiRouter.CapabilityMatcher do
 
   defp apply_performance_constraints(models, constraints) do
     case Map.get(constraints, :max_latency_ms) do
-      nil -> models
+      nil ->
+        models
+
       max_latency when max_latency < 2000 ->
         # Very low latency - prefer local models
         Enum.filter(models, fn model ->
           Map.get(model, :provider) == :ollama or
-          Map.get(model, :performance_tier) in [:premium, :elite]
+            Map.get(model, :performance_tier) in [:premium, :elite]
         end)
+
       _max_latency ->
         # Normal latency requirements
         models
@@ -533,19 +597,27 @@ defmodule PrismaticAiRouter.CapabilityMatcher do
 
   defp apply_quality_constraints(models, constraints) do
     case Map.get(constraints, :quality_requirement) do
-      nil -> models
-      :good -> models  # All models acceptable
+      nil ->
+        models
+
+      # All models acceptable
+      :good ->
+        models
+
       :excellent ->
         # Filter for premium and elite models
         Enum.filter(models, fn model ->
           Map.get(model, :performance_tier) in [:premium, :elite]
         end)
+
       :exceptional ->
         # Only elite models
         Enum.filter(models, fn model ->
           Map.get(model, :performance_tier) == :elite
         end)
-      _ -> models
+
+      _ ->
+        models
     end
   end
 
@@ -561,7 +633,7 @@ defmodule PrismaticAiRouter.CapabilityMatcher do
       context_score = calculate_context_score(model, request)
 
       # Calculate final match score
-      match_score = (capability_score * 0.5) + (performance_score * 0.3) + (context_score * 0.2)
+      match_score = capability_score * 0.5 + performance_score * 0.3 + context_score * 0.2
 
       Map.put(model, :match_score, match_score)
     end)
@@ -572,13 +644,16 @@ defmodule PrismaticAiRouter.CapabilityMatcher do
     strength_scores = Map.get(model, :strength_scores, %{})
 
     # Calculate weighted capability score
-    capability_scores = Enum.map(required_capabilities, fn cap ->
-      if cap in model_capabilities do
-        Map.get(strength_scores, cap, 0.8)  # Default strength if not specified
-      else
-        0.0  # Should not happen due to pre-filtering
-      end
-    end)
+    capability_scores =
+      Enum.map(required_capabilities, fn cap ->
+        if cap in model_capabilities do
+          # Default strength if not specified
+          Map.get(strength_scores, cap, 0.8)
+        else
+          # Should not happen due to pre-filtering
+          0.0
+        end
+      end)
 
     if Enum.empty?(capability_scores) do
       0.0
@@ -590,10 +665,10 @@ defmodule PrismaticAiRouter.CapabilityMatcher do
   defp get_performance_score(model, performance_tracker) do
     # Get historical performance metrics
     case PerformanceTracker.get_model_metrics(
-      performance_tracker,
-      "#{model.provider}/#{model.name}",
-      time_range: :last_week
-    ) do
+           performance_tracker,
+           "#{model.provider}/#{model.name}",
+           time_range: :last_week
+         ) do
       {:ok, metrics} ->
         # Calculate composite performance score
         latency_score = calculate_latency_score(Map.get(metrics, :avg_latency_ms, 2000))
@@ -629,50 +704,68 @@ defmodule PrismaticAiRouter.CapabilityMatcher do
     base_score = 0.5
 
     # Bonus for domain specialization
-    domain_bonus = case Map.get(request, :domain) do
-      nil -> 0.0
-      domain ->
-        specialty_domains = Map.get(model, :specialty_domains, [])
-        if domain in specialty_domains do
-          0.2
-        else
+    domain_bonus =
+      case Map.get(request, :domain) do
+        nil ->
           0.0
-        end
-    end
+
+        domain ->
+          specialty_domains = Map.get(model, :specialty_domains, [])
+
+          if domain in specialty_domains do
+            0.2
+          else
+            0.0
+          end
+      end
 
     # Bonus for task type match
-    task_bonus = case Map.get(request, :task_type) do
-      nil -> 0.0
-      :code ->
-        if :programming in Map.get(model, :specialty_domains, []) do
-          0.15
-        else
+    task_bonus =
+      case Map.get(request, :task_type) do
+        nil ->
           0.0
-        end
-      :analysis ->
-        if :research in Map.get(model, :specialty_domains, []) do
-          0.15
-        else
+
+        :code ->
+          if :programming in Map.get(model, :specialty_domains, []) do
+            0.15
+          else
+            0.0
+          end
+
+        :analysis ->
+          if :research in Map.get(model, :specialty_domains, []) do
+            0.15
+          else
+            0.0
+          end
+
+        _ ->
           0.0
-        end
-      _ -> 0.0
-    end
+      end
 
     # Complexity alignment bonus
-    complexity_bonus = case Map.get(request, :complexity) do
-      :simple -> 0.1  # All models handle simple tasks well
-      :moderate ->
-        case Map.get(model, :performance_tier) do
-          tier when tier in [:standard, :premium, :elite] -> 0.1
-          _ -> 0.0
-        end
-      :complex ->
-        case Map.get(model, :performance_tier) do
-          tier when tier in [:premium, :elite] -> 0.15
-          _ -> -0.1  # Penalty for using basic models on complex tasks
-        end
-      _ -> 0.0
-    end
+    complexity_bonus =
+      case Map.get(request, :complexity) do
+        # All models handle simple tasks well
+        :simple ->
+          0.1
+
+        :moderate ->
+          case Map.get(model, :performance_tier) do
+            tier when tier in [:standard, :premium, :elite] -> 0.1
+            _ -> 0.0
+          end
+
+        :complex ->
+          case Map.get(model, :performance_tier) do
+            tier when tier in [:premium, :elite] -> 0.15
+            # Penalty for using basic models on complex tasks
+            _ -> -0.1
+          end
+
+        _ ->
+          0.0
+      end
 
     base_score + domain_bonus + task_bonus + complexity_bonus
   end

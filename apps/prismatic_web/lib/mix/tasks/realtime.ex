@@ -1,4 +1,5 @@
 defmodule Mix.Tasks.Realtime do
+  @shortdoc "Manage real-time state synchronization system"
   @moduledoc """
   Mix task for managing the real-time state synchronization system.
 
@@ -52,8 +53,6 @@ defmodule Mix.Tasks.Realtime do
 
   use Mix.Task
 
-  @shortdoc "Manage real-time state synchronization system"
-
   # Module references resolved at runtime via apply/3 to avoid compile-time warnings
   # for modules that may not be available: StateSync, WebSocketCoordinator, EventBroadcaster
   @state_sync_mod PrismaticWeb.Realtime.StateSync
@@ -90,20 +89,19 @@ defmodule Mix.Tasks.Realtime do
     if opts[:help] do
       print_help()
     else
+      # Start the application if not already started
+      Mix.Task.run("app.start")
 
-    # Start the application if not already started
-    Mix.Task.run("app.start")
-
-    case commands do
-      [] -> show_status(opts)
-      ["health"] -> show_health(opts)
-      ["metrics"] -> show_metrics(opts)
-      ["test"] -> run_test(opts)
-      ["connections"] -> show_connections(opts)
-      ["broadcast"] -> broadcast_test(opts)
-      ["clear"] -> clear_state(opts)
-      [command] -> Mix.shell().error("Unknown command: #{command}")
-    end
+      case commands do
+        [] -> show_status(opts)
+        ["health"] -> show_health(opts)
+        ["metrics"] -> show_metrics(opts)
+        ["test"] -> run_test(opts)
+        ["connections"] -> show_connections(opts)
+        ["broadcast"] -> broadcast_test(opts)
+        ["clear"] -> clear_state(opts)
+        [command] -> Mix.shell().error("Unknown command: #{command}")
+      end
     end
   end
 
@@ -117,7 +115,7 @@ defmodule Mix.Tasks.Realtime do
     verbose = Keyword.get(opts, :verbose, false)
 
     Mix.shell().info("🔄 Real-time State Synchronization System")
-    Mix.shell().info("=" |> String.duplicate(50))
+    "=" |> String.duplicate(50) |> Mix.shell().info()
 
     # Get supervisor status
     supervisor_status = apply(@supervisor_mod, :get_status, [])
@@ -172,17 +170,18 @@ defmodule Mix.Tasks.Realtime do
     verbose = Keyword.get(opts, :verbose, false)
 
     Mix.shell().info("🏥 Real-time System Health Check")
-    Mix.shell().info("=" |> String.duplicate(40))
+    "=" |> String.duplicate(40) |> Mix.shell().info()
 
     # Overall health check
     health = apply(@supervisor_mod, :health_check, [])
 
-    status_emoji = case health.status do
-      :healthy -> "✅"
-      :degraded -> "⚠️"
-      :unhealthy -> "❌"
-      _ -> "❓"
-    end
+    status_emoji =
+      case health.status do
+        :healthy -> "✅"
+        :degraded -> "⚠️"
+        :unhealthy -> "❌"
+        _ -> "❓"
+      end
 
     Mix.shell().info("#{status_emoji} Overall Status: #{String.upcase(to_string(health.status))}")
     Mix.shell().info("")
@@ -227,7 +226,7 @@ defmodule Mix.Tasks.Realtime do
     update_count = Keyword.get(opts, :updates, 10)
 
     Mix.shell().info("🧪 Testing Real-time State Synchronization")
-    Mix.shell().info("=" |> String.duplicate(45))
+    "=" |> String.duplicate(45) |> Mix.shell().info()
     Mix.shell().info("Scope: #{scope}")
     Mix.shell().info("Key: #{key}")
     Mix.shell().info("Updates: #{update_count}")
@@ -248,6 +247,7 @@ defmodule Mix.Tasks.Realtime do
     if results.error_count > 0 do
       Mix.shell().info("")
       Mix.shell().info("⚠️ Errors encountered:")
+
       Enum.each(results.errors, fn error ->
         Mix.shell().info("  - #{inspect(error)}")
       end)
@@ -262,7 +262,7 @@ defmodule Mix.Tasks.Realtime do
     format = Keyword.get(opts, :format, "table")
 
     Mix.shell().info("🔗 WebSocket Connections")
-    Mix.shell().info("=" |> String.duplicate(30))
+    "=" |> String.duplicate(30) |> Mix.shell().info()
 
     try do
       stats = apply(@ws_coordinator_mod, :get_connection_stats, [])
@@ -279,7 +279,6 @@ defmodule Mix.Tasks.Realtime do
         _ ->
           Mix.shell().error("Unknown format: #{format}")
       end
-
     rescue
       error ->
         Mix.shell().error("Failed to get connection stats: #{inspect(error)}")
@@ -392,35 +391,36 @@ defmodule Mix.Tasks.Realtime do
     headers = ["ID", "Status", "PID", "Type"]
     headers = if verbose, do: headers ++ ["Modules"], else: headers
 
-    rows = Enum.map(children, fn child ->
-      status_emoji = case child.status do
-        :running -> "✅"
-        :dead -> "💀"
-        :not_started -> "⏸️"
-        _ -> "❓"
-      end
+    rows =
+      Enum.map(children, fn child ->
+        status_emoji =
+          case child.status do
+            :running -> "✅"
+            :dead -> "💀"
+            :not_started -> "⏸️"
+            _ -> "❓"
+          end
 
-      pid_str = case child.pid do
-        pid when is_pid(pid) -> inspect(pid)
-        other -> to_string(other)
-      end
+        pid_str =
+          case child.pid do
+            pid when is_pid(pid) -> inspect(pid)
+            other -> to_string(other)
+          end
 
-      row = [
-        to_string(child.id),
-        "#{status_emoji} #{child.status}",
-        pid_str,
-        to_string(child.type)
-      ]
+        row = [
+          to_string(child.id),
+          "#{status_emoji} #{child.status}",
+          pid_str,
+          to_string(child.type)
+        ]
 
-      if verbose do
-        modules_str = child.modules
-          |> Enum.map(&to_string/1)
-          |> Enum.join(", ")
-        row ++ [modules_str]
-      else
-        row
-      end
-    end)
+        if verbose do
+          modules_str = Enum.map_join(child.modules, ", ", &to_string/1)
+          row ++ [modules_str]
+        else
+          row
+        end
+      end)
 
     print_table(headers, rows)
   end
@@ -436,13 +436,14 @@ defmodule Mix.Tasks.Realtime do
 
   @spec print_websocket_summary(map()) :: :ok
   defp print_websocket_summary(health) do
-    status_emoji = case health.status do
-      :healthy -> "✅"
-      :degraded -> "⚠️"
-      :unhealthy -> "❌"
-      :critical -> "🚨"
-      _ -> "❓"
-    end
+    status_emoji =
+      case health.status do
+        :healthy -> "✅"
+        :degraded -> "⚠️"
+        :unhealthy -> "❌"
+        :critical -> "🚨"
+        _ -> "❓"
+      end
 
     Mix.shell().info("  Status: #{status_emoji} #{health.status}")
     Mix.shell().info("  Total connections: #{health.total_connections}")
@@ -474,7 +475,6 @@ defmodule Mix.Tasks.Realtime do
         Mix.shell().info("    ETS table: #{format_bytes(metrics.memory_usage.ets_table)}")
         Mix.shell().info("    Version table: #{format_bytes(metrics.memory_usage.version_table)}")
       end
-
     rescue
       error ->
         Mix.shell().info("  ❌ Error: #{inspect(error)}")
@@ -490,10 +490,11 @@ defmodule Mix.Tasks.Realtime do
     try do
       health = apply(@ws_coordinator_mod, :get_connection_health, [])
 
-      status_emoji = case health.status do
-        :healthy -> "✅"
-        _ -> "⚠️"
-      end
+      status_emoji =
+        case health.status do
+          :healthy -> "✅"
+          _ -> "⚠️"
+        end
 
       Mix.shell().info("  #{status_emoji} Status: #{health.status}")
       Mix.shell().info("  Connections: #{health.total_connections}")
@@ -504,7 +505,6 @@ defmodule Mix.Tasks.Realtime do
         Mix.shell().info("    Broadcasts: #{stats.performance_metrics.broadcasts_completed}")
         Mix.shell().info("    Messages sent: #{stats.performance_metrics.messages_sent}")
       end
-
     rescue
       error ->
         Mix.shell().info("  ❌ Error: #{inspect(error)}")
@@ -526,11 +526,11 @@ defmodule Mix.Tasks.Realtime do
 
       if verbose do
         Mix.shell().info("  Subscriber counts:")
+
         Enum.each(metrics.subscriber_counts, fn {scope, count} ->
           Mix.shell().info("    #{scope}: #{count}")
         end)
       end
-
     rescue
       error ->
         Mix.shell().info("  ❌ Error: #{inspect(error)}")
@@ -568,7 +568,7 @@ defmodule Mix.Tasks.Realtime do
   @spec run_watch_mode(String.t()) :: :ok
   defp run_watch_mode(format) do
     Mix.shell().info("👁️ Watch Mode - Press Ctrl+C to exit")
-    Mix.shell().info("=" |> String.duplicate(40))
+    "=" |> String.duplicate(40) |> Mix.shell().info()
 
     watch_loop(format)
   end
@@ -591,9 +591,9 @@ defmodule Mix.Tasks.Realtime do
 
   @spec print_current_metrics(String.t()) :: :ok
   defp print_current_metrics(format) do
-    timestamp = DateTime.utc_now() |> DateTime.to_string()
+    timestamp = DateTime.to_string(DateTime.utc_now())
     Mix.shell().info("📊 Real-time Metrics - #{timestamp}")
-    Mix.shell().info("=" |> String.duplicate(50))
+    "=" |> String.duplicate(50) |> Mix.shell().info()
 
     try do
       # Get metrics from all components
@@ -620,7 +620,6 @@ defmodule Mix.Tasks.Realtime do
         _ ->
           Mix.shell().error("Unknown format: #{format}")
       end
-
     rescue
       error ->
         Mix.shell().error("Failed to get metrics: #{inspect(error)}")
@@ -654,14 +653,15 @@ defmodule Mix.Tasks.Realtime do
     Mix.shell().info("By Priority:")
     headers = ["Priority", "Count", "Avg Messages", "Avg Uptime (s)"]
 
-    rows = Enum.map(stats.by_priority, fn {priority, priority_stats} ->
-      [
-        to_string(priority),
-        to_string(priority_stats.count),
-        to_string(priority_stats.avg_message_count),
-        to_string(priority_stats.avg_uptime_seconds)
-      ]
-    end)
+    rows =
+      Enum.map(stats.by_priority, fn {priority, priority_stats} ->
+        [
+          to_string(priority),
+          to_string(priority_stats.count),
+          to_string(priority_stats.avg_message_count),
+          to_string(priority_stats.avg_uptime_seconds)
+        ]
+      end)
 
     print_table(headers, rows)
 
@@ -682,30 +682,31 @@ defmodule Mix.Tasks.Realtime do
     errors = []
     latencies = []
 
-    {successes, errors, latencies} = Enum.reduce(1..update_count, {successes, errors, latencies}, fn i, {succ, errs, lats} ->
-      update_start = System.monotonic_time(:millisecond)
+    {successes, errors, latencies} =
+      Enum.reduce(1..update_count, {successes, errors, latencies}, fn i, {succ, errs, lats} ->
+        update_start = System.monotonic_time(:millisecond)
 
-      test_data = %{
-        test_update: i,
-        timestamp: DateTime.utc_now(),
-        random_value: :rand.uniform(1000)
-      }
+        test_data = %{
+          test_update: i,
+          timestamp: DateTime.utc_now(),
+          random_value: :rand.uniform(1000)
+        }
 
-      try do
-        case apply(@state_sync_mod, :update_state, [scope, key, test_data, [user_id: "mix_task_test"]]) do
-          {:ok, _document} ->
-            update_end = System.monotonic_time(:millisecond)
-            latency = update_end - update_start
-            {succ + 1, errs, [latency | lats]}
+        try do
+          case apply(@state_sync_mod, :update_state, [scope, key, test_data, [user_id: "mix_task_test"]]) do
+            {:ok, _document} ->
+              update_end = System.monotonic_time(:millisecond)
+              latency = update_end - update_start
+              {succ + 1, errs, [latency | lats]}
 
-          {:error, reason} ->
-            {succ, [reason | errs], lats}
+            {:error, reason} ->
+              {succ, [reason | errs], lats}
+          end
+        rescue
+          error ->
+            {succ, [error | errs], lats}
         end
-      rescue
-        error ->
-          {succ, [error | errs], lats}
-      end
-    end)
+      end)
 
     end_time = System.monotonic_time(:millisecond)
     total_time = end_time - start_time
@@ -727,40 +728,40 @@ defmodule Mix.Tasks.Realtime do
   defp print_table(headers, rows) do
     # Calculate column widths
     all_rows = [headers | rows]
-    col_widths = Enum.reduce(all_rows, [], fn row, widths ->
-      row
-      |> Enum.with_index()
-      |> Enum.map(fn {cell, i} ->
-        current_width = Enum.at(widths, i, 0)
-        max(current_width, String.length(cell))
+
+    col_widths =
+      Enum.reduce(all_rows, [], fn row, widths ->
+        row
+        |> Enum.with_index()
+        |> Enum.map(fn {cell, i} ->
+          current_width = Enum.at(widths, i, 0)
+          max(current_width, String.length(cell))
+        end)
       end)
-    end)
 
     # Print header
-    header_line = headers
+    header_line =
+      headers
       |> Enum.with_index()
-      |> Enum.map(fn {header, i} ->
+      |> Enum.map_join(" | ", fn {header, i} ->
         String.pad_trailing(header, Enum.at(col_widths, i))
       end)
-      |> Enum.join(" | ")
 
     Mix.shell().info(header_line)
 
     # Print separator
-    separator = col_widths
-      |> Enum.map(fn width -> String.duplicate("-", width) end)
-      |> Enum.join("-+-")
+    separator = Enum.map_join(col_widths, "-+-", fn width -> String.duplicate("-", width) end)
 
     Mix.shell().info(separator)
 
     # Print rows
     Enum.each(rows, fn row ->
-      row_line = row
+      row_line =
+        row
         |> Enum.with_index()
-        |> Enum.map(fn {cell, i} ->
+        |> Enum.map_join(" | ", fn {cell, i} ->
           String.pad_trailing(cell, Enum.at(col_widths, i))
         end)
-        |> Enum.join(" | ")
 
       Mix.shell().info(row_line)
     end)

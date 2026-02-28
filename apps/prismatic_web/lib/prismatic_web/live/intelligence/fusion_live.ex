@@ -16,7 +16,6 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
   use PrismaticWeb, :live_view
 
   alias PrismaticOsintCore.ToolRegistry
-  alias PrismaticAcademy
 
   require Logger
 
@@ -317,8 +316,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
         {:error, _} -> []
       end
 
-    socket
-    |> assign(:osint_tools, osint_tools)
+    assign(socket, :osint_tools, osint_tools)
   end
 
   defp format_osint_tools(tools) do
@@ -337,16 +335,19 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
   end
 
   defp get_tool_priority(:czech, _), do: 1
+
   defp get_tool_priority(:global, slug) do
     # Prioritize key global tools
     priority_tools = ~w(shodan virustotal hunter-io haveibeenpwned)
     if slug in priority_tools, do: 2, else: 4
   end
+
   defp get_tool_priority(:sanctions, _), do: 3
   defp get_tool_priority(_, _), do: 5
 
   defp validate_entity_form(params, entity_type) do
     required_fields = get_required_fields(entity_type)
+
     Enum.all?(required_fields, fn field ->
       value = Map.get(params, to_string(field))
       value && String.trim(value) != ""
@@ -391,31 +392,31 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
   defp tool_supports_entity?(tool, :company) do
     # Company investigations: prioritize business registries, financial tools
     tool.category in [:czech, :global, :sanctions] and
-    not String.contains?(tool.slug, ["personal", "email", "social"])
+      not String.contains?(tool.slug, ["personal", "email", "social"])
   end
 
   defp tool_supports_entity?(tool, :person) do
     # Person investigations: prioritize social media, personal data tools
     tool.category in [:global, :sanctions] and
-    not String.contains?(tool.slug, ["domain", "ip", "technical"])
+      not String.contains?(tool.slug, ["domain", "ip", "technical"])
   end
 
   defp tool_supports_entity?(tool, :domain) do
     # Domain investigations: prioritize technical tools
     tool.category in [:global] and
-    String.contains?(tool.slug, ["domain", "dns", "whois", "certificate"])
+      String.contains?(tool.slug, ["domain", "dns", "whois", "certificate"])
   end
 
   defp tool_supports_entity?(tool, :ip) do
     # IP investigations: prioritize network tools
     tool.category in [:global] and
-    String.contains?(tool.slug, ["ip", "network", "geolocation", "reputation"])
+      String.contains?(tool.slug, ["ip", "network", "geolocation", "reputation"])
   end
 
   defp tool_supports_entity?(tool, :email) do
     # Email investigations: prioritize communication tools
     tool.category in [:global] and
-    String.contains?(tool.slug, ["email", "breach", "social"])
+      String.contains?(tool.slug, ["email", "breach", "social"])
   end
 
   defp start_tool_execution(tool, entity_data, session_id) do
@@ -425,7 +426,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
       Phoenix.PubSub.broadcast(
         PrismaticOsintCore.PubSub,
         "osint:execution:#{session_id}",
-        {:osint_execution_started, tool.slug, "run_#{:rand.uniform(10000)}"}
+        {:osint_execution_started, tool.slug, "run_#{:rand.uniform(10_000)}"}
       )
 
       # Broadcast progress updates (simulation, non-blocking)
@@ -439,6 +440,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
 
       # Simulate completion with mock results
       results = generate_mock_results(tool, entity_data)
+
       Phoenix.PubSub.broadcast(
         PrismaticOsintCore.PubSub,
         "osint:execution:#{session_id}",
@@ -519,7 +521,8 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
   defp start_academy_generation(socket) do
     Task.start(fn ->
       case_template = %{
-        title: "Intelligence Fusion Case: #{format_entity_title(socket.assigns.entity_form, socket.assigns.selected_entity_type)}",
+        title:
+          "Intelligence Fusion Case: #{format_entity_title(socket.assigns.entity_form, socket.assigns.selected_entity_type)}",
         difficulty: :intermediate,
         estimated_duration: 45,
         category: :osint
@@ -586,6 +589,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
 
   defp update_osint_progress(socket) do
     total_tools = map_size(socket.assigns.osint_executions)
+
     if total_tools > 0 do
       completed = socket.assigns.osint_completed + socket.assigns.osint_failed
       progress = round(completed * 100 / total_tools)
@@ -596,12 +600,13 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
   end
 
   defp update_progress_metrics(socket) do
-    total_progress = calculate_total_progress(
-      socket.assigns.current_stage,
-      socket.assigns.osint_progress,
-      socket.assigns.dd_progress,
-      socket.assigns.academy_progress
-    )
+    total_progress =
+      calculate_total_progress(
+        socket.assigns.current_stage,
+        socket.assigns.osint_progress,
+        socket.assigns.dd_progress,
+        socket.assigns.academy_progress
+      )
 
     assign(socket, :total_progress, total_progress)
   end
@@ -625,10 +630,10 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
 
   # Utility functions
 
-  defp generate_session_id, do: "fusion_#{:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)}"
-  defp generate_entity_id, do: "entity_#{:crypto.strong_rand_bytes(6) |> Base.encode16(case: :lower)}"
-  defp generate_case_id, do: "case_#{:crypto.strong_rand_bytes(6) |> Base.encode16(case: :lower)}"
-  defp generate_evidence_id, do: "evidence_#{:crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)}"
+  defp generate_session_id, do: "fusion_#{8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}"
+  defp generate_entity_id, do: "entity_#{6 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}"
+  defp generate_case_id, do: "case_#{6 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}"
+  defp generate_evidence_id, do: "evidence_#{4 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}"
 
   defp build_dd_entity_data(osint_results, entity_form) do
     %{
@@ -642,14 +647,14 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
     osint_results
     |> Enum.flat_map(fn {_tool, results} -> Map.get(results, :findings, []) end)
     |> Enum.group_by(& &1.type)
-    |> Enum.map(fn {type, findings} ->
-      {type, %{
-        count: length(findings),
-        avg_confidence: avg_confidence(findings),
-        sources: Enum.map(findings, & &1.source) |> Enum.uniq()
-      }}
+    |> Map.new(fn {type, findings} ->
+      {type,
+       %{
+         count: length(findings),
+         avg_confidence: avg_confidence(findings),
+         sources: findings |> Enum.map(& &1.source) |> Enum.uniq()
+       }}
     end)
-    |> Map.new()
   end
 
   defp calculate_confidence_score(osint_results) do
@@ -704,28 +709,38 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
       "Apply confidence scoring methodologies"
     ]
 
-    specific_objectives = case entity_type do
-      :company -> [
-        "Analyze corporate structure and beneficial ownership",
-        "Assess business risk indicators and compliance status"
-      ]
-      :person -> [
-        "Evaluate personal and professional digital footprint",
-        "Identify potential risk factors and connections"
-      ]
-      :domain -> [
-        "Assess technical infrastructure and security posture",
-        "Analyze domain ownership and operational patterns"
-      ]
-      :ip -> [
-        "Investigate network infrastructure and geolocation",
-        "Analyze traffic patterns and reputation indicators"
-      ]
-      :email -> [
-        "Trace communication patterns and associated accounts",
-        "Assess email security and breach exposure"
-      ]
-    end
+    specific_objectives =
+      case entity_type do
+        :company ->
+          [
+            "Analyze corporate structure and beneficial ownership",
+            "Assess business risk indicators and compliance status"
+          ]
+
+        :person ->
+          [
+            "Evaluate personal and professional digital footprint",
+            "Identify potential risk factors and connections"
+          ]
+
+        :domain ->
+          [
+            "Assess technical infrastructure and security posture",
+            "Analyze domain ownership and operational patterns"
+          ]
+
+        :ip ->
+          [
+            "Investigate network infrastructure and geolocation",
+            "Analyze traffic patterns and reputation indicators"
+          ]
+
+        :email ->
+          [
+            "Trace communication patterns and associated accounts",
+            "Assess email security and breach exposure"
+          ]
+      end
 
     base_objectives ++ specific_objectives
   end
@@ -733,6 +748,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
   # Template helper functions
 
   defp stage_progress_class(:input, current_stage) when current_stage == :input, do: "bg-blue-600"
+
   defp stage_progress_class(stage, current_stage) do
     stage_order = [:input, :osint, :enrichment, :analysis, :synthesis]
     current_index = Enum.find_index(stage_order, &(&1 == current_stage))
@@ -760,11 +776,22 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
   defp tool_status_class(:running), do: "bg-blue-100 text-blue-800"
   defp tool_status_class(_), do: "bg-gray-100 text-gray-800"
 
-  defp entity_type_icon_path(:company), do: "M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+  defp entity_type_icon_path(:company),
+    do:
+      "M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+
   defp entity_type_icon_path(:person), do: "M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-  defp entity_type_icon_path(:domain), do: "M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"
-  defp entity_type_icon_path(:ip), do: "M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"
-  defp entity_type_icon_path(:email), do: "M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+
+  defp entity_type_icon_path(:domain),
+    do:
+      "M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"
+
+  defp entity_type_icon_path(:ip),
+    do:
+      "M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"
+
+  defp entity_type_icon_path(:email),
+    do: "M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
 
   @impl true
   def render(assigns) do
@@ -787,7 +814,12 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
                   class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-yellow-600 hover:bg-yellow-700"
                 >
                   <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
                   </svg>
                   Pause
                 </button>
@@ -796,7 +828,12 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
                   class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-300 bg-transparent hover:bg-gray-800"
                 >
                   <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                    />
                   </svg>
                   Export
                 </button>
@@ -807,8 +844,18 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
                     class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700"
                   >
                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"
+                      />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
                     </svg>
                     Resume
                   </button>
@@ -819,7 +866,12 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
                 class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-300 bg-transparent hover:bg-gray-800"
               >
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                  />
                 </svg>
                 Reset
               </button>
@@ -835,16 +887,17 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
             <h2 class="text-lg font-medium text-white">Workflow Progress</h2>
             <span class="text-sm text-gray-400">Session: {@session_id}</span>
           </div>
-
-          <!-- Progress Bar -->
+          
+    <!-- Progress Bar -->
           <div class="bg-gray-800 rounded-full h-3 mb-4">
             <div
               class="bg-gradient-to-r from-blue-600 to-green-600 h-3 rounded-full transition-all duration-300"
               style={"width: #{@total_progress}%"}
-            ></div>
+            >
+            </div>
           </div>
-
-          <!-- Stage Indicators -->
+          
+    <!-- Stage Indicators -->
           <div class="flex justify-between">
             <%= for stage <- @workflow_stages do %>
               <div class="flex flex-col items-center">
@@ -864,7 +917,12 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
             <div class="px-6 py-4 border-b border-gray-800">
               <h3 class="text-lg font-medium text-white flex items-center">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-6 0m6 0a3.001 3.001 0 016 0" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-6 0m6 0a3.001 3.001 0 016 0"
+                  />
                 </svg>
                 Entity Input
               </h3>
@@ -883,7 +941,12 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
                       >
                         <div class="flex items-center">
                           <svg class="w-5 h-5 mr-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={entity_type_icon_path(entity_type.key)} />
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              d={entity_type_icon_path(entity_type.key)}
+                            />
                           </svg>
                           <span class="text-sm font-medium text-white">{entity_type.label}</span>
                         </div>
@@ -891,8 +954,8 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
                     <% end %>
                   </div>
                 </div>
-
-                <!-- Entity Form -->
+                
+    <!-- Entity Form -->
                 <form phx-submit="start_workflow">
                   <%= for field <- get_required_fields(@selected_entity_type) do %>
                     <div class="mb-4">
@@ -916,8 +979,18 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
                     class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"
+                      />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
                     </svg>
                     Start Intelligence Fusion
                   </button>
@@ -927,7 +1000,12 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
                 <div class="bg-gray-800 rounded-lg p-4">
                   <div class="flex items-center mb-3">
                     <svg class="w-5 h-5 mr-2 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={entity_type_icon_path(@selected_entity_type)} />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d={entity_type_icon_path(@selected_entity_type)}
+                      />
                     </svg>
                     <span class="text-sm font-medium text-blue-400">
                       {String.upcase(to_string(@selected_entity_type))}
@@ -943,13 +1021,18 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
               <% end %>
             </div>
           </div>
-
-          <!-- OSINT Execution Grid -->
+          
+    <!-- OSINT Execution Grid -->
           <div class="bg-gray-900 rounded-lg shadow">
             <div class="px-6 py-4 border-b border-gray-800">
               <h3 class="text-lg font-medium text-white flex items-center">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                  />
                 </svg>
                 OSINT Execution
                 <%= if map_size(@osint_executions) > 0 do %>
@@ -967,15 +1050,16 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
                     <div
                       class="bg-blue-600 h-2 rounded-full transition-all duration-300"
                       style={"width: #{@osint_progress}%"}
-                    ></div>
+                    >
+                    </div>
                   </div>
                   <div class="flex justify-between text-xs text-gray-400 mt-1">
                     <span>Progress: {@osint_progress}%</span>
                     <span>Success: {@osint_completed} | Failed: {@osint_failed}</span>
                   </div>
                 </div>
-
-                <!-- Tool Execution Status -->
+                
+    <!-- Tool Execution Status -->
                 <div class="space-y-3 max-h-64 overflow-y-auto">
                   <%= for {tool_slug, execution} <- @osint_executions do %>
                     <div class="bg-gray-800 rounded-lg p-3">
@@ -990,7 +1074,8 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
                           <div
                             class="bg-blue-500 h-1 rounded-full transition-all duration-300"
                             style={"width: #{execution.progress}%"}
-                          ></div>
+                          >
+                          </div>
                         </div>
                       <% end %>
                       <%= if Map.has_key?(execution, :error) do %>
@@ -1002,20 +1087,30 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
               <% else %>
                 <div class="text-center py-8">
                   <svg class="w-8 h-8 mx-auto text-gray-600 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
                   </svg>
                   <p class="text-sm text-gray-400">OSINT tools will appear here when workflow starts</p>
                 </div>
               <% end %>
             </div>
           </div>
-
-          <!-- Session State Panel -->
+          
+    <!-- Session State Panel -->
           <div class="bg-gray-900 rounded-lg shadow">
             <div class="px-6 py-4 border-b border-gray-800">
               <h3 class="text-lg font-medium text-white flex items-center">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                  />
                 </svg>
                 Session State
               </h3>
@@ -1034,7 +1129,8 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
                     <div
                       class="bg-green-600 h-2 rounded-full transition-all duration-300"
                       style={"width: #{@dd_progress}%"}
-                    ></div>
+                    >
+                    </div>
                   </div>
                 <% end %>
                 <%= if length(@dd_entities) > 0 do %>
@@ -1043,8 +1139,8 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
                   </div>
                 <% end %>
               </div>
-
-              <!-- Academy Generation Status -->
+              
+    <!-- Academy Generation Status -->
               <div class="bg-gray-800 rounded-lg p-4">
                 <div class="flex justify-between items-center mb-2">
                   <span class="text-sm font-medium text-white">Academy Cases</span>
@@ -1057,7 +1153,8 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
                     <div
                       class="bg-purple-600 h-2 rounded-full transition-all duration-300"
                       style={"width: #{@academy_progress}%"}
-                    ></div>
+                    >
+                    </div>
                   </div>
                 <% end %>
                 <%= if length(@academy_cases) > 0 do %>
@@ -1066,8 +1163,8 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
                   </div>
                 <% end %>
               </div>
-
-              <!-- Session Metadata -->
+              
+    <!-- Session Metadata -->
               <div class="bg-gray-800 rounded-lg p-4">
                 <div class="text-sm font-medium text-white mb-2">Session Info</div>
                 <div class="space-y-1 text-xs text-gray-400">
@@ -1081,14 +1178,19 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
             </div>
           </div>
         </div>
-
-        <!-- Evidence Chain Visualization -->
+        
+    <!-- Evidence Chain Visualization -->
         <%= if length(@evidence_chain) > 0 do %>
           <div class="mt-8 bg-gray-900 rounded-lg shadow">
             <div class="px-6 py-4 border-b border-gray-800">
               <h3 class="text-lg font-medium text-white flex items-center">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.102m0-9.052a4 4 0 015.656 0l4 4a4 4 0 11-5.656 5.656L13 13" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.102m0-9.052a4 4 0 015.656 0l4 4a4 4 0 11-5.656 5.656L13 13"
+                  />
                 </svg>
                 Evidence Chain
               </h3>
@@ -1115,13 +1217,18 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
             </div>
           </div>
         <% end %>
-
-        <!-- Error Display -->
+        
+    <!-- Error Display -->
         <%= if @error_message do %>
           <div class="mt-4 bg-red-900 border border-red-800 rounded-lg p-4">
             <div class="flex">
               <svg class="w-5 h-5 text-red-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z"
+                />
               </svg>
               <div class="text-sm text-red-300">{@error_message}</div>
             </div>

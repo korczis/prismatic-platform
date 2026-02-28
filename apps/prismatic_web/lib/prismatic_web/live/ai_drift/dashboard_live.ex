@@ -12,24 +12,25 @@ defmodule PrismaticWeb.AiDrift.DashboardLive do
 
   use PrismaticWeb, :live_view
 
-  alias AiDrift.Enterprise
-
-  # Import AI drift components with specific function names to avoid conflicts
-  import PrismaticWeb.Components.AiDriftComponents, only: [
-    environment_badge: 1,
-    health_status_indicator: 1,
-    time_range_selector: 1,
-    auto_refresh_toggle: 1,
-    kpi_card: 1,
-    detection_timeline: 1,
-    policy_status_list: 1,
-    calibration_metrics: 1,
-    deployment_history: 1,
-    alerts_panel: 1,
-    card_header: 1
-  ]
+  import PrismaticWeb.Components.AiDriftComponents,
+    only: [
+      environment_badge: 1,
+      health_status_indicator: 1,
+      time_range_selector: 1,
+      # Import AI drift components with specific function names to avoid conflicts
+      auto_refresh_toggle: 1,
+      kpi_card: 1,
+      detection_timeline: 1,
+      policy_status_list: 1,
+      calibration_metrics: 1,
+      deployment_history: 1,
+      alerts_panel: 1,
+      card_header: 1
+    ]
 
   import PrismaticWeb.CoreComponents, only: [icon: 1]
+
+  alias AiDrift.Enterprise
 
   # Define local card function to use AiDriftComponents.card (must be public for HEEx component syntax)
   def ai_drift_card(assigns) do
@@ -43,7 +44,8 @@ defmodule PrismaticWeb.AiDrift.DashboardLive do
     [:ai_drift, :policy, :rollback]
   ]
 
-  @update_interval 5_000  # 5 seconds
+  # 5 seconds
+  @update_interval 5_000
 
   def mount(_params, _session, socket) do
     # Subscribe to real-time events
@@ -125,8 +127,7 @@ defmodule PrismaticWeb.AiDrift.DashboardLive do
   def handle_info({:telemetry_event, [:ai_drift, :detection, :complete], measurements, metadata}, socket) do
     # Update real-time detection metrics
     socket =
-      socket
-      |> update(:real_time_detections, fn detections ->
+      update(socket, :real_time_detections, fn detections ->
         detection_event = %{
           timestamp: DateTime.utc_now(),
           probability: measurements.probability,
@@ -136,9 +137,10 @@ defmodule PrismaticWeb.AiDrift.DashboardLive do
           duration: measurements.duration
         }
 
-        [detection_event | Enum.take(detections, 99)]  # Keep last 100 events
+        [detection_event | Enum.take(detections, 99)]
       end)
 
+    # Keep last 100 events
     {:noreply, socket}
   end
 
@@ -190,14 +192,13 @@ defmodule PrismaticWeb.AiDrift.DashboardLive do
               phx-click="refresh_dashboard"
               class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg transition-colors"
             >
-              <.icon name="hero-arrow-path" class="w-4 h-4" />
-              Refresh
+              <.icon name="hero-arrow-path" class="w-4 h-4" /> Refresh
             </button>
           </div>
         </div>
       </div>
-
-      <!-- Main Dashboard Content -->
+      
+    <!-- Main Dashboard Content -->
       <div class="p-6">
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
           <!-- Executive KPIs -->
@@ -236,8 +237,8 @@ defmodule PrismaticWeb.AiDrift.DashboardLive do
               <.detection_timeline detections={@real_time_detections} />
             </.ai_drift_card>
           </div>
-
-          <!-- Policy Status -->
+          
+    <!-- Policy Status -->
           <div>
             <.ai_drift_card>
               <.card_header title="Active Policies" />
@@ -252,15 +253,15 @@ defmodule PrismaticWeb.AiDrift.DashboardLive do
             <.card_header title="Calibration Performance" />
             <.calibration_metrics metrics={@dashboard_data.calibration_metrics} />
           </.ai_drift_card>
-
-          <!-- Recent Deployments -->
+          
+    <!-- Recent Deployments -->
           <.ai_drift_card>
             <.card_header title="Recent Deployments" />
             <.deployment_history deployments={@dashboard_data.recent_deployments} />
           </.ai_drift_card>
         </div>
-
-        <!-- Alerts and Notifications -->
+        
+    <!-- Alerts and Notifications -->
         <div class="mt-6">
           <.ai_drift_card>
             <.card_header title="System Alerts" />
@@ -353,7 +354,7 @@ defmodule PrismaticWeb.AiDrift.DashboardLive do
         id: "alert-001",
         severity: :warning,
         message: "Calibration accuracy decreased by 2% in the last hour",
-        timestamp: DateTime.utc_now() |> DateTime.add(-1, :hour),
+        timestamp: DateTime.add(DateTime.utc_now(), -1, :hour),
         policy_id: "policy-123"
       }
     ]

@@ -36,11 +36,14 @@ defmodule PrismaticZeroCode.MixProject do
       extra_applications: [:logger, :crypto],
       mod: {PrismaticZeroCode.Application, []},
       env: [
-        workflow_timeout: 600_000,  # 10 minutes
+        # 10 minutes
+        workflow_timeout: 600_000,
         max_concurrent_workflows: 50,
-        component_registry_cache_ttl: 300_000,  # 5 minutes
+        # 5 minutes
+        component_registry_cache_ttl: 300_000,
         code_generation_timeout: 30_000,
-        execution_timeout: 300_000  # 5 minutes per workflow
+        # 5 minutes per workflow
+        execution_timeout: 300_000
       ]
     ]
   end

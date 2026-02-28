@@ -63,6 +63,7 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
       {:ok, pipeline_id} ->
         socket = put_flash(socket, :info, "Ultra pipeline triggered: #{pipeline_id}")
         {:noreply, socket}
+
       {:error, reason} ->
         socket = put_flash(socket, :error, "Failed to trigger pipeline: #{reason}")
         {:noreply, socket}
@@ -75,6 +76,7 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
       {:ok, test_id} ->
         socket = put_flash(socket, :info, "Disaster recovery test initiated: #{test_id}")
         {:noreply, socket}
+
       {:error, reason} ->
         socket = put_flash(socket, :error, "DR test failed: #{reason}")
         {:noreply, socket}
@@ -84,7 +86,8 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
   @impl true
   def handle_info(:update_metrics, socket) do
     socket = load_metrics(socket)
-    Process.send_after(self(), :update_metrics, 30000)  # Update every 30 seconds
+    # Update every 30 seconds
+    Process.send_after(self(), :update_metrics, 30_000)
     {:noreply, socket}
   end
 
@@ -104,8 +107,7 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
           <div class="flex justify-between items-center py-6">
             <div>
               <h1 class="text-3xl font-bold text-white flex items-center">
-                <span class="text-indigo-400 mr-3">🚀</span>
-                DevOps Excellence Dashboard
+                <span class="text-indigo-400 mr-3">🚀</span> DevOps Excellence Dashboard
               </h1>
               <p class="mt-1 text-gray-300">
                 Real-time monitoring • COSMIC CLEARANCE • NO MERCY, NO DOUBTS
@@ -140,14 +142,19 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
                 class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
               >
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                  />
                 </svg>
                 Refresh
               </button>
             </div>
           </div>
-
-          <!-- Navigation Tabs -->
+          
+    <!-- Navigation Tabs -->
           <div class="border-b border-gray-700">
             <nav class="-mb-px flex space-x-8">
               <.tab_link
@@ -190,8 +197,8 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
           </div>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= case @active_tab do %>
           <% "overview" -> %>
@@ -208,11 +215,11 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
             <.analytics_tab assigns={assigns} />
         <% end %>
       </div>
-
-      <!-- Last Updated -->
+      
+    <!-- Last Updated -->
       <div class="fixed bottom-4 right-4 bg-gray-800 rounded-lg px-4 py-2 border border-gray-600">
         <p class="text-sm text-gray-300">
-          Last updated: <%= Calendar.strftime(@last_updated, "%H:%M:%S UTC") %>
+          Last updated: {Calendar.strftime(@last_updated, "%H:%M:%S UTC")}
         </p>
       </div>
     </div>
@@ -227,11 +234,14 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
       phx-value-tab={@tab}
       class={[
         "whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm flex items-center",
-        if(@active, do: "border-indigo-400 text-indigo-300", else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-gray-300")
+        if(@active,
+          do: "border-indigo-400 text-indigo-300",
+          else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-gray-300"
+        )
       ]}
     >
-      <span class="mr-2"><%= @icon %></span>
-      <%= @label %>
+      <span class="mr-2">{@icon}</span>
+      {@label}
     </button>
     """
   end
@@ -249,11 +259,12 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
           :critical -> "bg-red-400"
           _ -> "bg-gray-400"
         end
-      ]}></div>
+      ]}>
+      </div>
       <div>
-        <p class="text-xs font-medium text-gray-300"><%= @label %></p>
+        <p class="text-xs font-medium text-gray-300">{@label}</p>
         <p class="text-xs text-gray-400">
-          <span class="font-mono"><%= @current %></span> / <%= @target %>
+          <span class="font-mono">{@current}</span> / {@target}
         </p>
       </div>
     </div>
@@ -310,8 +321,7 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
       <!-- Real-time Pipeline Status -->
       <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
         <h3 class="text-lg font-semibold text-white mb-4 flex items-center">
-          <span class="text-yellow-400 mr-2">⚡</span>
-          Real-time Pipeline Status
+          <span class="text-yellow-400 mr-2">⚡</span> Real-time Pipeline Status
         </h3>
 
         <div class="space-y-3">
@@ -329,12 +339,11 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
           </button>
         </div>
       </div>
-
-      <!-- Auto-scaling Status -->
+      
+    <!-- Auto-scaling Status -->
       <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
         <h3 class="text-lg font-semibold text-white mb-4 flex items-center">
-          <span class="text-blue-400 mr-2">📈</span>
-          Auto-scaling Status
+          <span class="text-blue-400 mr-2">📈</span> Auto-scaling Status
         </h3>
 
         <div class="space-y-4">
@@ -355,14 +364,14 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Performance Metrics -->
+      
+    <!-- Performance Metrics -->
       <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
         <h3 class="text-lg font-semibold text-white mb-4">Performance Metrics</h3>
         <.performance_chart data={@performance_data} />
       </div>
-
-      <!-- Alert Summary -->
+      
+    <!-- Alert Summary -->
       <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
         <h3 class="text-lg font-semibold text-white mb-4">Active Alerts</h3>
         <div class="space-y-2">
@@ -397,14 +406,14 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
     ]}>
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-sm font-medium text-gray-300"><%= @title %></p>
+          <p class="text-sm font-medium text-gray-300">{@title}</p>
           <div class="flex items-baseline space-x-2">
-            <p class="text-2xl font-bold text-white"><%= @value %></p>
-            <p class="text-sm text-gray-400">/ <%= @target %></p>
+            <p class="text-2xl font-bold text-white">{@value}</p>
+            <p class="text-sm text-gray-400">/ {@target}</p>
           </div>
-          <p class="text-xs text-gray-500 mt-1"><%= @description %></p>
+          <p class="text-xs text-gray-500 mt-1">{@description}</p>
         </div>
-        <div class="text-3xl"><%= @icon %></div>
+        <div class="text-3xl">{@icon}</div>
       </div>
 
       <div class="mt-3 flex items-center">
@@ -412,8 +421,8 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
           "text-xs font-medium",
           if(@trend == :up, do: "text-green-400", else: "text-red-400")
         ]}>
-          <%= if @trend == :up, do: "↗", else: "↘" %>
-          <%= if @trend == :up, do: "+2.5%", else: "-1.2%" %>
+          {if @trend == :up, do: "↗", else: "↘"}
+          {if @trend == :up, do: "+2.5%", else: "-1.2%"}
         </span>
         <span class="text-xs text-gray-500 ml-2">vs last week</span>
       </div>
@@ -432,12 +441,13 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
           :failed -> "bg-red-400"
           :pending -> "bg-gray-400"
         end
-      ]}></div>
-      <div class="flex-1">
-        <p class="text-sm font-medium text-white"><%= @stage.name %></p>
-        <p class="text-xs text-gray-400"><%= @stage.duration %></p>
+      ]}>
       </div>
-      <div class="text-xs text-gray-500"><%= @stage.status %></div>
+      <div class="flex-1">
+        <p class="text-sm font-medium text-white">{@stage.name}</p>
+        <p class="text-xs text-gray-400">{@stage.duration}</p>
+      </div>
+      <div class="text-xs text-gray-500">{@stage.status}</div>
     </div>
     """
   end
@@ -446,9 +456,9 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
     ~H"""
     <div class="flex items-center justify-between">
       <div>
-        <p class="text-sm font-medium text-white"><%= @app.name %></p>
+        <p class="text-sm font-medium text-white">{@app.name}</p>
         <p class="text-xs text-gray-400">
-          <%= @app.current_instances %> / <%= @app.max_instances %> instances
+          {@app.current_instances} / {@app.max_instances} instances
         </p>
       </div>
       <div class="flex items-center space-x-2">
@@ -456,9 +466,10 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
           <div
             class="bg-blue-400 h-2 rounded-full"
             style={"width: #{@app.current_instances / @app.max_instances * 100}%"}
-          ></div>
+          >
+          </div>
         </div>
-        <span class="text-xs text-gray-400"><%= @app.cpu_usage %>%</span>
+        <span class="text-xs text-gray-400">{@app.cpu_usage}%</span>
       </div>
     </div>
     """
@@ -474,12 +485,13 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
           :failed -> "bg-red-400"
           :in_progress -> "bg-yellow-400"
         end
-      ]}></div>
-      <div class="flex-1 min-w-0">
-        <p class="text-sm text-white truncate"><%= @deployment.commit_sha %></p>
-        <p class="text-xs text-gray-400"><%= @deployment.timestamp %></p>
+      ]}>
       </div>
-      <div class="text-xs text-gray-500"><%= @deployment.duration %></div>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm text-white truncate">{@deployment.commit_sha}</p>
+        <p class="text-xs text-gray-400">{@deployment.timestamp}</p>
+      </div>
+      <div class="text-xs text-gray-500">{@deployment.duration}</div>
     </div>
     """
   end
@@ -504,7 +516,7 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
     ]}>
       <div class="w-2 h-2 rounded-full bg-current"></div>
       <div class="flex-1 min-w-0">
-        <p class="text-xs text-white truncate"><%= @alert.message %></p>
+        <p class="text-xs text-white truncate">{@alert.message}</p>
       </div>
     </div>
     """
@@ -575,8 +587,10 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
     case metric_type do
       :pipeline_update ->
         assign(socket, :current_pipeline_stages, data)
+
       :infrastructure_update ->
         assign(socket, :scaling_apps, data)
+
       _ ->
         socket
     end

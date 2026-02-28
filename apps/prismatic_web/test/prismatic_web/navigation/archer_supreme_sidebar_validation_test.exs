@@ -38,7 +38,8 @@ defmodule PrismaticWeb.Navigation.ArcherSupremeSidebarValidationTest do
   @expected_sidebar_links %{
     "MAIN" => [
       "/home",
-      "/dashboard"  # Fixed from /hub/dashboard
+      # Fixed from /hub/dashboard
+      "/dashboard"
     ],
     "INTELLIGENCE" => [
       "/osint",
@@ -162,12 +163,13 @@ defmodule PrismaticWeb.Navigation.ArcherSupremeSidebarValidationTest do
       IO.puts("Found #{length(discovered_links)} sidebar links to validate...")
 
       # 3. Validate each discovered link
-      validation_results = Enum.map(discovered_links, fn href ->
-        IO.write("  🔗 Testing #{href}... ")
-        result = validate_sidebar_link(conn, href)
-        IO.puts(format_result(result))
-        {href, result}
-      end)
+      validation_results =
+        Enum.map(discovered_links, fn href ->
+          IO.write("  🔗 Testing #{href}... ")
+          result = validate_sidebar_link(conn, href)
+          IO.puts(format_result(result))
+          {href, result}
+        end)
 
       # 4. Report validation results
       report_validation_results(validation_results)
@@ -223,7 +225,9 @@ defmodule PrismaticWeb.Navigation.ArcherSupremeSidebarValidationTest do
           IO.puts(format_result(result))
 
           case result do
-            :ok -> :ok
+            :ok ->
+              :ok
+
             {:error, reason} ->
               flunk("#{section_name} link #{link} failed: #{reason}")
           end
@@ -247,7 +251,7 @@ defmodule PrismaticWeb.Navigation.ArcherSupremeSidebarValidationTest do
 
       # Should load within reasonable time (2 seconds for dashboard with sidebar)
       assert load_time < 2000,
-        "Sidebar should render within 2 seconds, took #{load_time}ms"
+             "Sidebar should render within 2 seconds, took #{load_time}ms"
 
       # Should contain sidebar structure
       assert html =~ "aside"
@@ -264,23 +268,24 @@ defmodule PrismaticWeb.Navigation.ArcherSupremeSidebarValidationTest do
 
         # Sidebar should be present on all routes
         assert html =~ "sidebar-navigation",
-          "Sidebar should be present on #{route}"
+               "Sidebar should be present on #{route}"
 
         assert html =~ "MAIN" or html =~ "Main",
-          "Sidebar sections should be present on #{route}"
+               "Sidebar sections should be present on #{route}"
       end)
     end
 
     test "concurrent sidebar access performance", %{conn: conn} do
       # Test multiple concurrent sidebar requests
-      tasks = Enum.map(1..3, fn _ ->
-        Task.async(fn ->
-          start_time = System.monotonic_time(:millisecond)
-          result = live(conn, "/dashboard")
-          end_time = System.monotonic_time(:millisecond)
-          {result, end_time - start_time}
+      tasks =
+        Enum.map(1..3, fn _ ->
+          Task.async(fn ->
+            start_time = System.monotonic_time(:millisecond)
+            result = live(conn, "/dashboard")
+            end_time = System.monotonic_time(:millisecond)
+            {result, end_time - start_time}
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 10_000)
 
@@ -304,8 +309,9 @@ defmodule PrismaticWeb.Navigation.ArcherSupremeSidebarValidationTest do
 
       Enum.each(protected_routes, fn route ->
         conn = get(unauthenticated_conn, route)
+
         assert redirected_to(conn) =~ "/login" or conn.status in [401, 403],
-          "Unauthenticated user should not access #{route}"
+               "Unauthenticated user should not access #{route}"
       end)
     end
 
@@ -319,10 +325,11 @@ defmodule PrismaticWeb.Navigation.ArcherSupremeSidebarValidationTest do
         case result do
           {:ok, _view, html} ->
             assert html =~ "sidebar-navigation" or html =~ "Prismatic",
-              "Authenticated user should access #{route}"
+                   "Authenticated user should access #{route}"
+
           {:error, {:redirect, %{to: redirect_path}}} ->
             refute redirect_path =~ "/login",
-              "Authenticated user should not be redirected to login from #{route}"
+                   "Authenticated user should not be redirected to login from #{route}"
         end
       end)
     end
@@ -341,35 +348,37 @@ defmodule PrismaticWeb.Navigation.ArcherSupremeSidebarValidationTest do
     |> Enum.uniq()
     |> Enum.reject(fn href ->
       href == nil or
-      href == "" or
-      Enum.any?(@excluded_links, &String.starts_with?(href, &1))
+        href == "" or
+        Enum.any?(@excluded_links, &String.starts_with?(href, &1))
     end)
     |> Enum.sort()
   end
 
   defp validate_sidebar_link(conn, href) do
-    try do
-      case live(conn, href) do
-        {:ok, _view, _html} ->
+    case live(conn, href) do
+      {:ok, _view, _html} ->
+        :ok
+
+      {:error, {:redirect, %{to: _}}} ->
+        :ok
+
+      {:error, {:live_redirect, %{to: _}}} ->
+        :ok
+
+      {:error, reason} ->
+        # Try standard GET for controller routes
+        conn = get(conn, href)
+
+        if conn.status in [200, 302] do
           :ok
-        {:error, {:redirect, %{to: _}}} ->
-          :ok
-        {:error, {:live_redirect, %{to: _}}} ->
-          :ok
-        {:error, reason} ->
-          # Try standard GET for controller routes
-          conn = get(conn, href)
-          if conn.status in [200, 302] do
-            :ok
-          else
-            {:error, "Status #{conn.status}, Reason: #{inspect(reason)}"}
-          end
-      end
-    rescue
-      e -> {:error, "Exception: #{inspect(e)}"}
-    catch
-      :exit, reason -> {:error, "Exit: #{inspect(reason)}"}
+        else
+          {:error, "Status #{conn.status}, Reason: #{inspect(reason)}"}
+        end
     end
+  rescue
+    e -> {:error, "Exception: #{inspect(e)}"}
+  catch
+    :exit, reason -> {:error, "Exit: #{inspect(reason)}"}
   end
 
   defp format_result(:ok), do: "✅"
@@ -383,7 +392,7 @@ defmodule PrismaticWeb.Navigation.ArcherSupremeSidebarValidationTest do
     IO.puts("\n" <> String.duplicate("=", 60))
     IO.puts("🎯 ARCHER SUPREME SIDEBAR VALIDATION REPORT")
     IO.puts(String.duplicate("=", 60))
-    IO.puts("✅ Successful: #{successful}/#{total} (#{Float.round(successful/total*100, 1)}%)")
+    IO.puts("✅ Successful: #{successful}/#{total} (#{Float.round(successful / total * 100, 1)}%)")
 
     if failed > 0 do
       IO.puts("❌ Failed: #{failed}/#{total}")

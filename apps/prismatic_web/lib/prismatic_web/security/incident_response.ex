@@ -43,10 +43,11 @@ defmodule PrismaticWeb.Security.IncidentResponse do
   """
 
   use GenServer
-  require Logger
 
   alias PrismaticCore.Auth.RBAC
   alias PrismaticWeb.Security.SecurityMonitoring
+
+  require Logger
 
   @incident_types [
     :brute_force_attack,
@@ -90,13 +91,11 @@ defmodule PrismaticWeb.Security.IncidentResponse do
   }
 
   # State structure
-  defstruct [
-    active_incidents: %{},
-    response_history: [],
-    blocked_entities: %{},
-    escalation_rules: %{},
-    config: %{}
-  ]
+  defstruct active_incidents: %{},
+            response_history: [],
+            blocked_entities: %{},
+            escalation_rules: %{},
+            config: %{}
 
   ## Client API
 
@@ -174,12 +173,12 @@ defmodule PrismaticWeb.Security.IncidentResponse do
   def handle_cast({:immediate_response, incident_type, metadata, timestamp}, state) do
     incident = create_incident(incident_type, metadata, timestamp, :immediate)
 
-    Logger.critical("IMMEDIATE SECURITY RESPONSE TRIGGERED", [
+    Logger.critical("IMMEDIATE SECURITY RESPONSE TRIGGERED",
       incident_type: incident_type,
       incident_id: incident.id,
       metadata: metadata,
       response_level: @response_levels[incident_type]
-    ])
+    )
 
     # Execute immediate containment
     new_state = execute_immediate_containment(state, incident)
@@ -202,22 +201,23 @@ defmodule PrismaticWeb.Security.IncidentResponse do
   def handle_cast({:report_incident, incident_type, metadata, timestamp}, state) do
     incident = create_incident(incident_type, metadata, timestamp, :reported)
 
-    Logger.warning("Security incident reported", [
+    Logger.warning("Security incident reported",
       incident_type: incident_type,
       incident_id: incident.id,
       metadata: metadata
-    ])
+    )
 
     # Analyze incident severity and determine response
     analyzed_incident = analyze_incident(incident, state)
 
-    new_state = if requires_immediate_response?(analyzed_incident) do
-      execute_containment_procedures(state, analyzed_incident)
-    else
-      # Add to monitoring queue
-      schedule_analysis(analyzed_incident)
-      state
-    end
+    new_state =
+      if requires_immediate_response?(analyzed_incident) do
+        execute_containment_procedures(state, analyzed_incident)
+      else
+        # Add to monitoring queue
+        schedule_analysis(analyzed_incident)
+        state
+      end
 
     # Add to active incidents
     updated_incidents = Map.put(new_state.active_incidents, incident.id, analyzed_incident)
@@ -227,17 +227,20 @@ defmodule PrismaticWeb.Security.IncidentResponse do
 
   @impl true
   def handle_call(:get_active_incidents, _from, state) do
-    active_list = Map.values(state.active_incidents)
-    |> Enum.sort_by(& &1.timestamp, :desc)
+    active_list =
+      state.active_incidents
+      |> Map.values()
+      |> Enum.sort_by(& &1.timestamp, :desc)
 
     {:reply, active_list, state}
   end
 
   @impl true
   def handle_call({:get_history, limit, since}, _from, state) do
-    filtered_history = state.response_history
-    |> Enum.filter(&(&1.timestamp >= since))
-    |> Enum.take(limit)
+    filtered_history =
+      state.response_history
+      |> Enum.filter(&(&1.timestamp >= since))
+      |> Enum.take(limit)
 
     {:reply, filtered_history, state}
   end
@@ -249,29 +252,28 @@ defmodule PrismaticWeb.Security.IncidentResponse do
         {:reply, {:error, :incident_not_found}, state}
 
       incident ->
-        resolved_incident = %{incident |
-          status: :resolved,
-          resolution_timestamp: System.system_time(:millisecond),
-          resolution_notes: resolution_notes
+        resolved_incident = %{
+          incident
+          | status: :resolved,
+            resolution_timestamp: System.system_time(:millisecond),
+            resolution_notes: resolution_notes
         }
 
         # Move to history
-        updated_history = [resolved_incident | state.response_history]
-        |> Enum.take(1000) # Keep last 1000 resolved incidents
+        updated_history = Enum.take([resolved_incident | state.response_history], 1000)
+
+        # Keep last 1000 resolved incidents
 
         # Remove from active incidents
         updated_active = Map.delete(state.active_incidents, incident_id)
 
-        Logger.info("Security incident resolved", [
+        Logger.info("Security incident resolved",
           incident_id: incident_id,
           incident_type: incident.type,
           resolution_notes: resolution_notes
-        ])
+        )
 
-        {:reply, :ok, %{state |
-          active_incidents: updated_active,
-          response_history: updated_history
-        }}
+        {:reply, :ok, %{state | active_incidents: updated_active, response_history: updated_history}}
     end
   end
 
@@ -282,10 +284,13 @@ defmodule PrismaticWeb.Security.IncidentResponse do
 
     %{
       auto_containment_enabled: Keyword.get(config, :auto_containment_enabled, true),
-      escalation_thresholds: Keyword.get(config, :escalation_thresholds, %{
-        high: 3,      # 3 high severity incidents in 1 hour
-        critical: 1   # Any critical incident
-      }),
+      escalation_thresholds:
+        Keyword.get(config, :escalation_thresholds, %{
+          # 3 high severity incidents in 1 hour
+          high: 3,
+          # Any critical incident
+          critical: 1
+        }),
       notification_channels: Keyword.get(config, :notification_channels, [:email, :slack]),
       max_auto_blocks_per_hour: Keyword.get(config, :max_auto_blocks_per_hour, 50),
       containment_timeout_seconds: Keyword.get(config, :containment_timeout_seconds, 300)
@@ -310,24 +315,27 @@ defmodule PrismaticWeb.Security.IncidentResponse do
   defp execute_immediate_containment(state, incident) do
     containment_actions = Map.get(@containment_procedures, incident.type, [])
 
-    executed_actions = Enum.map(containment_actions, fn action ->
-      case execute_containment_action(action, incident.metadata) do
-        :ok ->
-          Logger.info("Containment action executed successfully", [
-            action: action,
-            incident_id: incident.id
-          ])
-          %{action: action, status: :success, timestamp: System.system_time(:millisecond)}
+    executed_actions =
+      Enum.map(containment_actions, fn action ->
+        case execute_containment_action(action, incident.metadata) do
+          :ok ->
+            Logger.info("Containment action executed successfully",
+              action: action,
+              incident_id: incident.id
+            )
 
-        {:error, reason} ->
-          Logger.error("Containment action failed", [
-            action: action,
-            incident_id: incident.id,
-            reason: reason
-          ])
-          %{action: action, status: :failed, reason: reason, timestamp: System.system_time(:millisecond)}
-      end
-    end)
+            %{action: action, status: :success, timestamp: System.system_time(:millisecond)}
+
+          {:error, reason} ->
+            Logger.error("Containment action failed",
+              action: action,
+              incident_id: incident.id,
+              reason: reason
+            )
+
+            %{action: action, status: :failed, reason: reason, timestamp: System.system_time(:millisecond)}
+        end
+      end)
 
     # Update incident with executed actions
     _updated_incident = %{incident | containment_actions: executed_actions}
@@ -347,7 +355,9 @@ defmodule PrismaticWeb.Security.IncidentResponse do
 
   defp execute_containment_action(:suspend_user, metadata) do
     case Map.get(metadata, :user_id) do
-      nil -> {:error, :no_user_id}
+      nil ->
+        {:error, :no_user_id}
+
       user_id ->
         # Revoke all user roles temporarily
         user_roles = RBAC.get_user_roles(user_id)
@@ -361,7 +371,9 @@ defmodule PrismaticWeb.Security.IncidentResponse do
 
   defp execute_containment_action(:terminate_sessions, metadata) do
     case Map.get(metadata, :user_id) do
-      nil -> {:error, :no_user_id}
+      nil ->
+        {:error, :no_user_id}
+
       user_id ->
         # This would integrate with session management to kill all user sessions
         terminate_user_sessions(user_id)
@@ -371,7 +383,9 @@ defmodule PrismaticWeb.Security.IncidentResponse do
 
   defp execute_containment_action(:disable_endpoint, metadata) do
     case Map.get(metadata, :endpoint) do
-      nil -> {:error, :no_endpoint}
+      nil ->
+        {:error, :no_endpoint}
+
       endpoint ->
         # This would integrate with router to temporarily disable endpoint
         disable_api_endpoint(endpoint)
@@ -381,7 +395,9 @@ defmodule PrismaticWeb.Security.IncidentResponse do
 
   defp execute_containment_action(:rate_limit_endpoint, metadata) do
     case Map.get(metadata, :endpoint) do
-      nil -> {:error, :no_endpoint}
+      nil ->
+        {:error, :no_endpoint}
+
       endpoint ->
         # Apply aggressive rate limiting to the endpoint
         apply_emergency_rate_limit(endpoint)
@@ -417,28 +433,31 @@ defmodule PrismaticWeb.Security.IncidentResponse do
   end
 
   defp calculate_risk_score(incident) do
-    base_score = case incident.response_level do
-      4 -> 0.9
-      3 -> 0.7
-      2 -> 0.5
-      1 -> 0.3
-      _ -> 0.1
-    end
+    base_score =
+      case incident.response_level do
+        4 -> 0.9
+        3 -> 0.7
+        2 -> 0.5
+        1 -> 0.3
+        _ -> 0.1
+      end
 
     # Adjust based on metadata
     metadata_adjustments = [
-      (if Map.has_key?(incident.metadata, :user_id), do: 0.1, else: 0.0),
-      (if Map.has_key?(incident.metadata, :sensitive_data), do: 0.2, else: 0.0),
-      (if Map.has_key?(incident.metadata, :admin_access), do: 0.3, else: 0.0)
+      if(Map.has_key?(incident.metadata, :user_id), do: 0.1, else: 0.0),
+      if(Map.has_key?(incident.metadata, :sensitive_data), do: 0.2, else: 0.0),
+      if(Map.has_key?(incident.metadata, :admin_access), do: 0.3, else: 0.0)
     ]
 
-    Enum.reduce(metadata_adjustments, base_score, &+/2)
+    metadata_adjustments
+    |> Enum.reduce(base_score, &+/2)
     |> min(1.0)
   end
 
   defp calculate_confidence(incident) do
     # Simple confidence calculation based on available metadata
     metadata_count = map_size(incident.metadata)
+
     case metadata_count do
       n when n >= 5 -> 0.95
       4 -> 0.8
@@ -450,49 +469,57 @@ defmodule PrismaticWeb.Security.IncidentResponse do
 
   defp find_similar_incidents(incident, state) do
     # Query recent incidents (last 24 hours) for similar patterns
-    cutoff_time = System.system_time(:millisecond) - (24 * 60 * 60 * 1000)
+    cutoff_time = System.system_time(:millisecond) - 24 * 60 * 60 * 1000
 
     # Combine active incidents and recent history
-    all_recent = Map.values(state.active_incidents) ++
-                 Enum.filter(state.response_history, &(&1.timestamp >= cutoff_time))
+    all_recent =
+      Map.values(state.active_incidents) ++
+        Enum.filter(state.response_history, &(&1.timestamp >= cutoff_time))
 
-    recent_incidents = Enum.filter(all_recent, fn existing_incident ->
-      existing_incident.timestamp >= cutoff_time and existing_incident.id != incident.id
-    end)
+    recent_incidents =
+      Enum.filter(all_recent, fn existing_incident ->
+        existing_incident.timestamp >= cutoff_time and existing_incident.id != incident.id
+      end)
 
     # Find incidents with same type
     same_type = Enum.filter(recent_incidents, &(&1.type == incident.type))
 
     # Find incidents from same source IP
-    same_ip = if incident.metadata[:ip] || incident.metadata[:source_ip] do
-      target_ip = incident.metadata[:ip] || incident.metadata[:source_ip]
-      Enum.filter(recent_incidents, fn existing ->
-        existing_ip = existing.metadata[:ip] || existing.metadata[:source_ip]
-        existing_ip == target_ip
-      end)
-    else
-      []
-    end
+    same_ip =
+      if incident.metadata[:ip] || incident.metadata[:source_ip] do
+        target_ip = incident.metadata[:ip] || incident.metadata[:source_ip]
+
+        Enum.filter(recent_incidents, fn existing ->
+          existing_ip = existing.metadata[:ip] || existing.metadata[:source_ip]
+          existing_ip == target_ip
+        end)
+      else
+        []
+      end
 
     # Find incidents targeting same user
-    same_user = if incident.metadata[:user_id] do
-      target_user = incident.metadata[:user_id]
-      Enum.filter(recent_incidents, fn existing ->
-        existing.metadata[:user_id] == target_user
-      end)
-    else
-      []
-    end
+    same_user =
+      if incident.metadata[:user_id] do
+        target_user = incident.metadata[:user_id]
+
+        Enum.filter(recent_incidents, fn existing ->
+          existing.metadata[:user_id] == target_user
+        end)
+      else
+        []
+      end
 
     # Find incidents targeting same endpoint
-    same_endpoint = if incident.metadata[:endpoint] do
-      target_endpoint = incident.metadata[:endpoint]
-      Enum.filter(recent_incidents, fn existing ->
-        existing.metadata[:endpoint] == target_endpoint
-      end)
-    else
-      []
-    end
+    same_endpoint =
+      if incident.metadata[:endpoint] do
+        target_endpoint = incident.metadata[:endpoint]
+
+        Enum.filter(recent_incidents, fn existing ->
+          existing.metadata[:endpoint] == target_endpoint
+        end)
+      else
+        []
+      end
 
     %{
       same_type: same_type,
@@ -520,12 +547,13 @@ defmodule PrismaticWeb.Security.IncidentResponse do
   defp recommend_actions(incident) do
     base_actions = Map.get(@containment_procedures, incident.type, [])
 
-    additional_actions = case incident.response_level do
-      4 -> [:emergency_alert, :isolate_systems]
-      3 -> [:alert_security, :increase_monitoring]
-      2 -> [:log_detailed, :monitor_closely]
-      _ -> [:log_incident]
-    end
+    additional_actions =
+      case incident.response_level do
+        4 -> [:emergency_alert, :isolate_systems]
+        3 -> [:alert_security, :increase_monitoring]
+        2 -> [:log_detailed, :monitor_closely]
+        _ -> [:log_incident]
+      end
 
     base_actions ++ additional_actions
   end
@@ -541,27 +569,28 @@ defmodule PrismaticWeb.Security.IncidentResponse do
 
   defp requires_immediate_response?(incident) do
     incident.response_level >= 3 or
-    (incident.analysis && incident.analysis.risk_score >= 0.8)
+      (incident.analysis && incident.analysis.risk_score >= 0.8)
   end
 
   defp execute_containment_procedures(state, incident) do
     if state.config.auto_containment_enabled do
       execute_immediate_containment(state, incident)
     else
-      Logger.info("Auto-containment disabled, manual response required", [
+      Logger.info("Auto-containment disabled, manual response required",
         incident_id: incident.id,
         incident_type: incident.type
-      ])
+      )
+
       state
     end
   end
 
   defp schedule_analysis(incident) do
     # This would schedule background analysis
-    Logger.info("Incident scheduled for analysis", [
+    Logger.info("Incident scheduled for analysis",
       incident_id: incident.id,
       incident_type: incident.type
-    ])
+    )
   end
 
   defp update_blocked_entities(blocked_entities, _actions, _metadata) do
@@ -571,10 +600,10 @@ defmodule PrismaticWeb.Security.IncidentResponse do
 
   defp store_suspended_user_data(user_id, roles) do
     # Store user data for potential restoration
-    Logger.info("User suspended, roles stored for restoration", [
+    Logger.info("User suspended, roles stored for restoration",
       user_id: user_id,
       roles: roles
-    ])
+    )
   end
 
   defp terminate_user_sessions(user_id) do
@@ -620,14 +649,17 @@ defmodule PrismaticWeb.Security.IncidentResponse do
 
     # Create or update the blocked endpoints table
     table_name = :blocked_endpoints
+
     case :ets.whereis(table_name) do
       :undefined ->
         :ets.new(table_name, [:set, :public, :named_table])
-      _ -> :ok
+
+      _ ->
+        :ok
     end
 
     # Add endpoint to blocked list with expiry timestamp (1 hour by default)
-    expiry_time = System.system_time(:millisecond) + (60 * 60 * 1000)
+    expiry_time = System.system_time(:millisecond) + 60 * 60 * 1000
     :ets.insert(table_name, {endpoint, expiry_time})
 
     # Broadcast the endpoint disable to all nodes
@@ -647,10 +679,13 @@ defmodule PrismaticWeb.Security.IncidentResponse do
 
     # Create or update the emergency rate limits table
     table_name = :emergency_rate_limits
+
     case :ets.whereis(table_name) do
       :undefined ->
         :ets.new(table_name, [:set, :public, :named_table])
-      _ -> :ok
+
+      _ ->
+        :ok
     end
 
     # Apply extremely restrictive limits: 1 request per 10 seconds
@@ -659,7 +694,8 @@ defmodule PrismaticWeb.Security.IncidentResponse do
       window_seconds: 10,
       burst_limit: 1,
       applied_at: System.system_time(:millisecond),
-      expires_at: System.system_time(:millisecond) + (2 * 60 * 60 * 1000) # 2 hours
+      # 2 hours
+      expires_at: System.system_time(:millisecond) + 2 * 60 * 60 * 1000
     }
 
     :ets.insert(table_name, {endpoint, emergency_config})

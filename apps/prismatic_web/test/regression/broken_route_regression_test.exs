@@ -9,6 +9,7 @@ defmodule PrismaticWebWeb.BrokenRouteRegressionTest do
   """
 
   use PrismaticWebWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   @moduletag :regression
@@ -44,9 +45,10 @@ defmodule PrismaticWebWeb.BrokenRouteRegressionTest do
     @tag :authenticated
     test "sidebar navigation links point to correct URLs", %{conn: conn} do
       # This test requires authentication to access the sidebar
-      {:ok, view, html} = conn
-                          |> authenticate_user()
-                          |> live("/hub/dashboard")
+      {:ok, view, html} =
+        conn
+        |> authenticate_user()
+        |> live("/hub/dashboard")
 
       # Check that sidebar contains correct crisis route links
       assert html =~ ~s(navigate="/hub/crisis/simulation-lab")
@@ -66,7 +68,7 @@ defmodule PrismaticWebWeb.BrokenRouteRegressionTest do
       # Should either succeed (200) or have server error (5xx) if dependencies missing
       # Should NOT return 404 (route exists) or 401/403 (no auth required)
       assert response(conn, 200) or
-             conn.status in 500..599
+               conn.status in 500..599
 
       refute response(conn, 404)
       refute response(conn, 401)
@@ -80,7 +82,7 @@ defmodule PrismaticWebWeb.BrokenRouteRegressionTest do
       # Should either succeed (200) or have server error (5xx) if dependencies missing
       # Should NOT return 404 (route exists) or 401/403 (no auth required)
       assert response(conn, 200) or
-             conn.status in 500..599
+               conn.status in 500..599
 
       refute response(conn, 404)
       refute response(conn, 401)
@@ -93,7 +95,7 @@ defmodule PrismaticWebWeb.BrokenRouteRegressionTest do
 
       # Should either succeed (200) or have server error (5xx) if dependencies missing
       assert response(conn, 200) or
-             conn.status in 500..599
+               conn.status in 500..599
 
       refute response(conn, 404)
       refute response(conn, 401)
@@ -116,7 +118,7 @@ defmodule PrismaticWebWeb.BrokenRouteRegressionTest do
 
       # Should either succeed or have server error, but not auth errors
       assert response(conn, 200) or
-             conn.status in 500..599
+               conn.status in 500..599
 
       refute response(conn, 401)
       refute response(conn, 403)
@@ -136,7 +138,7 @@ defmodule PrismaticWebWeb.BrokenRouteRegressionTest do
 
       # Should either succeed or have server error, but not auth errors
       assert response(conn, 200) or
-             conn.status in 500..599
+               conn.status in 500..599
 
       refute response(conn, 401)
       refute response(conn, 403)
@@ -156,7 +158,7 @@ defmodule PrismaticWebWeb.BrokenRouteRegressionTest do
 
       # Should either succeed or have server error, but not auth errors
       assert response(conn, 200) or
-             conn.status in 500..599
+               conn.status in 500..599
 
       refute response(conn, 401)
       refute response(conn, 403)
@@ -169,34 +171,34 @@ defmodule PrismaticWebWeb.BrokenRouteRegressionTest do
 
       # Verify crisis routes exist with correct hub prefix
       assert Enum.any?(router.__routes__, fn route ->
-        route.path == "/hub/crisis/emergency-response" and route.verb == :get
-      end)
+               route.path == "/hub/crisis/emergency-response" and route.verb == :get
+             end)
 
       assert Enum.any?(router.__routes__, fn route ->
-        route.path == "/hub/crisis/simulation-lab" and route.verb == :get
-      end)
+               route.path == "/hub/crisis/simulation-lab" and route.verb == :get
+             end)
 
       # Verify public routes exist
       assert Enum.any?(router.__routes__, fn route ->
-        route.path == "/labs" and route.verb == :get
-      end)
+               route.path == "/labs" and route.verb == :get
+             end)
 
       assert Enum.any?(router.__routes__, fn route ->
-        route.path == "/sdk/playground" and route.verb == :get
-      end)
+               route.path == "/sdk/playground" and route.verb == :get
+             end)
 
       # Verify hub routes exist
       assert Enum.any__(router.__routes__, fn route ->
-        route.path == "/hub/glossary" and route.verb == :get
-      end)
+               route.path == "/hub/glossary" and route.verb == :get
+             end)
 
       assert Enum.any__(router.__routes__, fn route ->
-        route.path == "/hub/observability" and route.verb == :get
-      end)
+               route.path == "/hub/observability" and route.verb == :get
+             end)
 
       assert Enum.any__(router.__routes__, fn route ->
-        route.path == "/hub/health-dashboard" and route.verb == :get
-      end)
+               route.path == "/hub/health-dashboard" and route.verb == :get
+             end)
     end
   end
 
@@ -204,7 +206,8 @@ defmodule PrismaticWebWeb.BrokenRouteRegressionTest do
   defp authenticate_user(conn) do
     # This implementation depends on your auth system
     # Adjust based on actual authentication mechanism
-    user = insert(:user, role: :admin) # or however you create test users
+    # or however you create test users
+    user = insert(:user, role: :admin)
 
     conn
     |> Plug.Conn.assign(:current_user, user)

@@ -5,18 +5,15 @@ defmodule PrismaticWeb.Application do
 
   use Application
 
+  alias PrismaticPatterns.ETSPreInit
+  alias PrismaticPatterns.MultiModeStartup
+  alias PrismaticPatterns.SafeCall
+  alias PrismaticPatterns.SecretValidation
   alias PrismaticWeb.Plugs.RateLimitStore
 
   require Logger
 
   # Import fool-proof operation patterns
-  alias PrismaticPatterns.{
-    SafeCall,
-    MultiModeStartup,
-    SecretValidation,
-    ETSPreInit
-  }
-
   @spec start(term(), term()) :: term()
   @impl true
   def start(_type, _args) do
@@ -43,10 +40,11 @@ defmodule PrismaticWeb.Application do
       Application.put_env(:prismatic_web, :start_time, System.system_time(:second))
 
       # PATTERN 2: Multi-Mode Startup - Get children for determined mode
-      children = MultiModeStartup.children_for_mode(startup_mode,
-        base_children: base_children(),
-        additional_children: mode_specific_children(startup_mode)
-      )
+      children =
+        MultiModeStartup.children_for_mode(startup_mode,
+          base_children: base_children(),
+          additional_children: mode_specific_children(startup_mode)
+        )
 
       # End of runtime mode conditional (hawkeye_only_dashboard, hawkeye_mode, full)
 
@@ -62,11 +60,15 @@ defmodule PrismaticWeb.Application do
 
       # Handle idempotent start result
       case result do
-        {:ok, pid} -> {:ok, pid}
+        {:ok, pid} ->
+          {:ok, pid}
+
         {:already_started, pid} ->
           Logger.info("PrismaticWeb supervisor already started: #{inspect(pid)}")
           {:ok, pid}
-        {:error, reason} -> {:error, reason}
+
+        {:error, reason} ->
+          {:error, reason}
       end
     else
       mode = PrismaticKernel.ProductGate.mode_description()
@@ -120,6 +122,7 @@ defmodule PrismaticWeb.Application do
           {:request_history, [:ordered_set, :public, :named_table]},
           {:oauth_states, [:set, :public, :named_table]}
         ]
+
         ETSPreInit.ensure_tables(full_tables)
 
       :hawkeye_mode ->
@@ -127,6 +130,7 @@ defmodule PrismaticWeb.Application do
           {:visitor_sessions, [:set, :public, :named_table]},
           {:beacon_cache, [:set, :public, :named_table]}
         ]
+
         ETSPreInit.ensure_tables(hawkeye_tables)
 
       _ ->
@@ -157,6 +161,7 @@ defmodule PrismaticWeb.Application do
 
   defp mode_specific_children(:hawkeye_mode) do
     Logger.info("🦅 HAWKEYE MODE: Starting lightweight Visitor Intelligence runtime")
+
     [
       RateLimitStore
       # Note: PrismaticHawkeyeWeb.Endpoint runs on port 4001
@@ -204,6 +209,7 @@ defmodule PrismaticWeb.Application do
       PrismaticWeb.SyncManager,
       PrismaticWeb.Apps.Registry,
       PrismaticWeb.DevTools.Registry,
+      PrismaticWeb.DevTools.PerformanceCache,
       PrismaticWeb.DevTools.EnhancedRegistry,
       PrismaticWeb.DevTools.PerformanceMonitor,
       PrismaticWeb.DevTools.Coverage.DataLoader,
@@ -254,24 +260,34 @@ defmodule PrismaticWeb.Application do
     Logger.info("[PATTERNS] Starting safe background tasks...")
 
     # PATTERN 1: Safe glossary indexing
-    SafeCall.call_if_alive(PrismaticWeb.GlossaryTaskSupervisor, :start_child, [
-      fn -> safe_glossary_indexing() end
-    ], 5000)
+    SafeCall.call_if_alive(
+      PrismaticWeb.GlossaryTaskSupervisor,
+      :start_child,
+      [
+        fn -> safe_glossary_indexing() end
+      ],
+      5000
+    )
 
     # PATTERN 1: Safe prompt library indexing
-    SafeCall.call_if_alive(PrismaticWeb.PromptLibraryTaskSupervisor, :start_child, [
-      fn -> safe_prompt_library_indexing() end
-    ], 5000)
+    SafeCall.call_if_alive(
+      PrismaticWeb.PromptLibraryTaskSupervisor,
+      :start_child,
+      [
+        fn -> safe_prompt_library_indexing() end
+      ],
+      5000
+    )
 
     # PATTERN 1: Safe LLM knowledge initialization
-    SafeCall.call_if_alive(PrismaticWeb.LLM.FlowbiteKnowledge, :start_link, [], 10000)
+    SafeCall.call_if_alive(PrismaticWeb.LLM.FlowbiteKnowledge, :start_link, [], 10_000)
   end
 
   # PATTERN 1: Defensive Service Call - Safe glossary indexing
   defp safe_glossary_indexing do
     Logger.info("[Glossary] Starting background indexing from promo site...")
 
-    case SafeCall.call_if_alive(Prismatic.Glossary.GlossaryIndexer, :load_all_terms, [], 30000) do
+    case SafeCall.call_if_alive(Prismatic.Glossary.GlossaryIndexer, :load_all_terms, [], 30_000) do
       {:ok, stats} ->
         Logger.info("[Glossary] Background indexing complete: #{inspect(stats)}")
 
@@ -290,7 +306,7 @@ defmodule PrismaticWeb.Application do
   defp safe_prompt_library_indexing do
     Logger.info("[PromptLibrary] Starting background indexing from priv/prompts...")
 
-    case SafeCall.call_if_alive(Prismatic.PromptLibrary.PromptIndexer, :load_all_prompts, [], 30000) do
+    case SafeCall.call_if_alive(Prismatic.PromptLibrary.PromptIndexer, :load_all_prompts, [], 30_000) do
       {:ok, stats} ->
         Logger.info("[PromptLibrary] Background indexing complete: #{inspect(stats)}")
 

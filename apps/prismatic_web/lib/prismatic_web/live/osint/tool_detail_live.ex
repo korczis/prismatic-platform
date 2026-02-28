@@ -31,7 +31,7 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
 
   require Logger
 
-  @compile {:no_warn_undefined, [PrismaticOSINT, PrismaticOsintCore.ToolExecutor, PrismaticOsintCore.ToolRegistry]}
+  @compile {:no_warn_undefined, [PrismaticOSINT, ToolExecutor, ToolRegistry]}
 
   @impl true
   def mount(%{"category" => category_str, "slug" => slug}, _session, socket) do
@@ -40,14 +40,7 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
         # Validate category matches tool's actual category
         category = String.to_existing_atom(category_str)
 
-        unless config.category == category do
-          # Redirect to correct category URL
-          correct_url = ~p"/osint/tools/#{config.category}/#{slug}"
-          {:ok,
-           socket
-           |> put_flash(:info, "Redirected to correct category")
-           |> push_navigate(to: correct_url)}
-        else
+        if config.category == category do
           # Subscribe to execution progress
           if connected?(socket) do
             Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "osint:tool:#{slug}")
@@ -76,6 +69,14 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
            |> load_run_history()
            |> load_rate_limit_status()
            |> assign_seo_metadata()}
+        else
+          # Redirect to correct category URL
+          correct_url = ~p"/osint/tools/#{config.category}/#{slug}"
+
+          {:ok,
+           socket
+           |> put_flash(:info, "Redirected to correct category")
+           |> push_navigate(to: correct_url)}
         end
 
       {:error, :not_found} ->
@@ -92,6 +93,7 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
       {:ok, {_module, config}} ->
         # Redirect to new SEO-friendly URL with category
         new_url = ~p"/osint/tools/#{config.category}/#{slug}"
+
         {:ok,
          socket
          |> put_flash(:info, "Redirected to new URL structure")
@@ -441,18 +443,19 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
   defp build_tool_keywords(config, category_name) do
     base_keywords = ["OSINT", "intelligence", "investigation", "#{config.name}", category_name]
 
-    category_keywords = case config.category do
-      :czech -> ["Czech Republic", "ARES", "Czech business", "Czech registry"]
-      :global -> ["global intelligence", "worldwide", "international"]
-      :sanctions -> ["sanctions screening", "compliance", "OFAC", "EU sanctions"]
-      :eu -> ["European Union", "EU data", "European business"]
-      :uk -> ["United Kingdom", "UK data", "British"]
-      :us -> ["United States", "US data", "American"]
-      :universal -> ["universal tool", "multi-jurisdiction"]
-      _ -> []
-    end
+    category_keywords =
+      case config.category do
+        :czech -> ["Czech Republic", "ARES", "Czech business", "Czech registry"]
+        :global -> ["global intelligence", "worldwide", "international"]
+        :sanctions -> ["sanctions screening", "compliance", "OFAC", "EU sanctions"]
+        :eu -> ["European Union", "EU data", "European business"]
+        :uk -> ["United Kingdom", "UK data", "British"]
+        :us -> ["United States", "US data", "American"]
+        :universal -> ["universal tool", "multi-jurisdiction"]
+        _ -> []
+      end
 
-    tag_keywords = Map.get(config, :tags, []) |> Enum.map(&Atom.to_string/1)
+    tag_keywords = config |> Map.get(:tags, []) |> Enum.map(&Atom.to_string/1)
 
     (base_keywords ++ category_keywords ++ tag_keywords)
     |> Enum.uniq()
@@ -482,13 +485,27 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
 
   defp format_category_name(category) do
     case category do
-      :czech -> "Czech Republic"
-      :global -> "Global"
-      :sanctions -> "Sanctions"
-      :eu -> "European Union"
-      :uk -> "United Kingdom"
-      :us -> "United States"
-      :universal -> "Universal"
+      :czech ->
+        "Czech Republic"
+
+      :global ->
+        "Global"
+
+      :sanctions ->
+        "Sanctions"
+
+      :eu ->
+        "European Union"
+
+      :uk ->
+        "United Kingdom"
+
+      :us ->
+        "United States"
+
+      :universal ->
+        "Universal"
+
       _ ->
         category
         |> Atom.to_string()

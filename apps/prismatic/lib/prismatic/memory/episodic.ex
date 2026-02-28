@@ -109,11 +109,13 @@ defmodule Prismatic.Memory.Episodic do
     },
     similarity_threshold: 0.8,
     timeline_granularity: [:minute, :hour, :day],
-    embedding_cache_ttl: 3600,  # 1 hour
+    # 1 hour
+    embedding_cache_ttl: 3600,
     batch_processing: %{
       enabled: true,
       batch_size: 100,
-      interval_ms: 60_000  # 1 minute
+      # 1 minute
+      interval_ms: 60_000
     }
   }
 
@@ -150,7 +152,8 @@ defmodule Prismatic.Memory.Episodic do
   - `{:error, reason}` on failure
   """
   @spec store_snapshot(String.t(), map(), keyword()) :: {:ok, map()} | {:error, term()}
-  def store_snapshot(agent_id, session_data, options \\ []) when is_binary(agent_id) and is_map(session_data) do
+  def store_snapshot(agent_id, session_data, options \\ [])
+      when is_binary(agent_id) and is_map(session_data) do
     config = get_config()
     timestamp = Keyword.get(options, :timestamp, DateTime.utc_now())
     embedding_model = Keyword.get(options, :embedding_model, config.embedding_model)
@@ -161,14 +164,23 @@ defmodule Prismatic.Memory.Episodic do
     start_time = System.monotonic_time(:millisecond)
 
     with {:ok, validated_session_data} <- validate_session_data(session_data),
-         {:ok, session_embedding} <- generate_session_embedding(validated_session_data, embedding_model),
+         {:ok, session_embedding} <-
+           generate_session_embedding(validated_session_data, embedding_model),
          {:ok, processed_data} <- maybe_compress_session_data(validated_session_data, compress),
          {:ok, snapshot_id} <- create_snapshot_id(agent_id, timestamp),
-         {:ok, snapshot_record} <- create_episodic_record(snapshot_id, agent_id, processed_data, session_embedding, timestamp, metadata, tags),
+         {:ok, snapshot_record} <-
+           create_episodic_record(
+             snapshot_id,
+             agent_id,
+             processed_data,
+             session_embedding,
+             timestamp,
+             metadata,
+             tags
+           ),
          {:ok, stored_snapshot} <- store_episodic_memory(snapshot_record),
          :ok <- update_timeline_index(agent_id, snapshot_id, timestamp),
          :ok <- update_episodic_cache(agent_id, stored_snapshot) do
-
       end_time = System.monotonic_time(:millisecond)
       processing_time = end_time - start_time
 
@@ -187,7 +199,10 @@ defmodule Prismatic.Memory.Episodic do
       {:ok, snapshot_result}
     else
       {:error, reason} = error ->
-        Logger.error("Failed to store episodic snapshot for agent #{agent_id}: #{inspect(reason)}")
+        Logger.error(
+          "Failed to store episodic snapshot for agent #{agent_id}: #{inspect(reason)}"
+        )
+
         error
     end
   end
@@ -224,12 +239,16 @@ defmodule Prismatic.Memory.Episodic do
     conversation_filter = Keyword.get(options, :conversation_id)
 
     with {:ok, snapshot_ids} <- get_snapshots_in_time_range(agent_id, start_time, end_time),
-         {:ok, filtered_ids} <- apply_snapshot_filters(snapshot_ids, tags_filter, conversation_filter),
-         {:ok, snapshot_records} <- load_snapshot_records(filtered_ids, include_embeddings, include_session_data),
+         {:ok, filtered_ids} <-
+           apply_snapshot_filters(snapshot_ids, tags_filter, conversation_filter),
+         {:ok, snapshot_records} <-
+           load_snapshot_records(filtered_ids, include_embeddings, include_session_data),
          {:ok, sorted_records} <- sort_snapshot_records(snapshot_records, sort_order),
          {:ok, limited_records} <- limit_snapshot_records(sorted_records, limit) do
+      Logger.debug(
+        "Retrieved #{length(limited_records)} episodic memories for agent #{agent_id} (#{start_time} to #{end_time})"
+      )
 
-      Logger.debug("Retrieved #{length(limited_records)} episodic memories for agent #{agent_id} (#{start_time} to #{end_time})")
       {:ok, limited_records}
     else
       {:error, reason} = error ->
@@ -260,16 +279,19 @@ defmodule Prismatic.Memory.Episodic do
   @spec find_similar_episodes(String.t(), keyword()) :: {:ok, list()} | {:error, term()}
   def find_similar_episodes(agent_id, options \\ []) do
     config = get_config()
-    similarity_threshold = Keyword.get(options, :similarity_threshold, config.similarity_threshold)
+
+    similarity_threshold =
+      Keyword.get(options, :similarity_threshold, config.similarity_threshold)
+
     max_results = Keyword.get(options, :max_results, 10)
     time_range = Keyword.get(options, :time_range)
 
     with {:ok, query_embedding} <- get_query_embedding(options),
          {:ok, candidate_snapshots} <- get_candidate_snapshots(agent_id, time_range),
-         {:ok, similarity_scores} <- calculate_similarity_scores(query_embedding, candidate_snapshots),
+         {:ok, similarity_scores} <-
+           calculate_similarity_scores(query_embedding, candidate_snapshots),
          {:ok, filtered_results} <- filter_by_similarity(similarity_scores, similarity_threshold),
          {:ok, top_results} <- limit_and_sort_results(filtered_results, max_results) do
-
       Logger.debug("Found #{length(top_results)} similar episodes for agent #{agent_id}")
       {:ok, top_results}
     else
@@ -294,15 +316,16 @@ defmodule Prismatic.Memory.Episodic do
   - `{:ok, conversation_evolution}` with timeline and analysis
   - `{:error, reason}` on failure
   """
-  @spec trace_conversation_evolution(String.t(), String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  @spec trace_conversation_evolution(String.t(), String.t(), keyword()) ::
+          {:ok, map()} | {:error, term()}
   def trace_conversation_evolution(agent_id, conversation_id, options \\ []) do
     include_embeddings = Keyword.get(options, :include_embeddings, false)
     granularity = Keyword.get(options, :granularity, :hour)
 
     with {:ok, conversation_snapshots} <- get_conversation_snapshots(agent_id, conversation_id),
          {:ok, timeline} <- build_conversation_timeline(conversation_snapshots, granularity),
-         {:ok, evolution_analysis} <- analyze_conversation_evolution(conversation_snapshots, include_embeddings) do
-
+         {:ok, evolution_analysis} <-
+           analyze_conversation_evolution(conversation_snapshots, include_embeddings) do
       evolution_result = %{
         agent_id: agent_id,
         conversation_id: conversation_id,
@@ -344,7 +367,6 @@ defmodule Prismatic.Memory.Episodic do
          {:ok, deletion_count} <- delete_snapshot_records(snapshot_ids),
          :ok <- cleanup_timeline_index(agent_id, snapshot_ids),
          :ok <- cleanup_episodic_cache(agent_id, snapshot_ids) do
-
       deletion_result = %{
         agent_id: agent_id,
         snapshots_deleted: deletion_count,
@@ -370,8 +392,21 @@ defmodule Prismatic.Memory.Episodic do
   @spec init() :: :ok
   def init do
     # Create ETS tables for caching and indexing
-    :ets.new(@episodic_cache, [:set, :public, :named_table, read_concurrency: true, write_concurrency: true])
-    :ets.new(@timeline_index, [:bag, :public, :named_table, read_concurrency: true, write_concurrency: true])
+    :ets.new(@episodic_cache, [
+      :set,
+      :public,
+      :named_table,
+      read_concurrency: true,
+      write_concurrency: true
+    ])
+
+    :ets.new(@timeline_index, [
+      :bag,
+      :public,
+      :named_table,
+      read_concurrency: true,
+      write_concurrency: true
+    ])
 
     Logger.info("Episodic memory system initialized")
     :ok
@@ -394,7 +429,6 @@ defmodule Prismatic.Memory.Episodic do
          {:ok, storage_usage} <- calculate_storage_usage(),
          {:ok, temporal_distribution} <- analyze_temporal_distribution(),
          {:ok, embedding_stats} <- analyze_embedding_statistics() do
-
       statistics = %{
         total_snapshots: get_total_snapshot_count(),
         agents_with_snapshots: map_size(agent_counts),
@@ -430,38 +464,42 @@ defmodule Prismatic.Memory.Episodic do
     results = %{}
 
     # Cleanup expired snapshots
-    results = if Keyword.get(options, :cleanup_expired, true) do
-      case cleanup_expired_snapshots() do
-        {:ok, cleanup_result} -> Map.put(results, :cleanup, cleanup_result)
-        {:error, reason} -> Map.put(results, :cleanup, {:error, reason})
+    results =
+      if Keyword.get(options, :cleanup_expired, true) do
+        case cleanup_expired_snapshots() do
+          {:ok, cleanup_result} -> Map.put(results, :cleanup, cleanup_result)
+          {:error, reason} -> Map.put(results, :cleanup, {:error, reason})
+        end
+      else
+        results
       end
-    else
-      results
-    end
 
     # Compress old snapshots
-    results = if Keyword.get(options, :compress_old, true) do
-      {:ok, compression_result} = compress_old_snapshots()
-      Map.put(results, :compression, compression_result)
-    else
-      results
-    end
+    results =
+      if Keyword.get(options, :compress_old, true) do
+        {:ok, compression_result} = compress_old_snapshots()
+        Map.put(results, :compression, compression_result)
+      else
+        results
+      end
 
     # Optimize cache
-    results = if Keyword.get(options, :optimize_cache, true) do
-      {:ok, optimization_result} = optimize_episodic_cache()
-      Map.put(results, :optimization, optimization_result)
-    else
-      results
-    end
+    results =
+      if Keyword.get(options, :optimize_cache, true) do
+        {:ok, optimization_result} = optimize_episodic_cache()
+        Map.put(results, :optimization, optimization_result)
+      else
+        results
+      end
 
     # Rebuild indexes
-    results = if Keyword.get(options, :rebuild_indexes, false) do
-      {:ok, rebuild_result} = rebuild_timeline_indexes()
-      Map.put(results, :rebuild, rebuild_result)
-    else
-      results
-    end
+    results =
+      if Keyword.get(options, :rebuild_indexes, false) do
+        {:ok, rebuild_result} = rebuild_timeline_indexes()
+        Map.put(results, :rebuild, rebuild_result)
+      else
+        results
+      end
 
     end_time = System.monotonic_time(:millisecond)
     duration = end_time - start_time
@@ -477,9 +515,10 @@ defmodule Prismatic.Memory.Episodic do
     required_fields = [:conversation_id]
     _optional_fields = [:turns, :context, :state, :metrics]
 
-    missing_fields = Enum.filter(required_fields, fn field ->
-      not Map.has_key?(session_data, field)
-    end)
+    missing_fields =
+      Enum.filter(required_fields, fn field ->
+        not Map.has_key?(session_data, field)
+      end)
 
     if length(missing_fields) == 0 do
       {:ok, session_data}
@@ -517,13 +556,15 @@ defmodule Prismatic.Memory.Episodic do
       []
       |> then(fn acc ->
         if Map.has_key?(session_data, :turns) and is_list(session_data.turns) do
-          turns_content = Enum.map(session_data.turns, fn turn ->
-            case turn do
-              %{content: content} when is_binary(content) -> content
-              %{message: message} when is_binary(message) -> message
-              _ -> ""
-            end
-          end)
+          turns_content =
+            Enum.map(session_data.turns, fn turn ->
+              case turn do
+                %{content: content} when is_binary(content) -> content
+                %{message: message} when is_binary(message) -> message
+                _ -> ""
+              end
+            end)
+
           acc ++ turns_content
         else
           acc
@@ -531,12 +572,14 @@ defmodule Prismatic.Memory.Episodic do
       end)
       |> then(fn acc ->
         if Map.has_key?(session_data, :context) do
-          context_content = case session_data.context do
-            content when is_binary(content) -> content
-            %{description: desc} when is_binary(desc) -> desc
-            %{summary: summary} when is_binary(summary) -> summary
-            _ -> ""
-          end
+          context_content =
+            case session_data.context do
+              content when is_binary(content) -> content
+              %{description: desc} when is_binary(desc) -> desc
+              %{summary: summary} when is_binary(summary) -> summary
+              _ -> ""
+            end
+
           [context_content | acc]
         else
           acc
@@ -582,18 +625,27 @@ defmodule Prismatic.Memory.Episodic do
     {:ok, snapshot_id}
   end
 
-  defp create_episodic_record(snapshot_id, agent_id, processed_data, embedding, timestamp, metadata, tags) do
+  defp create_episodic_record(
+         snapshot_id,
+         agent_id,
+         processed_data,
+         embedding,
+         timestamp,
+         metadata,
+         tags
+       ) do
     record = %{
       id: snapshot_id,
       agent_id: agent_id,
       session_data: processed_data,
       embedding: embedding,
       timestamp: timestamp,
-      metadata: Map.merge(metadata, %{
-        created_at: DateTime.utc_now(),
-        embedding_model: get_config().embedding_model,
-        compressed: processed_data.compressed
-      }),
+      metadata:
+        Map.merge(metadata, %{
+          created_at: DateTime.utc_now(),
+          embedding_model: get_config().embedding_model,
+          compressed: processed_data.compressed
+        }),
       tags: tags
     }
 
@@ -607,13 +659,15 @@ defmodule Prismatic.Memory.Episodic do
       session_id: Map.get(snapshot_record.session_data, :conversation_id, snapshot_record.id),
       memory_type: :episodic,
       content: create_content_summary(snapshot_record.session_data),
-      metadata: Map.merge(snapshot_record.metadata, %{
-        episodic_snapshot_id: snapshot_record.id,
-        embedding: snapshot_record.embedding,
-        session_data: snapshot_record.session_data,
-        tags: snapshot_record.tags
-      }),
-      score: 1.0  # Episodic memories start with maximum relevance
+      metadata:
+        Map.merge(snapshot_record.metadata, %{
+          episodic_snapshot_id: snapshot_record.id,
+          embedding: snapshot_record.embedding,
+          session_data: snapshot_record.session_data,
+          tags: snapshot_record.tags
+        }),
+      # Episodic memories start with maximum relevance
+      score: 1.0
     }
 
     case MemoryManager.store_memory(
@@ -623,11 +677,13 @@ defmodule Prismatic.Memory.Episodic do
          ) do
       {:ok, stored_memory} ->
         # Enhance with episodic-specific data
-        enhanced_memory = Map.merge(stored_memory, %{
-          episodic_snapshot_id: snapshot_record.id,
-          embedding: snapshot_record.embedding,
-          session_data: snapshot_record.session_data
-        })
+        enhanced_memory =
+          Map.merge(stored_memory, %{
+            episodic_snapshot_id: snapshot_record.id,
+            embedding: snapshot_record.embedding,
+            session_data: snapshot_record.session_data
+          })
+
         {:ok, enhanced_memory}
 
       {:error, reason} ->
@@ -688,15 +744,18 @@ defmodule Prismatic.Memory.Episodic do
     cache_key = "#{agent_id}:latest_snapshots"
 
     # Get existing cache or initialize
-    existing_snapshots = case :ets.lookup(@episodic_cache, cache_key) do
-                           [{^cache_key, snapshots}] -> snapshots
-                           [] -> []
-                         end
+    existing_snapshots =
+      case :ets.lookup(@episodic_cache, cache_key) do
+        [{^cache_key, snapshots}] -> snapshots
+        [] -> []
+      end
 
     # Add new snapshot and keep only recent ones (limit cache size)
-    updated_snapshots = [snapshot_record | existing_snapshots]
-                        |> Enum.sort_by(& &1.timestamp, {:desc, DateTime})
-                        |> Enum.take(50)  # Keep 50 most recent
+    updated_snapshots =
+      [snapshot_record | existing_snapshots]
+      |> Enum.sort_by(& &1.timestamp, {:desc, DateTime})
+      # Keep 50 most recent
+      |> Enum.take(50)
 
     :ets.insert(@episodic_cache, {cache_key, updated_snapshots})
     :ok
@@ -712,7 +771,14 @@ defmodule Prismatic.Memory.Episodic do
     current_time = DateTime.truncate(start_time, :hour)
     end_time_truncated = DateTime.truncate(end_time, :hour)
 
-    snapshot_ids = collect_snapshots_from_timeline(agent_id, current_time, end_time_truncated, :hour, snapshot_ids)
+    snapshot_ids =
+      collect_snapshots_from_timeline(
+        agent_id,
+        current_time,
+        end_time_truncated,
+        :hour,
+        snapshot_ids
+      )
 
     # Deduplicate and return
     unique_snapshot_ids = Enum.uniq(snapshot_ids)
@@ -724,11 +790,20 @@ defmodule Prismatic.Memory.Episodic do
       acc
     else
       timeline_key = create_timeline_key(agent_id, current_time, granularity)
-      hour_snapshots = :ets.lookup(@timeline_index, timeline_key)
-                       |> Enum.map(fn {_key, snapshot_id} -> snapshot_id end)
+
+      hour_snapshots =
+        :ets.lookup(@timeline_index, timeline_key)
+        |> Enum.map(fn {_key, snapshot_id} -> snapshot_id end)
 
       next_time = DateTime.add(current_time, 1, :hour)
-      collect_snapshots_from_timeline(agent_id, next_time, end_time, granularity, acc ++ hour_snapshots)
+
+      collect_snapshots_from_timeline(
+        agent_id,
+        next_time,
+        end_time,
+        granularity,
+        acc ++ hour_snapshots
+      )
     end
   end
 
@@ -739,22 +814,24 @@ defmodule Prismatic.Memory.Episodic do
   end
 
   defp load_snapshot_records(snapshot_ids, include_embeddings, include_session_data) do
-    records = Enum.map(snapshot_ids, fn snapshot_id ->
-      case load_snapshot_by_id(snapshot_id, include_embeddings, include_session_data) do
-        {:ok, record} -> record
-        {:error, _reason} -> nil
-      end
-    end)
-    |> Enum.reject(&is_nil/1)
+    records =
+      Enum.map(snapshot_ids, fn snapshot_id ->
+        case load_snapshot_by_id(snapshot_id, include_embeddings, include_session_data) do
+          {:ok, record} -> record
+          {:error, _reason} -> nil
+        end
+      end)
+      |> Enum.reject(&is_nil/1)
 
     {:ok, records}
   end
 
   defp load_snapshot_by_id(snapshot_id, include_embeddings, include_session_data) do
     # Query from Memory table using episodic_snapshot_id
-    query = Memory
-            |> where([m], fragment("metadata->>'episodic_snapshot_id' = ?", ^snapshot_id))
-            |> limit(1)
+    query =
+      Memory
+      |> where([m], fragment("metadata->>'episodic_snapshot_id' = ?", ^snapshot_id))
+      |> limit(1)
 
     case Repo.one(query) do
       nil ->
@@ -771,20 +848,22 @@ defmodule Prismatic.Memory.Episodic do
         }
 
         # Add embeddings if requested
-        record = if include_embeddings do
-          embedding = get_in(memory.metadata, ["embedding"])
-          Map.put(record, :embedding, embedding)
-        else
-          record
-        end
+        record =
+          if include_embeddings do
+            embedding = get_in(memory.metadata, ["embedding"])
+            Map.put(record, :embedding, embedding)
+          else
+            record
+          end
 
         # Add session data if requested
-        record = if include_session_data do
-          session_data = get_in(memory.metadata, ["session_data"])
-          Map.put(record, :session_data, session_data)
-        else
-          record
-        end
+        record =
+          if include_session_data do
+            session_data = get_in(memory.metadata, ["session_data"])
+            Map.put(record, :session_data, session_data)
+          else
+            record
+          end
 
         {:ok, record}
     end
@@ -840,19 +919,21 @@ defmodule Prismatic.Memory.Episodic do
     # Use cache first
     cache_key = "#{agent_id}:latest_snapshots"
 
-    cached_snapshots = case :ets.lookup(@episodic_cache, cache_key) do
-                         [{^cache_key, snapshots}] -> snapshots
-                         [] -> []
-                       end
+    cached_snapshots =
+      case :ets.lookup(@episodic_cache, cache_key) do
+        [{^cache_key, snapshots}] -> snapshots
+        [] -> []
+      end
 
     if length(cached_snapshots) > 0 do
       snapshot_ids = Enum.map(cached_snapshots, & &1.id)
       {:ok, snapshot_ids}
     else
       # Fall back to database query
-      query = Memory
-              |> where([m], m.agent_id == ^agent_id and m.memory_type == :episodic)
-              |> select([m], fragment("metadata->>'episodic_snapshot_id'"))
+      query =
+        Memory
+        |> where([m], m.agent_id == ^agent_id and m.memory_type == :episodic)
+        |> select([m], fragment("metadata->>'episodic_snapshot_id'"))
 
       snapshot_ids = Repo.all(query) |> Enum.reject(&is_nil/1)
       {:ok, snapshot_ids}
@@ -860,32 +941,36 @@ defmodule Prismatic.Memory.Episodic do
   end
 
   defp calculate_similarity_scores(query_embedding, snapshot_ids) do
-    similarities = Enum.map(snapshot_ids, fn snapshot_id ->
-      case load_snapshot_by_id(snapshot_id, true, false) do
-        {:ok, record} when not is_nil(record.embedding) ->
-          similarity = cosine_similarity(query_embedding, record.embedding)
-          %{
-            snapshot_id: snapshot_id,
-            similarity_score: similarity,
-            record: record
-          }
+    similarities =
+      Enum.map(snapshot_ids, fn snapshot_id ->
+        case load_snapshot_by_id(snapshot_id, true, false) do
+          {:ok, record} when not is_nil(record.embedding) ->
+            similarity = cosine_similarity(query_embedding, record.embedding)
 
-        _ ->
-          %{
-            snapshot_id: snapshot_id,
-            similarity_score: 0.0,
-            record: nil
-          }
-      end
-    end)
+            %{
+              snapshot_id: snapshot_id,
+              similarity_score: similarity,
+              record: record
+            }
+
+          _ ->
+            %{
+              snapshot_id: snapshot_id,
+              similarity_score: 0.0,
+              record: nil
+            }
+        end
+      end)
 
     {:ok, similarities}
   end
 
-  defp cosine_similarity(vec1, vec2) when is_list(vec1) and is_list(vec2) and length(vec1) == length(vec2) do
-    dot_product = vec1
-                  |> Enum.zip(vec2)
-                  |> Enum.reduce(0, fn {a, b}, acc -> acc + a * b end)
+  defp cosine_similarity(vec1, vec2)
+       when is_list(vec1) and is_list(vec2) and length(vec1) == length(vec2) do
+    dot_product =
+      vec1
+      |> Enum.zip(vec2)
+      |> Enum.reduce(0, fn {a, b}, acc -> acc + a * b end)
 
     magnitude1 = :math.sqrt(Enum.reduce(vec1, 0, fn x, acc -> acc + x * x end))
     magnitude2 = :math.sqrt(Enum.reduce(vec2, 0, fn x, acc -> acc + x * x end))
@@ -900,60 +985,70 @@ defmodule Prismatic.Memory.Episodic do
   defp cosine_similarity(_vec1, _vec2), do: 0.0
 
   defp filter_by_similarity(similarities, threshold) do
-    filtered = Enum.filter(similarities, fn %{similarity_score: score} ->
-      score >= threshold
-    end)
+    filtered =
+      Enum.filter(similarities, fn %{similarity_score: score} ->
+        score >= threshold
+      end)
+
     {:ok, filtered}
   end
 
   defp limit_and_sort_results(similarities, max_results) do
-    sorted_limited = similarities
-                     |> Enum.sort_by(& &1.similarity_score, :desc)
-                     |> Enum.take(max_results)
+    sorted_limited =
+      similarities
+      |> Enum.sort_by(& &1.similarity_score, :desc)
+      |> Enum.take(max_results)
+
     {:ok, sorted_limited}
   end
 
   ## Private Functions - Conversation Evolution
 
   defp get_conversation_snapshots(agent_id, conversation_id) do
-    query = Memory
-            |> where([m], m.agent_id == ^agent_id and m.memory_type == :episodic)
-            |> where([m], fragment("metadata->>'session_data'->>'conversation_id' = ?", ^conversation_id))
-            |> order_by([m], asc: m.inserted_at)
+    query =
+      Memory
+      |> where([m], m.agent_id == ^agent_id and m.memory_type == :episodic)
+      |> where(
+        [m],
+        fragment("metadata->>'session_data'->>'conversation_id' = ?", ^conversation_id)
+      )
+      |> order_by([m], asc: m.inserted_at)
 
-    snapshots = Repo.all(query)
-                |> Enum.map(fn memory ->
-                  %{
-                    id: get_in(memory.metadata, ["episodic_snapshot_id"]) || memory.id,
-                    agent_id: memory.agent_id,
-                    timestamp: memory.inserted_at,
-                    content: memory.content,
-                    metadata: memory.metadata,
-                    session_data: get_in(memory.metadata, ["session_data"]),
-                    embedding: get_in(memory.metadata, ["embedding"])
-                  }
-                end)
+    snapshots =
+      Repo.all(query)
+      |> Enum.map(fn memory ->
+        %{
+          id: get_in(memory.metadata, ["episodic_snapshot_id"]) || memory.id,
+          agent_id: memory.agent_id,
+          timestamp: memory.inserted_at,
+          content: memory.content,
+          metadata: memory.metadata,
+          session_data: get_in(memory.metadata, ["session_data"]),
+          embedding: get_in(memory.metadata, ["embedding"])
+        }
+      end)
 
     {:ok, snapshots}
   end
 
   defp build_conversation_timeline(snapshots, granularity) do
-    timeline = snapshots
-               |> Enum.group_by(fn snapshot ->
-                 case granularity do
-                   :minute -> DateTime.truncate(snapshot.timestamp, :minute)
-                   :hour -> DateTime.truncate(snapshot.timestamp, :hour)
-                   :day -> DateTime.to_date(snapshot.timestamp)
-                 end
-               end)
-               |> Enum.map(fn {time_bucket, bucket_snapshots} ->
-                 %{
-                   time_bucket: time_bucket,
-                   snapshot_count: length(bucket_snapshots),
-                   snapshots: Enum.map(bucket_snapshots, & &1.id)
-                 }
-               end)
-               |> Enum.sort_by(& &1.time_bucket)
+    timeline =
+      snapshots
+      |> Enum.group_by(fn snapshot ->
+        case granularity do
+          :minute -> DateTime.truncate(snapshot.timestamp, :minute)
+          :hour -> DateTime.truncate(snapshot.timestamp, :hour)
+          :day -> DateTime.to_date(snapshot.timestamp)
+        end
+      end)
+      |> Enum.map(fn {time_bucket, bucket_snapshots} ->
+        %{
+          time_bucket: time_bucket,
+          snapshot_count: length(bucket_snapshots),
+          snapshots: Enum.map(bucket_snapshots, & &1.id)
+        }
+      end)
+      |> Enum.sort_by(& &1.time_bucket)
 
     {:ok, timeline}
   end
@@ -964,7 +1059,8 @@ defmodule Prismatic.Memory.Episodic do
       duration: calculate_conversation_duration(snapshots),
       snapshot_frequency: calculate_snapshot_frequency(snapshots),
       content_evolution: analyze_content_evolution(snapshots),
-      embedding_evolution: if(include_embeddings, do: analyze_embedding_evolution(snapshots), else: nil)
+      embedding_evolution:
+        if(include_embeddings, do: analyze_embedding_evolution(snapshots), else: nil)
     }
 
     {:ok, analysis}
@@ -983,6 +1079,7 @@ defmodule Prismatic.Memory.Episodic do
 
   defp calculate_snapshot_frequency(snapshots) do
     duration = calculate_conversation_duration(snapshots)
+
     if duration > 0 and length(snapshots) > 1 do
       duration / (length(snapshots) - 1)
     else
@@ -991,12 +1088,17 @@ defmodule Prismatic.Memory.Episodic do
   end
 
   defp analyze_content_evolution(snapshots) do
-    content_lengths = Enum.map(snapshots, fn snapshot ->
-      String.length(snapshot.content || "")
-    end)
+    content_lengths =
+      Enum.map(snapshots, fn snapshot ->
+        String.length(snapshot.content || "")
+      end)
 
     %{
-      avg_content_length: if(length(content_lengths) > 0, do: Enum.sum(content_lengths) / length(content_lengths), else: 0),
+      avg_content_length:
+        if(length(content_lengths) > 0,
+          do: Enum.sum(content_lengths) / length(content_lengths),
+          else: 0
+        ),
       min_content_length: if(length(content_lengths) > 0, do: Enum.min(content_lengths), else: 0),
       max_content_length: if(length(content_lengths) > 0, do: Enum.max(content_lengths), else: 0),
       content_growth: calculate_content_growth_trend(content_lengths)
@@ -1010,9 +1112,14 @@ defmodule Prismatic.Memory.Episodic do
   defp calculate_content_growth_trend(content_lengths) do
     # Simple linear trend calculation
     pairs = content_lengths |> Enum.with_index() |> Enum.map(fn {len, idx} -> {idx, len} end)
+
     if length(pairs) >= 2 do
-      first_half_avg = pairs |> Enum.take(div(length(pairs), 2)) |> Enum.map(&elem(&1, 1)) |> Enum.sum()
-      second_half_avg = pairs |> Enum.drop(div(length(pairs), 2)) |> Enum.map(&elem(&1, 1)) |> Enum.sum()
+      first_half_avg =
+        pairs |> Enum.take(div(length(pairs), 2)) |> Enum.map(&elem(&1, 1)) |> Enum.sum()
+
+      second_half_avg =
+        pairs |> Enum.drop(div(length(pairs), 2)) |> Enum.map(&elem(&1, 1)) |> Enum.sum()
+
       second_half_avg - first_half_avg
     else
       0.0
@@ -1023,11 +1130,12 @@ defmodule Prismatic.Memory.Episodic do
     embeddings = Enum.map(snapshots, & &1.embedding) |> Enum.reject(&is_nil/1)
 
     if length(embeddings) >= 2 do
-      similarities = for i <- 0..(length(embeddings) - 2) do
-        emb1 = Enum.at(embeddings, i)
-        emb2 = Enum.at(embeddings, i + 1)
-        cosine_similarity(emb1, emb2)
-      end
+      similarities =
+        for i <- 0..(length(embeddings) - 2) do
+          emb1 = Enum.at(embeddings, i)
+          emb2 = Enum.at(embeddings, i + 1)
+          cosine_similarity(emb1, emb2)
+        end
 
       %{
         semantic_stability: Enum.sum(similarities) / length(similarities),
@@ -1049,40 +1157,50 @@ defmodule Prismatic.Memory.Episodic do
 
   defp find_snapshots_matching_criteria(agent_id, criteria) do
     # Build query based on criteria
-    base_query = Memory
-                 |> where([m], m.agent_id == ^agent_id and m.memory_type == :episodic)
+    base_query =
+      Memory
+      |> where([m], m.agent_id == ^agent_id and m.memory_type == :episodic)
 
-    query = Enum.reduce(criteria, base_query, fn {key, value}, acc_query ->
-      case key do
-        :before_timestamp ->
-          where(acc_query, [m], m.inserted_at < ^value)
+    query =
+      Enum.reduce(criteria, base_query, fn {key, value}, acc_query ->
+        case key do
+          :before_timestamp ->
+            where(acc_query, [m], m.inserted_at < ^value)
 
-        :conversation_id ->
-          where(acc_query, [m], fragment("metadata->>'session_data'->>'conversation_id' = ?", ^value))
+          :conversation_id ->
+            where(
+              acc_query,
+              [m],
+              fragment("metadata->>'session_data'->>'conversation_id' = ?", ^value)
+            )
 
-        :older_than_days ->
-          cutoff_date = DateTime.utc_now()
-                        |> DateTime.add(-value * 24 * 60 * 60, :second)
-                        |> DateTime.truncate(:second)
-          where(acc_query, [m], m.inserted_at < ^cutoff_date)
+          :older_than_days ->
+            cutoff_date =
+              DateTime.utc_now()
+              |> DateTime.add(-value * 24 * 60 * 60, :second)
+              |> DateTime.truncate(:second)
 
-        _ ->
-          acc_query
-      end
-    end)
+            where(acc_query, [m], m.inserted_at < ^cutoff_date)
 
-    snapshot_ids = query
-                   |> select([m], fragment("metadata->>'episodic_snapshot_id'"))
-                   |> Repo.all()
-                   |> Enum.reject(&is_nil/1)
+          _ ->
+            acc_query
+        end
+      end)
+
+    snapshot_ids =
+      query
+      |> select([m], fragment("metadata->>'episodic_snapshot_id'"))
+      |> Repo.all()
+      |> Enum.reject(&is_nil/1)
 
     {:ok, snapshot_ids}
   end
 
   defp delete_snapshot_records(snapshot_ids) do
     # Delete from Memory table
-    delete_query = Memory
-                   |> where([m], fragment("metadata->>'episodic_snapshot_id' = ANY(?)", ^snapshot_ids))
+    delete_query =
+      Memory
+      |> where([m], fragment("metadata->>'episodic_snapshot_id' = ANY(?)", ^snapshot_ids))
 
     {count, _} = Repo.delete_all(delete_query)
     {:ok, count}
@@ -1094,6 +1212,7 @@ defmodule Prismatic.Memory.Episodic do
     Enum.each(snapshot_ids, fn snapshot_id ->
       :ets.match_delete(@timeline_index, {:_, snapshot_id})
     end)
+
     :ok
   end
 
@@ -1102,9 +1221,11 @@ defmodule Prismatic.Memory.Episodic do
 
     case :ets.lookup(@episodic_cache, cache_key) do
       [{^cache_key, snapshots}] ->
-        filtered_snapshots = Enum.reject(snapshots, fn snapshot ->
-          snapshot.id in snapshot_ids
-        end)
+        filtered_snapshots =
+          Enum.reject(snapshots, fn snapshot ->
+            snapshot.id in snapshot_ids
+          end)
+
         :ets.insert(@episodic_cache, {cache_key, filtered_snapshots})
 
       [] ->
@@ -1115,21 +1236,23 @@ defmodule Prismatic.Memory.Episodic do
   end
 
   defp count_snapshots_per_agent do
-    query = Memory
-            |> where([m], m.memory_type == :episodic)
-            |> group_by([m], m.agent_id)
-            |> select([m], {m.agent_id, count(m.id)})
+    query =
+      Memory
+      |> where([m], m.memory_type == :episodic)
+      |> group_by([m], m.agent_id)
+      |> select([m], {m.agent_id, count(m.id)})
 
     counts = Repo.all(query) |> Enum.into(%{})
     {:ok, counts}
   end
 
   defp count_snapshots_per_conversation do
-    query = Memory
-            |> where([m], m.memory_type == :episodic)
-            |> where([m], not is_nil(fragment("metadata->>'session_data'->>'conversation_id'")))
-            |> group_by([m], fragment("metadata->>'session_data'->>'conversation_id'"))
-            |> select([m], {fragment("metadata->>'session_data'->>'conversation_id'"), count(m.id)})
+    query =
+      Memory
+      |> where([m], m.memory_type == :episodic)
+      |> where([m], not is_nil(fragment("metadata->>'session_data'->>'conversation_id'")))
+      |> group_by([m], fragment("metadata->>'session_data'->>'conversation_id'"))
+      |> select([m], {fragment("metadata->>'session_data'->>'conversation_id'"), count(m.id)})
 
     counts = Repo.all(query) |> Enum.into(%{})
     {:ok, counts}
@@ -1138,12 +1261,14 @@ defmodule Prismatic.Memory.Episodic do
   defp calculate_storage_usage do
     # Estimate storage usage
     total_snapshots = get_total_snapshot_count()
-    estimated_size_mb = total_snapshots * 0.01  # Rough estimate: 10KB per snapshot
+    # Rough estimate: 10KB per snapshot
+    estimated_size_mb = total_snapshots * 0.01
 
     usage = %{
       total_snapshots: total_snapshots,
       estimated_size_mb: estimated_size_mb,
-      compressed_snapshots: 0,  # Would calculate actual compression stats
+      # Would calculate actual compression stats
+      compressed_snapshots: 0,
       compression_ratio: 0.0
     }
 
@@ -1171,36 +1296,39 @@ defmodule Prismatic.Memory.Episodic do
   end
 
   defp count_snapshots_since(timestamp) do
-    query = Memory
-            |> where([m], m.memory_type == :episodic and m.inserted_at >= ^timestamp)
+    query =
+      Memory
+      |> where([m], m.memory_type == :episodic and m.inserted_at >= ^timestamp)
 
     Repo.aggregate(query, :count, :id)
   end
 
   defp analyze_embedding_statistics do
     # Analyze embedding dimensions and characteristics
-    sample_query = Memory
-                   |> where([m], m.memory_type == :episodic)
-                   |> where([m], not is_nil(fragment("metadata->>'embedding'")))
-                   |> limit(100)
-                   |> select([m], fragment("metadata->>'embedding'"))
+    sample_query =
+      Memory
+      |> where([m], m.memory_type == :episodic)
+      |> where([m], not is_nil(fragment("metadata->>'embedding'")))
+      |> limit(100)
+      |> select([m], fragment("metadata->>'embedding'"))
 
     sample_embeddings = Repo.all(sample_query) |> Enum.reject(&is_nil/1)
 
-    stats = if length(sample_embeddings) > 0 do
-      # Would analyze actual embedding statistics
-      %{
-        total_embeddings: length(sample_embeddings),
-        avg_dimensions: get_config().embedding_dimensions,
-        embedding_model: get_config().embedding_model
-      }
-    else
-      %{
-        total_embeddings: 0,
-        avg_dimensions: 0,
-        embedding_model: get_config().embedding_model
-      }
-    end
+    stats =
+      if length(sample_embeddings) > 0 do
+        # Would analyze actual embedding statistics
+        %{
+          total_embeddings: length(sample_embeddings),
+          avg_dimensions: get_config().embedding_dimensions,
+          embedding_model: get_config().embedding_model
+        }
+      else
+        %{
+          total_embeddings: 0,
+          avg_dimensions: 0,
+          embedding_model: get_config().embedding_model
+        }
+      end
 
     {:ok, stats}
   end
@@ -1211,17 +1339,19 @@ defmodule Prismatic.Memory.Episodic do
   end
 
   defp get_cache_statistics do
-    cache_info = try do
-      :ets.info(@episodic_cache)
-    rescue
-      _ -> []
-    end
+    cache_info =
+      try do
+        :ets.info(@episodic_cache)
+      rescue
+        _ -> []
+      end
 
-    timeline_info = try do
-      :ets.info(@timeline_index)
-    rescue
-      _ -> []
-    end
+    timeline_info =
+      try do
+        :ets.info(@timeline_index)
+      rescue
+        _ -> []
+      end
 
     %{
       cache_entries: Keyword.get(cache_info, :size, 0),
@@ -1236,12 +1366,14 @@ defmodule Prismatic.Memory.Episodic do
     retention_days = config.retention_policy.delete_after_days
 
     if retention_days > 0 do
-      cutoff_date = DateTime.utc_now()
-                    |> DateTime.add(-retention_days * 24 * 60 * 60, :second)
-                    |> DateTime.truncate(:second)
+      cutoff_date =
+        DateTime.utc_now()
+        |> DateTime.add(-retention_days * 24 * 60 * 60, :second)
+        |> DateTime.truncate(:second)
 
-      delete_query = Memory
-                     |> where([m], m.memory_type == :episodic and m.inserted_at < ^cutoff_date)
+      delete_query =
+        Memory
+        |> where([m], m.memory_type == :episodic and m.inserted_at < ^cutoff_date)
 
       {count, _} = Repo.delete_all(delete_query)
 

@@ -16,7 +16,14 @@ defmodule PrismaticAiRouter.PlatformIntegrationTest do
   @moduletag :integration
 
   alias PrismaticAiRouter
-  alias PrismaticAiRouter.{AIRouter, PerformanceTracker, AdaptiveSelector, ProviderManager, Analytics}
+
+  alias PrismaticAiRouter.{
+    AIRouter,
+    PerformanceTracker,
+    AdaptiveSelector,
+    ProviderManager,
+    Analytics
+  }
 
   setup_all do
     # Ensure the application is started
@@ -134,7 +141,9 @@ defmodule PrismaticAiRouter.PlatformIntegrationTest do
       PrismaticAiRouter.route_request(request)
 
       # Should receive telemetry event
-      assert_receive {:telemetry, [:prismatic_ai_router, :ai_router, :request_routed], measurements, metadata}, 5000
+      assert_receive {:telemetry, [:prismatic_ai_router, :ai_router, :request_routed],
+                      measurements, metadata},
+                     5000
 
       assert is_map(measurements)
       assert is_map(metadata)
@@ -225,17 +234,18 @@ defmodule PrismaticAiRouter.PlatformIntegrationTest do
     @tag :performance
     test "handles concurrent requests from multiple sources" do
       # Simulate load from different platform components
-      tasks = for i <- 1..20 do
-        Task.async(fn ->
-          request = %{
-            type: Enum.random([:text_completion, :code_generation, :analysis]),
-            prompt: "Concurrent test #{i}",
-            id: i
-          }
+      tasks =
+        for i <- 1..20 do
+          Task.async(fn ->
+            request = %{
+              type: Enum.random([:text_completion, :code_generation, :analysis]),
+              prompt: "Concurrent test #{i}",
+              id: i
+            }
 
-          PrismaticAiRouter.route_request(request)
-        end)
-      end
+            PrismaticAiRouter.route_request(request)
+          end)
+        end
 
       # Wait for all requests to complete
       results = Task.await_many(tasks, 30_000)
@@ -279,17 +289,18 @@ defmodule PrismaticAiRouter.PlatformIntegrationTest do
       # Test that the system continues to operate even when some providers fail
 
       # Make multiple requests to stress the provider selection
-      successful_requests = for _i <- 1..10 do
-        request = %{
-          type: :text_completion,
-          prompt: "Degradation test"
-        }
+      successful_requests =
+        for _i <- 1..10 do
+          request = %{
+            type: :text_completion,
+            prompt: "Degradation test"
+          }
 
-        case PrismaticAiRouter.route_request(request) do
-          {:ok, _} -> true
-          {:error, _} -> false
+          case PrismaticAiRouter.route_request(request) do
+            {:ok, _} -> true
+            {:error, _} -> false
+          end
         end
-      end
 
       # At least some requests should succeed
       success_rate = Enum.count(successful_requests, & &1) / length(successful_requests)
@@ -330,7 +341,8 @@ defmodule PrismaticAiRouter.PlatformIntegrationTest do
       assert %{performance: performance} = status
 
       # Should have metrics from the requests
-      assert Map.has_key?(performance, :total_requests) or Map.has_key?(performance, :request_count)
+      assert Map.has_key?(performance, :total_requests) or
+               Map.has_key?(performance, :request_count)
     end
   end
 

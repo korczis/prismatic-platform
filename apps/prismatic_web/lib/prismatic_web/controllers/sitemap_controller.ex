@@ -20,14 +20,16 @@ defmodule PrismaticWeb.SitemapController do
   """
 
   use PrismaticWeb, :controller
+
   alias PrismaticOsintCore.ToolRegistry
 
   require Logger
 
-  @compile {:no_warn_undefined, [PrismaticOsintCore.ToolRegistry]}
+  @compile {:no_warn_undefined, [ToolRegistry]}
 
   @base_url "https://prismatic-platform.com"
-  @cache_ttl :timer.minutes(30)  # 30 minutes cache
+  # 30 minutes cache
+  @cache_ttl to_timeout(minute: 30)
 
   # Main sitemap index
   def index(conn, _params) do
@@ -88,23 +90,18 @@ defmodule PrismaticWeb.SitemapController do
   defp build_main_sitemap do
     {:ok, categories} = ToolRegistry.get_categories()
 
-    urls = [
-      # Main platform pages
-      url_entry("#{@base_url}/", "2026-02-23", "daily", "1.0"),
-      url_entry("#{@base_url}/osint/tools", "2026-02-23", "daily", "0.9"),
+    urls =
+      List.flatten([
+        url_entry("#{@base_url}/", "2026-02-23", "daily", "1.0"),
+        url_entry("#{@base_url}/osint/tools", "2026-02-23", "daily", "0.9"),
+        Enum.map(categories, fn category ->
+          url_entry("#{@base_url}/osint/tools/#{category}", "2026-02-23", "weekly", "0.8")
+        end)
+      ])
 
-      # Category pages
-      Enum.map(categories, fn category ->
-        url_entry(
-          "#{@base_url}/osint/tools/#{category}",
-          "2026-02-23",
-          "weekly",
-          "0.8"
-        )
-      end)
-    ]
-    |> List.flatten()
+    # Main platform pages
 
+    # Category pages
     build_xml_sitemap(urls)
   end
 
@@ -115,7 +112,8 @@ defmodule PrismaticWeb.SitemapController do
     # Main OSINT pages
     main_urls = [
       url_entry("#{@base_url}/osint/tools", "2026-02-23", "daily", "0.9"),
-      url_entry("#{@base_url}/osint/toolbox", "2026-02-23", "yearly", "0.1"),  # Legacy redirect
+      # Legacy redirect
+      url_entry("#{@base_url}/osint/toolbox", "2026-02-23", "yearly", "0.1")
     ]
 
     # Category pages
@@ -182,19 +180,23 @@ defmodule PrismaticWeb.SitemapController do
     base_priority = 0.6
 
     # Boost priority for popular categories
-    category_boost = case config.category do
-      :czech -> 0.1      # Popular in Czech Republic
-      :global -> 0.15    # Most popular category
-      :sanctions -> 0.05 # Important but niche
-      _ -> 0.0
-    end
+    category_boost =
+      case config.category do
+        # Popular in Czech Republic
+        :czech -> 0.1
+        # Most popular category
+        :global -> 0.15
+        # Important but niche
+        :sanctions -> 0.05
+        _ -> 0.0
+      end
 
     # Boost for free tools (more accessible)
     auth_boost = if Map.get(config, :requires_auth, false), do: 0.0, else: 0.05
 
     # Boost for tools with good descriptions
     description_boost =
-      case Map.get(config, :description, "") |> String.length() do
+      case config |> Map.get(:description, "") |> String.length() do
         len when len > 50 -> 0.05
         len when len > 20 -> 0.02
         _ -> 0.0
@@ -223,7 +225,7 @@ defmodule PrismaticWeb.SitemapController do
             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
             xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
                                 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
-    #{Enum.map(urls, &format_url_entry/1) |> Enum.join("")}
+    #{Enum.map_join(urls, "", &format_url_entry/1)}
     </urlset>
     """
   end

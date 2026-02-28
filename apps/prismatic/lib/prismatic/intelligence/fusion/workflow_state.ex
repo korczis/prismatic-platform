@@ -63,65 +63,71 @@ defmodule Prismatic.Intelligence.Fusion.WorkflowState do
     :metadata
   ]
 
-  @type phase :: :initialized | :osint_collection | :dd_processing |
-                 :academy_generation | :completed | :failed | :error_recovery
+  @type phase ::
+          :initialized
+          | :osint_collection
+          | :dd_processing
+          | :academy_generation
+          | :completed
+          | :failed
+          | :error_recovery
 
   @type state_history_entry :: %{
-    phase: phase(),
-    timestamp: DateTime.t(),
-    metadata: map()
-  }
+          phase: phase(),
+          timestamp: DateTime.t(),
+          metadata: map()
+        }
 
   @type osint_finding :: %{
-    tool_name: String.t(),
-    data: map(),
-    confidence: float(),
-    execution_time_ms: non_neg_integer(),
-    timestamp: DateTime.t()
-  }
+          tool_name: String.t(),
+          data: map(),
+          confidence: float(),
+          execution_time_ms: non_neg_integer(),
+          timestamp: DateTime.t()
+        }
 
   @type dd_entity :: %{
-    id: String.t(),
-    identifier: String.t(),
-    identifier_type: atom(),
-    status: atom(),
-    metadata: map(),
-    tags: [String.t()],
-    created_at: DateTime.t()
-  }
+          id: String.t(),
+          identifier: String.t(),
+          identifier_type: atom(),
+          status: atom(),
+          metadata: map(),
+          tags: [String.t()],
+          created_at: DateTime.t()
+        }
 
   @type academy_case :: %{
-    case_id: String.t(),
-    title: String.t(),
-    identifier: String.t(),
-    identifier_type: atom(),
-    difficulty: atom(),
-    estimated_duration: pos_integer(),
-    case_type: atom(),
-    investigation_template: map(),
-    success_criteria: map()
-  }
+          case_id: String.t(),
+          title: String.t(),
+          identifier: String.t(),
+          identifier_type: atom(),
+          difficulty: atom(),
+          estimated_duration: pos_integer(),
+          case_type: atom(),
+          investigation_template: map(),
+          success_criteria: map()
+        }
 
   @type error_details :: %{
-    type: atom(),
-    message: String.t(),
-    timestamp: DateTime.t(),
-    phase: phase(),
-    metadata: map()
-  }
+          type: atom(),
+          message: String.t(),
+          timestamp: DateTime.t(),
+          phase: phase(),
+          metadata: map()
+        }
 
   @type t :: %__MODULE__{
-    current_phase: phase(),
-    progress: float(),
-    state_history: [state_history_entry()],
-    osint_findings: [osint_finding()],
-    dd_entity: dd_entity() | nil,
-    academy_case: academy_case() | nil,
-    errors: [error_details()],
-    retry_count: non_neg_integer(),
-    pending_events: [map()],
-    metadata: map()
-  }
+          current_phase: phase(),
+          progress: float(),
+          state_history: [state_history_entry()],
+          osint_findings: [osint_finding()],
+          dd_entity: dd_entity() | nil,
+          academy_case: academy_case() | nil,
+          errors: [error_details()],
+          retry_count: non_neg_integer(),
+          pending_events: [map()],
+          metadata: map()
+        }
 
   # ============================================================================
   # Public API
@@ -153,11 +159,13 @@ defmodule Prismatic.Intelligence.Fusion.WorkflowState do
     %__MODULE__{
       current_phase: :initialized,
       progress: 0.0,
-      state_history: [%{
-        phase: :initialized,
-        timestamp: timestamp,
-        metadata: %{}
-      }],
+      state_history: [
+        %{
+          phase: :initialized,
+          timestamp: timestamp,
+          metadata: %{}
+        }
+      ],
       osint_findings: [],
       dd_entity: nil,
       academy_case: nil,
@@ -232,10 +240,11 @@ defmodule Prismatic.Intelligence.Fusion.WorkflowState do
     new_progress = calculate_progress_for_phase(new_phase)
 
     # Update workflow state
-    %{workflow_state |
-      current_phase: new_phase,
-      progress: new_progress,
-      state_history: [new_history_entry | workflow_state.state_history]
+    %{
+      workflow_state
+      | current_phase: new_phase,
+        progress: new_progress,
+        state_history: [new_history_entry | workflow_state.state_history]
     }
   end
 
@@ -593,17 +602,24 @@ defmodule Prismatic.Intelligence.Fusion.WorkflowState do
     ]
 
     case Enum.find(validations, fn {field, validator} ->
-      field_value = Map.get(workflow_state, field)
-      !validator.(field_value)
-    end) do
+           field_value = Map.get(workflow_state, field)
+           !validator.(field_value)
+         end) do
       nil -> :ok
       {field, _validator} -> {:error, {:invalid_field, field}}
     end
   end
 
   defp valid_phase?(phase) do
-    phase in [:initialized, :osint_collection, :dd_processing, :academy_generation,
-              :completed, :failed, :error_recovery]
+    phase in [
+      :initialized,
+      :osint_collection,
+      :dd_processing,
+      :academy_generation,
+      :completed,
+      :failed,
+      :error_recovery
+    ]
   end
 
   defp valid_progress?(progress) do
@@ -612,16 +628,16 @@ defmodule Prismatic.Intelligence.Fusion.WorkflowState do
 
   defp valid_state_history?(history) do
     is_list(history) and length(history) > 0 and
-    Enum.all?(history, &valid_history_entry?/1)
+      Enum.all?(history, &valid_history_entry?/1)
   end
 
   defp valid_history_entry?(entry) do
     is_map(entry) and
-    Map.has_key?(entry, :phase) and
-    Map.has_key?(entry, :timestamp) and
-    Map.has_key?(entry, :metadata) and
-    valid_phase?(entry.phase) and
-    is_map(entry.metadata)
+      Map.has_key?(entry, :phase) and
+      Map.has_key?(entry, :timestamp) and
+      Map.has_key?(entry, :metadata) and
+      valid_phase?(entry.phase) and
+      is_map(entry.metadata)
   end
 
   defp valid_osint_findings?(findings) do
@@ -630,13 +646,13 @@ defmodule Prismatic.Intelligence.Fusion.WorkflowState do
 
   defp valid_osint_finding?(finding) do
     is_map(finding) and
-    Map.has_key?(finding, :tool_name) and
-    Map.has_key?(finding, :data) and
-    Map.has_key?(finding, :confidence) and
-    is_binary(finding.tool_name) and
-    is_map(finding.data) and
-    is_number(finding.confidence) and
-    finding.confidence >= 0.0 and finding.confidence <= 1.0
+      Map.has_key?(finding, :tool_name) and
+      Map.has_key?(finding, :data) and
+      Map.has_key?(finding, :confidence) and
+      is_binary(finding.tool_name) and
+      is_map(finding.data) and
+      is_number(finding.confidence) and
+      finding.confidence >= 0.0 and finding.confidence <= 1.0
   end
 
   defp valid_errors?(errors) do
@@ -645,13 +661,13 @@ defmodule Prismatic.Intelligence.Fusion.WorkflowState do
 
   defp valid_error?(error) do
     is_map(error) and
-    Map.has_key?(error, :type) and
-    Map.has_key?(error, :message) and
-    Map.has_key?(error, :timestamp) and
-    Map.has_key?(error, :phase) and
-    is_atom(error.type) and
-    is_binary(error.message) and
-    valid_phase?(error.phase)
+      Map.has_key?(error, :type) and
+      Map.has_key?(error, :message) and
+      Map.has_key?(error, :timestamp) and
+      Map.has_key?(error, :phase) and
+      is_atom(error.type) and
+      is_binary(error.message) and
+      valid_phase?(error.phase)
   end
 
   defp valid_retry_count?(count) do

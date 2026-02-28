@@ -44,13 +44,19 @@ defmodule PrismaticCompetitiveIntelligence.Reporter do
          {:ok, analysis} <- perform_report_analysis(data_collection, opts),
          {:ok, insights} <- generate_strategic_insights(analysis, opts),
          {:ok, recommendations} <- generate_recommendations(insights, opts),
-         {:ok, formatted_report} <- format_report(report_id, report_type, audience, %{
-           data_collection: data_collection,
-           analysis: analysis,
-           insights: insights,
-           recommendations: recommendations
-         }, opts) do
-
+         {:ok, formatted_report} <-
+           format_report(
+             report_id,
+             report_type,
+             audience,
+             %{
+               data_collection: data_collection,
+               analysis: analysis,
+               insights: insights,
+               recommendations: recommendations
+             },
+             opts
+           ) do
       {:ok, formatted_report}
     else
       {:error, reason} ->
@@ -69,12 +75,13 @@ defmodule PrismaticCompetitiveIntelligence.Reporter do
   def generate_executive_briefing(opts \\ %{}) do
     focus_areas = Map.get(opts, :focus_areas, [:threats, :opportunities, :strategic_decisions])
 
-    briefing_opts = Map.merge(opts, %{
-      type: :executive_briefing,
-      audience: :c_level,
-      detail_level: :executive_summary,
-      format: :briefing
-    })
+    briefing_opts =
+      Map.merge(opts, %{
+        type: :executive_briefing,
+        audience: :c_level,
+        detail_level: :executive_summary,
+        format: :briefing
+      })
 
     with {:ok, report} <- generate_report(briefing_opts),
          {:ok, briefing} <- extract_executive_briefing(report, focus_areas) do
@@ -92,11 +99,12 @@ defmodule PrismaticCompetitiveIntelligence.Reporter do
   """
   @spec generate_threat_assessment(map()) :: {:ok, map()} | {:error, term()}
   def generate_threat_assessment(opts \\ %{}) do
-    threat_opts = Map.merge(opts, %{
-      type: :threat_assessment,
-      audience: :strategic_planning,
-      focus: :competitive_threats
-    })
+    threat_opts =
+      Map.merge(opts, %{
+        type: :threat_assessment,
+        audience: :strategic_planning,
+        focus: :competitive_threats
+      })
 
     generate_report(threat_opts)
   end
@@ -109,11 +117,12 @@ defmodule PrismaticCompetitiveIntelligence.Reporter do
   """
   @spec generate_opportunity_analysis(map()) :: {:ok, map()} | {:error, term()}
   def generate_opportunity_analysis(opts \\ %{}) do
-    opportunity_opts = Map.merge(opts, %{
-      type: :opportunity_analysis,
-      audience: :product_strategy,
-      focus: :market_opportunities
-    })
+    opportunity_opts =
+      Map.merge(opts, %{
+        type: :opportunity_analysis,
+        audience: :product_strategy,
+        focus: :market_opportunities
+      })
 
     generate_report(opportunity_opts)
   end
@@ -130,22 +139,23 @@ defmodule PrismaticCompetitiveIntelligence.Reporter do
   defp collect_report_data(report_type, opts) do
     Logger.debug("Collecting data for #{report_type} report")
 
-    data_collection = case report_type do
-      :strategic_advantage ->
-        collect_strategic_advantage_data(opts)
+    data_collection =
+      case report_type do
+        :strategic_advantage ->
+          collect_strategic_advantage_data(opts)
 
-      :threat_assessment ->
-        collect_threat_assessment_data(opts)
+        :threat_assessment ->
+          collect_threat_assessment_data(opts)
 
-      :opportunity_analysis ->
-        collect_opportunity_analysis_data(opts)
+        :opportunity_analysis ->
+          collect_opportunity_analysis_data(opts)
 
-      :executive_briefing ->
-        collect_executive_briefing_data(opts)
+        :executive_briefing ->
+          collect_executive_briefing_data(opts)
 
-      _ ->
-        collect_comprehensive_data(opts)
-    end
+        _ ->
+          collect_comprehensive_data(opts)
+      end
 
     {:ok, data_collection}
   end
@@ -203,19 +213,20 @@ defmodule PrismaticCompetitiveIntelligence.Reporter do
   defp perform_report_analysis(data_collection, opts) do
     analysis_type = Map.get(opts, :analysis_type, :comprehensive)
 
-    analysis = case analysis_type do
-      :competitive_focus ->
-        perform_competitive_analysis(data_collection)
+    analysis =
+      case analysis_type do
+        :competitive_focus ->
+          perform_competitive_analysis(data_collection)
 
-      :market_focus ->
-        perform_market_analysis(data_collection)
+        :market_focus ->
+          perform_market_analysis(data_collection)
 
-      :strategic_focus ->
-        perform_strategic_analysis(data_collection)
+        :strategic_focus ->
+          perform_strategic_analysis(data_collection)
 
-      _ ->
-        perform_comprehensive_analysis(data_collection)
-    end
+        _ ->
+          perform_comprehensive_analysis(data_collection)
+      end
 
     {:ok, analysis}
   end

@@ -15,37 +15,37 @@ defmodule PrismaticWeb.Navigation.SupremeTestCoordinator do
   - Comprehensive reporting
   """
 
-  require Logger
-
   alias PrismaticWeb.Navigation.Registry
 
+  require Logger
+
   @type test_result :: %{
-    link: Registry.link_entry(),
-    status: :pass | :fail | :skip | :timeout,
-    response_time_ms: non_neg_integer() | nil,
-    error: String.t() | nil,
-    details: map()
-  }
+          link: Registry.link_entry(),
+          status: :pass | :fail | :skip | :timeout,
+          response_time_ms: non_neg_integer() | nil,
+          error: String.t() | nil,
+          details: map()
+        }
 
   @type test_suite_result :: %{
-    system: atom(),
-    total_links: non_neg_integer(),
-    passed: non_neg_integer(),
-    failed: non_neg_integer(),
-    skipped: non_neg_integer(),
-    execution_time_ms: non_neg_integer(),
-    results: [test_result()]
-  }
+          system: atom(),
+          total_links: non_neg_integer(),
+          passed: non_neg_integer(),
+          failed: non_neg_integer(),
+          skipped: non_neg_integer(),
+          execution_time_ms: non_neg_integer(),
+          results: [test_result()]
+        }
 
   @type coordination_result :: %{
-    total_links: non_neg_integer(),
-    systems_tested: [atom()],
-    overall_status: :pass | :fail | :partial,
-    execution_time_ms: non_neg_integer(),
-    suite_results: [test_suite_result()],
-    performance_violations: [test_result()],
-    summary: map()
-  }
+          total_links: non_neg_integer(),
+          systems_tested: [atom()],
+          overall_status: :pass | :fail | :partial,
+          execution_time_ms: non_neg_integer(),
+          suite_results: [test_suite_result()],
+          performance_violations: [test_result()],
+          summary: map()
+        }
 
   @doc """
   Execute comprehensive navigation testing across all systems.
@@ -68,11 +68,12 @@ defmodule PrismaticWeb.Navigation.SupremeTestCoordinator do
 
     start_time = System.monotonic_time(:millisecond)
 
-    suite_results = if parallel do
-      execute_parallel_test_suites(systems, opts, timeout_ms)
-    else
-      execute_sequential_test_suites(systems, opts)
-    end
+    suite_results =
+      if parallel do
+        execute_parallel_test_suites(systems, opts, timeout_ms)
+      else
+        execute_sequential_test_suites(systems, opts)
+      end
 
     end_time = System.monotonic_time(:millisecond)
     execution_time_ms = end_time - start_time
@@ -134,11 +135,12 @@ defmodule PrismaticWeb.Navigation.SupremeTestCoordinator do
 
   # Parallel Test Execution
   defp execute_parallel_test_suites(systems, opts, timeout_ms) do
-    tasks = Enum.map(systems, fn system ->
-      Task.async(fn ->
-        {system, test_system_navigation(system, opts)}
+    tasks =
+      Enum.map(systems, fn system ->
+        Task.async(fn ->
+          {system, test_system_navigation(system, opts)}
+        end)
       end)
-    end)
 
     results = Task.await_many(tasks, timeout_ms)
     Enum.map(results, fn {_system, result} -> result end)
@@ -185,9 +187,10 @@ defmodule PrismaticWeb.Navigation.SupremeTestCoordinator do
     # Create test context with authentication if needed
     auth_context = Keyword.get(opts, :auth_context, nil)
 
-    results = Enum.map(links, fn link ->
-      test_liveview_link(link, auth_context)
-    end)
+    results =
+      Enum.map(links, fn link ->
+        test_liveview_link(link, auth_context)
+      end)
 
     end_time = System.monotonic_time(:millisecond)
 
@@ -384,8 +387,7 @@ defmodule PrismaticWeb.Navigation.SupremeTestCoordinator do
   defp validate_liveview_route(path) do
     if Code.ensure_loaded?(PrismaticWeb.Router) do
       route_match =
-        PrismaticWeb.Router.__routes__()
-        |> Enum.find(fn route ->
+        Enum.find(PrismaticWeb.Router.__routes__(), fn route ->
           match_route_path?(route.path, path)
         end)
 
@@ -402,16 +404,17 @@ defmodule PrismaticWeb.Navigation.SupremeTestCoordinator do
     route_segments = String.split(route_path, "/", trim: true)
     request_segments = String.split(request_path, "/", trim: true)
 
-    if length(route_segments) != length(request_segments) do
-      false
-    else
-      Enum.zip(route_segments, request_segments)
+    if length(route_segments) == length(request_segments) do
+      route_segments
+      |> Enum.zip(request_segments)
       |> Enum.all?(fn
         {":" <> _param, _value} -> true
         {"*" <> _rest, _value} -> true
         {segment, segment} -> true
         _mismatch -> false
       end)
+    else
+      false
     end
   end
 
@@ -424,16 +427,21 @@ defmodule PrismaticWeb.Navigation.SupremeTestCoordinator do
     systems_tested = Enum.map(suite_results, & &1.system)
 
     all_results = Enum.flat_map(suite_results, & &1.results)
-    performance_violations = Enum.filter(all_results, fn result ->
-      result.details[:performance_violation] == true
-    end)
+
+    performance_violations =
+      Enum.filter(all_results, fn result ->
+        result.details[:performance_violation] == true
+      end)
 
     total_failed = Enum.sum(Enum.map(suite_results, & &1.failed))
-    overall_status = cond do
-      total_failed == 0 and (not performance_strict or length(performance_violations) == 0) -> :pass
-      total_failed == 0 -> :partial  # Only performance violations
-      true -> :fail
-    end
+
+    overall_status =
+      cond do
+        total_failed == 0 and (not performance_strict or length(performance_violations) == 0) -> :pass
+        # Only performance violations
+        total_failed == 0 -> :partial
+        true -> :fail
+      end
 
     %{
       total_links: total_links,
@@ -467,9 +475,10 @@ defmodule PrismaticWeb.Navigation.SupremeTestCoordinator do
   end
 
   defp generate_failure_details(%{suite_results: suite_results}) do
-    failed_results = Enum.flat_map(suite_results, fn suite ->
-      Enum.filter(suite.results, &(&1.status == :fail))
-    end)
+    failed_results =
+      Enum.flat_map(suite_results, fn suite ->
+        Enum.filter(suite.results, &(&1.status == :fail))
+      end)
 
     if length(failed_results) == 0 do
       ""

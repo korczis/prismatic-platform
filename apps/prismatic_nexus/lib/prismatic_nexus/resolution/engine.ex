@@ -192,21 +192,31 @@ defmodule PrismaticNexus.Resolution.Engine do
   defp do_resolve(entity, state) do
     start_time = System.monotonic_time(:microsecond)
 
-    # Step 1: Find candidates
-    candidates = CanonicalStore.find_candidates(entity)
+    # Step 1: Check if exact same entity (same ID) already exists
+    {result, action, best_match} =
+      case CanonicalStore.get(entity.id) do
+        {:ok, existing_entity} ->
+          # Entity with same ID exists - merge with it
+          result = process_existing_entity_merge(entity, existing_entity)
+          {result, :updated, :same_id_merge}
 
-    # Step 2: Evaluate rules against candidates
-    rules = Rules.for_entity_type(entity.type)
-    best_match = find_best_match(entity, candidates, rules)
+        {:error, :not_found} ->
+          # Step 2: Find candidates with different IDs
+          candidates = CanonicalStore.find_candidates(entity)
 
-    # Step 3: Process based on match result
-    {result, action} =
-      case best_match do
-        {:match, candidate, match_result} ->
-          process_match(entity, candidate, match_result)
+          # Step 3: Evaluate rules against candidates
+          rules = Rules.for_entity_type(entity.type)
+          best_match = find_best_match(entity, candidates, rules)
 
-        :no_match ->
-          process_new_entity(entity)
+          # Step 4: Process based on match result
+          case best_match do
+            {:match, candidate, match_result} ->
+              {result_entity, result_action} = process_match(entity, candidate, match_result)
+              {result_entity, result_action, best_match}
+
+            :no_match ->
+              {process_new_entity(entity), :created, :no_match}
+          end
       end
 
     end_time = System.monotonic_time(:microsecond)
@@ -299,7 +309,21 @@ defmodule PrismaticNexus.Resolution.Engine do
     {merged, action}
   end
 
-  @spec process_new_entity(Canonical.t()) :: {Canonical.t(), :created}
+  @spec process_existing_entity_merge(Canonical.t(), Canonical.t()) :: Canonical.t()
+  defp process_existing_entity_merge(incoming, existing) do
+    # Merge entities - use same logic as regular merge but without conflict resolution
+    merged = merge_entities(existing, incoming, [], :prefer_higher_confidence)
+
+    # Record temporal snapshot
+    record_temporal(merged, "resolution_same_id_merge")
+
+    # Store the merged entity
+    CanonicalStore.put(merged)
+
+    merged
+  end
+
+  @spec process_new_entity(Canonical.t()) :: Canonical.t()
   defp process_new_entity(entity) do
     # Record temporal snapshot
     record_temporal(entity, "resolution_new")
@@ -307,7 +331,7 @@ defmodule PrismaticNexus.Resolution.Engine do
     # Store the new entity
     CanonicalStore.put(entity)
 
-    {entity, :created}
+    entity
   end
 
   @spec merge_entities(Canonical.t(), Canonical.t(), [Conflict.conflict()], atom()) ::
@@ -422,22 +446,25 @@ defmodule PrismaticNexus.Resolution.Engine do
     _ -> :ok
   end
 
-  @spec get_match_confidence({:match, Canonical.t(), Rules.match_result()} | :no_match) :: float()
+  @spec get_match_confidence({:match, Canonical.t(), Rules.match_result()} | :no_match | :same_id_merge) :: float()
   defp get_match_confidence({:match, _candidate, match_result}), do: match_result.confidence
   defp get_match_confidence(:no_match), do: 0.0
+  defp get_match_confidence(:same_id_merge), do: 1.0
 
-  @spec get_matched_id({:match, Canonical.t(), Rules.match_result()} | :no_match) ::
+  @spec get_matched_id({:match, Canonical.t(), Rules.match_result()} | :no_match | :same_id_merge) ::
           String.t() | nil
   defp get_matched_id({:match, candidate, _match_result}), do: candidate.id
   defp get_matched_id(:no_match), do: nil
+  defp get_matched_id(:same_id_merge), do: nil
 
-  @spec get_rule_id({:match, Canonical.t(), Rules.match_result()} | :no_match) ::
+  @spec get_rule_id({:match, Canonical.t(), Rules.match_result()} | :no_match | :same_id_merge) ::
           String.t() | nil
   defp get_rule_id({:match, _candidate, match_result}), do: match_result.rule_id
   defp get_rule_id(:no_match), do: nil
+  defp get_rule_id(:same_id_merge), do: "same_id_merge"
 
   @spec get_conflict_count(
-          {:match, Canonical.t(), Rules.match_result()} | :no_match,
+          {:match, Canonical.t(), Rules.match_result()} | :no_match | :same_id_merge,
           Canonical.t()
         ) :: non_neg_integer()
   defp get_conflict_count({:match, candidate, _match_result}, entity) do
@@ -447,6 +474,7 @@ defmodule PrismaticNexus.Resolution.Engine do
   end
 
   defp get_conflict_count(:no_match, _entity), do: 0
+  defp get_conflict_count(:same_id_merge, _entity), do: 0
 
   @spec initial_stats() :: engine_stats()
   defp initial_stats do

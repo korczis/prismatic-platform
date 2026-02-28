@@ -11,15 +11,15 @@ defmodule PrismaticWeb.Navigation.Registry do
   """
 
   @type link_entry :: %{
-    group: String.t(),
-    text: String.t(),
-    href: String.t(),
-    system: :zola | :liveview | :external,
-    auth: :required | :optional | :none,
-    expected_status: non_neg_integer() | [non_neg_integer()],
-    performance_limit_ms: non_neg_integer(),
-    tags: [atom()]
-  }
+          group: String.t(),
+          text: String.t(),
+          href: String.t(),
+          system: :zola | :liveview | :external,
+          auth: :required | :optional | :none,
+          expected_status: non_neg_integer() | [non_neg_integer()],
+          performance_limit_ms: non_neg_integer(),
+          tags: [atom()]
+        }
 
   @type link_system :: :zola | :liveview | :external | :all
 
@@ -54,15 +54,13 @@ defmodule PrismaticWeb.Navigation.Registry do
   @doc "Links requiring authentication"
   @spec authenticated_links() :: [link_entry()]
   def authenticated_links do
-    all_links()
-    |> Enum.filter(&(&1.auth == :required))
+    Enum.filter(all_links(), &(&1.auth == :required))
   end
 
   @doc "Critical performance links (sub-100ms)"
   @spec critical_performance_links() :: [link_entry()]
   def critical_performance_links do
-    all_links()
-    |> Enum.filter(&(&1.performance_limit_ms < 100))
+    Enum.filter(all_links(), &(&1.performance_limit_ms < 100))
   end
 
   # ============================================================================

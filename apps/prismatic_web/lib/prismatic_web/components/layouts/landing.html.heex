@@ -48,7 +48,7 @@
     />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-
+    
 <!-- Twitter Card Tags -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta
@@ -69,7 +69,7 @@
     
 <!-- Canonical URL -->
     <link rel="canonical" href={assigns[:og_url] || PrismaticWeb.Endpoint.url()} />
-
+    
 <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
       <%= raw(Jason.encode!(%{
@@ -85,7 +85,7 @@
         }
       })) %>
     </script>
-
+    
 <!-- Preload critical assets -->
     <link rel="preload" href={~p"/assets/app.css"} as="style" />
     <link rel="preload" href={~p"/assets/app.js"} as="script" />

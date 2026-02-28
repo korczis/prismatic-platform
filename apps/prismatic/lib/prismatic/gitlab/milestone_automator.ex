@@ -167,9 +167,7 @@ defmodule Prismatic.GitLab.MilestoneAutomator do
 
     schedule_sync()
 
-    Logger.info(
-      "[MilestoneAutomator] Initialized with #{length(rules)} auto-assignment rules"
-    )
+    Logger.info("[MilestoneAutomator] Initialized with #{length(rules)} auto-assignment rules")
 
     {:ok, state}
   end

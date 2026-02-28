@@ -14,7 +14,14 @@ defmodule PrismaticAiRouterTest do
   use ExUnit.Case, async: true
 
   alias PrismaticAiRouter
-  alias PrismaticAiRouter.{AIRouter, PerformanceTracker, AdaptiveSelector, ProviderManager, Analytics}
+
+  alias PrismaticAiRouter.{
+    AIRouter,
+    PerformanceTracker,
+    AdaptiveSelector,
+    ProviderManager,
+    Analytics
+  }
 
   setup do
     # Start the application components for testing
@@ -97,11 +104,11 @@ defmodule PrismaticAiRouterTest do
       assert {:ok, status} = PrismaticAiRouter.get_status()
 
       assert %{
-        providers: providers,
-        performance: performance,
-        adaptive_selector: selector,
-        system_health: health
-      } = status
+               providers: providers,
+               performance: performance,
+               adaptive_selector: selector,
+               system_health: health
+             } = status
 
       assert is_list(providers)
       assert is_map(performance)
@@ -116,11 +123,11 @@ defmodule PrismaticAiRouterTest do
 
       for provider <- providers do
         assert %{
-          name: _name,
-          status: _status,
-          latency: _latency,
-          success_rate: _rate
-        } = provider
+                 name: _name,
+                 status: _status,
+                 latency: _latency,
+                 success_rate: _rate
+               } = provider
       end
     end
   end
@@ -135,10 +142,10 @@ defmodule PrismaticAiRouterTest do
       assert {:ok, analytics} = PrismaticAiRouter.get_analytics(time_range: time_range)
 
       assert %{
-        summary: summary,
-        performance: performance,
-        cost_analysis: cost
-      } = analytics
+               summary: summary,
+               performance: performance,
+               cost_analysis: cost
+             } = analytics
 
       assert is_map(summary)
       assert is_map(performance)
@@ -175,10 +182,10 @@ defmodule PrismaticAiRouterTest do
       assert {:ok, recommendations} = PrismaticAiRouter.get_recommendations(task)
 
       assert %{
-        primary: primary,
-        alternatives: alternatives,
-        reasoning: reasoning
-      } = recommendations
+               primary: primary,
+               alternatives: alternatives,
+               reasoning: reasoning
+             } = recommendations
 
       assert is_map(primary)
       assert is_list(alternatives)
@@ -198,17 +205,18 @@ defmodule PrismaticAiRouterTest do
 
   describe "integration scenarios" do
     test "handles concurrent requests efficiently" do
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          request = %{
-            type: :text_completion,
-            prompt: "Request #{i}",
-            id: i
-          }
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            request = %{
+              type: :text_completion,
+              prompt: "Request #{i}",
+              id: i
+            }
 
-          PrismaticAiRouter.route_request(request)
-        end)
-      end
+            PrismaticAiRouter.route_request(request)
+          end)
+        end
 
       results = Task.await_many(tasks, 30_000)
 

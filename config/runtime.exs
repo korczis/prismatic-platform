@@ -46,9 +46,6 @@ config :prismatic, Prismatic.Cache.Redis,
 
 config :prismatic, env: env_value
 
-# Prismatic Web environment configuration (fixes Mix.env() production crashes)
-config :prismatic_web, mix_env: env_value
-
 # OSINT Core circuit breaker Redis configuration
 config :prismatic_osint_core, :circuit_breaker,
   failure_threshold: String.to_integer(System.get_env("CIRCUIT_BREAKER_FAILURE_THRESHOLD") || "5"),
@@ -93,6 +90,9 @@ config :prismatic_web, :redis,
   # Explicit config is needed for IPv6 addresses on Fly.io private networking
 
   exit_on_disconnection: false
+
+# Prismatic Web environment configuration (fixes Mix.env() production crashes)
+config :prismatic_web, mix_env: env_value
 
 if is_prod do
   db_host = System.get_env("DB_HOST")

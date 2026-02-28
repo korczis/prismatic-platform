@@ -33,17 +33,18 @@ defmodule PrismaticWeb.Security.InputValidation do
   """
 
   import Ecto.Changeset
-  require Logger
 
   alias PrismaticWeb.Security.SecurityMonitoring
 
+  require Logger
+
   @type validation_type :: :general | :email | :url | :html | :search | :path | :json | :sql_identifier
   @type validation_opts :: [
-    max_length: non_neg_integer(),
-    allow_html: boolean(),
-    strict: boolean(),
-    custom_patterns: [Regex.t()]
-  ]
+          max_length: non_neg_integer(),
+          allow_html: boolean(),
+          strict: boolean(),
+          custom_patterns: [Regex.t()]
+        ]
 
   # SQL injection patterns
   @sql_injection_patterns [
@@ -141,7 +142,7 @@ defmodule PrismaticWeb.Security.InputValidation do
       {:error, :xss_detected} = sanitize_and_validate("<script>alert('xss')</script>", :html)
   """
   @spec sanitize_and_validate(String.t(), validation_type(), validation_opts()) ::
-    {:ok, String.t()} | {:error, atom()}
+          {:ok, String.t()} | {:error, atom()}
   def sanitize_and_validate(input, type \\ :general, opts \\ []) when is_binary(input) do
     max_length = Keyword.get(opts, :max_length, 10_000)
     strict = Keyword.get(opts, :strict, false)
@@ -175,6 +176,7 @@ defmodule PrismaticWeb.Security.InputValidation do
           input: truncate_for_log(input),
           timestamp: System.system_time(:millisecond)
         })
+
         {:error, :sql_injection}
 
       contains_xss?(input) ->
@@ -183,6 +185,7 @@ defmodule PrismaticWeb.Security.InputValidation do
           input: truncate_for_log(input),
           timestamp: System.system_time(:millisecond)
         })
+
         {:error, :xss_detected}
 
       contains_command_injection?(input) ->
@@ -191,6 +194,7 @@ defmodule PrismaticWeb.Security.InputValidation do
           input: truncate_for_log(input),
           timestamp: System.system_time(:millisecond)
         })
+
         {:error, :command_injection}
 
       contains_path_traversal?(input) ->
@@ -199,6 +203,7 @@ defmodule PrismaticWeb.Security.InputValidation do
           input: truncate_for_log(input),
           timestamp: System.system_time(:millisecond)
         })
+
         {:error, :path_traversal}
 
       contains_ldap_injection?(input) ->
@@ -207,6 +212,7 @@ defmodule PrismaticWeb.Security.InputValidation do
           input: truncate_for_log(input),
           timestamp: System.system_time(:millisecond)
         })
+
         {:error, :ldap_injection}
 
       true ->
@@ -220,12 +226,16 @@ defmodule PrismaticWeb.Security.InputValidation do
     case type do
       :email ->
         validate_format(changeset, field, ~r/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)
+
       :url ->
         validate_format(changeset, field, ~r/^https?:\/\/([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/)
+
       :json ->
         validate_json_format(changeset, field)
+
       :sql_identifier ->
         validate_format(changeset, field, ~r/^[a-zA-Z_][a-zA-Z0-9_]*$/)
+
       _ ->
         changeset
     end
@@ -233,7 +243,9 @@ defmodule PrismaticWeb.Security.InputValidation do
 
   defp validate_json_format(changeset, field) do
     case get_change(changeset, field) do
-      nil -> changeset
+      nil ->
+        changeset
+
       value ->
         case Jason.decode(value) do
           {:ok, _} -> changeset
@@ -244,7 +256,9 @@ defmodule PrismaticWeb.Security.InputValidation do
 
   defp sanitize_input_field(changeset, field, type) do
     case get_change(changeset, field) do
-      nil -> changeset
+      nil ->
+        changeset
+
       value ->
         case sanitize_input_string(value, type) do
           {:ok, sanitized} -> put_change(changeset, field, sanitized)
@@ -254,52 +268,54 @@ defmodule PrismaticWeb.Security.InputValidation do
   end
 
   defp sanitize_input_string(input, type) when is_binary(input) do
-    sanitized = case type do
-      :html ->
-        # Strict HTML sanitization - strip all tags except allowed ones
-        if Code.ensure_loaded?(HtmlSanitizeEx) do
-          apply(HtmlSanitizeEx, :basic_html, [input])
-        else
-          String.replace(input, ~r/<[^>]*>/, "")
-        end
+    sanitized =
+      case type do
+        :html ->
+          # Strict HTML sanitization - strip all tags except allowed ones
+          if Code.ensure_loaded?(HtmlSanitizeEx) do
+            apply(HtmlSanitizeEx, :basic_html, [input])
+          else
+            String.replace(input, ~r/<[^>]*>/, "")
+          end
 
-      :search ->
-        # Remove special characters but keep basic punctuation
-        String.replace(input, ~r/[<>\"'`;&|*?(){}[\]\\]/, "")
+        :search ->
+          # Remove special characters but keep basic punctuation
+          String.replace(input, ~r/[<>\"'`;&|*?(){}[\]\\]/, "")
 
-      :path ->
-        # Remove path traversal attempts and normalize
-        cleaned_input = String.replace(input, ~r/\.\.\/|\.\.\\|%2e%2e/i, "")
-        case Path.type(cleaned_input) do
-          :absolute -> Path.expand(cleaned_input)
-          :relative -> cleaned_input
-          :volumerelative -> cleaned_input
-        end
+        :path ->
+          # Remove path traversal attempts and normalize
+          cleaned_input = String.replace(input, ~r/\.\.\/|\.\.\\|%2e%2e/i, "")
 
-      :email ->
-        # Basic email sanitization
-        String.trim(String.downcase(input))
+          case Path.type(cleaned_input) do
+            :absolute -> Path.expand(cleaned_input)
+            :relative -> cleaned_input
+            :volumerelative -> cleaned_input
+          end
 
-      :url ->
-        # URL encoding of special characters
-        URI.encode(input)
+        :email ->
+          # Basic email sanitization
+          String.trim(String.downcase(input))
 
-      :json ->
-        # JSON is validated but not sanitized to preserve structure
-        input
+        :url ->
+          # URL encoding of special characters
+          URI.encode(input)
 
-      :sql_identifier ->
-        # Remove non-identifier characters
-        String.replace(input, ~r/[^a-zA-Z0-9_]/, "")
+        :json ->
+          # JSON is validated but not sanitized to preserve structure
+          input
 
-      _ ->
-        # General sanitization - remove dangerous characters
-        if Code.ensure_loaded?(HtmlSanitizeEx) do
-          apply(HtmlSanitizeEx, :strip_tags, [input])
-        else
-          String.replace(input, ~r/<[^>]*>/, "")
-        end
-    end
+        :sql_identifier ->
+          # Remove non-identifier characters
+          String.replace(input, ~r/[^a-zA-Z0-9_]/, "")
+
+        _ ->
+          # General sanitization - remove dangerous characters
+          if Code.ensure_loaded?(HtmlSanitizeEx) do
+            apply(HtmlSanitizeEx, :strip_tags, [input])
+          else
+            String.replace(input, ~r/<[^>]*>/, "")
+          end
+      end
 
     {:ok, sanitized}
   rescue
@@ -308,7 +324,9 @@ defmodule PrismaticWeb.Security.InputValidation do
 
   defp validate_injection_patterns(changeset, field, type, strict) do
     case get_change(changeset, field) do
-      nil -> changeset
+      nil ->
+        changeset
+
       value ->
         case validate_injection_patterns_direct(value, type, strict) do
           :ok -> changeset
@@ -318,19 +336,22 @@ defmodule PrismaticWeb.Security.InputValidation do
   end
 
   defp validate_injection_patterns_direct(value, type, strict) do
-    patterns_to_check = if strict do
-      @sql_injection_patterns ++ @xss_patterns ++ @command_injection_patterns ++
-      @path_traversal_patterns ++ @ldap_injection_patterns
-    else
-      case type do
-        :sql_identifier -> @sql_injection_patterns
-        :html -> @xss_patterns
-        :search -> @sql_injection_patterns ++ @xss_patterns
-        :path -> @path_traversal_patterns
-        :url -> @xss_patterns
-        _ -> @sql_injection_patterns ++ @xss_patterns
+    patterns_to_check =
+      if strict do
+        @sql_injection_patterns ++
+          @xss_patterns ++
+          @command_injection_patterns ++
+          @path_traversal_patterns ++ @ldap_injection_patterns
+      else
+        case type do
+          :sql_identifier -> @sql_injection_patterns
+          :html -> @xss_patterns
+          :search -> @sql_injection_patterns ++ @xss_patterns
+          :path -> @path_traversal_patterns
+          :url -> @xss_patterns
+          _ -> @sql_injection_patterns ++ @xss_patterns
+        end
       end
-    end
 
     if contains_patterns?(value, patterns_to_check) do
       {:error, :malicious_patterns}
@@ -341,7 +362,9 @@ defmodule PrismaticWeb.Security.InputValidation do
 
   defp validate_custom_patterns(changeset, field, patterns) when is_list(patterns) do
     case get_change(changeset, field) do
-      nil -> changeset
+      nil ->
+        changeset
+
       value ->
         if contains_patterns?(value, patterns) do
           add_error(changeset, field, "contains prohibited patterns")
@@ -367,6 +390,7 @@ defmodule PrismaticWeb.Security.InputValidation do
         else
           {:error, :invalid_email_format}
         end
+
       :url ->
         case URI.parse(input) do
           %URI{scheme: scheme, host: host} when not is_nil(scheme) and not is_nil(host) ->
@@ -375,9 +399,11 @@ defmodule PrismaticWeb.Security.InputValidation do
             else
               {:error, :invalid_url_scheme}
             end
+
           _ ->
             {:error, :invalid_url_format}
         end
+
       _ ->
         :ok
     end
@@ -398,13 +424,13 @@ defmodule PrismaticWeb.Security.InputValidation do
   # Logging functions
 
   defp log_validation_failure(input, type, error) do
-    Logger.warning("Input validation failure", [
+    Logger.warning("Input validation failure",
       type: type,
       error: error,
       input_length: String.length(input),
       input_preview: truncate_for_log(input),
       timestamp: System.system_time(:millisecond)
-    ])
+    )
   end
 
   defp truncate_for_log(input) when is_binary(input) do

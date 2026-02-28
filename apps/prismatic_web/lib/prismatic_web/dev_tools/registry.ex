@@ -8,6 +8,8 @@ defmodule PrismaticWeb.DevTools.Registry do
 
   use GenServer
 
+  alias PrismaticWeb.DevTools.PerformanceCache
+
   require Logger
 
   @table :dev_tools
@@ -50,6 +52,31 @@ defmodule PrismaticWeb.DevTools.Registry do
     end
   end
 
+  @spec get_performance_summary() :: map()
+  def get_performance_summary do
+    tools = list_tools()
+    tool_count = length(tools)
+
+    # Check if any tools have health information
+    healthy_tools =
+      Enum.count(tools, fn tool ->
+        case Map.get(tool, :summary, %{}) do
+          %{health: :healthy} -> true
+          %{health: :ok} -> true
+          %{status: :ready} -> true
+          %{status: :healthy} -> true
+          summary when map_size(summary) > 0 -> true
+          _ -> false
+        end
+      end)
+
+    %{
+      total_tools: tool_count,
+      healthy_tools: healthy_tools,
+      health_percentage: if(tool_count > 0, do: Float.round(healthy_tools / tool_count * 100, 1), else: 0.0)
+    }
+  end
+
   # GenServer callbacks
 
   @impl true
@@ -74,6 +101,13 @@ defmodule PrismaticWeb.DevTools.Registry do
     data = Map.put(config, :module, module)
     :ets.insert(@table, {slug, data})
     Logger.debug("[DevTools.Registry] Registered tool: #{slug} (#{inspect(module)})")
+
+    # Invalidate performance cache when tools change
+    case GenServer.whereis(PerformanceCache) do
+      nil -> :ok
+      _pid -> PerformanceCache.invalidate(:tools_with_summaries)
+    end
+
     {:noreply, state}
   end
 

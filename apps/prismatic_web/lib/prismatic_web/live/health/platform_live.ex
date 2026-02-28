@@ -37,11 +37,11 @@ defmodule PrismaticWeb.Health.PlatformLive do
 
   use PrismaticWeb, :live_view
 
-  require Logger
-
-  alias PrismaticHealth.PlatformCoordinator
   alias Phoenix.LiveView.AsyncResult
   alias Phoenix.LiveView.Socket
+  alias PrismaticHealth.PlatformCoordinator
+
+  require Logger
 
   @refresh_interval 5_000
   @pubsub_topic "platform:health:updates"
@@ -119,9 +119,10 @@ defmodule PrismaticWeb.Health.PlatformLive do
   @impl true
   @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("refresh_health", _params, socket) do
-    socket = start_async(socket, :refresh_health, fn ->
-      fetch_platform_health()
-    end)
+    socket =
+      start_async(socket, :refresh_health, fn ->
+        fetch_platform_health()
+      end)
 
     {:noreply, socket}
   end
@@ -134,9 +135,10 @@ defmodule PrismaticWeb.Health.PlatformLive do
     socket = update(socket, :recovery_in_progress, &MapSet.put(&1, app_atom))
 
     # Start async recovery
-    socket = start_async(socket, {:recovery, app_atom}, fn ->
-      PlatformCoordinator.coordinate_recovery(app_atom, issue_atom)
-    end)
+    socket =
+      start_async(socket, {:recovery, app_atom}, fn ->
+        PlatformCoordinator.coordinate_recovery(app_atom, issue_atom)
+      end)
 
     socket = put_flash(socket, :info, "Starting recovery for #{app}...")
 
@@ -163,9 +165,10 @@ defmodule PrismaticWeb.Health.PlatformLive do
   @impl true
   @spec handle_info(term(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_info(:load_health_data, socket) do
-    socket = start_async(socket, :load_health, fn ->
-      fetch_platform_health()
-    end)
+    socket =
+      start_async(socket, :load_health, fn ->
+        fetch_platform_health()
+      end)
 
     {:noreply, socket}
   end
@@ -173,11 +176,15 @@ defmodule PrismaticWeb.Health.PlatformLive do
   def handle_info(:refresh_health_data, socket) do
     # Only refresh if no async operation is currently running
     case socket.assigns.platform_health do
-      %AsyncResult{loading: true} -> {:noreply, socket}
+      %AsyncResult{loading: true} ->
+        {:noreply, socket}
+
       _ ->
-        socket = start_async(socket, :refresh_health, fn ->
-          fetch_platform_health()
-        end)
+        socket =
+          start_async(socket, :refresh_health, fn ->
+            fetch_platform_health()
+          end)
+
         {:noreply, socket}
     end
   end
@@ -276,8 +283,7 @@ defmodule PrismaticWeb.Health.PlatformLive do
   @spec update_tier_health(Socket.t(), map()) :: Socket.t()
   defp update_tier_health(socket, health_data) do
     tier_health =
-      1..5
-      |> Enum.into(%{}, fn tier ->
+      Map.new(1..5, fn tier ->
         tier_key = :"tier_#{tier}"
         tier_data = Map.get(health_data, tier_key, %{})
         {tier, tier_data}
@@ -291,28 +297,36 @@ defmodule PrismaticWeb.Health.PlatformLive do
     alerts = []
 
     # Check Tier 1 critical failures
-    alerts = if health_data[:tier_1][:unhealthy] > 0 do
-      [%{
-        type: :critical,
-        tier: 1,
-        message: "#{health_data[:tier_1][:unhealthy]} critical infrastructure failures detected",
-        timestamp: DateTime.utc_now()
-      } | alerts]
-    else
-      alerts
-    end
+    alerts =
+      if health_data[:tier_1][:unhealthy] > 0 do
+        [
+          %{
+            type: :critical,
+            tier: 1,
+            message: "#{health_data[:tier_1][:unhealthy]} critical infrastructure failures detected",
+            timestamp: DateTime.utc_now()
+          }
+          | alerts
+        ]
+      else
+        alerts
+      end
 
     # Check overall platform score
-    alerts = if health_data[:overall_score] < 0.8 do
-      [%{
-        type: :warning,
-        tier: :all,
-        message: "Platform health score below threshold: #{Float.round(health_data[:overall_score], 2)}",
-        timestamp: DateTime.utc_now()
-      } | alerts]
-    else
-      alerts
-    end
+    alerts =
+      if health_data[:overall_score] < 0.8 do
+        [
+          %{
+            type: :warning,
+            tier: :all,
+            message: "Platform health score below threshold: #{Float.round(health_data[:overall_score], 2)}",
+            timestamp: DateTime.utc_now()
+          }
+          | alerts
+        ]
+      else
+        alerts
+      end
 
     assign(socket, :critical_alerts, alerts)
   end
@@ -354,11 +368,8 @@ defmodule PrismaticWeb.Health.PlatformLive do
   end
 
   @spec calculate_tier_health_status(map()) :: atom()
-  def calculate_tier_health_status(%{unhealthy: unhealthy, degraded: _degraded})
-      when unhealthy > 0, do: :unhealthy
-  def calculate_tier_health_status(%{degraded: degraded})
-      when degraded > 0, do: :degraded
-  def calculate_tier_health_status(%{healthy: healthy, total: total})
-      when healthy == total and total > 0, do: :healthy
+  def calculate_tier_health_status(%{unhealthy: unhealthy, degraded: _degraded}) when unhealthy > 0, do: :unhealthy
+  def calculate_tier_health_status(%{degraded: degraded}) when degraded > 0, do: :degraded
+  def calculate_tier_health_status(%{healthy: healthy, total: total}) when healthy == total and total > 0, do: :healthy
   def calculate_tier_health_status(_), do: :unknown
 end

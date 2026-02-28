@@ -136,7 +136,9 @@ defmodule Prismatic.GitLab.CommitAnalyzerTest do
 
   describe "breaking_change?/1" do
     test "detects BREAKING CHANGE footer" do
-      assert CommitAnalyzer.breaking_change?("feat: new API\n\nBREAKING CHANGE: removed old endpoint")
+      assert CommitAnalyzer.breaking_change?(
+               "feat: new API\n\nBREAKING CHANGE: removed old endpoint"
+             )
     end
 
     test "detects ! in type" do

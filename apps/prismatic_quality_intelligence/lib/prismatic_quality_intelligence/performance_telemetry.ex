@@ -321,11 +321,10 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
     # Get memory from 5 minutes ago
     five_minutes_ago = System.system_time(:millisecond) - 300_000
 
-    previous_metrics = :ets.select(:performance_metrics, [
-      {{{:system_metrics, :"$1"}, :"$2"},
-       [{:>, :"$1", five_minutes_ago}],
-       [:"$2"]}
-    ])
+    previous_metrics =
+      :ets.select(:performance_metrics, [
+        {{{:system_metrics, :"$1"}, :"$2"}, [{:>, :"$1", five_minutes_ago}], [:"$2"]}
+      ])
 
     if length(previous_metrics) > 0 do
       oldest_memory = List.first(previous_metrics) |> Map.get(:memory) |> Map.get(:total)
@@ -333,7 +332,9 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
       growth_mb = div(memory_growth, 1024 * 1024)
 
       if growth_mb > 50 do
-        Logger.warning("[PerformanceTelemetry] Potential memory leak detected: #{growth_mb}MB growth in 5 minutes")
+        Logger.warning(
+          "[PerformanceTelemetry] Potential memory leak detected: #{growth_mb}MB growth in 5 minutes"
+        )
 
         :telemetry.execute(
           [:prismatic_quality, :performance, :memory_leak_detected],
@@ -350,10 +351,9 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
 
     # Clear old heatmap data (older than 1 hour)
     one_hour_ago = timestamp - 3_600_000
+
     :ets.select_delete(:performance_heatmap, [
-      {{{:"$1", :"$2"}, :"$3"},
-       [{:<, :"$2", one_hour_ago}],
-       [true]}
+      {{{:"$1", :"$2"}, :"$3"}, [{:<, :"$2", one_hour_ago}], [true]}
     ])
 
     # Generate current heatmap snapshot
@@ -386,7 +386,12 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
     update_running_statistics(event, measurements, metadata)
   end
 
-  defp handle_phoenix_telemetry([:phoenix, :router, :dispatch, :stop], measurements, metadata, _config) do
+  defp handle_phoenix_telemetry(
+         [:phoenix, :router, :dispatch, :stop],
+         measurements,
+         metadata,
+         _config
+       ) do
     duration_ms = System.convert_time_unit(measurements.duration, :native, :millisecond)
 
     record_page_load(metadata.route, duration_ms, %{
@@ -395,7 +400,12 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
     })
   end
 
-  defp handle_phoenix_telemetry([:phoenix_live_view, :mount, :stop], measurements, metadata, _config) do
+  defp handle_phoenix_telemetry(
+         [:phoenix_live_view, :mount, :stop],
+         measurements,
+         metadata,
+         _config
+       ) do
     duration_ms = System.convert_time_unit(measurements.duration, :native, :millisecond)
 
     record_liveview_mount(metadata.socket.view, duration_ms, %{
@@ -515,15 +525,14 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
   defp get_violation_stats(time_window) do
     cutoff_time = get_time_window_cutoff(time_window)
 
-    violations = :ets.select(:violation_history, [
-      {{{:"$1", :"$2"}, :"$3"},
-       [{:>, :"$2", cutoff_time}],
-       [:"$3"]}
-    ])
+    violations =
+      :ets.select(:violation_history, [
+        {{{:"$1", :"$2"}, :"$3"}, [{:>, :"$2", cutoff_time}], [:"$3"]}
+      ])
 
     %{
       total_violations: length(violations),
-      violation_types: violations |> Enum.group_by(&(&1.type)) |> Map.keys(),
+      violation_types: violations |> Enum.group_by(& &1.type) |> Map.keys(),
       most_frequent: get_most_frequent_violation(violations)
     }
   end
@@ -550,25 +559,26 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
     # Generate heatmap data for page loads
     cutoff_time = get_time_window_cutoff(time_window)
 
-    events = :ets.select(:performance_metrics, [
-      {{{[:prismatic_quality, :performance, :page_load], :"$1"}, :"$2"},
-       [{:>, :"$1", cutoff_time}],
-       [:"$2"]}
-    ])
+    events =
+      :ets.select(:performance_metrics, [
+        {{{[:prismatic_quality, :performance, :page_load], :"$1"}, :"$2"},
+         [{:>, :"$1", cutoff_time}], [:"$2"]}
+      ])
 
-    route_data = events
-    |> Enum.group_by(&(&1.metadata.route))
-    |> Enum.map(fn {route, events} ->
-      durations = Enum.map(events, &(&1.measurements.duration))
+    route_data =
+      events
+      |> Enum.group_by(& &1.metadata.route)
+      |> Enum.map(fn {route, events} ->
+        durations = Enum.map(events, & &1.measurements.duration)
 
-      %{
-        route: route,
-        count: length(events),
-        average: Enum.sum(durations) / length(durations),
-        min: Enum.min(durations),
-        max: Enum.max(durations)
-      }
-    end)
+        %{
+          route: route,
+          count: length(events),
+          average: Enum.sum(durations) / length(durations),
+          min: Enum.min(durations),
+          max: Enum.max(durations)
+        }
+      end)
 
     %{
       component: :page_load,
@@ -582,25 +592,26 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
     # Similar to page load heatmap but for LiveView mounts
     cutoff_time = get_time_window_cutoff(time_window)
 
-    events = :ets.select(:performance_metrics, [
-      {{{[:prismatic_quality, :performance, :liveview_mount], :"$1"}, :"$2"},
-       [{:>, :"$1", cutoff_time}],
-       [:"$2"]}
-    ])
+    events =
+      :ets.select(:performance_metrics, [
+        {{{[:prismatic_quality, :performance, :liveview_mount], :"$1"}, :"$2"},
+         [{:>, :"$1", cutoff_time}], [:"$2"]}
+      ])
 
-    view_data = events
-    |> Enum.group_by(&(&1.metadata.view))
-    |> Enum.map(fn {view, events} ->
-      durations = Enum.map(events, &(&1.measurements.duration))
+    view_data =
+      events
+      |> Enum.group_by(& &1.metadata.view)
+      |> Enum.map(fn {view, events} ->
+        durations = Enum.map(events, & &1.measurements.duration)
 
-      %{
-        view: view,
-        count: length(events),
-        average: Enum.sum(durations) / length(durations),
-        min: Enum.min(durations),
-        max: Enum.max(durations)
-      }
-    end)
+        %{
+          view: view,
+          count: length(events),
+          average: Enum.sum(durations) / length(durations),
+          min: Enum.min(durations),
+          max: Enum.max(durations)
+        }
+      end)
 
     %{
       component: :liveview,
@@ -614,27 +625,28 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
     # API endpoint performance heatmap
     cutoff_time = get_time_window_cutoff(time_window)
 
-    events = :ets.select(:performance_metrics, [
-      {{{[:prismatic_quality, :performance, :api_request], :"$1"}, :"$2"},
-       [{:>, :"$1", cutoff_time}],
-       [:"$2"]}
-    ])
+    events =
+      :ets.select(:performance_metrics, [
+        {{{[:prismatic_quality, :performance, :api_request], :"$1"}, :"$2"},
+         [{:>, :"$1", cutoff_time}], [:"$2"]}
+      ])
 
-    endpoint_data = events
-    |> Enum.group_by(&(&1.metadata.endpoint))
-    |> Enum.map(fn {endpoint, events} ->
-      durations = Enum.map(events, &(&1.measurements.duration))
-      status_codes = Enum.map(events, &(&1.measurements.status_code))
+    endpoint_data =
+      events
+      |> Enum.group_by(& &1.metadata.endpoint)
+      |> Enum.map(fn {endpoint, events} ->
+        durations = Enum.map(events, & &1.measurements.duration)
+        status_codes = Enum.map(events, & &1.measurements.status_code)
 
-      %{
-        endpoint: endpoint,
-        count: length(events),
-        average: Enum.sum(durations) / length(durations),
-        min: Enum.min(durations),
-        max: Enum.max(durations),
-        error_rate: calculate_error_rate(status_codes)
-      }
-    end)
+        %{
+          endpoint: endpoint,
+          count: length(events),
+          average: Enum.sum(durations) / length(durations),
+          min: Enum.min(durations),
+          max: Enum.max(durations),
+          error_rate: calculate_error_rate(status_codes)
+        }
+      end)
 
     %{
       component: :api,
@@ -648,27 +660,28 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
     # OSINT tool execution performance heatmap
     cutoff_time = get_time_window_cutoff(time_window)
 
-    events = :ets.select(:performance_metrics, [
-      {{{[:prismatic_quality, :performance, :osint_execution], :"$1"}, :"$2"},
-       [{:>, :"$1", cutoff_time}],
-       [:"$2"]}
-    ])
+    events =
+      :ets.select(:performance_metrics, [
+        {{{[:prismatic_quality, :performance, :osint_execution], :"$1"}, :"$2"},
+         [{:>, :"$1", cutoff_time}], [:"$2"]}
+      ])
 
-    tool_data = events
-    |> Enum.group_by(&(&1.metadata.tool))
-    |> Enum.map(fn {tool, events} ->
-      durations = Enum.map(events, &(&1.measurements.duration))
-      statuses = Enum.map(events, &(&1.metadata.status))
+    tool_data =
+      events
+      |> Enum.group_by(& &1.metadata.tool)
+      |> Enum.map(fn {tool, events} ->
+        durations = Enum.map(events, & &1.measurements.duration)
+        statuses = Enum.map(events, & &1.metadata.status)
 
-      %{
-        tool: tool,
-        count: length(events),
-        average: Enum.sum(durations) / length(durations),
-        min: Enum.min(durations),
-        max: Enum.max(durations),
-        success_rate: calculate_success_rate(statuses)
-      }
-    end)
+        %{
+          tool: tool,
+          count: length(events),
+          average: Enum.sum(durations) / length(durations),
+          min: Enum.min(durations),
+          max: Enum.max(durations),
+          success_rate: calculate_success_rate(statuses)
+        }
+      end)
 
     %{
       component: :osint,
@@ -682,25 +695,26 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
     # Database query performance heatmap
     cutoff_time = get_time_window_cutoff(time_window)
 
-    events = :ets.select(:performance_metrics, [
-      {{{[:prismatic_quality, :performance, :database_query], :"$1"}, :"$2"},
-       [{:>, :"$1", cutoff_time}],
-       [:"$2"]}
-    ])
+    events =
+      :ets.select(:performance_metrics, [
+        {{{[:prismatic_quality, :performance, :database_query], :"$1"}, :"$2"},
+         [{:>, :"$1", cutoff_time}], [:"$2"]}
+      ])
 
-    table_data = events
-    |> Enum.group_by(&(&1.metadata.table))
-    |> Enum.map(fn {table, events} ->
-      durations = Enum.map(events, &(&1.measurements.duration))
+    table_data =
+      events
+      |> Enum.group_by(& &1.metadata.table)
+      |> Enum.map(fn {table, events} ->
+        durations = Enum.map(events, & &1.measurements.duration)
 
-      %{
-        table: table,
-        count: length(events),
-        average: Enum.sum(durations) / length(durations),
-        min: Enum.min(durations),
-        max: Enum.max(durations)
-      }
-    end)
+        %{
+          table: table,
+          count: length(events),
+          average: Enum.sum(durations) / length(durations),
+          min: Enum.min(durations),
+          max: Enum.max(durations)
+        }
+      end)
 
     %{
       component: :database,
@@ -736,7 +750,8 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
           _ -> :unknown
         end
 
-      _ -> :unknown
+      _ ->
+        :unknown
     end
   end
 
@@ -771,7 +786,7 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
 
   defp get_most_frequent_violation(violations) do
     violations
-    |> Enum.group_by(&(&1.type))
+    |> Enum.group_by(& &1.type)
     |> Enum.max_by(fn {_type, violations} -> length(violations) end, fn -> {nil, []} end)
     |> case do
       {nil, []} -> nil

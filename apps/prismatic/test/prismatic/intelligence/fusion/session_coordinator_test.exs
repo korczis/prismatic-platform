@@ -75,9 +75,12 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
       invalid_params = %{target_entity: "test@example.com"}
 
       {:error, reason} = SessionCoordinator.create_session(invalid_params)
-      assert reason in [{:missing_required_field, :entity_type},
-                       {:missing_required_field, :user_id},
-                       {:missing_required_field, :workflow_type}]
+
+      assert reason in [
+               {:missing_required_field, :entity_type},
+               {:missing_required_field, :user_id},
+               {:missing_required_field, :workflow_type}
+             ]
     end
 
     test "rejects session creation with invalid entity type" do
@@ -104,12 +107,15 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
 
     test "updates session state correctly", %{session_id: session_id} do
       # Transition to OSINT collection phase
-      {:ok, updated_session} = SessionCoordinator.update_session_state(
-        session_id, :osint_collection, %{
-          active_tools: ["email-intelligence", "osint-engines"],
-          progress: 0.25
-        }
-      )
+      {:ok, updated_session} =
+        SessionCoordinator.update_session_state(
+          session_id,
+          :osint_collection,
+          %{
+            active_tools: ["email-intelligence", "osint-engines"],
+            progress: 0.25
+          }
+        )
 
       assert updated_session.workflow_state.current_phase == :osint_collection
       assert updated_session.workflow_state.progress == 0.25
@@ -124,9 +130,12 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
 
     test "handles invalid state transitions", %{session_id: session_id} do
       # Try to jump to completion without intermediate steps
-      {:error, :invalid_state_transition} = SessionCoordinator.update_session_state(
-        session_id, :completed, %{}
-      )
+      {:error, :invalid_state_transition} =
+        SessionCoordinator.update_session_state(
+          session_id,
+          :completed,
+          %{}
+        )
 
       # Session should remain in initialized state
       {:ok, session} = SessionCoordinator.get_session(session_id)
@@ -142,7 +151,8 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
 
       {:ok, updated_session} = SessionCoordinator.update_session_metadata(session_id, metadata)
 
-      assert updated_session.workflow_state.current_phase == :initialized  # Unchanged
+      # Unchanged
+      assert updated_session.workflow_state.current_phase == :initialized
       assert updated_session.workflow_state.metadata.custom_field == "test_value"
       assert updated_session.workflow_state.metadata.numeric_field == 42
     end
@@ -159,17 +169,24 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
     test "returns error when trying to update non-existent session" do
       non_existent_id = "fusion_session_nonexistent_123"
 
-      {:error, :session_not_found} = SessionCoordinator.update_session_state(
-        non_existent_id, :osint_collection, %{}
-      )
+      {:error, :session_not_found} =
+        SessionCoordinator.update_session_state(
+          non_existent_id,
+          :osint_collection,
+          %{}
+        )
 
-      {:error, :session_not_found} = SessionCoordinator.update_session_metadata(
-        non_existent_id, %{}
-      )
+      {:error, :session_not_found} =
+        SessionCoordinator.update_session_metadata(
+          non_existent_id,
+          %{}
+        )
 
-      {:error, :session_not_found} = SessionCoordinator.terminate_session(
-        non_existent_id, :cleanup
-      )
+      {:error, :session_not_found} =
+        SessionCoordinator.terminate_session(
+          non_existent_id,
+          :cleanup
+        )
     end
   end
 
@@ -179,11 +196,16 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
 
       Enum.reduce(states, :initialized, fn target_state, current_state ->
         if target_state != current_state do
-          {:ok, session} = SessionCoordinator.update_session_state(
-            session_id, target_state, %{timestamp: DateTime.utc_now()}
-          )
+          {:ok, session} =
+            SessionCoordinator.update_session_state(
+              session_id,
+              target_state,
+              %{timestamp: DateTime.utc_now()}
+            )
+
           assert session.workflow_state.current_phase == target_state
         end
+
         target_state
       end)
 
@@ -198,9 +220,12 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
       {:ok, _} = SessionCoordinator.update_session_state(session_id, :osint_collection, %{})
 
       # Invalid transition: osint_collection → completed (skip intermediate steps)
-      {:error, :invalid_state_transition} = SessionCoordinator.update_session_state(
-        session_id, :completed, %{}
-      )
+      {:error, :invalid_state_transition} =
+        SessionCoordinator.update_session_state(
+          session_id,
+          :completed,
+          %{}
+        )
 
       # Session should still be in osint_collection
       {:ok, session} = SessionCoordinator.get_session(session_id)
@@ -209,21 +234,24 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
 
     test "tracks state history with metadata", %{session_id: session_id} do
       # First transition
-      {:ok, _} = SessionCoordinator.update_session_state(session_id, :osint_collection, %{
-        tools_count: 3,
-        start_time: DateTime.utc_now()
-      })
+      {:ok, _} =
+        SessionCoordinator.update_session_state(session_id, :osint_collection, %{
+          tools_count: 3,
+          start_time: DateTime.utc_now()
+        })
 
       # Second transition
-      {:ok, _} = SessionCoordinator.update_session_state(session_id, :dd_processing, %{
-        entities_created: 1,
-        processing_time: 2500
-      })
+      {:ok, _} =
+        SessionCoordinator.update_session_state(session_id, :dd_processing, %{
+          entities_created: 1,
+          processing_time: 2500
+        })
 
       {:ok, session} = SessionCoordinator.get_session(session_id)
       history = session.workflow_state.state_history
 
-      assert length(history) == 3  # initialized + 2 transitions
+      # initialized + 2 transitions
+      assert length(history) == 3
 
       # History should be in reverse chronological order (newest first)
       [current, previous, initial] = history
@@ -253,18 +281,22 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
       {:ok, _} = SessionCoordinator.update_session_state(session_id, :osint_collection, %{})
 
       # Transition to error recovery
-      {:ok, session} = SessionCoordinator.update_session_state(session_id, :error_recovery, %{
-        error_type: :tool_failure,
-        recovery_attempt: 1
-      })
+      {:ok, session} =
+        SessionCoordinator.update_session_state(session_id, :error_recovery, %{
+          error_type: :tool_failure,
+          recovery_attempt: 1
+        })
 
       assert session.workflow_state.current_phase == :error_recovery
       assert session.workflow_state.progress == 0.1
 
       # Can transition back to previous working state
-      {:ok, recovered_session} = SessionCoordinator.update_session_state(
-        session_id, :osint_collection, %{recovery_complete: true}
-      )
+      {:ok, recovered_session} =
+        SessionCoordinator.update_session_state(
+          session_id,
+          :osint_collection,
+          %{recovery_complete: true}
+        )
 
       assert recovered_session.workflow_state.current_phase == :osint_collection
     end
@@ -277,9 +309,12 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
       {:ok, _} = SessionCoordinator.update_session_state(session_id, :completed, %{})
 
       # Should not be able to transition away from completed
-      {:error, :invalid_state_transition} = SessionCoordinator.update_session_state(
-        session_id, :osint_collection, %{}
-      )
+      {:error, :invalid_state_transition} =
+        SessionCoordinator.update_session_state(
+          session_id,
+          :osint_collection,
+          %{}
+        )
 
       {:ok, session} = SessionCoordinator.get_session(session_id)
       assert session.workflow_state.current_phase == :completed
@@ -298,16 +333,20 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
       %{session_topic: topic, global_topic: global_topic}
     end
 
-    test "publishes session events on state changes", %{session_id: session_id, session_topic: topic} do
+    test "publishes session events on state changes", %{
+      session_id: session_id,
+      session_topic: topic
+    } do
       SessionCoordinator.update_session_state(session_id, :osint_collection, %{
         transition_metadata: "test_value"
       })
 
       assert_receive %Phoenix.Socket.Broadcast{
-        topic: ^topic,
-        event: "state_changed",
-        payload: payload
-      }, 1000
+                       topic: ^topic,
+                       event: "state_changed",
+                       payload: payload
+                     },
+                     1000
 
       assert payload.new_state == :osint_collection
       assert payload.previous_state == :initialized
@@ -320,10 +359,11 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
       SessionCoordinator.update_session_state(session_id, :osint_collection, %{})
 
       assert_receive %Phoenix.Socket.Broadcast{
-        topic: ^topic,
-        event: "state_changed",
-        payload: payload
-      }, 1000
+                       topic: ^topic,
+                       event: "state_changed",
+                       payload: payload
+                     },
+                     1000
 
       assert payload.session_id == session_id
     end
@@ -403,23 +443,26 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
       non_existent_session = "fusion_session_nonexistent_#{System.unique_integer()}"
 
       # Should not crash or cause issues
-      :ok = SessionCoordinator.handle_osint_event(%{
-        event_type: "osint_collection_complete",
-        session_id: non_existent_session,
-        findings: []
-      })
+      :ok =
+        SessionCoordinator.handle_osint_event(%{
+          event_type: "osint_collection_complete",
+          session_id: non_existent_session,
+          findings: []
+        })
 
-      :ok = SessionCoordinator.handle_dd_event(%{
-        event_type: "dd_entity_created",
-        session_id: non_existent_session,
-        entity: %{}
-      })
+      :ok =
+        SessionCoordinator.handle_dd_event(%{
+          event_type: "dd_entity_created",
+          session_id: non_existent_session,
+          entity: %{}
+        })
 
-      :ok = SessionCoordinator.handle_academy_event(%{
-        event_type: "academy_case_generated",
-        session_id: non_existent_session,
-        case_info: %{}
-      })
+      :ok =
+        SessionCoordinator.handle_academy_event(%{
+          event_type: "academy_case_generated",
+          session_id: non_existent_session,
+          case_info: %{}
+        })
     end
   end
 
@@ -437,7 +480,8 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
 
       {:ok, session} = SessionCoordinator.get_session(session_id)
       assert session.workflow_state.retry_count == 1
-      assert session.workflow_state.current_phase == :osint_collection  # Stay in same phase
+      # Stay in same phase
+      assert session.workflow_state.current_phase == :osint_collection
 
       # Verify error was recorded
       assert is_map(session.workflow_state.metadata.last_error)
@@ -457,6 +501,7 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
             message: "Timeout on attempt #{attempt}"
           }
         }
+
         SessionCoordinator.handle_osint_error(error_event)
 
         {:ok, session} = SessionCoordinator.get_session(session_id)
@@ -517,18 +562,20 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
   describe "concurrent session management" do
     test "handles multiple concurrent sessions" do
       # Create multiple sessions concurrently
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          params = %{
-            target_entity: "concurrent_#{i}@example.com",
-            entity_type: :email,
-            user_id: "concurrent_user_#{i}",
-            workflow_type: :comprehensive_investigation
-          }
-          {:ok, session_id} = SessionCoordinator.create_session(params)
-          session_id
-        end)
-      end
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            params = %{
+              target_entity: "concurrent_#{i}@example.com",
+              entity_type: :email,
+              user_id: "concurrent_user_#{i}",
+              workflow_type: :comprehensive_investigation
+            }
+
+            {:ok, session_id} = SessionCoordinator.create_session(params)
+            session_id
+          end)
+        end
 
       session_ids = Task.await_many(tasks, 10_000)
 
@@ -538,9 +585,12 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
 
       # Verify all sessions are active
       active_sessions = SessionCoordinator.list_active_sessions()
-      concurrent_sessions = Enum.filter(active_sessions, fn session ->
-        String.starts_with?(session.user_id, "concurrent_user_")
-      end)
+
+      concurrent_sessions =
+        Enum.filter(active_sessions, fn session ->
+          String.starts_with?(session.user_id, "concurrent_user_")
+        end)
+
       assert length(concurrent_sessions) == 10
 
       # Cleanup
@@ -551,17 +601,19 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
 
     test "prevents session_id collisions" do
       # Create many sessions rapidly to test ID generation
-      tasks = for i <- 1..50 do
-        Task.async(fn ->
-          params = %{
-            target_entity: "collision_test_#{i}@example.com",
-            entity_type: :email,
-            user_id: "collision_user_#{i}",
-            workflow_type: :comprehensive_investigation
-          }
-          SessionCoordinator.create_session(params)
-        end)
-      end
+      tasks =
+        for i <- 1..50 do
+          Task.async(fn ->
+            params = %{
+              target_entity: "collision_test_#{i}@example.com",
+              entity_type: :email,
+              user_id: "collision_user_#{i}",
+              workflow_type: :comprehensive_investigation
+            }
+
+            SessionCoordinator.create_session(params)
+          end)
+        end
 
       results = Task.await_many(tasks, 15_000)
       session_ids = Enum.map(results, fn {:ok, id} -> id end)
@@ -595,19 +647,21 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
       {:ok, session_id2} = SessionCoordinator.create_session(params2)
 
       # Update sessions concurrently with different states
-      task1 = Task.async(fn ->
-        SessionCoordinator.update_session_state(session_id1, :osint_collection, %{
-          metadata: "session1_data",
-          progress: 0.3
-        })
-      end)
+      task1 =
+        Task.async(fn ->
+          SessionCoordinator.update_session_state(session_id1, :osint_collection, %{
+            metadata: "session1_data",
+            progress: 0.3
+          })
+        end)
 
-      task2 = Task.async(fn ->
-        SessionCoordinator.update_session_state(session_id2, :dd_processing, %{
-          metadata: "session2_data",
-          progress: 0.7
-        })
-      end)
+      task2 =
+        Task.async(fn ->
+          SessionCoordinator.update_session_state(session_id2, :dd_processing, %{
+            metadata: "session2_data",
+            progress: 0.7
+          })
+        end)
 
       {:ok, updated_session1} = Task.await(task1, 5_000)
       {:ok, updated_session2} = Task.await(task2, 5_000)
@@ -661,10 +715,11 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
       SessionCoordinator.add_evidence_to_session(session_id, evidence)
 
       assert_receive %Phoenix.Socket.Broadcast{
-        topic: ^topic,
-        event: "evidence_recorded",
-        payload: payload
-      }, 1000
+                       topic: ^topic,
+                       event: "evidence_recorded",
+                       payload: payload
+                     },
+                     1000
 
       assert payload.type == "social_profile"
       assert payload.confidence == 0.7
@@ -677,7 +732,8 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
       {:ok, stats} = SessionCoordinator.get_system_stats()
 
       assert is_integer(stats.active_sessions)
-      assert stats.active_sessions >= 1  # At least our test session
+      # At least our test session
+      assert stats.active_sessions >= 1
 
       assert is_integer(stats.memory_usage)
       assert stats.memory_usage > 0
@@ -774,7 +830,8 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
       :ok = SessionCoordinator.start_osint_phase(session_id, osint_params)
 
       # Should transition to osint_collection phase
-      :timer.sleep(100)  # Give it time to update
+      # Give it time to update
+      :timer.sleep(100)
       {:ok, session} = SessionCoordinator.get_session(session_id)
       assert session.workflow_state.current_phase == :osint_collection
       assert is_map(session.workflow_state.metadata.osint_params)

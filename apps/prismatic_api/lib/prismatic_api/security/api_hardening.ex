@@ -41,10 +41,14 @@ defmodule PrismaticApi.Security.ApiHardening do
 
   # API Security Configuration
   @default_rate_limits %{
-    get: %{requests: 1000, window: 3600},      # 1000/hour for GET
-    post: %{requests: 100, window: 3600},      # 100/hour for POST
-    put: %{requests: 50, window: 3600},        # 50/hour for PUT
-    delete: %{requests: 10, window: 3600}      # 10/hour for DELETE
+    # 1000/hour for GET
+    get: %{requests: 1000, window: 3600},
+    # 100/hour for POST
+    post: %{requests: 100, window: 3600},
+    # 50/hour for PUT
+    put: %{requests: 50, window: 3600},
+    # 10/hour for DELETE
+    delete: %{requests: 10, window: 3600}
   }
 
   @security_headers %{
@@ -161,16 +165,18 @@ defmodule PrismaticApi.Security.ApiHardening do
     method = String.downcase(conn.method)
 
     # Safe HTTP method atom conversion with whitelist
-    method_atom = case method do
-      "get" -> :get
-      "post" -> :post
-      "put" -> :put
-      "patch" -> :patch
-      "delete" -> :delete
-      "head" -> :head
-      "options" -> :options
-      _ -> :get  # Default fallback
-    end
+    method_atom =
+      case method do
+        "get" -> :get
+        "post" -> :post
+        "put" -> :put
+        "patch" -> :patch
+        "delete" -> :delete
+        "head" -> :head
+        "options" -> :options
+        # Default fallback
+        _ -> :get
+      end
 
     limit_config = Map.get(rate_limits, method_atom, rate_limits.get)
 
@@ -190,11 +196,14 @@ defmodule PrismaticApi.Security.ApiHardening do
 
         conn
         |> put_resp_header("retry-after", "3600")
-        |> send_resp(429, Jason.encode!(%{
-          error: "rate_limit_exceeded",
-          message: "Rate limit exceeded for #{method} requests",
-          retry_after: 3600
-        }))
+        |> send_resp(
+          429,
+          Jason.encode!(%{
+            error: "rate_limit_exceeded",
+            message: "Rate limit exceeded for #{method} requests",
+            retry_after: 3600
+          })
+        )
         |> halt()
     end
   end
@@ -251,7 +260,8 @@ defmodule PrismaticApi.Security.ApiHardening do
   end
 
   defp validate_request_size(conn, opts) do
-    max_size = Keyword.get(opts, :max_body_size, 1_048_576) # 1MB default
+    # 1MB default
+    max_size = Keyword.get(opts, :max_body_size, 1_048_576)
 
     case get_req_header(conn, "content-length") do
       [size_str | _] ->
@@ -262,16 +272,18 @@ defmodule PrismaticApi.Security.ApiHardening do
         end
 
       [] ->
-        :ok # Allow requests without content-length
+        # Allow requests without content-length
+        :ok
     end
   end
 
   defp validate_headers(conn, opts) do
     required_headers = Keyword.get(opts, :required_headers, [])
 
-    missing_headers = Enum.filter(required_headers, fn header ->
-      get_req_header(conn, header) == []
-    end)
+    missing_headers =
+      Enum.filter(required_headers, fn header ->
+        get_req_header(conn, header) == []
+      end)
 
     if Enum.empty?(missing_headers) do
       :ok
@@ -303,12 +315,14 @@ defmodule PrismaticApi.Security.ApiHardening do
   end
 
   defp sanitize_params(params) when is_map(params) do
-    sanitized = Enum.reduce(params, %{}, fn {key, value}, acc ->
-      case sanitize_param_value(value) do
-        {:ok, sanitized_value} -> Map.put(acc, key, sanitized_value)
-        {:error, _} -> acc # Skip invalid parameters
-      end
-    end)
+    sanitized =
+      Enum.reduce(params, %{}, fn {key, value}, acc ->
+        case sanitize_param_value(value) do
+          {:ok, sanitized_value} -> Map.put(acc, key, sanitized_value)
+          # Skip invalid parameters
+          {:error, _} -> acc
+        end
+      end)
 
     {:ok, sanitized}
   end
@@ -322,13 +336,16 @@ defmodule PrismaticApi.Security.ApiHardening do
 
   defp sanitize_param_value(value) when is_number(value), do: {:ok, value}
   defp sanitize_param_value(value) when is_boolean(value), do: {:ok, value}
+
   defp sanitize_param_value(value) when is_list(value) do
-    sanitized = Enum.map(value, fn item ->
-      case sanitize_param_value(item) do
-        {:ok, sanitized_item} -> sanitized_item
-        {:error, _} -> nil
-      end
-    end) |> Enum.filter(&(&1 != nil))
+    sanitized =
+      Enum.map(value, fn item ->
+        case sanitize_param_value(item) do
+          {:ok, sanitized_item} -> sanitized_item
+          {:error, _} -> nil
+        end
+      end)
+      |> Enum.filter(&(&1 != nil))
 
     {:ok, sanitized}
   end
@@ -403,7 +420,7 @@ defmodule PrismaticApi.Security.ApiHardening do
   defp log_api_access(conn) do
     processing_time = System.monotonic_time(:microsecond) - conn.assigns[:api_security_start]
 
-    Logger.info("API request completed", [
+    Logger.info("API request completed",
       method: conn.method,
       path: conn.request_path,
       status: conn.status,
@@ -411,7 +428,7 @@ defmodule PrismaticApi.Security.ApiHardening do
       user_id: conn.assigns[:current_user_id],
       ip: get_client_ip(conn),
       user_agent: get_user_agent(conn)
-    ])
+    )
 
     # Emit telemetry
     :telemetry.execute(
@@ -589,32 +606,39 @@ defmodule PrismaticApi.Security.ApiHardening do
   ## Error Response Functions
 
   defp send_auth_error(conn, reason) do
-    error_message = case reason do
-      :missing_authorization -> "Missing authorization header"
-      :invalid_jwt_token -> "Invalid JWT token"
-      :missing_api_key -> "Missing API key"
-      :invalid_api_key -> "Invalid API key"
-      :invalid_client_certificate -> "Invalid client certificate"
-      :token_revoked -> "Token has been revoked"
-      :insufficient_permissions -> "Insufficient permissions"
-      _ -> "Authentication failed"
-    end
+    error_message =
+      case reason do
+        :missing_authorization -> "Missing authorization header"
+        :invalid_jwt_token -> "Invalid JWT token"
+        :missing_api_key -> "Missing API key"
+        :invalid_api_key -> "Invalid API key"
+        :invalid_client_certificate -> "Invalid client certificate"
+        :token_revoked -> "Token has been revoked"
+        :insufficient_permissions -> "Insufficient permissions"
+        _ -> "Authentication failed"
+      end
 
     conn
     |> put_resp_content_type("application/json")
-    |> send_resp(401, Jason.encode!(%{
-      error: "unauthorized",
-      message: error_message
-    }))
+    |> send_resp(
+      401,
+      Jason.encode!(%{
+        error: "unauthorized",
+        message: error_message
+      })
+    )
   end
 
   defp send_validation_error(conn, errors) do
     conn
     |> put_resp_content_type("application/json")
-    |> send_resp(400, Jason.encode!(%{
-      error: "validation_failed",
-      message: "Request validation failed",
-      details: errors
-    }))
+    |> send_resp(
+      400,
+      Jason.encode!(%{
+        error: "validation_failed",
+        message: "Request validation failed",
+        details: errors
+      })
+    )
   end
 end

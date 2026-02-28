@@ -35,22 +35,23 @@ defmodule Mix.Tasks.AiOptimization do
 
   @impl Mix.Task
   def run(args) do
-    {opts, parsed_args, _} = OptionParser.parse(args,
-      switches: [
-        iterations: :integer,
-        model: :string,
-        duration: :integer,
-        threshold_ms: :integer,
-        verbose: :boolean
-      ],
-      aliases: [
-        i: :iterations,
-        m: :model,
-        d: :duration,
-        t: :threshold_ms,
-        v: :verbose
-      ]
-    )
+    {opts, parsed_args, _} =
+      OptionParser.parse(args,
+        switches: [
+          iterations: :integer,
+          model: :string,
+          duration: :integer,
+          threshold_ms: :integer,
+          verbose: :boolean
+        ],
+        aliases: [
+          i: :iterations,
+          m: :model,
+          d: :duration,
+          t: :threshold_ms,
+          v: :verbose
+        ]
+      )
 
     case parsed_args do
       ["status"] -> show_status(opts)
@@ -100,16 +101,18 @@ defmodule Mix.Tasks.AiOptimization do
       "Create a REST API endpoint for user authentication"
     ]
 
-    results = Enum.map(1..iterations, fn iteration ->
-      Mix.shell().info("🔄 Iteration #{iteration}/#{iterations}")
+    results =
+      Enum.map(1..iterations, fn iteration ->
+        Mix.shell().info("🔄 Iteration #{iteration}/#{iterations}")
 
-      iteration_results = Enum.map(test_prompts, fn prompt ->
-        run_single_benchmark(prompt, model, threshold_ms)
+        iteration_results =
+          Enum.map(test_prompts, fn prompt ->
+            run_single_benchmark(prompt, model, threshold_ms)
+          end)
+
+        display_iteration_results(iteration, iteration_results)
+        iteration_results
       end)
-
-      display_iteration_results(iteration, iteration_results)
-      iteration_results
-    end)
 
     display_benchmark_summary(results, threshold_ms)
   end
@@ -146,19 +149,20 @@ defmodule Mix.Tasks.AiOptimization do
       {"Cloud provider selection", &test_provider_selection/0}
     ]
 
-    results = Enum.map(tests, fn {description, test_func} ->
-      Mix.shell().info("🧪 Testing: #{description}")
+    results =
+      Enum.map(tests, fn {description, test_func} ->
+        Mix.shell().info("🧪 Testing: #{description}")
 
-      start_time = System.monotonic_time(:millisecond)
-      result = test_func.()
-      end_time = System.monotonic_time(:millisecond)
+        start_time = System.monotonic_time(:millisecond)
+        result = test_func.()
+        end_time = System.monotonic_time(:millisecond)
 
-      duration = end_time - start_time
-      status = if match?({:ok, _}, result), do: "✅ PASS", else: "❌ FAIL"
+        duration = end_time - start_time
+        status = if match?({:ok, _}, result), do: "✅ PASS", else: "❌ FAIL"
 
-      Mix.shell().info("   #{status} (#{duration}ms)")
-      {description, result, duration}
-    end)
+        Mix.shell().info("   #{status} (#{duration}ms)")
+        {description, result, duration}
+      end)
 
     display_failover_summary(results)
   end
@@ -248,6 +252,7 @@ defmodule Mix.Tasks.AiOptimization do
           case get_available_models() do
             {:ok, models} ->
               Mix.shell().info("  📚 Available models: #{Enum.join(models, ", ")}")
+
             {:error, reason} ->
               Mix.shell().info("  ⚠️  Could not list models: #{reason}")
           end
@@ -276,7 +281,10 @@ defmodule Mix.Tasks.AiOptimization do
           case module do
             PrismaticOllama.PerformanceOptimizer ->
               status = apply(PrismaticOllama.PerformanceOptimizer, :get_performance_status, [])
-              Mix.shell().info("    Cache: #{status.cache_size} entries, GPU: #{status.gpu_enabled}")
+
+              Mix.shell().info(
+                "    Cache: #{status.cache_size} entries, GPU: #{status.gpu_enabled}"
+              )
 
             PrismaticOllama.FailoverManager ->
               status = PrismaticOllama.FailoverManager.get_failover_status()
@@ -308,6 +316,7 @@ defmodule Mix.Tasks.AiOptimization do
       case get_available_models() do
         {:ok, models} ->
           Mix.shell().info("🤖 Available Models (#{length(models)})")
+
           Enum.each(models, fn model ->
             Mix.shell().info("  • #{model}")
           end)
@@ -322,37 +331,49 @@ defmodule Mix.Tasks.AiOptimization do
     start_time = System.monotonic_time(:millisecond)
 
     # Simulate AI request
-    result = case System.cmd("curl", [
-      "-X", "POST",
-      "http://localhost:11434/api/generate",
-      "-d", Jason.encode!(%{
-        model: model,
-        prompt: String.slice(prompt, 0, 50),  # Truncate for faster testing
-        stream: false
-      }),
-      "-H", "Content-Type: application/json",
-      "-s"  # Silent mode
-    ], stderr_to_stdout: true) do
-      {output, 0} ->
-        case Jason.decode(output) do
-          {:ok, %{"response" => _response}} -> :success
-          {:ok, %{"error" => error}} -> {:error, error}
-          {:error, _} -> {:error, "Invalid JSON response"}
-        end
+    result =
+      case System.cmd(
+             "curl",
+             [
+               "-X",
+               "POST",
+               "http://localhost:11434/api/generate",
+               "-d",
+               Jason.encode!(%{
+                 model: model,
+                 # Truncate for faster testing
+                 prompt: String.slice(prompt, 0, 50),
+                 stream: false
+               }),
+               "-H",
+               "Content-Type: application/json",
+               # Silent mode
+               "-s"
+             ],
+             stderr_to_stdout: true
+           ) do
+        {output, 0} ->
+          case Jason.decode(output) do
+            {:ok, %{"response" => _response}} -> :success
+            {:ok, %{"error" => error}} -> {:error, error}
+            {:error, _} -> {:error, "Invalid JSON response"}
+          end
 
-      {_output, _code} ->
-        {:error, "Request failed"}
-    end
+        {_output, _code} ->
+          {:error, "Request failed"}
+      end
 
     end_time = System.monotonic_time(:millisecond)
     latency = end_time - start_time
 
     within_threshold = latency <= threshold_ms
-    status = case {result, within_threshold} do
-      {:success, true} -> "✅"
-      {:success, false} -> "⚠️ "
-      _ -> "❌"
-    end
+
+    status =
+      case {result, within_threshold} do
+        {:success, true} -> "✅"
+        {:success, false} -> "⚠️ "
+        _ -> "❌"
+      end
 
     %{
       prompt: String.slice(prompt, 0, 30) <> "...",
@@ -366,14 +387,18 @@ defmodule Mix.Tasks.AiOptimization do
   defp display_iteration_results(_iteration, results) do
     successful = Enum.count(results, fn r -> r.result == :success end)
     within_threshold = Enum.count(results, fn r -> r.within_threshold end)
-    avg_latency = results
-                  |> Enum.map(& &1.latency)
-                  |> Enum.sum()
-                  |> div(length(results))
 
-    Mix.shell().info("  ✅ Success: #{successful}/#{length(results)} | " <>
-                     "⚡ Under threshold: #{within_threshold}/#{length(results)} | " <>
-                     "⏱️  Avg: #{avg_latency}ms")
+    avg_latency =
+      results
+      |> Enum.map(& &1.latency)
+      |> Enum.sum()
+      |> div(length(results))
+
+    Mix.shell().info(
+      "  ✅ Success: #{successful}/#{length(results)} | " <>
+        "⚡ Under threshold: #{within_threshold}/#{length(results)} | " <>
+        "⏱️  Avg: #{avg_latency}ms"
+    )
   end
 
   defp display_benchmark_summary(results, threshold_ms) do
@@ -401,7 +426,10 @@ defmodule Mix.Tasks.AiOptimization do
 
     if performance_rate < 80 do
       Mix.shell().info("")
-      Mix.shell().info("⚠️  Performance below target. Consider running: mix ai_optimization optimize")
+
+      Mix.shell().info(
+        "⚠️  Performance below target. Consider running: mix ai_optimization optimize"
+      )
     end
   end
 
@@ -434,17 +462,24 @@ defmodule Mix.Tasks.AiOptimization do
   end
 
   defp warm_up_single_model(model) do
-    case System.cmd("curl", [
-      "-X", "POST",
-      "http://localhost:11434/api/generate",
-      "-d", Jason.encode!(%{
-        model: model,
-        prompt: "Hello",
-        stream: false
-      }),
-      "-H", "Content-Type: application/json",
-      "-s"
-    ], stderr_to_stdout: true) do
+    case System.cmd(
+           "curl",
+           [
+             "-X",
+             "POST",
+             "http://localhost:11434/api/generate",
+             "-d",
+             Jason.encode!(%{
+               model: model,
+               prompt: "Hello",
+               stream: false
+             }),
+             "-H",
+             "Content-Type: application/json",
+             "-s"
+           ],
+           stderr_to_stdout: true
+         ) do
       {_output, 0} -> :ok
       _ -> {:error, :warmup_failed}
     end
@@ -480,18 +515,25 @@ defmodule Mix.Tasks.AiOptimization do
       display_monitoring_summary(stats)
     else
       # Simulate a monitoring check
-      receive do after 5000 -> :ok end  # Check every 5 seconds
+      # Check every 5 seconds
+      receive do
+      after
+        5000 -> :ok
+      end
 
       # In a real implementation, this would collect actual metrics
       updated_stats = %{
-        stats |
-        total_requests: stats.total_requests + 1,
-        successful_requests: stats.successful_requests + 1
+        stats
+        | total_requests: stats.total_requests + 1,
+          successful_requests: stats.successful_requests + 1
       }
 
       remaining = end_time - current_time
-      Mix.shell().info("📊 Monitoring... #{remaining}s remaining | " <>
-                       "Requests: #{updated_stats.total_requests}")
+
+      Mix.shell().info(
+        "📊 Monitoring... #{remaining}s remaining | " <>
+          "Requests: #{updated_stats.total_requests}"
+      )
 
       monitor_loop(end_time, updated_stats)
     end

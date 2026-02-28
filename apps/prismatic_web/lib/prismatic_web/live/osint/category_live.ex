@@ -30,7 +30,7 @@ defmodule PrismaticWeb.Osint.CategoryLive do
 
   require Logger
 
-  @compile {:no_warn_undefined, [PrismaticOsintCore.ToolRegistry]}
+  @compile {:no_warn_undefined, [ToolRegistry]}
 
   # Valid OSINT categories for SEO routing
   @valid_categories [:czech, :global, :sanctions, :eu, :uk, :us, :universal]
@@ -44,12 +44,7 @@ defmodule PrismaticWeb.Osint.CategoryLive do
         ArgumentError -> nil
       end
 
-    unless category in @valid_categories do
-      {:ok,
-       socket
-       |> put_flash(:error, "Category not found: #{category_str}")
-       |> push_navigate(to: ~p"/osint/tools")}
-    else
+    if category in @valid_categories do
       if connected?(socket) do
         # Subscribe to tool registry updates
         Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "osint:tool_registry")
@@ -71,6 +66,11 @@ defmodule PrismaticWeb.Osint.CategoryLive do
        |> load_category_stats()
        |> load_featured_tools()
        |> assign_seo_metadata()}
+    else
+      {:ok,
+       socket
+       |> put_flash(:error, "Category not found: #{category_str}")
+       |> push_navigate(to: ~p"/osint/tools")}
     end
   end
 
@@ -287,13 +287,14 @@ defmodule PrismaticWeb.Osint.CategoryLive do
         _ -> []
       end
 
-    (base_keywords ++ category_keywords) |> Enum.join(", ")
+    Enum.join(base_keywords ++ category_keywords, ", ")
   end
 
   defp build_structured_data(category, tools) do
     tool_list =
       tools
-      |> Enum.take(10)  # Limit for structured data
+      # Limit for structured data
+      |> Enum.take(10)
       |> Enum.map(fn tool ->
         %{
           "@type" => "SoftwareApplication",
@@ -303,7 +304,8 @@ defmodule PrismaticWeb.Osint.CategoryLive do
           "operatingSystem" => "Web",
           "offers" => %{
             "@type" => "Offer",
-            "price" => if(tool.requires_auth, do: "0", else: "0"),  # All free for now
+            # All free for now
+            "price" => if(tool.requires_auth, do: "0", else: "0"),
             "priceCurrency" => "USD"
           }
         }
@@ -338,13 +340,27 @@ defmodule PrismaticWeb.Osint.CategoryLive do
 
   defp format_category_name(category) do
     case category do
-      :czech -> "Czech Republic"
-      :global -> "Global"
-      :sanctions -> "Sanctions"
-      :eu -> "European Union"
-      :uk -> "United Kingdom"
-      :us -> "United States"
-      :universal -> "Universal"
+      :czech ->
+        "Czech Republic"
+
+      :global ->
+        "Global"
+
+      :sanctions ->
+        "Sanctions"
+
+      :eu ->
+        "European Union"
+
+      :uk ->
+        "United Kingdom"
+
+      :us ->
+        "United States"
+
+      :universal ->
+        "Universal"
+
       _ ->
         category
         |> Atom.to_string()

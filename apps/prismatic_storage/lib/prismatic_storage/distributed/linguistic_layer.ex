@@ -925,5 +925,4 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
     |> String.replace("Cluster is operating optimally", "Cluster funguje optimálně")
     |> String.replace("no immediate actions required", "nejsou nutné okamžité akce")
   end
-
 end

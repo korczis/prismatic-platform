@@ -1,22 +1,22 @@
 <!-- SEO Meta Tags and Structured Data -->
 <%= if assigns[:seo_data] do %>
-  <.live_title><%= @seo_data.title %></.live_title>
+  <.live_title>{@seo_data.title}</.live_title>
   <meta name="description" content={@seo_data.description} />
   <meta name="keywords" content={@seo_data.keywords} />
   <link rel="canonical" href={"https://prismatic-platform.com#{@seo_data.canonical_url}"} />
-
-  <!-- Open Graph -->
+  
+<!-- Open Graph -->
   <meta property="og:title" content={@seo_data.title} />
   <meta property="og:description" content={@seo_data.description} />
   <meta property="og:type" content="website" />
   <meta property="og:url" content={"https://prismatic-platform.com#{@seo_data.canonical_url}"} />
-
-  <!-- Twitter Card -->
+  
+<!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={@seo_data.title} />
   <meta name="twitter:description" content={@seo_data.description} />
-
-  <!-- JSON-LD Structured Data -->
+  
+<!-- JSON-LD Structured Data -->
   <script type="application/ld+json">
     <%= Phoenix.HTML.raw(Jason.encode!(@seo_data.structured_data)) %>
   </script>
@@ -66,8 +66,8 @@
       <% end %>
     </div>
   </div>
-
-  <!-- Category Navigation -->
+  
+<!-- Category Navigation -->
   <%= if not @loading and length(@categories) > 0 do %>
     <div class="mb-8">
       <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Browse by Category</h2>
@@ -80,30 +80,46 @@
             <div class="text-center">
               <div class="text-2xl mb-2">
                 <%= case category do %>
-                  <% :czech -> %> 🇨🇿
-                  <% :global -> %> 🌍
-                  <% :sanctions -> %> ⚖️
-                  <% :eu -> %> 🇪🇺
-                  <% :uk -> %> 🇬🇧
-                  <% :us -> %> 🇺🇸
-                  <% :universal -> %> 🌐
-                  <% _ -> %> 🔍
+                  <% :czech -> %>
+                    🇨🇿
+                  <% :global -> %>
+                    🌍
+                  <% :sanctions -> %>
+                    ⚖️
+                  <% :eu -> %>
+                    🇪🇺
+                  <% :uk -> %>
+                    🇬🇧
+                  <% :us -> %>
+                    🇺🇸
+                  <% :universal -> %>
+                    🌐
+                  <% _ -> %>
+                    🔍
                 <% end %>
               </div>
               <div class="text-sm font-medium text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400">
                 <%= case category do %>
-                  <% :czech -> %> Czech Republic
-                  <% :global -> %> Global
-                  <% :sanctions -> %> Sanctions
-                  <% :eu -> %> European Union
-                  <% :uk -> %> United Kingdom
-                  <% :us -> %> United States
-                  <% :universal -> %> Universal
-                  <% _ -> %> <%= format_category_name(category) %>
+                  <% :czech -> %>
+                    Czech Republic
+                  <% :global -> %>
+                    Global
+                  <% :sanctions -> %>
+                    Sanctions
+                  <% :eu -> %>
+                    European Union
+                  <% :uk -> %>
+                    United Kingdom
+                  <% :us -> %>
+                    United States
+                  <% :universal -> %>
+                    Universal
+                  <% _ -> %>
+                    {format_category_name(category)}
                 <% end %>
               </div>
               <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                <%= Enum.count(@tools, &(&1.category == category)) %> tools
+                {Enum.count(@tools, &(&1.category == category))} tools
               </div>
             </div>
           </.link>
@@ -111,7 +127,7 @@
       </div>
     </div>
   <% end %>
-
+  
 <!-- Error Display -->
   <%= if @error do %>
     <div class="mb-8 p-4 text-red-800 border border-red-300 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400 dark:border-red-800">

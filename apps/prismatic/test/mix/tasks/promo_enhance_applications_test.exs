@@ -280,14 +280,10 @@ defmodule Mix.Tasks.Promo.EnhanceApplicationsTest do
          teaser: slug_to_teaser(slug),
          name: slug |> String.split("-") |> Enum.map(&String.capitalize/1) |> Enum.join(" "),
          domain: "#{slug} domain",
-         terms:
-           Enum.map(1..10, fn i -> "term-#{i}" end),
-         methods:
-           Enum.map(1..5, fn i -> "method-#{i}" end),
-         tools:
-           Enum.map(1..5, fn i -> "tool-#{i}" end),
-         refs:
-           Enum.map(1..5, fn i -> "Reference #{i} (2024) 'Title #{i}'" end)
+         terms: Enum.map(1..10, fn i -> "term-#{i}" end),
+         methods: Enum.map(1..5, fn i -> "method-#{i}" end),
+         tools: Enum.map(1..5, fn i -> "tool-#{i}" end),
+         refs: Enum.map(1..5, fn i -> "Reference #{i} (2024) 'Title #{i}'" end)
        }}
     end)
     |> Map.new()
@@ -529,8 +525,11 @@ defmodule Mix.Tasks.Promo.EnhanceApplicationsTest do
       line = String.trim(line)
 
       cond do
-        String.starts_with?(line, "#") -> acc
-        String.starts_with?(line, "[") -> acc
+        String.starts_with?(line, "#") ->
+          acc
+
+        String.starts_with?(line, "[") ->
+          acc
 
         String.contains?(line, " = ") ->
           [key | rest] = String.split(line, " = ", parts: 2)

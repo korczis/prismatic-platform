@@ -17,19 +17,20 @@ defmodule PrismaticWeb.TranscendenceLive do
 
   use PrismaticWeb, :live_view
 
+  alias PrismaticTranscendenceEngine.ApprovalQueue
+  alias PrismaticTranscendenceEngine.CapabilityDiscoverer
+  alias PrismaticTranscendenceEngine.FitnessEvaluator
+  alias PrismaticTranscendenceEngine.RollbackManager
+  alias PrismaticTranscendenceEngine.TranscendenceEngine
+  alias PrismaticTranscendenceEngine.TranscendenceMonitor
+  alias PrismaticTranscendenceEngine.TranscendentIntegrator
+
   embed_templates "transcendence/*"
 
-  alias PrismaticTranscendenceEngine
-  alias PrismaticTranscendenceEngine.TranscendenceEngine
-  alias PrismaticTranscendenceEngine.CapabilityDiscoverer
-  alias PrismaticTranscendenceEngine.TranscendentIntegrator
-  alias PrismaticTranscendenceEngine.ApprovalQueue
-  alias PrismaticTranscendenceEngine.RollbackManager
-  alias PrismaticTranscendenceEngine.FitnessEvaluator
-  alias PrismaticTranscendenceEngine.TranscendenceMonitor
-
-  @update_interval 10_000  # 10 second updates
-  @fitness_threshold 0.99999  # Gen 20+ transcendence threshold
+  # 10 second updates
+  @update_interval 10_000
+  # Gen 20+ transcendence threshold
+  @fitness_threshold 0.99999
 
   # Real-time PubSub topics
   @pubsub_topics [
@@ -110,17 +111,19 @@ defmodule PrismaticWeb.TranscendenceLive do
       |> assign(:transcendence_progress, updated_state.transcendence_progress)
 
     # Push real-time chart updates
-    socket = push_event(socket, "fitness-update", %{
-      fitness: updated_state.transcendence_progress.current_fitness,
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
-      progress: updated_state.transcendence_progress.completion_percentage
-    })
+    socket =
+      push_event(socket, "fitness-update", %{
+        fitness: updated_state.transcendence_progress.current_fitness,
+        timestamp: DateTime.to_iso8601(DateTime.utc_now()),
+        progress: updated_state.transcendence_progress.completion_percentage
+      })
 
-    socket = push_event(socket, "capabilities-update", %{
-      discovered: length(updated_state.capabilities.discovered),
-      predicted: length(updated_state.capabilities.predicted),
-      implementing: length(updated_state.capabilities.implementing)
-    })
+    socket =
+      push_event(socket, "capabilities-update", %{
+        discovered: length(updated_state.capabilities.discovered),
+        predicted: length(updated_state.capabilities.predicted),
+        implementing: length(updated_state.capabilities.implementing)
+      })
 
     {:noreply, socket}
   end
@@ -160,9 +163,7 @@ defmodule PrismaticWeb.TranscendenceLive do
   def handle_info({:integration_status_changed, integration_update}, socket) do
     updated_integrations = update_integrations(socket.assigns.integrations, integration_update)
 
-    socket =
-      socket
-      |> assign(:integrations, updated_integrations)
+    socket = assign(socket, :integrations, updated_integrations)
 
     {:noreply, socket}
   end
@@ -182,16 +183,14 @@ defmodule PrismaticWeb.TranscendenceLive do
   def handle_info({:approval_processed, approval_id}, socket) do
     updated_approvals = Enum.reject(socket.assigns.pending_approvals, &(&1.id == approval_id))
 
-    socket =
-      socket
-      |> assign(:pending_approvals, updated_approvals)
+    socket = assign(socket, :pending_approvals, updated_approvals)
 
     {:noreply, socket}
   end
 
   # Fitness tracking events
   def handle_info({:fitness_updated, fitness_data}, socket) do
-    updated_history = [fitness_data | socket.assigns.fitness_history] |> Enum.take(100)
+    updated_history = Enum.take([fitness_data | socket.assigns.fitness_history], 100)
 
     socket =
       socket
@@ -218,9 +217,7 @@ defmodule PrismaticWeb.TranscendenceLive do
   end
 
   def handle_info({:safety_constraint_violated, violation}, socket) do
-    socket =
-      socket
-      |> put_flash(:error, "⛔ Safety violation detected: #{violation}")
+    socket = put_flash(socket, :error, "⛔ Safety violation detected: #{violation}")
 
     {:noreply, socket}
   end
@@ -459,42 +456,51 @@ defmodule PrismaticWeb.TranscendenceLive do
 
   defp get_evolution_status do
     case PrismaticTranscendenceEngine.get_evolution_status() do
-      {:ok, status} -> status
-      {:error, _} -> %{
-        active: false,
-        current_strategy: nil,
-        cycles_completed: 0,
-        fitness_gain: 0.0,
-        time_elapsed: 0,
-        estimated_completion: nil
-      }
+      {:ok, status} ->
+        status
+
+      {:error, _} ->
+        %{
+          active: false,
+          current_strategy: nil,
+          cycles_completed: 0,
+          fitness_gain: 0.0,
+          time_elapsed: 0,
+          estimated_completion: nil
+        }
     end
   end
 
   defp get_capabilities_status do
     case CapabilityDiscoverer.get_capabilities() do
-      {:ok, capabilities} -> capabilities
-      {:error, _} -> %{
-        discovered: [],
-        predicted: [],
-        implementing: [],
-        last_scan: nil,
-        scan_progress: 0.0
-      }
+      {:ok, capabilities} ->
+        capabilities
+
+      {:error, _} ->
+        %{
+          discovered: [],
+          predicted: [],
+          implementing: [],
+          last_scan: nil,
+          scan_progress: 0.0
+        }
     end
   end
 
   defp get_integrations_status do
     case TranscendentIntegrator.get_integrations() do
-      {:ok, integrations} -> integrations
-      {:error, _} -> %{
-        ai_bridges: [],
-        quantum_interfaces: [],
-        blockchain_bridges: [],
-        iot_meshes: [],
-        edge_compute: [],
-        dimensional_mappers: []
-      }
+      {:ok, integrations} ->
+        integrations
+
+      {:error, _} ->
+        %{
+          ai_bridges: [],
+          quantum_interfaces: [],
+          blockchain_bridges: [],
+          iot_meshes: [],
+          edge_compute: [],
+          dimensional_mappers: []
+        }
     end
   end
 
@@ -521,30 +527,36 @@ defmodule PrismaticWeb.TranscendenceLive do
 
   defp get_system_health do
     case TranscendenceMonitor.get_health_status() do
-      {:ok, health} -> health
-      {:error, _} -> %{
-        overall_status: :unknown,
-        cpu_usage: 0.0,
-        memory_usage: 0.0,
-        disk_usage: 0.0,
-        evolution_engine: :unknown,
-        capability_discoverer: :unknown,
-        integrator: :unknown
-      }
+      {:ok, health} ->
+        health
+
+      {:error, _} ->
+        %{
+          overall_status: :unknown,
+          cpu_usage: 0.0,
+          memory_usage: 0.0,
+          disk_usage: 0.0,
+          evolution_engine: :unknown,
+          capability_discoverer: :unknown,
+          integrator: :unknown
+        }
     end
   end
 
   defp get_transcendence_progress do
     case PrismaticTranscendenceEngine.get_transcendence_progress() do
-      {:ok, progress} -> progress
-      {:error, _} -> %{
-        current_fitness: 0.9995,
-        target_fitness: @fitness_threshold,
-        completion_percentage: 0.0,
-        estimated_time_to_transcendence: nil,
-        milestones_achieved: [],
-        next_milestones: []
-      }
+      {:ok, progress} ->
+        progress
+
+      {:error, _} ->
+        %{
+          current_fitness: 0.9995,
+          target_fitness: @fitness_threshold,
+          completion_percentage: 0.0,
+          estimated_time_to_transcendence: nil,
+          milestones_achieved: [],
+          next_milestones: []
+        }
     end
   end
 
@@ -581,11 +593,16 @@ defmodule PrismaticWeb.TranscendenceLive do
   end
 
   # Fitness level color coding
-  defp fitness_color(fitness) when fitness >= 0.99999, do: "emerald"  # Transcendence achieved
-  defp fitness_color(fitness) when fitness >= 0.9999, do: "blue"      # Near transcendence
-  defp fitness_color(fitness) when fitness >= 0.999, do: "purple"     # High evolution
-  defp fitness_color(fitness) when fitness >= 0.995, do: "indigo"     # Current Gen 19
-  defp fitness_color(_fitness), do: "gray"                            # Below threshold
+  # Transcendence achieved
+  defp fitness_color(fitness) when fitness >= 0.99999, do: "emerald"
+  # Near transcendence
+  defp fitness_color(fitness) when fitness >= 0.9999, do: "blue"
+  # High evolution
+  defp fitness_color(fitness) when fitness >= 0.999, do: "purple"
+  # Current Gen 19
+  defp fitness_color(fitness) when fitness >= 0.995, do: "indigo"
+  # Below threshold
+  defp fitness_color(_fitness), do: "gray"
 
   # Status badge colors
   defp status_color(:healthy), do: "green"
@@ -594,5 +611,4 @@ defmodule PrismaticWeb.TranscendenceLive do
   defp status_color(:error), do: "red"
   defp status_color(:critical), do: "red"
   defp status_color(_), do: "gray"
-
 end

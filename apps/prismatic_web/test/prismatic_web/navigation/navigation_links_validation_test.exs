@@ -94,9 +94,12 @@ defmodule PrismaticWeb.Navigation.NavigationLinksValidationTest do
 
   # Known problematic links that need special handling
   @skip_links [
-    "/ide-revamped",  # Known to have issues
-    "/dev/tools",     # May timeout
-    "/dev/docs"       # May timeout
+    # Known to have issues
+    "/ide-revamped",
+    # May timeout
+    "/dev/tools",
+    # May timeout
+    "/dev/docs"
   ]
 
   setup %{conn: conn} do
@@ -112,17 +115,20 @@ defmodule PrismaticWeb.Navigation.NavigationLinksValidationTest do
 
       failed_links = []
 
-      results = Enum.map(testable_links, fn link ->
-        result = test_navigation_link(conn, link)
-        case result do
-          :ok ->
-            IO.write("✅")
-            {link, :ok}
-          {:error, reason} ->
-            IO.write("❌")
-            {link, {:error, reason}}
-        end
-      end)
+      results =
+        Enum.map(testable_links, fn link ->
+          result = test_navigation_link(conn, link)
+
+          case result do
+            :ok ->
+              IO.write("✅")
+              {link, :ok}
+
+            {:error, reason} ->
+              IO.write("❌")
+              {link, {:error, reason}}
+          end
+        end)
 
       successful = Enum.count(results, fn {_link, result} -> result == :ok end)
       failed = Enum.count(results, fn {_link, result} -> match?({:error, _}, result) end)
@@ -132,6 +138,7 @@ defmodule PrismaticWeb.Navigation.NavigationLinksValidationTest do
 
       if failed > 0 do
         IO.puts("\n❌ Failed links:")
+
         results
         |> Enum.filter(fn {_link, result} -> match?({:error, _}, result) end)
         |> Enum.each(fn {link, {:error, reason}} ->
@@ -147,6 +154,7 @@ defmodule PrismaticWeb.Navigation.NavigationLinksValidationTest do
 
     test "problematic links are documented", %{conn: conn} do
       IO.puts("\n⚠️  Skipped #{length(@skip_links)} problematic links:")
+
       Enum.each(@skip_links, fn link ->
         IO.puts("  #{link}")
       end)
@@ -163,11 +171,22 @@ defmodule PrismaticWeb.Navigation.NavigationLinksValidationTest do
       assert html =~ "sidebar-navigation"
 
       # Check for section headers
-      expected_sections = ["MAIN", "INTELLIGENCE", "LEARNING", "SECURITY", "PLATFORM", "TOOLS", "MONITORING", "OPERATIONS", "ADMIN"]
+      expected_sections = [
+        "MAIN",
+        "INTELLIGENCE",
+        "LEARNING",
+        "SECURITY",
+        "PLATFORM",
+        "TOOLS",
+        "MONITORING",
+        "OPERATIONS",
+        "ADMIN"
+      ]
 
-      sections_found = Enum.count(expected_sections, fn section ->
-        html =~ section or html =~ String.downcase(section)
-      end)
+      sections_found =
+        Enum.count(expected_sections, fn section ->
+          html =~ section or html =~ String.downcase(section)
+        end)
 
       assert sections_found >= 8, "Should find at least 8 sidebar sections, found #{sections_found}"
 
@@ -181,9 +200,10 @@ defmodule PrismaticWeb.Navigation.NavigationLinksValidationTest do
       protected_routes = ["/dashboard", "/osint", "/agents", "/adapters"]
 
       Enum.each(protected_routes, fn route ->
-        conn = build_conn() |> get(route)
+        conn = get(build_conn(), route)
+
         assert redirected_to(conn) =~ "/login" or conn.status in [401, 403],
-          "Route #{route} should require authentication"
+               "Route #{route} should require authentication"
       end)
 
       IO.puts("✅ Protected routes authentication validation passed")
@@ -192,25 +212,30 @@ defmodule PrismaticWeb.Navigation.NavigationLinksValidationTest do
 
   # Helper function for testing individual navigation links
   defp test_navigation_link(conn, link) do
-    try do
-      # Try LiveView mount first
-      case live(conn, link) do
-        {:ok, _view, _html} -> :ok
-        {:error, {:redirect, %{to: _}}} -> :ok
-        {:error, {:live_redirect, %{to: _}}} -> :ok
-        {:error, _reason} ->
-          # Fallback to regular HTTP request
-          conn = get(conn, link)
-          if conn.status in [200, 302] do
-            :ok
-          else
-            {:error, "HTTP #{conn.status}"}
-          end
-      end
-    rescue
-      e -> {:error, "Exception: #{Exception.message(e)}"}
-    catch
-      :exit, reason -> {:error, "Exit: #{inspect(reason)}"}
+    # Try LiveView mount first
+    case live(conn, link) do
+      {:ok, _view, _html} ->
+        :ok
+
+      {:error, {:redirect, %{to: _}}} ->
+        :ok
+
+      {:error, {:live_redirect, %{to: _}}} ->
+        :ok
+
+      {:error, _reason} ->
+        # Fallback to regular HTTP request
+        conn = get(conn, link)
+
+        if conn.status in [200, 302] do
+          :ok
+        else
+          {:error, "HTTP #{conn.status}"}
+        end
     end
+  rescue
+    e -> {:error, "Exception: #{Exception.message(e)}"}
+  catch
+    :exit, reason -> {:error, "Exit: #{inspect(reason)}"}
   end
 end

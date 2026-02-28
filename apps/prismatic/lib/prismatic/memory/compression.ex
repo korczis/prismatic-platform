@@ -129,13 +129,14 @@ defmodule Prismatic.Memory.Compression do
   @spec compress_embeddings(list(), keyword()) :: {:ok, map()} | {:error, term()}
   def compress_embeddings(embeddings, options \\ []) when is_list(embeddings) do
     if length(embeddings) == 0 do
-      {:ok, %{
-        centroids: [],
-        cluster_assignments: [],
-        compression_ratio: 0.0,
-        original_count: 0,
-        compressed_count: 0
-      }}
+      {:ok,
+       %{
+         centroids: [],
+         cluster_assignments: [],
+         compression_ratio: 0.0,
+         original_count: 0,
+         compressed_count: 0
+       }}
     else
       config = get_clustering_config(options)
       start_time = System.monotonic_time(:millisecond)
@@ -144,19 +145,26 @@ defmodule Prismatic.Memory.Compression do
            {:ok, clusters} <- perform_clustering(normalized_embeddings, config),
            {:ok, centroids} <- calculate_centroids(clusters, normalized_embeddings),
            {:ok, assignments} <- create_cluster_assignments(embeddings, clusters),
-           {:ok, compression_metadata} <- calculate_compression_metadata(embeddings, centroids, start_time) do
+           {:ok, compression_metadata} <-
+             calculate_compression_metadata(embeddings, centroids, start_time) do
+        Logger.info(
+          "Embedding compression completed: #{compression_metadata.original_count} -> #{compression_metadata.compressed_count} (#{Float.round(compression_metadata.compression_ratio * 100, 1)}%)"
+        )
 
-        Logger.info("Embedding compression completed: #{compression_metadata.original_count} -> #{compression_metadata.compressed_count} (#{Float.round(compression_metadata.compression_ratio * 100, 1)}%)")
-
-        {:ok, %{
-          centroids: centroids,
-          cluster_assignments: assignments,
-          compression_ratio: compression_metadata.compression_ratio,
-          original_count: compression_metadata.original_count,
-          compressed_count: compression_metadata.compressed_count,
-          processing_time_ms: compression_metadata.processing_time_ms,
-          metadata: if(Keyword.get(options, :compression_metadata, false), do: compression_metadata, else: nil)
-        }}
+        {:ok,
+         %{
+           centroids: centroids,
+           cluster_assignments: assignments,
+           compression_ratio: compression_metadata.compression_ratio,
+           original_count: compression_metadata.original_count,
+           compressed_count: compression_metadata.compressed_count,
+           processing_time_ms: compression_metadata.processing_time_ms,
+           metadata:
+             if(Keyword.get(options, :compression_metadata, false),
+               do: compression_metadata,
+               else: nil
+             )
+         }}
       else
         {:error, reason} = error ->
           Logger.error("Embedding compression failed: #{inspect(reason)}")
@@ -177,22 +185,27 @@ defmodule Prismatic.Memory.Compression do
   - `{:error, reason}` on failure
   """
   @spec decompress_embeddings(map(), keyword()) :: {:ok, list()} | {:error, term()}
-  def decompress_embeddings(%{centroids: centroids, cluster_assignments: assignments} = _compressed_data, _options \\ []) do
+  def decompress_embeddings(
+        %{centroids: centroids, cluster_assignments: assignments} = _compressed_data,
+        _options \\ []
+      ) do
     try do
-      decompressed = Enum.map(assignments, fn assignment ->
-        centroid_index = assignment.cluster_id
-        centroid = Enum.at(centroids, centroid_index)
+      decompressed =
+        Enum.map(assignments, fn assignment ->
+          centroid_index = assignment.cluster_id
+          centroid = Enum.at(centroids, centroid_index)
 
-        %{
-          id: assignment.original_id,
-          embedding: centroid.vector,
-          metadata: Map.merge(assignment.metadata || %{}, %{
-            compressed: true,
-            original_cluster: centroid_index,
-            similarity_score: assignment.similarity_score
-          })
-        }
-      end)
+          %{
+            id: assignment.original_id,
+            embedding: centroid.vector,
+            metadata:
+              Map.merge(assignment.metadata || %{}, %{
+                compressed: true,
+                original_cluster: centroid_index,
+                similarity_score: assignment.similarity_score
+              })
+          }
+        end)
 
       {:ok, decompressed}
     rescue
@@ -230,7 +243,6 @@ defmodule Prismatic.Memory.Compression do
     with {:ok, analysis} <- analyze_graph_compression_candidates(graph_data, config),
          {:ok, consolidation_plan} <- create_consolidation_plan(analysis, config),
          {:ok, result} <- apply_consolidation_plan(consolidation_plan, graph_data, dry_run) do
-
       end_time = System.monotonic_time(:millisecond)
       processing_time = end_time - start_time
 
@@ -246,7 +258,9 @@ defmodule Prismatic.Memory.Compression do
         dry_run: dry_run
       }
 
-      Logger.info("Graph compression completed: #{compression_stats.original_nodes} -> #{compression_stats.original_nodes - compression_stats.nodes_consolidated} nodes (#{Float.round(compression_stats.compression_ratio * 100, 1)}% reduction)")
+      Logger.info(
+        "Graph compression completed: #{compression_stats.original_nodes} -> #{compression_stats.original_nodes - compression_stats.nodes_consolidated} nodes (#{Float.round(compression_stats.compression_ratio * 100, 1)}% reduction)"
+      )
 
       {:ok, Map.merge(result, %{statistics: compression_stats})}
     else
@@ -282,7 +296,6 @@ defmodule Prismatic.Memory.Compression do
     with {:ok, cache_backend} <- initialize_cache_backend(config),
          {:ok, _compression_engine} <- initialize_compression_engine(config),
          :ok <- setup_cache_monitoring(config) do
-
       cache_info = %{
         backend: config.backend,
         compression_enabled: config.compression_enabled,
@@ -294,7 +307,10 @@ defmodule Prismatic.Memory.Compression do
         started_at: DateTime.utc_now()
       }
 
-      Logger.info("Write-through cache enabled: #{config.backend} backend with #{if config.compression_enabled, do: "compression", else: "no compression"}")
+      Logger.info(
+        "Write-through cache enabled: #{config.backend} backend with #{if config.compression_enabled, do: "compression", else: "no compression"}"
+      )
+
       {:ok, cache_info}
     else
       {:error, reason} = error ->
@@ -332,14 +348,15 @@ defmodule Prismatic.Memory.Compression do
       should_compress = should_compress_value?(value, compress, tier)
 
       # Prepare value for storage
-      stored_value = if should_compress do
-        case compress_value(value) do
-          {:ok, compressed} -> %{data: compressed, compressed: true}
-          {:error, _} -> %{data: value, compressed: false}
+      stored_value =
+        if should_compress do
+          case compress_value(value) do
+            {:ok, compressed} -> %{data: compressed, compressed: true}
+            {:error, _} -> %{data: value, compressed: false}
+          end
+        else
+          %{data: value, compressed: false}
         end
-      else
-        %{data: value, compressed: false}
-      end
 
       # Store in appropriate cache tier
       case store_in_cache_tier(cache_id, key, stored_value, tier, ttl) do
@@ -397,13 +414,14 @@ defmodule Prismatic.Memory.Compression do
     with {:ok, embedding_stats} <- get_embedding_compression_stats(),
          {:ok, graph_stats} <- get_graph_compression_stats(),
          {:ok, cache_stats} <- get_cache_compression_stats() do
-      {:ok, %{
-        embeddings: embedding_stats,
-        graph: graph_stats,
-        cache: cache_stats,
-        overall: calculate_overall_compression_stats(embedding_stats, graph_stats, cache_stats),
-        timestamp: DateTime.utc_now()
-      }}
+      {:ok,
+       %{
+         embeddings: embedding_stats,
+         graph: graph_stats,
+         cache: cache_stats,
+         overall: calculate_overall_compression_stats(embedding_stats, graph_stats, cache_stats),
+         timestamp: DateTime.utc_now()
+       }}
     end
   end
 
@@ -425,34 +443,37 @@ defmodule Prismatic.Memory.Compression do
     results = %{}
 
     # Embedding compression maintenance
-    results = if Keyword.get(options, :embeddings, true) do
-      case perform_embedding_compression_maintenance() do
-        {:ok, result} -> Map.put(results, :embeddings, result)
-        {:error, reason} -> Map.put(results, :embeddings, {:error, reason})
+    results =
+      if Keyword.get(options, :embeddings, true) do
+        case perform_embedding_compression_maintenance() do
+          {:ok, result} -> Map.put(results, :embeddings, result)
+          {:error, reason} -> Map.put(results, :embeddings, {:error, reason})
+        end
+      else
+        results
       end
-    else
-      results
-    end
 
     # Graph compression maintenance
-    results = if Keyword.get(options, :graph, true) do
-      case perform_graph_compression_maintenance() do
-        {:ok, result} -> Map.put(results, :graph, result)
-        {:error, reason} -> Map.put(results, :graph, {:error, reason})
+    results =
+      if Keyword.get(options, :graph, true) do
+        case perform_graph_compression_maintenance() do
+          {:ok, result} -> Map.put(results, :graph, result)
+          {:error, reason} -> Map.put(results, :graph, {:error, reason})
+        end
+      else
+        results
       end
-    else
-      results
-    end
 
     # Cache maintenance
-    results = if Keyword.get(options, :cache, true) do
-      case perform_cache_maintenance() do
-        {:ok, result} -> Map.put(results, :cache, result)
-        {:error, reason} -> Map.put(results, :cache, {:error, reason})
+    results =
+      if Keyword.get(options, :cache, true) do
+        case perform_cache_maintenance() do
+          {:ok, result} -> Map.put(results, :cache, result)
+          {:error, reason} -> Map.put(results, :cache, {:error, reason})
+        end
+      else
+        results
       end
-    else
-      results
-    end
 
     end_time = System.monotonic_time(:millisecond)
     duration = end_time - start_time
@@ -471,18 +492,19 @@ defmodule Prismatic.Memory.Compression do
 
   defp normalize_embeddings(embeddings) do
     try do
-      normalized = Enum.map(embeddings, fn embedding ->
-        case embedding do
-          %{vector: vector} = emb when is_list(vector) ->
-            %{emb | vector: normalize_vector(vector)}
+      normalized =
+        Enum.map(embeddings, fn embedding ->
+          case embedding do
+            %{vector: vector} = emb when is_list(vector) ->
+              %{emb | vector: normalize_vector(vector)}
 
-          vector when is_list(vector) ->
-            %{id: generate_embedding_id(), vector: normalize_vector(vector), metadata: %{}}
+            vector when is_list(vector) ->
+              %{id: generate_embedding_id(), vector: normalize_vector(vector), metadata: %{}}
 
-          _ ->
-            {:error, {:invalid_embedding_format, embedding}}
-        end
-      end)
+            _ ->
+              {:error, {:invalid_embedding_format, embedding}}
+          end
+        end)
 
       # Check for any errors
       case Enum.find(normalized, fn x -> match?({:error, _}, x) end) do
@@ -497,6 +519,7 @@ defmodule Prismatic.Memory.Compression do
   defp normalize_vector(vector) when is_list(vector) do
     # L2 normalization
     magnitude = :math.sqrt(Enum.reduce(vector, 0, fn x, acc -> acc + x * x end))
+
     if magnitude > 0 do
       Enum.map(vector, fn x -> x / magnitude end)
     else
@@ -522,18 +545,20 @@ defmodule Prismatic.Memory.Compression do
       centroids = initialize_random_centroids(vectors, k)
 
       # Run k-means iterations
-      {final_centroids, assignments} = kmeans_iterations(vectors, centroids, config.max_iterations, config.convergence_threshold)
+      {final_centroids, assignments} =
+        kmeans_iterations(vectors, centroids, config.max_iterations, config.convergence_threshold)
 
       # Group embeddings by cluster
       clusters = group_by_clusters(embeddings, assignments, k)
 
-      {:ok, %{
-        centroids: final_centroids,
-        assignments: assignments,
-        clusters: clusters,
-        algorithm: :kmeans,
-        iterations: config.max_iterations
-      }}
+      {:ok,
+       %{
+         centroids: final_centroids,
+         assignments: assignments,
+         clusters: clusters,
+         algorithm: :kmeans,
+         iterations: config.max_iterations
+       }}
     rescue
       error -> {:error, {:kmeans_failed, error}}
     end
@@ -549,17 +574,19 @@ defmodule Prismatic.Memory.Compression do
       centroids = initialize_kmeans_plus_plus_centroids(vectors, k)
 
       # Run standard k-means with better initialization
-      {final_centroids, assignments} = kmeans_iterations(vectors, centroids, config.max_iterations, config.convergence_threshold)
+      {final_centroids, assignments} =
+        kmeans_iterations(vectors, centroids, config.max_iterations, config.convergence_threshold)
 
       clusters = group_by_clusters(embeddings, assignments, k)
 
-      {:ok, %{
-        centroids: final_centroids,
-        assignments: assignments,
-        clusters: clusters,
-        algorithm: :kmeans_plus_plus,
-        iterations: config.max_iterations
-      }}
+      {:ok,
+       %{
+         centroids: final_centroids,
+         assignments: assignments,
+         clusters: clusters,
+         algorithm: :kmeans_plus_plus,
+         iterations: config.max_iterations
+       }}
     rescue
       error -> {:error, {:kmeans_plus_plus_failed, error}}
     end
@@ -578,6 +605,7 @@ defmodule Prismatic.Memory.Compression do
 
   defp initialize_random_centroids(vectors, k) do
     vector_length = length(List.first(vectors))
+
     for _i <- 1..k do
       Enum.map(1..vector_length, fn _ -> :rand.normal(0, 1) end)
     end
@@ -591,12 +619,15 @@ defmodule Prismatic.Memory.Compression do
   end
 
   defp initialize_kmeans_plus_plus_recursive(_vectors, centroids, 0), do: centroids
+
   defp initialize_kmeans_plus_plus_recursive(vectors, centroids, remaining) do
     # Calculate distances to nearest centroid for each vector
-    distances = Enum.map(vectors, fn vector ->
-      min_distance = Enum.map(centroids, &euclidean_distance(vector, &1)) |> Enum.min()
-      {vector, min_distance * min_distance}  # Square the distance
-    end)
+    distances =
+      Enum.map(vectors, fn vector ->
+        min_distance = Enum.map(centroids, &euclidean_distance(vector, &1)) |> Enum.min()
+        # Square the distance
+        {vector, min_distance * min_distance}
+      end)
 
     # Select next centroid with probability proportional to squared distance
     total_distance = Enum.reduce(distances, 0, fn {_v, d}, acc -> acc + d end)
@@ -612,12 +643,15 @@ defmodule Prismatic.Memory.Compression do
     end
   end
 
-  defp select_weighted_centroid([{vector, distance} | _rest], target, acc) when acc + distance >= target do
+  defp select_weighted_centroid([{vector, distance} | _rest], target, acc)
+       when acc + distance >= target do
     vector
   end
+
   defp select_weighted_centroid([{_vector, distance} | rest], target, acc) do
     select_weighted_centroid(rest, target, acc + distance)
   end
+
   defp select_weighted_centroid([], _target, _acc) do
     # Fallback - should not happen in normal cases
     []
@@ -644,34 +678,44 @@ defmodule Prismatic.Memory.Compression do
       if centroid_movement < convergence_threshold do
         {new_centroids, assignments}
       else
-        kmeans_iterate(vectors, new_centroids, max_iterations, convergence_threshold, iteration + 1)
+        kmeans_iterate(
+          vectors,
+          new_centroids,
+          max_iterations,
+          convergence_threshold,
+          iteration + 1
+        )
       end
     end
   end
 
   defp assign_to_nearest_centroids(vectors, centroids) do
     Enum.map(vectors, fn vector ->
-      {cluster_id, _distance} = centroids
-                                |> Enum.with_index()
-                                |> Enum.map(fn {centroid, index} ->
-                                  {index, euclidean_distance(vector, centroid)}
-                                end)
-                                |> Enum.min_by(fn {_index, distance} -> distance end)
+      {cluster_id, _distance} =
+        centroids
+        |> Enum.with_index()
+        |> Enum.map(fn {centroid, index} ->
+          {index, euclidean_distance(vector, centroid)}
+        end)
+        |> Enum.min_by(fn {_index, distance} -> distance end)
+
       cluster_id
     end)
   end
 
   defp calculate_new_centroids(vectors, assignments, num_centroids) do
     # Group vectors by cluster assignment
-    clustered = vectors
-                |> Enum.zip(assignments)
-                |> Enum.group_by(fn {_vector, cluster_id} -> cluster_id end)
+    clustered =
+      vectors
+      |> Enum.zip(assignments)
+      |> Enum.group_by(fn {_vector, cluster_id} -> cluster_id end)
 
     # Calculate centroid for each cluster
     for cluster_id <- 0..(num_centroids - 1) do
-      cluster_vectors = clustered
-                        |> Map.get(cluster_id, [])
-                        |> Enum.map(fn {vector, _id} -> vector end)
+      cluster_vectors =
+        clustered
+        |> Map.get(cluster_id, [])
+        |> Enum.map(fn {vector, _id} -> vector end)
 
       if length(cluster_vectors) > 0 do
         calculate_vector_mean(cluster_vectors)
@@ -687,9 +731,11 @@ defmodule Prismatic.Memory.Compression do
     count = length(vectors)
 
     for i <- 0..(vector_length - 1) do
-      sum = Enum.reduce(vectors, 0, fn vector, acc ->
-        acc + Enum.at(vector, i)
-      end)
+      sum =
+        Enum.reduce(vectors, 0, fn vector, acc ->
+          acc + Enum.at(vector, i)
+        end)
+
       sum / count
     end
   end
@@ -719,32 +765,35 @@ defmodule Prismatic.Memory.Compression do
   end
 
   defp calculate_centroids(clusters, _embeddings) do
-    centroids = Enum.map(clusters.centroids, fn centroid ->
-      %{
-        id: generate_centroid_id(),
-        vector: centroid,
-        cluster_size: 0,  # Will be updated in create_cluster_assignments
-        metadata: %{
-          algorithm: clusters.algorithm,
-          created_at: DateTime.utc_now()
+    centroids =
+      Enum.map(clusters.centroids, fn centroid ->
+        %{
+          id: generate_centroid_id(),
+          vector: centroid,
+          # Will be updated in create_cluster_assignments
+          cluster_size: 0,
+          metadata: %{
+            algorithm: clusters.algorithm,
+            created_at: DateTime.utc_now()
+          }
         }
-      }
-    end)
+      end)
 
     {:ok, centroids}
   end
 
   defp create_cluster_assignments(embeddings, clusters) do
-    assignments = embeddings
-                  |> Enum.zip(clusters.assignments)
-                  |> Enum.map(fn {embedding, cluster_id} ->
-                    %{
-                      original_id: Map.get(embedding, :id, generate_embedding_id()),
-                      cluster_id: cluster_id,
-                      similarity_score: calculate_similarity_to_cluster(embedding, clusters, cluster_id),
-                      metadata: Map.get(embedding, :metadata, %{})
-                    }
-                  end)
+    assignments =
+      embeddings
+      |> Enum.zip(clusters.assignments)
+      |> Enum.map(fn {embedding, cluster_id} ->
+        %{
+          original_id: Map.get(embedding, :id, generate_embedding_id()),
+          cluster_id: cluster_id,
+          similarity_score: calculate_similarity_to_cluster(embedding, clusters, cluster_id),
+          metadata: Map.get(embedding, :metadata, %{})
+        }
+      end)
 
     {:ok, assignments}
   end
@@ -766,7 +815,9 @@ defmodule Prismatic.Memory.Compression do
 
     original_count = length(embeddings)
     compressed_count = length(centroids)
-    compression_ratio = if original_count > 0, do: 1.0 - (compressed_count / original_count), else: 0.0
+
+    compression_ratio =
+      if original_count > 0, do: 1.0 - compressed_count / original_count, else: 0.0
 
     metadata = %{
       original_count: original_count,
@@ -774,7 +825,8 @@ defmodule Prismatic.Memory.Compression do
       compression_ratio: compression_ratio,
       processing_time_ms: processing_time,
       space_saved_percentage: compression_ratio * 100,
-      algorithm_used: :kmeans  # Could be dynamic based on actual algorithm
+      # Could be dynamic based on actual algorithm
+      algorithm_used: :kmeans
     }
 
     {:ok, metadata}
@@ -826,7 +878,8 @@ defmodule Prismatic.Memory.Compression do
   end
 
   defp calculate_graph_compression_ratio(_original_graph, _result) do
-    0.0  # Placeholder
+    # Placeholder
+    0.0
   end
 
   ## Private Functions - Cache Management
@@ -856,10 +909,14 @@ defmodule Prismatic.Memory.Compression do
 
   defp should_compress_value?(value, _force_compress, tier) do
     size = :erlang.external_size(value)
+
     case tier do
-      :hot -> size > 1024  # Compress if > 1KB
-      :warm -> size > 512  # Compress if > 512B
-      :cold -> true        # Always compress cold storage
+      # Compress if > 1KB
+      :hot -> size > 1024
+      # Compress if > 512B
+      :warm -> size > 512
+      # Always compress cold storage
+      :cold -> true
     end
   end
 
@@ -893,35 +950,39 @@ defmodule Prismatic.Memory.Compression do
   ## Private Functions - Statistics
 
   defp get_embedding_compression_stats do
-    {:ok, %{
-      total_embeddings: 0,
-      compressed_embeddings: 0,
-      compression_ratio: 0.0,
-      space_saved_mb: 0.0
-    }}
+    {:ok,
+     %{
+       total_embeddings: 0,
+       compressed_embeddings: 0,
+       compression_ratio: 0.0,
+       space_saved_mb: 0.0
+     }}
   end
 
   defp get_graph_compression_stats do
-    {:ok, %{
-      total_nodes: 0,
-      compressed_nodes: 0,
-      compression_ratio: 0.0,
-      relationships_optimized: 0
-    }}
+    {:ok,
+     %{
+       total_nodes: 0,
+       compressed_nodes: 0,
+       compression_ratio: 0.0,
+       relationships_optimized: 0
+     }}
   end
 
   defp get_cache_compression_stats do
-    {:ok, %{
-      cache_hits: 0,
-      cache_misses: 0,
-      hit_ratio: 0.0,
-      compressed_entries: 0
-    }}
+    {:ok,
+     %{
+       cache_hits: 0,
+       cache_misses: 0,
+       hit_ratio: 0.0,
+       compressed_entries: 0
+     }}
   end
 
   defp calculate_overall_compression_stats(embedding_stats, graph_stats, cache_stats) do
     %{
-      total_compression_ratio: (embedding_stats.compression_ratio + graph_stats.compression_ratio) / 2,
+      total_compression_ratio:
+        (embedding_stats.compression_ratio + graph_stats.compression_ratio) / 2,
       total_space_saved_mb: embedding_stats.space_saved_mb,
       cache_efficiency: cache_stats.hit_ratio,
       overall_health: :healthy
@@ -929,27 +990,36 @@ defmodule Prismatic.Memory.Compression do
   end
 
   defp perform_embedding_compression_maintenance do
-    Function.identity({:ok, %{
-      embeddings_processed: 0,
-      clusters_optimized: 0,
-      space_saved: 0
-    }})
+    Function.identity(
+      {:ok,
+       %{
+         embeddings_processed: 0,
+         clusters_optimized: 0,
+         space_saved: 0
+       }}
+    )
   end
 
   defp perform_graph_compression_maintenance do
-    Function.identity({:ok, %{
-      nodes_analyzed: 0,
-      nodes_compressed: 0,
-      relationships_optimized: 0
-    }})
+    Function.identity(
+      {:ok,
+       %{
+         nodes_analyzed: 0,
+         nodes_compressed: 0,
+         relationships_optimized: 0
+       }}
+    )
   end
 
   defp perform_cache_maintenance do
-    Function.identity({:ok, %{
-      entries_cleaned: 0,
-      cache_size_reduced: 0,
-      evictions_performed: 0
-    }})
+    Function.identity(
+      {:ok,
+       %{
+         entries_cleaned: 0,
+         cache_size_reduced: 0,
+         evictions_performed: 0
+       }}
+    )
   end
 
   ## Utility Functions

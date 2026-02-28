@@ -523,7 +523,9 @@ defmodule Prismatic.Integration.GitLabSupremeCoordinator do
       }
 
       # Log integration trigger
-      Logger.debug("[GitLab Supreme] Issue #{issue.id} created with #{length(issue.labels)} labels")
+      Logger.debug(
+        "[GitLab Supreme] Issue #{issue.id} created with #{length(issue.labels)} labels"
+      )
 
       {:ok, issue}
     else

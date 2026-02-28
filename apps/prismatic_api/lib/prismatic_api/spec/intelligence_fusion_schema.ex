@@ -58,7 +58,13 @@ defmodule PrismaticApi.Spec.IntelligenceFusionSchema do
         "entity" => entity_schema(),
         "status" => %Schema{
           type: :string,
-          enum: ["initializing", "osint_running", "dd_processing", "academy_generating", "complete"],
+          enum: [
+            "initializing",
+            "osint_running",
+            "dd_processing",
+            "academy_generating",
+            "complete"
+          ],
           description: "Current workflow phase",
           example: "osint_running"
         },
@@ -158,7 +164,13 @@ defmodule PrismaticApi.Spec.IntelligenceFusionSchema do
         "entity" => entity_schema(),
         "status" => %Schema{
           type: :string,
-          enum: ["initializing", "osint_running", "dd_processing", "academy_generating", "complete"],
+          enum: [
+            "initializing",
+            "osint_running",
+            "dd_processing",
+            "academy_generating",
+            "complete"
+          ],
           description: "Current workflow phase"
         },
         "started_at" => %Schema{

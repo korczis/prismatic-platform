@@ -19,22 +19,23 @@ defmodule Mix.Tasks.Performance.Cleanup do
 
   @impl Mix.Task
   def run(args) do
-    {options, _, _} = OptionParser.parse(args,
-      switches: [
-        aggressive: :boolean,
-        dry_run: :boolean,
-        cache_only: :boolean,
-        build_only: :boolean,
-        help: :boolean
-      ],
-      aliases: [
-        a: :aggressive,
-        d: :dry_run,
-        c: :cache_only,
-        b: :build_only,
-        h: :help
-      ]
-    )
+    {options, _, _} =
+      OptionParser.parse(args,
+        switches: [
+          aggressive: :boolean,
+          dry_run: :boolean,
+          cache_only: :boolean,
+          build_only: :boolean,
+          help: :boolean
+        ],
+        aliases: [
+          a: :aggressive,
+          d: :dry_run,
+          c: :cache_only,
+          b: :build_only,
+          h: :help
+        ]
+      )
 
     if options[:help] do
       show_help()
@@ -100,7 +101,8 @@ defmodule Mix.Tasks.Performance.Cleanup do
           |> List.first()
           |> parse_size_string()
 
-        _ -> 0
+        _ ->
+          0
       end
     else
       0
@@ -120,7 +122,8 @@ defmodule Mix.Tasks.Performance.Cleanup do
           _ -> round(number)
         end
 
-      _ -> 0
+      _ ->
+        0
     end
   end
 
@@ -133,7 +136,9 @@ defmodule Mix.Tasks.Performance.Cleanup do
 
     Enum.each(usage, fn {name, info} ->
       if info.size > 0 do
-        Mix.Shell.IO.info("  #{String.pad_trailing(to_string(name), 15)} #{format_bytes(info.size)}")
+        Mix.Shell.IO.info(
+          "  #{String.pad_trailing(to_string(name), 15)} #{format_bytes(info.size)}"
+        )
       end
     end)
 
@@ -149,7 +154,8 @@ defmodule Mix.Tasks.Performance.Cleanup do
       if options[:cache_only] do
         cleanup_operations ++ [:clean_deps_cache, :clean_hex_cache, :clean_npm_cache]
       else
-        cleanup_operations ++ [:clean_build, :clean_deps_cache, :clean_logs, :clean_dialyzer, :clean_temp]
+        cleanup_operations ++
+          [:clean_build, :clean_deps_cache, :clean_logs, :clean_dialyzer, :clean_temp]
       end
 
     cleanup_operations =
@@ -181,7 +187,8 @@ defmodule Mix.Tasks.Performance.Cleanup do
         :clean_logs -> usage.logs.size > 0
         :clean_dialyzer -> usage.dialyzer.size > 0
         :clean_temp -> usage.temp.size > 0
-        _ -> true  # Always include cache cleanups
+        # Always include cache cleanups
+        _ -> true
       end
     end)
     |> Enum.uniq()
@@ -189,9 +196,11 @@ defmodule Mix.Tasks.Performance.Cleanup do
 
   defp show_cleanup_plan(plan, dry_run) do
     Mix.Shell.IO.info("📋 CLEANUP PLAN:")
+
     Enum.each(plan, fn operation ->
       Mix.Shell.IO.info("  • #{operation_description(operation)}")
     end)
+
     Mix.Shell.IO.info("")
 
     if dry_run do
@@ -199,6 +208,7 @@ defmodule Mix.Tasks.Performance.Cleanup do
     else
       Mix.Shell.IO.info("⚠️  EXECUTION MODE - Files will be permanently deleted")
     end
+
     Mix.Shell.IO.info("")
   end
 
@@ -308,7 +318,7 @@ defmodule Mix.Tasks.Performance.Cleanup do
     Mix.Shell.IO.info("💾 TOTAL SPACE FREED: #{format_bytes(total_cleaned)}")
 
     if total_cleaned > 0 do
-      percentage = Float.round((total_cleaned / total_initial) * 100, 1)
+      percentage = Float.round(total_cleaned / total_initial * 100, 1)
       Mix.Shell.IO.info("📈 Space reduction: #{percentage}%")
     end
   end

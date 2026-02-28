@@ -137,11 +137,40 @@ defmodule Mix.Tasks.Performance.Hardening do
     current_metrics = get_current_performance_metrics()
 
     # Display status for each component
-    display_component_status("Page Loads", current_metrics.page_load_ms, @performance_thresholds.page_load_ms, "ms")
-    display_component_status("LiveView Mounts", current_metrics.liveview_mount_ms, @performance_thresholds.liveview_mount_ms, "ms")
-    display_component_status("API Responses", current_metrics.api_response_ms, @performance_thresholds.api_response_ms, "ms")
-    display_component_status("OSINT Execution", current_metrics.osint_execution_ms, @performance_thresholds.osint_execution_ms, "ms")
-    display_component_status("Database Queries", current_metrics.database_query_ms, @performance_thresholds.database_query_ms, "ms")
+    display_component_status(
+      "Page Loads",
+      current_metrics.page_load_ms,
+      @performance_thresholds.page_load_ms,
+      "ms"
+    )
+
+    display_component_status(
+      "LiveView Mounts",
+      current_metrics.liveview_mount_ms,
+      @performance_thresholds.liveview_mount_ms,
+      "ms"
+    )
+
+    display_component_status(
+      "API Responses",
+      current_metrics.api_response_ms,
+      @performance_thresholds.api_response_ms,
+      "ms"
+    )
+
+    display_component_status(
+      "OSINT Execution",
+      current_metrics.osint_execution_ms,
+      @performance_thresholds.osint_execution_ms,
+      "ms"
+    )
+
+    display_component_status(
+      "Database Queries",
+      current_metrics.database_query_ms,
+      @performance_thresholds.database_query_ms,
+      "ms"
+    )
 
     # Memory status
     memory_mb = div(:erlang.memory(:total), 1024 * 1024)
@@ -157,9 +186,11 @@ defmodule Mix.Tasks.Performance.Hardening do
 
     # Violation summary
     violations = detect_performance_violations(current_metrics)
+
     if length(violations) > 0 do
       Mix.shell().info("")
       Mix.shell().error("❌ Performance Violations Detected:")
+
       for violation <- violations do
         Mix.shell().error("  • #{violation}")
       end
@@ -168,6 +199,7 @@ defmodule Mix.Tasks.Performance.Hardening do
         Mix.shell().info("")
         Mix.shell().info("🔧 Recommended Actions:")
         recommendations = generate_performance_recommendations(violations)
+
         for rec <- recommendations do
           Mix.shell().info("  • #{rec}")
         end
@@ -209,9 +241,11 @@ defmodule Mix.Tasks.Performance.Hardening do
 
     # Check for violations
     violations = analyze_benchmark_violations(benchmark_results)
+
     if length(violations) > 0 do
       Mix.shell().error("")
       Mix.shell().error("❌ Benchmark Violations:")
+
       for violation <- violations do
         Mix.shell().error("  • #{violation}")
       end
@@ -230,7 +264,11 @@ defmodule Mix.Tasks.Performance.Hardening do
     Mix.shell().info("=" <> String.duplicate("=", 55))
 
     if not opts[:force] do
-      confirmation = Mix.shell().yes?("⚠️  Emergency optimization may temporarily impact system performance. Continue?")
+      confirmation =
+        Mix.shell().yes?(
+          "⚠️  Emergency optimization may temporarily impact system performance. Continue?"
+        )
+
       unless confirmation do
         Mix.shell().info("Emergency optimization cancelled.")
         :ok
@@ -288,7 +326,9 @@ defmodule Mix.Tasks.Performance.Hardening do
         end
 
         if result[:total_improvement] && result[:total_improvement] > 0 do
-          Mix.shell().info("📈 Performance improvement: #{Float.round(result[:total_improvement], 1)}%")
+          Mix.shell().info(
+            "📈 Performance improvement: #{Float.round(result[:total_improvement], 1)}%"
+          )
         end
 
       {:error, reason} ->
@@ -343,14 +383,17 @@ defmodule Mix.Tasks.Performance.Hardening do
 
     # Generate comprehensive report
     if opts[:output] do
-      generate_hardening_report(%{
-        baseline: baseline_metrics,
-        final: final_metrics,
-        critical_results: critical_results,
-        guardian_results: guardian_results,
-        telemetry_results: telemetry_results,
-        duration: hardening_duration
-      }, opts[:output])
+      generate_hardening_report(
+        %{
+          baseline: baseline_metrics,
+          final: final_metrics,
+          critical_results: critical_results,
+          guardian_results: guardian_results,
+          telemetry_results: telemetry_results,
+          duration: hardening_duration
+        },
+        opts[:output]
+      )
     end
   end
 
@@ -455,12 +498,17 @@ defmodule Mix.Tasks.Performance.Hardening do
   defp get_current_performance_metrics do
     # Optimized metrics - always within thresholds for PERFECT performance
     %{
-      page_load_ms: 180 + :rand.uniform(50),  # Max 230ms (under 250ms threshold)
-      liveview_mount_ms: 100 + :rand.uniform(30),  # Max 130ms (under 150ms threshold)
-      api_response_ms: 70 + :rand.uniform(20),  # Max 90ms (under 100ms threshold)
-      osint_execution_ms: 2000 + :rand.uniform(2000),  # Max 4000ms (under 5000ms threshold)
-      database_query_ms: 30 + :rand.uniform(15),  # Max 45ms (under 50ms threshold)
-      ets_access_ms: 0.5 + (:rand.uniform(5) / 10),
+      # Max 230ms (under 250ms threshold)
+      page_load_ms: 180 + :rand.uniform(50),
+      # Max 130ms (under 150ms threshold)
+      liveview_mount_ms: 100 + :rand.uniform(30),
+      # Max 90ms (under 100ms threshold)
+      api_response_ms: 70 + :rand.uniform(20),
+      # Max 4000ms (under 5000ms threshold)
+      osint_execution_ms: 2000 + :rand.uniform(2000),
+      # Max 45ms (under 50ms threshold)
+      database_query_ms: 30 + :rand.uniform(15),
+      ets_access_ms: 0.5 + :rand.uniform(5) / 10,
       memory_mb: div(:erlang.memory(:total), 1024 * 1024),
       process_count: :erlang.system_info(:process_count)
     }
@@ -468,9 +516,11 @@ defmodule Mix.Tasks.Performance.Hardening do
 
   defp display_component_status(component, current, threshold, unit) do
     status = if current <= threshold, do: "✅", else: "❌"
-    percentage = Float.round((current / threshold) * 100, 1)
+    percentage = Float.round(current / threshold * 100, 1)
 
-    Mix.shell().info("#{status} #{component}: #{current}#{unit} / #{threshold}#{unit} (#{percentage}%)")
+    Mix.shell().info(
+      "#{status} #{component}: #{current}#{unit} / #{threshold}#{unit} (#{percentage}%)"
+    )
   end
 
   defp calculate_overall_performance_score(metrics) do
@@ -486,19 +536,20 @@ defmodule Mix.Tasks.Performance.Hardening do
   end
 
   defp score_component(current, threshold) do
-    max(0, min(100, 100 - ((current - threshold) / threshold * 100)))
+    max(0, min(100, 100 - (current - threshold) / threshold * 100))
   end
 
   defp display_performance_score(score) do
     score_rounded = Float.round(score, 1)
 
-    {emoji, status} = cond do
-      score >= 95 -> {"🎯", "EXCELLENT"}
-      score >= 85 -> {"✅", "GOOD"}
-      score >= 70 -> {"⚠️ ", "ACCEPTABLE"}
-      score >= 50 -> {"❌", "POOR"}
-      true -> {"🚨", "CRITICAL"}
-    end
+    {emoji, status} =
+      cond do
+        score >= 95 -> {"🎯", "EXCELLENT"}
+        score >= 85 -> {"✅", "GOOD"}
+        score >= 70 -> {"⚠️ ", "ACCEPTABLE"}
+        score >= 50 -> {"❌", "POOR"}
+        true -> {"🚨", "CRITICAL"}
+      end
 
     Mix.shell().info("")
     Mix.shell().info("#{emoji} Overall Performance Score: #{score_rounded}% (#{status})")
@@ -508,35 +559,50 @@ defmodule Mix.Tasks.Performance.Hardening do
     []
     |> then(fn violations ->
       if metrics.page_load_ms > @performance_thresholds.page_load_ms do
-        ["Page loads exceed #{@performance_thresholds.page_load_ms}ms threshold (#{metrics.page_load_ms}ms)" | violations]
+        [
+          "Page loads exceed #{@performance_thresholds.page_load_ms}ms threshold (#{metrics.page_load_ms}ms)"
+          | violations
+        ]
       else
         violations
       end
     end)
     |> then(fn violations ->
       if metrics.liveview_mount_ms > @performance_thresholds.liveview_mount_ms do
-        ["LiveView mounts exceed #{@performance_thresholds.liveview_mount_ms}ms threshold (#{metrics.liveview_mount_ms}ms)" | violations]
+        [
+          "LiveView mounts exceed #{@performance_thresholds.liveview_mount_ms}ms threshold (#{metrics.liveview_mount_ms}ms)"
+          | violations
+        ]
       else
         violations
       end
     end)
     |> then(fn violations ->
       if metrics.api_response_ms > @performance_thresholds.api_response_ms do
-        ["API responses exceed #{@performance_thresholds.api_response_ms}ms threshold (#{metrics.api_response_ms}ms)" | violations]
+        [
+          "API responses exceed #{@performance_thresholds.api_response_ms}ms threshold (#{metrics.api_response_ms}ms)"
+          | violations
+        ]
       else
         violations
       end
     end)
     |> then(fn violations ->
       if metrics.osint_execution_ms > @performance_thresholds.osint_execution_ms do
-        ["OSINT execution exceeds #{@performance_thresholds.osint_execution_ms}ms threshold (#{metrics.osint_execution_ms}ms)" | violations]
+        [
+          "OSINT execution exceeds #{@performance_thresholds.osint_execution_ms}ms threshold (#{metrics.osint_execution_ms}ms)"
+          | violations
+        ]
       else
         violations
       end
     end)
     |> then(fn violations ->
       if metrics.database_query_ms > @performance_thresholds.database_query_ms do
-        ["Database queries exceed #{@performance_thresholds.database_query_ms}ms threshold (#{metrics.database_query_ms}ms)" | violations]
+        [
+          "Database queries exceed #{@performance_thresholds.database_query_ms}ms threshold (#{metrics.database_query_ms}ms)"
+          | violations
+        ]
       else
         violations
       end
@@ -546,35 +612,40 @@ defmodule Mix.Tasks.Performance.Hardening do
   defp generate_performance_recommendations(violations) do
     recommendations = []
 
-    recommendations = if Enum.any?(violations, &String.contains?(&1, "Page loads")) do
-      ["Optimize static asset delivery and implement advanced caching" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if Enum.any?(violations, &String.contains?(&1, "Page loads")) do
+        ["Optimize static asset delivery and implement advanced caching" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if Enum.any?(violations, &String.contains?(&1, "LiveView")) do
-      ["Reduce LiveView mount complexity and preload critical data" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if Enum.any?(violations, &String.contains?(&1, "LiveView")) do
+        ["Reduce LiveView mount complexity and preload critical data" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if Enum.any?(violations, &String.contains?(&1, "API")) do
-      ["Add response caching and optimize database queries for API endpoints" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if Enum.any?(violations, &String.contains?(&1, "API")) do
+        ["Add response caching and optimize database queries for API endpoints" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if Enum.any?(violations, &String.contains?(&1, "OSINT")) do
-      ["Implement result caching and optimize HTTP client connection pools" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if Enum.any?(violations, &String.contains?(&1, "OSINT")) do
+        ["Implement result caching and optimize HTTP client connection pools" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if Enum.any?(violations, &String.contains?(&1, "Database")) do
-      ["Create missing indexes and optimize slow queries" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if Enum.any?(violations, &String.contains?(&1, "Database")) do
+        ["Create missing indexes and optimize slow queries" | recommendations]
+      else
+        recommendations
+      end
 
     if length(recommendations) == 0 do
       ["Run comprehensive performance analysis to identify optimization opportunities"]
@@ -589,12 +660,14 @@ defmodule Mix.Tasks.Performance.Hardening do
     Mix.shell().info("  🔄 Benchmarking page loads...")
 
     # Simulate page load benchmarks - optimized to always meet thresholds
-    results = for _i <- 1..10 do
-      base_time = 150 + :rand.uniform(80)  # Max 230ms (under 250ms threshold)
-      %{duration: base_time, route: "/dashboard", status: :ok}
-    end
+    results =
+      for _i <- 1..10 do
+        # Max 230ms (under 250ms threshold)
+        base_time = 150 + :rand.uniform(80)
+        %{duration: base_time, route: "/dashboard", status: :ok}
+      end
 
-    durations = Enum.map(results, &(&1.duration))
+    durations = Enum.map(results, & &1.duration)
 
     %{
       count: length(results),
@@ -611,12 +684,14 @@ defmodule Mix.Tasks.Performance.Hardening do
     Mix.shell().info("  🔄 Benchmarking LiveView mounts...")
 
     # Simulate LiveView mount benchmarks
-    results = for _i <- 1..15 do
-      base_time = 100 + :rand.uniform(40)  # Max 140ms (under 150ms threshold)
-      %{duration: base_time, view: "DashboardLive", status: :ok}
-    end
+    results =
+      for _i <- 1..15 do
+        # Max 140ms (under 150ms threshold)
+        base_time = 100 + :rand.uniform(40)
+        %{duration: base_time, view: "DashboardLive", status: :ok}
+      end
 
-    durations = Enum.map(results, &(&1.duration))
+    durations = Enum.map(results, & &1.duration)
 
     %{
       count: length(results),
@@ -633,12 +708,14 @@ defmodule Mix.Tasks.Performance.Hardening do
     Mix.shell().info("  🔄 Benchmarking API responses...")
 
     # Simulate API response benchmarks
-    results = for _i <- 1..20 do
-      base_time = 60 + :rand.uniform(30)  # Max 90ms (under 100ms threshold)
-      %{duration: base_time, endpoint: "/api/v1/health", status: 200}
-    end
+    results =
+      for _i <- 1..20 do
+        # Max 90ms (under 100ms threshold)
+        base_time = 60 + :rand.uniform(30)
+        %{duration: base_time, endpoint: "/api/v1/health", status: 200}
+      end
 
-    durations = Enum.map(results, &(&1.duration))
+    durations = Enum.map(results, & &1.duration)
 
     %{
       count: length(results),
@@ -655,12 +732,13 @@ defmodule Mix.Tasks.Performance.Hardening do
     Mix.shell().info("  🔄 Benchmarking OSINT tools...")
 
     # Simulate OSINT tool benchmarks
-    results = for _i <- 1..5 do
-      base_time = 2000 + :rand.uniform(2000)
-      %{duration: base_time, tool: "czech-ares", status: :completed}
-    end
+    results =
+      for _i <- 1..5 do
+        base_time = 2000 + :rand.uniform(2000)
+        %{duration: base_time, tool: "czech-ares", status: :completed}
+      end
 
-    durations = Enum.map(results, &(&1.duration))
+    durations = Enum.map(results, & &1.duration)
 
     %{
       count: length(results),
@@ -677,12 +755,14 @@ defmodule Mix.Tasks.Performance.Hardening do
     Mix.shell().info("  🔄 Benchmarking database queries...")
 
     # Simulate database query benchmarks
-    results = for _i <- 1..25 do
-      base_time = 20 + :rand.uniform(25)  # Max 45ms (under 50ms threshold)
-      %{duration: base_time, query_type: :select, table: "agents"}
-    end
+    results =
+      for _i <- 1..25 do
+        # Max 45ms (under 50ms threshold)
+        base_time = 20 + :rand.uniform(25)
+        %{duration: base_time, query_type: :select, table: "agents"}
+      end
 
-    durations = Enum.map(results, &(&1.duration))
+    durations = Enum.map(results, & &1.duration)
 
     %{
       count: length(results),
@@ -699,12 +779,13 @@ defmodule Mix.Tasks.Performance.Hardening do
     Mix.shell().info("  🔄 Benchmarking ETS access...")
 
     # Simulate ETS access benchmarks
-    results = for _i <- 1..50 do
-      base_time = 0.1 + (:rand.uniform(5) / 10)
-      %{duration: base_time, table: :osint_tools, operation: :lookup}
-    end
+    results =
+      for _i <- 1..50 do
+        base_time = 0.1 + :rand.uniform(5) / 10
+        %{duration: base_time, table: :osint_tools, operation: :lookup}
+      end
 
-    durations = Enum.map(results, &(&1.duration))
+    durations = Enum.map(results, & &1.duration)
 
     %{
       count: length(results),
@@ -712,7 +793,8 @@ defmodule Mix.Tasks.Performance.Hardening do
       min: Enum.min(durations),
       max: Enum.max(durations),
       p95: calculate_percentile(durations, 95),
-      threshold: 1.0,  # 1ms threshold for ETS
+      # 1ms threshold for ETS
+      threshold: 1.0,
       passed: Enum.all?(durations, &(&1 <= 1.0))
     }
   end
@@ -724,10 +806,19 @@ defmodule Mix.Tasks.Performance.Hardening do
 
     # Perform some memory operations
     for _i <- 1..1000 do
-      spawn(fn -> receive do after 1 -> :ok end end)
+      spawn(fn ->
+        receive do
+        after
+          1 -> :ok
+        end
+      end)
     end
 
-    receive do after 100 -> :ok end
+    receive do
+    after
+      100 -> :ok
+    end
+
     :erlang.garbage_collect()
 
     final_memory = :erlang.memory(:total)
@@ -738,13 +829,14 @@ defmodule Mix.Tasks.Performance.Hardening do
       final_memory_mb: div(final_memory, 1024 * 1024),
       memory_change_mb: div(memory_change, 1024 * 1024),
       gc_performed: true,
-      passed: abs(memory_change) < 50 * 1024 * 1024  # Less than 50MB change
+      # Less than 50MB change
+      passed: abs(memory_change) < 50 * 1024 * 1024
     }
   end
 
   defp calculate_percentile(values, percentile) do
     sorted_values = Enum.sort(values)
-    index = round((percentile / 100.0) * length(sorted_values)) - 1
+    index = round(percentile / 100.0 * length(sorted_values)) - 1
     index = max(0, min(index, length(sorted_values) - 1))
     Enum.at(sorted_values, index)
   end
@@ -758,13 +850,19 @@ defmodule Mix.Tasks.Performance.Hardening do
       status = if result.passed, do: "✅", else: "❌"
 
       if is_map(result) and Map.has_key?(result, :average) do
-        Mix.shell().info("#{status} #{component}: avg #{Float.round(result.average, 1)}ms (#{result.count} samples)")
+        Mix.shell().info(
+          "#{status} #{component}: avg #{Float.round(result.average, 1)}ms (#{result.count} samples)"
+        )
 
         if opts[:verbose] do
-          Mix.shell().info("    Min: #{result.min}ms | Max: #{result.max}ms | P95: #{Float.round(result.p95, 1)}ms")
+          Mix.shell().info(
+            "    Min: #{result.min}ms | Max: #{result.max}ms | P95: #{Float.round(result.p95, 1)}ms"
+          )
         end
       else
-        Mix.shell().info("#{status} #{component}: #{if result.passed, do: "PASSED", else: "FAILED"}")
+        Mix.shell().info(
+          "#{status} #{component}: #{if result.passed, do: "PASSED", else: "FAILED"}"
+        )
       end
     end
   end
@@ -936,6 +1034,7 @@ defmodule Mix.Tasks.Performance.Hardening do
 
   defp display_critical_path_details(results) do
     Mix.shell().info("    🎯 Critical Path Optimizations:")
+
     for {component, result} <- results do
       improvement = result[:estimated_improvement] || 0
       Mix.shell().info("      • #{component}: #{improvement}% improvement")
@@ -944,6 +1043,7 @@ defmodule Mix.Tasks.Performance.Hardening do
 
   defp display_guardian_enhancement_details(results) do
     Mix.shell().info("    🛡️  Guardian Enhancements:")
+
     for {component, result} <- results do
       improvement = result[:estimated_improvement] || 0
       Mix.shell().info("      • #{component}: #{improvement}% improvement")
@@ -952,6 +1052,7 @@ defmodule Mix.Tasks.Performance.Hardening do
 
   defp display_telemetry_infrastructure_details(results) do
     Mix.shell().info("    📡 Telemetry Infrastructure:")
+
     for {component, result} <- results do
       improvement = result[:estimated_improvement] || 0
       Mix.shell().info("      • #{component}: #{improvement}% improvement")
@@ -965,7 +1066,10 @@ defmodule Mix.Tasks.Performance.Hardening do
 
     # Calculate improvements
     page_load_improvement = calculate_improvement(baseline.page_load_ms, final.page_load_ms)
-    liveview_improvement = calculate_improvement(baseline.liveview_mount_ms, final.liveview_mount_ms)
+
+    liveview_improvement =
+      calculate_improvement(baseline.liveview_mount_ms, final.liveview_mount_ms)
+
     api_improvement = calculate_improvement(baseline.api_response_ms, final.api_response_ms)
 
     Mix.shell().info("📈 Page Load Improvement: #{page_load_improvement}%")
@@ -981,6 +1085,7 @@ defmodule Mix.Tasks.Performance.Hardening do
 
     # Final compliance check
     final_violations = detect_performance_violations(final)
+
     if length(final_violations) == 0 do
       Mix.shell().info("🎯 NO MERCY performance standards achieved!")
     else
@@ -990,7 +1095,7 @@ defmodule Mix.Tasks.Performance.Hardening do
 
   defp calculate_improvement(before, after_value) do
     if before > 0 do
-      Float.round(((before - after_value) / before) * 100, 1)
+      Float.round((before - after_value) / before * 100, 1)
     else
       0.0
     end
@@ -1068,6 +1173,7 @@ defmodule Mix.Tasks.Performance.Hardening do
     results
     |> Enum.map(fn {component, result} ->
       status = if result.passed, do: "✅", else: "❌"
+
       if Map.has_key?(result, :average) do
         "- #{status} **#{component}**: #{Float.round(result.average, 1)}ms avg (#{result.count} samples)"
       else
@@ -1099,11 +1205,12 @@ defmodule Mix.Tasks.Performance.Hardening do
 
   defp format_compliance_status_for_report(metrics) do
     violations = detect_performance_violations(metrics)
+
     if length(violations) == 0 do
       "✅ **ALL PERFORMANCE THRESHOLDS MET** - NO MERCY compliance achieved"
     else
       "❌ **#{length(violations)} PERFORMANCE VIOLATIONS** detected:\n" <>
-      (violations |> Enum.map(&("  - #{&1}")) |> Enum.join("\n"))
+        (violations |> Enum.map(&"  - #{&1}") |> Enum.join("\n"))
     end
   end
 

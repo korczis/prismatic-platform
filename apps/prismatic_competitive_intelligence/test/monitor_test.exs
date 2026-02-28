@@ -106,7 +106,9 @@ defmodule PrismaticCompetitiveIntelligence.MonitorTest do
 
     test "returns error for unmonitored vendor" do
       config = %{monitoring_frequency: :daily}
-      assert {:error, :vendor_not_monitored} = Monitor.configure_vendor(:unmonitored_vendor, config)
+
+      assert {:error, :vendor_not_monitored} =
+               Monitor.configure_vendor(:unmonitored_vendor, config)
     end
   end
 

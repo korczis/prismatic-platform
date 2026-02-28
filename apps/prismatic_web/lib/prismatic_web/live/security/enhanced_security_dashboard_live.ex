@@ -14,11 +14,14 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
   """
 
   use PrismaticWeb, :live_view
+
+  alias PrismaticWeb.Security.IncidentResponse
+  alias PrismaticWeb.Security.SecurityMonitoring
+
   require Logger
 
-  alias PrismaticWeb.Security.{SecurityMonitoring, IncidentResponse}
-
-  @refresh_interval 5_000  # 5 seconds
+  # 5 seconds
+  @refresh_interval 5_000
 
   @impl true
   def mount(_params, _session, socket) do
@@ -58,7 +61,7 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
   @impl true
   def handle_info({:security_event, event}, socket) do
     # Handle real-time security events
-    updated_events = [event | socket.assigns.recent_events] |> Enum.take(50)
+    updated_events = Enum.take([event | socket.assigns.recent_events], 50)
 
     socket =
       socket
@@ -181,22 +184,22 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
                   <span class={[
                     "inline-block h-4 w-4 transform rounded-full bg-white transition-transform",
                     if(@auto_response_enabled, do: "translate-x-6", else: "translate-x-1")
-                  ]}></span>
+                  ]}>
+                  </span>
                 </button>
               </div>
               <button
                 phx-click="refresh"
                 class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/5 hover:bg-white/10"
               >
-                <.icon name="hero-arrow-path" class="h-4 w-4 mr-2" />
-                Refresh
+                <.icon name="hero-arrow-path" class="h-4 w-4 mr-2" /> Refresh
               </button>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Security Score Banner -->
+      
+    <!-- Security Score Banner -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class={[
           "rounded-lg p-4 mb-8",
@@ -223,8 +226,8 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
           </div>
         </div>
       </div>
-
-      <!-- Tabs -->
+      
+    <!-- Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="border-b border-white/10">
           <nav class="-mb-px flex space-x-8">
@@ -252,20 +255,20 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
           </nav>
         </div>
       </div>
-
-      <!-- Tab Content -->
+      
+    <!-- Tab Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= case @selected_tab do %>
           <% "overview" -> %>
-            <%= render_overview_tab(assigns) %>
+            {render_overview_tab(assigns)}
           <% "incidents" -> %>
-            <%= render_incidents_tab(assigns) %>
+            {render_incidents_tab(assigns)}
           <% "monitoring" -> %>
-            <%= render_monitoring_tab(assigns) %>
+            {render_monitoring_tab(assigns)}
           <% "blocked" -> %>
-            <%= render_blocked_ips_tab(assigns) %>
+            {render_blocked_ips_tab(assigns)}
           <% "analytics" -> %>
-            <%= render_analytics_tab(assigns) %>
+            {render_analytics_tab(assigns)}
         <% end %>
       </div>
     </div>
@@ -304,8 +307,8 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
           </div>
         </div>
       </div>
-
-      <!-- Recent Activity -->
+      
+    <!-- Recent Activity -->
       <div>
         <div class="bg-white/[0.03] rounded-lg p-6">
           <h3 class="text-lg font-medium text-white mb-4">Recent Activity</h3>
@@ -315,7 +318,8 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
                 <div class={[
                   "flex-shrink-0 w-2 h-2 rounded-full mt-2",
                   event_color(event[:type] || :unknown)
-                ]}></div>
+                ]}>
+                </div>
                 <div class="flex-1 min-w-0">
                   <p class="text-sm text-white truncate">
                     {event_description(event)}
@@ -406,7 +410,8 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
                   <div class={[
                     "w-3 h-3 rounded-full",
                     event_color(event[:type] || :unknown)
-                  ]}></div>
+                  ]}>
+                  </div>
                   <div>
                     <span class="text-sm text-white">{event_description(event)}</span>
                     <div class="text-xs text-gray-400">
@@ -480,8 +485,8 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
           </div>
         </div>
       </div>
-
-      <!-- Attack Sources -->
+      
+    <!-- Attack Sources -->
       <div class="bg-white/[0.03] rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Top Attack Sources</h3>
         <div class="space-y-3">
@@ -539,13 +544,14 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
   defp update_security_score_from_event(socket, event) do
     current_score = socket.assigns.security_score
 
-    new_score = case event[:severity] || event[:type] do
-      :critical -> max(0, current_score - 20)
-      :high -> max(0, current_score - 10)
-      :medium -> max(0, current_score - 3)
-      :low -> max(0, current_score - 1)
-      _ -> current_score
-    end
+    new_score =
+      case event[:severity] || event[:type] do
+        :critical -> max(0, current_score - 20)
+        :high -> max(0, current_score - 10)
+        :medium -> max(0, current_score - 3)
+        :low -> max(0, current_score - 1)
+        _ -> current_score
+      end
 
     assign(socket, :security_score, new_score)
   end
@@ -554,12 +560,13 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
     current_level = socket.assigns.threat_level
     event_severity = event[:severity] || :low
 
-    new_level = case {current_level, event_severity} do
-      {_, :critical} -> :critical
-      {:low, :high} -> :high
-      {:medium, :high} -> :high
-      _ -> current_level
-    end
+    new_level =
+      case {current_level, event_severity} do
+        {_, :critical} -> :critical
+        {:low, :high} -> :high
+        {:medium, :high} -> :high
+        _ -> current_level
+      end
 
     assign(socket, :threat_level, new_level)
   end
@@ -631,12 +638,23 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
 
   defp incident_title(incident) do
     case incident[:type] do
-      :brute_force_attack -> "Brute Force Attack"
-      :sql_injection_attempt -> "SQL Injection Attempt"
-      :xss_attempt -> "Cross-Site Scripting Attempt"
-      :privilege_escalation -> "Privilege Escalation"
-      :data_exfiltration -> "Data Exfiltration Attempt"
-      type -> String.replace(to_string(type), "_", " ") |> String.split() |> Enum.map(&String.capitalize/1) |> Enum.join(" ")
+      :brute_force_attack ->
+        "Brute Force Attack"
+
+      :sql_injection_attempt ->
+        "SQL Injection Attempt"
+
+      :xss_attempt ->
+        "Cross-Site Scripting Attempt"
+
+      :privilege_escalation ->
+        "Privilege Escalation"
+
+      :data_exfiltration ->
+        "Data Exfiltration Attempt"
+
+      type ->
+        type |> to_string() |> String.replace("_", " ") |> String.split() |> Enum.map_join(" ", &String.capitalize/1)
     end
   end
 
@@ -658,9 +676,11 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
   defp severity_label(_), do: "LOW"
 
   defp format_timestamp(timestamp) when is_integer(timestamp) do
-    DateTime.from_unix!(timestamp, :millisecond)
+    timestamp
+    |> DateTime.from_unix!(:millisecond)
     |> Calendar.strftime("%H:%M:%S")
   end
+
   defp format_timestamp(_), do: "Unknown"
 
   defp format_relative_time(timestamp) when is_integer(timestamp) do
@@ -670,9 +690,10 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
     cond do
       diff_seconds < 60 -> "#{diff_seconds}s ago"
       diff_seconds < 3600 -> "#{div(diff_seconds, 60)}m ago"
-      diff_seconds < 86400 -> "#{div(diff_seconds, 3600)}h ago"
-      true -> "#{div(diff_seconds, 86400)}d ago"
+      diff_seconds < 86_400 -> "#{div(diff_seconds, 3600)}h ago"
+      true -> "#{div(diff_seconds, 86_400)}d ago"
     end
   end
+
   defp format_relative_time(_), do: "Unknown"
 end

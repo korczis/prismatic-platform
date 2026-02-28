@@ -31,13 +31,15 @@ defmodule PrismaticCompetitiveIntelligence.Synthesizer.OpportunityIdentifier do
       growth = Map.get(data, :growth, "0%")
 
       if parse_growth(growth) > 15.0 do
-        [%{
-          type: :market_gap,
-          segment: segment,
-          score: parse_growth(growth) / 100,
-          description: "High-growth segment #{segment} at #{growth}",
-          timeline: "6-12 months"
-        }]
+        [
+          %{
+            type: :market_gap,
+            segment: segment,
+            score: parse_growth(growth) / 100,
+            description: "High-growth segment #{segment} at #{growth}",
+            timeline: "6-12 months"
+          }
+        ]
       else
         []
       end

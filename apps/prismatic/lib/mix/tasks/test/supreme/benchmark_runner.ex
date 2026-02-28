@@ -42,7 +42,8 @@ defmodule Mix.Tasks.Test.Supreme.BenchmarkRunner do
     verbose = Keyword.get(opts, :verbose, false)
     nmnd = Keyword.get(opts, :nmnd_enforcement, :blocking)
 
-    if verbose, do: Logger.info("[BenchmarkRunner] Starting benchmark execution for #{length(apps)} apps")
+    if verbose,
+      do: Logger.info("[BenchmarkRunner] Starting benchmark execution for #{length(apps)} apps")
 
     bench_files = discover_bench_files(apps, verbose)
 
@@ -92,7 +93,11 @@ defmodule Mix.Tasks.Test.Supreme.BenchmarkRunner do
 
       if File.dir?(app_path) do
         files = find_bench_files_in_app(app_path)
-        if verbose, do: Logger.info("[BenchmarkRunner] #{app_name}: found #{length(files)} benchmark file(s)")
+
+        if verbose,
+          do:
+            Logger.info("[BenchmarkRunner] #{app_name}: found #{length(files)} benchmark file(s)")
+
         Enum.map(files, fn f -> {app_name, app_path, f} end)
       else
         if verbose, do: Logger.warning("[BenchmarkRunner] App path not found: #{app_path}")
@@ -118,7 +123,8 @@ defmodule Mix.Tasks.Test.Supreme.BenchmarkRunner do
     _timeout_ms = Keyword.get(opts, :timeout_ms, @default_timeout_ms)
     verbose = Keyword.get(opts, :verbose, false)
 
-    if verbose, do: Logger.info("[BenchmarkRunner] Running #{Path.basename(bench_file)} in #{app_name}")
+    if verbose,
+      do: Logger.info("[BenchmarkRunner] Running #{Path.basename(bench_file)} in #{app_name}")
 
     rel_path = Path.relative_to(bench_file, app_path)
 
@@ -173,6 +179,7 @@ defmodule Mix.Tasks.Test.Supreme.BenchmarkRunner do
         |> Enum.drop(idx + 1)
         |> Enum.take_while(fn line ->
           trimmed = String.trim(line)
+
           trimmed != "" and not String.starts_with?(trimmed, "Comparison") and
             not String.starts_with?(trimmed, "Memory")
         end)
@@ -213,8 +220,11 @@ defmodule Mix.Tasks.Test.Supreme.BenchmarkRunner do
       lines
       |> Enum.flat_map(fn line ->
         case Regex.scan(timing_regex, line) do
-          [] -> []
-          matches -> Enum.map(matches, fn [_, val, unit] -> to_ms(string_to_float_safe(val), unit) end)
+          [] ->
+            []
+
+          matches ->
+            Enum.map(matches, fn [_, val, unit] -> to_ms(string_to_float_safe(val), unit) end)
         end
       end)
       |> Enum.reject(&(&1 == 0.0))
@@ -259,14 +269,18 @@ defmodule Mix.Tasks.Test.Supreme.BenchmarkRunner do
     end)
   end
 
-  defp maybe_add_violation(violations, measurement, pctl, measured, limit) when measured > limit do
-    [%{
-      benchmark: measurement.name,
-      category: measurement.category,
-      percentile: pctl,
-      measured_ms: Float.round(measured, 3),
-      limit_ms: limit
-    } | violations]
+  defp maybe_add_violation(violations, measurement, pctl, measured, limit)
+       when measured > limit do
+    [
+      %{
+        benchmark: measurement.name,
+        category: measurement.category,
+        percentile: pctl,
+        measured_ms: Float.round(measured, 3),
+        limit_ms: limit
+      }
+      | violations
+    ]
   end
 
   defp maybe_add_violation(violations, _measurement, _pctl, _measured, _limit), do: violations
@@ -315,13 +329,30 @@ defmodule Mix.Tasks.Test.Supreme.BenchmarkRunner do
     name = String.downcase(name)
 
     cond do
-      String.contains?(name, "page") or String.contains?(name, "render") -> :page_load
-      String.contains?(name, "api") or String.contains?(name, "endpoint") -> :api_response
-      String.contains?(name, "liveview") or String.contains?(name, "live") or String.contains?(name, "mount") -> :liveview_mount
-      String.contains?(name, "db") or String.contains?(name, "query") or String.contains?(name, "repo") or String.contains?(name, "ecto") -> :database_query
-      String.contains?(name, "storage") or String.contains?(name, "ets") or String.contains?(name, "cache") -> :storage_op
-      String.contains?(name, "osint") or String.contains?(name, "lookup") or String.contains?(name, "intel") -> :osint_lookup
-      true -> :api_response
+      String.contains?(name, "page") or String.contains?(name, "render") ->
+        :page_load
+
+      String.contains?(name, "api") or String.contains?(name, "endpoint") ->
+        :api_response
+
+      String.contains?(name, "liveview") or String.contains?(name, "live") or
+          String.contains?(name, "mount") ->
+        :liveview_mount
+
+      String.contains?(name, "db") or String.contains?(name, "query") or
+        String.contains?(name, "repo") or String.contains?(name, "ecto") ->
+        :database_query
+
+      String.contains?(name, "storage") or String.contains?(name, "ets") or
+          String.contains?(name, "cache") ->
+        :storage_op
+
+      String.contains?(name, "osint") or String.contains?(name, "lookup") or
+          String.contains?(name, "intel") ->
+        :osint_lookup
+
+      true ->
+        :api_response
     end
   end
 
@@ -338,7 +369,9 @@ defmodule Mix.Tasks.Test.Supreme.BenchmarkRunner do
 
   defp string_to_float_safe(str) do
     case Float.parse(str) do
-      {val, _} -> val
+      {val, _} ->
+        val
+
       :error ->
         case Integer.parse(str) do
           {val, _} -> val * 1.0
@@ -348,6 +381,7 @@ defmodule Mix.Tasks.Test.Supreme.BenchmarkRunner do
   end
 
   defp percentile([], _), do: 0.0
+
   defp percentile(sorted, p) do
     count = length(sorted)
     idx = max(0, min(count - 1, round(p / 100.0 * count) - 1))
@@ -363,7 +397,10 @@ defmodule Mix.Tasks.Test.Supreme.BenchmarkRunner do
 
   defp log_summary(exec_count, violations, success, duration_ms) do
     status = if success, do: "PASS", else: "FAIL"
-    Logger.info("[BenchmarkRunner] #{status} | #{exec_count} benchmark(s) run in #{duration_ms}ms | #{length(violations)} SLA violation(s)")
+
+    Logger.info(
+      "[BenchmarkRunner] #{status} | #{exec_count} benchmark(s) run in #{duration_ms}ms | #{length(violations)} SLA violation(s)"
+    )
 
     Enum.each(violations, fn v ->
       Logger.warning(

@@ -209,7 +209,9 @@ defmodule Mix.Tasks.Quality.InvariantMetadata do
       IO.puts("  Annotated modules:")
 
       Enum.each(annotated, fn info ->
-        IO.puts("    #{info.module} (#{info.invariant_count} invariants) [#{info.classification}]")
+        IO.puts(
+          "    #{info.module} (#{info.invariant_count} invariants) [#{info.classification}]"
+        )
       end)
 
       IO.puts("")

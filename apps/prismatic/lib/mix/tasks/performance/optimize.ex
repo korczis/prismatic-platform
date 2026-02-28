@@ -31,16 +31,17 @@ defmodule Mix.Tasks.Performance.Optimize do
     # Start the application to access modules
     Mix.Task.run("app.start", [])
 
-    {opts, _, _} = OptionParser.parse(args,
-      switches: [
-        database: :boolean,
-        check: :boolean,
-        emergency: :boolean,
-        force: :boolean,
-        verbose: :boolean,
-        help: :boolean
-      ]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        switches: [
+          database: :boolean,
+          check: :boolean,
+          emergency: :boolean,
+          force: :boolean,
+          verbose: :boolean,
+          help: :boolean
+        ]
+      )
 
     cond do
       opts[:help] ->
@@ -96,7 +97,11 @@ defmodule Mix.Tasks.Performance.Optimize do
 
     unless dry_run do
       Mix.Shell.IO.info("⏳ Waiting for optimization effects...")
-      receive do after 2000 -> :ok end
+
+      receive do
+      after
+        2000 -> :ok
+      end
 
       final_metrics = collect_baseline_metrics()
       show_optimization_results(initial_metrics, final_metrics)
@@ -107,10 +112,12 @@ defmodule Mix.Tasks.Performance.Optimize do
 
   defp collect_baseline_metrics do
     memory_info = :erlang.memory()
+
     process_info = %{
       count: :erlang.system_info(:process_count),
       limit: :erlang.system_info(:process_limit)
     }
+
     ets_tables = :ets.all()
 
     %{
@@ -151,7 +158,8 @@ defmodule Mix.Tasks.Performance.Optimize do
       if options[:cache_only] do
         optimizations ++ [:cache_cleanup]
       else
-        optimizations ++ [:cache_cleanup, :memory_optimization, :process_cleanup, :ets_optimization]
+        optimizations ++
+          [:cache_cleanup, :memory_optimization, :process_cleanup, :ets_optimization]
       end
 
     optimizations =
@@ -178,12 +186,15 @@ defmodule Mix.Tasks.Performance.Optimize do
     Enum.filter(optimizations, fn opt ->
       case opt do
         :cache_cleanup -> true
-        :memory_optimization -> metrics.memory[:total] > 100_000_000  # > 100MB
+        # > 100MB
+        :memory_optimization -> metrics.memory[:total] > 100_000_000
         :process_cleanup -> metrics.processes.count > 1000
         :ets_optimization -> metrics.ets_table_count > 100
-        :aggressive_gc -> metrics.memory[:processes] > 50_000_000  # > 50MB
+        # > 50MB
+        :aggressive_gc -> metrics.memory[:processes] > 50_000_000
         :code_purge -> true
-        :system_compact -> metrics.memory[:total] > 200_000_000  # > 200MB
+        # > 200MB
+        :system_compact -> metrics.memory[:total] > 200_000_000
         :basic_cleanup -> true
       end
     end)
@@ -191,16 +202,22 @@ defmodule Mix.Tasks.Performance.Optimize do
 
   defp execute_optimizations(optimizations, dry_run) do
     Mix.Shell.IO.info("🔧 PLANNED OPTIMIZATIONS:")
+
     Enum.each(optimizations, fn opt ->
       Mix.Shell.IO.info("  • #{optimization_description(opt)}")
     end)
+
     Mix.Shell.IO.info("")
 
     unless dry_run do
       Enum.each(optimizations, fn optimization ->
         Mix.Shell.IO.info("⚡ Executing: #{optimization_description(optimization)}")
         execute_optimization(optimization)
-        receive do after 500 -> :ok end  # Brief pause between optimizations
+        # Brief pause between optimizations
+        receive do
+        after
+          500 -> :ok
+        end
       end)
     end
   end
@@ -269,27 +286,32 @@ defmodule Mix.Tasks.Performance.Optimize do
   end
 
   defp cleanup_application_ets_caches do
-    prismatic_tables = Enum.filter(:ets.all(), fn table ->
-      try do
-        info = :ets.info(table)
-        name = info[:name] || table
+    prismatic_tables =
+      Enum.filter(:ets.all(), fn table ->
+        try do
+          info = :ets.info(table)
+          name = info[:name] || table
 
-        case name do
-          name when is_atom(name) ->
-            atom_string = Atom.to_string(name)
-            String.starts_with?(atom_string, "Elixir.Prismatic") or
-            String.contains?(atom_string, "cache") or
-            String.contains?(atom_string, "Cache")
+          case name do
+            name when is_atom(name) ->
+              atom_string = Atom.to_string(name)
+
+              String.starts_with?(atom_string, "Elixir.Prismatic") or
+                String.contains?(atom_string, "cache") or
+                String.contains?(atom_string, "Cache")
+
+            _ ->
+              false
+          end
+        rescue
           _ -> false
         end
-      rescue
-        _ -> false
-      end
-    end)
+      end)
 
     Enum.each(prismatic_tables, fn table ->
       try do
         info = :ets.info(table)
+
         if info[:size] > 1000 do
           :ets.delete_all_objects(table)
         end
@@ -308,9 +330,12 @@ defmodule Mix.Tasks.Performance.Optimize do
     |> Enum.each(fn pid ->
       try do
         case Process.info(pid, :memory) do
-          {_, memory} when memory > 10_000_000 ->  # > 10MB
+          # > 10MB
+          {_, memory} when memory > 10_000_000 ->
             :erlang.garbage_collect(pid)
-          _ -> :ok
+
+          _ ->
+            :ok
         end
       rescue
         _ -> :ok
@@ -334,7 +359,9 @@ defmodule Mix.Tasks.Performance.Optimize do
             if queue_len > 1000 or memory > 50_000_000 do
               :erlang.garbage_collect(pid)
             end
-          _ -> :ok
+
+          _ ->
+            :ok
         end
       rescue
         _ -> :ok
@@ -359,6 +386,7 @@ defmodule Mix.Tasks.Performance.Optimize do
           if info[:type] == :set and size > 0 do
             # Force rehash by doing a dummy operation
             first_key = :ets.first(table)
+
             if first_key != :"$end_of_table" do
               :ets.lookup(table, first_key)
             end
@@ -376,7 +404,11 @@ defmodule Mix.Tasks.Performance.Optimize do
     # Run multiple GC cycles for thorough cleanup
     for _ <- 1..3 do
       :erlang.garbage_collect()
-      receive do after 100 -> :ok end
+
+      receive do
+      after
+        100 -> :ok
+      end
     end
 
     # GC all processes aggressively
@@ -398,8 +430,12 @@ defmodule Mix.Tasks.Performance.Optimize do
       # Note: :code.purge_many/1 and :code.soft_purge_many/1 may not be available in all OTP versions
       # For now, use individual purge operations
       all_modules = :code.all_available()
-      _purged_count = 0  # Placeholder since purge_many is not available
-      Mix.Shell.IO.info("    ✓ Attempted to purge #{length(all_modules)} modules (purge_many not available)")
+      # Placeholder since purge_many is not available
+      _purged_count = 0
+
+      Mix.Shell.IO.info(
+        "    ✓ Attempted to purge #{length(all_modules)} modules (purge_many not available)"
+      )
     rescue
       error ->
         Mix.Shell.IO.info("    ⚠ Code purge error: #{inspect(error)}")
@@ -445,8 +481,21 @@ defmodule Mix.Tasks.Performance.Optimize do
     _ets_saved = initial.ets_table_count - final.ets_table_count
 
     Mix.Shell.IO.info("💾 MEMORY CHANGES")
-    show_metric_change("Total Memory", initial.memory[:total], final.memory[:total], &format_bytes/1)
-    show_metric_change("Process Memory", initial.memory[:processes], final.memory[:processes], &format_bytes/1)
+
+    show_metric_change(
+      "Total Memory",
+      initial.memory[:total],
+      final.memory[:total],
+      &format_bytes/1
+    )
+
+    show_metric_change(
+      "Process Memory",
+      initial.memory[:processes],
+      final.memory[:processes],
+      &format_bytes/1
+    )
+
     show_metric_change("ETS Memory", initial.memory[:ets], final.memory[:ets], &format_bytes/1)
     Mix.Shell.IO.info("")
 
@@ -461,11 +510,12 @@ defmodule Mix.Tasks.Performance.Optimize do
       Mix.Shell.IO.info("ℹ️  Memory usage increased by: #{format_bytes(-memory_saved)}")
     end
 
-    efficiency_percentage = if initial.memory[:total] > 0 do
-      Float.round((memory_saved / initial.memory[:total]) * 100, 2)
-    else
-      0.0
-    end
+    efficiency_percentage =
+      if initial.memory[:total] > 0 do
+        Float.round(memory_saved / initial.memory[:total] * 100, 2)
+      else
+        0.0
+      end
 
     Mix.Shell.IO.info("📊 Optimization efficiency: #{efficiency_percentage}%")
   end
@@ -479,7 +529,8 @@ defmodule Mix.Tasks.Performance.Optimize do
     final_str = formatter.(final)
     change_str = formatter.(abs(change))
 
-    message = "  #{String.pad_trailing(name, 15)} #{initial_str} → #{final_str} (#{direction} #{change_str})"
+    message =
+      "  #{String.pad_trailing(name, 15)} #{initial_str} → #{final_str} (#{direction} #{change_str})"
 
     Mix.Shell.IO.info([color, message])
   end

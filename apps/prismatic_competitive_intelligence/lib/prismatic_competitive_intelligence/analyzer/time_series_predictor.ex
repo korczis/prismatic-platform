@@ -26,12 +26,14 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer.TimeSeriesPredictor do
           %{metric: :revenue_growth, prediction: 0.12, timeframe: "Q1 2026"},
           %{metric: :market_share, prediction: 0.15, timeframe: "Q1 2026"}
         ]
+
       "6-months" ->
         [
           %{metric: :revenue_growth, prediction: 0.25, timeframe: "H1 2026"},
           %{metric: :market_share, prediction: 0.18, timeframe: "H1 2026"},
           %{metric: :customer_growth, prediction: 0.20, timeframe: "H1 2026"}
         ]
+
       "12-months" ->
         [
           %{metric: :revenue_growth, prediction: 0.35, timeframe: "2026"},
@@ -39,6 +41,7 @@ defmodule PrismaticCompetitiveIntelligence.Analyzer.TimeSeriesPredictor do
           %{metric: :customer_growth, prediction: 0.30, timeframe: "2026"},
           %{metric: :product_releases, prediction: 3, timeframe: "2026"}
         ]
+
       _ ->
         []
     end

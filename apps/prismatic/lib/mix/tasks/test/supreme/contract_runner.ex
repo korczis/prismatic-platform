@@ -36,7 +36,8 @@ defmodule Mix.Tasks.Test.Supreme.ContractRunner do
     parallel = Keyword.get(opts, :parallel, true)
     nmnd = Keyword.get(opts, :nmnd_enforcement, :blocking)
 
-    if verbose, do: Logger.info("[ContractRunner] Starting contract validation for #{length(apps)} apps")
+    if verbose,
+      do: Logger.info("[ContractRunner] Starting contract validation for #{length(apps)} apps")
 
     project_root = File.cwd!()
 
@@ -53,8 +54,11 @@ defmodule Mix.Tasks.Test.Supreme.ContractRunner do
           on_timeout: :kill_task
         )
         |> Enum.map(fn
-          {:ok, result} -> result
-          {:exit, reason} -> %{app: "unknown", passed: 0, failed: 0, violations: [{:timeout, inspect(reason)}]}
+          {:ok, result} ->
+            result
+
+          {:exit, reason} ->
+            %{app: "unknown", passed: 0, failed: 0, violations: [{:timeout, inspect(reason)}]}
         end)
       else
         Enum.map(contract_apps_with_files, &run_contract_tests(&1, project_root, verbose))
@@ -64,7 +68,9 @@ defmodule Mix.Tasks.Test.Supreme.ContractRunner do
     validated = Enum.sum(Enum.map(results, & &1.passed))
 
     if nmnd in [:blocking, :supreme] and length(violations) > 0 do
-      Logger.error("[ContractRunner] NM/ND VIOLATION: #{length(violations)} contract violations detected")
+      Logger.error(
+        "[ContractRunner] NM/ND VIOLATION: #{length(violations)} contract violations detected"
+      )
     end
 
     duration_ms = System.monotonic_time(:millisecond) - start_ms
@@ -75,7 +81,8 @@ defmodule Mix.Tasks.Test.Supreme.ContractRunner do
       contracts_validated: validated,
       contract_violations: violations,
       apps_with_contracts: length(contract_apps_with_files),
-      apps_without_contracts: length(no_contract_apps) + (length(contract_apps) - length(contract_apps_with_files)),
+      apps_without_contracts:
+        length(no_contract_apps) + (length(contract_apps) - length(contract_apps_with_files)),
       duration_ms: duration_ms
     }
   end
@@ -247,12 +254,14 @@ defmodule Mix.Tasks.Test.Supreme.ContractRunner do
 
     case failure_blocks do
       [] ->
-        [%{
-          app: app,
-          exit_code: exit_code,
-          category: category,
-          description: "Contract test suite failed with exit code #{exit_code}"
-        }]
+        [
+          %{
+            app: app,
+            exit_code: exit_code,
+            category: category,
+            description: "Contract test suite failed with exit code #{exit_code}"
+          }
+        ]
 
       blocks ->
         Enum.map(blocks, fn block ->

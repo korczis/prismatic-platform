@@ -96,26 +96,26 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
   ]
 
   @type candidate :: %{
-    provider: atom(),
-    name: String.t(),
-    capabilities: [atom()],
-    performance_tier: atom(),
-    cost_tier: atom()
-  }
+          provider: atom(),
+          name: String.t(),
+          capabilities: [atom()],
+          performance_tier: atom(),
+          cost_tier: atom()
+        }
 
   @type ranking_context :: %{
-    performance_tracker: pid(),
-    request: map(),
-    strategy: atom()
-  }
+          performance_tracker: pid(),
+          request: map(),
+          strategy: atom()
+        }
 
   @type ranked_candidate :: %{
-    provider: atom(),
-    name: String.t(),
-    score: float(),
-    confidence: float(),
-    reasoning: String.t()
-  }
+          provider: atom(),
+          name: String.t(),
+          score: float(),
+          confidence: float(),
+          reasoning: String.t()
+        }
 
   # Client API
 
@@ -163,7 +163,7 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
       )
   """
   @spec rank_candidates(pid(), [candidate()], atom(), ranking_context()) ::
-    {:ok, [ranked_candidate()]} | {:error, term()}
+          {:ok, [ranked_candidate()]} | {:error, term()}
   def rank_candidates(selector_pid, candidates, strategy, context) do
     GenServer.call(selector_pid, {:rank_candidates, candidates, strategy, context}, 10_000)
   end
@@ -254,29 +254,32 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
   @impl GenServer
   def init(opts) do
     # Create ETS tables for learning state
-    learning_table = :ets.new(:adaptive_learning, [
-      :set,
-      :public,
-      :named_table,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    learning_table =
+      :ets.new(:adaptive_learning, [
+        :set,
+        :public,
+        :named_table,
+        read_concurrency: true,
+        write_concurrency: true
+      ])
 
-    task_vectors_table = :ets.new(:task_vectors, [
-      :set,
-      :public,
-      :named_table,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    task_vectors_table =
+      :ets.new(:task_vectors, [
+        :set,
+        :public,
+        :named_table,
+        read_concurrency: true,
+        write_concurrency: true
+      ])
 
-    performance_history_table = :ets.new(:performance_history, [
-      :ordered_set,
-      :public,
-      :named_table,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    performance_history_table =
+      :ets.new(:performance_history, [
+        :ordered_set,
+        :public,
+        :named_table,
+        read_concurrency: true,
+        write_concurrency: true
+      ])
 
     config = %{
       learning_algorithms: Keyword.get(opts, :learning_algorithms, @algorithms),
@@ -304,7 +307,9 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
     # Schedule periodic model updates
     schedule_model_update(config.update_interval_ms)
 
-    Logger.info("[AdaptiveSelector] Started with algorithms: #{inspect(config.learning_algorithms)}")
+    Logger.info(
+      "[AdaptiveSelector] Started with algorithms: #{inspect(config.learning_algorithms)}"
+    )
 
     {:ok, state}
   end
@@ -319,33 +324,35 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
       task_features = extract_task_features(request)
 
       # Get scores from each learning algorithm
-      algorithm_scores = Enum.map(state.config.learning_algorithms, fn algorithm ->
-        score_candidates_with_algorithm(algorithm, candidates, task_features, strategy, state)
-      end)
+      algorithm_scores =
+        Enum.map(state.config.learning_algorithms, fn algorithm ->
+          score_candidates_with_algorithm(algorithm, candidates, task_features, strategy, state)
+        end)
 
       # Ensemble the scores
       final_scores = ensemble_scores(algorithm_scores, candidates, state)
 
       # Rank candidates by score
-      ranked_candidates = Enum.zip(candidates, final_scores)
-      |> Enum.map(fn {candidate, {score, confidence, reasoning}} ->
-        Map.merge(candidate, %{
-          score: score,
-          confidence: confidence,
-          reasoning: reasoning
-        })
-      end)
-      |> Enum.sort_by(& &1.score, :desc)
+      ranked_candidates =
+        Enum.zip(candidates, final_scores)
+        |> Enum.map(fn {candidate, {score, confidence, reasoning}} ->
+          Map.merge(candidate, %{
+            score: score,
+            confidence: confidence,
+            reasoning: reasoning
+          })
+        end)
+        |> Enum.sort_by(& &1.score, :desc)
 
       end_time = System.monotonic_time(:microsecond)
       duration_ms = (end_time - start_time) / 1000
 
       # Update decision statistics
-      updated_state = %{state |
-        total_decisions: state.total_decisions + 1
-      }
+      updated_state = %{state | total_decisions: state.total_decisions + 1}
 
-      Logger.debug("[AdaptiveSelector] Ranked #{length(candidates)} candidates in #{Float.round(duration_ms, 2)}ms")
+      Logger.debug(
+        "[AdaptiveSelector] Ranked #{length(candidates)} candidates in #{Float.round(duration_ms, 2)}ms"
+      )
 
       {:reply, {:ok, ranked_candidates}, updated_state}
     rescue
@@ -359,11 +366,12 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
   def handle_call(:get_learning_stats, _from, state) do
     uptime_ms = DateTime.diff(DateTime.utc_now(), state.start_time, :millisecond)
 
-    accuracy = if state.total_decisions > 0 do
-      state.correct_decisions / state.total_decisions
-    else
-      0.0
-    end
+    accuracy =
+      if state.total_decisions > 0 do
+        state.correct_decisions / state.total_decisions
+      else
+        0.0
+      end
 
     stats = %{
       uptime_ms: uptime_ms,
@@ -388,6 +396,7 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
 
     # Store performance history
     history_key = {provider, model, timestamp}
+
     history_record = %{
       model_info: model_info,
       performance: performance,
@@ -402,14 +411,16 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
     :ok = update_learning_algorithms_with_feedback(model_info, performance, task_features, state)
 
     # Update correctness tracking (simplified)
-    was_correct = Map.get(performance, :success, false) and
-                  Map.get(performance, :accuracy_score, 0.0) > 0.8
+    was_correct =
+      Map.get(performance, :success, false) and
+        Map.get(performance, :accuracy_score, 0.0) > 0.8
 
-    updated_state = if was_correct do
-      %{state | correct_decisions: state.correct_decisions + 1}
-    else
-      state
-    end
+    updated_state =
+      if was_correct do
+        %{state | correct_decisions: state.correct_decisions + 1}
+      else
+        state
+      end
 
     # Emit telemetry
     :telemetry.execute(
@@ -436,7 +447,9 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
       end_time = System.monotonic_time(:microsecond)
       duration_ms = (end_time - start_time) / 1000
 
-      Logger.debug("[AdaptiveSelector] Model update completed in #{Float.round(duration_ms, 2)}ms")
+      Logger.debug(
+        "[AdaptiveSelector] Model update completed in #{Float.round(duration_ms, 2)}ms"
+      )
 
       updated_state = %{state | learning_iterations: state.learning_iterations + 1}
 
@@ -458,11 +471,12 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
     # Reinitialize algorithms
     :ok = initialize_learning_algorithms(state)
 
-    reset_state = %{state |
-      learning_iterations: 0,
-      total_decisions: 0,
-      correct_decisions: 0,
-      algorithm_performance: initialize_algorithm_performance(state.config.learning_algorithms)
+    reset_state = %{
+      state
+      | learning_iterations: 0,
+        total_decisions: 0,
+        correct_decisions: 0,
+        algorithm_performance: initialize_algorithm_performance(state.config.learning_algorithms)
     }
 
     Logger.info("[AdaptiveSelector] Learning state reset")
@@ -509,7 +523,8 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
       task_length: String.length(task),
       word_count: length(String.split(task)),
       has_code_keywords: String.contains?(String.downcase(task), ["code", "function", "class"]),
-      has_analysis_keywords: String.contains?(String.downcase(task), ["analyze", "research", "investigate"]),
+      has_analysis_keywords:
+        String.contains?(String.downcase(task), ["analyze", "research", "investigate"]),
 
       # Categorical features (one-hot encoded)
       complexity_simple: if(complexity == :simple, do: 1.0, else: 0.0),
@@ -528,11 +543,12 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
       task_type_translation: if(task_type == :translation, do: 1.0, else: 0.0),
 
       # Derived features
-      complexity_score: case complexity do
-        :simple -> 0.3
-        :moderate -> 0.6
-        :complex -> 1.0
-      end
+      complexity_score:
+        case complexity do
+          :simple -> 0.3
+          :moderate -> 0.6
+          :complex -> 1.0
+        end
     }
   end
 
@@ -570,7 +586,8 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
             confidence_bound = :math.sqrt(2 * :math.log(state.total_decisions) / play_count)
             ucb_score = avg_reward + exploration_rate * confidence_bound
 
-            confidence = min(play_count / 100, 1.0)  # More plays = higher confidence
+            # More plays = higher confidence
+            confidence = min(play_count / 100, 1.0)
             reasoning = "MAB UCB1: avg_reward=#{Float.round(avg_reward, 3)}, plays=#{play_count}"
 
             {ucb_score, confidence, reasoning}
@@ -598,12 +615,14 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
           weight_vector = Map.values(weights)
 
           if length(feature_vector) == length(weight_vector) do
-            score = Enum.zip(feature_vector, weight_vector)
-            |> Enum.map(fn {f, w} -> f * w end)
-            |> Enum.sum()
-            |> sigmoid()
+            score =
+              Enum.zip(feature_vector, weight_vector)
+              |> Enum.map(fn {f, w} -> f * w end)
+              |> Enum.sum()
+              |> sigmoid()
 
-            confidence = 0.8  # Contextual models have good confidence
+            # Contextual models have good confidence
+            confidence = 0.8
             reasoning = "Contextual: feature-weight dot product"
 
             {score, confidence, reasoning}
@@ -624,9 +643,10 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
     current_features = Map.values(task_features)
 
     # Get all historical task vectors
-    similar_tasks = :ets.select(state.task_vectors_table, [
-      {{:_, :_, :"$1"}, [], [:"$1"]}
-    ])
+    similar_tasks =
+      :ets.select(state.task_vectors_table, [
+        {{:_, :_, :"$1"}, [], [:"$1"]}
+      ])
 
     Enum.map(candidates, fn candidate ->
       model_key = {candidate.provider, candidate.name}
@@ -635,9 +655,10 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
         {0.5, 0.3, "CF: Insufficient historical data"}
       else
         # Calculate similarity scores and find recommendations
-        similarities = Enum.map(similar_tasks, fn historical_features ->
-          cosine_similarity(current_features, Map.values(historical_features))
-        end)
+        similarities =
+          Enum.map(similar_tasks, fn historical_features ->
+            cosine_similarity(current_features, Map.values(historical_features))
+          end)
 
         avg_similarity = Enum.sum(similarities) / length(similarities)
         max_similarity = Enum.max(similarities)
@@ -647,7 +668,9 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
         cf_score = (avg_similarity + max_similarity) / 2 * historical_performance
 
         confidence = min(length(similar_tasks) / 50, 1.0)
-        reasoning = "CF: similarity=#{Float.round(avg_similarity, 3)}, hist_perf=#{Float.round(historical_performance, 3)}"
+
+        reasoning =
+          "CF: similarity=#{Float.round(avg_similarity, 3)}, hist_perf=#{Float.round(historical_performance, 3)}"
 
         {cf_score, confidence, reasoning}
       end
@@ -660,7 +683,8 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
 
     Enum.map(candidates, fn candidate ->
       model_key = {candidate.provider, candidate.name}
-      action = model_key  # Action is selecting this model
+      # Action is selecting this model
+      action = model_key
 
       # Get Q-value for this state-action pair
       case :ets.lookup(state.learning_table, {:q_learning, state_representation, action}) do
@@ -682,9 +706,10 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
 
     # Calculate weighted average of algorithm scores
     Enum.map(0..(num_candidates - 1), fn candidate_idx ->
-      candidate_scores = Enum.map(algorithm_scores, fn scores ->
-        Enum.at(scores, candidate_idx, {0.5, 0.5, "missing"})
-      end)
+      candidate_scores =
+        Enum.map(algorithm_scores, fn scores ->
+          Enum.at(scores, candidate_idx, {0.5, 0.5, "missing"})
+        end)
 
       # Extract scores, confidences, and reasoning
       scores = Enum.map(candidate_scores, fn {score, _conf, _reason} -> score end)
@@ -693,9 +718,11 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
 
       # Weighted average (could be improved with learned weights)
       algorithm_weights = get_algorithm_weights(state)
-      weighted_score = Enum.zip(scores, algorithm_weights)
-      |> Enum.map(fn {score, weight} -> score * weight end)
-      |> Enum.sum()
+
+      weighted_score =
+        Enum.zip(scores, algorithm_weights)
+        |> Enum.map(fn {score, weight} -> score * weight end)
+        |> Enum.sum()
 
       avg_confidence = Enum.sum(confidences) / num_algorithms
       combined_reasoning = "Ensemble: " <> Enum.join(reasonings, "; ")
@@ -713,12 +740,13 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
 
   defp initialize_algorithm_performance(algorithms) do
     Enum.map(algorithms, fn algorithm ->
-      {algorithm, %{
-        predictions: 0,
-        correct_predictions: 0,
-        accuracy: 0.0,
-        avg_confidence: 0.0
-      }}
+      {algorithm,
+       %{
+         predictions: 0,
+         correct_predictions: 0,
+         accuracy: 0.0,
+         avg_confidence: 0.0
+       }}
     end)
     |> Enum.into(%{})
   end
@@ -768,7 +796,11 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
     # Store task vector for collaborative filtering
     if :collaborative_filtering in state.config.learning_algorithms do
       task_id = generate_task_id(task_features)
-      :ets.insert(state.task_vectors_table, {{model_key, task_id, System.system_time(:millisecond)}, task_features})
+
+      :ets.insert(
+        state.task_vectors_table,
+        {{model_key, task_id, System.system_time(:millisecond)}, task_features}
+      )
     end
 
     # Update Q-Learning
@@ -786,6 +818,7 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
           total_reward: current_state.total_reward + reward,
           play_count: current_state.play_count + 1
         }
+
         :ets.insert(state.learning_table, {{:mab, model_key}, new_state})
 
       [] ->
@@ -793,6 +826,7 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
           total_reward: reward,
           play_count: 1
         }
+
         :ets.insert(state.learning_table, {{:mab, model_key}, new_state})
     end
   end
@@ -804,23 +838,26 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
     case :ets.lookup(state.learning_table, {:contextual, model_key}) do
       [{_, current_weights}] ->
         # Update weights using gradient descent
-        updated_weights = Enum.map(feature_keys, fn key ->
-          feature_value = Map.get(task_features, key, 0.0)
-          current_weight = Map.get(current_weights, key, 0.0)
-          gradient = (reward - 0.5) * feature_value  # Simplified gradient
-          new_weight = current_weight + learning_rate * gradient
-          {key, new_weight}
-        end)
-        |> Enum.into(%{})
+        updated_weights =
+          Enum.map(feature_keys, fn key ->
+            feature_value = Map.get(task_features, key, 0.0)
+            current_weight = Map.get(current_weights, key, 0.0)
+            # Simplified gradient
+            gradient = (reward - 0.5) * feature_value
+            new_weight = current_weight + learning_rate * gradient
+            {key, new_weight}
+          end)
+          |> Enum.into(%{})
 
         :ets.insert(state.learning_table, {{:contextual, model_key}, updated_weights})
 
       [] ->
         # Initialize weights with small random values
-        initial_weights = Enum.map(feature_keys, fn key ->
-          {key, (:rand.uniform() - 0.5) * 0.1}
-        end)
-        |> Enum.into(%{})
+        initial_weights =
+          Enum.map(feature_keys, fn key ->
+            {key, (:rand.uniform() - 0.5) * 0.1}
+          end)
+          |> Enum.into(%{})
 
         :ets.insert(state.learning_table, {{:contextual, model_key}, initial_weights})
     end
@@ -855,7 +892,8 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
     # - Pruning low-confidence entries
 
     current_time = System.system_time(:millisecond)
-    old_cutoff = current_time - (24 * 60 * 60 * 1000)  # 24 hours ago
+    # 24 hours ago
+    old_cutoff = current_time - 24 * 60 * 60 * 1000
 
     # Clean old performance history
     old_pattern = {{:_, :_, :"$1"}, :_}
@@ -875,18 +913,20 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
     latency_score = max(0.0, 1.0 - latency_ms / 10000.0)
 
     # Weighted combination
-    reward = (success * 0.4) + (accuracy * 0.4) + (latency_score * 0.2)
+    reward = success * 0.4 + accuracy * 0.4 + latency_score * 0.2
     max(0.0, min(1.0, reward))
   end
 
   defp create_state_representation(task_features, strategy) do
     # Create a simplified state representation for Q-learning
     complexity_score = Map.get(task_features, :complexity_score, 0.5)
-    task_length_bucket = cond do
-      Map.get(task_features, :task_length, 0) < 50 -> :short
-      Map.get(task_features, :task_length, 0) < 200 -> :medium
-      true -> :long
-    end
+
+    task_length_bucket =
+      cond do
+        Map.get(task_features, :task_length, 0) < 50 -> :short
+        Map.get(task_features, :task_length, 0) < 200 -> :medium
+        true -> :long
+      end
 
     {strategy, task_length_bucket, trunc(complexity_score * 10)}
   end
@@ -894,25 +934,30 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
   defp get_historical_performance_for_model(model_key, state) do
     # Get average historical performance for a model
     pattern = {{model_key, :_, :_}, :"$1"}
-    matches = :ets.select(state.performance_history_table, [
-      {pattern, [], [:"$1"]}
-    ])
+
+    matches =
+      :ets.select(state.performance_history_table, [
+        {pattern, [], [:"$1"]}
+      ])
 
     if Enum.empty?(matches) do
-      0.5  # Default neutral performance
+      # Default neutral performance
+      0.5
     else
-      rewards = Enum.map(matches, fn record ->
-        calculate_reward(Map.get(record, :performance, %{}))
-      end)
+      rewards =
+        Enum.map(matches, fn record ->
+          calculate_reward(Map.get(record, :performance, %{}))
+        end)
 
       Enum.sum(rewards) / length(rewards)
     end
   end
 
   defp cosine_similarity(vec1, vec2) when length(vec1) == length(vec2) do
-    dot_product = Enum.zip(vec1, vec2)
-    |> Enum.map(fn {a, b} -> a * b end)
-    |> Enum.sum()
+    dot_product =
+      Enum.zip(vec1, vec2)
+      |> Enum.map(fn {a, b} -> a * b end)
+      |> Enum.sum()
 
     norm1 = :math.sqrt(Enum.map(vec1, fn x -> x * x end) |> Enum.sum())
     norm2 = :math.sqrt(Enum.map(vec2, fn x -> x * x end) |> Enum.sum())
@@ -932,10 +977,11 @@ defmodule PrismaticAiRouter.AdaptiveSelector do
 
   defp generate_task_id(task_features) do
     # Generate a simple hash of task features
-    feature_string = task_features
-    |> Enum.sort()
-    |> Enum.map(fn {k, v} -> "#{k}:#{v}" end)
-    |> Enum.join("|")
+    feature_string =
+      task_features
+      |> Enum.sort()
+      |> Enum.map(fn {k, v} -> "#{k}:#{v}" end)
+      |> Enum.join("|")
 
     :crypto.hash(:md5, feature_string)
     |> Base.encode16()

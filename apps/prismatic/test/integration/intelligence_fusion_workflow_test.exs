@@ -69,13 +69,14 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
       test_email = "#{test_id}@suspicious-domain.com"
 
       # Step 1: Create fusion session
-      {:ok, session_id} = SessionCoordinator.create_session(%{
-        target_entity: test_email,
-        entity_type: :email,
-        user_id: "integration_test_user_#{test_id}",
-        workflow_type: :comprehensive_investigation,
-        options: %{test_mode: true}
-      })
+      {:ok, session_id} =
+        SessionCoordinator.create_session(%{
+          target_entity: test_email,
+          entity_type: :email,
+          user_id: "integration_test_user_#{test_id}",
+          workflow_type: :comprehensive_investigation,
+          options: %{test_mode: true}
+        })
 
       # Verify initial state
       {:ok, session} = SessionCoordinator.get_session(session_id)
@@ -105,24 +106,30 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
     test "handles partial failures gracefully", %{test_identifier: test_id} do
       test_email = "#{test_id}_partial@failure-test.com"
 
-      {:ok, session_id} = SessionCoordinator.create_session(%{
-        target_entity: test_email,
-        entity_type: :email,
-        user_id: "partial_failure_user_#{test_id}",
-        workflow_type: :comprehensive_investigation,
-        options: %{test_mode: true, simulate_failures: true}
-      })
+      {:ok, session_id} =
+        SessionCoordinator.create_session(%{
+          target_entity: test_email,
+          entity_type: :email,
+          user_id: "partial_failure_user_#{test_id}",
+          workflow_type: :comprehensive_investigation,
+          options: %{test_mode: true, simulate_failures: true}
+        })
 
       # Start OSINT with some tools that will fail
-      :ok = SessionCoordinator.start_osint_phase(session_id, %{
-        tools: [
-          "email-intelligence-specialist",  # Should succeed
-          "nonexistent-tool",               # Will fail
-          "osint-engines-specialist",       # Should succeed
-          "timeout-test-tool"                # Will timeout
-        ],
-        timeout: 15_000
-      })
+      :ok =
+        SessionCoordinator.start_osint_phase(session_id, %{
+          tools: [
+            # Should succeed
+            "email-intelligence-specialist",
+            # Will fail
+            "nonexistent-tool",
+            # Should succeed
+            "osint-engines-specialist",
+            # Will timeout
+            "timeout-test-tool"
+          ],
+          timeout: 15_000
+        })
 
       # Wait for OSINT completion with partial failures
       {:ok, session} = wait_for_session_state(session_id, :dd_processing, 20_000)
@@ -150,12 +157,13 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
     test "maintains session state consistency across restarts", %{test_identifier: test_id} do
       test_email = "#{test_id}_persistence@test.com"
 
-      {:ok, session_id} = SessionCoordinator.create_session(%{
-        target_entity: test_email,
-        entity_type: :email,
-        user_id: "persistence_user_#{test_id}",
-        workflow_type: :comprehensive_investigation
-      })
+      {:ok, session_id} =
+        SessionCoordinator.create_session(%{
+          target_entity: test_email,
+          entity_type: :email,
+          user_id: "persistence_user_#{test_id}",
+          workflow_type: :comprehensive_investigation
+        })
 
       # Progress to OSINT collection
       SessionCoordinator.update_session_state(session_id, :osint_collection, %{
@@ -188,24 +196,26 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
     @tag timeout: @workflow_timeout
     test "investigates Czech company through full pipeline", %{test_identifier: test_id} do
       # Czech company IČO for testing
-      test_ico = "#{String.pad_leading(Integer.to_string(:rand.uniform(99999999)), 8, "0")}"
+      test_ico = "#{String.pad_leading(Integer.to_string(:rand.uniform(99_999_999)), 8, "0")}"
 
-      {:ok, session_id} = SessionCoordinator.create_session(%{
-        target_entity: test_ico,
-        entity_type: :ico,
-        user_id: "czech_company_user_#{test_id}",
-        workflow_type: :czech_company_investigation,
-        options: %{test_mode: true}
-      })
+      {:ok, session_id} =
+        SessionCoordinator.create_session(%{
+          target_entity: test_ico,
+          entity_type: :ico,
+          user_id: "czech_company_user_#{test_id}",
+          workflow_type: :czech_company_investigation,
+          options: %{test_mode: true}
+        })
 
       # Execute OSINT phase with Czech-specific tools
-      :ok = SessionCoordinator.start_osint_phase(session_id, %{
-        tools: [
-          "czech-business-intelligence-specialist",
-          "osint-engines-specialist"
-        ],
-        timeout: 45_000
-      })
+      :ok =
+        SessionCoordinator.start_osint_phase(session_id, %{
+          tools: [
+            "czech-business-intelligence-specialist",
+            "osint-engines-specialist"
+          ],
+          timeout: 45_000
+        })
 
       # Wait for completion
       {:ok, final_session} = wait_for_session_state(session_id, :completed, 50_000)
@@ -220,7 +230,9 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
 
       # Should have company-specific metadata
       metadata = dd_entity.metadata
-      assert Map.has_key?(metadata, "company_name") || Map.has_key?(metadata, "business_registry_data")
+
+      assert Map.has_key?(metadata, "company_name") ||
+               Map.has_key?(metadata, "business_registry_data")
 
       # Verify Academy case is appropriate for company investigation
       academy_case = final_session.workflow_state.metadata.academy_case
@@ -237,24 +249,27 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
 
     @tag :integration
     test "handles Czech registry API failures gracefully", %{test_identifier: test_id} do
-      test_ico = "#{String.pad_leading(Integer.to_string(:rand.uniform(99999999)), 8, "0")}"
+      test_ico = "#{String.pad_leading(Integer.to_string(:rand.uniform(99_999_999)), 8, "0")}"
 
-      {:ok, session_id} = SessionCoordinator.create_session(%{
-        target_entity: test_ico,
-        entity_type: :ico,
-        user_id: "czech_failure_user_#{test_id}",
-        workflow_type: :czech_company_investigation,
-        options: %{test_mode: true, simulate_registry_failures: true}
-      })
+      {:ok, session_id} =
+        SessionCoordinator.create_session(%{
+          target_entity: test_ico,
+          entity_type: :ico,
+          user_id: "czech_failure_user_#{test_id}",
+          workflow_type: :czech_company_investigation,
+          options: %{test_mode: true, simulate_registry_failures: true}
+        })
 
       # Start OSINT with registry that will fail
-      :ok = SessionCoordinator.start_osint_phase(session_id, %{
-        tools: ["czech-business-intelligence-specialist"],
-        timeout: 30_000
-      })
+      :ok =
+        SessionCoordinator.start_osint_phase(session_id, %{
+          tools: ["czech-business-intelligence-specialist"],
+          timeout: 30_000
+        })
 
       # Should handle failure gracefully
-      {:ok, session} = wait_for_session_state(session_id, [:dd_processing, :error_recovery, :failed], 35_000)
+      {:ok, session} =
+        wait_for_session_state(session_id, [:dd_processing, :error_recovery, :failed], 35_000)
 
       case session.workflow_state.current_phase do
         :failed ->
@@ -281,21 +296,23 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
     test "analyzes suspicious domain through pipeline", %{test_identifier: test_id} do
       test_domain = "suspicious-#{test_id}-domain.com"
 
-      {:ok, session_id} = SessionCoordinator.create_session(%{
-        target_entity: test_domain,
-        entity_type: :domain,
-        user_id: "domain_investigation_user_#{test_id}",
-        workflow_type: :domain_investigation,
-        options: %{test_mode: true}
-      })
+      {:ok, session_id} =
+        SessionCoordinator.create_session(%{
+          target_entity: test_domain,
+          entity_type: :domain,
+          user_id: "domain_investigation_user_#{test_id}",
+          workflow_type: :domain_investigation,
+          options: %{test_mode: true}
+        })
 
-      :ok = SessionCoordinator.start_osint_phase(session_id, %{
-        tools: [
-          "domain-intelligence-specialist",
-          "osint-engines-specialist"
-        ],
-        timeout: 30_000
-      })
+      :ok =
+        SessionCoordinator.start_osint_phase(session_id, %{
+          tools: [
+            "domain-intelligence-specialist",
+            "osint-engines-specialist"
+          ],
+          timeout: 30_000
+        })
 
       # Wait for completion
       {:ok, final_session} = wait_for_session_state(session_id, :completed, 35_000)
@@ -309,8 +326,9 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
 
       # Should have domain-specific data
       metadata = dd_entity.metadata
+
       assert Map.has_key?(metadata, "whois_data") || Map.has_key?(metadata, "dns_records") ||
-             Map.has_key?(metadata, "domain_reputation")
+               Map.has_key?(metadata, "domain_reputation")
 
       academy_case = final_session.workflow_state.metadata.academy_case
       assert academy_case.case_type == :domain_investigation
@@ -330,39 +348,45 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
       investigation_count = 5
 
       # Create multiple concurrent investigations
-      concurrent_tasks = for i <- 1..investigation_count do
-        Task.async(fn ->
-          target_entity = "concurrent_#{test_id}_#{i}@example.com"
+      concurrent_tasks =
+        for i <- 1..investigation_count do
+          Task.async(fn ->
+            target_entity = "concurrent_#{test_id}_#{i}@example.com"
 
-          {:ok, session_id} = SessionCoordinator.create_session(%{
-            target_entity: target_entity,
-            entity_type: :email,
-            user_id: "concurrent_user_#{test_id}_#{i}",
-            workflow_type: :comprehensive_investigation,
-            options: %{test_mode: true}
-          })
+            {:ok, session_id} =
+              SessionCoordinator.create_session(%{
+                target_entity: target_entity,
+                entity_type: :email,
+                user_id: "concurrent_user_#{test_id}_#{i}",
+                workflow_type: :comprehensive_investigation,
+                options: %{test_mode: true}
+              })
 
-          # Execute workflow
-          :ok = SessionCoordinator.start_osint_phase(session_id, %{
-            tools: ["email-intelligence-specialist"],
-            timeout: 20_000
-          })
+            # Execute workflow
+            :ok =
+              SessionCoordinator.start_osint_phase(session_id, %{
+                tools: ["email-intelligence-specialist"],
+                timeout: 20_000
+              })
 
-          # Wait for completion
-          case wait_for_session_state(session_id, :completed, 25_000) do
-            {:ok, final_session} ->
-              {session_id, :completed, final_session}
-            {:error, :timeout} ->
-              {:ok, current_session} = SessionCoordinator.get_session(session_id)
-              {session_id, :timeout, current_session}
-          end
-        end)
-      end
+            # Wait for completion
+            case wait_for_session_state(session_id, :completed, 25_000) do
+              {:ok, final_session} ->
+                {session_id, :completed, final_session}
+
+              {:error, :timeout} ->
+                {:ok, current_session} = SessionCoordinator.get_session(session_id)
+                {session_id, :timeout, current_session}
+            end
+          end)
+        end
 
       results = Task.await_many(concurrent_tasks, 80_000)
 
       # Analyze results
-      completed_count = Enum.count(results, fn {_id, status, _session} -> status == :completed end)
+      completed_count =
+        Enum.count(results, fn {_id, status, _session} -> status == :completed end)
+
       timeout_count = Enum.count(results, fn {_id, status, _session} -> status == :timeout end)
 
       # At least 80% should complete successfully
@@ -387,29 +411,32 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
         {:ico, "12345678"}
       ]
 
-      concurrent_tasks = for {entity_type, entity} <- entity_configs do
-        Task.async(fn ->
-          {:ok, session_id} = SessionCoordinator.create_session(%{
-            target_entity: entity,
-            entity_type: entity_type,
-            user_id: "isolation_user_#{test_id}_#{entity_type}",
-            workflow_type: case entity_type do
-              :ico -> :czech_company_investigation
-              :domain -> :domain_investigation
-              _ -> :comprehensive_investigation
-            end,
-            options: %{test_mode: true}
-          })
+      concurrent_tasks =
+        for {entity_type, entity} <- entity_configs do
+          Task.async(fn ->
+            {:ok, session_id} =
+              SessionCoordinator.create_session(%{
+                target_entity: entity,
+                entity_type: entity_type,
+                user_id: "isolation_user_#{test_id}_#{entity_type}",
+                workflow_type:
+                  case entity_type do
+                    :ico -> :czech_company_investigation
+                    :domain -> :domain_investigation
+                    _ -> :comprehensive_investigation
+                  end,
+                options: %{test_mode: true}
+              })
 
-          # Update with entity-specific metadata
-          SessionCoordinator.update_session_metadata(session_id, %{
-            entity_specific: "#{entity_type}_specific_data",
-            unique_value: "#{entity}_unique"
-          })
+            # Update with entity-specific metadata
+            SessionCoordinator.update_session_metadata(session_id, %{
+              entity_specific: "#{entity_type}_specific_data",
+              unique_value: "#{entity}_unique"
+            })
 
-          {session_id, entity_type, entity}
-        end)
-      end
+            {session_id, entity_type, entity}
+          end)
+        end
 
       results = Task.await_many(concurrent_tasks, 10_000)
 
@@ -433,12 +460,13 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
     test "maintains proper event ordering across systems", %{test_identifier: test_id} do
       test_email = "#{test_id}_event_ordering@test.com"
 
-      {:ok, session_id} = SessionCoordinator.create_session(%{
-        target_entity: test_email,
-        entity_type: :email,
-        user_id: "event_ordering_user_#{test_id}",
-        workflow_type: :comprehensive_investigation
-      })
+      {:ok, session_id} =
+        SessionCoordinator.create_session(%{
+          target_entity: test_email,
+          entity_type: :email,
+          user_id: "event_ordering_user_#{test_id}",
+          workflow_type: :comprehensive_investigation
+        })
 
       # Subscribe to session events to track ordering
       session_topic = "intelligence_fusion:session:#{session_id}"
@@ -463,17 +491,19 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
       assert timestamps == Enum.sort(timestamps, &(DateTime.compare(&1, &2) != :gt))
 
       # Should see progression through workflow phases
-      phase_events = events_received
-      |> Enum.filter(&(&1.event == "state_changed"))
-      |> Enum.map(&(&1.payload.new_state))
+      phase_events =
+        events_received
+        |> Enum.filter(&(&1.event == "state_changed"))
+        |> Enum.map(& &1.payload.new_state)
 
       expected_phases = [:osint_collection, :dd_processing, :academy_generation, :completed]
       actual_phases = Enum.take(phase_events, length(expected_phases))
 
       # Should follow expected sequence (allowing for some variation in test environment)
       assert :osint_collection in actual_phases
+
       assert Enum.find_index(actual_phases, &(&1 == :osint_collection)) <
-             Enum.find_index(actual_phases, &(&1 == :dd_processing))
+               Enum.find_index(actual_phases, &(&1 == :dd_processing))
 
       # Cleanup
       SessionCoordinator.terminate_session(session_id, :event_ordering_test_complete)
@@ -483,12 +513,13 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
     test "handles out-of-order events gracefully", %{test_identifier: test_id} do
       test_email = "#{test_id}_ooo_events@test.com"
 
-      {:ok, session_id} = SessionCoordinator.create_session(%{
-        target_entity: test_email,
-        entity_type: :email,
-        user_id: "ooo_events_user_#{test_id}",
-        workflow_type: :comprehensive_investigation
-      })
+      {:ok, session_id} =
+        SessionCoordinator.create_session(%{
+          target_entity: test_email,
+          entity_type: :email,
+          user_id: "ooo_events_user_#{test_id}",
+          workflow_type: :comprehensive_investigation
+        })
 
       # Send DD completion event before OSINT completion (out of order)
       dd_event = %{
@@ -505,7 +536,8 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
       :ok = SessionCoordinator.handle_dd_event(dd_event)
 
       {:ok, session} = SessionCoordinator.get_session(session_id)
-      assert session.workflow_state.current_phase == :initialized  # Should not advance
+      # Should not advance
+      assert session.workflow_state.current_phase == :initialized
 
       # Now send proper OSINT completion
       simulate_osint_completion(session_id, [
@@ -529,13 +561,14 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
     test "propagates errors across system boundaries", %{test_identifier: test_id} do
       test_email = "#{test_id}_error_propagation@test.com"
 
-      {:ok, session_id} = SessionCoordinator.create_session(%{
-        target_entity: test_email,
-        entity_type: :email,
-        user_id: "error_propagation_user_#{test_id}",
-        workflow_type: :comprehensive_investigation,
-        options: %{test_mode: true, simulate_dd_errors: true}
-      })
+      {:ok, session_id} =
+        SessionCoordinator.create_session(%{
+          target_entity: test_email,
+          entity_type: :email,
+          user_id: "error_propagation_user_#{test_id}",
+          workflow_type: :comprehensive_investigation,
+          options: %{test_mode: true, simulate_dd_errors: true}
+        })
 
       # Start OSINT which should succeed
       simulate_osint_completion(session_id, [
@@ -564,13 +597,14 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
     test "recovers from transient system failures", %{test_identifier: test_id} do
       test_email = "#{test_id}_recovery@test.com"
 
-      {:ok, session_id} = SessionCoordinator.create_session(%{
-        target_entity: test_email,
-        entity_type: :email,
-        user_id: "recovery_user_#{test_id}",
-        workflow_type: :comprehensive_investigation,
-        options: %{test_mode: true, simulate_transient_failures: true}
-      })
+      {:ok, session_id} =
+        SessionCoordinator.create_session(%{
+          target_entity: test_email,
+          entity_type: :email,
+          user_id: "recovery_user_#{test_id}",
+          workflow_type: :comprehensive_investigation,
+          options: %{test_mode: true, simulate_transient_failures: true}
+        })
 
       # Start workflow that will encounter transient failures
       SessionCoordinator.start_osint_phase(session_id, %{
@@ -584,7 +618,7 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
           if final_session.workflow_state.current_phase == :completed do
             # Should show evidence of recovery
             assert final_session.workflow_state.retry_count > 0 ||
-                   length(final_session.workflow_state.metadata.errors || []) > 0
+                     length(final_session.workflow_state.metadata.errors || []) > 0
           else
             # If failed, should have exhausted retries
             assert final_session.workflow_state.retry_count >= 3
@@ -604,65 +638,81 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
   describe "performance under load" do
     @tag :integration
     @tag :performance
-    test "maintains acceptable performance with multiple active workflows", %{test_identifier: test_id} do
+    test "maintains acceptable performance with multiple active workflows", %{
+      test_identifier: test_id
+    } do
       workflow_count = 10
-      max_acceptable_time_per_workflow = 30_000  # 30 seconds
+      # 30 seconds
+      max_acceptable_time_per_workflow = 30_000
 
       # Measure time to create and process multiple workflows
       start_time = System.monotonic_time(:millisecond)
 
-      performance_tasks = for i <- 1..workflow_count do
-        Task.async(fn ->
-          target_entity = "performance_#{test_id}_#{i}@test.com"
-          workflow_start = System.monotonic_time(:millisecond)
+      performance_tasks =
+        for i <- 1..workflow_count do
+          Task.async(fn ->
+            target_entity = "performance_#{test_id}_#{i}@test.com"
+            workflow_start = System.monotonic_time(:millisecond)
 
-          {:ok, session_id} = SessionCoordinator.create_session(%{
-            target_entity: target_entity,
-            entity_type: :email,
-            user_id: "performance_user_#{test_id}_#{i}",
-            workflow_type: :comprehensive_investigation,
-            options: %{test_mode: true}
-          })
+            {:ok, session_id} =
+              SessionCoordinator.create_session(%{
+                target_entity: target_entity,
+                entity_type: :email,
+                user_id: "performance_user_#{test_id}_#{i}",
+                workflow_type: :comprehensive_investigation,
+                options: %{test_mode: true}
+              })
 
-          # Execute simplified workflow
-          :ok = SessionCoordinator.start_osint_phase(session_id, %{
-            tools: ["email-intelligence-specialist"],
-            timeout: 20_000
-          })
+            # Execute simplified workflow
+            :ok =
+              SessionCoordinator.start_osint_phase(session_id, %{
+                tools: ["email-intelligence-specialist"],
+                timeout: 20_000
+              })
 
-          # Wait for completion
-          final_result = case wait_for_session_state(session_id, :completed, max_acceptable_time_per_workflow) do
-            {:ok, session} ->
-              workflow_end = System.monotonic_time(:millisecond)
-              duration = workflow_end - workflow_start
-              {session_id, :completed, duration}
+            # Wait for completion
+            final_result =
+              case wait_for_session_state(
+                     session_id,
+                     :completed,
+                     max_acceptable_time_per_workflow
+                   ) do
+                {:ok, session} ->
+                  workflow_end = System.monotonic_time(:millisecond)
+                  duration = workflow_end - workflow_start
+                  {session_id, :completed, duration}
 
-            {:error, :timeout} ->
-              workflow_end = System.monotonic_time(:millisecond)
-              duration = workflow_end - workflow_start
-              {session_id, :timeout, duration}
-          end
+                {:error, :timeout} ->
+                  workflow_end = System.monotonic_time(:millisecond)
+                  duration = workflow_end - workflow_start
+                  {session_id, :timeout, duration}
+              end
 
-          # Cleanup
-          SessionCoordinator.terminate_session(session_id, :performance_test_complete)
+            # Cleanup
+            SessionCoordinator.terminate_session(session_id, :performance_test_complete)
 
-          final_result
-        end)
-      end
+            final_result
+          end)
+        end
 
       results = Task.await_many(performance_tasks, max_acceptable_time_per_workflow + 10_000)
       end_time = System.monotonic_time(:millisecond)
 
       total_time = end_time - start_time
-      completed_workflows = Enum.count(results, fn {_id, status, _duration} -> status == :completed end)
+
+      completed_workflows =
+        Enum.count(results, fn {_id, status, _duration} -> status == :completed end)
 
       # Performance assertions
       completion_rate = completed_workflows / workflow_count
-      assert completion_rate >= 0.8, "Completion rate #{completion_rate} below acceptable threshold"
+
+      assert completion_rate >= 0.8,
+             "Completion rate #{completion_rate} below acceptable threshold"
 
       average_time_per_workflow = total_time / workflow_count
+
       assert average_time_per_workflow < max_acceptable_time_per_workflow,
-        "Average time per workflow #{average_time_per_workflow}ms exceeds limit"
+             "Average time per workflow #{average_time_per_workflow}ms exceeds limit"
 
       # Verify no significant performance degradation across workflows
       durations = Enum.map(results, fn {_id, _status, duration} -> duration end)
@@ -695,10 +745,11 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
 
   defp assert_session_progresses_through_osint(session_id, target_entity) do
     # Start OSINT phase
-    :ok = SessionCoordinator.start_osint_phase(session_id, %{
-      tools: ["email-intelligence-specialist", "osint-engines-specialist"],
-      timeout: 30_000
-    })
+    :ok =
+      SessionCoordinator.start_osint_phase(session_id, %{
+        tools: ["email-intelligence-specialist", "osint-engines-specialist"],
+        timeout: 30_000
+      })
 
     # Should transition to OSINT collection
     {:ok, osint_session} = wait_for_session_state(session_id, :osint_collection, 5_000)
@@ -752,6 +803,7 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
   end
 
   defp collect_events(events, 0), do: events
+
   defp collect_events(events, remaining_ms) do
     receive do
       %Phoenix.Socket.Broadcast{} = event ->
@@ -764,7 +816,12 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
 
   # Allow waiting for any of multiple states
   defp wait_for_session_state(session_id, target_states, timeout) when is_list(target_states) do
-    wait_for_session_state_multi(session_id, target_states, timeout, System.monotonic_time(:millisecond))
+    wait_for_session_state_multi(
+      session_id,
+      target_states,
+      timeout,
+      System.monotonic_time(:millisecond)
+    )
   end
 
   defp wait_for_session_state(session_id, target_state, timeout) when is_atom(target_state) do
@@ -830,7 +887,7 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
 
   defp get_earliest_finding_timestamp(findings) do
     findings
-    |> Enum.map(& &1[:timestamp] || DateTime.utc_now())
+    |> Enum.map(&(&1[:timestamp] || DateTime.utc_now()))
     |> Enum.min(DateTime, fn -> DateTime.utc_now() end)
   end
 end

@@ -147,11 +147,19 @@ defmodule Prismatic.IntelligenceFusionHelpers do
         identifier: identifier,
         search_results: %{
           google: [
-            %{title: "Professional Profile", url: "https://linkedin.com/in/#{identifier}", snippet: "..."},
+            %{
+              title: "Professional Profile",
+              url: "https://linkedin.com/in/#{identifier}",
+              snippet: "..."
+            },
             %{title: "Social Media", url: "https://twitter.com/#{identifier}", snippet: "..."}
           ],
           bing: [
-            %{title: "News Article", url: "https://news.example.com/#{identifier}", snippet: "..."}
+            %{
+              title: "News Article",
+              url: "https://news.example.com/#{identifier}",
+              snippet: "..."
+            }
           ],
           duckduckgo: [
             %{title: "Forum Post", url: "https://forum.example.com/#{identifier}", snippet: "..."}
@@ -253,8 +261,9 @@ defmodule Prismatic.IntelligenceFusionHelpers do
 
     %{
       id: "dd_entity_#{System.unique_integer()}",
-      identifier: primary_finding[:data][:identifier] || primary_finding[:data][:email] ||
-                 primary_finding[:data][:domain] || primary_finding[:data][:ico],
+      identifier:
+        primary_finding[:data][:identifier] || primary_finding[:data][:email] ||
+          primary_finding[:data][:domain] || primary_finding[:data][:ico],
       identifier_type: determine_identifier_type(primary_finding),
       metadata: aggregate_osint_metadata(osint_findings),
       created_at: DateTime.utc_now(),
@@ -265,12 +274,13 @@ defmodule Prismatic.IntelligenceFusionHelpers do
 
   defp mock_academy_adapter(dd_entity) do
     # Create a mock Academy case based on DD entity
-    case_type = case dd_entity.identifier_type do
-      :email -> :email_investigation
-      :domain -> :domain_investigation
-      :ico -> :company_investigation
-      _ -> :general_investigation
-    end
+    case_type =
+      case dd_entity.identifier_type do
+        :email -> :email_investigation
+        :domain -> :domain_investigation
+        :ico -> :company_investigation
+        _ -> :general_investigation
+      end
 
     %{
       case_id: "academy_case_#{System.unique_integer()}",
@@ -294,7 +304,7 @@ defmodule Prismatic.IntelligenceFusionHelpers do
 
   defp get_earliest_finding_timestamp(findings) do
     findings
-    |> Enum.map(& &1[:timestamp] || DateTime.utc_now())
+    |> Enum.map(&(&1[:timestamp] || DateTime.utc_now()))
     |> Enum.min(DateTime, fn -> DateTime.utc_now() end)
   end
 
@@ -302,18 +312,27 @@ defmodule Prismatic.IntelligenceFusionHelpers do
     data = finding[:data] || %{}
 
     cond do
-      Map.has_key?(data, :email) -> :email
-      Map.has_key?(data, :domain) -> :domain
-      Map.has_key?(data, :ico) -> :ico
+      Map.has_key?(data, :email) ->
+        :email
+
+      Map.has_key?(data, :domain) ->
+        :domain
+
+      Map.has_key?(data, :ico) ->
+        :ico
+
       Map.has_key?(data, :identifier) ->
         identifier = data.identifier
+
         cond do
           String.contains?(identifier, "@") -> :email
           String.match?(identifier, ~r/^\d{8}$/) -> :ico
           String.contains?(identifier, ".") -> :domain
           true -> :unknown
         end
-      true -> :unknown
+
+      true ->
+        :unknown
     end
   end
 
@@ -325,7 +344,7 @@ defmodule Prismatic.IntelligenceFusionHelpers do
   end
 
   defp calculate_average_confidence(findings) do
-    confidences = Enum.map(findings, & &1[:confidence] || 0.5)
+    confidences = Enum.map(findings, &(&1[:confidence] || 0.5))
     Enum.sum(confidences) / length(confidences)
   end
 
@@ -383,25 +402,28 @@ defmodule Prismatic.IntelligenceFusionHelpers do
 
     case case_type do
       :email_investigation ->
-        base_objectives ++ [
-          "Identify email breach exposure",
-          "Assess email reputation and deliverability",
-          "Correlate email with associated domains"
-        ]
+        base_objectives ++
+          [
+            "Identify email breach exposure",
+            "Assess email reputation and deliverability",
+            "Correlate email with associated domains"
+          ]
 
       :domain_investigation ->
-        base_objectives ++ [
-          "Analyze domain registration patterns",
-          "Identify potential security vulnerabilities",
-          "Map domain infrastructure and relationships"
-        ]
+        base_objectives ++
+          [
+            "Analyze domain registration patterns",
+            "Identify potential security vulnerabilities",
+            "Map domain infrastructure and relationships"
+          ]
 
       :company_investigation ->
-        base_objectives ++ [
-          "Navigate business registry systems",
-          "Understand corporate structure and ownership",
-          "Assess business risk factors"
-        ]
+        base_objectives ++
+          [
+            "Navigate business registry systems",
+            "Understand corporate structure and ownership",
+            "Assess business risk factors"
+          ]
 
       _ ->
         base_objectives

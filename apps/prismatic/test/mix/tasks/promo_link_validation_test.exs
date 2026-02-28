@@ -326,9 +326,10 @@ defmodule Mix.Tasks.Promo.LinkValidationTest do
           # Extract cross-reference links from Related Applications section
           case Regex.run(~r/## Related Applications.*?(?=## |---|\z)/s, content) do
             [section] ->
-              links = Regex.scan(~r/@\/applications\/([^\/]+)\//, section)
-                      |> Enum.map(fn [_, cat] -> cat end)
-                      |> Enum.uniq()
+              links =
+                Regex.scan(~r/@\/applications\/([^\/]+)\//, section)
+                |> Enum.map(fn [_, cat] -> cat end)
+                |> Enum.uniq()
 
               same_category = Enum.filter(links, &(&1 == category))
 
@@ -371,8 +372,9 @@ defmodule Mix.Tasks.Promo.LinkValidationTest do
                  "  - #{file}: #{count} refs"
                end) <>
                if(length(low_crossref) > 10,
-                  do: "\n  ... and #{length(low_crossref) - 10} more",
-                  else: "")
+                 do: "\n  ... and #{length(low_crossref) - 10} more",
+                 else: ""
+               )
     end
 
     test "all application article cross-references resolve to existing files" do
@@ -392,8 +394,9 @@ defmodule Mix.Tasks.Promo.LinkValidationTest do
                  "  - #{file}: #{link} (#{reason})"
                end) <>
                if(length(broken) > 10,
-                  do: "\n  ... and #{length(broken) - 10} more",
-                  else: "")
+                 do: "\n  ... and #{length(broken) - 10} more",
+                 else: ""
+               )
     end
 
     test "Further Reading sections link back to category index" do
@@ -421,8 +424,9 @@ defmodule Mix.Tasks.Promo.LinkValidationTest do
              "Articles missing category index back-link in Further Reading:\n" <>
                Enum.map_join(Enum.take(missing_backlinks, 10), "\n", &"  - #{&1}") <>
                if(length(missing_backlinks) > 10,
-                  do: "\n  ... and #{length(missing_backlinks) - 10} more",
-                  else: "")
+                 do: "\n  ... and #{length(missing_backlinks) - 10} more",
+                 else: ""
+               )
     end
   end
 

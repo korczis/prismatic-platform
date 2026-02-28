@@ -16,6 +16,7 @@ defmodule PrismaticWeb.Meta.RegistryLive do
   """
 
   use PrismaticWeb, :live_view
+
   require Logger
 
   @refresh_interval 30_000
@@ -48,7 +49,7 @@ defmodule PrismaticWeb.Meta.RegistryLive do
         t -> String.to_existing_atom(t)
       end
 
-    {:noreply, assign(socket, :selected_type, type_filter) |> load_data()}
+    {:noreply, socket |> assign(:selected_type, type_filter) |> load_data()}
   end
 
   @impl true
@@ -123,12 +124,12 @@ defmodule PrismaticWeb.Meta.RegistryLive do
 
   defp fetch_entities(query, type, capability) do
     base_entities =
-      if query != "" do
-        {:ok, results} = PrismaticMetaRegistry.search(query)
-        results
-      else
+      if query == "" do
         {:ok, all} = PrismaticMetaRegistry.get_all_entities()
         all
+      else
+        {:ok, results} = PrismaticMetaRegistry.search(query)
+        results
       end
 
     base_entities
@@ -142,8 +143,7 @@ defmodule PrismaticWeb.Meta.RegistryLive do
 
   defp filter_by_capability(entities, :all), do: entities
 
-  defp filter_by_capability(entities, cap),
-    do: Enum.filter(entities, &(cap in &1.capabilities))
+  defp filter_by_capability(entities, cap), do: Enum.filter(entities, &(cap in &1.capabilities))
 
   defp schedule_refresh do
     Process.send_after(self(), :refresh, @refresh_interval)

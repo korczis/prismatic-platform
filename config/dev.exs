@@ -102,6 +102,17 @@ config :prismatic, Prismatic.OSINT.SourcesInitializer,
   # Wait 2 seconds after app start before loading
   startup_delay: 2000
 
+# Prismatic Customer Success database configuration
+config :prismatic_customer_success, PrismaticCustomerSuccess.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: "localhost",
+  database: "prismatic_customer_success_dev",
+  stacktrace: true,
+  show_sensitive_data_on_connection_error: true,
+  log: false,
+  pool_size: 5
+
 # Enterprise-optimized database configuration
 config :prismatic, Prismatic.Repo,
   username: "postgres",
@@ -482,6 +493,8 @@ config :app_ide,
   ],
   aiad_project_root: Path.expand("../", __DIR__)
 
+config :pdf_generator, raise_on_missing_wkhtmltopdf_binary: false
+
 # PrismaticApi development endpoint
 config :prismatic_api, PrismaticApi.Endpoint,
   http: [ip: {127, 0, 0, 1}, port: 4004],
@@ -716,4 +729,3 @@ config :telemetry_poller, :default,
   # Poll VM metrics every 5 seconds for monitoring
   vm_measurements: [:total_run_queue_lengths],
   period: 5_000
-config :pdf_generator, raise_on_missing_wkhtmltopdf_binary: false

@@ -230,7 +230,8 @@ defmodule Mix.Tasks.Promo.EnhanceTest do
         end)
         |> Enum.join("")
 
-      crossrefs = "[a](@/glossary/a.md) [b](@/glossary/b.md) [c](@/glossary/c.md) [d](@/glossary/d.md)"
+      crossrefs =
+        "[a](@/glossary/a.md) [b](@/glossary/b.md) [c](@/glossary/c.md) [d](@/glossary/d.md)"
 
       content = """
       +++

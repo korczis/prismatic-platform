@@ -72,33 +72,33 @@ defmodule PrismaticAiRouter.AIRouter do
   ]
 
   @type state :: %__MODULE__{
-    start_time: DateTime.t(),
-    providers: map(),
-    metrics_table: :ets.tid(),
-    performance_tracker: pid(),
-    adaptive_selector: pid(),
-    provider_manager: pid(),
-    analytics: pid(),
-    config: map(),
-    circuit_breaker: map(),
-    request_count: non_neg_integer(),
-    total_latency: non_neg_integer(),
-    error_count: non_neg_integer()
-  }
+          start_time: DateTime.t(),
+          providers: map(),
+          metrics_table: :ets.tid(),
+          performance_tracker: pid(),
+          adaptive_selector: pid(),
+          provider_manager: pid(),
+          analytics: pid(),
+          config: map(),
+          circuit_breaker: map(),
+          request_count: non_neg_integer(),
+          total_latency: non_neg_integer(),
+          error_count: non_neg_integer()
+        }
 
   @type request :: %{
-    required(:task) => String.t(),
-    optional(:content) => term(),
-    optional(:complexity) => :simple | :moderate | :complex,
-    optional(:domain) => atom(),
-    optional(:constraints) => map()
-  }
+          required(:task) => String.t(),
+          optional(:content) => term(),
+          optional(:complexity) => :simple | :moderate | :complex,
+          optional(:domain) => atom(),
+          optional(:constraints) => map()
+        }
 
   @type routing_options :: [
-    strategy: :cost_optimized | :performance | :balanced | :quality_first,
-    async: boolean(),
-    timeout: pos_integer()
-  ]
+          strategy: :cost_optimized | :performance | :balanced | :quality_first,
+          async: boolean(),
+          timeout: pos_integer()
+        ]
 
   # Client API
 
@@ -134,6 +134,7 @@ defmodule PrismaticAiRouter.AIRouter do
             Process.exit(pid, :kill)
             # Wait for process termination with timeout
             ref = Process.monitor(pid)
+
             receive do
               {:DOWN, ^ref, :process, ^pid, _reason} -> :ok
             after
@@ -141,6 +142,7 @@ defmodule PrismaticAiRouter.AIRouter do
                 Logger.warning("[AIRouter] Process termination timeout, proceeding anyway")
                 :ok
             end
+
             GenServer.start_link(__MODULE__, opts, name: name)
         end
 
@@ -286,7 +288,9 @@ defmodule PrismaticAiRouter.AIRouter do
     schedule_metrics_aggregation()
     schedule_adaptive_learning()
 
-    Logger.info("[AIRouter] Started successfully with #{map_size(updated_state.providers)} providers")
+    Logger.info(
+      "[AIRouter] Started successfully with #{map_size(updated_state.providers)} providers"
+    )
 
     # Emit startup telemetry
     :telemetry.execute(
@@ -321,17 +325,19 @@ defmodule PrismaticAiRouter.AIRouter do
   def handle_call(:get_status, _from, state) do
     uptime_ms = DateTime.diff(DateTime.utc_now(), state.start_time, :millisecond)
 
-    avg_latency = if state.request_count > 0 do
-      state.total_latency / state.request_count
-    else
-      0.0
-    end
+    avg_latency =
+      if state.request_count > 0 do
+        state.total_latency / state.request_count
+      else
+        0.0
+      end
 
     status = %{
       uptime_ms: uptime_ms,
       total_requests: state.request_count,
       error_count: state.error_count,
-      error_rate: if(state.request_count > 0, do: state.error_count / state.request_count, else: 0.0),
+      error_rate:
+        if(state.request_count > 0, do: state.error_count / state.request_count, else: 0.0),
       avg_latency_ms: Float.round(avg_latency / 1000, 2),
       circuit_breaker: state.circuit_breaker.state,
       provider_health: get_provider_health_summary(state),
@@ -429,7 +435,9 @@ defmodule PrismaticAiRouter.AIRouter do
 
   @impl GenServer
   def handle_info({:DOWN, _ref, :process, pid, reason}, state) do
-    Logger.warning("[AIRouter] Subsystem process down: #{inspect(pid)}, reason: #{inspect(reason)}")
+    Logger.warning(
+      "[AIRouter] Subsystem process down: #{inspect(pid)}, reason: #{inspect(reason)}"
+    )
 
     # Attempt to restart failed subsystem
     {:ok, updated_state} = restart_subsystem(pid, state)
@@ -466,9 +474,10 @@ defmodule PrismaticAiRouter.AIRouter do
         latency = end_time - start_time
 
         # Update state metrics
-        updated_state = %{state |
-          request_count: state.request_count + 1,
-          total_latency: state.total_latency + latency
+        updated_state = %{
+          state
+          | request_count: state.request_count + 1,
+            total_latency: state.total_latency + latency
         }
 
         # Record performance metrics
@@ -495,10 +504,11 @@ defmodule PrismaticAiRouter.AIRouter do
         latency = end_time - start_time
 
         # Update state metrics
-        updated_state = %{state |
-          request_count: state.request_count + 1,
-          error_count: state.error_count + 1,
-          total_latency: state.total_latency + latency
+        updated_state = %{
+          state
+          | request_count: state.request_count + 1,
+            error_count: state.error_count + 1,
+            total_latency: state.total_latency + latency
         }
 
         # Update circuit breaker on failure
@@ -533,10 +543,11 @@ defmodule PrismaticAiRouter.AIRouter do
 
   defp analyze_request(request, _state) do
     # Detect task complexity if not provided
-    complexity = case Map.get(request, :complexity) do
-      nil -> detect_task_complexity(request)
-      complexity -> complexity
-    end
+    complexity =
+      case Map.get(request, :complexity) do
+        nil -> detect_task_complexity(request)
+        complexity -> complexity
+      end
 
     # Classify task type
     task_type = classify_task_type(Map.get(request, :task, ""))
@@ -544,12 +555,13 @@ defmodule PrismaticAiRouter.AIRouter do
     # Estimate resource requirements
     resource_requirements = estimate_resource_requirements(request, complexity)
 
-    analyzed_request = Map.merge(request, %{
-      complexity: complexity,
-      task_type: task_type,
-      resource_requirements: resource_requirements,
-      analysis_timestamp: System.system_time(:microsecond)
-    })
+    analyzed_request =
+      Map.merge(request, %{
+        complexity: complexity,
+        task_type: task_type,
+        resource_requirements: resource_requirements,
+        analysis_timestamp: System.system_time(:microsecond)
+      })
 
     {:ok, analyzed_request}
   end
@@ -560,19 +572,20 @@ defmodule PrismaticAiRouter.AIRouter do
 
     # Find models with matching capabilities
     case CapabilityMatcher.find_matching_models(
-      state.performance_tracker,
-      required_capabilities,
-      request
-    ) do
+           state.performance_tracker,
+           required_capabilities,
+           request
+         ) do
       {:ok, []} ->
         {:error, :no_models_with_required_capabilities}
 
       {:ok, candidates} ->
         # Filter by health status
-        healthy_candidates = Enum.filter(candidates, fn candidate ->
-          provider = Map.get(candidate, :provider)
-          Map.get(state.providers, provider, %{}) |> Map.get(:healthy, false)
-        end)
+        healthy_candidates =
+          Enum.filter(candidates, fn candidate ->
+            provider = Map.get(candidate, :provider)
+            Map.get(state.providers, provider, %{}) |> Map.get(:healthy, false)
+          end)
 
         if Enum.empty?(healthy_candidates) do
           {:error, :no_healthy_providers}
@@ -587,11 +600,11 @@ defmodule PrismaticAiRouter.AIRouter do
 
   defp rank_candidates(candidates, strategy, state) do
     case AdaptiveSelector.rank_candidates(
-      state.adaptive_selector,
-      candidates,
-      strategy,
-      %{performance_tracker: state.performance_tracker}
-    ) do
+           state.adaptive_selector,
+           candidates,
+           strategy,
+           %{performance_tracker: state.performance_tracker}
+         ) do
       {:ok, ranked_candidates} -> {:ok, ranked_candidates}
       error -> error
     end
@@ -612,13 +625,14 @@ defmodule PrismaticAiRouter.AIRouter do
     case route_to_provider(provider, model_name, request, opts, state) do
       {:ok, response} ->
         # Add routing metadata to response
-        enhanced_response = Map.merge(response, %{
-          provider: provider,
-          model: model_name,
-          routing_latency_ms: calculate_routing_latency(request),
-          cost_usd: calculate_request_cost(request, model),
-          routing_strategy: Keyword.get(opts, :strategy, state.config.default_strategy)
-        })
+        enhanced_response =
+          Map.merge(response, %{
+            provider: provider,
+            model: model_name,
+            routing_latency_ms: calculate_routing_latency(request),
+            cost_usd: calculate_request_cost(request, model),
+            routing_strategy: Keyword.get(opts, :strategy, state.config.default_strategy)
+          })
 
         {:ok, enhanced_response}
 
@@ -633,12 +647,13 @@ defmodule PrismaticAiRouter.AIRouter do
 
     case PrismaticOllama.chat(task_content, model: model_name, timeout: get_timeout(opts)) do
       {:ok, response} ->
-        {:ok, %{
-          content: Map.get(response, :content, ""),
-          model: model_name,
-          provider: :ollama,
-          latency_ms: Map.get(response, :latency_ms, 0)
-        }}
+        {:ok,
+         %{
+           content: Map.get(response, :content, ""),
+           model: model_name,
+           provider: :ollama,
+           latency_ms: Map.get(response, :latency_ms, 0)
+         }}
 
       error ->
         error
@@ -673,12 +688,14 @@ defmodule PrismaticAiRouter.AIRouter do
       min(latency, timeout) -> :ok
     end
 
-    {:ok, %{
-      content: "#{provider}/#{model_name} response for: #{String.slice(to_string(task_content), 0, 100)}...",
-      model: model_name,
-      provider: provider,
-      latency_ms: latency
-    }}
+    {:ok,
+     %{
+       content:
+         "#{provider}/#{model_name} response for: #{String.slice(to_string(task_content), 0, 100)}...",
+       model: model_name,
+       provider: provider,
+       latency_ms: latency
+     }}
   end
 
   # Helper Functions
@@ -688,7 +705,8 @@ defmodule PrismaticAiRouter.AIRouter do
 
     %{
       default_strategy: Keyword.get(opts, :default_strategy, :cost_optimized),
-      strategies: Keyword.get(opts, :strategies, [:cost_optimized, :performance, :balanced, :quality_first]),
+      strategies:
+        Keyword.get(opts, :strategies, [:cost_optimized, :performance, :balanced, :quality_first]),
       performance_tracking: Keyword.get(opts, :performance_tracking, true),
       adaptive_learning: Keyword.get(opts, :adaptive_learning, true),
       cost_monitoring: Keyword.get(opts, :cost_monitoring, true),
@@ -709,11 +727,12 @@ defmodule PrismaticAiRouter.AIRouter do
     provider_manager = find_or_start(ProviderManager, state.config.providers)
     analytics = find_or_start(Analytics, [])
 
-    updated_state = %{state |
-      performance_tracker: performance_tracker,
-      adaptive_selector: adaptive_selector,
-      provider_manager: provider_manager,
-      analytics: analytics
+    updated_state = %{
+      state
+      | performance_tracker: performance_tracker,
+        adaptive_selector: adaptive_selector,
+        provider_manager: provider_manager,
+        analytics: analytics
     }
 
     # Monitor subsystem processes
@@ -754,7 +773,8 @@ defmodule PrismaticAiRouter.AIRouter do
       :open ->
         # Check if recovery timeout has passed
         if circuit_breaker.last_failure_time &&
-           System.system_time(:millisecond) - circuit_breaker.last_failure_time > circuit_breaker.recovery_timeout do
+             System.system_time(:millisecond) - circuit_breaker.last_failure_time >
+               circuit_breaker.recovery_timeout do
           :half_open
         else
           :open
@@ -776,10 +796,11 @@ defmodule PrismaticAiRouter.AIRouter do
     new_failure_count = circuit_breaker.failure_count + 1
 
     if new_failure_count >= circuit_breaker.failure_threshold do
-      %{circuit_breaker |
-        state: :open,
-        failure_count: 0,
-        last_failure_time: System.system_time(:millisecond)
+      %{
+        circuit_breaker
+        | state: :open,
+          failure_count: 0,
+          last_failure_time: System.system_time(:millisecond)
       }
     else
       %{circuit_breaker | failure_count: new_failure_count}
@@ -792,12 +813,22 @@ defmodule PrismaticAiRouter.AIRouter do
 
     :ets.insert(state.metrics_table, {
       {provider, model, :request_count},
-      :ets.update_counter(state.metrics_table, {provider, model, :request_count}, 1, {{provider, model, :request_count}, 0})
+      :ets.update_counter(
+        state.metrics_table,
+        {provider, model, :request_count},
+        1,
+        {{provider, model, :request_count}, 0}
+      )
     })
 
     :ets.insert(state.metrics_table, {
       {provider, model, :total_latency},
-      :ets.update_counter(state.metrics_table, {provider, model, :total_latency}, latency, {{provider, model, :total_latency}, 0})
+      :ets.update_counter(
+        state.metrics_table,
+        {provider, model, :total_latency},
+        latency,
+        {{provider, model, :total_latency}, 0}
+      )
     })
 
     :ok
@@ -823,8 +854,10 @@ defmodule PrismaticAiRouter.AIRouter do
 
     %{
       total_requests: total_requests,
-      avg_success_rate: 0.95,  # Placeholder
-      avg_cost_per_request: 0.02  # Placeholder
+      # Placeholder
+      avg_success_rate: 0.95,
+      # Placeholder
+      avg_cost_per_request: 0.02
     }
   end
 
@@ -856,11 +889,12 @@ defmodule PrismaticAiRouter.AIRouter do
   end
 
   defp estimate_resource_requirements(request, complexity) do
-    base_tokens = case complexity do
-      :simple -> 100
-      :moderate -> 500
-      :complex -> 2000
-    end
+    base_tokens =
+      case complexity do
+        :simple -> 100
+        :moderate -> 500
+        :complex -> 2000
+      end
 
     content_size = String.length(to_string(Map.get(request, :content, "")))
     estimated_tokens = base_tokens + div(content_size, 4)
@@ -868,11 +902,12 @@ defmodule PrismaticAiRouter.AIRouter do
     %{
       estimated_tokens: estimated_tokens,
       memory_mb: div(estimated_tokens, 10),
-      compute_units: case complexity do
-        :simple -> 1
-        :moderate -> 3
-        :complex -> 8
-      end
+      compute_units:
+        case complexity do
+          :simple -> 1
+          :moderate -> 3
+          :complex -> 8
+        end
     }
   end
 
@@ -883,13 +918,14 @@ defmodule PrismaticAiRouter.AIRouter do
     # Add capabilities based on task analysis
     task_type = Map.get(request, :task_type, :general)
 
-    additional_capabilities = case task_type do
-      :code -> [:code_generation]
-      :analysis -> [:reasoning, :analysis]
-      :translation -> [:multilingual]
-      :intelligence -> [:reasoning, :analysis]
-      _ -> []
-    end
+    additional_capabilities =
+      case task_type do
+        :code -> [:code_generation]
+        :analysis -> [:reasoning, :analysis]
+        :translation -> [:multilingual]
+        :intelligence -> [:reasoning, :analysis]
+        _ -> []
+      end
 
     Enum.uniq(base_capabilities ++ additional_capabilities)
   end
@@ -912,9 +948,12 @@ defmodule PrismaticAiRouter.AIRouter do
     provider = Map.get(model, :provider)
 
     case provider do
-      :ollama -> 0.0  # Free local models
-      :anthropic -> 0.00001  # $0.01 per 1K tokens
-      :openai -> 0.00001  # $0.01 per 1K tokens
+      # Free local models
+      :ollama -> 0.0
+      # $0.01 per 1K tokens
+      :anthropic -> 0.00001
+      # $0.01 per 1K tokens
+      :openai -> 0.00001
       _ -> 0.00001
     end
   end

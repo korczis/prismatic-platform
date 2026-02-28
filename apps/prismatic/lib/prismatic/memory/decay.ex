@@ -141,8 +141,9 @@ defmodule Prismatic.Memory.Decay do
       if parallel do
         batches
         |> Task.async_stream(&process_decay_batch(&1, options),
-           max_concurrency: 4,
-           timeout: 30_000)
+          max_concurrency: 4,
+          timeout: 30_000
+        )
         |> Enum.to_list()
       else
         Enum.map(batches, &{:ok, process_decay_batch(&1, options)})
@@ -153,7 +154,10 @@ defmodule Prismatic.Memory.Decay do
 
     summary = summarize_bulk_results(results, memory_ids, duration)
 
-    Logger.info("Bulk decay completed: #{summary.successful}/#{summary.total} memories processed in #{duration}ms")
+    Logger.info(
+      "Bulk decay completed: #{summary.successful}/#{summary.total} memories processed in #{duration}ms"
+    )
+
     {:ok, summary}
   end
 
@@ -200,19 +204,26 @@ defmodule Prismatic.Memory.Decay do
     dry_run = Keyword.get(options, :dry_run, false)
     agent_id = Keyword.get(options, :agent_id)
 
-    cutoff_date = DateTime.utc_now()
-                  |> DateTime.add(-max_age_days * 24 * 60 * 60, :second)
-                  |> DateTime.truncate(:second)
+    cutoff_date =
+      DateTime.utc_now()
+      |> DateTime.add(-max_age_days * 24 * 60 * 60, :second)
+      |> DateTime.truncate(:second)
 
     query = build_purge_query(threshold, cutoff_date, agent_id)
 
     if dry_run do
       count = Repo.aggregate(query, :count, :id)
-      Function.identity({:ok, %{would_purge: count, threshold: threshold, max_age_days: max_age_days}})
+
+      Function.identity(
+        {:ok, %{would_purge: count, threshold: threshold, max_age_days: max_age_days}}
+      )
     else
       {deleted_count, _} = Repo.delete_all(query)
       Logger.info("Purged #{deleted_count} low-score memories (threshold: #{threshold})")
-      Function.identity({:ok, %{purged: deleted_count, threshold: threshold, max_age_days: max_age_days}})
+
+      Function.identity(
+        {:ok, %{purged: deleted_count, threshold: threshold, max_age_days: max_age_days}}
+      )
     end
   end
 
@@ -349,14 +360,15 @@ defmodule Prismatic.Memory.Decay do
     agent_priority = get_in(memory.metadata, ["agent_priority"]) || :normal
 
     # Safe atom conversion using predefined map
-    agent_priority = case agent_priority do
-      priority when is_atom(priority) -> priority
-      "critical" -> :critical
-      "high" -> :high
-      "normal" -> :normal
-      "low" -> :low
-      _ -> :normal
-    end
+    agent_priority =
+      case agent_priority do
+        priority when is_atom(priority) -> priority
+        "critical" -> :critical
+        "high" -> :high
+        "normal" -> :normal
+        "low" -> :low
+        _ -> :normal
+      end
 
     Map.get(config.importance_weights, agent_priority, config.importance_weights.normal)
   end
@@ -388,6 +400,7 @@ defmodule Prismatic.Memory.Decay do
         case Repo.delete(memory) do
           {:ok, _} ->
             {:ok, Map.put(result, :action, :purged)}
+
           {:error, reason} ->
             {:error, reason}
         end
@@ -396,6 +409,7 @@ defmodule Prismatic.Memory.Decay do
         case MemoryManager.update_memory_score(memory.id, new_score) do
           {:ok, _} ->
             {:ok, Map.put(result, :action, :updated)}
+
           {:error, reason} ->
             {:error, reason}
         end
@@ -404,17 +418,19 @@ defmodule Prismatic.Memory.Decay do
   end
 
   defp process_decay_batch(memory_ids, options) do
-    results = Enum.map(memory_ids, fn memory_id ->
-      case apply_decay(memory_id, options) do
-        {:ok, result} -> {:ok, result}
-        {:error, reason} -> {:error, {memory_id, reason}}
-      end
-    end)
+    results =
+      Enum.map(memory_ids, fn memory_id ->
+        case apply_decay(memory_id, options) do
+          {:ok, result} -> {:ok, result}
+          {:error, reason} -> {:error, {memory_id, reason}}
+        end
+      end)
 
-    {successes, failures} = Enum.split_with(results, fn
-      {:ok, _} -> true
-      {:error, _} -> false
-    end)
+    {successes, failures} =
+      Enum.split_with(results, fn
+        {:ok, _} -> true
+        {:error, _} -> false
+      end)
 
     %{
       successful: length(successes),
@@ -430,6 +446,7 @@ defmodule Prismatic.Memory.Decay do
       Enum.reduce(batch_results, {0, 0, []}, fn
         {:ok, %{successful: s, failed: f, failures: fails}}, {acc_s, acc_f, acc_fails} ->
           {acc_s + s, acc_f + f, acc_fails ++ fails}
+
         _, {acc_s, acc_f, acc_fails} ->
           {acc_s, acc_f + 1, [{:batch_error, "Batch processing failed"} | acc_fails]}
       end)
@@ -469,15 +486,17 @@ defmodule Prismatic.Memory.Decay do
 
   defp apply_scheduled_decay do
     # Find memories eligible for decay (not updated in last hour)
-    cutoff_time = DateTime.utc_now()
-                  |> DateTime.add(-1, :hour)
-                  |> DateTime.truncate(:second)
+    cutoff_time =
+      DateTime.utc_now()
+      |> DateTime.add(-1, :hour)
+      |> DateTime.truncate(:second)
 
     memory_ids =
       Memory
       |> where([m], m.updated_at < ^cutoff_time)
       |> select([m], m.id)
-      |> limit(1000)  # Process in chunks
+      # Process in chunks
+      |> limit(1000)
       |> Repo.all()
 
     Function.identity(apply_bulk_decay(memory_ids))
@@ -520,7 +539,7 @@ defmodule Prismatic.Memory.Decay do
       {7, 30, "this_month"},
       {30, 90, "last_3_months"},
       {90, 365, "last_year"},
-      {365, 999999, "older"}
+      {365, 999_999, "older"}
     ]
 
     distribution =
@@ -549,16 +568,20 @@ defmodule Prismatic.Memory.Decay do
 
     most_accessed =
       Memory
-      |> select([m], %{id: m.id, agent_id: m.agent_id,
-                       access_count: fragment("COALESCE((metadata->>'access_count')::int, 0)")})
+      |> select([m], %{
+        id: m.id,
+        agent_id: m.agent_id,
+        access_count: fragment("COALESCE((metadata->>'access_count')::int, 0)")
+      })
       |> order_by([m], desc: fragment("COALESCE((metadata->>'access_count')::int, 0)"))
       |> limit(10)
       |> Repo.all()
 
-    {:ok, %{
-      average_access_count: avg_access,
-      most_accessed: most_accessed
-    }}
+    {:ok,
+     %{
+       average_access_count: avg_access,
+       most_accessed: most_accessed
+     }}
   end
 
   defp calculate_health_metrics do
@@ -567,16 +590,17 @@ defmodule Prismatic.Memory.Decay do
     with {:ok, total_count} <- count_total_memories(),
          {:ok, low_score_count} <- count_low_score_memories(config.min_score_threshold),
          {:ok, old_memories_count} <- count_old_memories(config.max_age_days) do
+      health_score =
+        calculate_overall_health_score(total_count, low_score_count, old_memories_count)
 
-      health_score = calculate_overall_health_score(total_count, low_score_count, old_memories_count)
-
-      {:ok, %{
-        total_memories: total_count,
-        low_score_memories: low_score_count,
-        old_memories: old_memories_count,
-        health_score: health_score,
-        health_status: health_status_from_score(health_score)
-      }}
+      {:ok,
+       %{
+         total_memories: total_count,
+         low_score_memories: low_score_count,
+         old_memories: old_memories_count,
+         health_score: health_score,
+         health_status: health_status_from_score(health_score)
+       }}
     end
   end
 
@@ -585,18 +609,21 @@ defmodule Prismatic.Memory.Decay do
       Memory
       |> where([m], m.score < ^threshold)
       |> Repo.aggregate(:count, :id)
+
     {:ok, count}
   end
 
   defp count_old_memories(max_age_days) do
-    cutoff_date = DateTime.utc_now()
-                  |> DateTime.add(-max_age_days * 24 * 60 * 60, :second)
-                  |> DateTime.truncate(:second)
+    cutoff_date =
+      DateTime.utc_now()
+      |> DateTime.add(-max_age_days * 24 * 60 * 60, :second)
+      |> DateTime.truncate(:second)
 
     count =
       Memory
       |> where([m], m.updated_at < ^cutoff_date)
       |> Repo.aggregate(:count, :id)
+
     {:ok, count}
   end
 

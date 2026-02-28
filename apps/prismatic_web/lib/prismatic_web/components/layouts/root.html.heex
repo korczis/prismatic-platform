@@ -35,21 +35,21 @@
       <meta property="og:site_name" content="Prismatic Platform" />
       <meta name="twitter:card" content="summary_large_image" />
     <% end %>
-
-    <!-- Performance optimizations -->
+    
+<!-- Performance optimizations -->
     <link rel="preload" href={~p"/assets/app.css"} as="style" />
     <link rel="preload" href={~p"/assets/app.js"} as="script" />
     <link rel="dns-prefetch" href="//fonts.googleapis.com" />
     <link rel="preconnect" href="//api.prismatic.io" crossorigin />
-
-    <!-- Critical CSS loaded immediately -->
+    
+<!-- Critical CSS loaded immediately -->
     <link phx-track-static rel="stylesheet" href={~p"/assets/app.css"} />
-
-    <!-- JavaScript deferred for better performance -->
+    
+<!-- JavaScript deferred for better performance -->
     <script defer phx-track-static src={~p"/assets/app.js"}>
     </script>
-
-    <!-- Performance monitoring -->
+    
+<!-- Performance monitoring -->
     <script>
       // Mark navigation start for performance monitoring
       if ('performance' in window) {

@@ -187,14 +187,17 @@ defmodule PrismaticQualityIntelligence.PerformanceOptimizer do
 
     total_improvement = calculate_total_improvement(optimizations)
 
-    Logger.info("[PerformanceOptimizer] ETS optimization completed: #{total_improvement}% improvement")
+    Logger.info(
+      "[PerformanceOptimizer] ETS optimization completed: #{total_improvement}% improvement"
+    )
 
-    {:ok, %{
-      component: :ets_cache,
-      optimizations: optimizations,
-      total_improvement: total_improvement,
-      completed_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       component: :ets_cache,
+       optimizations: optimizations,
+       total_improvement: total_improvement,
+       completed_at: DateTime.utc_now()
+     }}
   end
 
   defp optimize_database_component(_options) do
@@ -221,14 +224,17 @@ defmodule PrismaticQualityIntelligence.PerformanceOptimizer do
 
     total_improvement = calculate_database_improvement(optimizations)
 
-    Logger.info("[PerformanceOptimizer] Database optimization completed: #{total_improvement}% improvement")
+    Logger.info(
+      "[PerformanceOptimizer] Database optimization completed: #{total_improvement}% improvement"
+    )
 
-    {:ok, %{
-      component: :database,
-      optimizations: optimizations,
-      total_improvement: total_improvement,
-      completed_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       component: :database,
+       optimizations: optimizations,
+       total_improvement: total_improvement,
+       completed_at: DateTime.utc_now()
+     }}
   end
 
   defp optimize_redis_component(_options) do
@@ -249,16 +255,20 @@ defmodule PrismaticQualityIntelligence.PerformanceOptimizer do
       clustering: clustering_config
     }
 
-    total_improvement = 25.0  # Estimated improvement
+    # Estimated improvement
+    total_improvement = 25.0
 
-    Logger.info("[PerformanceOptimizer] Redis optimization completed: #{total_improvement}% improvement")
+    Logger.info(
+      "[PerformanceOptimizer] Redis optimization completed: #{total_improvement}% improvement"
+    )
 
-    {:ok, %{
-      component: :redis_sessions,
-      optimizations: optimizations,
-      total_improvement: total_improvement,
-      completed_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       component: :redis_sessions,
+       optimizations: optimizations,
+       total_improvement: total_improvement,
+       completed_at: DateTime.utc_now()
+     }}
   end
 
   defp optimize_memory_component(_options) do
@@ -285,14 +295,17 @@ defmodule PrismaticQualityIntelligence.PerformanceOptimizer do
 
     memory_freed_mb = calculate_memory_freed(optimizations)
 
-    Logger.info("[PerformanceOptimizer] Memory optimization completed: #{memory_freed_mb}MB freed")
+    Logger.info(
+      "[PerformanceOptimizer] Memory optimization completed: #{memory_freed_mb}MB freed"
+    )
 
-    {:ok, %{
-      component: :memory,
-      optimizations: optimizations,
-      memory_freed_mb: memory_freed_mb,
-      completed_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       component: :memory,
+       optimizations: optimizations,
+       memory_freed_mb: memory_freed_mb,
+       completed_at: DateTime.utc_now()
+     }}
   end
 
   defp optimize_connection_pools(_options) do
@@ -313,14 +326,16 @@ defmodule PrismaticQualityIntelligence.PerformanceOptimizer do
       redis_pool: redis_pool
     }
 
-    total_improvement = 20.0  # Estimated improvement
+    # Estimated improvement
+    total_improvement = 20.0
 
-    {:ok, %{
-      component: :connection_pools,
-      optimizations: optimizations,
-      total_improvement: total_improvement,
-      completed_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       component: :connection_pools,
+       optimizations: optimizations,
+       total_improvement: total_improvement,
+       completed_at: DateTime.utc_now()
+     }}
   end
 
   defp optimize_static_assets(_options) do
@@ -341,14 +356,16 @@ defmodule PrismaticQualityIntelligence.PerformanceOptimizer do
       bundling: bundling_optimization
     }
 
-    total_improvement = 35.0  # Estimated improvement for static assets
+    # Estimated improvement for static assets
+    total_improvement = 35.0
 
-    {:ok, %{
-      component: :static_assets,
-      optimizations: optimizations,
-      total_improvement: total_improvement,
-      completed_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       component: :static_assets,
+       optimizations: optimizations,
+       total_improvement: total_improvement,
+       completed_at: DateTime.utc_now()
+     }}
   end
 
   defp optimize_osint_tools(_options) do
@@ -373,14 +390,16 @@ defmodule PrismaticQualityIntelligence.PerformanceOptimizer do
       result_caching: result_caching
     }
 
-    total_improvement = 40.0  # Estimated improvement for OSINT tools
+    # Estimated improvement for OSINT tools
+    total_improvement = 40.0
 
-    {:ok, %{
-      component: :osint_tools,
-      optimizations: optimizations,
-      total_improvement: total_improvement,
-      completed_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       component: :osint_tools,
+       optimizations: optimizations,
+       total_improvement: total_improvement,
+       completed_at: DateTime.utc_now()
+     }}
   end
 
   defp optimize_all_ets_caches do
@@ -443,12 +462,14 @@ defmodule PrismaticQualityIntelligence.PerformanceOptimizer do
       pool_size: 15,
       max_overflow: 5,
       timeout: 5000,
-      serializer: :erlpack  # Faster than JSON
+      # Faster than JSON
+      serializer: :erlpack
     }
 
     # Configure session TTL optimization
     session_optimization = %{
-      default_ttl: 24 * 60 * 60,  # 24 hours
+      # 24 hours
+      default_ttl: 24 * 60 * 60,
       sliding_expiration: true,
       compress_sessions: true
     }
@@ -456,7 +477,8 @@ defmodule PrismaticQualityIntelligence.PerformanceOptimizer do
     %{
       redis_config: redis_config,
       session_optimization: session_optimization,
-      estimated_improvement: 60.0  # Significant improvement for session access
+      # Significant improvement for session access
+      estimated_improvement: 60.0
     }
   end
 
@@ -498,42 +520,62 @@ defmodule PrismaticQualityIntelligence.PerformanceOptimizer do
     bottlenecks = []
 
     # Check page load performance
-    bottlenecks = if performance_stats.page_load_stats.average > 200 do
-      [{:page_load, "Average page load #{performance_stats.page_load_stats.average}ms > 200ms target"} | bottlenecks]
-    else
-      bottlenecks
-    end
+    bottlenecks =
+      if performance_stats.page_load_stats.average > 200 do
+        [
+          {:page_load,
+           "Average page load #{performance_stats.page_load_stats.average}ms > 200ms target"}
+          | bottlenecks
+        ]
+      else
+        bottlenecks
+      end
 
     # Check LiveView performance
-    bottlenecks = if performance_stats.liveview_stats.average > 120 do
-      [{:liveview, "Average LiveView mount #{performance_stats.liveview_stats.average}ms > 120ms target"} | bottlenecks]
-    else
-      bottlenecks
-    end
+    bottlenecks =
+      if performance_stats.liveview_stats.average > 120 do
+        [
+          {:liveview,
+           "Average LiveView mount #{performance_stats.liveview_stats.average}ms > 120ms target"}
+          | bottlenecks
+        ]
+      else
+        bottlenecks
+      end
 
     # Check API performance
-    bottlenecks = if performance_stats.api_stats.average > 80 do
-      [{:api, "Average API response #{performance_stats.api_stats.average}ms > 80ms target"} | bottlenecks]
-    else
-      bottlenecks
-    end
+    bottlenecks =
+      if performance_stats.api_stats.average > 80 do
+        [
+          {:api, "Average API response #{performance_stats.api_stats.average}ms > 80ms target"}
+          | bottlenecks
+        ]
+      else
+        bottlenecks
+      end
 
     # Check database performance
-    bottlenecks = if performance_stats.database_stats.average > 50 do
-      [{:database, "Average database query #{performance_stats.database_stats.average}ms > 50ms target"} | bottlenecks]
-    else
-      bottlenecks
-    end
+    bottlenecks =
+      if performance_stats.database_stats.average > 50 do
+        [
+          {:database,
+           "Average database query #{performance_stats.database_stats.average}ms > 50ms target"}
+          | bottlenecks
+        ]
+      else
+        bottlenecks
+      end
 
     # Check memory usage
     current_memory = :erlang.memory(:total)
     memory_mb = div(current_memory, 1024 * 1024)
 
-    bottlenecks = if memory_mb > 1000 do
-      [{:memory, "Memory usage #{memory_mb}MB > 1000MB threshold"} | bottlenecks]
-    else
-      bottlenecks
-    end
+    bottlenecks =
+      if memory_mb > 1000 do
+        [{:memory, "Memory usage #{memory_mb}MB > 1000MB threshold"} | bottlenecks]
+      else
+        bottlenecks
+      end
 
     %{
       bottlenecks_identified: length(bottlenecks),
@@ -560,13 +602,17 @@ defmodule PrismaticQualityIntelligence.PerformanceOptimizer do
       optimizations = [{:memory_check, memory_check} | optimizations]
 
       # Update state
-      %{state |
-        optimization_history: [%{
-          timestamp: DateTime.utc_now(),
-          type: :periodic,
-          optimizations: optimizations
-        } | Enum.take(state.optimization_history, 49)],
-        last_optimization: DateTime.utc_now()
+      %{
+        state
+        | optimization_history: [
+            %{
+              timestamp: DateTime.utc_now(),
+              type: :periodic,
+              optimizations: optimizations
+            }
+            | Enum.take(state.optimization_history, 49)
+          ],
+          last_optimization: DateTime.utc_now()
       }
     else
       state
@@ -580,10 +626,11 @@ defmodule PrismaticQualityIntelligence.PerformanceOptimizer do
       timestamp: DateTime.utc_now()
     }
 
-    %{state |
-      optimization_history: [optimization_record | Enum.take(state.optimization_history, 49)],
-      optimization_count: state.optimization_count + 1,
-      last_optimization: DateTime.utc_now()
+    %{
+      state
+      | optimization_history: [optimization_record | Enum.take(state.optimization_history, 49)],
+        optimization_count: state.optimization_count + 1,
+        last_optimization: DateTime.utc_now()
     }
   end
 
@@ -703,7 +750,8 @@ defmodule PrismaticQualityIntelligence.PerformanceOptimizer do
   defp configure_redis_clustering do
     # Simulate Redis clustering configuration
     %{
-      clustering_enabled: false,  # Single instance for now
+      # Single instance for now
+      clustering_enabled: false,
       replication_configured: true,
       failover_ready: true
     }
@@ -754,7 +802,7 @@ defmodule PrismaticQualityIntelligence.PerformanceOptimizer do
   end
 
   defp configure_caching_headers do
-    %{max_age: 31536000, immutable: true, etags_enabled: true}
+    %{max_age: 31_536_000, immutable: true, etags_enabled: true}
   end
 
   defp optimize_asset_bundling do
@@ -781,20 +829,24 @@ defmodule PrismaticQualityIntelligence.PerformanceOptimizer do
     # Clean up old data from ETS tables
     tables = [:performance_metrics, :performance_heatmap, :violation_history]
 
-    cleanup_results = for table <- tables do
-      case :ets.info(table) do
-        :undefined -> {table, :not_found}
-        _info ->
-          # Remove entries older than 1 hour
-          one_hour_ago = System.system_time(:millisecond) - 3_600_000
-          deleted = :ets.select_delete(table, [
-            {{{:"$1", :"$2"}, :"$3"},
-             [{:<, :"$2", one_hour_ago}],
-             [true]}
-          ])
-          {table, deleted}
+    cleanup_results =
+      for table <- tables do
+        case :ets.info(table) do
+          :undefined ->
+            {table, :not_found}
+
+          _info ->
+            # Remove entries older than 1 hour
+            one_hour_ago = System.system_time(:millisecond) - 3_600_000
+
+            deleted =
+              :ets.select_delete(table, [
+                {{{:"$1", :"$2"}, :"$3"}, [{:<, :"$2", one_hour_ago}], [true]}
+              ])
+
+            {table, deleted}
+        end
       end
-    end
 
     %{
       tables_cleaned: length(cleanup_results),
@@ -822,6 +874,7 @@ defmodule PrismaticQualityIntelligence.PerformanceOptimizer do
 
   defp check_memory_growth do
     current_memory = :erlang.memory(:total)
+
     %{
       current_memory_mb: div(current_memory, 1024 * 1024),
       growth_rate: :stable,
@@ -854,9 +907,10 @@ defmodule PrismaticQualityIntelligence.PerformanceOptimizer do
   end
 
   defp calculate_total_improvement(optimizations) do
-    improvements = optimizations
-    |> Map.values()
-    |> Enum.map(&(&1[:improvement] || 0))
+    improvements =
+      optimizations
+      |> Map.values()
+      |> Enum.map(&(&1[:improvement] || 0))
 
     if length(improvements) > 0 do
       Enum.sum(improvements) / length(improvements)
@@ -881,9 +935,12 @@ defmodule PrismaticQualityIntelligence.PerformanceOptimizer do
   end
 
   defp calculate_memory_freed(optimizations) do
-    base_freed = 15  # Base memory freed in MB
+    # Base memory freed in MB
+    base_freed = 15
     gc_bonus = if optimizations.garbage_collection == :completed, do: 10, else: 0
-    ets_bonus = if optimizations.ets_memory, do: optimizations.ets_memory[:memory_freed_mb] || 0, else: 0
+
+    ets_bonus =
+      if optimizations.ets_memory, do: optimizations.ets_memory[:memory_freed_mb] || 0, else: 0
 
     base_freed + gc_bonus + ets_bonus
   end

@@ -144,26 +144,31 @@ defmodule PrismaticSecurity.IPLeakageScanner do
 
     whitelist = @whitelisted_paths ++ additional_whitelist
 
-    try do
-      files =
-        if staged_only do
-          get_staged_files(repo_path, extensions)
-        else
-          find_scannable_files(repo_path, extensions)
-        end
+    # Check if repository path exists
+    unless File.exists?(repo_path) do
+      {:error, "Repository path does not exist: #{repo_path}"}
+    else
+      try do
+        files =
+          if staged_only do
+            get_staged_files(repo_path, extensions)
+          else
+            find_scannable_files(repo_path, extensions)
+          end
 
-      findings =
-        files
-        |> Enum.reject(&whitelisted?(&1, whitelist, repo_path))
-        |> Task.async_stream(&scan_file/1, max_concurrency: System.schedulers_online())
-        |> Enum.flat_map(fn {:ok, file_findings} -> file_findings end)
-        |> maybe_filter_low_severity(include_low)
-        |> Enum.sort_by(&{severity_order(&1.severity), &1.file, &1.line})
+        findings =
+          files
+          |> Enum.reject(&whitelisted?(&1, whitelist, repo_path))
+          |> Task.async_stream(&scan_file/1, max_concurrency: System.schedulers_online())
+          |> Enum.flat_map(fn {:ok, file_findings} -> file_findings end)
+          |> maybe_filter_low_severity(include_low)
+          |> Enum.sort_by(&{severity_order(&1.severity), &1.file, &1.line})
 
-      result = build_scan_result(findings, length(files))
-      {:ok, result}
-    rescue
-      error -> {:error, {:scan_failed, error}}
+        result = build_scan_result(findings, length(files))
+        {:ok, result}
+      rescue
+        error -> {:error, {:scan_failed, error}}
+      end
     end
   end
 
