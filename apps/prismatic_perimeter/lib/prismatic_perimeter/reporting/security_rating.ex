@@ -238,9 +238,15 @@ defmodule PrismaticPerimeter.Reporting.SecurityRating do
 
     deductions =
       Enum.reduce(services, 0, fn service, acc ->
-        port = Map.get(service, :port)
+        port =
+          case service do
+            %{port: p} -> p
+            service when is_map(service) -> Map.get(service, :port)
+            _ -> nil
+          end
 
         cond do
+          is_nil(port) -> acc
           port in critical_ports -> acc + 150
           port in high_risk_ports -> acc + 75
           port > 1024 -> acc + 10
@@ -295,7 +301,13 @@ defmodule PrismaticPerimeter.Reporting.SecurityRating do
       600
     else
       domain_scores = Enum.map(domains, fn domain ->
-        dns_records = Map.get(domain, :dns_records, %{})
+        dns_records =
+          case domain do
+            %{dns_records: records} when is_map(records) -> records
+            domain when is_map(domain) -> Map.get(domain, :dns_records, %{})
+            _ -> %{}
+          end
+
         deductions = 0
 
         deductions = if Map.get(dns_records, :spf), do: deductions, else: deductions + 100
@@ -331,7 +343,12 @@ defmodule PrismaticPerimeter.Reporting.SecurityRating do
 
     deductions =
       Enum.reduce(certs, 0, fn cert, acc ->
-        expiration = Map.get(cert, :expiration)
+        expiration =
+          case cert do
+            %{expiration: exp} -> exp
+            cert when is_map(cert) -> Map.get(cert, :expiration)
+            _ -> nil
+          end
 
         cond do
           is_nil(expiration) -> acc + 50

@@ -98,6 +98,7 @@ defmodule PrismaticWeb.McpApiController do
 
   Includes orchestrator status, all servers, health overview, and system metrics.
   """
+  @spec infrastructure_status(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def infrastructure_status(conn, _params) do
     orchestrator_status = get_orchestrator_status()
     servers = get_servers_status()
@@ -122,6 +123,7 @@ defmodule PrismaticWeb.McpApiController do
 
   Returns 200 OK if infrastructure is healthy, 503 if degraded/critical.
   """
+  @spec infrastructure_health(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def infrastructure_health(conn, _params) do
     case HealthAggregator.get_health_overview() do
       {:ok, %{overall: %{level: level}} = health} ->
@@ -156,6 +158,7 @@ defmodule PrismaticWeb.McpApiController do
 
   Returns 200 if ready, 503 if not ready. Minimal response for fast checks.
   """
+  @spec infrastructure_ready(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def infrastructure_ready(conn, _params) do
     ready = AutoBootOrchestrator.ready?()
 
@@ -178,6 +181,7 @@ defmodule PrismaticWeb.McpApiController do
   @doc """
   Lists all configured servers with their current status.
   """
+  @spec list_servers(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def list_servers(conn, _params) do
     servers = ServerManager.list_servers()
 
@@ -207,6 +211,7 @@ defmodule PrismaticWeb.McpApiController do
   @doc """
   Returns status of a specific server.
   """
+  @spec server_status(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def server_status(conn, %{"name" => server_name}) do
     case ServerManager.get_server_status(server_name) do
       {:ok, server_status} ->
@@ -224,6 +229,7 @@ defmodule PrismaticWeb.McpApiController do
   @doc """
   Health check for a specific server.
   """
+  @spec server_health(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def server_health(conn, %{"name" => server_name}) do
     case HealthAggregator.check_server_health(server_name) do
       {:ok, health_data} ->
@@ -251,6 +257,7 @@ defmodule PrismaticWeb.McpApiController do
   @doc """
   Starts the orchestrator and initiates infrastructure startup.
   """
+  @spec start_infrastructure(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def start_infrastructure(conn, _params) do
     case AutoBootOrchestrator.start_all_servers() do
       :ok ->
@@ -281,6 +288,7 @@ defmodule PrismaticWeb.McpApiController do
   @doc """
   Stops all servers gracefully.
   """
+  @spec stop_infrastructure(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def stop_infrastructure(conn, _params) do
     case AutoBootOrchestrator.stop_all_servers() do
       :ok ->
@@ -303,6 +311,7 @@ defmodule PrismaticWeb.McpApiController do
   @doc """
   Attempts recovery of failed servers.
   """
+  @spec recover_infrastructure(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def recover_infrastructure(conn, _params) do
     case AutoBootOrchestrator.recover_failed_servers() do
       :ok ->
@@ -347,6 +356,7 @@ defmodule PrismaticWeb.McpApiController do
   @doc """
   Restarts a specific server.
   """
+  @spec restart_server(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def restart_server(conn, %{"name" => server_name}) do
     case ServerManager.restart_server(server_name) do
       :ok ->

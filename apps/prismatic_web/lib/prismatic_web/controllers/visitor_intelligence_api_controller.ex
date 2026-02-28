@@ -88,6 +88,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
   - sort_by: Sort field (last_activity_at, intent_score, engagement_score)
   - order: Sort order (asc, desc)
   """
+  @spec list_sessions(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def list_sessions(conn, params) do
     page = get_page(params)
     page_size = get_page_size(params)
@@ -121,6 +122,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
   @doc """
   Get detailed session information including all events and enrichment data.
   """
+  @spec get_session(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def get_session(conn, %{"id" => session_id}) do
     case safe_call(fn -> PrismaticVisitorIntelligence.get_session_with_events(session_id) end) do
       nil ->
@@ -164,6 +166,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
   Get comprehensive visitor profile by fingerprint.
   Aggregates data across all sessions for a unique visitor.
   """
+  @spec get_visitor_profile(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def get_visitor_profile(conn, %{"fingerprint" => fingerprint}) do
     # Check cache first
     cache_key = "visitor_profile:#{fingerprint}"
@@ -198,6 +201,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
   @doc """
   Get all visitors from a specific company domain.
   """
+  @spec get_company_visitors(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def get_company_visitors(conn, %{"domain" => domain}) do
     cache_key = "company_visitors:#{domain}"
 
@@ -259,6 +263,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
   @doc """
   Get real-time analytics dashboard data.
   """
+  @spec get_analytics(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def get_analytics(conn, params) do
     # Use short cache for real-time data
     cache_key = "analytics:#{inspect(params)}"
@@ -317,6 +322,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
   @doc """
   Get high-intent visitors ready for sales outreach.
   """
+  @spec get_high_intent_visitors(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def get_high_intent_visitors(conn, params) do
     min_intent = get_float_param(params, "min_intent", 0.7)
     limit = get_int_param(params, "limit", 25)
@@ -376,6 +382,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
     "page_size": 50
   }
   """
+  @spec search(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def search(conn, params) do
     query = Map.get(params, "query", "")
     filters = Map.get(params, "filters", %{})
@@ -434,6 +441,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
   P0 FIX: Returns HTTP 204 No Content when system abstains.
   Only returns role data when abstention.state == :proceed.
   """
+  @spec get_role_inference(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def get_role_inference(conn, %{"session_id" => session_id}) do
     case safe_call(fn -> PrismaticVisitorIntelligence.get_session_with_events(session_id) end) do
       nil ->
@@ -506,6 +514,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
   @doc """
   Get detailed intent analysis for a session.
   """
+  @spec get_intent_analysis(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def get_intent_analysis(conn, %{"session_id" => session_id}) do
     case safe_call(fn -> PrismaticVisitorIntelligence.get_session_with_events(session_id) end) do
       nil ->
@@ -554,6 +563,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
   @doc """
   Get timing pattern analysis for a session.
   """
+  @spec get_timing_patterns(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def get_timing_patterns(conn, %{"session_id" => session_id}) do
     case safe_call(fn -> PrismaticVisitorIntelligence.get_session_with_events(session_id) end) do
       nil ->
@@ -607,6 +617,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
   @doc """
   API health check with component status.
   """
+  @spec health(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def health(conn, _params) do
     health_status = %{
       status: "healthy",
