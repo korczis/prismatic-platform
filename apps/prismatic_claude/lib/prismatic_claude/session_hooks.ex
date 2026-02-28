@@ -111,7 +111,22 @@ defmodule PrismaticClaude.SessionHooks do
         []
       end
 
-    session_start_hooks ++ pre_command_hooks ++ post_command_hooks ++ session_end_hooks
+    # GitLab Time Tracking hooks - always enabled
+    gitlab_time_tracking_hooks =
+      if Application.get_env(:prismatic_claude, :gitlab_time_tracking_enabled, true) do
+        [
+          {:session_start, &PrismaticClaude.SessionHooks.GitLabTimeTrackingHook.session_start/1,
+           [priority: 30, description: "GitLab session time tracking start"]},
+          {:post_command, &PrismaticClaude.SessionHooks.GitLabTimeTrackingHook.post_command/1,
+           [priority: 30, description: "GitLab commit tracking"]},
+          {:session_end, &PrismaticClaude.SessionHooks.GitLabTimeTrackingHook.session_end/1,
+           [priority: 15, description: "GitLab session time tracking end"]}
+        ]
+      else
+        []
+      end
+
+    session_start_hooks ++ pre_command_hooks ++ post_command_hooks ++ session_end_hooks ++ gitlab_time_tracking_hooks
   end
 
   # ============================================================================

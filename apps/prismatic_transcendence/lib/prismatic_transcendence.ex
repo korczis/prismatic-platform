@@ -307,25 +307,25 @@ defmodule PrismaticTranscendence do
           fully_transcendent: data_intelligence_status.fully_transcendent
         },
 
-        # Security Transcendence Status
+        # Security Transcendence Status (safe access - GenServers may still be initializing)
         security_transcendence: %{
-          transcendence_score: security_transcendence_status.transcendence_assessment.overall_transcendence_score,
-          threat_prevention_rate: security_transcendence_status.current_security_posture.threat_prevention_rate,
-          autonomous_response_time: security_transcendence_status.current_security_posture.avg_response_time,
-          threats_neutralized: security_transcendence_status.security_metrics.threats_neutralized,
-          system_health: security_transcendence_status.system_health.overall_orchestration_health,
-          supremacy_achieved: security_transcendence_status.transcendence_assessment.security_supremacy_achieved,
-          zero_trust_active: security_transcendence_status.operational_capabilities.zero_trust_architecture
+          transcendence_score: safe_get_in(security_transcendence_status, [:transcendence_assessment, :overall_transcendence_score], 0.0),
+          threat_prevention_rate: safe_get_in(security_transcendence_status, [:current_security_posture, :threat_prevention_rate], 0.0),
+          autonomous_response_time: safe_get_in(security_transcendence_status, [:current_security_posture, :avg_response_time], 0),
+          threats_neutralized: safe_get_in(security_transcendence_status, [:security_metrics, :threats_neutralized], 0),
+          system_health: safe_get_in(security_transcendence_status, [:system_health, :overall_orchestration_health], :initializing),
+          supremacy_achieved: safe_get_in(security_transcendence_status, [:transcendence_assessment, :security_supremacy_achieved], false),
+          zero_trust_active: safe_get_in(security_transcendence_status, [:operational_capabilities, :zero_trust_architecture], false)
         },
 
         # Overall Transcendence Metrics
         overall_transcendence: %{
           combined_transcendence_score: calculate_combined_transcendence_score_with_data_and_security(
-            quality_status.prediction_accuracy || 0.0,
-            paradigm_status.transcendence_score || 0.0,
-            market_intelligence_status.transcendence_score || 0.0,
-            data_intelligence_status.transcendence_level || 0.0,
-            security_transcendence_status.transcendence_assessment.overall_transcendence_score || 0.0
+            Map.get(quality_status, :prediction_accuracy, 0.0) || 0.0,
+            Map.get(paradigm_status, :transcendence_score, 0.0) || 0.0,
+            Map.get(market_intelligence_status, :transcendence_score, 0.0) || 0.0,
+            Map.get(data_intelligence_status, :transcendence_level, 0.0) || 0.0,
+            safe_get_in(security_transcendence_status, [:transcendence_assessment, :overall_transcendence_score], 0.0)
           ),
           system_integration_health: assess_system_integration_health_with_data_and_security([
             quality_status,
@@ -341,8 +341,8 @@ defmodule PrismaticTranscendence do
             data_intelligence_status,
             security_transcendence_status
           ),
-          security_supremacy_achieved: security_transcendence_status.transcendence_assessment.security_supremacy_achieved,
-          data_supremacy_achieved: data_intelligence_status.fully_transcendent
+          security_supremacy_achieved: safe_get_in(security_transcendence_status, [:transcendence_assessment, :security_supremacy_achieved], false),
+          data_supremacy_achieved: Map.get(data_intelligence_status, :fully_transcendent, false)
         }
       }
 
@@ -615,6 +615,16 @@ defmodule PrismaticTranscendence do
 
   ## Private Helper Functions
 
+  defp safe_get_in(data, keys, default) when is_map(data) do
+    Enum.reduce_while(keys, data, fn key, acc ->
+      case acc do
+        %{} = map -> {:cont, Map.get(map, key)}
+        _ -> {:halt, nil}
+      end
+    end) || default
+  end
+
+  defp safe_get_in(_data, _keys, default), do: default
 
   defp calculate_combined_transcendence_score_with_data_and_security(quality_score, paradigm_score, market_score, data_score, security_score) do
     # Weighted combination including data intelligence and security transcendence
@@ -654,16 +664,16 @@ defmodule PrismaticTranscendence do
 
   defp assess_transcendence_readiness_with_data_and_security(quality_status, paradigm_status, market_status, data_status, security_status) do
     readiness_factors = [
-      quality_status.prediction_accuracy > 0.8,
-      paradigm_status.transcendence_score > 0.8,
-      market_status.transcendence_score > 0.8,
-      market_status.system_health in [:excellent, :good],
-      quality_status.ml_model_health in [:excellent, :good],
-      data_status.transcendence_level > 90.0,
-      data_status.fully_transcendent == true,
-      data_status.intelligence_accuracy > 99.0,
-      security_status.transcendence_assessment.overall_transcendence_score > 95.0,
-      security_status.transcendence_assessment.security_supremacy_achieved
+      Map.get(quality_status, :prediction_accuracy, 0.0) > 0.8,
+      Map.get(paradigm_status, :temporal_coherence, 0.0) > 0.8,
+      Map.get(market_status, :transcendence_score, 0.0) > 0.8,
+      Map.get(market_status, :system_health) in [:excellent, :good],
+      Map.get(quality_status, :ml_model_health) in [:excellent, :good],
+      Map.get(data_status, :transcendence_level, 0.0) > 90.0,
+      Map.get(data_status, :fully_transcendent, false) == true,
+      Map.get(data_status, :intelligence_accuracy, 0.0) > 99.0,
+      safe_get_in(security_status, [:transcendence_assessment, :overall_transcendence_score], 0.0) > 95.0,
+      safe_get_in(security_status, [:transcendence_assessment, :security_supremacy_achieved], false)
     ]
 
     ready_count = Enum.count(readiness_factors, & &1)

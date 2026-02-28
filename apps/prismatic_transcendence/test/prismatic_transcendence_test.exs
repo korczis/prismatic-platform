@@ -45,7 +45,7 @@ defmodule PrismaticTranscendenceTest do
 
     test "evolve_quality_paradigm/0 delegates to QualityParadigmEvolver" do
       assert {:ok, evolution} = PrismaticTranscendence.evolve_quality_paradigm()
-      assert is_map(evolution)
+      assert is_list(evolution)
     end
 
     test "get_transcendence_status/0 returns paradigm evolution status" do

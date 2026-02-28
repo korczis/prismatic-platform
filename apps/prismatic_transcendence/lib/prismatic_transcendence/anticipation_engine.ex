@@ -382,9 +382,9 @@ defmodule PrismaticTranscendence.AnticipationEngine do
     Logger.info("🔥 P0 FORCE ANALYSIS: Comprehensive prediction and pattern analysis")
 
     try do
-      # Force comprehensive analysis
-      {:ok, predictions} = predict_issues()
-      {:ok, patterns} = analyze_historical_patterns()
+      # Inline prediction analysis (avoid self-call deadlock)
+      predictions = do_predict_issues(state)
+      patterns = do_analyze_patterns(state)
 
       # Update all trend data
       temporal_trend = update_temporal_coherence_trend(state)
@@ -393,9 +393,11 @@ defmodule PrismaticTranscendence.AnticipationEngine do
 
       updated_state = %{
         state
-        | temporal_coherence_trend: temporal_trend,
+        | predictions_cache: predictions,
+          temporal_coherence_trend: temporal_trend,
           semantic_entropy_trend: entropy_trend,
-          git_velocity_history: git_trend
+          git_velocity_history: git_trend,
+          last_analysis_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       result = %{
@@ -455,6 +457,35 @@ defmodule PrismaticTranscendence.AnticipationEngine do
         Logger.error("❌ P0 model training failed: #{inspect(e)}")
         {:reply, {:error, {:model_training_failed, e}}, state}
     end
+  end
+
+  ## Internal helpers (avoid GenServer self-call deadlock)
+
+  defp do_predict_issues(state) do
+    predictions =
+      predict_git_velocity_risks(state) ++
+      predict_ast_change_impacts(state) ++
+      predict_quality_metric_degradation(state) ++
+      predict_from_session_patterns(state) ++
+      predict_temporal_coherence_drift(state)
+
+    predictions
+    |> Enum.filter(&(&1.confidence >= @prediction_confidence_threshold))
+    |> Enum.filter(&(&1.estimated_time_to_occurrence_minutes <= @temporal_window_minutes))
+    |> Enum.sort_by(& &1.estimated_time_to_occurrence_minutes)
+  end
+
+  defp do_analyze_patterns(state) do
+    session_files = discover_session_files()
+
+    %{
+      quality_degradation_patterns: analyze_quality_degradation_patterns(session_files),
+      commit_velocity_correlations: analyze_commit_velocity_correlations(session_files),
+      architecture_drift_patterns: analyze_architecture_drift_patterns(session_files),
+      session_success_patterns: analyze_session_success_patterns(session_files),
+      error_precursor_patterns: analyze_error_precursor_patterns(session_files),
+      historical_patterns_count: map_size(state.historical_patterns)
+    }
   end
 
   ## Prediction Implementation Functions
