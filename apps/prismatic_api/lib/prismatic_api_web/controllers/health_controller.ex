@@ -28,6 +28,7 @@ defmodule PrismaticApiWeb.HealthController do
 
   Returns basic health information about the PrismaticAPI service itself.
   """
+  @spec index(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def index(conn, _params) do
     {:ok, health} = Health.api_health()
 
@@ -44,6 +45,7 @@ defmodule PrismaticApiWeb.HealthController do
   Returns detailed health information across all platform tiers with
   deployment readiness assessment.
   """
+  @spec platform(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def platform(conn, _params) do
     Logger.debug("Health platform check requested")
 
@@ -88,6 +90,7 @@ defmodule PrismaticApiWeb.HealthController do
 
   Returns a boolean readiness status with blocking issues if any.
   """
+  @spec deployment(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def deployment(conn, _params) do
     Logger.info("Deployment readiness check requested")
 
@@ -132,6 +135,7 @@ defmodule PrismaticApiWeb.HealthController do
 
   Returns health scores and application counts for each tier.
   """
+  @spec tiers(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def tiers(conn, _params) do
     case Health.tier_health() do
       {:ok, tier_health} ->
@@ -158,6 +162,7 @@ defmodule PrismaticApiWeb.HealthController do
   @doc """
   Get health status for a specific application.
   """
+  @spec app_health(Plug.Conn.t(), %{String.t() => String.t()}) :: Plug.Conn.t()
   def app_health(conn, %{"app" => app_name}) do
     Logger.debug("App health check requested for: #{app_name}")
 
@@ -206,6 +211,7 @@ defmodule PrismaticApiWeb.HealthController do
 
   Initiates automated recovery procedures via PlatformCoordinator.
   """
+  @spec trigger_recovery(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def trigger_recovery(conn, %{"app" => app_name} = params) do
     Logger.info("Recovery triggered for app: #{app_name}")
 
@@ -243,6 +249,7 @@ defmodule PrismaticApiWeb.HealthController do
 
   Returns discovered health-related endpoints from all applications.
   """
+  @spec health_endpoints(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def health_endpoints(conn, _params) do
     {:ok, endpoints} = Health.health_endpoints()
 
@@ -263,6 +270,7 @@ defmodule PrismaticApiWeb.HealthController do
 
   Forces a rescan of all health checks and updates cached data.
   """
+  @spec refresh(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def refresh(conn, _params) do
     Logger.info("Health data refresh requested")
 
@@ -306,6 +314,7 @@ defmodule PrismaticApiWeb.HealthController do
 
   Used by the auto-generated OpenAPI specification.
   """
+  @spec openapi_schemas() :: map()
   def openapi_schemas do
     %{
       "HealthStatus" => %{
