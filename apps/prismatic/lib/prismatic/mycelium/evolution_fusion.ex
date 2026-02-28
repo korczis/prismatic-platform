@@ -611,14 +611,21 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
 
   @spec do_inject_mycelial_patterns(map()) :: {:ok, map()}
   defp do_inject_mycelial_patterns(_evolution_context) do
-    # Query mycelial network for patterns
+    # Query mycelial network for patterns (gracefully handle missing Commander)
     patterns =
-      case Commander.analyze(discover_emergence: true) do
-        {:ok, analysis} ->
-          analysis.emergent_patterns || []
-
-        {:error, _} ->
+      case Process.whereis(Prismatic.Mycelium.Commander) do
+        nil ->
+          Logger.info("[EvolutionFusion] Mycelium Commander not running, using empty patterns")
           []
+
+        _pid ->
+          case Commander.analyze(discover_emergence: true) do
+            {:ok, analysis} ->
+              analysis.emergent_patterns || []
+
+            {:error, _} ->
+              []
+          end
       end
 
     # Filter by fitness threshold
@@ -672,7 +679,7 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
     propagatable_count = max(1, div(improvements, 2))
 
     # Trigger propagation
-    case Commander.propagate(:platform, Keyword.merge(opts, bidirectional: true, async: true)) do
+    case safe_commander_call(fn -> Commander.propagate(:platform, Keyword.merge(opts, bidirectional: true, async: true)) end) do
       {:ok, result} ->
         {:ok,
          Map.merge(result, %{
@@ -696,7 +703,7 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
   @spec do_detect_emergence(map()) :: {:ok, map()}
   defp do_detect_emergence(_propagation_result) do
     # Analyze for emergent patterns
-    case Commander.analyze(discover_emergence: true, detailed: true) do
+    case safe_commander_call(fn -> Commander.analyze(discover_emergence: true, detailed: true) end) do
       {:ok, analysis} ->
         emergent = analysis.emergent_patterns || []
 
@@ -957,7 +964,7 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
 
   @spec check_network_degradation() :: boolean()
   defp check_network_degradation do
-    case Commander.get_network_health() do
+    case safe_commander_call(fn -> Commander.get_network_health() end) do
       {:ok, health} -> Map.get(health, :overall_health, 1.0) < 0.85
       {:error, _} -> false
     end
@@ -967,6 +974,18 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
   defp check_quality_opportunity do
     # Would check actual quality score in production
     false
+  end
+
+  @spec safe_commander_call((() -> term())) :: {:ok, term()} | {:error, :commander_unavailable}
+  defp safe_commander_call(fun) do
+    case Process.whereis(Prismatic.Mycelium.Commander) do
+      nil ->
+        Logger.info("[EvolutionFusion] Mycelium Commander not available")
+        {:error, :commander_unavailable}
+
+      _pid ->
+        fun.()
+    end
   end
 
   @spec emit_fusion_telemetry(atom(), map()) :: :ok

@@ -367,6 +367,88 @@ Every response MUST track: Frame ID, User Input Summary (1-2 lines), Assistant O
 
 ---
 
+## Epistemic Verification System
+
+**Location**: `apps/prismatic/lib/prismatic/epistemic/`
+**Status**: Production | **Integration**: Trinity Gate Layer 12
+
+The platform's comprehensive epistemic verification system ensures evidence-based decision validation with complete traceability and integrity enforcement.
+
+### Core Components
+
+| Component | Purpose | Location |
+|-----------|---------|----------|
+| **VerdictSchema** | Structured epistemic verdicts with evidence chains | `epistemic/verdict_schema.ex` |
+| **VerdictArtifactEnforcer** | 9-check evidence chain validation system | `epistemic/verdict_artifact_enforcer.ex` |
+| **ReasoningTrace** | Reasoning chain tracking and validation | `epistemic/reasoning_trace.ex` |
+| **EpistemicIR** | Intermediate representation for evidence | `formal/epistemic_ir.ex` |
+
+### VerdictArtifactEnforcer - 9-Check Validation System
+
+**Purpose**: Complete evidence chain integrity validation for epistemic verdicts
+
+**Nine Validation Checks**:
+1. **Confidence Bounds** - Ensures 0.0-1.0 range validation
+2. **Evidence Presence** - Requires non-empty evidence
+3. **Evidence Count Threshold** - Sufficient evidence for confidence level
+4. **Source Diversity** - Multiple sources for high-confidence verdicts
+5. **Temporal Consistency** - Evidence timestamps precede verdict
+6. **Provenance Chain** - Complete source tracking required
+7. **Decision Coherence** - Decision alignment with confidence
+8. **Artifact Integrity** - SHA-256 hash validation via ArtifactContract
+9. **Assertion Linking** - Valid artifact references via AssertionContract
+
+**Enforcement Levels**:
+- `:strict` - Blocks on any violations (autonomous implementations, security-critical)
+- `:standard` - Blocks on errors/critical (general platform operations) **[DEFAULT]**
+- `:permissive` - Reports only (UI interactions, development)
+
+### Integration Points
+
+**Trinity Bridge Integration**:
+```elixir
+verdict = VerdictSchema.from_trinity_bridge(result, 0.85)
+case VerdictArtifactEnforcer.enforce(verdict, level: :strict) do
+  {:ok, %{status: :passed}} -> proceed_with_verdict(verdict)
+  {:error, %{violations: violations}} -> handle_violations(violations)
+end
+```
+
+**Platform Components**:
+- **Trinity Gate Layer 12**: Contract compliance verification
+- **Autoevolve**: Implementation validation with strict enforcement
+- **OSINT**: Intelligence assessment with standard enforcement
+- **LLM Orchestrator**: Reasoning chain validation
+- **Quality Gates**: Evidence chain integrity checks
+- **CI/CD**: Pre-commit epistemic contract enforcement
+
+### Mix Task Integration
+
+**Command**: `mix epistemic.enforce_contracts`
+
+```bash
+# Standard validation on recent verdicts
+mix epistemic.enforce_contracts --recent
+
+# Strict enforcement on all verdicts for CI/CD
+mix epistemic.enforce_contracts --all --level strict --format json
+
+# JUnit output for test reporting
+mix epistemic.enforce_contracts --format junit --output-file results.xml
+```
+
+**CI/CD Integration**:
+- Pre-commit hook Phase 11: `mix epistemic.enforce_contracts --recent --level=standard`
+- GitLab CI: `mix epistemic.enforce_contracts --all --level=strict --format=json`
+
+### Documentation
+
+- **[Integration Guide](docs/architecture/verdict-artifact-enforcer-integration.md)** - Comprehensive integration patterns
+- **[Usage Examples](docs/examples/verdict-artifact-enforcer-examples.md)** - Practical implementation examples
+- **[Prismatic Core CLAUDE.md](apps/prismatic/CLAUDE.md)** - Technical implementation details
+
+---
+
 ## ∇∞ NABLA INFINITY + ADDICTION PRESERVATION
 
 **Epistemic Framework** | 7 Non-Negotiable Axioms | 13-layer Trinity Gate (Structural + Logical + Formal Consistency)

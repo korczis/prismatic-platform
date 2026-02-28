@@ -29,7 +29,49 @@ This application serves as:
 
 ### Key Components
 
-#### 1. Main API (`PrismaticStorage`)
+#### 1. Epistemic Verification System
+
+**Location**: `lib/prismatic/epistemic/`
+
+The platform's epistemic verification system provides evidence-based decision validation with complete traceability:
+
+- **VerdictSchema** - Structured epistemic verdicts with evidence chains and replay data
+- **VerdictArtifactEnforcer** - 9-check validation system for evidence chain integrity
+- **ReasoningTrace** - Reasoning chain tracking and validation
+- **EpistemicIR** - Intermediate representation for epistemic evidence
+
+```elixir
+# Create verdict from Trinity Bridge verification
+verdict = VerdictSchema.from_trinity_bridge(result, 0.85)
+
+# Enforce evidence chain integrity with 9 comprehensive checks
+case VerdictArtifactEnforcer.enforce(verdict,
+  artifacts: artifacts,
+  assertions: assertions,
+  level: :standard
+) do
+  {:ok, %{status: :passed}} -> proceed_with_verdict(verdict)
+  {:error, %{violations: violations}} -> handle_violations(violations)
+end
+```
+
+**Enforcement Levels**:
+- `:strict` - Blocks on any violations (autonomous implementations)
+- `:standard` - Blocks on errors/critical (general platform operations)
+- `:permissive` - Reports only (UI interactions, development)
+
+**Nine Validation Checks**:
+1. **Confidence Bounds** - 0.0-1.0 range validation
+2. **Evidence Presence** - Non-empty evidence requirement
+3. **Evidence Count Threshold** - Sufficient evidence for confidence level
+4. **Source Diversity** - Multiple sources for high-confidence verdicts
+5. **Temporal Consistency** - Evidence timestamps before verdict
+6. **Provenance Chain** - Complete source tracking
+7. **Decision Coherence** - Decision alignment with confidence
+8. **Artifact Integrity** - SHA-256 hash validation via ArtifactContract
+9. **Assertion Linking** - Valid artifact references via AssertionContract
+
+#### 2. Main API (`PrismaticStorage`)
 
 The primary interface for all storage operations:
 
@@ -649,7 +691,18 @@ lib/prismatic/
 │           ├── court_cases.ex
 │           └── executors.ex
 │
-├── investigations/             # Investigations Domain (NEW - 2025-11-14)
+├── epistemic/                  # Epistemic Verification Domain (NEW - 2026-02-28)
+│   ├── verdict_schema.ex       # Structured epistemic verdicts with evidence chains
+│   ├── verdict_artifact_enforcer.ex  # 9-check evidence chain validation system
+│   ├── reasoning_trace.ex      # Reasoning chain tracking and validation
+│   ├── verdict_metrics.ex      # Verdict performance and quality metrics
+│   ├── replay_data.ex          # Complete replay information for verdicts
+│   └── state.ex               # Epistemic state management and transitions
+│
+├── formal/                     # Formal Verification Domain
+│   └── epistemic_ir.ex         # Intermediate representation for epistemic evidence
+│
+├── investigations/             # Investigations Domain (2025-11-14)
 │   ├── case.ex                 # Investigation case schema
 │   ├── epistemic_run.ex        # Pipeline execution tracker
 │   ├── ir_result.ex            # IR agent output artifacts
