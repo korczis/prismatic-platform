@@ -7,6 +7,8 @@ defmodule PrismaticWeb.DevTools.DocBrowser do
   - Provides browsable documentation tree
   - Search functionality across all documentation
   - Module and function documentation display
+  - @spec and @type extraction via Code.Typespec
+  - Stats API for documentation and spec coverage
   - Real-time regeneration capabilities
   """
 
@@ -17,6 +19,25 @@ defmodule PrismaticWeb.DevTools.DocBrowser do
   @docs_table :dev_tools_docs
   @modules_table :dev_tools_modules
   @functions_table :dev_tools_functions
+
+  @type spec_entry :: %{
+          name: atom(),
+          arity: non_neg_integer(),
+          spec_string: String.t()
+        }
+
+  @type type_entry :: %{
+          name: atom(),
+          arity: non_neg_integer(),
+          type_string: String.t(),
+          kind: :type | :typep | :opaque
+        }
+
+  @type callback_entry :: %{
+          name: atom(),
+          arity: non_neg_integer(),
+          spec_string: String.t()
+        }
 
   @type doc_entry :: %{
           app: String.t(),
@@ -95,6 +116,154 @@ defmodule PrismaticWeb.DevTools.DocBrowser do
         |> Enum.map(fn [_type, entry] -> entry end)
         |> Enum.sort_by(&{&1.function, &1.arity})
     end
+  end
+
+  @spec get_module_specs(atom()) :: [spec_entry()]
+  def get_module_specs(module) when is_atom(module) do
+    case Code.Typespec.fetch_specs(module) do
+      {:ok, specs} ->
+        Enum.map(specs, fn {{name, arity}, spec_ast} ->
+          spec_string = format_spec(name, spec_ast)
+
+          %{
+            name: name,
+            arity: arity,
+            spec_string: spec_string
+          }
+        end)
+
+      :error ->
+        []
+    end
+  end
+
+  @spec get_module_types(atom()) :: [type_entry()]
+  def get_module_types(module) when is_atom(module) do
+    case Code.Typespec.fetch_types(module) do
+      {:ok, types} ->
+        Enum.map(types, fn {kind, {name, type_ast, args}} ->
+          arity = length(args)
+
+          type_string =
+            try do
+              Code.Typespec.type_to_quoted({name, type_ast, args})
+              |> Macro.to_string()
+            rescue
+              _ -> "#{name}/#{arity}"
+            end
+
+          %{
+            name: name,
+            arity: arity,
+            type_string: type_string,
+            kind: kind
+          }
+        end)
+
+      :error ->
+        []
+    end
+  end
+
+  @spec get_module_callbacks(atom()) :: [callback_entry()]
+  def get_module_callbacks(module) when is_atom(module) do
+    case Code.Typespec.fetch_callbacks(module) do
+      {:ok, callbacks} ->
+        Enum.map(callbacks, fn {{name, arity}, spec_ast} ->
+          spec_string = format_spec(name, spec_ast)
+
+          %{
+            name: name,
+            arity: arity,
+            spec_string: spec_string
+          }
+        end)
+
+      :error ->
+        []
+    end
+  end
+
+  @spec get_stats() :: %{
+          total_modules: non_neg_integer(),
+          documented_modules: non_neg_integer(),
+          total_functions: non_neg_integer(),
+          specs_count: non_neg_integer(),
+          total_apps: non_neg_integer()
+        }
+  def get_stats do
+    apps = list_apps()
+
+    all_docs =
+      case :ets.whereis(@docs_table) do
+        :undefined -> []
+        _ref -> :ets.tab2list(@docs_table) |> Enum.map(fn {_key, entry} -> entry end)
+      end
+
+    module_docs = Enum.filter(all_docs, &(&1.type == :module))
+    function_docs = Enum.filter(all_docs, &(&1.type == :function))
+
+    documented_modules =
+      Enum.count(module_docs, fn doc ->
+        doc.doc != "No documentation available." and doc.doc != ""
+      end)
+
+    specs_count =
+      module_docs
+      |> Enum.map(& &1.module)
+      |> Enum.reduce(0, fn module, acc ->
+        acc + length(get_module_specs(module))
+      end)
+
+    %{
+      total_modules: length(module_docs),
+      documented_modules: documented_modules,
+      total_functions: length(function_docs),
+      specs_count: specs_count,
+      total_apps: length(apps)
+    }
+  end
+
+  @spec get_app_stats(String.t()) :: %{
+          total_modules: non_neg_integer(),
+          documented_modules: non_neg_integer(),
+          total_functions: non_neg_integer(),
+          specs_count: non_neg_integer(),
+          spec_coverage: float()
+        }
+  def get_app_stats(app_name) when is_binary(app_name) do
+    app_docs = get_app_docs(app_name)
+    module_docs = Enum.filter(app_docs, &(&1.type == :module))
+    function_docs = Enum.filter(app_docs, &(&1.type == :function))
+
+    documented_modules =
+      Enum.count(module_docs, fn doc ->
+        doc.doc != "No documentation available." and doc.doc != ""
+      end)
+
+    total_functions = length(function_docs)
+
+    specs_count =
+      module_docs
+      |> Enum.map(& &1.module)
+      |> Enum.reduce(0, fn module, acc ->
+        acc + length(get_module_specs(module))
+      end)
+
+    spec_coverage =
+      if total_functions > 0 do
+        Float.round(specs_count / total_functions * 100.0, 1)
+      else
+        0.0
+      end
+
+    %{
+      total_modules: length(module_docs),
+      documented_modules: documented_modules,
+      total_functions: total_functions,
+      specs_count: specs_count,
+      spec_coverage: spec_coverage
+    }
   end
 
   @spec search_docs(String.t()) :: [doc_entry()]
@@ -317,10 +486,14 @@ defmodule PrismaticWeb.DevTools.DocBrowser do
   end
 
   defp generate_module_documentation(app_name, module) do
+    specs = get_module_specs(module)
+    types = get_module_types(module)
+    callbacks = get_module_callbacks(module)
+
     # Generate module documentation
     case Code.fetch_docs(module) do
       {:docs_v1, _annotation, _beam_language, _format, module_doc, _metadata, docs} ->
-        # Store module documentation
+        # Store module documentation with spec/type metadata
         module_entry = %{
           app: app_name,
           module: module,
@@ -329,14 +502,19 @@ defmodule PrismaticWeb.DevTools.DocBrowser do
           type: :module,
           title: inspect(module),
           doc: extract_doc_content(module_doc),
-          metadata: %{beam_available: true}
+          metadata: %{
+            beam_available: true,
+            specs: specs,
+            types: types,
+            callbacks: callbacks
+          }
         }
 
         :ets.insert(@docs_table, {{module, :module}, module_entry})
 
-        # Store function documentation
+        # Store function documentation with matching specs
         Enum.each(docs, fn doc_entry ->
-          generate_function_documentation(app_name, module, doc_entry)
+          generate_function_documentation(app_name, module, doc_entry, specs)
         end)
 
       {:error, _reason} ->
@@ -349,7 +527,12 @@ defmodule PrismaticWeb.DevTools.DocBrowser do
           type: :module,
           title: inspect(module),
           doc: "No documentation available.",
-          metadata: %{beam_available: false}
+          metadata: %{
+            beam_available: false,
+            specs: specs,
+            types: types,
+            callbacks: callbacks
+          }
         }
 
         :ets.insert(@docs_table, {{module, :module}, module_entry})
@@ -359,7 +542,10 @@ defmodule PrismaticWeb.DevTools.DocBrowser do
       Logger.warning("[DocBrowser] Failed to generate docs for #{inspect(module)}: #{inspect(error)}")
   end
 
-  defp generate_function_documentation(app_name, module, {{type, name, arity}, _annotation, _signature, doc, _metadata}) do
+  defp generate_function_documentation(app_name, module, {{type, name, arity}, _annotation, _signature, doc, _metadata}, specs) do
+    matching_spec =
+      Enum.find(specs, fn spec -> spec.name == name and spec.arity == arity end)
+
     entry = %{
       app: app_name,
       module: module,
@@ -368,10 +554,25 @@ defmodule PrismaticWeb.DevTools.DocBrowser do
       type: type,
       title: "#{name}/#{arity}",
       doc: extract_doc_content(doc),
-      metadata: %{}
+      metadata: %{
+        spec: matching_spec
+      }
     }
 
     :ets.insert(@docs_table, {{module, type}, entry})
+  end
+
+  defp format_spec(name, spec_ast_list) do
+    spec_ast_list
+    |> Enum.map(fn spec_ast ->
+      try do
+        quoted = Code.Typespec.spec_to_quoted(name, spec_ast)
+        Macro.to_string(quoted)
+      rescue
+        _ -> "#{name}(...)"
+      end
+    end)
+    |> Enum.join("\n")
   end
 
   defp extract_doc_content(%{"en" => content}), do: content

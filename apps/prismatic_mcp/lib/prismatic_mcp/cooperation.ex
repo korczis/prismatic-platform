@@ -411,14 +411,6 @@ defmodule PrismaticMcp.Cooperation do
   end
 
   @impl true
-  def terminate(_reason, _state) do
-    safe_delete_table(@sessions_table)
-    safe_delete_table(@envelopes_table)
-    safe_delete_table(@turn_state_table)
-    :ok
-  end
-
-  @impl true
   def handle_call({:send_envelope, session_id, type, envelope_data}, _from, state) do
     with {:ok, session} <- lookup_session(session_id),
          {:ok, _} <- TurnManager.verify_turn(session_id, envelope_data.from),
@@ -553,6 +545,14 @@ defmodule PrismaticMcp.Cooperation do
       |> Enum.filter(&(&1.status == :active))
 
     {:reply, sessions, state}
+  end
+
+  @impl true
+  def terminate(_reason, _state) do
+    safe_delete_table(@sessions_table)
+    safe_delete_table(@envelopes_table)
+    safe_delete_table(@turn_state_table)
+    :ok
   end
 
   ## Private Functions
