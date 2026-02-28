@@ -43,7 +43,7 @@
           <button
             type="button"
             class={
-              sidebar_collapse_button_classes(assigns, ["/hub/osint"], [
+              sidebar_collapse_button_classes(assigns, ["/hub/osint", "/hub/investigations", "/osint/public"], [
                 :osint,
                 :osint_analyze,
                 :osint_cases,
@@ -76,7 +76,7 @@
           <ul
             id="sidebar-osint-submenu"
             class={
-              sidebar_submenu_classes(assigns, ["/hub/osint"], [
+              sidebar_submenu_classes(assigns, ["/hub/osint", "/hub/investigations", "/osint/public"], [
                 :osint,
                 :osint_analyze,
                 :osint_cases,
@@ -118,16 +118,16 @@
             </li>
             <li>
               <.link
-                navigate="/hub/osint/investigations"
-                class={sidebar_sublink_classes(assigns, "/hub/osint/investigations", [:osint_investigations])}
+                navigate="/hub/investigations"
+                class={sidebar_sublink_classes(assigns, "/hub/investigations", [:osint_investigations])}
               >
                 Investigations
               </.link>
             </li>
             <li>
               <.link
-                navigate="/hub/osint/email"
-                class={sidebar_sublink_classes(assigns, "/hub/osint/email", [:osint_email])}
+                navigate="/osint/public/email"
+                class={sidebar_sublink_classes(assigns, "/osint/public/email", [:osint_email])}
               >
                 Email
               </.link>
@@ -416,8 +416,8 @@
 
         <li>
           <.link
-            navigate="/hub/glossary"
-            class={sidebar_link_classes(assigns, "/hub/glossary", [:glossary])}
+            navigate="/glossary"
+            class={sidebar_link_classes(assigns, "/glossary", [:glossary])}
           >
             <.icon name="hero-book-open" class="w-5 h-5" />
             <span class="ms-3">Glossary</span>

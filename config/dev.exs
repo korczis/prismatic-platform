@@ -716,3 +716,4 @@ config :telemetry_poller, :default,
   # Poll VM metrics every 5 seconds for monitoring
   vm_measurements: [:total_run_queue_lengths],
   period: 5_000
+config :pdf_generator, raise_on_missing_wkhtmltopdf_binary: false

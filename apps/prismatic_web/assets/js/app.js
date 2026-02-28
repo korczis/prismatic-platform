@@ -9,7 +9,12 @@ import { LiveSocket } from 'phoenix_live_view';
 import topbar from '../vendor/topbar';
 
 // Expose Chart.js globally BEFORE importing hooks that depend on it
-window.Chart = Chart;
+if (typeof Chart !== 'undefined') {
+  window.Chart = Chart;
+} else {
+  console.error('Chart.js failed to load - charts may not work correctly');
+  window.Chart = null;
+}
 
 // Import hooks (now Chart.js is available globally)
 import Hooks from './hooks';
@@ -57,9 +62,14 @@ liveSocket.on('phx:error', (error) => {
     ];
 
     modals.forEach((modalId) => {
-      const modal = document.getElementById(modalId);
-      if (modal) {
-        modal.style.display = 'none';
+      try {
+        const modal = document.getElementById(modalId);
+        if (modal && modal.style) {
+          modal.style.display = 'none';
+          console.log(`ARCHER: Closed modal ${modalId}`);
+        }
+      } catch (modalError) {
+        console.warn(`ARCHER: Could not close modal ${modalId}:`, modalError.message);
       }
     });
 
@@ -92,7 +102,12 @@ window.Alpine = Alpine;
 
 // Initialize Alpine.js for enhanced client-side interactivity
 // This works alongside LiveView for progressive enhancement
-Alpine.start();
+try {
+  Alpine.start();
+  console.log('Alpine.js initialized successfully');
+} catch (error) {
+  console.error('Alpine.js initialization failed:', error);
+}
 
 // Handle download events from LiveView (e.g., JSON export)
 window.addEventListener('phx:download', (event) => {
@@ -107,6 +122,14 @@ window.addEventListener('phx:download', (event) => {
   document.body.removeChild(a);
   window.URL.revokeObjectURL(url);
 });
+
+// Performance monitoring
+if ('performance' in window && window.__navigationStart) {
+  const loadTime = performance.now() - window.__navigationStart;
+  if (loadTime > 2000) {
+    console.warn(`Slow page load detected: ${Math.round(loadTime)}ms`);
+  }
+}
 
 // expose liveSocket on window for web console debug logs and latency simulation:
 // >> liveSocket.enableDebug()

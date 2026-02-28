@@ -36,11 +36,25 @@
       <meta name="twitter:card" content="summary_large_image" />
     <% end %>
 
+    <!-- Performance optimizations -->
     <link rel="preload" href={~p"/assets/app.css"} as="style" />
     <link rel="preload" href={~p"/assets/app.js"} as="script" />
+    <link rel="dns-prefetch" href="//fonts.googleapis.com" />
+    <link rel="preconnect" href="//api.prismatic.io" crossorigin />
 
+    <!-- Critical CSS loaded immediately -->
     <link phx-track-static rel="stylesheet" href={~p"/assets/app.css"} />
+
+    <!-- JavaScript deferred for better performance -->
     <script defer phx-track-static src={~p"/assets/app.js"}>
+    </script>
+
+    <!-- Performance monitoring -->
+    <script>
+      // Mark navigation start for performance monitoring
+      if ('performance' in window) {
+        window.__navigationStart = performance.now();
+      }
     </script>
   </head>
   <body class="bg-gray-950 text-white antialiased">
@@ -58,7 +72,7 @@
         <p class="font-bold text-gray-400">CONFIDENTIAL AND PROPRIETARY</p>
         <p class="mt-1 italic">Property of Prismatic Platform. Unauthorized distribution prohibited.</p>
         <p class="mt-2">
-          <.link navigate="/hub/glossary" class="hover:text-indigo-400 transition-colors">GHL License</.link>
+          <.link navigate="/glossary" class="hover:text-indigo-400 transition-colors">GHL License</.link>
         </p>
       </div>
     </footer>

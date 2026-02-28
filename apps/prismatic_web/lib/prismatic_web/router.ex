@@ -480,16 +480,15 @@ defmodule PrismaticWeb.Router do
       # Platform Health Dashboard - Comprehensive component monitoring
       live "/health-dashboard", HealthLive, :index
 
-      # Comprehensive Monitoring & Observability Dashboard - Real-time system monitoring
-      # Monitors 121 applications, 531 agents, 127 OSINT tools with quality gates and security
-      # TODO: Re-enable when MonitoringDashboardLive is moved to PrismaticWeb namespace
+      # Monitoring dashboard disabled: MonitoringDashboardLive defined in PrismaticTelemetry
+      # namespace, requires cross-app LiveView routing or module relocation to PrismaticWeb.
       # live "/monitoring", PrismaticTelemetry.MonitoringDashboardLive, :index
 
       # Main Dashboard (keep existing)
       live "/dashboard", DashboardLive, :index
 
-      # Interactive Components Demo
-      # TODO: Re-enable when InteractiveDashboardLive and DataTableDemoLive modules are implemented
+      # Interactive components disabled: InteractiveDashboardLive and DataTableDemoLive
+      # modules not yet created. Implement in apps/prismatic_web/lib/prismatic_web/live/.
       # live "/interactive-dashboard", InteractiveDashboardLive, :index
       # live "/data-table-demo", DataTableDemoLive, :index
 
