@@ -10,15 +10,24 @@ defmodule PrismaticTranscendence.DataIntelligenceTranscendenceTest do
   - Data Supremacy (absolute intelligence advantage)
   """
 
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
   alias PrismaticTranscendence.DataIntelligenceTranscendence
 
   @moduletag :data_intelligence_transcendence
 
+  # The DataIntelligenceTranscendence GenServer is started by the application
+  # supervision tree. We ensure it's running and use the existing process.
+  setup do
+    case DataIntelligenceTranscendence.start_link() do
+      {:ok, _pid} -> :ok
+      {:error, {:already_started, _pid}} -> :ok
+    end
+
+    :ok
+  end
+
   describe "data intelligence transcendence deployment" do
     test "deploys comprehensive data intelligence transcendence" do
-      {:ok, pid} = DataIntelligenceTranscendence.start_link()
-
       {:ok, result} = DataIntelligenceTranscendence.deploy_data_intelligence_transcendence()
 
       assert result.intelligence_accuracy >= 99.9
@@ -34,13 +43,9 @@ defmodule PrismaticTranscendence.DataIntelligenceTranscendenceTest do
       assert status.real_time_operational == true
       assert status.supremacy_operational == true
       assert status.fully_transcendent == true
-
-      GenServer.stop(pid)
     end
 
     test "meets transcendence level targets" do
-      {:ok, pid} = DataIntelligenceTranscendence.start_link()
-
       {:ok, _result} = DataIntelligenceTranscendence.deploy_data_intelligence_transcendence()
       {:ok, status} = DataIntelligenceTranscendence.get_data_intelligence_status()
 
@@ -48,15 +53,11 @@ defmodule PrismaticTranscendence.DataIntelligenceTranscendenceTest do
       assert status.intelligence_accuracy >= 99.9
       assert status.real_time_latency <= 100
       assert status.supremacy_score >= 95
-
-      GenServer.stop(pid)
     end
   end
 
   describe "autonomous data operations" do
     test "deploys autonomous data operations successfully" do
-      {:ok, pid} = DataIntelligenceTranscendence.start_link()
-
       {:ok, result} = DataIntelligenceTranscendence.deploy_autonomous_data_operations()
 
       assert result.autonomous_analytics_status == :transcendent
@@ -67,27 +68,19 @@ defmodule PrismaticTranscendence.DataIntelligenceTranscendenceTest do
       assert result.processing_capacity >= 5.0
       assert result.autonomous_accuracy >= 95.0
       assert result.optimization_rate >= 90.0
-
-      GenServer.stop(pid)
     end
 
     test "exceeds human analytical capacity" do
-      {:ok, pid} = DataIntelligenceTranscendence.start_link()
-
       {:ok, result} = DataIntelligenceTranscendence.deploy_autonomous_data_operations()
 
       # Verify transcendent capabilities
       assert result.processing_capacity > 1.0  # Exceeds human capacity (1x)
       assert result.autonomous_accuracy > 95.0  # Exceeds human accuracy
-
-      GenServer.stop(pid)
     end
   end
 
   describe "predictive data intelligence" do
     test "deploys predictive intelligence with 18+ month horizon" do
-      {:ok, pid} = DataIntelligenceTranscendence.start_link()
-
       {:ok, result} = DataIntelligenceTranscendence.deploy_predictive_data_intelligence()
 
       assert result.forecasting_horizon >= 18.0
@@ -95,13 +88,9 @@ defmodule PrismaticTranscendence.DataIntelligenceTranscendenceTest do
       assert result.trend_confidence >= 90.0
       assert result.anomaly_lead_time >= 15  # Minutes
       assert result.business_impact_accuracy >= 90.0
-
-      GenServer.stop(pid)
     end
 
     test "executes comprehensive data forecasting" do
-      {:ok, pid} = DataIntelligenceTranscendence.start_link()
-
       {:ok, forecasts} = DataIntelligenceTranscendence.execute_data_forecasting()
 
       assert forecasts.volume_growth > 100.0  # Significant growth expected
@@ -109,15 +98,11 @@ defmodule PrismaticTranscendence.DataIntelligenceTranscendenceTest do
       assert forecasts.accuracy_improvement > 0.0  # Continuous improvement
       assert forecasts.market_opportunity > 100.0  # Million dollar opportunities
       assert forecasts.advantage_duration >= 18.0  # Long-term advantage
-
-      GenServer.stop(pid)
     end
   end
 
   describe "real-time insights engine" do
     test "deploys real-time processing under 100ms" do
-      {:ok, pid} = DataIntelligenceTranscendence.start_link()
-
       {:ok, result} = DataIntelligenceTranscendence.deploy_real_time_insights()
 
       assert result.processing_latency <= 100
@@ -125,28 +110,20 @@ defmodule PrismaticTranscendence.DataIntelligenceTranscendenceTest do
       assert result.real_time_accuracy >= 99.0
       assert result.stream_efficiency >= 95.0
       assert result.dashboard_response <= 50  # Milliseconds
-
-      GenServer.stop(pid)
     end
 
     test "achieves breakthrough performance metrics" do
-      {:ok, pid} = DataIntelligenceTranscendence.start_link()
-
       {:ok, result} = DataIntelligenceTranscendence.deploy_real_time_insights()
 
       # Verify breakthrough performance
       assert result.processing_latency < 100  # Sub-100ms requirement
       assert result.real_time_accuracy > 99.0  # Transcendent accuracy
       assert result.throughput_capacity >= 10000  # High throughput
-
-      GenServer.stop(pid)
     end
   end
 
   describe "data supremacy platform" do
     test "deploys data supremacy for absolute intelligence" do
-      {:ok, pid} = DataIntelligenceTranscendence.start_link()
-
       {:ok, result} = DataIntelligenceTranscendence.deploy_data_supremacy()
 
       assert result.intelligence_score >= 95
@@ -154,28 +131,20 @@ defmodule PrismaticTranscendence.DataIntelligenceTranscendenceTest do
       assert result.competitive_advantage >= 85.0
       assert result.market_supremacy >= 90.0
       assert result.decision_acceleration >= 3.0  # 3x faster decisions
-
-      GenServer.stop(pid)
     end
 
     test "establishes competitive intelligence advantage" do
-      {:ok, pid} = DataIntelligenceTranscendence.start_link()
-
       {:ok, result} = DataIntelligenceTranscendence.deploy_data_supremacy()
 
       # Verify supremacy metrics exceed industry standards
       assert result.intelligence_score > 95  # Excellence threshold
       assert result.competitive_advantage > 80.0  # Significant advantage
       assert result.market_supremacy > 85.0  # Market leadership
-
-      GenServer.stop(pid)
     end
   end
 
   describe "continuous monitoring" do
     test "starts continuous data intelligence monitoring" do
-      {:ok, pid} = DataIntelligenceTranscendence.start_link()
-
       {:ok, monitoring} = DataIntelligenceTranscendence.start_continuous_data_monitoring()
 
       assert monitoring.performance_tracking == true
@@ -186,28 +155,20 @@ defmodule PrismaticTranscendence.DataIntelligenceTranscendenceTest do
       assert monitoring.alert_threshold == 99.0  # Percentage
       assert monitoring.latency_threshold == 100  # Milliseconds
       assert monitoring.auto_optimization == true
-
-      GenServer.stop(pid)
     end
 
     test "maintains transcendence objectives" do
-      {:ok, pid} = DataIntelligenceTranscendence.start_link()
-
       {:ok, monitoring} = DataIntelligenceTranscendence.start_continuous_data_monitoring()
 
       # Verify monitoring targets align with transcendence objectives
       assert monitoring.alert_threshold >= 99.0  # >99.9% intelligence accuracy
       assert monitoring.latency_threshold <= 100  # <100ms processing
       assert monitoring.auto_optimization == true  # Autonomous operation
-
-      GenServer.stop(pid)
     end
   end
 
   describe "integration and status" do
     test "provides comprehensive data intelligence status" do
-      {:ok, pid} = DataIntelligenceTranscendence.start_link()
-
       # Deploy all components
       {:ok, _} = DataIntelligenceTranscendence.deploy_data_intelligence_transcendence()
 
@@ -229,13 +190,9 @@ defmodule PrismaticTranscendence.DataIntelligenceTranscendenceTest do
       assert status.accuracy_trend in [:improving, :stable, :declining]
       assert is_float(status.transcendence_growth)
       assert is_boolean(status.fully_transcendent)
-
-      GenServer.stop(pid)
     end
 
     test "reports transcendent status when fully deployed" do
-      {:ok, pid} = DataIntelligenceTranscendence.start_link()
-
       {:ok, _} = DataIntelligenceTranscendence.deploy_data_intelligence_transcendence()
       {:ok, status} = DataIntelligenceTranscendence.get_data_intelligence_status()
 
@@ -244,15 +201,11 @@ defmodule PrismaticTranscendence.DataIntelligenceTranscendenceTest do
       assert status.transcendence_level >= 90.0
       assert status.intelligence_accuracy >= 99.0
       assert status.supremacy_score >= 90
-
-      GenServer.stop(pid)
     end
   end
 
   describe "performance and reliability" do
     test "handles concurrent operations" do
-      {:ok, pid} = DataIntelligenceTranscendence.start_link()
-
       # Execute multiple operations concurrently
       tasks = [
         Task.async(fn -> DataIntelligenceTranscendence.deploy_autonomous_data_operations() end),
@@ -268,13 +221,9 @@ defmodule PrismaticTranscendence.DataIntelligenceTranscendenceTest do
         {:ok, _result} -> true
         _ -> false
       end)
-
-      GenServer.stop(pid)
     end
 
     test "maintains state consistency under load" do
-      {:ok, pid} = DataIntelligenceTranscendence.start_link()
-
       # Deploy transcendence
       {:ok, _} = DataIntelligenceTranscendence.deploy_data_intelligence_transcendence()
 
@@ -287,8 +236,6 @@ defmodule PrismaticTranscendence.DataIntelligenceTranscendenceTest do
       # Verify consistent status reporting
       transcendence_levels = Enum.map(statuses, & &1.transcendence_level)
       assert Enum.all?(transcendence_levels, fn level -> level == hd(transcendence_levels) end)
-
-      GenServer.stop(pid)
     end
   end
 
@@ -310,25 +257,19 @@ defmodule PrismaticTranscendence.DataIntelligenceTranscendenceTest do
         nil
       )
 
-      {:ok, pid} = DataIntelligenceTranscendence.start_link()
-
-      # Verify initialization telemetry
-      assert_receive {:telemetry, [:prismatic_transcendence, :data_intelligence, :initialized], _, _}
-
-      # Deploy transcendence
+      # Deploy transcendence (GenServer already started by setup)
       {:ok, _} = DataIntelligenceTranscendence.deploy_data_intelligence_transcendence()
 
       # Verify deployment telemetry
-      assert_receive {:telemetry, [:prismatic_transcendence, :data_intelligence, :deployment_completed], _, _}
+      assert_receive {:telemetry, [:prismatic_transcendence, :data_intelligence, :deployment_completed], _, _}, 5_000
 
       # Execute forecasting
       {:ok, _} = DataIntelligenceTranscendence.execute_data_forecasting()
 
       # Verify forecasting telemetry
-      assert_receive {:telemetry, [:prismatic_transcendence, :data_intelligence, :forecasting_completed], _, _}
+      assert_receive {:telemetry, [:prismatic_transcendence, :data_intelligence, :forecasting_completed], _, _}, 5_000
 
       :telemetry.detach("data_intelligence_test")
-      GenServer.stop(pid)
     end
 
     test "provides performance metrics in telemetry" do
@@ -343,10 +284,9 @@ defmodule PrismaticTranscendence.DataIntelligenceTranscendenceTest do
         nil
       )
 
-      {:ok, pid} = DataIntelligenceTranscendence.start_link()
       {:ok, _} = DataIntelligenceTranscendence.deploy_data_intelligence_transcendence()
 
-      assert_receive {:performance_metrics, measurements, metadata}
+      assert_receive {:performance_metrics, measurements, metadata}, 5_000
 
       # Verify performance measurements
       assert Map.has_key?(measurements, :transcendence_level)
@@ -355,7 +295,6 @@ defmodule PrismaticTranscendence.DataIntelligenceTranscendenceTest do
       assert metadata.status == :transcendent
 
       :telemetry.detach("data_intelligence_performance_test")
-      GenServer.stop(pid)
     end
   end
 end

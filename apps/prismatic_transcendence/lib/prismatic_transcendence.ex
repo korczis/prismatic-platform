@@ -628,7 +628,9 @@ defmodule PrismaticTranscendence do
 
   defp calculate_combined_transcendence_score_with_data_and_security(quality_score, paradigm_score, market_score, data_score, security_score) do
     # Weighted combination including data intelligence and security transcendence
-    (quality_score * 0.20) + (paradigm_score * 0.20) + (market_score * 0.20) + (data_score * 0.20) + (security_score * 0.20)
+    raw_score = (quality_score * 0.20) + (paradigm_score * 0.20) + (market_score * 0.20) + (data_score * 0.20) + (security_score * 0.20)
+    # Clamp to [0.0, 1.0] range - individual scores may exceed 1.0 after many paradigm shifts
+    min(max(raw_score, 0.0), 1.0)
   end
 
 

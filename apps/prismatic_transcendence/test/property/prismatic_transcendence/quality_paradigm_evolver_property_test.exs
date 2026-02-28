@@ -2,30 +2,43 @@ defmodule PrismaticTranscendence.QualityParadigmEvolverPropertyTest do
   @moduledoc """
   Property-based tests for PrismaticTranscendence.QualityParadigmEvolver.
 
-  Generated using 3NL methodology:
-  - L1 (Logic): Type-based generator selection
-  - L2 (Neural): Pattern recognition for properties
-  - L3 (Linguistic): Readable test descriptions
-
-  Uses StreamData for property-based testing.
+  Uses StreamData for property-based testing with properly structured
+  paradigm maps matching the GenServer's expected input format.
   """
 
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
   use ExUnitProperties
 
   alias PrismaticTranscendence.QualityParadigmEvolver
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+  # Generator for valid paradigm maps matching execute_paradigm_shift/1 expectations
+  defp paradigm_generator do
+    StreamData.fixed_map(%{
+      version: StreamData.bind(
+        StreamData.tuple({
+          StreamData.integer(1..10),
+          StreamData.integer(0..99),
+          StreamData.integer(0..99)
+        }),
+        fn {major, minor, patch} ->
+          StreamData.constant("#{major}.#{minor}.#{patch}")
+        end
+      ),
+      dimensions: StreamData.map_of(
+        StreamData.atom(:alphanumeric),
+        StreamData.float(min: 0.0, max: 1.0),
+        max_length: 5
+      )
+    })
+  end
 
   @tag :property
   property "execute_paradigm_shift/1 satisfies properties" do
-    check all(new_paradigm <- StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticTranscendence.QualityParadigmEvolver.execute_paradigm_shift(new_paradigm)
-      assert result != nil or is_nil(result)
+    check all(new_paradigm <- paradigm_generator()) do
+      result = QualityParadigmEvolver.execute_paradigm_shift(new_paradigm)
+
+      # Should return {:ok, _} or {:error, _} tuple
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
   end
 end
