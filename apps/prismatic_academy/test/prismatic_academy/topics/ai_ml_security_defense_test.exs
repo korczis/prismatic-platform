@@ -92,7 +92,11 @@ defmodule PrismaticAcademy.Topics.AiMlSecurityDefenseTest do
 
       attack_vectors_section = content["adversarial_attack_vectors"]
       assert String.contains?(attack_vectors_section["content"], "DEFEND Framework")
-      assert String.contains?(attack_vectors_section["content"], "Detect, Evaluate, Formalize, Enforce, Neutralize, Deploy")
+
+      assert String.contains?(
+               attack_vectors_section["content"],
+               "Detect, Evaluate, Formalize, Enforce, Neutralize, Deploy"
+             )
 
       key_concepts = attack_vectors_section["key_concepts"]
       assert "Attack taxonomy classification" in key_concepts
@@ -196,7 +200,8 @@ defmodule PrismaticAcademy.Topics.AiMlSecurityDefenseTest do
     test "validates adversarial vulnerability assessment exercise" do
       exercises = AiMlSecurityDefense.get_exercises()
 
-      vulnerability_exercise = Enum.find(exercises, &(&1["id"] == "adversarial_vulnerability_assessment"))
+      vulnerability_exercise =
+        Enum.find(exercises, &(&1["id"] == "adversarial_vulnerability_assessment"))
 
       assert vulnerability_exercise["type"] == "security_assessment"
       assert vulnerability_exercise["difficulty"] == :advanced
@@ -358,7 +363,8 @@ defmodule PrismaticAcademy.Topics.AiMlSecurityDefenseTest do
     test "validates formal verification competency assessment" do
       assessments = AiMlSecurityDefense.get_assessments()
 
-      verification_assessment = Enum.find(assessments, &(&1["id"] == "formal_verification_competency"))
+      verification_assessment =
+        Enum.find(assessments, &(&1["id"] == "formal_verification_competency"))
 
       assert verification_assessment["type"] == "theorem_proving"
       assert verification_assessment["duration_minutes"] == 50
@@ -384,7 +390,8 @@ defmodule PrismaticAcademy.Topics.AiMlSecurityDefenseTest do
     test "validates adversarial robustness portfolio assessment" do
       assessments = AiMlSecurityDefense.get_assessments()
 
-      portfolio_assessment = Enum.find(assessments, &(&1["id"] == "adversarial_robustness_portfolio"))
+      portfolio_assessment =
+        Enum.find(assessments, &(&1["id"] == "adversarial_robustness_portfolio"))
 
       assert portfolio_assessment["type"] == "portfolio_assessment"
       assert portfolio_assessment["duration_minutes"] == 70
@@ -531,11 +538,12 @@ defmodule PrismaticAcademy.Topics.AiMlSecurityDefenseTest do
     test "exercises are designed for formal verification" do
       exercises = AiMlSecurityDefense.get_exercises()
 
-      formal_verification_exercises = Enum.filter(exercises, fn exercise ->
-        exercise["type"] == "formal_verification" or
-        String.contains?(exercise["description"], "formal") or
-        String.contains?(exercise["description"], "Lean4")
-      end)
+      formal_verification_exercises =
+        Enum.filter(exercises, fn exercise ->
+          exercise["type"] == "formal_verification" or
+            String.contains?(exercise["description"], "formal") or
+            String.contains?(exercise["description"], "Lean4")
+        end)
 
       assert length(formal_verification_exercises) >= 1
     end
@@ -543,10 +551,11 @@ defmodule PrismaticAcademy.Topics.AiMlSecurityDefenseTest do
     test "interactive components support Lean4 integration" do
       components = AiMlSecurityDefense.get_interactive_components()
 
-      lean4_components = Enum.filter(components, fn {_key, component} ->
-        component["type"] == "lean4_component" or
-        (component["integration"] && component["integration"]["lean4_server"] == true)
-      end)
+      lean4_components =
+        Enum.filter(components, fn {_key, component} ->
+          component["type"] == "lean4_component" or
+            (component["integration"] && component["integration"]["lean4_server"] == true)
+        end)
 
       assert length(lean4_components) >= 1
     end

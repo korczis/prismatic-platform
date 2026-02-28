@@ -302,10 +302,14 @@ defmodule PrismaticAcademy.GlossaryIntegration do
   defp extract_technical_terms(text) do
     # Pattern matching for technical terminology
     patterns = [
-      ~r/\*\*([A-Z][a-zA-Z\s]+):\*\*/,  # Bold definitions
-      ~r/([A-Z]{2,})/,                  # Acronyms
-      ~r/`([^`]+)`/,                    # Code terms
-      ~r/([a-z]+-[a-z]+(?:-[a-z]+)*)/  # Hyphenated technical terms
+      # Bold definitions
+      ~r/\*\*([A-Z][a-zA-Z\s]+):\*\*/,
+      # Acronyms
+      ~r/([A-Z]{2,})/,
+      # Code terms
+      ~r/`([^`]+)`/,
+      # Hyphenated technical terms
+      ~r/([a-z]+-[a-z]+(?:-[a-z]+)*)/
     ]
 
     patterns
@@ -416,9 +420,16 @@ defmodule PrismaticAcademy.GlossaryIntegration do
 
   defp determine_term_difficulty(term, topic_config) do
     case topic_config.difficulty do
-      :beginner -> if String.length(term) > 15 or String.contains?(term, "-"), do: :intermediate, else: :beginner
-      :intermediate -> if is_highly_technical_term?(term), do: :advanced, else: :intermediate
-      :advanced -> :advanced
+      :beginner ->
+        if String.length(term) > 15 or String.contains?(term, "-"),
+          do: :intermediate,
+          else: :beginner
+
+      :intermediate ->
+        if is_highly_technical_term?(term), do: :advanced, else: :intermediate
+
+      :advanced ->
+        :advanced
     end
   end
 
@@ -449,6 +460,7 @@ defmodule PrismaticAcademy.GlossaryIntegration do
   defp calculate_objective_alignment(term, topic_config) do
     # Simple alignment calculation based on term appearance in learning objectives
     objectives_text = Enum.join(topic_config.learning_objectives, " ")
+
     if String.contains?(String.downcase(objectives_text), String.downcase(term)) do
       :high
     else
@@ -459,10 +471,17 @@ defmodule PrismaticAcademy.GlossaryIntegration do
   defp calculate_context_importance(term, topic_config) do
     # Importance based on category and content sections
     case topic_config.category do
-      :security -> if String.contains?(term, "security"), do: :high, else: :medium
-      :ai -> if String.contains?(term, ["model", "learning", "neural"]), do: :high, else: :medium
-      :osint -> if String.contains?(term, ["intelligence", "investigation"]), do: :high, else: :medium
-      _ -> :medium
+      :security ->
+        if String.contains?(term, "security"), do: :high, else: :medium
+
+      :ai ->
+        if String.contains?(term, ["model", "learning", "neural"]), do: :high, else: :medium
+
+      :osint ->
+        if String.contains?(term, ["intelligence", "investigation"]), do: :high, else: :medium
+
+      _ ->
+        :medium
     end
   end
 
@@ -486,9 +505,12 @@ defmodule PrismaticAcademy.GlossaryIntegration do
 
   defp is_technical_term?(term) do
     technical_patterns = [
-      ~r/[A-Z]{2,}/,  # Acronyms
-      ~r/[a-z]+-[a-z]+/,  # Hyphenated terms
-      ~r/(tion|ing|ment|ness)$/  # Technical suffixes
+      # Acronyms
+      ~r/[A-Z]{2,}/,
+      # Hyphenated terms
+      ~r/[a-z]+-[a-z]+/,
+      # Technical suffixes
+      ~r/(tion|ing|ment|ness)$/
     ]
 
     Enum.any?(technical_patterns, &Regex.match?(&1, term))
@@ -507,28 +529,31 @@ defmodule PrismaticAcademy.GlossaryIntegration do
   end
 
   defp calculate_priority_score(term_data, topic_config) do
-    base_score = case term_data.category do
-      :primary -> 100
-      :secondary -> 75
-      :advanced -> 50
-    end
+    base_score =
+      case term_data.category do
+        :primary -> 100
+        :secondary -> 75
+        :advanced -> 50
+      end
 
     frequency_bonus = min(term_data.frequency * 10, 30)
 
-    difficulty_adjustment = case {term_data.difficulty, topic_config.difficulty} do
-      {:beginner, :beginner} -> 20
-      {:intermediate, :intermediate} -> 20
-      {:advanced, :advanced} -> 20
-      {:beginner, :intermediate} -> 15
-      {:intermediate, :advanced} -> 15
-      _ -> 5
-    end
+    difficulty_adjustment =
+      case {term_data.difficulty, topic_config.difficulty} do
+        {:beginner, :beginner} -> 20
+        {:intermediate, :intermediate} -> 20
+        {:advanced, :advanced} -> 20
+        {:beginner, :intermediate} -> 15
+        {:intermediate, :advanced} -> 15
+        _ -> 5
+      end
 
-    alignment_bonus = case Map.get(term_data, :learning_objectives_alignment, :medium) do
-      :high -> 25
-      :medium -> 15
-      :low -> 5
-    end
+    alignment_bonus =
+      case Map.get(term_data, :learning_objectives_alignment, :medium) do
+        :high -> 25
+        :medium -> 15
+        :low -> 5
+      end
 
     base_score + frequency_bonus + difficulty_adjustment + alignment_bonus
   end
@@ -538,7 +563,8 @@ defmodule PrismaticAcademy.GlossaryIntegration do
       :beginner ->
         %{
           primary: filter_terms_by_difficulty(recommendations.primary, [:beginner]),
-          secondary: filter_terms_by_difficulty(recommendations.secondary, [:beginner, :intermediate]),
+          secondary:
+            filter_terms_by_difficulty(recommendations.secondary, [:beginner, :intermediate]),
           advanced: []
         }
 
@@ -566,13 +592,14 @@ defmodule PrismaticAcademy.GlossaryIntegration do
     evidence_quality = progress_data[:evidence_quality] || 0.5
     time_efficiency = progress_data[:time_efficiency] || 0.5
 
-    composite_score = (completion_rate * 0.4) + (evidence_quality * 0.3) + (time_efficiency * 0.3)
+    composite_score = completion_rate * 0.4 + evidence_quality * 0.3 + time_efficiency * 0.3
 
-    level = cond do
-      composite_score >= 0.8 -> :advanced
-      composite_score >= 0.6 -> :intermediate
-      true -> :beginner
-    end
+    level =
+      cond do
+        composite_score >= 0.8 -> :advanced
+        composite_score >= 0.6 -> :intermediate
+        true -> :beginner
+      end
 
     {:ok, level}
   end
@@ -630,9 +657,18 @@ defmodule PrismaticAcademy.GlossaryIntegration do
     completion_percentage = progress_data[:completion_percentage] || 0
 
     disclosed = %{
-      foundational: term_hierarchy.foundational,  # Always available
-      core: if(user_level in [:intermediate, :advanced] or completion_percentage > 25, do: term_hierarchy.core, else: []),
-      advanced: if(user_level == :advanced or completion_percentage > 60, do: term_hierarchy.advanced, else: []),
+      # Always available
+      foundational: term_hierarchy.foundational,
+      core:
+        if(user_level in [:intermediate, :advanced] or completion_percentage > 25,
+          do: term_hierarchy.core,
+          else: []
+        ),
+      advanced:
+        if(user_level == :advanced or completion_percentage > 60,
+          do: term_hierarchy.advanced,
+          else: []
+        ),
       specialized: if(completion_percentage > 80, do: term_hierarchy.specialized, else: [])
     }
 
@@ -642,23 +678,26 @@ defmodule PrismaticAcademy.GlossaryIntegration do
   defp calculate_next_unlock_criteria(_term_hierarchy, disclosed_terms) do
     criteria = []
 
-    criteria = if length(disclosed_terms.core) == 0 do
-      [%{level: :core, requirement: "Complete 25% of lesson objectives"} | criteria]
-    else
-      criteria
-    end
+    criteria =
+      if length(disclosed_terms.core) == 0 do
+        [%{level: :core, requirement: "Complete 25% of lesson objectives"} | criteria]
+      else
+        criteria
+      end
 
-    criteria = if length(disclosed_terms.advanced) == 0 do
-      [%{level: :advanced, requirement: "Complete 60% of lesson objectives"} | criteria]
-    else
-      criteria
-    end
+    criteria =
+      if length(disclosed_terms.advanced) == 0 do
+        [%{level: :advanced, requirement: "Complete 60% of lesson objectives"} | criteria]
+      else
+        criteria
+      end
 
-    criteria = if length(disclosed_terms.specialized) == 0 do
-      [%{level: :specialized, requirement: "Complete 80% of lesson objectives"} | criteria]
-    else
-      criteria
-    end
+    criteria =
+      if length(disclosed_terms.specialized) == 0 do
+        [%{level: :specialized, requirement: "Complete 80% of lesson objectives"} | criteria]
+      else
+        criteria
+      end
 
     criteria
   end
@@ -667,12 +706,13 @@ defmodule PrismaticAcademy.GlossaryIntegration do
     all_terms = Enum.flat_map(Map.values(disclosed_terms), & &1)
 
     Map.new(all_terms, fn term ->
-      {term, %{
-        exposure_count: 0,
-        comprehension_level: 0.0,
-        last_accessed: nil,
-        review_needed: false
-      }}
+      {term,
+       %{
+         exposure_count: 0,
+         comprehension_level: 0.0,
+         last_accessed: nil,
+         review_needed: false
+       }}
     end)
   end
 
@@ -701,7 +741,8 @@ defmodule PrismaticAcademy.GlossaryIntegration do
 
   defp update_term_progress(current_progress, learning_data) do
     # Update term progress based on learning interactions
-    updated_terms = Map.merge(current_progress[:terms] || %{}, learning_data[:term_interactions] || %{})
+    updated_terms =
+      Map.merge(current_progress[:terms] || %{}, learning_data[:term_interactions] || %{})
 
     updated_progress = %{
       terms: updated_terms,
@@ -743,11 +784,18 @@ defmodule PrismaticAcademy.GlossaryIntegration do
 
   defp get_all_glossary_terms do
     # In production, this would fetch from the actual glossary system
-    {:ok, [
-      "artificial-intelligence", "machine-learning", "neural-networks",
-      "cybersecurity", "penetration-testing", "vulnerability-assessment",
-      "open-source-intelligence", "social-engineering", "digital-forensics"
-    ]}
+    {:ok,
+     [
+       "artificial-intelligence",
+       "machine-learning",
+       "neural-networks",
+       "cybersecurity",
+       "penetration-testing",
+       "vulnerability-assessment",
+       "open-source-intelligence",
+       "social-engineering",
+       "digital-forensics"
+     ]}
   end
 
   defp analyze_cross_references(topic_config, all_topics, glossary_terms) do
@@ -804,7 +852,7 @@ defmodule PrismaticAcademy.GlossaryIntegration do
     term_overlap = calculate_term_overlap_score(topic1, topic2)
     difficulty_similarity = calculate_difficulty_similarity(topic1, topic2)
 
-    base_score + (term_overlap * 0.3) + (difficulty_similarity * 0.2)
+    base_score + term_overlap * 0.3 + difficulty_similarity * 0.2
   end
 
   defp calculate_term_overlap_score(topic1, topic2) do
@@ -963,9 +1011,11 @@ defmodule PrismaticAcademy.GlossaryIntegration do
     if map_size(terms) == 0 do
       0.0
     else
-      total = Enum.reduce(terms, 0, fn {_term, data}, acc ->
-        acc + (data[:comprehension_level] || 0.0)
-      end)
+      total =
+        Enum.reduce(terms, 0, fn {_term, data}, acc ->
+          acc + (data[:comprehension_level] || 0.0)
+        end)
+
       total / map_size(terms)
     end
   end

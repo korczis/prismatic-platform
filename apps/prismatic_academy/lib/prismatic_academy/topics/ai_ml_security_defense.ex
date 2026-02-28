@@ -557,7 +557,8 @@ defmodule PrismaticAcademy.Topics.AiMlSecurityDefense do
       %{
         "id" => "adversarial_vulnerability_assessment",
         "title" => "Comprehensive Adversarial Vulnerability Assessment",
-        "description" => "Perform systematic vulnerability analysis of ML models using multiple attack vectors",
+        "description" =>
+          "Perform systematic vulnerability analysis of ML models using multiple attack vectors",
         "type" => "security_assessment",
         "estimated_duration" => 30,
         "difficulty" => :advanced,

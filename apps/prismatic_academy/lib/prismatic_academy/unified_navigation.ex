@@ -517,10 +517,11 @@ defmodule PrismaticAcademy.UnifiedNavigation do
 
     if preservation.preserve_learning_objectives do
       # Transfer learning context
-      updated_learning_context = update_learning_context_for_navigation(
-        session.learning_context,
-        navigation_plan
-      )
+      updated_learning_context =
+        update_learning_context_for_navigation(
+          session.learning_context,
+          navigation_plan
+        )
 
       %{session | learning_context: updated_learning_context}
     else
@@ -551,12 +552,13 @@ defmodule PrismaticAcademy.UnifiedNavigation do
     current_system = session.navigation_state.current_system
     current_resource = session.navigation_state.current_resource
 
-    recommendations = case current_system do
-      :academy -> generate_academy_recommendations(session, current_resource)
-      :labs -> generate_labs_recommendations(session, current_resource)
-      :glossary -> generate_glossary_recommendations(session, current_resource)
-      _ -> []
-    end
+    recommendations =
+      case current_system do
+        :academy -> generate_academy_recommendations(session, current_resource)
+        :labs -> generate_labs_recommendations(session, current_resource)
+        :glossary -> generate_glossary_recommendations(session, current_resource)
+        _ -> []
+      end
 
     {:ok, recommendations}
   end
@@ -621,7 +623,8 @@ defmodule PrismaticAcademy.UnifiedNavigation do
   defp generate_breadcrumbs(session) do
     # Generate intelligent breadcrumbs based on flow history
     session.flow_history
-    |> Enum.take(5)  # Last 5 navigation steps
+    # Last 5 navigation steps
+    |> Enum.take(5)
     |> Enum.reverse()
     |> Enum.map(fn history_entry ->
       %{
@@ -770,9 +773,15 @@ defmodule PrismaticAcademy.UnifiedNavigation do
 
     learning_path = %{
       segments: [foundational_segment | skill_segments] ++ advanced_segments,
-      total_duration: calculate_total_path_duration([foundational_segment | skill_segments] ++ advanced_segments),
+      total_duration:
+        calculate_total_path_duration(
+          [foundational_segment | skill_segments] ++ advanced_segments
+        ),
       difficulty_progression: :gradual,
-      system_integration: calculate_system_integration_score([foundational_segment | skill_segments] ++ advanced_segments),
+      system_integration:
+        calculate_system_integration_score(
+          [foundational_segment | skill_segments] ++ advanced_segments
+        ),
       personalization_score: calculate_personalization_score(user_profile, preferences)
     }
 
@@ -786,11 +795,12 @@ defmodule PrismaticAcademy.UnifiedNavigation do
   end
 
   defp integrate_progress_update(current_progress, source_system, progress_data) do
-    updated_progress = case source_system do
-      :academy -> update_academy_progress_in_unified(current_progress, progress_data)
-      :labs -> update_labs_progress_in_unified(current_progress, progress_data)
-      :glossary -> update_glossary_progress_in_unified(current_progress, progress_data)
-    end
+    updated_progress =
+      case source_system do
+        :academy -> update_academy_progress_in_unified(current_progress, progress_data)
+        :labs -> update_labs_progress_in_unified(current_progress, progress_data)
+        :glossary -> update_glossary_progress_in_unified(current_progress, progress_data)
+      end
 
     # Recalculate unified metrics
     updated_unified_metrics = calculate_unified_metrics(updated_progress)
@@ -895,14 +905,16 @@ defmodule PrismaticAcademy.UnifiedNavigation do
   end
 
   defp estimate_navigation_duration(from_system, to_system) do
-    base_duration = 1000  # 1 second base
+    # 1 second base
+    base_duration = 1000
 
-    transition_complexity = case {from_system, to_system} do
-      {nil, _} -> 0.5
-      {:academy, :labs} -> 2.0
-      {:labs, :academy} -> 1.5
-      _ -> 1.0
-    end
+    transition_complexity =
+      case {from_system, to_system} do
+        {nil, _} -> 0.5
+        {:academy, :labs} -> 2.0
+        {:labs, :academy} -> 1.5
+        _ -> 1.0
+      end
 
     round(base_duration * transition_complexity)
   end
@@ -928,7 +940,10 @@ defmodule PrismaticAcademy.UnifiedNavigation do
   defp analyze_cross_references(_topics), do: %{}
 
   defp build_foundational_segment(_profile, _content), do: %{type: :foundational, items: []}
-  defp build_skill_segments(_profile, _content, _preferences), do: [%{type: :skill_building, items: []}]
+
+  defp build_skill_segments(_profile, _content, _preferences),
+    do: [%{type: :skill_building, items: []}]
+
   defp build_advanced_segments(_profile, _content), do: [%{type: :advanced, items: []}]
 
   defp calculate_total_path_duration(_segments), do: 120
@@ -971,7 +986,8 @@ defmodule PrismaticAcademy.UnifiedNavigation do
     labs_completion = length(progress.labs_progress.executions_completed) * 5
     glossary_completion = length(progress.glossary_progress.terms_mastered) * 2
 
-    (academy_completion * academy_weight + labs_completion * labs_weight + glossary_completion * glossary_weight) / 100
+    (academy_completion * academy_weight + labs_completion * labs_weight +
+       glossary_completion * glossary_weight) / 100
   end
 
   defp update_session_progress(session, progress_result) do

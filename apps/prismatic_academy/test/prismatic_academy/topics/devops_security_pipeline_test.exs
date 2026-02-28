@@ -92,7 +92,11 @@ defmodule PrismaticAcademy.Topics.DevOpsSecurityPipelineTest do
 
       ci_cd_section = content["ci_cd_security_integration"]
       assert String.contains?(ci_cd_section["content"], "SECURE Framework")
-      assert String.contains?(ci_cd_section["content"], "Scan, Evaluate, Configure, Understand, Remediate, Evolve")
+
+      assert String.contains?(
+               ci_cd_section["content"],
+               "Scan, Evaluate, Configure, Understand, Remediate, Evolve"
+             )
 
       key_concepts = ci_cd_section["key_concepts"]
       assert "SAST/DAST integration" in key_concepts
@@ -149,7 +153,8 @@ defmodule PrismaticAcademy.Topics.DevOpsSecurityPipelineTest do
     test "validates multi-agent coordination exercise" do
       exercises = DevOpsSecurityPipeline.get_exercises()
 
-      coordination_exercise = Enum.find(exercises, &(&1["id"] == "container_security_orchestration"))
+      coordination_exercise =
+        Enum.find(exercises, &(&1["id"] == "container_security_orchestration"))
 
       assert coordination_exercise["type"] == "multi_agent_coordination"
       assert coordination_exercise["difficulty"] == :advanced
@@ -309,7 +314,8 @@ defmodule PrismaticAcademy.Topics.DevOpsSecurityPipelineTest do
     test "validates multi-agent coordination assessment" do
       assessments = DevOpsSecurityPipeline.get_assessments()
 
-      coordination_assessment = Enum.find(assessments, &(&1["id"] == "multi_agent_coordination_mastery"))
+      coordination_assessment =
+        Enum.find(assessments, &(&1["id"] == "multi_agent_coordination_mastery"))
 
       assert coordination_assessment["type"] == "simulation_based"
       assert coordination_assessment["scenario"] == "container_security_incident"
@@ -445,13 +451,16 @@ defmodule PrismaticAcademy.Topics.DevOpsSecurityPipelineTest do
     test "exercises are designed for multi-agent coordination" do
       exercises = DevOpsSecurityPipeline.get_exercises()
 
-      multi_agent_exercises = Enum.filter(exercises, fn exercise ->
-        setup = exercise["setup"]
-        Map.has_key?(setup, "blackboard_environment") or
-        Map.has_key?(setup, "agents") or
-        exercise["type"] == "multi_agent_coordination" or
-        (is_binary(setup["environment"]) and String.contains?(setup["environment"], "multi_agent"))
-      end)
+      multi_agent_exercises =
+        Enum.filter(exercises, fn exercise ->
+          setup = exercise["setup"]
+
+          Map.has_key?(setup, "blackboard_environment") or
+            Map.has_key?(setup, "agents") or
+            exercise["type"] == "multi_agent_coordination" or
+            (is_binary(setup["environment"]) and
+               String.contains?(setup["environment"], "multi_agent"))
+        end)
 
       assert length(multi_agent_exercises) >= 2
     end
@@ -459,10 +468,11 @@ defmodule PrismaticAcademy.Topics.DevOpsSecurityPipelineTest do
     test "interactive components support blackboard communication" do
       components = DevOpsSecurityPipeline.get_interactive_components()
 
-      blackboard_components = Enum.filter(components, fn {_key, component} ->
-        component["type"] == "blackboard_component" or
-        (component["integration"] && component["integration"]["blackboard_pattern"] == true)
-      end)
+      blackboard_components =
+        Enum.filter(components, fn {_key, component} ->
+          component["type"] == "blackboard_component" or
+            (component["integration"] && component["integration"]["blackboard_pattern"] == true)
+        end)
 
       assert length(blackboard_components) >= 1
     end

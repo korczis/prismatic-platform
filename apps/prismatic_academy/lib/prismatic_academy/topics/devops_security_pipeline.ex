@@ -481,7 +481,8 @@ defmodule PrismaticAcademy.Topics.DevOpsSecurityPipeline do
       %{
         "id" => "secure_pipeline_design",
         "title" => "Secure CI/CD Pipeline Architecture",
-        "description" => "Design and implement comprehensive security controls in a CI/CD pipeline",
+        "description" =>
+          "Design and implement comprehensive security controls in a CI/CD pipeline",
         "type" => "architecture_design",
         "estimated_duration" => 25,
         "difficulty" => :advanced,
@@ -514,7 +515,8 @@ defmodule PrismaticAcademy.Topics.DevOpsSecurityPipeline do
       %{
         "id" => "container_security_orchestration",
         "title" => "Multi-Agent Container Security Coordination",
-        "description" => "Coordinate multiple security agents for comprehensive container validation",
+        "description" =>
+          "Coordinate multiple security agents for comprehensive container validation",
         "type" => "multi_agent_coordination",
         "estimated_duration" => 30,
         "difficulty" => :advanced,
@@ -585,7 +587,8 @@ defmodule PrismaticAcademy.Topics.DevOpsSecurityPipeline do
       %{
         "id" => "incident_response_automation",
         "title" => "Automated Security Incident Response",
-        "description" => "Build automated incident response workflows integrated with DevOps pipelines",
+        "description" =>
+          "Build automated incident response workflows integrated with DevOps pipelines",
         "type" => "workflow_automation",
         "estimated_duration" => 35,
         "difficulty" => :advanced,

@@ -558,7 +558,8 @@ defmodule PrismaticAcademy.Topics.ComplianceAutomationFramework do
       %{
         "id" => "regulatory_mapping_workshop",
         "title" => "Comprehensive Regulatory Framework Mapping",
-        "description" => "Map complex regulatory requirements to technical implementation controls",
+        "description" =>
+          "Map complex regulatory requirements to technical implementation controls",
         "type" => "mapping_exercise",
         "estimated_duration" => 25,
         "difficulty" => :intermediate,
@@ -571,7 +572,11 @@ defmodule PrismaticAcademy.Topics.ComplianceAutomationFramework do
         "setup" => %{
           "regulatory_frameworks" => ["GDPR", "HIPAA", "SOX", "PCI-DSS"],
           "mapping_tools" => ["requirement_analyzer", "control_mapper", "gap_analyzer"],
-          "reference_materials" => ["regulation_texts", "industry_guidelines", "control_libraries"],
+          "reference_materials" => [
+            "regulation_texts",
+            "industry_guidelines",
+            "control_libraries"
+          ],
           "output_templates" => ["mapping_matrix", "gap_analysis", "implementation_plan"]
         },
         "tasks" => [
@@ -591,7 +596,8 @@ defmodule PrismaticAcademy.Topics.ComplianceAutomationFramework do
       %{
         "id" => "policy_as_code_development",
         "title" => "Policy as Code Implementation Project",
-        "description" => "Design and implement executable compliance policies using modern frameworks",
+        "description" =>
+          "Design and implement executable compliance policies using modern frameworks",
         "type" => "development_project",
         "estimated_duration" => 30,
         "difficulty" => :advanced,

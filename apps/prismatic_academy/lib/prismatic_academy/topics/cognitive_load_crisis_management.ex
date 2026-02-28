@@ -550,7 +550,8 @@ defmodule PrismaticAcademy.Topics.CognitiveLoadCrisisManagement do
       %{
         "id" => "crisis_simulation_exercise",
         "title" => "Multi-Stage Crisis Management Simulation",
-        "description" => "Navigate complex crisis scenario while managing cognitive load and team coordination",
+        "description" =>
+          "Navigate complex crisis scenario while managing cognitive load and team coordination",
         "type" => "simulation_exercise",
         "estimated_duration" => 35,
         "difficulty" => :intermediate,
@@ -584,7 +585,8 @@ defmodule PrismaticAcademy.Topics.CognitiveLoadCrisisManagement do
       %{
         "id" => "information_filtering_challenge",
         "title" => "High-Volume Information Filtering Challenge",
-        "description" => "Filter and prioritize critical information during information overload scenario",
+        "description" =>
+          "Filter and prioritize critical information during information overload scenario",
         "type" => "information_processing",
         "estimated_duration" => 25,
         "difficulty" => :intermediate,
@@ -595,7 +597,12 @@ defmodule PrismaticAcademy.Topics.CognitiveLoadCrisisManagement do
           "Prevent information processing bottlenecks"
         ],
         "setup" => %{
-          "information_sources" => ["system_alerts", "team_communications", "external_reports", "monitoring_dashboards"],
+          "information_sources" => [
+            "system_alerts",
+            "team_communications",
+            "external_reports",
+            "monitoring_dashboards"
+          ],
           "filtering_tools" => ["priority_matrix", "relevance_classifier", "alert_aggregator"],
           "overload_simulation" => "exponential_information_increase",
           "performance_metrics" => ["accuracy", "speed", "comprehensiveness"]
@@ -617,7 +624,8 @@ defmodule PrismaticAcademy.Topics.CognitiveLoadCrisisManagement do
       %{
         "id" => "stress_management_laboratory",
         "title" => "Personal and Team Stress Management Laboratory",
-        "description" => "Practice stress management techniques under controlled pressure conditions",
+        "description" =>
+          "Practice stress management techniques under controlled pressure conditions",
         "type" => "stress_management",
         "estimated_duration" => 20,
         "difficulty" => :intermediate,
@@ -629,8 +637,16 @@ defmodule PrismaticAcademy.Topics.CognitiveLoadCrisisManagement do
         ],
         "setup" => %{
           "stress_induction" => ["time_pressure", "complexity_increase", "uncertainty_injection"],
-          "monitoring_equipment" => ["heart_rate_monitor", "stress_level_tracker", "performance_analyzer"],
-          "intervention_tools" => ["breathing_guides", "reframing_prompts", "peer_support_protocols"],
+          "monitoring_equipment" => [
+            "heart_rate_monitor",
+            "stress_level_tracker",
+            "performance_analyzer"
+          ],
+          "intervention_tools" => [
+            "breathing_guides",
+            "reframing_prompts",
+            "peer_support_protocols"
+          ],
           "performance_tasks" => ["decision_making", "problem_solving", "team_communication"]
         },
         "tasks" => [
@@ -661,9 +677,21 @@ defmodule PrismaticAcademy.Topics.CognitiveLoadCrisisManagement do
           "Create knowledge transfer artifacts"
         ],
         "setup" => %{
-          "crisis_scenario_data" => ["decision_logs", "performance_metrics", "communication_records"],
-          "analysis_frameworks" => ["root_cause_analysis", "decision_quality_assessment", "timeline_reconstruction"],
-          "documentation_tools" => ["case_study_templates", "lesson_learned_formats", "improvement_plan_structures"],
+          "crisis_scenario_data" => [
+            "decision_logs",
+            "performance_metrics",
+            "communication_records"
+          ],
+          "analysis_frameworks" => [
+            "root_cause_analysis",
+            "decision_quality_assessment",
+            "timeline_reconstruction"
+          ],
+          "documentation_tools" => [
+            "case_study_templates",
+            "lesson_learned_formats",
+            "improvement_plan_structures"
+          ],
           "stakeholder_perspectives" => ["individual", "team", "organizational", "system"]
         },
         "tasks" => [

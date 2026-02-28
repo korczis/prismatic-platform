@@ -91,7 +91,11 @@ defmodule PrismaticAcademy.Topics.AdvancedDataAnalysisTest do
 
       data_quality_section = content["data_quality_assessment"]
       assert String.contains?(data_quality_section["content"], "VISUAL Framework")
-      assert String.contains?(data_quality_section["content"], "Validate, Inspect, Structure, Understand, Analyze, Link")
+
+      assert String.contains?(
+               data_quality_section["content"],
+               "Validate, Inspect, Structure, Understand, Analyze, Link"
+             )
 
       key_concepts = data_quality_section["key_concepts"]
       assert "Data completeness metrics" in key_concepts
@@ -101,10 +105,11 @@ defmodule PrismaticAcademy.Topics.AdvancedDataAnalysisTest do
     test "validates content duration and learning objectives alignment" do
       content = AdvancedDataAnalysis.get_content()
 
-      total_duration = content
-      |> Map.values()
-      |> Enum.map(& &1["duration_minutes"])
-      |> Enum.sum()
+      total_duration =
+        content
+        |> Map.values()
+        |> Enum.map(& &1["duration_minutes"])
+        |> Enum.sum()
 
       # Should be close to estimated topic duration (60 minutes)
       assert total_duration >= 50
@@ -171,7 +176,9 @@ defmodule PrismaticAcademy.Topics.AdvancedDataAnalysisTest do
       assert data_quality_exercise["setup"]["tools"] == ["pandas", "numpy", "matplotlib"]
       assert data_quality_exercise["setup"]["environment"] == "jupyter_notebook"
 
-      visualization_exercise = Enum.find(exercises, &(&1["id"] == "visualization_design_challenge"))
+      visualization_exercise =
+        Enum.find(exercises, &(&1["id"] == "visualization_design_challenge"))
+
       tools = visualization_exercise["setup"]["tools"]
       assert "plotly" in tools
       assert "altair" in tools or "d3.js" in tools
@@ -265,9 +272,10 @@ defmodule PrismaticAcademy.Topics.AdvancedDataAnalysisTest do
     test "assessment weights sum to 100%" do
       assessments = AdvancedDataAnalysis.get_assessments()
 
-      total_weight = assessments
-      |> Enum.map(& &1["weight"])
-      |> Enum.sum()
+      total_weight =
+        assessments
+        |> Enum.map(& &1["weight"])
+        |> Enum.sum()
 
       assert total_weight == 100.0
     end
@@ -292,9 +300,10 @@ defmodule PrismaticAcademy.Topics.AdvancedDataAnalysisTest do
       assert length(capstone["deliverables"]) == 4
       assert is_map(capstone["evaluation_criteria"])
 
-      criteria_total = capstone["evaluation_criteria"]
-      |> Map.values()
-      |> Enum.sum()
+      criteria_total =
+        capstone["evaluation_criteria"]
+        |> Map.values()
+        |> Enum.sum()
 
       assert criteria_total == 100
     end

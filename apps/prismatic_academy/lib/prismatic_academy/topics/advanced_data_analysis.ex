@@ -480,7 +480,8 @@ defmodule PrismaticAcademy.Topics.AdvancedDataAnalysis do
       %{
         "id" => "data_quality_audit",
         "title" => "Comprehensive Data Quality Audit",
-        "description" => "Perform systematic data quality assessment on provided dataset using VISUAL framework",
+        "description" =>
+          "Perform systematic data quality assessment on provided dataset using VISUAL framework",
         "type" => "hands_on",
         "estimated_duration" => 15,
         "difficulty" => :intermediate,
@@ -510,7 +511,8 @@ defmodule PrismaticAcademy.Topics.AdvancedDataAnalysis do
       %{
         "id" => "statistical_hypothesis_testing",
         "title" => "Advanced Hypothesis Testing Workflow",
-        "description" => "Design and execute appropriate statistical tests for business questions",
+        "description" =>
+          "Design and execute appropriate statistical tests for business questions",
         "type" => "analytical",
         "estimated_duration" => 20,
         "difficulty" => :intermediate,

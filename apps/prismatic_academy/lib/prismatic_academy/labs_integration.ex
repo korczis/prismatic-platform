@@ -277,7 +277,8 @@ defmodule PrismaticAcademy.LabsIntegration do
       String.contains?(lab_name, "blackboard") -> "blackboard"
       String.contains?(lab_name, "lean4") -> "lean4"
       String.contains?(lab_name, "smalltalk") -> "smalltalk"
-      true -> "playbook" # Default fallback
+      # Default fallback
+      true -> "playbook"
     end
   end
 
@@ -413,13 +414,14 @@ defmodule PrismaticAcademy.LabsIntegration do
 
     case PrismaticLabs.execute_in_session(lab_session.id, execution_data) do
       {:ok, result} ->
-        {:ok, %{
-          step_name: lab_step[:name],
-          lab_type: lab_step[:lab_type],
-          execution_data: execution_data,
-          result: result,
-          executed_at: DateTime.utc_now()
-        }}
+        {:ok,
+         %{
+           step_name: lab_step[:name],
+           lab_type: lab_step[:lab_type],
+           execution_data: execution_data,
+           result: result,
+           executed_at: DateTime.utc_now()
+         }}
 
       {:error, reason} ->
         {:error, "Lab step '#{lab_step[:name]}' failed: #{reason}"}
@@ -433,7 +435,8 @@ defmodule PrismaticAcademy.LabsIntegration do
     end)
     |> case do
       %{session: session} -> session
-      nil -> session.lab_sessions.primary # Fallback to primary
+      # Fallback to primary
+      nil -> session.lab_sessions.primary
     end
   end
 
@@ -497,7 +500,8 @@ defmodule PrismaticAcademy.LabsIntegration do
     end)
   end
 
-  defp assign_specialized_roles(collaborator_ids, _), do: Map.new(collaborator_ids, &{&1, :participant})
+  defp assign_specialized_roles(collaborator_ids, _),
+    do: Map.new(collaborator_ids, &{&1, :participant})
 
   defp notify_collaborators(collaboration_state, event_type) do
     collaboration_state.participants
@@ -553,7 +557,7 @@ defmodule PrismaticAcademy.LabsIntegration do
     academy_completion = calculate_academy_completion(academy_progress)
     labs_completion = calculate_labs_completion(labs_progress)
 
-    (academy_completion * academy_weight) + (labs_completion * labs_weight)
+    academy_completion * academy_weight + labs_completion * labs_weight
   end
 
   defp calculate_academy_completion(progress) do
@@ -561,7 +565,7 @@ defmodule PrismaticAcademy.LabsIntegration do
     evidence_quality = calculate_evidence_quality(progress.evidence_collected)
     competency_average = calculate_competency_average(progress.competency_levels)
 
-    (objectives_completed * 0.4) + (evidence_quality * 0.3) + (competency_average * 0.3)
+    objectives_completed * 0.4 + evidence_quality * 0.3 + competency_average * 0.3
   end
 
   defp calculate_labs_completion(progress) do
@@ -569,7 +573,7 @@ defmodule PrismaticAcademy.LabsIntegration do
     resource_efficiency = calculate_resource_efficiency(progress.resource_utilization)
     performance_score = calculate_performance_score(progress.performance_metrics)
 
-    (executions_ratio * 0.5) + (resource_efficiency * 0.25) + (performance_score * 0.25)
+    executions_ratio * 0.5 + resource_efficiency * 0.25 + performance_score * 0.25
   end
 
   defp calculate_evidence_quality(evidence_list) do
@@ -629,10 +633,10 @@ defmodule PrismaticAcademy.LabsIntegration do
 
   defp update_progress_from_results(session_id, results) do
     progress_data = %{
-      learning_objectives: Enum.flat_map(results, &(Map.get(&1, :learning_objectives, []))),
-      evidence: Enum.flat_map(results, &(Map.get(&1, :evidence, []))),
+      learning_objectives: Enum.flat_map(results, &Map.get(&1, :learning_objectives, [])),
+      evidence: Enum.flat_map(results, &Map.get(&1, :evidence, [])),
       competency: Enum.reduce(results, %{}, &Map.merge(Map.get(&1, :competency, %{}), &2)),
-      time_spent: Enum.sum(Enum.map(results, &(Map.get(&1, :duration, 0)))),
+      time_spent: Enum.sum(Enum.map(results, &Map.get(&1, :duration, 0))),
       executions: results,
       resources: %{},
       performance: %{}
@@ -684,8 +688,10 @@ defmodule PrismaticAcademy.LabsIntegration do
 
     %{
       completion_rate: progress[:overall_completion] || 0,
-      learning_objectives_progress: length(get_in(progress, [:academy, :learning_objectives_completed]) || []),
-      evidence_quality_score: calculate_evidence_quality(get_in(progress, [:academy, :evidence_collected]) || []),
+      learning_objectives_progress:
+        length(get_in(progress, [:academy, :learning_objectives_completed]) || []),
+      evidence_quality_score:
+        calculate_evidence_quality(get_in(progress, [:academy, :evidence_collected]) || []),
       time_efficiency: calculate_time_efficiency(session),
       knowledge_retention_indicators: generate_retention_metrics(session)
     }
@@ -766,9 +772,11 @@ defmodule PrismaticAcademy.LabsIntegration do
     if length(lab_results) == 0 do
       0.0
     else
-      successful = Enum.count(lab_results, fn result ->
-        result.result.status == "completed"
-      end)
+      successful =
+        Enum.count(lab_results, fn result ->
+          result.result.status == "completed"
+        end)
+
       successful / length(lab_results) * 100
     end
   end
@@ -777,9 +785,11 @@ defmodule PrismaticAcademy.LabsIntegration do
     if length(lab_results) == 0 do
       0
     else
-      total_time = Enum.reduce(lab_results, 0, fn result, acc ->
-        acc + (result.result.execution_time_ms || 0)
-      end)
+      total_time =
+        Enum.reduce(lab_results, 0, fn result, acc ->
+          acc + (result.result.execution_time_ms || 0)
+        end)
+
       div(total_time, length(lab_results))
     end
   end
@@ -797,11 +807,12 @@ defmodule PrismaticAcademy.LabsIntegration do
     lab_results
     |> Enum.group_by(& &1.lab_type)
     |> Map.new(fn {lab_type, results} ->
-      {lab_type, %{
-        success_rate: calculate_execution_success_rate(results),
-        avg_time: calculate_average_execution_time(results),
-        count: length(results)
-      }}
+      {lab_type,
+       %{
+         success_rate: calculate_execution_success_rate(results),
+         avg_time: calculate_average_execution_time(results),
+         count: length(results)
+       }}
     end)
   end
 

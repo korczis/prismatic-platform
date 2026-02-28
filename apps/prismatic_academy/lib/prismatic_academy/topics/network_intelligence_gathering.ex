@@ -507,7 +507,8 @@ defmodule PrismaticAcademy.Topics.NetworkIntelligenceGathering do
       %{
         "id" => "traffic_analysis_investigation",
         "title" => "Network Traffic Analysis Investigation",
-        "description" => "Analyze network traffic patterns to identify infrastructure and behavioral patterns",
+        "description" =>
+          "Analyze network traffic patterns to identify infrastructure and behavioral patterns",
         "type" => "traffic_analysis",
         "estimated_duration" => 20,
         "difficulty" => :intermediate,
@@ -518,7 +519,11 @@ defmodule PrismaticAcademy.Topics.NetworkIntelligenceGathering do
           "Generate behavioral analysis reports"
         ],
         "setup" => %{
-          "traffic_samples" => ["corporate_network_pcap", "dmz_traffic_flows", "internal_communications"],
+          "traffic_samples" => [
+            "corporate_network_pcap",
+            "dmz_traffic_flows",
+            "internal_communications"
+          ],
           "analysis_tools" => ["wireshark", "tshark", "tcpdump", "ntopng"],
           "flow_tools" => ["nfcapd", "softflowd", "pmacct"],
           "visualization" => ["grafana", "kibana", "custom_dashboards"]
@@ -540,7 +545,8 @@ defmodule PrismaticAcademy.Topics.NetworkIntelligenceGathering do
       %{
         "id" => "infrastructure_mapping_project",
         "title" => "Complete Infrastructure Mapping Project",
-        "description" => "Create comprehensive infrastructure maps integrating multiple intelligence sources",
+        "description" =>
+          "Create comprehensive infrastructure maps integrating multiple intelligence sources",
         "type" => "mapping_project",
         "estimated_duration" => 30,
         "difficulty" => :advanced,
