@@ -419,9 +419,40 @@ defmodule PrismaticIntelligenceFusion.ProductionHealthMonitor do
     end
   end
 
-  defp check_error_rate_alerts(alerts, _health_status) do
-    # TODO: Implement error rate tracking
-    alerts
+  @spec check_error_rate_alerts([map()], map()) :: [map()]
+  defp check_error_rate_alerts(alerts, health_status) do
+    error_metrics = Map.get(health_status, :pipeline_stats, %{})
+    error_rate = get_pipeline_error_rate(error_metrics)
+
+    if error_rate > @thresholds.error_rate_percent do
+      alert = %{
+        type: :error_rate,
+        severity: :warning,
+        message: "High error rate detected: #{Float.round(error_rate, 2)}%",
+        details: %{error_rate_percent: error_rate, threshold_percent: @thresholds.error_rate_percent},
+        timestamp: DateTime.utc_now()
+      }
+      [alert | alerts]
+    else
+      alerts
+    end
+  end
+
+  @spec get_pipeline_error_rate(map()) :: float()
+  defp get_pipeline_error_rate(pipeline_stats) do
+    try do
+      sessions_by_status = Map.get(pipeline_stats, :sessions_by_status, %{})
+      failed = Map.get(sessions_by_status, :failed, 0) + Map.get(sessions_by_status, :error, 0)
+      total = sessions_by_status |> Map.values() |> Enum.sum()
+
+      if total > 0 do
+        failed / total * 100.0
+      else
+        0.0
+      end
+    rescue
+      _ -> 0.0
+    end
   end
 
   defp check_component_health_alerts(alerts, health_status) do
@@ -506,62 +537,224 @@ defmodule PrismaticIntelligenceFusion.ProductionHealthMonitor do
     end
   end
 
+  @spec get_active_osint_executions() :: non_neg_integer()
   defp get_active_osint_executions do
-    # TODO: Implement tracking of active OSINT executions
-    0
+    try do
+      # Query the OsintAdapter's ETS run map for active (in-flight) runs
+      case :ets.info(:fusion_osint_run_map) do
+        :undefined -> 0
+        info -> Keyword.get(info, :size, 0)
+      end
+    rescue
+      _ -> 0
+    end
   end
 
+  @spec get_pending_dd_integrations() :: non_neg_integer()
   defp get_pending_dd_integrations do
-    # TODO: Implement tracking of pending DD integrations
-    0
+    try do
+      # Check DD Scheduler status for pending/running groups
+      if Process.whereis(PrismaticDd.Scheduler) do
+        case PrismaticDd.Scheduler.status() do
+          {:ok, status} ->
+            schedules = Map.get(status, :schedules, %{})
+
+            schedules
+            |> Map.values()
+            |> Enum.count(fn schedule ->
+              Map.get(schedule, :status) == :running or Map.get(schedule, :status) == :pending
+            end)
+
+          _ ->
+            0
+        end
+      else
+        0
+      end
+    rescue
+      _ -> 0
+    end
   end
 
+  @spec get_dd_integration_success_rate() :: float()
   defp get_dd_integration_success_rate do
-    # TODO: Implement DD integration success rate calculation
-    100.0
+    try do
+      if Process.whereis(DdIntegrator) do
+        case DdIntegrator.get_statistics() do
+          {:ok, stats} ->
+            created = Map.get(stats, :entities_created, 0)
+            correlated = Map.get(stats, :entities_correlated, 0)
+            failed = Map.get(stats, :entities_failed, 0)
+            total = created + correlated + failed
+
+            if total > 0 do
+              Float.round((created + correlated) / total * 100.0, 1)
+            else
+              100.0
+            end
+
+          _ ->
+            100.0
+        end
+      else
+        100.0
+      end
+    rescue
+      _ -> 100.0
+    end
   end
 
+  @spec get_pending_academy_generations() :: non_neg_integer()
   defp get_pending_academy_generations do
-    # TODO: Implement tracking of pending Academy generations
-    0
+    try do
+      # Check active sessions that are in the academy_generating phase
+      case :ets.info(:intelligence_sessions) do
+        :undefined ->
+          0
+
+        _info ->
+          :intelligence_sessions
+          |> :ets.tab2list()
+          |> Enum.count(fn {_session_id, pid, _metadata} ->
+            try do
+              if Process.alive?(pid) do
+                state = GenServer.call(pid, :get_state, 1_000)
+                state.status == :academy_generating
+              else
+                false
+              end
+            catch
+              :exit, _ -> false
+            end
+          end)
+      end
+    rescue
+      _ -> 0
+    end
   end
 
+  @spec get_academy_generation_success_rate() :: float()
   defp get_academy_generation_success_rate do
-    # TODO: Implement Academy generation success rate calculation
-    100.0
+    try do
+      if Process.whereis(AcademyContextInjector) do
+        case AcademyContextInjector.get_statistics() do
+          {:ok, stats} ->
+            generated = Map.get(stats, :cases_generated, 0)
+            failed = Map.get(stats, :cases_failed, 0)
+            total = generated + failed
+
+            if total > 0 do
+              Float.round(generated / total * 100.0, 1)
+            else
+              100.0
+            end
+
+          _ ->
+            100.0
+        end
+      else
+        100.0
+      end
+    rescue
+      _ -> 100.0
+    end
   end
 
+  @spec get_verification_queue_size() :: non_neg_integer()
   defp get_verification_queue_size do
-    # TODO: Implement Trinity verification queue size tracking
-    0
+    try do
+      if Process.whereis(TrinityGateVerifier) do
+        # Check the GenServer's message queue length as proxy for pending verifications
+        case Process.info(Process.whereis(TrinityGateVerifier), :message_queue_len) do
+          {:message_queue_len, len} -> len
+          nil -> 0
+        end
+      else
+        0
+      end
+    rescue
+      _ -> 0
+    end
   end
 
+  @spec get_verification_success_rate() :: float()
   defp get_verification_success_rate do
-    # TODO: Implement Trinity verification success rate calculation
-    100.0
+    try do
+      if Process.whereis(TrinityGateVerifier) do
+        case TrinityGateVerifier.get_statistics() do
+          {:ok, stats} ->
+            Map.get(stats, :pass_rate_pct, 100.0)
+
+          _ ->
+            100.0
+        end
+      else
+        100.0
+      end
+    rescue
+      _ -> 100.0
+    end
   end
 
+  @spec get_pending_graph_updates() :: non_neg_integer()
   defp get_pending_graph_updates do
-    # TODO: Implement tracking of pending KuzuDB graph updates
-    0
+    try do
+      if Process.whereis(KnowledgeGraphUpdater) do
+        # Check the GenServer's message queue as proxy for pending graph operations
+        case Process.info(Process.whereis(KnowledgeGraphUpdater), :message_queue_len) do
+          {:message_queue_len, len} -> len
+          nil -> 0
+        end
+      else
+        0
+      end
+    rescue
+      _ -> 0
+    end
   end
 
+  @spec get_graph_update_success_rate() :: float()
   defp get_graph_update_success_rate do
-    # TODO: Implement KuzuDB update success rate calculation
-    100.0
+    try do
+      if Process.whereis(KnowledgeGraphUpdater) do
+        case KnowledgeGraphUpdater.get_statistics() do
+          {:ok, stats} ->
+            persisted = Map.get(stats, :sessions_persisted, 0)
+            failed = Map.get(stats, :updates_failed, 0)
+            total = persisted + failed
+
+            if total > 0 do
+              Float.round(persisted / total * 100.0, 1)
+            else
+              100.0
+            end
+
+          _ ->
+            100.0
+        end
+      else
+        100.0
+      end
+    rescue
+      _ -> 100.0
+    end
   end
 
+  @spec get_scheduler_utilization() :: float()
   defp get_scheduler_utilization do
     try do
-      :scheduler.sample()
-      Process.sleep(100)
-      utilization = :scheduler.sample()
-      |> Enum.map(fn {_id, active, total} -> active / total end)
-      |> Enum.sum()
-      |> Kernel./(length(:scheduler.sample()))
-      |> Kernel.*(100)
+      scheduler_count = :erlang.system_info(:schedulers_online)
 
-      round(utilization * 100) / 100
+      # Use :recon_alloc or scheduler wall time if available, otherwise
+      # approximate from run queue length as a non-blocking alternative
+      run_queue_len = :erlang.statistics(:total_run_queue_lengths_all)
+
+      # Approximate utilization: run_queue_length / scheduler_count * 100
+      # This gives a snapshot without requiring Process.sleep between samples
+      utilization = run_queue_len / max(scheduler_count, 1) * 100.0
+
+      # Cap at 100%
+      min(utilization, 100.0) |> Float.round(2)
     rescue
       _ -> 0.0
     end
@@ -598,36 +791,174 @@ defmodule PrismaticIntelligenceFusion.ProductionHealthMonitor do
     end
   end
 
+  @spec calculate_pipeline_throughput() :: float()
   defp calculate_pipeline_throughput do
-    # TODO: Implement pipeline throughput calculation based on completed sessions
-    0.0
+    try do
+      if Process.whereis(SessionRegistry) do
+        case SessionRegistry.get_statistics() do
+          {:ok, stats} ->
+            total = Map.get(stats, :total_sessions, 0)
+            uptime_seconds = Map.get(stats, :uptime_seconds, 0)
+
+            if uptime_seconds > 0 do
+              # Sessions per minute
+              Float.round(total / uptime_seconds * 60.0, 2)
+            else
+              0.0
+            end
+
+          _ ->
+            0.0
+        end
+      else
+        0.0
+      end
+    rescue
+      _ -> 0.0
+    end
   end
 
+  @spec get_session_performance_metrics() :: map()
   defp get_session_performance_metrics do
-    # TODO: Implement session performance metrics collection
+    try do
+      if Process.whereis(SessionRegistry) do
+        case SessionRegistry.get_statistics() do
+          {:ok, stats} ->
+            %{
+              average_startup_time: measure_response_time(fn ->
+                SessionRegistry.get_statistics()
+              end),
+              average_completion_time: Map.get(stats, :average_completion_time, 0),
+              success_rate: Map.get(stats, :success_rate, 0.0),
+              active_sessions: Map.get(stats, :active_sessions, 0),
+              total_sessions: Map.get(stats, :total_sessions, 0),
+              sessions_by_status: Map.get(stats, :sessions_by_status, %{})
+            }
+
+          _ ->
+            default_session_metrics()
+        end
+      else
+        default_session_metrics()
+      end
+    rescue
+      _ -> default_session_metrics()
+    end
+  end
+
+  @spec default_session_metrics() :: map()
+  defp default_session_metrics do
     %{
       average_startup_time: 0,
       average_completion_time: 0,
-      success_rate: 100.0
+      success_rate: 0.0,
+      active_sessions: 0,
+      total_sessions: 0,
+      sessions_by_status: %{}
     }
   end
 
+  @spec get_component_performance_metrics() :: map()
   defp get_component_performance_metrics do
-    # TODO: Implement component performance metrics collection
+    # Measure real response times for each component's statistics call
+    osint_time = measure_component_time(OsintAdapter)
+    dd_time = measure_component_time(DdIntegrator)
+    academy_time = measure_component_time(AcademyContextInjector)
+    trinity_time = measure_component_time(TrinityGateVerifier)
+
     %{
-      osint_average_execution_time: 0,
-      dd_average_integration_time: 0,
-      academy_average_generation_time: 0,
-      trinity_average_verification_time: 0
+      osint_average_execution_time: osint_time,
+      dd_average_integration_time: dd_time,
+      academy_average_generation_time: academy_time,
+      trinity_average_verification_time: trinity_time
     }
   end
 
+  @spec measure_component_time(module()) :: non_neg_integer()
+  defp measure_component_time(module) do
+    try do
+      if Process.whereis(module) do
+        measure_response_time(fn ->
+          GenServer.call(module, :get_statistics, 5_000)
+        end)
+      else
+        0
+      end
+    rescue
+      _ -> 0
+    end
+  end
+
+  @spec get_error_metrics() :: map()
   defp get_error_metrics do
-    # TODO: Implement error metrics collection
-    %{
-      total_errors: 0,
-      error_rate: 0.0,
-      errors_by_component: %{}
-    }
+    try do
+      # Collect error counts from each component's statistics
+      osint_errors = get_component_error_count(OsintAdapter, :executions_failed)
+      dd_errors = get_component_error_count(DdIntegrator, :entities_failed)
+      academy_errors = get_component_error_count(AcademyContextInjector, :cases_failed)
+      trinity_errors = get_component_error_count(TrinityGateVerifier, :verifications_failed)
+      graph_errors = get_component_error_count(KnowledgeGraphUpdater, :updates_failed)
+
+      total_errors = osint_errors + dd_errors + academy_errors + trinity_errors + graph_errors
+
+      # Calculate overall error rate from session statistics
+      error_rate =
+        try do
+          if Process.whereis(SessionRegistry) do
+            case SessionRegistry.get_statistics() do
+              {:ok, stats} ->
+                total_sessions = Map.get(stats, :total_sessions, 0)
+
+                if total_sessions > 0 do
+                  Float.round(total_errors / total_sessions * 100.0, 2)
+                else
+                  0.0
+                end
+
+              _ ->
+                0.0
+            end
+          else
+            0.0
+          end
+        rescue
+          _ -> 0.0
+        end
+
+      %{
+        total_errors: total_errors,
+        error_rate: error_rate,
+        errors_by_component: %{
+          osint_adapter: osint_errors,
+          dd_integrator: dd_errors,
+          academy_injector: academy_errors,
+          trinity_verifier: trinity_errors,
+          knowledge_graph: graph_errors
+        }
+      }
+    rescue
+      _ ->
+        %{
+          total_errors: 0,
+          error_rate: 0.0,
+          errors_by_component: %{}
+        }
+    end
+  end
+
+  @spec get_component_error_count(module(), atom()) :: non_neg_integer()
+  defp get_component_error_count(module, error_key) do
+    try do
+      if Process.whereis(module) do
+        case GenServer.call(module, :get_statistics, 3_000) do
+          {:ok, stats} -> Map.get(stats, error_key, 0)
+          _ -> 0
+        end
+      else
+        0
+      end
+    rescue
+      _ -> 0
+    end
   end
 end
