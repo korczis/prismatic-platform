@@ -296,7 +296,7 @@ defmodule PrismaticTelemetry.SecurityMonitor do
       analysis_duration_ms: analysis_duration
     })
 
-    PrismaticTelemetry.info("Threat analysis completed", %{
+    PrismaticTelemetry.debug("Threat analysis completed", %{
       analysis_duration_ms: analysis_duration,
       threats_detected: length(prioritized_threats),
       critical_threats: length(Enum.filter(prioritized_threats, & &1.severity == :critical))

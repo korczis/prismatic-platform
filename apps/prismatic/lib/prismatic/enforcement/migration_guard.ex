@@ -197,7 +197,7 @@ defmodule Prismatic.Enforcement.MigrationGuard do
 
   @impl GenServer
   def handle_call(:execute_healing, _from, state) do
-    Logger.info("[MigrationGuard] Executing healing...")
+    Logger.debug("[MigrationGuard] Executing healing...")
 
     {:ok, healed_state} = attempt_healing(state)
     {:reply, {:ok, :healing_complete}, healed_state}

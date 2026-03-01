@@ -338,7 +338,7 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
 
     analysis_duration = System.monotonic_time(:millisecond) - analysis_start
 
-    PrismaticTelemetry.info("Performance analysis completed", %{
+    PrismaticTelemetry.debug("Performance analysis completed", %{
       duration_ms: analysis_duration,
       components_analyzed: map_size(performance_results),
       violations: length(violations),
@@ -404,7 +404,7 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
 
     check_duration = System.monotonic_time(:millisecond) - check_start
 
-    PrismaticTelemetry.info("Quality check completed", %{
+    PrismaticTelemetry.debug("Quality check completed", %{
       duration_ms: check_duration,
       gates_checked: map_size(quality_results),
       violations: length(quality_violations),

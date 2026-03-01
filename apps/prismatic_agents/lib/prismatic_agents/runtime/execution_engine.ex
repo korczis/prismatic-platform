@@ -700,7 +700,7 @@ defmodule PrismaticAgents.Runtime.ExecutionEngine do
     # Check throughput
     throughput = calculate_throughput(metrics)
     if throughput < 10 do  # Less than 10 tasks/second
-      Logger.warning("Execution Engine low throughput: #{throughput} tasks/second")
+      Logger.debug("Execution Engine low throughput: #{throughput} tasks/second")
     end
   end
 

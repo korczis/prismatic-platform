@@ -315,7 +315,7 @@ defmodule Prismatic.Production.APM do
         :ok
 
       _ ->
-        Logger.warning("APM health check failed: #{inspect(violations)}")
+        Logger.debug("APM health check failed: #{inspect(violations)}")
         record_alert(:health_check_failed, violations, state)
     end
 

@@ -157,7 +157,7 @@ defmodule Prismatic.Mycelium.MCPCoordinator do
     # Check if this event should trigger a mycelial response
     case find_matching_pattern(topic, state.response_patterns) do
       {pattern_key, pattern} ->
-        Logger.info("[MCPCoordinator] Triggering mycelial response for pattern: #{pattern_key}")
+        Logger.debug("[MCPCoordinator] Triggering mycelial response for pattern: #{pattern_key}")
 
         # Add event context to pattern metadata
         enhanced_pattern = enhance_pattern_with_context(pattern, topic, message)
@@ -324,7 +324,7 @@ defmodule Prismatic.Mycelium.MCPCoordinator do
   end
 
   defp execute_propagate_action(pattern) do
-    Logger.info(
+    Logger.debug(
       "[MCPCoordinator] Executing mycelial propagate action: scope=#{pattern.scope}, priority=#{pattern.priority}"
     )
 

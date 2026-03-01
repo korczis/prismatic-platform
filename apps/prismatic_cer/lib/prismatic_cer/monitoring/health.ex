@@ -253,7 +253,7 @@ defmodule PrismaticCer.Monitoring.Health do
     }
 
     if state.overall_status != overall_status do
-      Logger.warning(
+      Logger.debug(
         "Monitoring health status changed: #{state.overall_status} -> #{overall_status}"
       )
     end

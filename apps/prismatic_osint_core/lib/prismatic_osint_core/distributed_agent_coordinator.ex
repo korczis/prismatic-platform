@@ -858,7 +858,7 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
       ])
 
     for agent_id <- stale_agents do
-      Logger.warning("[DistributedAgentCoordinator] Stale agent detected: #{agent_id}")
+      Logger.debug("[DistributedAgentCoordinator] Stale agent detected: #{agent_id}")
 
       # Mark agent as unhealthy and reassign tasks
       case :ets.lookup(@agents_table, agent_id) do

@@ -99,7 +99,7 @@ defmodule Prismatic.Health do
 
     total_time = System.monotonic_time(:millisecond) - start_time
 
-    Logger.info("Health check completed in #{total_time}ms with status: #{overall_status}")
+    Logger.debug("Health check completed in #{total_time}ms with status: #{overall_status}")
 
     %{
       status: to_string(overall_status),
@@ -389,7 +389,7 @@ defmodule Prismatic.Health do
       # Perform a fresh health check to validate system state
       result = check(timeout: 3000)
 
-      Logger.info("Health check restart completed",
+      Logger.debug("Health check restart completed",
         status: result.status,
         components_checked: length(result.components)
       )

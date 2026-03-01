@@ -313,7 +313,7 @@ defmodule PrismaticTelemetry.QualityGatesMonitor do
       check_duration_ms: check_duration
     })
 
-    PrismaticTelemetry.info("Dialyzer check completed", %{
+    PrismaticTelemetry.debug("Dialyzer check completed", %{
       check_duration_ms: check_duration,
       total_violations: total_violations,
       gate_passed: gate_passed,
@@ -370,7 +370,7 @@ defmodule PrismaticTelemetry.QualityGatesMonitor do
       check_duration_ms: check_duration
     })
 
-    PrismaticTelemetry.info("Credo check completed", %{
+    PrismaticTelemetry.debug("Credo check completed", %{
       check_duration_ms: check_duration,
       total_violations: total_violations,
       violation_breakdown: violation_counts,
@@ -428,7 +428,7 @@ defmodule PrismaticTelemetry.QualityGatesMonitor do
       check_duration_ms: check_duration
     })
 
-    PrismaticTelemetry.info("Compilation check completed", %{
+    PrismaticTelemetry.debug("Compilation check completed", %{
       check_duration_ms: check_duration,
       warnings: warning_count,
       errors: error_count,
@@ -484,7 +484,7 @@ defmodule PrismaticTelemetry.QualityGatesMonitor do
       check_duration_ms: check_duration
     })
 
-    PrismaticTelemetry.info("Test coverage check completed", %{
+    PrismaticTelemetry.debug("Test coverage check completed", %{
       check_duration_ms: check_duration,
       overall_coverage: overall_coverage,
       gate_passed: gate_passed,
@@ -540,7 +540,7 @@ defmodule PrismaticTelemetry.QualityGatesMonitor do
       check_duration_ms: check_duration
     })
 
-    PrismaticTelemetry.info("Performance compliance check completed", %{
+    PrismaticTelemetry.debug("Performance compliance check completed", %{
       check_duration_ms: check_duration,
       violations: violations,
       gate_passed: gate_passed
@@ -594,7 +594,7 @@ defmodule PrismaticTelemetry.QualityGatesMonitor do
       check_duration_ms: check_duration
     })
 
-    PrismaticTelemetry.info("Security compliance check completed", %{
+    PrismaticTelemetry.debug("Security compliance check completed", %{
       check_duration_ms: check_duration,
       security_violations: security_violations,
       gate_passed: gate_passed
@@ -648,7 +648,7 @@ defmodule PrismaticTelemetry.QualityGatesMonitor do
       check_duration_ms: check_duration
     })
 
-    PrismaticTelemetry.info("Memory safety check completed", %{
+    PrismaticTelemetry.debug("Memory safety check completed", %{
       check_duration_ms: check_duration,
       memory_violations: memory_violations,
       gate_passed: gate_passed
@@ -702,7 +702,7 @@ defmodule PrismaticTelemetry.QualityGatesMonitor do
       check_duration_ms: check_duration
     })
 
-    PrismaticTelemetry.info("Regression test check completed", %{
+    PrismaticTelemetry.debug("Regression test check completed", %{
       check_duration_ms: check_duration,
       regression_coverage: regression_coverage,
       gate_passed: gate_passed

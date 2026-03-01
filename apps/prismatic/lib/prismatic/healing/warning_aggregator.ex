@@ -416,10 +416,10 @@ defmodule Prismatic.Healing.WarningAggregator do
           spawn(fn ->
             try do
               Health.restart_health_checks()
-              Logger.info("[SelfHealing] Restarted health checks (async)")
+              Logger.debug("[SelfHealing] Restarted health checks (async)")
             rescue
               UndefinedFunctionError ->
-                Logger.info(
+                Logger.debug(
                   "[SelfHealing] Health.restart_health_checks/0 not available - using fallback"
                 )
 
@@ -432,10 +432,10 @@ defmodule Prismatic.Healing.WarningAggregator do
 
         :clear_error_state ->
           # Clear any error states in the system
-          Logger.info("[SelfHealing] Cleared system error states")
+          Logger.debug("[SelfHealing] Cleared system error states")
 
         _ ->
-          Logger.info("[SelfHealing] Critical action: #{action}")
+          Logger.debug("[SelfHealing] Critical action: #{action}")
       end
     end)
   end

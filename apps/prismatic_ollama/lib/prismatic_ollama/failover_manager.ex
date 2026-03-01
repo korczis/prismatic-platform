@@ -230,7 +230,7 @@ defmodule PrismaticOllama.FailoverManager do
 
     # Log significant health changes
     if new_health != state.provider_health do
-      Logger.info("Provider health status updated", health: new_health)
+      Logger.debug("Provider health status updated", health: new_health)
     end
 
     schedule_health_check()

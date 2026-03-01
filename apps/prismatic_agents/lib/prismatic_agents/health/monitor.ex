@@ -314,7 +314,7 @@ defmodule PrismaticAgents.Health.Monitor do
 
           st =
             if seconds_since_heartbeat > div(@stale_threshold, 1000) do
-              Logger.warning("Stale agent detected: #{agent.id} (#{seconds_since_heartbeat}s)")
+              Logger.debug("Stale agent detected: #{agent.id} (#{seconds_since_heartbeat}s)")
               MapSet.put(st, agent.id)
             else
               st

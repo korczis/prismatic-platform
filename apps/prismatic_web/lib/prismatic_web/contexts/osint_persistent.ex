@@ -18,6 +18,8 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   - Archive storage: Long-term retention for old/archived reports
   """
 
+  require Logger
+
   alias PrismaticStorageCore.Adapters.OsintReports
   alias PrismaticStorageCore.Canonical.OsintReport
   alias PrismaticWeb.Contexts.Investigations
@@ -711,7 +713,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @spec list_investigations(term()) :: list()
   def list_investigations(opts \\ []) do
     # Delegate to the new Investigations context
-    %{
+    params = %{
       page: Keyword.get(opts, :page, 1),
       page_size: Keyword.get(opts, :page_size, 25),
       sort_by: Keyword.get(opts, :sort_by, "created_at_desc"),
@@ -719,8 +721,8 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
       type: get_in(Keyword.get(opts, :filter, %{}), [:type]),
       date_range: get_in(Keyword.get(opts, :filter, %{}), [:date_range])
     }
-    |> Investigations.list_investigations_paginated()
-    |> case do
+
+    case Investigations.list_investigations_paginated(params) do
       {:ok, result} ->
         {:ok,
          %{
@@ -731,6 +733,10 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
       error ->
         error
     end
+  rescue
+    e ->
+      Logger.warning("[OsintPersistent] Failed to list investigations: #{inspect(e)}")
+      {:error, "Database query failed: #{Exception.message(e)}"}
   end
 
   @doc """

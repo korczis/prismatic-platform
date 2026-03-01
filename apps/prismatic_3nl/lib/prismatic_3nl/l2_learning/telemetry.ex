@@ -352,7 +352,7 @@ defmodule Prismatic3NL.L2Learning.Telemetry do
   end
 
   defp log_metrics_summary(metrics) do
-    Logger.info("""
+    Logger.debug("""
     [L2Learning.Telemetry] Metrics Summary:
       Training: #{metrics.training.models_trained} models, #{metrics.training.epochs_completed} epochs
       Inference: #{metrics.inference.total_predictions} predictions, avg #{Float.round(metrics.inference.avg_latency_ms, 2)}ms

@@ -241,7 +241,7 @@ defmodule Sparkline.Telemetry.VisionReporter do
       end
 
     # Log metrics summary with nil-safe calculations
-    Logger.info("""
+    Logger.debug("""
     Vision Processing Metrics:
       Total requests: #{metrics.total_requests || 0}
       Success rate: #{format_percentage(calculate_success_rate(metrics))}
