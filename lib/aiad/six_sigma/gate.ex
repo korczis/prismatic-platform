@@ -176,14 +176,14 @@ defmodule AIAD.SixSigma.Gate do
 
     Enum.reduce_while(gate_ids, [], fn gate_id, acc ->
       if verbose do
-        IO.puts("  Running gate: #{gate_id}...")
+        Logger.info("  Running gate: #{gate_id}...")
       end
 
       result = run(gate_id)
 
       if verbose do
         status_icon = status_icon(result.status)
-        IO.puts("  #{status_icon} #{result.name} (#{result.duration_ms}ms)")
+        Logger.info("  #{status_icon} #{result.name} (#{result.duration_ms}ms)")
       end
 
       new_acc = [result | acc]

@@ -33,6 +33,8 @@ defmodule AIAD.SixSigma.DeploymentGuard do
   alias AIAD.SixSigma.Reporter
   alias AIAD.SixSigma.Audit
 
+  require Logger
+
   @ci_gates [
     :compilation,
     :credo_strict,
@@ -81,14 +83,14 @@ defmodule AIAD.SixSigma.DeploymentGuard do
   def verify(mode \\ :strict) do
     gates = gates_for_mode(mode)
 
-    IO.puts("")
-    IO.puts("========================================")
-    IO.puts("AIAD SIX SIGMA Deployment Guard")
-    IO.puts("========================================")
-    IO.puts("")
-    IO.puts("Mode: #{mode}")
-    IO.puts("Gates: #{length(gates)}")
-    IO.puts("")
+    Logger.info("")
+    Logger.info("========================================")
+    Logger.info("AIAD SIX SIGMA Deployment Guard")
+    Logger.info("========================================")
+    Logger.info("")
+    Logger.info("Mode: #{mode}")
+    Logger.info("Gates: #{length(gates)}")
+    Logger.info("")
 
     start_time = System.monotonic_time(:millisecond)
 
@@ -114,9 +116,9 @@ defmodule AIAD.SixSigma.DeploymentGuard do
     display_summary(report)
 
     if report.summary.failed == 0 do
-      IO.puts("")
-      IO.puts("DEPLOYMENT AUTHORIZED")
-      IO.puts("")
+      Logger.info("")
+      Logger.info("DEPLOYMENT AUTHORIZED")
+      Logger.info("")
       {:ok, report}
     else
       {:error, report}
@@ -153,29 +155,28 @@ defmodule AIAD.SixSigma.DeploymentGuard do
   end
 
   defp display_summary(report) do
-    IO.puts("")
-    IO.puts("========================================")
-    IO.puts("Summary")
-    IO.puts("========================================")
-    IO.puts("")
-    IO.puts("  Total Gates: #{report.summary.total_gates}")
-    IO.puts("  Passed:      #{report.summary.passed}")
-    IO.puts("  Failed:      #{report.summary.failed}")
-    IO.puts("  Score:       #{report.summary.score}/100")
-    IO.puts("  Verdict:     #{report.summary.verdict}")
-    IO.puts("  Duration:    #{report.duration_ms}ms")
-    IO.puts("")
+    Logger.info("""
+
+    ========================================
+    Summary
+    ========================================
+
+      Total Gates: #{report.summary.total_gates}
+      Passed:      #{report.summary.passed}
+      Failed:      #{report.summary.failed}
+      Score:       #{report.summary.score}/100
+      Verdict:     #{report.summary.verdict}
+      Duration:    #{report.duration_ms}ms
+    """)
 
     if report.summary.failed > 0 do
-      IO.puts("Failed Gates:")
+      failed_gates =
+        report.gates
+        |> Enum.filter(&(&1.status == :fail))
+        |> Enum.map(fn gate -> "  - #{gate.name}: #{gate.message}" end)
+        |> Enum.join("\n")
 
-      report.gates
-      |> Enum.filter(&(&1.status == :fail))
-      |> Enum.each(fn gate ->
-        IO.puts("  - #{gate.name}: #{gate.message}")
-      end)
-
-      IO.puts("")
+      Logger.info("Failed Gates:\n#{failed_gates}\n")
     end
   end
 

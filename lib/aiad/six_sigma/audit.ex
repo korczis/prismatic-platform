@@ -343,22 +343,22 @@ defmodule AIAD.SixSigma.Audit do
   defp format_env_vars(env_vars), do: to_string(env_vars)
 
   defp alert_bypass_attempt(entry) do
-    IO.puts("")
-    IO.puts("========================================")
-    IO.puts("AIAD SIX SIGMA BYPASS ATTEMPT DETECTED")
-    IO.puts("========================================")
-    IO.puts("")
-    IO.puts("  Hook: #{entry.hook}")
-    IO.puts("  User: #{entry.user}")
-    IO.puts("  Host: #{entry.hostname}")
-    IO.puts("  Time: #{entry.timestamp}")
-    IO.puts("  Env:  #{entry.env_vars}")
-    IO.puts("")
-    IO.puts("  This attempt has been logged to audit trail.")
-    IO.puts("  NO MERCY, NO DOUBTS - bypasses are not allowed.")
-    IO.puts("")
-    IO.puts("========================================")
-    IO.puts("")
+    Logger.warning("""
+    ========================================
+    AIAD SIX SIGMA BYPASS ATTEMPT DETECTED
+    ========================================
+
+      Hook: #{entry.hook}
+      User: #{entry.user}
+      Host: #{entry.hostname}
+      Time: #{entry.timestamp}
+      Env:  #{entry.env_vars}
+
+      This attempt has been logged to audit trail.
+      NO MERCY, NO DOUBTS - bypasses are not allowed.
+
+    ========================================
+    """)
 
     # Log as critical alert
     log_alert("critical", "Bypass attempt detected", %{
