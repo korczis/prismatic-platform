@@ -322,7 +322,7 @@ defmodule Prismatic.Healing.HealthIntegration do
         :ok
 
       _ ->
-        Logger.info("[HealthIntegration] Executing: #{action}")
+        Logger.debug("[HealthIntegration] Executing: #{action}")
         :ok
     end
   end

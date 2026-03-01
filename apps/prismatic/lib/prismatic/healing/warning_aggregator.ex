@@ -402,7 +402,7 @@ defmodule Prismatic.Healing.WarningAggregator do
   end
 
   defp trigger_critical_healing(warnings, reason) do
-    Logger.warning("[WarningAggregator] Triggering critical system healing: #{reason}")
+    Logger.debug("[WarningAggregator] Triggering critical system healing: #{reason}")
 
     # Immediate critical system stabilization
     critical_actions = analyze_critical_warnings(warnings)
