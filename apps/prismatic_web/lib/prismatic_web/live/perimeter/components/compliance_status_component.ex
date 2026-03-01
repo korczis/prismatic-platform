@@ -82,7 +82,7 @@ defmodule PrismaticWeb.Perimeter.Components.ComplianceStatusComponent do
               <p class="text-xs text-gray-400">Critical Gaps</p>
             </div>
             <div>
-              <p class="text-lg font-bold text-blue-400">{days_until(@compliance.nis2.next_review)}d</p>
+              <p class="text-lg font-bold text-blue-400">{days_until(Map.get(@compliance.nis2, :next_review))}d</p>
               <p class="text-xs text-gray-400">Next Review</p>
             </div>
           </div>
@@ -136,7 +136,7 @@ defmodule PrismaticWeb.Perimeter.Components.ComplianceStatusComponent do
               <p class="text-xs text-gray-400">Critical Gaps</p>
             </div>
             <div>
-              <p class="text-lg font-bold text-blue-400">{days_until(@compliance.zkb_264_2025.next_review)}d</p>
+              <p class="text-lg font-bold text-blue-400">{days_until(Map.get(@compliance.zkb_264_2025, :next_review))}d</p>
               <p class="text-xs text-gray-400">Next Review</p>
             </div>
           </div>
@@ -161,6 +161,8 @@ defmodule PrismaticWeb.Perimeter.Components.ComplianceStatusComponent do
   defp progress_color(score) when score >= 70, do: "bg-blue-500"
   defp progress_color(score) when score >= 50, do: "bg-yellow-500"
   defp progress_color(_), do: "bg-red-500"
+
+  defp days_until(nil), do: "N/A"
 
   defp days_until(date) do
     Date.diff(date, Date.utc_today())
