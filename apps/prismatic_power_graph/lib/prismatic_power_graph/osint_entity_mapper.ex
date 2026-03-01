@@ -430,7 +430,20 @@ defmodule PrismaticPowerGraph.OsintEntityMapper do
 
   defp get_field(record, keys) when is_map(record) do
     Enum.find_value(keys, fn key ->
-      Map.get(record, key) || Map.get(record, String.to_atom(key))
+      case Map.get(record, key) do
+        nil ->
+          # Only try atom conversion if key is a string and atom exists
+          if is_binary(key) do
+            try do
+              Map.get(record, String.to_existing_atom(key))
+            catch
+              :error, :badarg -> nil
+            end
+          else
+            nil
+          end
+        value -> value
+      end
     end)
   end
 
