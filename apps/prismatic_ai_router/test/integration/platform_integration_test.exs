@@ -113,7 +113,7 @@ defmodule PrismaticAiRouter.PlatformIntegrationTest do
 
         # Should not crash even if Ollama is not running
         result = PrismaticAiRouter.route_request(request)
-        assert match?({:ok, _} | {:error, _}, result)
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
       end
     end
   end
@@ -195,7 +195,7 @@ defmodule PrismaticAiRouter.PlatformIntegrationTest do
         }
 
         ai_router_result = PrismaticAiRouter.route_request(ai_router_request)
-        assert match?({:ok, _} | {:error, _}, ai_router_result)
+        assert match?({:ok, _}, ai_router_result) or match?({:error, _}, ai_router_result)
 
         # If legacy router has similar interface, test it too
         # This would depend on the existing router's API
@@ -223,7 +223,7 @@ defmodule PrismaticAiRouter.PlatformIntegrationTest do
         }
 
         result = PrismaticAiRouter.route_request(request)
-        assert match?({:ok, _} | {:error, _}, result)
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
       else
         :ok
       end
@@ -252,7 +252,7 @@ defmodule PrismaticAiRouter.PlatformIntegrationTest do
 
       # Verify all succeeded or failed gracefully
       for result <- results do
-        assert match?({:ok, _} | {:error, _}, result)
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
       end
 
       # Verify system is still responsive

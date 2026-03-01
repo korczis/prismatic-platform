@@ -15,6 +15,8 @@ defmodule PrismaticAiRouter.CapabilityMatcherTest do
   alias PrismaticAiRouter.{CapabilityMatcher, PerformanceTracker}
 
   setup do
+    # Stop if already started by the application
+    if pid = Process.whereis(PerformanceTracker), do: GenServer.stop(pid)
     start_supervised!({PerformanceTracker, name: PerformanceTracker})
     :ok
   end

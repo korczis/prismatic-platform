@@ -22,9 +22,10 @@ defmodule PrismaticAiRouter.AIRouterTest do
   }
 
   setup do
-    # Clean start for each test
-    if Process.whereis(AIRouter), do: GenServer.stop(AIRouter)
-    if Process.whereis(PerformanceTracker), do: GenServer.stop(PerformanceTracker)
+    # Clean start for each test - stop any processes started by the application
+    for name <- [AIRouter, PerformanceTracker, AdaptiveSelector, ProviderManager, Analytics] do
+      if pid = Process.whereis(name), do: GenServer.stop(pid)
+    end
 
     # Start dependencies first
     start_supervised!({PerformanceTracker, name: PerformanceTracker})

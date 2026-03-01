@@ -24,6 +24,11 @@ defmodule PrismaticAiRouterTest do
   }
 
   setup do
+    # Stop any processes started by the application
+    for name <- [AIRouter, PerformanceTracker, AdaptiveSelector, ProviderManager, Analytics] do
+      if pid = Process.whereis(name), do: GenServer.stop(pid)
+    end
+
     # Start the application components for testing
     start_supervised!({PerformanceTracker, name: PerformanceTracker})
     start_supervised!({AdaptiveSelector, adaptive_selector_opts()})

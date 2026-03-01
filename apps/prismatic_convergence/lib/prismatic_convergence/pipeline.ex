@@ -375,7 +375,8 @@ defmodule PrismaticConvergence.Pipeline do
     ]
 
     Enum.reduce(target_endpoints, [], fn {app, action}, acc ->
-      case PrismaticApi.lookup(app, action) do
+      # Runtime dispatch to avoid compile-order dependency on PrismaticApi
+      case apply(PrismaticApi, :lookup, [app, action]) do
         {:ok, endpoint} ->
           [%{app: app, action: action, status: :available, endpoint: endpoint} | acc]
 
