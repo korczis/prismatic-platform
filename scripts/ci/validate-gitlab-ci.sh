@@ -108,11 +108,11 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 echo "5. Checking CI Configuration Structure"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-# Check for required stages
-REQUIRED_STAGES=("setup" "quality" "test" "build" "deploy")
+# Check for required stages (modern pipeline architecture)
+REQUIRED_STAGES=("quality" "test" "build" "deploy")
 
 for stage in "${REQUIRED_STAGES[@]}"; do
-  if grep -q "- $stage" .gitlab-ci.yml; then
+  if grep -q -- "- $stage" .gitlab-ci.yml; then
     success "Stage '$stage' defined"
   else
     error "Stage '$stage' missing"
@@ -124,16 +124,19 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 echo "6. Checking Critical Jobs"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
+# Modern pipeline uses split YAML files included via local: directives
+# Jobs are defined across .gitlab-ci/*.yml files
 CRITICAL_JOBS=(
-  "setup:deps"
-  "quality:compile:dev"
-  "quality:compile:test"
-  "quality:gates:ci"
+  "warmup:ultra"
+  "quality:unified"
+  "quality:check"
   "test:unit"
 )
 
+CI_FILES=".gitlab-ci.yml .gitlab-ci/*.yml"
+
 for job in "${CRITICAL_JOBS[@]}"; do
-  if grep -q "^${job}:" .gitlab-ci.yml; then
+  if grep -rq "^${job}:" $CI_FILES 2>/dev/null; then
     success "Job '$job' defined"
   else
     error "Critical job '$job' missing"
@@ -145,22 +148,32 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 echo "7. Checking Service Configuration"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
+# Services are defined in templates.yml and included via local: directives
+CI_ALL_FILES=".gitlab-ci.yml .gitlab-ci/*.yml"
+
 # Check for PostgreSQL service
-if grep -q "timescale/timescaledb" .gitlab-ci.yml; then
+if grep -rq "timescale/timescaledb" $CI_ALL_FILES 2>/dev/null; then
   success "PostgreSQL service configured"
 else
   warning "PostgreSQL service not found"
 fi
 
 # Check for Meilisearch service
-if grep -q "getmeili/meilisearch" .gitlab-ci.yml; then
+if grep -rq "getmeili/meilisearch" $CI_ALL_FILES 2>/dev/null; then
   success "Meilisearch service configured"
 else
   warning "Meilisearch service not found"
 fi
 
+# Check for Redis service
+if grep -rq "redis:" $CI_ALL_FILES 2>/dev/null; then
+  success "Redis service configured"
+else
+  warning "Redis service not found"
+fi
+
 # Check for service wait logic
-if grep -q "nc -z postgres" .gitlab-ci.yml; then
+if grep -rq "nc -z postgres" $CI_ALL_FILES 2>/dev/null; then
   success "PostgreSQL wait logic present"
 else
   warning "PostgreSQL wait logic missing"
