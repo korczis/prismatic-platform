@@ -60,7 +60,7 @@ defmodule PrismaticWeb.CoreComponents do
       id={@id}
       phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
       role="alert"
-      class="fixed top-4 right-4 z-50"
+      class="fixed top-4 right-4 z-50 flex flex-col gap-2"
       {@rest}
     >
       <div class={[
@@ -101,9 +101,9 @@ defmodule PrismaticWeb.CoreComponents do
   def button(%{rest: rest} = assigns) do
     variants = %{
       "primary" =>
-        "text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-800 font-medium rounded-lg text-sm px-5 py-2.5",
+        "inline-flex items-center justify-center font-medium rounded-lg text-sm px-5 py-2.5 focus:outline-none focus:ring-4 transition-colors text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-indigo-800",
       nil =>
-        "text-white bg-indigo-600/80 hover:bg-indigo-600 focus:ring-4 focus:ring-indigo-800 font-medium rounded-lg text-sm px-5 py-2.5"
+        "inline-flex items-center justify-center font-medium rounded-lg text-sm px-5 py-2.5 focus:outline-none focus:ring-4 transition-colors text-white bg-indigo-600/80 hover:bg-indigo-600 focus:ring-indigo-800"
     }
 
     assigns =
@@ -205,7 +205,7 @@ defmodule PrismaticWeb.CoreComponents do
           name={@name}
           value="true"
           checked={@checked}
-          class={@class || "w-4 h-4 text-indigo-600 bg-white/5 border-white/10 rounded focus:ring-indigo-500"}
+          class={@class || "w-4 h-4 text-indigo-600 bg-gray-700 border-gray-600 rounded focus:ring-indigo-500"}
           {@rest}
         />
         <span class="text-sm font-medium text-gray-300">{@label}</span>
@@ -227,7 +227,7 @@ defmodule PrismaticWeb.CoreComponents do
           name={@name}
           class={[
             @class ||
-              "w-full bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 p-2.5",
+              "bg-gray-700 border border-gray-600 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full p-2.5",
             @errors != [] && (@error_class || "border-red-500 focus:ring-red-500 focus:border-red-500")
           ]}
           multiple={@multiple}
@@ -254,7 +254,7 @@ defmodule PrismaticWeb.CoreComponents do
           name={@name}
           class={[
             @class ||
-              "w-full bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 p-2.5",
+              "bg-gray-700 border border-gray-600 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full p-2.5",
             @errors != [] && (@error_class || "border-red-500 focus:ring-red-500 focus:border-red-500")
           ]}
           {@rest}
@@ -280,7 +280,7 @@ defmodule PrismaticWeb.CoreComponents do
           value={Phoenix.HTML.Form.normalize_value(@type, @value)}
           class={[
             @class ||
-              "w-full bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 p-2.5",
+              "bg-gray-700 border border-gray-600 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full p-2.5",
             @errors != [] && (@error_class || "border-red-500 focus:ring-red-500 focus:border-red-500")
           ]}
           {@rest}
@@ -407,7 +407,7 @@ defmodule PrismaticWeb.CoreComponents do
   @spec list(term()) :: term()
   def list(assigns) do
     ~H"""
-    <ul class="divide-y divide-white/10">
+    <ul class="divide-y divide-gray-700">
       <li :for={item <- @item} class="py-3 flex items-center">
         <div class="flex-1 min-w-0">
           <div class="font-bold text-white">{item.title}</div>
