@@ -279,8 +279,8 @@ defmodule PrismaticWeb.Navigation.Registry do
       %{
         group: "Learn",
         text: "Blog",
-        href: "/blog/",
-        system: :zola,
+        href: "/blog",
+        system: :phoenix,
         auth: :none,
         expected_status: 200,
         performance_limit_ms: 250,

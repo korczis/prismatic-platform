@@ -314,6 +314,10 @@ defmodule PrismaticWeb.Router do
       live "/commands", Commands.IndexLive, :index
       live "/commands/:command_name", Commands.DetailLive, :show
 
+      # Blog - Platform articles on evolution, engineering, architecture
+      live "/blog", Blog.IndexLive, :index
+      live "/blog/:slug", Blog.ShowLive, :show
+
       # Glossary - Public-facing terminology browser (also available at /hub/glossary for authenticated users)
       # Consolidated from /hub/glossary (legacy stub) to public access with main navbar
       live "/glossary", GlossaryLive, :index

@@ -343,12 +343,49 @@ tmp/
 *.rar
 *.7z
 
-# OS generated files
+# ------------------------------------------------------------------------------
+# MACOS / APPLE SYSTEM FILES - COMPREHENSIVE EXCLUSION
+# ------------------------------------------------------------------------------
+
+# macOS Finder metadata files
 .DS_Store
 .DS_Store?
+**/.DS_Store
+**/.DS_Store?
+
+# AppleDouble resource fork files
 ._*
+.AppleDouble
+.LSOverride
+
+# Icon metadata files
+Icon
+Icon?
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# Spotlight search metadata
 .Spotlight-V100
+.Spotlight-*
+
+# File system events daemon
+.fseventsd
+
+# macOS Trash folder
 .Trashes
+
+# Network shares and external drives
+.apdisk
+
+# Time Machine backup marker
+.com.apple.timemachine.donotpresent
+.DocumentRevisions-V100
+
+# macOS folder attributes
+.FBCIndex
+.FBCLockFolder
+
+# Other OS generated files
 ehthumbs.db
 Thumbs.db
 
