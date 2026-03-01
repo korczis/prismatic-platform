@@ -97,8 +97,8 @@ defmodule PrismaticPerimeter.Security.BreachSecurityHardening do
         error
 
       {:error, reason} ->
-        log_security_event(:validation_error, %{domain: domain, reason: reason})
-        {:error, :validation_failed, "Domain validation failed: #{reason}"}
+        log_security_event(:input_validation_failed, %{domain: domain, reason: reason})
+        {:error, :input_validation_failed, "Domain validation failed: #{reason}"}
     end
   end
 

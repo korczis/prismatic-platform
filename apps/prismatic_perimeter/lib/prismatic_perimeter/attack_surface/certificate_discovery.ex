@@ -321,9 +321,8 @@ defmodule PrismaticPerimeter.AttackSurface.CertificateDiscovery do
   end
 
   defp calculate_days_until_expiry(expiry_date) do
-    now = DateTime.utc_now()
-    diff_seconds = DateTime.diff(expiry_date, now, :second)
-    div(diff_seconds, 86_400)  # Convert to days
+    today = Date.utc_today()
+    expiry_date |> DateTime.to_date() |> Date.diff(today)
   end
 
   defp categorize_expiry(days) do

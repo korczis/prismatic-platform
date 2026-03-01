@@ -248,7 +248,14 @@ defmodule PrismaticPerimeter.Breach.Detector do
       {:ok, response} ->
         # Extract breach data from secure response
         breaches = extract_breach_data(response)
-        {:ok, breaches}
+
+        # If API returned no usable breach data, fall back to local lookup
+        if breaches == [] do
+          Logger.info("[BreachDetector] API returned no breach data, using local lookup for #{domain}")
+          {:ok, lookup_breaches(domain)}
+        else
+          {:ok, breaches}
+        end
 
       {:error, _reason} ->
         # Fallback to local breach data if API fails
@@ -269,7 +276,14 @@ defmodule PrismaticPerimeter.Breach.Detector do
     case BreachSecurityHardening.secure_api_call(endpoint, params, opts) do
       {:ok, response} ->
         mentions = extract_dark_web_mentions(response)
-        {:ok, mentions}
+
+        # If API returned no usable mention data, fall back to local lookup
+        if mentions == [] do
+          Logger.info("[BreachDetector] API returned no dark web data, using local lookup for #{domain}")
+          {:ok, check_dark_web(domain)}
+        else
+          {:ok, mentions}
+        end
 
       {:error, _reason} ->
         # Fallback to local dark web data
@@ -406,7 +420,7 @@ defmodule PrismaticPerimeter.Breach.Detector do
 
   defp check_dark_web("example.com") do
     [
-      %{source: "paste_site", date: ~D[2023-07-01], severity: :medium}
+      %{source: "paste_site", date: DateTime.new!(~D[2023-07-01], ~T[00:00:00], "Etc/UTC"), context: "Domain mention in paste site", severity: :medium}
     ]
   end
 

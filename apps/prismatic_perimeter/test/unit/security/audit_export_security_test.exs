@@ -465,12 +465,11 @@ defmodule PrismaticPerimeter.Security.AuditExportSecurityTest do
 
   describe "security regression prevention" do
     test "prevents export without proper authentication context" do
-      # Missing required fields
+      # Missing required fields - GenServer handles gracefully
       incomplete_request = Map.delete(@valid_export_request, :user_id)
 
-      assert_raise(FunctionClauseError, fn ->
-        AuditExportSecurity.secure_export(incomplete_request)
-      end)
+      result = AuditExportSecurity.secure_export(incomplete_request)
+      assert {:error, _reason} = result
     end
 
     test "prevents timestamp manipulation in custody chain" do

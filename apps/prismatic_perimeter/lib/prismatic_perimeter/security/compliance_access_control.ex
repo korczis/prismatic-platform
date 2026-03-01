@@ -31,6 +31,7 @@ defmodule PrismaticPerimeter.Security.ComplianceAccessControl do
   @role_permissions %{
     admin: [:read, :write, :generate_report, :export, :delete],
     compliance_officer: [:read, :write, :generate_report, :export],
+    security_analyst: [:read, :generate_report, :export],
     auditor: [:read, :generate_report, :export],
     viewer: [:read]
   }

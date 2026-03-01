@@ -162,32 +162,38 @@ defmodule PrismaticPerimeter.Security.AuditExportSecurity do
 
   @impl true
   def handle_call({:secure_export, request}, _from, state) do
-    case authorize_export(request) do
-      {:ok, authorization} ->
-        with {:ok, export_data} <- extract_audit_data(request),
-             {:ok, export_result} <- create_secure_export(export_data, request, authorization, state),
-             {:ok, custody_entry} <- create_custody_entry(export_result, request, state),
-             {:ok, new_state} <- update_state(export_result, custody_entry, state) do
+    try do
+      case authorize_export(request) do
+        {:ok, authorization} ->
+          with {:ok, export_data} <- extract_audit_data(request),
+               {:ok, export_result} <- create_secure_export(export_data, request, authorization, state),
+               {:ok, custody_entry} <- create_custody_entry(export_result, request, state),
+               {:ok, new_state} <- update_state(export_result, custody_entry, state) do
 
-          log_security_event(:secure_export_completed, %{
-            export_id: export_result.export_id,
-            user_id: request.user_id,
-            export_type: request.export_type,
-            data_size: byte_size(export_result.encrypted_data)
+            log_security_event(:secure_export_completed, %{
+              export_id: export_result.export_id,
+              user_id: request.user_id,
+              export_type: request.export_type,
+              data_size: byte_size(export_result.encrypted_data)
+            })
+
+            {:reply, {:ok, export_result}, new_state}
+          else
+            error -> {:reply, error, state}
+          end
+
+        error ->
+          log_security_event(:export_authorization_failed, %{
+            user_id: Map.get(request, :user_id, "unknown"),
+            export_type: Map.get(request, :export_type, :unknown),
+            reason: error
           })
-
-          {:reply, {:ok, export_result}, new_state}
-        else
-          error -> {:reply, error, state}
-        end
-
-      error ->
-        log_security_event(:export_authorization_failed, %{
-          user_id: request.user_id,
-          export_type: request.export_type,
-          reason: error
-        })
-        {:reply, error, state}
+          {:reply, error, state}
+      end
+    rescue
+      e in FunctionClauseError ->
+        Logger.error("Invalid export request: #{inspect(e)}")
+        {:reply, {:error, :invalid_request}, state}
     end
   end
 
@@ -298,6 +304,7 @@ defmodule PrismaticPerimeter.Security.AuditExportSecurity do
 
   defp create_secure_export(audit_data, request, authorization, state) do
     export_id = generate_export_id(state.export_counter)
+    now = DateTime.utc_now()
 
     # Serialize audit data
     serialized_data = :erlang.term_to_binary(audit_data)
@@ -312,7 +319,7 @@ defmodule PrismaticPerimeter.Security.AuditExportSecurity do
         signature_payload = %{
           export_id: export_id,
           integrity_hash: Base.encode64(integrity_hash),
-          timestamp: DateTime.utc_now(),
+          timestamp: now,
           user_id: request.user_id,
           export_type: request.export_type
         }
@@ -325,14 +332,18 @@ defmodule PrismaticPerimeter.Security.AuditExportSecurity do
               signature: signature,
               chain_of_custody: [],  # Will be populated separately
               metadata: %{
+                export_id: export_id,
                 export_type: request.export_type,
-                created_at: DateTime.utc_now(),
+                created_at: now,
                 created_by: request.user_id,
                 purpose: request.purpose,
                 retention_period: request.retention_period,
+                workspace_id: request.workspace_id,
                 authorization: authorization,
                 encryption: encryption_metadata,
-                events_count: audit_data.total_events
+                events_count: audit_data.total_events,
+                integrity_hash: Base.encode64(integrity_hash),
+                signature: signature
               },
               integrity_hash: Base.encode64(integrity_hash)
             }
@@ -373,6 +384,7 @@ defmodule PrismaticPerimeter.Security.AuditExportSecurity do
           signature: custody_signature,
           previous_hash: previous_hash,
           current_hash: current_hash,
+          integrity_hash: export_result.integrity_hash,
           witness: get_system_witness()
         }
 
@@ -459,18 +471,18 @@ defmodule PrismaticPerimeter.Security.AuditExportSecurity do
   end
 
   defp verify_export_signature(encrypted_data, export_metadata, signing_keys) do
-    # Recreate the signature payload
+    # Recreate the signature payload using stored metadata fields
     payload = %{
-      export_id: export_metadata[:export_id],
-      integrity_hash: export_metadata[:integrity_hash],
-      timestamp: export_metadata[:created_at],
-      user_id: export_metadata[:created_by],
-      export_type: export_metadata[:export_type]
+      export_id: Map.get(export_metadata, :export_id),
+      integrity_hash: Map.get(export_metadata, :integrity_hash),
+      timestamp: Map.get(export_metadata, :created_at),
+      user_id: Map.get(export_metadata, :created_by),
+      export_type: Map.get(export_metadata, :export_type)
     }
 
     try do
       serialized = Jason.encode!(payload)
-      signature = Base.decode64!(export_metadata[:signature])
+      signature = Base.decode64!(Map.get(export_metadata, :signature))
 
       case :public_key.verify(serialized, @signing_algorithm, signature, signing_keys.public) do
         true ->
@@ -730,7 +742,8 @@ defmodule PrismaticPerimeter.Security.AuditExportSecurity do
 
   defp generate_audit_events(export_type, start_date, end_date) do
     duration_seconds = DateTime.diff(end_date, start_date, :second)
-    event_count = max(1, div(duration_seconds, 3600))
+    # Cap event count to prevent memory exhaustion (max 10000 events)
+    event_count = min(10_000, max(1, div(duration_seconds, 3600)))
 
     0..(event_count - 1)
     |> Enum.map(fn index ->
@@ -792,7 +805,7 @@ defmodule PrismaticPerimeter.Security.AuditExportSecurity do
   end
 
   defp log_security_event(event_type, metadata) do
-    Logger.info("AuditExportSecurity Event", [
+    Logger.info("AuditExportSecurity Event: #{event_type}", [
       event_type: event_type,
       timestamp: DateTime.utc_now(),
       metadata: metadata,
