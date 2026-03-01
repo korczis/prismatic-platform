@@ -88,15 +88,12 @@ defmodule PrismaticWeb.Plugs.SecurityHeadersRegressionTest do
           assert String.contains?(csp_header, "https://#{host}"),
                  "CSP should contain https://#{host} for test host #{host}, but got: #{csp_header}"
 
-          # Should NOT contain protocol-relative version
-          refute String.contains?(csp_header, " //#{host}") and
-                   refute(
-                     String.contains?(csp_header, ";https://#{host}//") and
-                       refute(
-                         String.match?(csp_header, ~r/^\/\/#{Regex.escape(host)}/),
-                         "CSP should not contain protocol-relative //#{host} for test host #{host}, but got: #{csp_header}"
-                       )
-                   )
+          # Should NOT contain protocol-relative version — each assertion is independent
+          refute String.contains?(csp_header, " //#{host}"),
+                 "CSP should not contain space-prefixed protocol-relative //#{host} for test host #{host}, but got: #{csp_header}"
+
+          refute String.match?(csp_header, ~r/(?<![s:])\/\/#{Regex.escape(host)}/),
+                 "CSP must not contain protocol-relative URL for host #{host}, but got: #{csp_header}"
         end
       after
         # Always restore original value
@@ -219,6 +216,172 @@ defmodule PrismaticWeb.Plugs.SecurityHeadersRegressionTest do
 
       assert String.contains?(csp_header, "worker-src 'self' blob:"),
              "CSP should allow blob: URIs for web workers"
+    end
+
+    test "CDN domains appear in correct CSP directives" do
+      conn =
+        :get
+        |> conn("/")
+        |> SecurityHeaders.call([])
+
+      [csp] = get_resp_header(conn, "content-security-policy")
+
+      # script-src must contain script CDN domains
+      assert csp =~ ~r/script-src[^;]*unpkg\.com/,
+             "unpkg.com must appear in script-src, not another directive"
+
+      assert csp =~ ~r/script-src[^;]*cdnjs\.cloudflare\.com/,
+             "cdnjs.cloudflare.com must appear in script-src, not another directive"
+
+      assert csp =~ ~r/script-src[^;]*cdn\.jsdelivr\.net/,
+             "cdn.jsdelivr.net must appear in script-src"
+
+      assert csp =~ ~r/script-src[^;]*d3js\.org/,
+             "d3js.org must appear in script-src, not another directive"
+
+      # style-src must contain font/style CDN domains
+      assert csp =~ ~r/style-src[^;]*fonts\.googleapis\.com/,
+             "fonts.googleapis.com must appear in style-src, not font-src or another directive"
+
+      # font-src must contain font hosting domains
+      assert csp =~ ~r/font-src[^;]*fonts\.gstatic\.com/,
+             "fonts.gstatic.com must appear in font-src, not style-src or script-src"
+
+      # fonts.gstatic.com must NOT appear in script-src (font host in script directive is a security issue)
+      refute csp =~ ~r/script-src[^;]*fonts\.gstatic\.com/,
+             "fonts.gstatic.com must NOT appear in script-src - font host in script directive is a security vulnerability"
+
+      # fonts.googleapis.com must NOT appear in script-src
+      refute csp =~ ~r/script-src[^;]*fonts\.googleapis\.com/,
+             "fonts.googleapis.com must NOT appear in script-src - style host in script directive is a security vulnerability"
+    end
+
+    test "connect-src directive includes WebSocket schemes" do
+      conn =
+        :get
+        |> conn("/")
+        |> SecurityHeaders.call([])
+
+      [csp] = get_resp_header(conn, "content-security-policy")
+
+      assert csp =~ ~r/connect-src[^;]*\bws:/,
+             "connect-src must include ws: for LiveView WebSocket connections"
+
+      assert csp =~ ~r/connect-src[^;]*\bwss:/,
+             "connect-src must include wss: for secure LiveView WebSocket connections"
+    end
+
+    test "CSP header injection resistance for malicious PHX_HOST values" do
+      original_host = System.get_env("PHX_HOST")
+
+      try do
+        # Attempt directive injection via semicolon
+        System.put_env("PHX_HOST", "evil.com; script-src *")
+        Application.delete_env(:prismatic_web, :csp_host_cache)
+
+        conn =
+          :get
+          |> conn("/")
+          |> SecurityHeaders.call([])
+
+        [csp] = get_resp_header(conn, "content-security-policy")
+
+        refute csp =~ "script-src *",
+               "CSP must resist semicolon-injection via PHX_HOST: 'script-src *' must not appear"
+
+        # Attempt newline injection
+        System.put_env("PHX_HOST", "evil.com\nX-Injected: header")
+        Application.delete_env(:prismatic_web, :csp_host_cache)
+
+        conn2 =
+          :get
+          |> conn("/")
+          |> SecurityHeaders.call([])
+
+        [csp2] = get_resp_header(conn2, "content-security-policy")
+
+        refute csp2 =~ "X-Injected",
+               "CSP must resist newline-injection via PHX_HOST: injected header name must not appear in CSP value"
+
+        # Attempt quote injection to break 'self' token
+        System.put_env("PHX_HOST", "evil.com' unsafe-inline '")
+        Application.delete_env(:prismatic_web, :csp_host_cache)
+
+        conn3 =
+          :get
+          |> conn("/")
+          |> SecurityHeaders.call([])
+
+        csp3_values = get_resp_header(conn3, "content-security-policy")
+
+        assert length(csp3_values) == 1,
+               "CSP must produce exactly one header value, not be split by injection"
+      after
+        if original_host do
+          System.put_env("PHX_HOST", original_host)
+        else
+          System.delete_env("PHX_HOST")
+        end
+
+        Application.delete_env(:prismatic_web, :csp_host_cache)
+      end
+    end
+
+    test "permissions-policy header contains all 8 required feature directives" do
+      conn =
+        :get
+        |> conn("/")
+        |> SecurityHeaders.call([])
+
+      pp_header = conn |> get_resp_header("permissions-policy") |> List.first()
+
+      assert pp_header, "permissions-policy header must be present"
+
+      required_features = [
+        "geolocation=()",
+        "microphone=()",
+        "camera=()",
+        "payment=()",
+        "usb=()",
+        "magnetometer=()",
+        "gyroscope=()",
+        "accelerometer=()"
+      ]
+
+      for feature <- required_features do
+        assert String.contains?(pp_header, feature),
+               "permissions-policy must include '#{feature}' - missing feature could grant unintended browser permissions"
+      end
+
+      # Verify exactly 8 feature directives (no extras, no missing)
+      feature_count =
+        pp_header
+        |> String.split(",")
+        |> Enum.map(&String.trim/1)
+        |> Enum.reject(&(&1 == ""))
+        |> length()
+
+      assert feature_count == 8,
+             "permissions-policy must have exactly 8 feature directives, got #{feature_count}: #{pp_header}"
+    end
+
+    test "CSP header value is a single line with no embedded newlines" do
+      conn =
+        :get
+        |> conn("/")
+        |> SecurityHeaders.call([])
+
+      [csp] = get_resp_header(conn, "content-security-policy")
+
+      refute String.contains?(csp, "\n"),
+             "CSP header value must not contain newline characters (\\n) - newlines can be used for header injection"
+
+      refute String.contains?(csp, "\r"),
+             "CSP header value must not contain carriage return characters (\\r) - CRLF injection risk"
+
+      # Sanity check that the full policy loaded and was not accidentally emptied
+      assert String.length(csp) > 100,
+             "CSP header value appears too short (#{String.length(csp)} chars) - policy may not have loaded correctly"
     end
   end
 end

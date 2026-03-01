@@ -70,8 +70,10 @@ defmodule PrismaticWeb.Plugs.SecurityHeaders do
   end
 
   defp csp_header do
-    # Use HTTPS URLs - CSP doesn't support protocol-relative URLs
-    host = System.get_env("PHX_HOST", "prismatic-reality.com")
+    # Use HTTPS URLs - CSP doesn't support protocol-relative URLs.
+    # Sanitize the host to prevent CSP directive injection via PHX_HOST.
+    raw_host = System.get_env("PHX_HOST", "prismatic-reality.com")
+    host = sanitize_csp_host(raw_host)
 
     """
     default-src 'self';
@@ -91,6 +93,33 @@ defmodule PrismaticWeb.Plugs.SecurityHeaders do
     |> String.replace("\n", " ")
     |> String.trim()
   end
+
+  # Sanitizes a PHX_HOST value for safe interpolation into CSP header values.
+  # Strips characters that would allow directive injection (semicolons, newlines,
+  # carriage returns, null bytes, quotes, spaces) and falls back to the default
+  # host when the result is not a valid hostname.
+  @spec sanitize_csp_host(String.t()) :: String.t()
+  defp sanitize_csp_host(host) do
+    sanitized =
+      host
+      |> String.replace(~r/[\s\n\r\t\0;'"<>\\]/, "")
+
+    if valid_hostname?(sanitized) do
+      sanitized
+    else
+      "prismatic-reality.com"
+    end
+  end
+
+  # Validates that a string looks like a safe hostname (optionally with a port).
+  # Accepts: labels of [a-z0-9-], separated by dots, optional :<port>.
+  # Rejects anything containing injection characters or not matching the pattern.
+  @spec valid_hostname?(String.t()) :: boolean()
+  defp valid_hostname?(host) when is_binary(host) and byte_size(host) > 0 do
+    host =~ ~r/\A[a-zA-Z0-9][a-zA-Z0-9\-\.]*[a-zA-Z0-9](:\d+)?\z/
+  end
+
+  defp valid_hostname?(_), do: false
 
   defp permissions_policy do
     Enum.join(

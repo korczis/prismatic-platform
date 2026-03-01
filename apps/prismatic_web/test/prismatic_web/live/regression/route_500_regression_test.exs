@@ -400,7 +400,7 @@ defmodule PrismaticWeb.Live.Regression.Route500RegressionTest do
 
   @previously_crashing_routes [
     "/mycelial/dashboard",
-    "/admin/database-performance",
+    "/hub/database/performance",
     "/routes/diagnostics",
     "/dashboard",
     "/sdk/playground",

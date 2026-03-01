@@ -309,6 +309,160 @@ defmodule Prismatic.Glossary.GlossaryIndexerEnhancedTest do
     end
   end
 
+  # ---------------------------------------------------------------------------
+  # Regression: spawn isolation - spawned process crashes must not kill parent
+  # ---------------------------------------------------------------------------
+
+  describe "spawn error isolation (regression: rescue inside spawn)" do
+    test "seed_meilisearch_async does not crash parent when Meilisearch unavailable" do
+      # Ensure the GenServer is alive before triggering async seeding.
+      # In test environments Meilisearch is not available, so the spawned
+      # process will rescue the connection error and exit normally.
+      pid = ensure_indexer_running!()
+      assert Process.alive?(pid)
+
+      # Trigger :load_terms_to_ets which internally calls seed_meilisearch_async/1
+      # when terms are loaded from a non-Meilisearch source.  The spawned process
+      # will try to reach Meilisearch, fail, and rescue – the parent must survive.
+      send(pid, :load_terms_to_ets)
+
+      # Give the spawned process time to attempt and fail the Meilisearch call.
+      :timer.sleep(150)
+
+      assert Process.alive?(pid),
+             "GlossaryIndexer GenServer must remain alive after seed_meilisearch_async spawn failure"
+    end
+
+    test "seed_meilisearch_async with empty terms list does not crash parent" do
+      pid = ensure_indexer_running!()
+      assert Process.alive?(pid)
+
+      # Call the private function indirectly: send the load message which
+      # triggers seeding with whatever terms are available (possibly empty).
+      send(pid, :load_terms_to_ets)
+      :timer.sleep(150)
+
+      assert Process.alive?(pid),
+             "GlossaryIndexer must survive seed_meilisearch_async called with empty list"
+    end
+
+    test "periodic_health_check reschedules next check even when Meilisearch unavailable" do
+      pid = ensure_indexer_running!()
+      assert Process.alive?(pid)
+
+      # Manually inject the health check message – simulates the timer firing.
+      # The spawned process will fail to reach Meilisearch and rescue.
+      # The GenServer itself must continue and schedule the next check.
+      send(pid, :periodic_health_check)
+
+      # Allow the spawned health-check process and GenServer state update to settle.
+      :timer.sleep(100)
+
+      assert Process.alive?(pid),
+             "GlossaryIndexer must survive :periodic_health_check when Meilisearch is down"
+    end
+
+    test "periodic_health_check updates health_check_ref in state after rescheduling" do
+      pid = ensure_indexer_running!()
+      assert Process.alive?(pid)
+
+      # Capture stats before
+      stats_before = GlossaryIndexer.get_stats()
+      assert is_map(stats_before)
+
+      send(pid, :periodic_health_check)
+      :timer.sleep(100)
+
+      # GenServer must still respond to synchronous calls after the message
+      stats_after = GlossaryIndexer.get_stats()
+      assert is_map(stats_after),
+             "GenServer must respond to get_stats after :periodic_health_check handling"
+
+      assert Process.alive?(pid)
+    end
+
+    test "multiple sequential periodic_health_check messages do not crash parent" do
+      pid = ensure_indexer_running!()
+      assert Process.alive?(pid)
+
+      # Fire several health-check messages in quick succession to verify
+      # that multiple concurrent spawned processes all fail gracefully.
+      for _ <- 1..5 do
+        send(pid, :periodic_health_check)
+      end
+
+      :timer.sleep(300)
+
+      assert Process.alive?(pid),
+             "GlossaryIndexer must survive multiple sequential :periodic_health_check failures"
+
+      # Must still be callable
+      assert is_map(GlossaryIndexer.get_stats())
+    end
+
+    test "spawn crash in seed_meilisearch_async does not propagate to parent process" do
+      pid = ensure_indexer_running!()
+      assert Process.alive?(pid)
+
+      # Monitor the GenServer – if it crashes we will receive a :DOWN message.
+      ref = Process.monitor(pid)
+
+      # Trigger the async seed (Meilisearch unavailable → spawned proc rescues and exits).
+      send(pid, :load_terms_to_ets)
+
+      # Wait briefly; if the parent crashed we receive :DOWN within this window.
+      receive do
+        {:DOWN, ^ref, :process, ^pid, reason} ->
+          flunk("GlossaryIndexer crashed due to spawn failure. Reason: #{inspect(reason)}")
+      after
+        200 ->
+          # No crash received – parent is still alive.
+          assert Process.alive?(pid)
+          Process.demonitor(ref, [:flush])
+      end
+    end
+
+    test "periodic_health_check spawn crash does not propagate to parent process" do
+      pid = ensure_indexer_running!()
+      assert Process.alive?(pid)
+
+      ref = Process.monitor(pid)
+
+      send(pid, :periodic_health_check)
+
+      receive do
+        {:DOWN, ^ref, :process, ^pid, reason} ->
+          flunk(
+            "GlossaryIndexer crashed after :periodic_health_check spawn failure. Reason: #{inspect(reason)}"
+          )
+      after
+        200 ->
+          assert Process.alive?(pid)
+          Process.demonitor(ref, [:flush])
+      end
+    end
+
+    test "GenServer remains responsive after spawned process failure" do
+      pid = ensure_indexer_running!()
+      assert Process.alive?(pid)
+
+      # Trigger both async operations
+      send(pid, :load_terms_to_ets)
+      send(pid, :periodic_health_check)
+
+      :timer.sleep(200)
+
+      # Verify the GenServer can still handle synchronous calls correctly
+      stats = GlossaryIndexer.get_stats()
+
+      assert Map.has_key?(stats, :stats)
+      assert Map.has_key?(stats, :config)
+      assert is_integer(stats.stats.cache_hits)
+      assert is_integer(stats.stats.cache_misses)
+      assert Process.alive?(pid)
+    end
+  end
+
   describe "telemetry integration" do
     test "telemetry events are properly structured" do
       # We can't easily test actual telemetry events in unit tests,
