@@ -290,23 +290,25 @@ defmodule PrismaticWeb.Admin.DatabasePerformanceLive do
   end
 
   defp format_duration(milliseconds) when is_number(milliseconds) do
+    ms = milliseconds / 1.0
+
     cond do
-      milliseconds < 1000 -> "#{:erlang.float_to_binary(milliseconds, decimals: 1)}ms"
-      milliseconds < 60_000 -> "#{:erlang.float_to_binary(milliseconds / 1000, decimals: 2)}s"
-      true -> "#{:erlang.float_to_binary(milliseconds / 60_000, decimals: 1)}m"
+      ms < 1000 -> "#{:erlang.float_to_binary(ms, decimals: 1)}ms"
+      ms < 60_000 -> "#{:erlang.float_to_binary(ms / 1000, decimals: 2)}s"
+      true -> "#{:erlang.float_to_binary(ms / 60_000, decimals: 1)}m"
     end
   end
 
   defp format_duration(_), do: "N/A"
 
   defp format_percentage(value) when is_number(value) do
-    "#{:erlang.float_to_binary(value * 100, decimals: 1)}%"
+    "#{:erlang.float_to_binary(value * 1.0 * 100, decimals: 1)}%"
   end
 
   defp format_percentage(_), do: "0.0%"
 
   defp format_number(value) when is_number(value) do
-    value
+    (value / 1.0)
     |> :erlang.float_to_binary(decimals: 0)
     |> String.replace(~r/(\d)(?=(\d{3})+(?!\d))/, "\\1,")
   end
