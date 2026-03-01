@@ -205,6 +205,7 @@ defmodule LLM.MCPIntegration do
         json: request,
         receive_timeout: get_timeout(node),
         retry: :transient,
+        retry_log_level: :debug,
         max_retries: get_max_retries(node)
       )
 

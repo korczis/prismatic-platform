@@ -75,6 +75,7 @@ defmodule Prismatic.MCP.Client.Worker do
         pool_timeout: @default_timeout,
         receive_timeout: @default_timeout,
         retry: :transient,
+        retry_log_level: :debug,
         max_retries: @max_retries,
         headers: [
           {"content-type", "application/json"},

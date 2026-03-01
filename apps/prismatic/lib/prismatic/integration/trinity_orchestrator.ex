@@ -385,7 +385,7 @@ defmodule Prismatic.Integration.TrinityOrchestrator do
   end
 
   defp do_coordinate_all(opts, state) do
-    Logger.info("[Trinity Orchestrator] Coordinating all subsystems...")
+    Logger.debug("[Trinity Orchestrator] Coordinating all subsystems...")
 
     coordination_start = DateTime.utc_now() |> DateTime.truncate(:second)
 

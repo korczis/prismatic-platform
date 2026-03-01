@@ -392,6 +392,7 @@ defmodule Prismatic.Embeddings.Client do
            json: %{input: text},
            receive_timeout: timeout,
            retry: :transient,
+           retry_log_level: :debug,
            max_retries: config.max_retries
          ) do
       {:ok, %{status: 200, body: body}} ->
@@ -415,6 +416,7 @@ defmodule Prismatic.Embeddings.Client do
            json: %{inputs: texts},
            receive_timeout: timeout,
            retry: :transient,
+           retry_log_level: :debug,
            max_retries: config.max_retries
          ) do
       {:ok, %{status: 200, body: body}} ->

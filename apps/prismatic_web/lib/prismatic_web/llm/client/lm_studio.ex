@@ -341,6 +341,7 @@ defmodule PrismaticWeb.LLM.Client.LMStudio do
       connect_options: [timeout: @connection_timeout],
       receive_timeout: timeout,
       retry: :transient,
+      retry_log_level: :debug,
       max_retries: 3,
       retry_delay: fn attempt -> round(100 * :math.pow(2, attempt)) end
     )

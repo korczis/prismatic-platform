@@ -371,7 +371,7 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
 
     scan_duration = System.monotonic_time(:millisecond) - scan_start
 
-    PrismaticTelemetry.info("Security scan completed", %{
+    PrismaticTelemetry.debug("Security scan completed", %{
       duration_ms: scan_duration,
       threats_detected: length(Map.get(security_results.threat_analysis, :threats, [])),
       vulnerabilities: length(Map.get(security_results.vulnerability_scan, :vulnerabilities, [])),

@@ -481,7 +481,7 @@ defmodule PrismaticTelemetry.SecurityMonitor do
       scan_duration_ms: scan_duration
     })
 
-    PrismaticTelemetry.info("Vulnerability scan completed", %{
+    PrismaticTelemetry.debug("Vulnerability scan completed", %{
       scan_duration_ms: scan_duration,
       vulnerabilities_found: length(all_vulnerabilities),
       critical_vulnerabilities: length(Enum.filter(all_vulnerabilities, & &1.severity == :critical))
@@ -679,7 +679,7 @@ defmodule PrismaticTelemetry.SecurityMonitor do
       detection_duration_ms: detection_duration
     })
 
-    PrismaticTelemetry.info("Intrusion detection completed", %{
+    PrismaticTelemetry.debug("Intrusion detection completed", %{
       detection_duration_ms: detection_duration,
       intrusions_detected: length(scored_detections),
       high_confidence: length(Enum.filter(scored_detections, & &1.confidence > 0.8))
@@ -750,7 +750,7 @@ defmodule PrismaticTelemetry.SecurityMonitor do
       check_duration_ms: check_duration
     })
 
-    PrismaticTelemetry.info("Compliance check completed", %{
+    PrismaticTelemetry.debug("Compliance check completed", %{
       check_duration_ms: check_duration,
       overall_compliance: overall_compliance,
       compliance_gaps: length(compliance_gaps)

@@ -435,6 +435,7 @@ defmodule Prismatic.MCP.ServerHealthMonitor do
     # For external servers, we just verify they're back online
     case Req.get(server_state.url <> "/health",
            retry: [max_retries: 3, retry_delay: fn n -> n * 1_000 end],
+           retry_log_level: :debug,
            receive_timeout: 10_000
          ) do
       {:ok, %Req.Response{status: status}} when status in 200..299 ->
