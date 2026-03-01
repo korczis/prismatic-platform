@@ -104,11 +104,13 @@ defmodule PrismaticSDK.MixProject do
   defp package do
     [
       name: "prismatic_sdk",
-      licenses: ["GHL"],
+      licenses: ["MIT"],
       links: %{
         "GitHub" => @source_url,
-        "Documentation" => "https://hexdocs.pm/prismatic_sdk"
+        "Documentation" => "https://hexdocs.pm/prismatic_sdk",
+        "Changelog" => "#{@source_url}/blob/main/CHANGELOG.md"
       },
+      maintainers: ["Tomas Korcak"],
       files: ~w[
         lib
         guides
@@ -116,6 +118,7 @@ defmodule PrismaticSDK.MixProject do
         mix.exs
         README.md
         CHANGELOG.md
+        LICENSE
       ]
     ]
   end
