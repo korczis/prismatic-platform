@@ -13,7 +13,22 @@ defmodule PrismaticWeb.Plugs.PerformanceMonitor do
   require Logger
 
   @impl true
-  def init(opts), do: opts
+  def init(opts) do
+    # Create ETS table at init time instead of checking on every request
+    ensure_metrics_table()
+    opts
+  end
+
+  defp ensure_metrics_table do
+    case :ets.whereis(:performance_metrics) do
+      :undefined ->
+        :ets.new(:performance_metrics, [:public, :named_table, {:write_concurrency, true}])
+        initialize_metrics()
+
+      _table ->
+        :ok
+    end
+  end
 
   @spec call(term(), term()) :: term()
   @impl true
@@ -64,16 +79,7 @@ defmodule PrismaticWeb.Plugs.PerformanceMonitor do
   end
 
   defp update_realtime_metrics(conn, duration) do
-    # Update performance counters in ETS
-    case :ets.whereis(:performance_metrics) do
-      :undefined ->
-        :ets.new(:performance_metrics, [:public, :named_table, {:write_concurrency, true}])
-        initialize_metrics()
-
-      _table ->
-        :ok
-    end
-
+    # ETS table is created at init time - just update metrics
     # Increment request counter
     :ets.update_counter(:performance_metrics, :total_requests, 1, {:total_requests, 0})
 

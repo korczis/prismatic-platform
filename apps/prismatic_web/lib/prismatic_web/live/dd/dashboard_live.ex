@@ -15,11 +15,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    # Ensure PrismaticDd is started
-    case Application.ensure_all_started(:prismatic_dd) do
-      {:ok, _} -> :ok
-      {:error, _} -> :ok
-    end
+    # PrismaticDd is started via supervision tree - no need for ensure_all_started
 
     socket =
       socket
@@ -34,39 +30,24 @@ defmodule PrismaticWeb.DD.DashboardLive do
     entities = PrismaticDd.list_entities()
     relationships = PrismaticDd.list_relationships()
 
-    entity_type_counts = %{
-      person: Enum.count(entities, &(&1.type == :person)),
-      company: Enum.count(entities, &(&1.type == :company)),
-      domain: Enum.count(entities, &(&1.type == :domain)),
-      asset: Enum.count(entities, &(&1.type == :asset)),
-      document: Enum.count(entities, &(&1.type == :document))
-    }
+    # Single-pass frequency counting instead of N separate Enum.count calls
+    entity_type_counts = Enum.frequencies_by(entities, & &1.type)
+    risk_counts = Enum.frequencies_by(cases, & &1.risk_level)
+    status_counts = Enum.frequencies_by(cases, & &1.status)
 
-    risk_counts = %{
-      unknown: Enum.count(cases, &(&1.risk_level == :unknown)),
-      low: Enum.count(cases, &(&1.risk_level == :low)),
-      medium: Enum.count(cases, &(&1.risk_level == :medium)),
-      high: Enum.count(cases, &(&1.risk_level == :high)),
-      critical: Enum.count(cases, &(&1.risk_level == :critical))
-    }
-
-    status_counts = %{
-      draft: Enum.count(cases, &(&1.status == :draft)),
-      active: Enum.count(cases, &(&1.status == :active)),
-      review: Enum.count(cases, &(&1.status == :review)),
-      closed: Enum.count(cases, &(&1.status == :closed))
-    }
+    # Only assign recent items for template rendering, not full collections
+    recent_cases = cases |> Enum.sort_by(& &1.updated_at, {:desc, DateTime}) |> Enum.take(5)
+    recent_entities = entities |> Enum.sort_by(& &1.updated_at, {:desc, DateTime}) |> Enum.take(5)
 
     socket
-    |> assign(:cases, cases)
-    |> assign(:entities, entities)
-    |> assign(:relationships, relationships)
+    |> assign(:cases, recent_cases)
+    |> assign(:entities, recent_entities)
     |> assign(:stats, %{
       total_cases: length(cases),
-      active_cases: Enum.count(cases, &(&1.status == :active)),
+      active_cases: Map.get(status_counts, :active, 0),
       total_entities: length(entities),
-      persons: Enum.count(entities, &(&1.type == :person)),
-      companies: Enum.count(entities, &(&1.type == :company)),
+      persons: Map.get(entity_type_counts, :person, 0),
+      companies: Map.get(entity_type_counts, :company, 0),
       total_relationships: length(relationships)
     })
     |> assign(:entity_type_counts, entity_type_counts)

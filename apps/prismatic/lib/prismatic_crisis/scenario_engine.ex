@@ -26,8 +26,9 @@ defmodule PrismaticCrisis.ScenarioEngine do
 
   @ets_table :crisis_scenarios
 
-  @scenario_configs %{
-    hostage_negotiation: %{
+  defp scenario_configs do
+    %{
+      hostage_negotiation: %{
       time_limit: 300,
       total_steps: 5,
       briefing:
@@ -1214,7 +1215,7 @@ defmodule PrismaticCrisis.ScenarioEngine do
         }
       }
     }
-  }
+  end
 
   @doc """
   Starts a new scenario simulation for a given user.
@@ -1234,7 +1235,7 @@ defmodule PrismaticCrisis.ScenarioEngine do
   def start_scenario(scenario_type, user_id) do
     ensure_ets_table()
 
-    case Map.get(@scenario_configs, scenario_type) do
+    case Map.get(scenario_configs(), scenario_type) do
       nil ->
         {:error, :unknown_scenario}
 
@@ -1305,6 +1306,29 @@ defmodule PrismaticCrisis.ScenarioEngine do
   end
 
   @doc """
+  Returns context-specific options for a given scenario type and step.
+
+  Looks up the scenario configuration and retrieves the options for the
+  specified step. This provides the decision tree options independent of
+  an active simulation.
+
+  ## Parameters
+    - `scenario_type` - Atom identifying the scenario type
+    - `step` - Positive integer step number
+
+  ## Returns
+    - List of option maps for the given step
+    - Empty list if scenario type or step is not found
+  """
+  @spec get_options(atom(), pos_integer()) :: [map()]
+  def get_options(scenario_type, step) do
+    case Map.get(scenario_configs(), scenario_type) do
+      nil -> []
+      config -> get_step_options(config.steps, step)
+    end
+  end
+
+  @doc """
   Cleans up a simulation's ETS state.
 
   Removes the simulation record from the ETS table. Safe to call multiple times
@@ -1336,7 +1360,7 @@ defmodule PrismaticCrisis.ScenarioEngine do
       option ->
         consequence = option.consequence
         next_step = simulation.current_step + 1
-        config = Map.fetch!(@scenario_configs, simulation.scenario_type)
+        config = Map.fetch!(scenario_configs(), simulation.scenario_type)
         completed = next_step > config.total_steps
 
         trust_delta = Map.get(consequence, :trust_delta, 0)

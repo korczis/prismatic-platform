@@ -436,10 +436,10 @@ function initializeDrawers() {
   };
 }
 
-// Initialize drawers on page load
-document.addEventListener('DOMContentLoaded', initializeDrawers);
-
-// Re-initialize after LiveView updates
+// Do NOT initialize drawers on DOMContentLoaded - Flowbite (imported at top)
+// already auto-initializes all data-drawer-toggle elements. Adding a second
+// handler causes double-toggle: click opens then immediately closes the drawer.
+// Only re-initialize after LiveView DOM patches when Flowbite listeners are lost.
 window.addEventListener('phx:page-loading-stop', () => {
   setTimeout(initializeDrawers, 50);
 });
@@ -470,7 +470,8 @@ function initializeCollapses() {
 
     button.addEventListener('click', (e) => {
       e.preventDefault();
-      e.stopPropagation();
+      // Do not stopPropagation - it blocks Alpine.js @click.outside handlers
+      // and Flowbite's delegation-based event handling
 
       if (target.classList.contains('hidden')) {
         target.classList.remove('hidden');
@@ -485,10 +486,10 @@ function initializeCollapses() {
   });
 }
 
-// Initialize collapses on page load
-document.addEventListener('DOMContentLoaded', initializeCollapses);
-
-// Re-initialize after LiveView updates (critical for sidebar submenu toggles)
+// Do NOT initialize collapses on DOMContentLoaded - Flowbite (imported at top)
+// already auto-initializes all data-collapse-toggle elements. Adding a second
+// handler causes double-toggle: click expands then immediately collapses the submenu.
+// Only re-initialize after LiveView DOM patches when Flowbite listeners are lost.
 window.addEventListener('phx:page-loading-stop', () => {
   setTimeout(initializeCollapses, 50);
 });

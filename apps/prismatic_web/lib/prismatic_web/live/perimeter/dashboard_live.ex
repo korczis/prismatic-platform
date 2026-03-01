@@ -41,10 +41,6 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
 
   @impl true
   def mount(_params, session, socket) do
-    if connected?(socket) do
-      :timer.send_interval(@update_interval, self(), :refresh_dashboard)
-    end
-
     tenant_id = get_tenant_id(session)
 
     socket =
@@ -52,7 +48,13 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
       |> assign_page_metadata()
       |> assign(:tenant_id, tenant_id)
       |> assign(:loading, true)
-      |> load_dashboard_data(tenant_id)
+      |> assign_default_dashboard_data()
+
+    if connected?(socket) do
+      # Defer expensive data loading to after initial render
+      send(self(), {:load_dashboard, tenant_id})
+      :timer.send_interval(@update_interval, self(), :refresh_dashboard)
+    end
 
     {:ok, socket}
   end
@@ -113,6 +115,12 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
   end
 
   @impl true
+  def handle_info({:load_dashboard, tenant_id}, socket) do
+    socket = load_dashboard_data(socket, tenant_id)
+    {:noreply, socket}
+  end
+
+  @impl true
   def handle_info(:refresh_dashboard, socket) do
     socket = load_dashboard_data(socket, socket.assigns.tenant_id)
     {:noreply, socket}
@@ -122,8 +130,18 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
   # Data Loading
   # ============================================================================
 
+  defp assign_default_dashboard_data(socket) do
+    socket
+    |> assign(:metrics, build_metrics_from_backend(nil))
+    |> assign(:security_rating, nil)
+    |> assign(:recent_discoveries, [])
+    |> assign(:compliance_status, nil)
+    |> assign(:risk_trend, [])
+    |> assign(:last_update, DateTime.utc_now())
+  end
+
   defp load_dashboard_data(socket, tenant_id) do
-    # Ensure tenant has sample data before loading dashboard
+    # Ensure tenant has sample data (only once, not on every refresh)
     PrismaticPerimeter.ensure_tenant_data(tenant_id)
 
     # Load all dashboard data - use real data where available, mock otherwise

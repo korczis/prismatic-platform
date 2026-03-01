@@ -32,40 +32,42 @@ defmodule PrismaticWeb.Plugs.SecurityHeaders do
   import Plug.Conn
 
   @impl true
-  def init(opts), do: opts
+  def init(opts) do
+    # Pre-compute static headers at init time instead of per-request
+    config = Application.get_env(:prismatic_web, :security, [])
+
+    Keyword.merge(opts,
+      csp_header: if(Keyword.get(config, :csp_enabled, true), do: csp_header(), else: nil),
+      hsts_header: build_hsts_header(config),
+      permissions_policy: permissions_policy()
+    )
+  end
 
   @spec call(term(), term()) :: term()
   @impl true
-  def call(conn, _opts) do
-    config = Application.get_env(:prismatic_web, :security, [])
-
+  def call(conn, opts) do
     conn
-    |> maybe_add_csp(config)
-    |> maybe_add_hsts(config)
+    |> maybe_put_header("content-security-policy", opts[:csp_header])
+    |> maybe_put_header("strict-transport-security", opts[:hsts_header])
     |> put_resp_header("x-frame-options", "SAMEORIGIN")
     |> put_resp_header("x-content-type-options", "nosniff")
     |> put_resp_header("x-xss-protection", "1; mode=block")
     |> put_resp_header("referrer-policy", "strict-origin-when-cross-origin")
-    |> put_resp_header("permissions-policy", permissions_policy())
+    |> put_resp_header("permissions-policy", opts[:permissions_policy])
   end
 
-  defp maybe_add_csp(conn, config) do
-    if Keyword.get(config, :csp_enabled, true) do
-      put_resp_header(conn, "content-security-policy", csp_header())
-    else
-      conn
-    end
-  end
+  defp maybe_put_header(conn, _name, nil), do: conn
+  defp maybe_put_header(conn, name, value), do: put_resp_header(conn, name, value)
 
-  defp maybe_add_hsts(conn, config) do
+  defp build_hsts_header(config) do
     env = System.get_env("MIX_ENV") || "dev"
     force_ssl = Keyword.get(config, :force_ssl, env != "dev")
 
     if force_ssl do
       max_age = Keyword.get(config, :hsts_max_age, 31_536_000)
-      put_resp_header(conn, "strict-transport-security", "max-age=#{max_age}; includeSubDomains")
+      "max-age=#{max_age}; includeSubDomains"
     else
-      conn
+      nil
     end
   end
 

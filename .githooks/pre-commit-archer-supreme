@@ -1,0 +1,112 @@
+#!/bin/bash
+set -euo pipefail
+
+# Pre-commit hook: ARCHER SUPREME Anti-Shortcut Enforcement
+# Authority: COSMIC CLEARANCE
+# This hook prevents ANY shortcuts from entering the codebase
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+BOLD='\033[1m'
+NC='\033[0m' # No Color
+
+echo -e "${BLUE}🏹 ARCHER SUPREME: Anti-Shortcut Enforcement${NC}"
+echo -e "${BLUE}Authority: COSMIC CLEARANCE${NC}"
+
+VIOLATIONS=0
+
+# Phase 7: Shortcut Detection
+echo -e "\n${BOLD}Phase 7: Scanning for forbidden shortcuts...${NC}"
+
+# Check for TODO/FIXME/XXX in lib/ code
+echo -e "${BLUE}  Checking for TODO/FIXME/XXX markers...${NC}"
+if git diff --cached --name-only | grep "^lib/.*\.ex$" | xargs grep -l -E "(TODO|FIXME|XXX|HACK|WORKAROUND)" 2>/dev/null; then
+    echo -e "${RED}❌ ARCHER SUPREME VIOLATION: TODO/FIXME/XXX markers detected in lib/!${NC}"
+    echo -e "${YELLOW}   These must be resolved before commit.${NC}"
+    VIOLATIONS=$((VIOLATIONS + 1))
+fi
+
+# Check for not implemented patterns
+echo -e "${BLUE}  Checking for 'not implemented' patterns...${NC}"
+if git diff --cached --name-only | grep "^lib/.*\.ex$" | xargs grep -l -E "raise.*[\"']not.*(implemented|supported)[\"']" 2>/dev/null; then
+    echo -e "${RED}❌ ARCHER SUPREME VIOLATION: 'not implemented' patterns detected!${NC}"
+    echo -e "${YELLOW}   All functions must be fully implemented.${NC}"
+    VIOLATIONS=$((VIOLATIONS + 1))
+fi
+
+# Check for placeholder/stub patterns
+echo -e "${BLUE}  Checking for placeholder/stub patterns...${NC}"
+if git diff --cached --name-only | grep "^lib/.*\.ex$" | xargs grep -l -E "(\bplaceholder\b|\bstub\b|\bmock\b|\bnaive\b|\btemporary\b)" 2>/dev/null; then
+    echo -e "${RED}❌ ARCHER SUPREME VIOLATION: Placeholder/stub patterns detected!${NC}"
+    echo -e "${YELLOW}   All implementations must be complete.${NC}"
+    VIOLATIONS=$((VIOLATIONS + 1))
+fi
+
+# Check for hardcoded values (excluding config/test)
+echo -e "${BLUE}  Checking for hardcoded values...${NC}"
+if git diff --cached --name-only | grep "^lib/.*\.ex$" | xargs grep -l -E "(localhost|127\.0\.0\.1)" 2>/dev/null | grep -v -E "(config|test)"; then
+    echo -e "${RED}❌ ARCHER SUPREME VIOLATION: Hardcoded localhost/IPs detected!${NC}"
+    echo -e "${YELLOW}   Use Application.get_env or System.get_env instead.${NC}"
+    VIOLATIONS=$((VIOLATIONS + 1))
+fi
+
+# Check for "quick and dirty" patterns
+echo -e "${BLUE}  Checking for 'quick and dirty' patterns...${NC}"
+if git diff --cached --name-only | grep "^lib/.*\.ex$" | xargs grep -l -E "(quick.*dirty|temporary.*fix|hack)" 2>/dev/null; then
+    echo -e "${RED}❌ ARCHER SUPREME VIOLATION: 'Quick and dirty' patterns detected!${NC}"
+    echo -e "${YELLOW}   All code must be production-ready.${NC}"
+    VIOLATIONS=$((VIOLATIONS + 1))
+fi
+
+# Check for Mox.defmock in lib/
+echo -e "${BLUE}  Checking for mocks in lib/ code...${NC}"
+if git diff --cached --name-only | grep "^lib/.*\.ex$" | xargs grep -l "Mox\.defmock" 2>/dev/null; then
+    echo -e "${RED}❌ ARCHER SUPREME VIOLATION: Mocks detected in lib/ code!${NC}"
+    echo -e "${YELLOW}   Mocks are forbidden in production code.${NC}"
+    VIOLATIONS=$((VIOLATIONS + 1))
+fi
+
+# Special patterns check
+echo -e "${BLUE}  Checking for other forbidden patterns...${NC}"
+FORBIDDEN_PATTERNS=(
+    "# PLACEHOLDER"
+    "# STUB"
+    "# MOCK"
+    "# WORKAROUND"
+    "# TODO:"
+    "# FIXME:"
+    "# XXX:"
+    "hardcoded"
+    "hard-coded"
+    "hard coded"
+)
+
+for pattern in "${FORBIDDEN_PATTERNS[@]}"; do
+    if git diff --cached --name-only | grep "^lib/.*\.ex$" | xargs grep -l -i "$pattern" 2>/dev/null; then
+        echo -e "${RED}❌ ARCHER SUPREME VIOLATION: Pattern '$pattern' detected!${NC}"
+        VIOLATIONS=$((VIOLATIONS + 1))
+    fi
+done
+
+# Summary
+if [ $VIOLATIONS -eq 0 ]; then
+    echo -e "\n${GREEN}✅ ARCHER SUPREME: No shortcuts detected${NC}"
+    echo -e "${GREEN}✅ All code meets production standards${NC}"
+    echo -e "${GREEN}✅ Commit approved${NC}"
+    exit 0
+else
+    echo -e "\n${RED}❌ ARCHER SUPREME ENFORCEMENT FAILED${NC}"
+    echo -e "${RED}Total violations: $VIOLATIONS${NC}"
+    echo -e "\n${YELLOW}🛠️ To fix violations:${NC}"
+    echo -e "${YELLOW}  1. Remove or replace all forbidden patterns${NC}"
+    echo -e "${YELLOW}  2. Implement complete functionality (no stubs/placeholders)${NC}"
+    echo -e "${YELLOW}  3. Use Application.get_env/System.get_env for configuration${NC}"
+    echo -e "${YELLOW}  4. Ensure all code is production-ready${NC}"
+    echo -e "\n${YELLOW}💡 For automated scanning: mix archer.scan_shortcuts${NC}"
+    echo -e "${YELLOW}💡 For compliance check: mix archer.compliance_check${NC}"
+    echo -e "\n${BOLD}${RED}ARCHER SUPREME AUTHORITY: COSMIC CLEARANCE${NC}"
+    echo -e "${BOLD}${RED}NO SHORTCUTS ALLOWED UNDER ANY CIRCUMSTANCES${NC}"
+    exit 1
+fi

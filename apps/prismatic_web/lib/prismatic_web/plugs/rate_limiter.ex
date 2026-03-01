@@ -21,6 +21,9 @@ defmodule PrismaticWeb.Plugs.RateLimiter do
 
   @impl true
   def init(opts) do
+    # Create ETS table at init time instead of checking on every request
+    ensure_rate_limit_table()
+
     %{
       rate_limit: Keyword.get(opts, :rate_limit, @default_rate_limit),
       window_size: Keyword.get(opts, :window_size, @default_window_size),

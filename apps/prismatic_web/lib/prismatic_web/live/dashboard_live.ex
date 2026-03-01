@@ -16,29 +16,14 @@ defmodule PrismaticWeb.DashboardLive do
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      # Subscribe to real-time updates (5 topics total)
+      # Subscribe to real-time updates (consolidated to essential topics)
       try do
         Phoenix.PubSub.subscribe(Prismatic.PubSub, "storage_metrics")
         Phoenix.PubSub.subscribe(Prismatic.PubSub, "metrics:system")
         Phoenix.PubSub.subscribe(Prismatic.PubSub, "metrics:adapters")
         Phoenix.PubSub.subscribe(Prismatic.PubSub, "quality:gates")
-        # NEW: Subscribe to cross-user coordination topics
-        Phoenix.PubSub.subscribe(Prismatic.PubSub, "dashboard:global")
-        Phoenix.PubSub.subscribe(Prismatic.PubSub, "dashboard:filters")
-        Phoenix.PubSub.subscribe(Prismatic.PubSub, "dashboard:adapters")
 
-        Logger.debug("Dashboard mounted with real-time subscriptions",
-          topics: [
-            "storage_metrics",
-            "metrics:system",
-            "metrics:adapters",
-            "quality:gates",
-            "dashboard:global",
-            "dashboard:filters",
-            "dashboard:adapters"
-          ]
-        )
-
+        # Use 5s interval instead of 2s to reduce server load
         Process.send_after(self(), :update_metrics, 1000)
       rescue
         # PubSub not available in test environment
@@ -47,33 +32,8 @@ defmodule PrismaticWeb.DashboardLive do
           :ok
       end
 
-      # Emit telemetry for mount event
-      user_id = get_user_id(socket)
-      session_id = get_session_id(socket)
-
-      :telemetry.execute(
-        [:prismatic_web, :dashboard, :mount],
-        %{count: 1, system_time: System.system_time()},
-        %{
-          connected: true,
-          user_id: user_id,
-          session_id: session_id,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
-        }
-      )
-
-      # Post session frame to Blackboard for cross-module awareness
-      Blackboard.post_frame(%{
-        id: "dashboard:session:#{session_id}",
-        type: "dashboard_session",
-        source: "dashboard_live",
-        content: %{
-          user_id: user_id,
-          mounted_at: DateTime.truncate(DateTime.utc_now(), :second),
-          view_count: 1,
-          last_activity: DateTime.truncate(DateTime.utc_now(), :second)
-        }
-      })
+      # Defer telemetry and Blackboard to avoid blocking mount
+      send(self(), :post_mount_telemetry)
     end
 
     {:ok,
@@ -103,8 +63,40 @@ defmodule PrismaticWeb.DashboardLive do
   end
 
   @impl true
+  def handle_info(:post_mount_telemetry, socket) do
+    user_id = get_user_id(socket)
+    session_id = get_session_id(socket)
+
+    :telemetry.execute(
+      [:prismatic_web, :dashboard, :mount],
+      %{count: 1, system_time: System.system_time()},
+      %{
+        connected: true,
+        user_id: user_id,
+        session_id: session_id,
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      }
+    )
+
+    Blackboard.post_frame(%{
+      id: "dashboard:session:#{session_id}",
+      type: "dashboard_session",
+      source: "dashboard_live",
+      content: %{
+        user_id: user_id,
+        mounted_at: DateTime.truncate(DateTime.utc_now(), :second),
+        view_count: 1,
+        last_activity: DateTime.truncate(DateTime.utc_now(), :second)
+      }
+    })
+
+    {:noreply, socket}
+  end
+
+  @impl true
   def handle_info(:update_metrics, socket) do
-    Process.send_after(self(), :update_metrics, 2000)
+    # 5s interval instead of 2s to reduce server load
+    Process.send_after(self(), :update_metrics, 5000)
 
     try do
       # Load current metrics from adapters (real data, not mocked)

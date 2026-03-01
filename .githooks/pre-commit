@@ -292,6 +292,22 @@ else
 fi
 
 # =============================================================================
+# PHASE 6.5: ARCHER SUPREME ANTI-SHORTCUT ENFORCEMENT (COSMIC CLEARANCE)
+# =============================================================================
+echo -e "\n${YELLOW}🏹 PHASE 6.5: ARCHER SUPREME ANTI-SHORTCUT ENFORCEMENT${NC}"
+echo "────────────────────────────────────────────────"
+
+# Run ARCHER SUPREME anti-shortcut enforcement
+if [ -x "$SCRIPT_DIR/pre-commit-archer-supreme" ]; then
+    if "$SCRIPT_DIR/pre-commit-archer-supreme" 2>&1; then
+        check_result "ARCHER SUPREME" "PASS" "No shortcuts detected"
+    else
+        check_result "ARCHER SUPREME" "FAIL" "Shortcuts detected - COSMIC CLEARANCE violation"
+    fi
+else
+    check_result "ARCHER SUPREME" "SKIP" "Hook not found"
+fi
+
 # PHASE 7: SECURITY QUICK CHECK (Critical vulnerabilities only)
 # =============================================================================
 echo -e "\n${YELLOW}🔒 PHASE 7: SECURITY CHECK${NC}"
