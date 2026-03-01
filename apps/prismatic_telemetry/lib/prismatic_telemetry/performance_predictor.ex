@@ -523,7 +523,7 @@ defmodule PrismaticTelemetry.PerformancePredictor do
 
       # Emit alert if critical
       if prediction.alert_level == :critical do
-        PrismaticTelemetry.alert("Critical performance prediction", %{
+        PrismaticTelemetry.debug("Critical performance prediction", %{
           metric: metric,
           current_value: prediction.current_value,
           predicted_value: prediction.predicted_value,

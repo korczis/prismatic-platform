@@ -219,7 +219,7 @@ defmodule PrismaticKernel.Health.Monitor do
     start_time = System.monotonic_time(:millisecond)
     timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
 
-    Logger.info("Starting comprehensive health check")
+    Logger.debug("Starting comprehensive health check")
 
     # Emit telemetry event
     :telemetry.execute(

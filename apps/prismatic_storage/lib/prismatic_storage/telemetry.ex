@@ -444,7 +444,7 @@ defmodule PrismaticStorage.Telemetry do
       ) do
     require Logger
 
-    Logger.info("Storage operation completed",
+    Logger.debug("Storage operation completed",
       adapter: Map.get(metadata, :adapter, :unknown),
       operation: Map.get(metadata, :operation, :unknown),
       key: metadata |> Map.get(:key, :unknown) |> inspect(),

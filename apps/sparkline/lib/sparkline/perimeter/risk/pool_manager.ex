@@ -101,7 +101,7 @@ defmodule Sparkline.Perimeter.Risk.PoolManager do
     new_size = max(state.pool_size - 1, state.min_size)
 
     if new_size != state.pool_size do
-      Logger.info("Scaling down worker pool from #{state.pool_size} to #{new_size}")
+      Logger.debug("Scaling down worker pool from #{state.pool_size} to #{new_size}")
       Sparkline.Perimeter.Risk.WorkerPool.adjust_pool_size(new_size)
 
       %{

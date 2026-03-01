@@ -532,7 +532,7 @@ defmodule Prismatic.Agents.Mendel do
     end)
 
     if Enum.any?(changes) do
-      Logger.info("🧬 Mendel: Applied #{Enum.count(changes)} configuration changes")
+      Logger.debug("🧬 Mendel: Applied #{Enum.count(changes)} configuration changes")
       publish_config_change_event(changes)
     end
   end
@@ -692,7 +692,7 @@ defmodule Prismatic.Agents.Mendel do
     changes = if config_changed, do: "CONFIG UPDATED", else: "no changes"
     rollback = if rollback_occurred, do: " [ROLLBACK]", else: ""
 
-    Logger.info(
+    Logger.debug(
       "🧬 Mendel cycle ##{cycle_num}: fitness=#{Float.round(fitness, 3)}, #{changes}#{rollback}"
     )
 

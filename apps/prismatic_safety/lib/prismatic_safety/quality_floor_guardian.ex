@@ -526,7 +526,7 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     # Save quality DNA
     save_quality_dna(final_state)
 
-    Logger.info(
+    Logger.debug(
       "Quality check complete: Score=#{quality_result.score}, Level=#{enforcement_level}"
     )
 

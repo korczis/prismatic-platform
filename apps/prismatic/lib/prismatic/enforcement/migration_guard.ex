@@ -264,7 +264,7 @@ defmodule Prismatic.Enforcement.MigrationGuard do
 
       state.status == :pending and state.config.allow_pending_migrations ->
         # Just log - don't auto-migrate in production
-        Logger.info("[MigrationGuard] Pending migrations allowed - no action needed")
+        Logger.debug("[MigrationGuard] Pending migrations allowed - no action needed")
         {:ok, state}
 
       state.status == :failed and state.rollback_attempts < state.config.max_rollback_attempts ->

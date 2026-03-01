@@ -200,7 +200,7 @@ defmodule PrismaticTelemetry.PrometheusReporter do
 
     rescue
       error ->
-        PrismaticTelemetry.warning("Prometheus metrics export failed", %{
+        PrismaticTelemetry.debug("Prometheus metrics export failed", %{
           error: Exception.message(error),
           export_count: state.export_count
         })

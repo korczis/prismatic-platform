@@ -180,7 +180,7 @@ defmodule Prismatic.Enforcement.AbsoluteEnforcement do
 
   @impl GenServer
   def handle_call({:trigger_healing, domain}, _from, state) do
-    Logger.warning("[AbsoluteEnforcement] Triggering healing for domain: #{domain}")
+    Logger.debug("[AbsoluteEnforcement] Triggering healing for domain: #{domain}")
 
     case execute_healing(domain, state) do
       {:ok, result, new_state} ->
@@ -220,7 +220,7 @@ defmodule Prismatic.Enforcement.AbsoluteEnforcement do
       {:unhealthy, reason} ->
         # Check for emergency bypass
         if has_active_bypass?(domain, state) do
-          Logger.warning("[AbsoluteEnforcement] Domain #{domain} unhealthy but bypassed")
+          Logger.debug("[AbsoluteEnforcement] Domain #{domain} unhealthy but bypassed")
           {:reply, :ok, state}
         else
           {:reply, {:error, {:domain_unhealthy, domain, reason}}, state}
@@ -246,7 +246,7 @@ defmodule Prismatic.Enforcement.AbsoluteEnforcement do
 
   @impl GenServer
   def handle_info({:healing_complete, domain, result}, state) do
-    Logger.info("[AbsoluteEnforcement] Healing complete for #{domain}: #{inspect(result)}")
+    Logger.debug("[AbsoluteEnforcement] Healing complete for #{domain}: #{inspect(result)}")
     healing_record = %{domain: domain, result: result, timestamp: DateTime.utc_now()}
     new_history = [healing_record | Enum.take(state.healing_history, 99)]
     {:noreply, %{state | healing_history: new_history}}
@@ -307,20 +307,20 @@ defmodule Prismatic.Enforcement.AbsoluteEnforcement do
           update_domain_status(acc_state, domain, :healthy)
 
         {:unhealthy, reason} ->
-          Logger.warning("[AbsoluteEnforcement] Domain #{domain} unhealthy: #{inspect(reason)}")
+          Logger.debug("[AbsoluteEnforcement] Domain #{domain} unhealthy: #{inspect(reason)}")
 
           # Auto-trigger healing
           case execute_healing(domain, acc_state) do
             {:ok, _result, new_state} ->
-              Logger.info("[AbsoluteEnforcement] Auto-healing successful for #{domain}")
+              Logger.debug("[AbsoluteEnforcement] Auto-healing successful for #{domain}")
               new_state
 
             {:ok, :healing_complete} ->
-              Logger.info("[AbsoluteEnforcement] Auto-healing complete for #{domain}")
+              Logger.debug("[AbsoluteEnforcement] Auto-healing complete for #{domain}")
               update_domain_status(acc_state, domain, :healthy)
 
             :ok ->
-              Logger.info("[AbsoluteEnforcement] Auto-healing triggered for #{domain}")
+              Logger.debug("[AbsoluteEnforcement] Auto-healing triggered for #{domain}")
               update_domain_status(acc_state, domain, :healthy)
 
             {:error, _reason} ->

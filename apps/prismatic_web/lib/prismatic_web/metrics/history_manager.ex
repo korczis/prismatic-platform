@@ -614,7 +614,7 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
     :ok
   rescue
     error ->
-      Logger.error("[HistoryManager] Session save failed: #{inspect(error)}")
+      Logger.debug("[HistoryManager] Session save failed: #{inspect(error)}")
       {:error, error}
   end
 

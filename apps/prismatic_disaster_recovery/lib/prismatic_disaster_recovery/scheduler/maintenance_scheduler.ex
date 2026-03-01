@@ -409,12 +409,12 @@ defmodule PrismaticDisasterRecovery.Scheduler.MaintenanceScheduler do
       performance_improvement_percent: :rand.uniform(20) + 5
     }
 
-    Logger.info("Optimization completed: #{inspect(optimization_results)}")
+    Logger.debug("Optimization completed: #{inspect(optimization_results)}")
     {:ok, optimization_results}
   end
 
   defp execute_health_check_task(task_id) do
-    Logger.info("Executing comprehensive health check #{task_id}")
+    Logger.debug("Executing comprehensive health check #{task_id}")
 
     health_results = %{
       components_checked: 15,

@@ -384,7 +384,7 @@ defmodule Prismatic.Integration.GitLabSupremeCoordinator do
   end
 
   defp do_coordinate_all(opts, state) do
-    Logger.info("[GitLab Supreme] Executing 10/10 rigid coordination...")
+    Logger.debug("[GitLab Supreme] Executing 10/10 rigid coordination...")
 
     coordination_start = DateTime.utc_now() |> DateTime.truncate(:second)
 

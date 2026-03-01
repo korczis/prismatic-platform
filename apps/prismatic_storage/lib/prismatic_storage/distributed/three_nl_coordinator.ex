@@ -342,11 +342,11 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinator do
           if significant_change_detected?(state.health_metrics, metrics) do
             case NeuralLayer.background_learning(updated.neural_state, metrics) do
               {:ok, new_neural_state} ->
-                Logger.info("🧠 Neural layer updated with new patterns")
+                Logger.debug("🧠 Neural layer updated with new patterns")
                 %{updated | neural_state: new_neural_state}
 
               {:error, reason} ->
-                Logger.warning("⚠️ Neural learning failed: #{inspect(reason)}")
+                Logger.debug("⚠️ Neural learning failed: #{inspect(reason)}")
                 updated
             end
           else

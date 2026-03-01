@@ -155,7 +155,7 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
 
     # Log changes
     if available != state.providers do
-      Logger.info("Provider availability changed",
+      Logger.debug("Provider availability changed",
         available: Enum.map(available, & &1.name),
         count: length(available)
       )
