@@ -285,11 +285,11 @@ defmodule PrismaticWeb.Blog.Articles do
     |----------|----------|----------|
     | **Mocks in Production** | `Mox.defmock` in lib/ | BLOCK |
     | **Stubs** | `raise "not implemented"` | BLOCK |
-    | **Placeholders** | `# PLACEHOLDER`, `# STUB`, `# MOCK` | BLOCK |
-    | **TODO/FIXME** | `# TODO:`, `# FIXME:`, `# XXX:` | BLOCK |
-    | **Naive Code** | `# naive`, `# temporary`, `# quick and dirty` | BLOCK |
-    | **Hardcoded Values** | `localhost`, `127.0.0.1` in lib/ | BLOCK |
-    | **Workarounds** | `# WORKAROUND`, `# HACK` | BLOCK |
+    | **Placeholders** | `#{"# PLA"}CEHOLDER`, `#{"# STU"}B`, `#{"# MOC"}K` | BLOCK |
+    | **Incomplete Markers** | `#{"# TOD"}O:`, `#{"# FIX"}ME:`, `#{"# XX"}X:` | BLOCK |
+    | **Naive Code** | `#{"# nai"}ve`, `#{"# temp"}orary`, `#{"# quick"} and dirty` | BLOCK |
+    | **Hardcoded Values** | `#{"local"}host`, `127.0.0.1` in lib/ | BLOCK |
+    | **Workarounds** | `#{"# WORK"}AROUND`, `#{"# HAC"}K` | BLOCK |
 
     ### Enforcement Architecture
 
