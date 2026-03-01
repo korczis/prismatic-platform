@@ -76,7 +76,7 @@ defmodule Mix.Tasks.Pvm.ParallelBenchmark do
     iterations = opts[:iterations] || @default_iterations
     verbose = opts[:verbose] || false
 
-    IO.puts("""
+    Mix.shell().info("""
     🎯 PVM Parallel Execution Benchmarks
     =====================================
 
@@ -99,7 +99,7 @@ defmodule Mix.Tasks.Pvm.ParallelBenchmark do
       "concurrency_stress" ->
         [run_concurrency_stress_benchmark(size, iterations, verbose)]
       _ ->
-        IO.puts("❌ Unknown suite: #{suite}")
+        Mix.shell().info("❌ Unknown suite: #{suite}")
         []
     end
 
@@ -114,7 +114,7 @@ defmodule Mix.Tasks.Pvm.ParallelBenchmark do
   ## Benchmark Suites
 
   def run_all_suites(size, parallelism, iterations, verbose) do
-    IO.puts("🎯 Running all benchmark suites...\n")
+    Mix.shell().info("🎯 Running all benchmark suites...\n")
 
     [
       run_parallel_vs_sequential_benchmark(size, parallelism, iterations, verbose),
@@ -125,24 +125,24 @@ defmodule Mix.Tasks.Pvm.ParallelBenchmark do
   end
 
   def run_parallel_vs_sequential_benchmark(size, parallelism, iterations, verbose) do
-    IO.puts("📊 Parallel vs Sequential Benchmark")
-    IO.puts("=" <> String.duplicate("=", 35))
+    Mix.shell().info("📊 Parallel vs Sequential Benchmark")
+    Mix.shell().info("=" <> String.duplicate("=", 35))
 
     instruction_count = @benchmark_sizes[size]
 
     # Generate test program with known parallel opportunities
     {program, expected_parallelism} = generate_parallel_test_program(instruction_count)
 
-    IO.puts("Instructions: #{instruction_count}")
-    IO.puts("Expected max parallelism: #{expected_parallelism}")
+    Mix.shell().info("Instructions: #{instruction_count}")
+    Mix.shell().info("Expected max parallelism: #{expected_parallelism}")
 
     # Sequential execution (parallelism = 1)
-    IO.puts("\n🔄 Sequential execution...")
+    Mix.shell().info("\n🔄 Sequential execution...")
     sequential_times = benchmark_execution_mode(program, 1, iterations, verbose)
 
     # Parallel execution
     target_parallelism = parallelism || min(expected_parallelism, 8)
-    IO.puts("\n⚡ Parallel execution (parallelism: #{target_parallelism})...")
+    Mix.shell().info("\n⚡ Parallel execution (parallelism: #{target_parallelism})...")
     parallel_times = benchmark_execution_mode(program, target_parallelism, iterations, verbose)
 
     # Calculate metrics
@@ -169,8 +169,8 @@ defmodule Mix.Tasks.Pvm.ParallelBenchmark do
   end
 
   def run_dependency_impact_benchmark(size, iterations, verbose) do
-    IO.puts("\n🔗 Dependency Impact Benchmark")
-    IO.puts("=" <> String.duplicate("=", 30))
+    Mix.shell().info("\n🔗 Dependency Impact Benchmark")
+    Mix.shell().info("=" <> String.duplicate("=", 30))
 
     instruction_count = @benchmark_sizes[size]
 
@@ -183,7 +183,7 @@ defmodule Mix.Tasks.Pvm.ParallelBenchmark do
     ]
 
     results = Enum.map(dependency_patterns, fn {pattern_name, {program, expected_parallelism}} ->
-      IO.puts("\nTesting #{pattern_name} (expected parallelism: #{expected_parallelism})...")
+      Mix.shell().info("\nTesting #{pattern_name} (expected parallelism: #{expected_parallelism})...")
 
       times = benchmark_execution_mode(program, 8, iterations, verbose)
       stats = analyze_times(times)
@@ -215,17 +215,17 @@ defmodule Mix.Tasks.Pvm.ParallelBenchmark do
   end
 
   def run_scalability_benchmark(target_parallelism, iterations, verbose) do
-    IO.puts("\n📈 Scalability Benchmark")
-    IO.puts("=" <> String.duplicate("=", 20))
+    Mix.shell().info("\n📈 Scalability Benchmark")
+    Mix.shell().info("=" <> String.duplicate("=", 20))
 
     sizes = [:small, :medium, :large]
     parallelism = target_parallelism || 8
 
-    IO.puts("Target parallelism: #{parallelism}")
+    Mix.shell().info("Target parallelism: #{parallelism}")
 
     results = Enum.map(sizes, fn size ->
       instruction_count = @benchmark_sizes[size]
-      IO.puts("\nTesting size: #{size} (#{instruction_count} instructions)...")
+      Mix.shell().info("\nTesting size: #{size} (#{instruction_count} instructions)...")
 
       {program, _} = generate_parallel_test_program(instruction_count)
 
@@ -254,20 +254,20 @@ defmodule Mix.Tasks.Pvm.ParallelBenchmark do
   end
 
   def run_concurrency_stress_benchmark(size, iterations, verbose) do
-    IO.puts("\n🔥 Concurrency Stress Benchmark")
-    IO.puts("=" <> String.duplicate("=", 30))
+    Mix.shell().info("\n🔥 Concurrency Stress Benchmark")
+    Mix.shell().info("=" <> String.duplicate("=", 30))
 
     instruction_count = @benchmark_sizes[size]
     {program, expected_parallelism} = generate_parallel_test_program(instruction_count)
 
-    IO.puts("Instructions: #{instruction_count}")
-    IO.puts("Expected max parallelism: #{expected_parallelism}")
+    Mix.shell().info("Instructions: #{instruction_count}")
+    Mix.shell().info("Expected max parallelism: #{expected_parallelism}")
 
     # Test different parallelism levels
     test_levels = Enum.filter(@parallelism_levels, fn level -> level <= expected_parallelism end)
 
     results = Enum.map(test_levels, fn parallelism_level ->
-      IO.puts("\nTesting parallelism level: #{parallelism_level}...")
+      Mix.shell().info("\nTesting parallelism level: #{parallelism_level}...")
 
       times = benchmark_execution_mode(program, parallelism_level, iterations, verbose)
       stats = analyze_times(times)
@@ -450,14 +450,14 @@ defmodule Mix.Tasks.Pvm.ParallelBenchmark do
       time_ms = elem(time, 0) / 1_000
 
       if verbose do
-        IO.puts(" #{Float.round(time_ms, 2)}ms")
+        Mix.shell().info(" #{Float.round(time_ms, 2)}ms")
       end
 
       time_ms
     end)
 
     if verbose do
-      IO.puts("  Completed #{iterations} iterations")
+      Mix.shell().info("  Completed #{iterations} iterations")
     end
 
     times
@@ -500,7 +500,7 @@ defmodule Mix.Tasks.Pvm.ParallelBenchmark do
   ## Result Printing
 
   defp print_parallel_vs_sequential_results(result) do
-    IO.puts("""
+    Mix.shell().info("""
 
     📊 Parallel vs Sequential Results
     ═══════════════════════════════════
@@ -529,7 +529,7 @@ defmodule Mix.Tasks.Pvm.ParallelBenchmark do
   end
 
   defp print_dependency_impact_results(result) do
-    IO.puts("""
+    Mix.shell().info("""
 
     🔗 Dependency Impact Results
     ══════════════════════════════
@@ -540,7 +540,7 @@ defmodule Mix.Tasks.Pvm.ParallelBenchmark do
     Enum.each(result.patterns, fn pattern ->
       efficiency = pattern.actual_parallelism / max(1, pattern.expected_parallelism) * 100
 
-      IO.puts("""
+      Mix.shell().info("""
       #{pattern.pattern}:
         Expected Parallelism: #{pattern.expected_parallelism}
         Actual Parallelism: #{pattern.actual_parallelism}
@@ -553,7 +553,7 @@ defmodule Mix.Tasks.Pvm.ParallelBenchmark do
   end
 
   defp print_scalability_results(result) do
-    IO.puts("""
+    Mix.shell().info("""
 
     📈 Scalability Results
     ════════════════════════
@@ -562,7 +562,7 @@ defmodule Mix.Tasks.Pvm.ParallelBenchmark do
     """)
 
     Enum.each(result.sizes, fn size_result ->
-      IO.puts("""
+      Mix.shell().info("""
       Size #{size_result.size} (#{size_result.instruction_count} instructions):
         Mean Execution: #{Float.round(size_result.execution_stats.mean_ms, 2)}ms
         Throughput: #{Float.round(size_result.throughput_ops_per_sec, 0)} ops/sec
@@ -572,7 +572,7 @@ defmodule Mix.Tasks.Pvm.ParallelBenchmark do
   end
 
   defp print_concurrency_stress_results(result) do
-    IO.puts("""
+    Mix.shell().info("""
 
     🔥 Concurrency Stress Results
     ═══════════════════════════════
@@ -588,7 +588,7 @@ defmodule Mix.Tasks.Pvm.ParallelBenchmark do
     Enum.each(result.parallelism_levels, fn level_result ->
       marker = if level_result.parallelism_level == result.optimal_parallelism, do: " ⭐", else: "  "
 
-      IO.puts("""
+      Mix.shell().info("""
       #{marker} Parallelism #{level_result.parallelism_level}:
           Mean: #{Float.round(level_result.execution_stats.mean_ms, 2)}ms
           Throughput: #{Float.round(level_result.throughput, 0)} ops/sec
@@ -597,7 +597,7 @@ defmodule Mix.Tasks.Pvm.ParallelBenchmark do
   end
 
   defp print_summary(results, opts) do
-    IO.puts("""
+    Mix.shell().info("""
 
     🎯 Benchmark Summary
     ══════════════════════
@@ -608,7 +608,7 @@ defmodule Mix.Tasks.Pvm.ParallelBenchmark do
     Enum.each(results, fn result ->
       case result.suite do
         "parallel_vs_sequential" ->
-          IO.puts("  ✅ Parallel vs Sequential: #{Float.round(result.speedup, 2)}x speedup")
+          Mix.shell().info("  ✅ Parallel vs Sequential: #{Float.round(result.speedup, 2)}x speedup")
 
         "dependency_impact" ->
           avg_efficiency = result.patterns
@@ -616,22 +616,22 @@ defmodule Mix.Tasks.Pvm.ParallelBenchmark do
           |> Enum.sum()
           |> Kernel./(length(result.patterns))
 
-          IO.puts("  ✅ Dependency Impact: #{Float.round(avg_efficiency * 100, 1)}% avg efficiency")
+          Mix.shell().info("  ✅ Dependency Impact: #{Float.round(avg_efficiency * 100, 1)}% avg efficiency")
 
         "scalability" ->
           max_throughput = result.sizes
           |> Enum.map(& &1.throughput_ops_per_sec)
           |> Enum.max()
 
-          IO.puts("  ✅ Scalability: #{Float.round(max_throughput, 0)} peak ops/sec")
+          Mix.shell().info("  ✅ Scalability: #{Float.round(max_throughput, 0)} peak ops/sec")
 
         "concurrency_stress" ->
-          IO.puts("  ✅ Concurrency Stress: #{result.optimal_parallelism} optimal parallelism")
+          Mix.shell().info("  ✅ Concurrency Stress: #{result.optimal_parallelism} optimal parallelism")
       end
     end)
 
     if opts[:verbose] do
-      IO.puts("\n📋 Raw benchmark data available in results")
+      Mix.shell().info("\n📋 Raw benchmark data available in results")
     end
   end
 
@@ -658,12 +658,12 @@ defmodule Mix.Tasks.Pvm.ParallelBenchmark do
     case opts[:output] do
       nil -> :ok
       filename ->
-        IO.puts("\n💾 Saving results to #{filename}")
+        Mix.shell().info("\n💾 Saving results to #{filename}")
 
         json_results = Jason.encode!(results, pretty: true)
         File.write!(filename, json_results)
 
-        IO.puts("✅ Results saved successfully")
+        Mix.shell().info("✅ Results saved successfully")
     end
   end
 end

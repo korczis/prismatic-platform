@@ -52,11 +52,11 @@ defmodule Mix.Tasks.AiDrift.Server do
   @impl true
   def run(_args) do
     # Set environment variables for ai_drift-only mode
-    IO.puts("[info] Setting up AI Drift-only development environment...")
+    Mix.shell().info("[info] Setting up AI Drift-only development environment...")
 
     # Set product isolation mode for ai_drift
     System.put_env("PRISMATIC_PRODUCT", "ai_drift")
-    IO.puts("[info] PRISMATIC_PRODUCT=ai_drift (product isolation enabled)")
+    Mix.shell().info("[info] PRISMATIC_PRODUCT=ai_drift (product isolation enabled)")
 
     # Set port for ai_drift (reserved for future web endpoints)
     System.put_env("PORT", "4003")
@@ -64,12 +64,12 @@ defmodule Mix.Tasks.AiDrift.Server do
     # Ensure development environment
     System.put_env("MIX_ENV", "dev")
 
-    IO.puts("[info] AI Drift web endpoints not yet implemented")
-    IO.puts("[info] Isolation infrastructure ready for future development")
+    Mix.shell().info("[info] AI Drift web endpoints not yet implemented")
+    Mix.shell().info("[info] Isolation infrastructure ready for future development")
 
     # Since ai_drift_web doesn't exist yet, we can't start a web server
     # Instead, demonstrate that the isolation framework is working
-    IO.puts("""
+    Mix.shell().info("""
 
     [info] AI Drift server isolation test completed successfully!
 

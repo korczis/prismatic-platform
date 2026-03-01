@@ -510,14 +510,14 @@ defmodule Mix.Tasks.Quality.GatesCi do
   # ===========================================================================
 
   defp output_ci_summary(results, quality_score, total_time, output_file) do
-    IO.puts("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
-    IO.puts("🏹 QUALITY GATES CI REPORT")
-    IO.puts("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
-    IO.puts("")
-    IO.puts("Quality Score: #{quality_score}/100")
-    IO.puts("Total Time:    #{total_time}ms")
-    IO.puts("Report File:   #{output_file}")
-    IO.puts("")
+    Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
+    Mix.shell().info("🏹 QUALITY GATES CI REPORT")
+    Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
+    Mix.shell().info("")
+    Mix.shell().info("Quality Score: #{quality_score}/100")
+    Mix.shell().info("Total Time:    #{total_time}ms")
+    Mix.shell().info("Report File:   #{output_file}")
+    Mix.shell().info("")
 
     # Gate summary
     results
@@ -530,20 +530,20 @@ defmodule Mix.Tasks.Quality.GatesCi do
           :skipped -> "⏭️"
         end
 
-      IO.puts("#{status_icon}  #{result.name}")
+      Mix.shell().info("#{status_icon}  #{result.name}")
     end)
 
-    IO.puts("")
+    Mix.shell().info("")
 
     failed_count = Enum.count(results, fn {_k, v} -> v.status == :fail end)
 
     if failed_count == 0 do
-      IO.puts("✅ ALL QUALITY GATES PASSED")
+      Mix.shell().info("✅ ALL QUALITY GATES PASSED")
     else
-      IO.puts("❌ #{failed_count} QUALITY GATE(S) FAILED")
+      Mix.shell().info("❌ #{failed_count} QUALITY GATE(S) FAILED")
     end
 
-    IO.puts("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
+    Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
   end
 
   # ===========================================================================

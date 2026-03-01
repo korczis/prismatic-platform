@@ -53,7 +53,7 @@ defmodule Mix.Tasks.Quality.CosmicDimensions do
   end
 
   defp display_cosmic_banner do
-    IO.puts """
+    Mix.shell().info"""
 
     #{IO.ANSI.cyan()}╔═══════════════════════════════════════════════════════════╗
     ║                🌌 COSMIC QUALITY DIMENSIONS 🌌           ║
@@ -73,7 +73,7 @@ defmodule Mix.Tasks.Quality.CosmicDimensions do
   end
 
   defp measure_cosmic_dimensions(opts) do
-    IO.puts "🎯 Measuring All COSMIC Dimensions...\n"
+    Mix.shell().info"🎯 Measuring All COSMIC Dimensions...\n"
 
     results = Enum.map(@cosmic_dimensions, fn {dimension, icon, name} ->
       score = measure_dimension(dimension, opts)
@@ -86,7 +86,7 @@ defmodule Mix.Tasks.Quality.CosmicDimensions do
 
   defp measure_dimension(dimension, opts) do
     if opts[:verbose] do
-      IO.puts "Measuring #{dimension}..."
+      Mix.shell().info"Measuring #{dimension}..."
     end
 
     # Mock measurements for revolutionary demonstration
@@ -197,18 +197,18 @@ defmodule Mix.Tasks.Quality.CosmicDimensions do
   end
 
   defp display_results(results) do
-    IO.puts "🌌 COSMIC DIMENSIONS RESULTS"
-    IO.puts "═" <> String.duplicate("═", 60)
+    Mix.shell().info"🌌 COSMIC DIMENSIONS RESULTS"
+    Mix.shell().info"═" <> String.duplicate("═", 60)
 
     Enum.each(results, fn {dimension, icon, name, score} ->
       status = format_score_status(score)
       bar = create_progress_bar(score, 100)
       insight = get_dimension_insight(dimension, score)
 
-      IO.puts "#{icon} #{name}"
-      IO.puts "   Score: #{score}/100 #{status} #{bar}"
-      IO.puts "   💡 #{insight}"
-      IO.puts ""
+      Mix.shell().info"#{icon} #{name}"
+      Mix.shell().info"   Score: #{score}/100 #{status} #{bar}"
+      Mix.shell().info"   💡 #{insight}"
+      Mix.shell().info""
     end)
   end
 
@@ -220,13 +220,13 @@ defmodule Mix.Tasks.Quality.CosmicDimensions do
     # Calculate composite COSMIC scale score (150/100)
     cosmic_scale_score = round((traditional_score + cosmic_average) / 2 * 1.5)
 
-    IO.puts "═" <> String.duplicate("═", 60)
-    IO.puts "🎯 COSMIC SCALE SCORE: #{cosmic_scale_score}/150"
-    IO.puts ""
-    IO.puts "   Traditional Quality:  100/100 (Perfect ✅)"
-    IO.puts "   COSMIC Dimensions:    #{round(cosmic_average)}/100"
-    IO.puts "   Combined Excellence:  #{cosmic_scale_score}/150"
-    IO.puts ""
+    Mix.shell().info"═" <> String.duplicate("═", 60)
+    Mix.shell().info"🎯 COSMIC SCALE SCORE: #{cosmic_scale_score}/150"
+    Mix.shell().info""
+    Mix.shell().info"   Traditional Quality:  100/100 (Perfect ✅)"
+    Mix.shell().info"   COSMIC Dimensions:    #{round(cosmic_average)}/100"
+    Mix.shell().info"   Combined Excellence:  #{cosmic_scale_score}/150"
+    Mix.shell().info""
 
     status_message = case cosmic_scale_score do
       score when score >= 140 -> "🌟 STATUS: TRANSCENDENT INTELLIGENCE"
@@ -236,12 +236,12 @@ defmodule Mix.Tasks.Quality.CosmicDimensions do
       _ -> "🔧 STATUS: DEVELOPING INTELLIGENCE"
     end
 
-    IO.puts status_message
-    IO.puts ""
-    IO.puts "🎊 ACHIEVEMENT: First platform to measure intelligence beyond traditional metrics!"
-    IO.puts "💫 INNOVATION: Established new paradigm for software excellence measurement"
-    IO.puts ""
-    IO.puts "═" <> String.duplicate("═", 60)
+    Mix.shell().infostatus_message
+    Mix.shell().info""
+    Mix.shell().info"🎊 ACHIEVEMENT: First platform to measure intelligence beyond traditional metrics!"
+    Mix.shell().info"💫 INNOVATION: Established new paradigm for software excellence measurement"
+    Mix.shell().info""
+    Mix.shell().info"═" <> String.duplicate("═", 60)
 
     cosmic_scale_score
   end
@@ -323,15 +323,15 @@ defmodule Mix.Tasks.Quality.CosmicDimensions do
   end
 
   defp generate_cosmic_report do
-    IO.puts "📊 Generating comprehensive COSMIC Quality Report..."
-    IO.puts ""
-    IO.puts "Report would include:"
-    IO.puts "• Historical trend analysis"
-    IO.puts "• Dimensional correlation analysis"
-    IO.puts "• Intelligence capability roadmap"
-    IO.puts "• Autonomous evolution recommendations"
-    IO.puts "• Cross-dimensional optimization strategies"
-    IO.puts ""
-    IO.puts "✅ COSMIC Report framework ready for implementation"
+    Mix.shell().info"📊 Generating comprehensive COSMIC Quality Report..."
+    Mix.shell().info""
+    Mix.shell().info"Report would include:"
+    Mix.shell().info"• Historical trend analysis"
+    Mix.shell().info"• Dimensional correlation analysis"
+    Mix.shell().info"• Intelligence capability roadmap"
+    Mix.shell().info"• Autonomous evolution recommendations"
+    Mix.shell().info"• Cross-dimensional optimization strategies"
+    Mix.shell().info""
+    Mix.shell().info"✅ COSMIC Report framework ready for implementation"
   end
 end

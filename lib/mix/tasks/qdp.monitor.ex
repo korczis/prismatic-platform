@@ -37,7 +37,7 @@ defmodule Mix.Tasks.Qdp.Monitor do
         aliases: [a: :auto_fix, c: :continuous, r: :report, v: :verbose]
       )
 
-    IO.puts("""
+    Mix.shell().info("""
 
     #{IO.ANSI.magenta()}#{IO.ANSI.bright()}======================================================#{IO.ANSI.reset()}
     #{IO.ANSI.magenta()}#{IO.ANSI.bright()}   ARCHER SUPREME: ZERO QDP TOLERANCE MONITOR#{IO.ANSI.reset()}
@@ -58,18 +58,18 @@ defmodule Mix.Tasks.Qdp.Monitor do
   end
 
   defp run_single_check(opts) do
-    IO.puts("#{IO.ANSI.cyan()}Scanning for QDP violations...#{IO.ANSI.reset()}\n")
+    Mix.shell().info("#{IO.ANSI.cyan()}Scanning for QDP violations...#{IO.ANSI.reset()}\n")
 
     qdp = count_all_qdp(opts[:verbose])
 
     if qdp.total == 0 do
-      IO.puts("""
+      Mix.shell().info("""
       #{IO.ANSI.green()}#{IO.ANSI.bright()}
       ZERO QDP DETECTED - ABSOLUTE PERFECTION MAINTAINED
       #{IO.ANSI.reset()}
       """)
     else
-      IO.puts("""
+      Mix.shell().info("""
       #{IO.ANSI.red()}#{IO.ANSI.bright()}
       QDP DETECTED: #{qdp.total} total violations
       #{IO.ANSI.reset()}
@@ -79,10 +79,10 @@ defmodule Mix.Tasks.Qdp.Monitor do
       """)
 
       if opts[:auto_fix] do
-        IO.puts("#{IO.ANSI.yellow()}Initiating auto-fix protocol...#{IO.ANSI.reset()}\n")
+        Mix.shell().info("#{IO.ANSI.yellow()}Initiating auto-fix protocol...#{IO.ANSI.reset()}\n")
         run_auto_fix()
       else
-        IO.puts("""
+        Mix.shell().info("""
         #{IO.ANSI.yellow()}
         Run with --auto-fix to automatically eliminate QDP
         #{IO.ANSI.reset()}
@@ -92,25 +92,25 @@ defmodule Mix.Tasks.Qdp.Monitor do
   end
 
   defp run_continuous_monitoring(opts) do
-    IO.puts("#{IO.ANSI.cyan()}Starting continuous monitoring (30s intervals)...#{IO.ANSI.reset()}")
-    IO.puts("#{IO.ANSI.yellow()}Press Ctrl+C to stop#{IO.ANSI.reset()}\n")
+    Mix.shell().info("#{IO.ANSI.cyan()}Starting continuous monitoring (30s intervals)...#{IO.ANSI.reset()}")
+    Mix.shell().info("#{IO.ANSI.yellow()}Press Ctrl+C to stop#{IO.ANSI.reset()}\n")
 
     continuous_loop(opts)
   end
 
   defp continuous_loop(opts) do
     timestamp = DateTime.utc_now() |> DateTime.to_iso8601()
-    IO.puts("\n#{IO.ANSI.cyan()}[#{timestamp}] QDP Check#{IO.ANSI.reset()}")
+    Mix.shell().info("\n#{IO.ANSI.cyan()}[#{timestamp}] QDP Check#{IO.ANSI.reset()}")
 
     qdp = count_all_qdp(false)
 
     if qdp.total == 0 do
-      IO.puts("#{IO.ANSI.green()}  Status: ZERO QDP#{IO.ANSI.reset()}")
+      Mix.shell().info("#{IO.ANSI.green()}  Status: ZERO QDP#{IO.ANSI.reset()}")
     else
-      IO.puts("#{IO.ANSI.red()}  Status: #{qdp.total} QDP detected#{IO.ANSI.reset()}")
+      Mix.shell().info("#{IO.ANSI.red()}  Status: #{qdp.total} QDP detected#{IO.ANSI.reset()}")
 
       if opts[:auto_fix] do
-        IO.puts("#{IO.ANSI.yellow()}  Auto-fixing...#{IO.ANSI.reset()}")
+        Mix.shell().info("#{IO.ANSI.yellow()}  Auto-fixing...#{IO.ANSI.reset()}")
         run_auto_fix()
       end
     end
@@ -121,7 +121,7 @@ defmodule Mix.Tasks.Qdp.Monitor do
   end
 
   defp generate_report(opts) do
-    IO.puts("#{IO.ANSI.cyan()}Generating QDP report...#{IO.ANSI.reset()}\n")
+    Mix.shell().info("#{IO.ANSI.cyan()}Generating QDP report...#{IO.ANSI.reset()}\n")
 
     qdp = count_all_qdp(true)
     timestamp = DateTime.utc_now() |> Calendar.strftime("%Y-%m-%d-%H%M%S")
@@ -132,7 +132,7 @@ defmodule Mix.Tasks.Qdp.Monitor do
     report_content = generate_report_content(qdp, timestamp)
     File.write!(report_path, report_content)
 
-    IO.puts("#{IO.ANSI.green()}Report generated: #{report_path}#{IO.ANSI.reset()}")
+    Mix.shell().info("#{IO.ANSI.green()}Report generated: #{report_path}#{IO.ANSI.reset()}")
   end
 
   defp count_all_qdp(verbose) do
@@ -149,20 +149,20 @@ defmodule Mix.Tasks.Qdp.Monitor do
   end
 
   defp count_compilation_warnings(verbose) do
-    if verbose, do: IO.puts("  Checking compilation warnings...")
+    if verbose, do: Mix.shell().info("  Checking compilation warnings...")
 
     {output, _} = System.cmd("mix", ["compile", "--force"], stderr_to_stdout: true)
     count = output |> String.split("\n") |> Enum.count(&String.contains?(&1, "warning:"))
 
     if verbose do
-      IO.puts("    Found #{count} compilation warnings")
+      Mix.shell().info("    Found #{count} compilation warnings")
     end
 
     count
   end
 
   defp count_credo_violations(verbose) do
-    if verbose, do: IO.puts("  Checking Credo violations...")
+    if verbose, do: Mix.shell().info("  Checking Credo violations...")
 
     {output, _} = System.cmd("mix", ["credo", "--strict", "--format", "json"], stderr_to_stdout: true)
 
@@ -173,14 +173,14 @@ defmodule Mix.Tasks.Qdp.Monitor do
       end
 
     if verbose do
-      IO.puts("    Found #{count} Credo violations")
+      Mix.shell().info("    Found #{count} Credo violations")
     end
 
     count
   end
 
   defp count_unsafe_map_access(verbose) do
-    if verbose, do: IO.puts("  Checking unsafe map access patterns...")
+    if verbose, do: Mix.shell().info("  Checking unsafe map access patterns...")
 
     # Use grep to find unsafe map access patterns
     {output, _} =
@@ -202,39 +202,39 @@ defmodule Mix.Tasks.Qdp.Monitor do
     count = length(lines)
 
     if verbose do
-      IO.puts("    Found #{count} unsafe map access patterns (QDP: #{count * 2})")
+      Mix.shell().info("    Found #{count} unsafe map access patterns (QDP: #{count * 2})")
     end
 
     count
   end
 
   defp run_auto_fix do
-    IO.puts("#{IO.ANSI.yellow()}Running safe map access fixer...#{IO.ANSI.reset()}")
+    Mix.shell().info("#{IO.ANSI.yellow()}Running safe map access fixer...#{IO.ANSI.reset()}")
 
     case System.cmd("mix", ["run", "scripts/safe_map_access_fixer.exs", "--no-dry-run", "--batch=25"],
            stderr_to_stdout: true
          ) do
       {output, 0} ->
-        IO.puts(output)
-        IO.puts("#{IO.ANSI.green()}Auto-fix completed#{IO.ANSI.reset()}")
+        Mix.shell().info(output)
+        Mix.shell().info("#{IO.ANSI.green()}Auto-fix completed#{IO.ANSI.reset()}")
 
       {output, _} ->
-        IO.puts(output)
-        IO.puts("#{IO.ANSI.red()}Auto-fix encountered issues#{IO.ANSI.reset()}")
+        Mix.shell().info(output)
+        Mix.shell().info("#{IO.ANSI.red()}Auto-fix encountered issues#{IO.ANSI.reset()}")
     end
 
-    IO.puts("#{IO.ANSI.yellow()}Running mix format...#{IO.ANSI.reset()}")
+    Mix.shell().info("#{IO.ANSI.yellow()}Running mix format...#{IO.ANSI.reset()}")
     System.cmd("mix", ["format"])
 
-    IO.puts("#{IO.ANSI.yellow()}Verifying compilation...#{IO.ANSI.reset()}")
+    Mix.shell().info("#{IO.ANSI.yellow()}Verifying compilation...#{IO.ANSI.reset()}")
 
     case System.cmd("mix", ["compile", "--warnings-as-errors"], stderr_to_stdout: true) do
       {_, 0} ->
-        IO.puts("#{IO.ANSI.green()}Compilation verified#{IO.ANSI.reset()}")
+        Mix.shell().info("#{IO.ANSI.green()}Compilation verified#{IO.ANSI.reset()}")
 
       {output, _} ->
-        IO.puts(output)
-        IO.puts("#{IO.ANSI.red()}Compilation still has warnings#{IO.ANSI.reset()}")
+        Mix.shell().info(output)
+        Mix.shell().info("#{IO.ANSI.red()}Compilation still has warnings#{IO.ANSI.reset()}")
     end
   end
 

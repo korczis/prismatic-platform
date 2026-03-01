@@ -55,8 +55,8 @@ defmodule Mix.Tasks.TestStandalone do
     Mix.Task.run("compile")
     Application.ensure_all_started(:logger)
 
-    IO.puts("\n" <> IO.ANSI.cyan() <> "STANDALONE Isolation Test Suite" <> IO.ANSI.reset())
-    IO.puts("================================\n")
+    Mix.shell().info("\n" <> IO.ANSI.cyan() <> "STANDALONE Isolation Test Suite" <> IO.ANSI.reset())
+    Mix.shell().info("================================\n")
 
     # Save original STANDALONE value
     original_standalone = System.get_env("STANDALONE")
@@ -77,7 +77,7 @@ defmodule Mix.Tasks.TestStandalone do
   end
 
   defp run_quick_tests(verbose) do
-    IO.puts("Running quick CI validation tests...\n")
+    Mix.shell().info("Running quick CI validation tests...\n")
 
     tests = [
       {"Sparkline isolation", "apps/sparkline/test/standalone_isolation_test.exs"},
@@ -89,7 +89,7 @@ defmodule Mix.Tasks.TestStandalone do
   end
 
   defp run_standard_tests(verbose) do
-    IO.puts("Running standard test suite...\n")
+    Mix.shell().info("Running standard test suite...\n")
 
     tests = [
       {"Sparkline isolation", "apps/sparkline/test/standalone_isolation_test.exs"},
@@ -102,7 +102,7 @@ defmodule Mix.Tasks.TestStandalone do
   end
 
   defp run_full_tests(verbose) do
-    IO.puts("Running comprehensive test suite...\n")
+    Mix.shell().info("Running comprehensive test suite...\n")
 
     # First run standard tests
     tests = [
@@ -117,7 +117,7 @@ defmodule Mix.Tasks.TestStandalone do
     run_test_files(tests, verbose)
 
     # Then run environment matrix tests
-    IO.puts("\n" <> IO.ANSI.yellow() <> "Testing environment matrix..." <> IO.ANSI.reset())
+    Mix.shell().info("\n" <> IO.ANSI.yellow() <> "Testing environment matrix..." <> IO.ANSI.reset())
     run_environment_matrix_tests(verbose)
   end
 
@@ -130,12 +130,12 @@ defmodule Mix.Tasks.TestStandalone do
 
       case System.cmd("mix", ["test"] ++ String.split(file_spec), stderr_to_stdout: !verbose) do
         {_output, 0} ->
-          IO.puts(IO.ANSI.green() <> "✓ PASSED" <> IO.ANSI.reset())
+          Mix.shell().info(IO.ANSI.green() <> "✓ PASSED" <> IO.ANSI.reset())
           {:ok, name}
         {output, _} ->
-          IO.puts(IO.ANSI.red() <> "✗ FAILED" <> IO.ANSI.reset())
+          Mix.shell().info(IO.ANSI.red() <> "✗ FAILED" <> IO.ANSI.reset())
           if verbose do
-            IO.puts("\n" <> output)
+            Mix.shell().info("\n" <> output)
           end
           {:error, name}
       end
@@ -159,7 +159,7 @@ defmodule Mix.Tasks.TestStandalone do
       {"", false}
     ]
 
-    IO.puts("\nTesting STANDALONE values:")
+    Mix.shell().info("\nTesting STANDALONE values:")
 
     results = Enum.map(test_cases, fn {value, should_skip} ->
       System.put_env("STANDALONE", value)
@@ -175,7 +175,7 @@ defmodule Mix.Tasks.TestStandalone do
         IO.ANSI.red() <> "✗" <> IO.ANSI.reset()
       end
 
-      IO.puts("  STANDALONE='#{value}' -> skip=#{should_skip} #{status}")
+      Mix.shell().info("  STANDALONE='#{value}' -> skip=#{should_skip} #{status}")
 
       if correct, do: {:ok, value}, else: {:error, value}
     end)
@@ -192,7 +192,7 @@ defmodule Mix.Tasks.TestStandalone do
       IO.ANSI.red() <> "✗" <> IO.ANSI.reset()
     end
 
-    IO.puts("  STANDALONE=<unset> -> skip=false #{status}")
+    Mix.shell().info("  STANDALONE=<unset> -> skip=false #{status}")
 
     final_results = if unset_correct do
       results ++ [{:ok, "unset"}]
@@ -208,18 +208,18 @@ defmodule Mix.Tasks.TestStandalone do
     passed = Enum.count(results, fn {status, _} -> status == :ok end)
     failed = total - passed
 
-    IO.puts("\n" <> String.duplicate("-", 40))
-    IO.puts("Summary: #{passed}/#{total} tests passed")
+    Mix.shell().info("\n" <> String.duplicate("-", 40))
+    Mix.shell().info("Summary: #{passed}/#{total} tests passed")
 
     if failed > 0 do
       failed_names = results
         |> Enum.filter(fn {status, _} -> status == :error end)
         |> Enum.map(fn {_, name} -> name end)
 
-      IO.puts(IO.ANSI.red() <> "Failed tests: #{Enum.join(failed_names, ", ")}" <> IO.ANSI.reset())
+      Mix.shell().info(IO.ANSI.red() <> "Failed tests: #{Enum.join(failed_names, ", ")}" <> IO.ANSI.reset())
       exit({:shutdown, 1})
     else
-      IO.puts(IO.ANSI.green() <> "All tests passed!" <> IO.ANSI.reset())
+      Mix.shell().info(IO.ANSI.green() <> "All tests passed!" <> IO.ANSI.reset())
     end
   end
 

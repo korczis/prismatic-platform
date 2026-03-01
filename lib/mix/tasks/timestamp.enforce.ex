@@ -105,7 +105,7 @@ defmodule Mix.Tasks.Timestamp.Enforce do
   defp execute_enforcement(options) do
     timestamp = Timestamp.now_millisecond(:iso8601)
 
-    IO.puts("""
+    Mix.shell().info("""
     #{IO.ANSI.cyan()}
     ╔═══════════════════════════════════════════════════════════════╗
     ║               ARCHER SUPREME ENFORCEMENT                      ║
@@ -140,13 +140,13 @@ defmodule Mix.Tasks.Timestamp.Enforce do
 
       true ->
         # Default to scan if no specific action
-        IO.puts("#{IO.ANSI.yellow()}No action specified, defaulting to --scan#{IO.ANSI.reset()}")
+        Mix.shell().info("#{IO.ANSI.yellow()}No action specified, defaulting to --scan#{IO.ANSI.reset()}")
         execute_scan(options)
     end
   end
 
   defp execute_scan(options) do
-    IO.puts("#{IO.ANSI.blue()}🔍 SCANNING platform for timestamp violations...#{IO.ANSI.reset()}")
+    Mix.shell().info("#{IO.ANSI.blue()}🔍 SCANNING platform for timestamp violations...#{IO.ANSI.reset()}")
 
     case PedanticTimestamp.execute_enforcement(fix_violations: false) do
       {:success, report} ->
@@ -160,10 +160,10 @@ defmodule Mix.Tasks.Timestamp.Enforce do
   end
 
   defp execute_fix(options) do
-    IO.puts("#{IO.ANSI.red()}⚠️ WARNING: This will MODIFY FILES to fix timestamp violations#{IO.ANSI.reset()}")
+    Mix.shell().info("#{IO.ANSI.red()}⚠️ WARNING: This will MODIFY FILES to fix timestamp violations#{IO.ANSI.reset()}")
 
     if confirm_dangerous_operation("fix violations") do
-      IO.puts("#{IO.ANSI.green()}🔧 FIXING timestamp violations...#{IO.ANSI.reset()}")
+      Mix.shell().info("#{IO.ANSI.green()}🔧 FIXING timestamp violations...#{IO.ANSI.reset()}")
 
       case PedanticTimestamp.execute_enforcement(fix_violations: true) do
         {:success, report} ->
@@ -175,12 +175,12 @@ defmodule Mix.Tasks.Timestamp.Enforce do
           System.halt(1)
       end
     else
-      IO.puts("#{IO.ANSI.yellow()}Operation cancelled by user.#{IO.ANSI.reset()}")
+      Mix.shell().info("#{IO.ANSI.yellow()}Operation cancelled by user.#{IO.ANSI.reset()}")
     end
   end
 
   defp execute_dry_run(options) do
-    IO.puts("#{IO.ANSI.cyan()}🔍 DRY RUN: Showing what would be fixed...#{IO.ANSI.reset()}")
+    Mix.shell().info("#{IO.ANSI.cyan()}🔍 DRY RUN: Showing what would be fixed...#{IO.ANSI.reset()}")
 
     # First scan for violations
     case PedanticTimestamp.execute_enforcement(fix_violations: false) do
@@ -194,7 +194,7 @@ defmodule Mix.Tasks.Timestamp.Enforce do
   end
 
   defp execute_stats() do
-    IO.puts("#{IO.ANSI.blue()}📊 COMPLIANCE STATISTICS#{IO.ANSI.reset()}")
+    Mix.shell().info("#{IO.ANSI.blue()}📊 COMPLIANCE STATISTICS#{IO.ANSI.reset()}")
 
     stats = PedanticTimestamp.compliance_stats()
 
@@ -204,7 +204,7 @@ defmodule Mix.Tasks.Timestamp.Enforce do
       _ -> IO.ANSI.red()
     end
 
-    IO.puts("""
+    Mix.shell().info("""
     #{IO.ANSI.white()}Platform Timestamp Compliance Report:#{IO.ANSI.reset()}
 
     📁 Total Files Scanned:    #{stats.total_files}
@@ -218,16 +218,16 @@ defmodule Mix.Tasks.Timestamp.Enforce do
   end
 
   defp execute_pre_commit() do
-    IO.puts("#{IO.ANSI.blue()}🔒 PRE-COMMIT ENFORCEMENT CHECK#{IO.ANSI.reset()}")
+    Mix.shell().info("#{IO.ANSI.blue()}🔒 PRE-COMMIT ENFORCEMENT CHECK#{IO.ANSI.reset()}")
 
     case PedanticTimestamp.pre_commit_enforcement() do
       {:allowed, message} ->
-        IO.puts("#{IO.ANSI.green()}✅ COMMIT ALLOWED: #{message}#{IO.ANSI.reset()}")
+        Mix.shell().info("#{IO.ANSI.green()}✅ COMMIT ALLOWED: #{message}#{IO.ANSI.reset()}")
         :ok
 
       {:blocked, message} ->
-        IO.puts("#{IO.ANSI.red()}❌ COMMIT BLOCKED: #{message}#{IO.ANSI.reset()}")
-        IO.puts("""
+        Mix.shell().info("#{IO.ANSI.red()}❌ COMMIT BLOCKED: #{message}#{IO.ANSI.reset()}")
+        Mix.shell().info("""
         #{IO.ANSI.yellow()}
         To fix violations:
           mix timestamp.enforce --fix
@@ -241,41 +241,41 @@ defmodule Mix.Tasks.Timestamp.Enforce do
   end
 
   defp execute_migrate_sessions(options) do
-    IO.puts("#{IO.ANSI.red()}⚠️ WARNING: This will RENAME session files to use millisecond precision#{IO.ANSI.reset()}")
+    Mix.shell().info("#{IO.ANSI.red()}⚠️ WARNING: This will RENAME session files to use millisecond precision#{IO.ANSI.reset()}")
 
     if confirm_dangerous_operation("migrate session files") do
       case TimestampEnforcer.migrate_existing_sessions(false) do
         {:no_migration_needed, []} ->
-          IO.puts("#{IO.ANSI.green()}✅ No migration needed - all session files already compliant#{IO.ANSI.reset()}")
+          Mix.shell().info("#{IO.ANSI.green()}✅ No migration needed - all session files already compliant#{IO.ANSI.reset()}")
 
         {:migrated, successful, failed} ->
-          IO.puts("#{IO.ANSI.green()}✅ Migration complete:#{IO.ANSI.reset()}")
-          IO.puts("   Successful: #{length(successful)}")
-          IO.puts("   Failed: #{length(failed)}")
+          Mix.shell().info("#{IO.ANSI.green()}✅ Migration complete:#{IO.ANSI.reset()}")
+          Mix.shell().info("   Successful: #{length(successful)}")
+          Mix.shell().info("   Failed: #{length(failed)}")
 
           if options[:verbose] and not Enum.empty?(successful) do
-            IO.puts("\n#{IO.ANSI.blue()}Successful migrations:#{IO.ANSI.reset()}")
+            Mix.shell().info("\n#{IO.ANSI.blue()}Successful migrations:#{IO.ANSI.reset()}")
             Enum.each(successful, fn {:ok, old, new} ->
-              IO.puts("   #{old} → #{new}")
+              Mix.shell().info("   #{old} → #{new}")
             end)
           end
 
           if not Enum.empty?(failed) do
-            IO.puts("\n#{IO.ANSI.red()}Failed migrations:#{IO.ANSI.reset()}")
+            Mix.shell().info("\n#{IO.ANSI.red()}Failed migrations:#{IO.ANSI.reset()}")
             Enum.each(failed, fn {:error, file, reason} ->
-              IO.puts("   #{file}: #{reason}")
+              Mix.shell().info("   #{file}: #{reason}")
             end)
           end
       end
     else
-      IO.puts("#{IO.ANSI.yellow()}Operation cancelled by user.#{IO.ANSI.reset()}")
+      Mix.shell().info("#{IO.ANSI.yellow()}Operation cancelled by user.#{IO.ANSI.reset()}")
     end
   end
 
   defp print_scan_results(report, options) do
     violation_color = if report.violations_found == 0, do: IO.ANSI.green(), else: IO.ANSI.red()
 
-    IO.puts("""
+    Mix.shell().info("""
     #{IO.ANSI.white()}SCAN RESULTS:#{IO.ANSI.reset()}
 
     📁 Files Scanned:          #{report.files_scanned}
@@ -287,12 +287,12 @@ defmodule Mix.Tasks.Timestamp.Enforce do
     """)
 
     if options[:verbose] and report.violations_found > 0 do
-      IO.puts("#{IO.ANSI.yellow()}To fix violations: mix timestamp.enforce --fix#{IO.ANSI.reset()}")
+      Mix.shell().info("#{IO.ANSI.yellow()}To fix violations: mix timestamp.enforce --fix#{IO.ANSI.reset()}")
     end
   end
 
   defp print_fix_results(report, options) do
-    IO.puts("""
+    Mix.shell().info("""
     #{IO.ANSI.white()}FIX RESULTS:#{IO.ANSI.reset()}
 
     📁 Files Scanned:          #{report.files_scanned}
@@ -307,7 +307,7 @@ defmodule Mix.Tasks.Timestamp.Enforce do
   end
 
   defp print_dry_run_results(report, options) do
-    IO.puts("""
+    Mix.shell().info("""
     #{IO.ANSI.white()}DRY RUN RESULTS:#{IO.ANSI.reset()}
 
     📁 Files Scanned:          #{report.files_scanned}
@@ -320,7 +320,7 @@ defmodule Mix.Tasks.Timestamp.Enforce do
   end
 
   defp confirm_dangerous_operation(operation) do
-    IO.puts("#{IO.ANSI.yellow()}Are you sure you want to #{operation}? [y/N]#{IO.ANSI.reset()}")
+    Mix.shell().info("#{IO.ANSI.yellow()}Are you sure you want to #{operation}? [y/N]#{IO.ANSI.reset()}")
     response = IO.gets("") |> String.trim() |> String.downcase()
     response in ["y", "yes"]
   end
@@ -355,7 +355,7 @@ defmodule Mix.Tasks.Timestamp.Enforce do
   end
 
   defp print_help() do
-    IO.puts("""
+    Mix.shell().info("""
     #{IO.ANSI.cyan()}
     ARCHER SUPREME PEDANTIC TIMESTAMP ENFORCEMENT
 

@@ -67,7 +67,7 @@ defmodule Mix.Tasks.Test.Hopax do
   end
 
   defp run_quick_test do
-    IO.puts("\n=== HOPAX Quick Test ===\n")
+    Mix.shell().info("\n=== HOPAX Quick Test ===\n")
 
     alias PrismaticOsintSources.Adapters.Czech.CommercialRegister
 
@@ -78,23 +78,23 @@ defmodule Mix.Tasks.Test.Hopax do
     IO.write("Testing ICO #{@hopax_ico} lookup... ")
     case CommercialRegister.search(@hopax_ico, search_type: :ico) do
       {:ok, [result | _]} ->
-        IO.puts("✓")
-        IO.puts("  Company: #{result.title}")
-        IO.puts("  Source ID: #{result.source_id}")
+        Mix.shell().info("✓")
+        Mix.shell().info("  Company: #{result.title}")
+        Mix.shell().info("  Source ID: #{result.source_id}")
         :ok
 
       {:ok, []} ->
-        IO.puts("✗ No results")
+        Mix.shell().info("✗ No results")
         :error
 
       {:error, reason} ->
-        IO.puts("✗ #{inspect(reason)}")
+        Mix.shell().info("✗ #{inspect(reason)}")
         :error
     end
   end
 
   defp run_standard_tests do
-    IO.puts("\n=== HOPAX Standard Test Suite ===\n")
+    Mix.shell().info("\n=== HOPAX Standard Test Suite ===\n")
 
     results = [
       test_commercial_register_search(),
@@ -107,7 +107,7 @@ defmodule Mix.Tasks.Test.Hopax do
   end
 
   defp run_full_test_suite do
-    IO.puts("\n=== HOPAX Full Test Suite ===\n")
+    Mix.shell().info("\n=== HOPAX Full Test Suite ===\n")
 
     results = [
       test_commercial_register_search(),
@@ -133,15 +133,15 @@ defmodule Mix.Tasks.Test.Hopax do
       {:ok, [_ | _] = results} ->
         first = List.first(results)
         if first.source_id != @hopax_ico and first.data.ico == @hopax_ico do
-          IO.puts("✓ (subjektId: #{first.source_id})")
+          Mix.shell().info("✓ (subjektId: #{first.source_id})")
           :ok
         else
-          IO.puts("⚠ ICO not resolved to subjektId")
+          Mix.shell().info("⚠ ICO not resolved to subjektId")
           :warning
         end
 
       _ ->
-        IO.puts("✗ Failed")
+        Mix.shell().info("✗ Failed")
         :error
     end
   end
@@ -155,15 +155,15 @@ defmodule Mix.Tasks.Test.Hopax do
       {:ok, details} ->
         other_facts = Map.get(details, :other_facts, "")
         if other_facts != "" and String.contains?(String.downcase(other_facts), "rozsudku") do
-          IO.puts("✓ (court ruling found)")
+          Mix.shell().info("✓ (court ruling found)")
           :ok
         else
-          IO.puts("⚠ No court ruling in other_facts")
+          Mix.shell().info("⚠ No court ruling in other_facts")
           :warning
         end
 
       _ ->
-        IO.puts("✗ Failed")
+        Mix.shell().info("✗ Failed")
         :error
     end
   end
@@ -175,11 +175,11 @@ defmodule Mix.Tasks.Test.Hopax do
 
     case CommercialRegister.get_beneficial_owners(@hopax_ico) do
       {:ok, [_ | _] = owners} ->
-        IO.puts("✓ (#{length(owners)} owners)")
+        Mix.shell().info("✓ (#{length(owners)} owners)")
         :ok
 
       _ ->
-        IO.puts("⚠ No owners found")
+        Mix.shell().info("⚠ No owners found")
         :warning
     end
   end
@@ -193,28 +193,28 @@ defmodule Mix.Tasks.Test.Hopax do
       {:ok, result} ->
         cond do
           result.risk_level != :high ->
-            IO.puts("✗ Wrong risk level: #{result.risk_level}")
+            Mix.shell().info("✗ Wrong risk level: #{result.risk_level}")
             :error
 
           result.risk_score < 0.70 ->
-            IO.puts("✗ Risk score too low: #{result.risk_score}")
+            Mix.shell().info("✗ Risk score too low: #{result.risk_score}")
             :error
 
           result.compliant != false ->
-            IO.puts("✗ Should be non-compliant")
+            Mix.shell().info("✗ Should be non-compliant")
             :error
 
           true ->
-            IO.puts("✓ (risk: #{result.risk_level}, score: #{Float.round(result.risk_score, 2)})")
+            Mix.shell().info("✓ (risk: #{result.risk_level}, score: #{Float.round(result.risk_score, 2)})")
             :ok
         end
 
       {:error, {:timeout, _}} ->
-        IO.puts("⚠ Timeout")
+        Mix.shell().info("⚠ Timeout")
         :warning
 
       {:error, reason} ->
-        IO.puts("✗ #{inspect(reason)}")
+        Mix.shell().info("✗ #{inspect(reason)}")
         :error
     end
   end
@@ -234,19 +234,19 @@ defmodule Mix.Tasks.Test.Hopax do
           end)
 
           if court_issue do
-            IO.puts("✓ (court ruling in legal issues)")
+            Mix.shell().info("✓ (court ruling in legal issues)")
             :ok
           else
-            IO.puts("⚠ No court ruling in legal issues")
+            Mix.shell().info("⚠ No court ruling in legal issues")
             :warning
           end
         else
-          IO.puts("✗ No legal issues found")
+          Mix.shell().info("✗ No legal issues found")
           :error
         end
 
       _ ->
-        IO.puts("✗ Failed")
+        Mix.shell().info("✗ Failed")
         :error
     end
   end
@@ -267,10 +267,10 @@ defmodule Mix.Tasks.Test.Hopax do
     duration2 = System.monotonic_time(:millisecond) - start2
 
     if duration1 < duration2 / 2 do
-      IO.puts("✓ (cache: #{duration1}ms, fresh: #{duration2}ms)")
+      Mix.shell().info("✓ (cache: #{duration1}ms, fresh: #{duration2}ms)")
       :ok
     else
-      IO.puts("⚠ Cache not significantly faster")
+      Mix.shell().info("⚠ Cache not significantly faster")
       :warning
     end
   end
@@ -285,19 +285,19 @@ defmodule Mix.Tasks.Test.Hopax do
       {:ok, _} ->
         duration = System.monotonic_time(:millisecond) - start
         if duration < 30_000 do
-          IO.puts("✓ (#{duration}ms)")
+          Mix.shell().info("✓ (#{duration}ms)")
           :ok
         else
-          IO.puts("⚠ Slow: #{duration}ms")
+          Mix.shell().info("⚠ Slow: #{duration}ms")
           :warning
         end
 
       {:error, {:timeout, _}} ->
-        IO.puts("✗ Timeout")
+        Mix.shell().info("✗ Timeout")
         :error
 
       _ ->
-        IO.puts("✗ Failed")
+        Mix.shell().info("✗ Failed")
         :error
     end
   end
@@ -310,11 +310,11 @@ defmodule Mix.Tasks.Test.Hopax do
     # Test with invalid ICO
     case Vetting.vet_supplier("00000000") do
       {:ok, _} ->
-        IO.puts("✓ (handled invalid ICO)")
+        Mix.shell().info("✓ (handled invalid ICO)")
         :ok
 
       {:error, _} ->
-        IO.puts("✓ (proper error for invalid ICO)")
+        Mix.shell().info("✓ (proper error for invalid ICO)")
         :ok
     end
   end
@@ -325,22 +325,22 @@ defmodule Mix.Tasks.Test.Hopax do
     warnings = Enum.count(results, &(&1 == :warning))
     failed = Enum.count(results, &(&1 == :error))
 
-    IO.puts("\n" <> String.duplicate("=", 40))
-    IO.puts("Test Summary:")
-    IO.puts("  Total:    #{total}")
-    IO.puts("  Passed:   #{passed} ✓")
-    IO.puts("  Warnings: #{warnings} ⚠")
-    IO.puts("  Failed:   #{failed} ✗")
+    Mix.shell().info("\n" <> String.duplicate("=", 40))
+    Mix.shell().info("Test Summary:")
+    Mix.shell().info("  Total:    #{total}")
+    Mix.shell().info("  Passed:   #{passed} ✓")
+    Mix.shell().info("  Warnings: #{warnings} ⚠")
+    Mix.shell().info("  Failed:   #{failed} ✗")
 
     if failed == 0 do
-      IO.puts("\n✓ All critical tests passed!")
+      Mix.shell().info("\n✓ All critical tests passed!")
       if warnings > 0 do
-        IO.puts("  (#{warnings} warning(s) - review if needed)")
+        Mix.shell().info("  (#{warnings} warning(s) - review if needed)")
       end
     else
-      IO.puts("\n✗ #{failed} test(s) failed - investigation required")
+      Mix.shell().info("\n✗ #{failed} test(s) failed - investigation required")
     end
 
-    IO.puts(String.duplicate("=", 40))
+    Mix.shell().info(String.duplicate("=", 40))
   end
 end

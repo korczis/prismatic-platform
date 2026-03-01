@@ -7,11 +7,11 @@ defmodule Mix.Tasks.Helpers.ProductIsolationHelper do
   Configures environment for product isolation.
   """
   def setup_product_environment(product, port) do
-    IO.puts("[info] Setting up #{product}-only development environment...")
+    Mix.shell().info("[info] Setting up #{product}-only development environment...")
 
     # Set product isolation mode
     System.put_env("PRISMATIC_PRODUCT", to_string(product))
-    IO.puts("[info] PRISMATIC_PRODUCT=#{product} (product isolation enabled)")
+    Mix.shell().info("[info] PRISMATIC_PRODUCT=#{product} (product isolation enabled)")
 
     # Set product port
     System.put_env("PORT", to_string(port))
@@ -60,7 +60,7 @@ defmodule Mix.Tasks.Helpers.ProductIsolationHelper do
           debug_errors: true,
           code_reloader: true
         )
-        IO.puts("[info] Enabling #{app} endpoint on port #{port}")
+        Mix.shell().info("[info] Enabling #{app} endpoint on port #{port}")
       else
         # Disable server for other endpoints
         existing_config = Application.get_env(app, endpoint, [])
@@ -80,7 +80,7 @@ defmodule Mix.Tasks.Helpers.ProductIsolationHelper do
   """
   def check_for_misuse do
     if System.get_env("PRISMATIC_PRODUCT") && System.get_env("_PRODUCT_TASK_RUNNING") != "true" do
-      IO.puts("""
+      Mix.shell().info("""
 
       ⚠️  WARNING: PRISMATIC_PRODUCT is set but you're using mix phx.server directly.
 

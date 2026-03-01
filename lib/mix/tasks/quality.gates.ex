@@ -416,9 +416,6 @@ defmodule Mix.Tasks.Quality.Gates do
         # Parse the "Total errors: X, Skipped: Y" line to get actual remaining violations
         remaining_violations = parse_dialyzer_remaining(output)
 
-        # Debug output
-        IO.puts("DEBUG: Dialyzer remaining_violations = #{inspect(remaining_violations)}")
-
         case remaining_violations do
           0 ->
             {:pass, %{output: output, violations: 0}}
@@ -432,8 +429,6 @@ defmodule Mix.Tasks.Quality.Gates do
               output
               |> String.split("\n")
               |> Enum.filter(&String.contains?(&1, "warning:"))
-
-            IO.puts("DEBUG: Could not parse remaining violations, fallback to warning lines (#{length(warning_lines)})")
 
             if Enum.empty?(warning_lines) do
               {:pass, %{output: output}}
@@ -453,10 +448,9 @@ defmodule Mix.Tasks.Quality.Gates do
         skipped = String.to_integer(skipped_str)
         raw_remaining = total - skipped
 
-        # WORKAROUND: dialyxir 1.4.7 can't parse :exact_compare warnings (tooling bug)
-        # These appear as "Unknown warning: :exact_compare" and cannot be filtered via .dialyzer_ignore.exs
-        # Count them and subtract from violations since they are false positives
-        # See: https://github.com/jeremyjh/dialyxir/issues/562, https://github.com/jeremyjh/dialyxir/issues/586
+        # Dialyxir 1.4.7 :exact_compare warnings are unparseable false positives.
+        # Subtract them from violation count.
+        # Refs: github.com/jeremyjh/dialyxir/issues/562, /issues/586
         exact_compare_count =
           output
           |> String.split("\n")
@@ -465,7 +459,7 @@ defmodule Mix.Tasks.Quality.Gates do
         adjusted_remaining = max(0, raw_remaining - exact_compare_count)
 
         if exact_compare_count > 0 do
-          IO.puts("   Note: Filtered #{exact_compare_count} :exact_compare false positives (dialyxir bug)")
+          Mix.shell().info("   Note: Filtered #{exact_compare_count} :exact_compare false positives (dialyxir bug)")
         end
 
         adjusted_remaining
@@ -911,14 +905,6 @@ defmodule Mix.Tasks.Quality.Gates do
       String.contains?(warning, "Testcontainers.") ||
       String.contains?(warning, "defining a Gettext backend")
     end)
-
-    # Debug logging to understand what's being counted
-    if filtered != [] do
-      IO.puts("Quality Gates found #{length(filtered)} platform warnings:")
-      Enum.each(filtered, fn warning ->
-        IO.puts("  - #{warning}")
-      end)
-    end
 
     filtered
   end

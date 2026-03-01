@@ -53,13 +53,13 @@ defmodule Mix.Tasks.Perimeter.Server do
     Code.require_file("lib/mix/tasks/helpers/product_isolation_helper.ex")
     Mix.Tasks.Helpers.ProductIsolationHelper.setup_product_environment(:perimeter, 4001)
 
-    IO.puts("[info] Starting Prismatic Perimeter Web on http://localhost:4001")
-    IO.puts("[info] Using ProductGate isolation to prevent other apps from starting")
+    Mix.shell().info("[info] Starting Prismatic Perimeter Web on http://localhost:4001")
+    Mix.shell().info("[info] Using ProductGate isolation to prevent other apps from starting")
 
     # Use mix phx.server task - ProductGate and endpoint config handle isolation
     Mix.Task.run("phx.server", [])
 
-    IO.puts("""
+    Mix.shell().info("""
 
     [info] Perimeter server started successfully!
 

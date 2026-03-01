@@ -69,7 +69,7 @@ defmodule Mix.Tasks.Quality.Cosmic do
 
     options = parse_options(args)
 
-    IO.puts("""
+    Mix.shell().info("""
     🌌 ARCHER SUPREME COSMIC QUALITY ANALYSIS
     ========================================
 
@@ -88,10 +88,10 @@ defmodule Mix.Tasks.Quality.Cosmic do
     end
 
     if cosmic_analysis.overall_score >= options.threshold do
-      IO.puts("\n✨ COSMIC QUALITY THRESHOLD ACHIEVED! ✨")
+      Mix.shell().info("\n✨ COSMIC QUALITY THRESHOLD ACHIEVED! ✨")
       System.halt(0)
     else
-      IO.puts("\n🚀 Continue improving to reach cosmic quality threshold")
+      Mix.shell().info("\n🚀 Continue improving to reach cosmic quality threshold")
       System.halt(1)
     end
   end
@@ -131,14 +131,14 @@ defmodule Mix.Tasks.Quality.Cosmic do
   end
 
   defp display_results(analysis, options) do
-    IO.puts("🌌 COSMIC QUALITY ASSESSMENT RESULTS")
-    IO.puts("=====================================")
-    IO.puts("")
+    Mix.shell().info("🌌 COSMIC QUALITY ASSESSMENT RESULTS")
+    Mix.shell().info("=====================================")
+    Mix.shell().info("")
 
     # Overall Score
-    IO.puts("📊 OVERALL COSMIC SCORE: #{analysis.overall_score}/150")
-    IO.puts("🎯 Quality Tier: #{determine_quality_tier(analysis.overall_score)}")
-    IO.puts("")
+    Mix.shell().info("📊 OVERALL COSMIC SCORE: #{analysis.overall_score}/150")
+    Mix.shell().info("🎯 Quality Tier: #{determine_quality_tier(analysis.overall_score)}")
+    Mix.shell().info("")
 
     # Category Breakdown
     display_category_scores(analysis.categories)
@@ -166,16 +166,16 @@ defmodule Mix.Tasks.Quality.Cosmic do
   end
 
   defp display_category_scores(categories) do
-    IO.puts("📋 CATEGORY BREAKDOWN")
-    IO.puts("--------------------")
+    Mix.shell().info("📋 CATEGORY BREAKDOWN")
+    Mix.shell().info("--------------------")
 
     Enum.each(categories, fn {category, score} ->
       bar = create_score_bar(score, 30)
       tier_icon = category_tier_icon(score)
-      IO.puts("#{tier_icon} #{String.pad_trailing(to_string(category), 20)} #{score}/30 #{bar}")
+      Mix.shell().info("#{tier_icon} #{String.pad_trailing(to_string(category), 20)} #{score}/30 #{bar}")
     end)
 
-    IO.puts("")
+    Mix.shell().info("")
   end
 
   defp create_score_bar(score, max_width) do
@@ -200,39 +200,39 @@ defmodule Mix.Tasks.Quality.Cosmic do
   end
 
   defp display_detailed_analysis(analysis) do
-    IO.puts("🔍 DETAILED ANALYSIS")
-    IO.puts("-------------------")
+    Mix.shell().info("🔍 DETAILED ANALYSIS")
+    Mix.shell().info("-------------------")
 
     Enum.each(analysis.detailed_metrics, fn {metric, details} ->
-      IO.puts("#{details.icon} #{metric}: #{details.score}/#{details.max_score}")
-      IO.puts("   #{details.description}")
-      IO.puts("")
+      Mix.shell().info("#{details.icon} #{metric}: #{details.score}/#{details.max_score}")
+      Mix.shell().info("   #{details.description}")
+      Mix.shell().info("")
     end)
   end
 
   defp display_innovation_highlights(innovations) do
     if innovations != [] do
-      IO.puts("💡 INNOVATION HIGHLIGHTS")
-      IO.puts("------------------------")
+      Mix.shell().info("💡 INNOVATION HIGHLIGHTS")
+      Mix.shell().info("------------------------")
 
       Enum.each(innovations, fn innovation ->
-        IO.puts("#{innovation.icon} #{innovation.title}")
-        IO.puts("   #{innovation.description}")
-        IO.puts("   Impact: #{innovation.impact} | Innovation Level: #{innovation.level}")
-        IO.puts("")
+        Mix.shell().info("#{innovation.icon} #{innovation.title}")
+        Mix.shell().info("   #{innovation.description}")
+        Mix.shell().info("   Impact: #{innovation.impact} | Innovation Level: #{innovation.level}")
+        Mix.shell().info("")
       end)
     end
   end
 
   defp display_recommendations(recommendations) do
-    IO.puts("🚀 COSMIC IMPROVEMENT RECOMMENDATIONS")
-    IO.puts("------------------------------------")
+    Mix.shell().info("🚀 COSMIC IMPROVEMENT RECOMMENDATIONS")
+    Mix.shell().info("------------------------------------")
 
     Enum.each(recommendations, fn rec ->
-      IO.puts("#{rec.priority_icon} #{rec.title} (Impact: +#{rec.potential_score_increase})")
-      IO.puts("   #{rec.description}")
-      IO.puts("   Effort: #{rec.effort_level} | Timeline: #{rec.timeline}")
-      IO.puts("")
+      Mix.shell().info("#{rec.priority_icon} #{rec.title} (Impact: +#{rec.potential_score_increase})")
+      Mix.shell().info("   #{rec.description}")
+      Mix.shell().info("   Effort: #{rec.effort_level} | Timeline: #{rec.timeline}")
+      Mix.shell().info("")
     end)
   end
 
@@ -241,6 +241,6 @@ defmodule Mix.Tasks.Quality.Cosmic do
 
     File.write!(filename, json_data)
 
-    IO.puts("📤 Analysis exported to: #{filename}")
+    Mix.shell().info("📤 Analysis exported to: #{filename}")
   end
 end

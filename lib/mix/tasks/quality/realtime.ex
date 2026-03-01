@@ -145,17 +145,17 @@ defmodule Mix.Tasks.Quality.Realtime do
 
   defp display_dashboard(time, score, threshold, status, last_score) do
     # Dashboard header
-    IO.puts("🏆 ARCHER SUPREME QUALITY DASHBOARD")
-    IO.puts("=" |> String.duplicate(60))
-    IO.puts("Time: #{time}")
-    IO.puts("")
+    Mix.shell().info("🏆 ARCHER SUPREME QUALITY DASHBOARD")
+    Mix.shell().info("=" |> String.duplicate(60))
+    Mix.shell().info("Time: #{time}")
+    Mix.shell().info("")
 
     # Quality score display
     score_color = status_color(status)
     score_icon = status_icon(status)
 
-    IO.puts("#{score_color}#{score_icon} QUALITY SCORE: #{score}/100\e[0m")
-    IO.puts("Threshold: #{threshold}/100")
+    Mix.shell().info("#{score_color}#{score_icon} QUALITY SCORE: #{score}/100\e[0m")
+    Mix.shell().info("Threshold: #{threshold}/100")
 
     if last_score do
       trend = cond do
@@ -163,40 +163,40 @@ defmodule Mix.Tasks.Quality.Realtime do
         score < last_score -> "📉 DECLINING (-#{last_score - score})"
         true -> "➡️  STABLE"
       end
-      IO.puts("Trend: #{trend}")
+      Mix.shell().info("Trend: #{trend}")
     end
 
-    IO.puts("")
+    Mix.shell().info("")
 
     # Status details
     case status do
       :perfect ->
-        IO.puts("🎯 STATUS: PERFECT EXCELLENCE")
-        IO.puts("🚀 Ready for aggressive advancement")
-        IO.puts("✅ All quality gates passing")
+        Mix.shell().info("🎯 STATUS: PERFECT EXCELLENCE")
+        Mix.shell().info("🚀 Ready for aggressive advancement")
+        Mix.shell().info("✅ All quality gates passing")
 
       :good ->
-        IO.puts("✅ STATUS: QUALITY MAINTAINED")
-        IO.puts("🔄 Continue current development")
-        IO.puts("📊 Quality within acceptable range")
+        Mix.shell().info("✅ STATUS: QUALITY MAINTAINED")
+        Mix.shell().info("🔄 Continue current development")
+        Mix.shell().info("📊 Quality within acceptable range")
 
       :warning ->
-        IO.puts("⚠️  STATUS: QUALITY WARNING")
-        IO.puts("🔍 Review recent changes")
-        IO.puts("🛡️  Consider quality restoration")
+        Mix.shell().info("⚠️  STATUS: QUALITY WARNING")
+        Mix.shell().info("🔍 Review recent changes")
+        Mix.shell().info("🛡️  Consider quality restoration")
 
       :critical ->
-        IO.puts("🚨 STATUS: QUALITY CRITICAL")
-        IO.puts("🛑 STOP all development")
-        IO.puts("🔧 IMMEDIATE quality restoration required")
+        Mix.shell().info("🚨 STATUS: QUALITY CRITICAL")
+        Mix.shell().info("🛑 STOP all development")
+        Mix.shell().info("🔧 IMMEDIATE quality restoration required")
     end
 
-    IO.puts("")
-    IO.puts("📊 Quality Metrics:")
+    Mix.shell().info("")
+    Mix.shell().info("📊 Quality Metrics:")
     display_detailed_metrics()
 
-    IO.puts("")
-    IO.puts("Press Ctrl+C to stop monitoring")
+    Mix.shell().info("")
+    Mix.shell().info("Press Ctrl+C to stop monitoring")
   end
 
   defp display_simple_status(time, score, threshold, status) do
@@ -215,18 +215,18 @@ defmodule Mix.Tasks.Quality.Realtime do
       Enum.each(lines, fn line ->
         cond do
           String.contains?(line, "✅") ->
-            IO.puts("  #{line}")
+            Mix.shell().info("  #{line}")
           String.contains?(line, "❌") ->
-            IO.puts("  #{line}")
+            Mix.shell().info("  #{line}")
           String.contains?(line, "violations") ->
-            IO.puts("  #{line}")
+            Mix.shell().info("  #{line}")
           true ->
             nil
         end
       end)
     rescue
       _ ->
-        IO.puts("  Unable to retrieve detailed metrics")
+        Mix.shell().info("  Unable to retrieve detailed metrics")
     end
   end
 
