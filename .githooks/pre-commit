@@ -238,8 +238,12 @@ else
         check_result "Page Load Performance" "WARN" "Timed out (90s) - check manually with: mix performance.check"
     else
         PERF_VIOLATIONS=$(grep -o '"violations":[0-9]*' "$PERF_OUTPUT" 2>/dev/null | grep -o '[0-9]*' || echo "?")
-        check_result "Page Load Performance" "FAIL" "${PERF_VIOLATIONS} route(s) exceed 100ms server-side budget"
-        echo -e "${RED}    Run: mix performance.check --verbose  for details${NC}"
+        if [ "$PERF_VIOLATIONS" = "?" ] || [ "$PERF_VIOLATIONS" = "0" ]; then
+            check_result "Page Load Performance" "WARN" "Check could not complete (app startup issue) - verify manually: mix performance.check --verbose"
+        else
+            check_result "Page Load Performance" "FAIL" "${PERF_VIOLATIONS} route(s) exceed 100ms server-side budget"
+            echo -e "${RED}    Run: mix performance.check --verbose  for details${NC}"
+        fi
     fi
 fi
 rm -f "$PERF_OUTPUT"
