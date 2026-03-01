@@ -72,6 +72,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
 
   ## Client API
 
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -79,6 +80,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
   @doc """
   Get current quality status for all providers.
   """
+  @spec get_quality_status() :: map()
   def get_quality_status do
     GenServer.call(__MODULE__, :get_quality_status, 5_000)
   end
@@ -86,6 +88,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
   @doc """
   Get quality metrics for specific provider.
   """
+  @spec get_provider_quality(term()) :: {:ok, map()} | {:error, :provider_not_found}
   def get_provider_quality(provider_id) do
     GenServer.call(__MODULE__, {:get_provider_quality, provider_id}, 5_000)
   end
@@ -93,6 +96,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
   @doc """
   Get current storage efficiency metrics.
   """
+  @spec get_storage_efficiency() :: map()
   def get_storage_efficiency do
     GenServer.call(__MODULE__, :get_storage_efficiency, 5_000)
   end
@@ -100,6 +104,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
   @doc """
   Get quality trend analysis for time period.
   """
+  @spec get_quality_trends(non_neg_integer()) :: map()
   def get_quality_trends(hours_back \\ 24) do
     GenServer.call(__MODULE__, {:get_quality_trends, hours_back}, 10_000)
   end
@@ -107,6 +112,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
   @doc """
   Get active quality alerts.
   """
+  @spec get_active_alerts() :: map()
   def get_active_alerts do
     GenServer.call(__MODULE__, :get_active_alerts, 5_000)
   end
@@ -114,6 +120,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
   @doc """
   Force immediate quality assessment of all providers.
   """
+  @spec run_immediate_quality_check() :: {:ok, map()}
   def run_immediate_quality_check do
     GenServer.call(__MODULE__, :immediate_quality_check, 60_000)
   end
@@ -121,6 +128,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
   @doc """
   Validate storage consistency across all backends.
   """
+  @spec validate_storage_consistency() :: {:ok, map()}
   def validate_storage_consistency do
     GenServer.call(__MODULE__, :validate_storage_consistency, 120_000)
   end
@@ -128,6 +136,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
   @doc """
   Get comprehensive quality report.
   """
+  @spec generate_quality_report(map()) :: {:ok, map()}
   def generate_quality_report(options \\ %{}) do
     GenServer.call(__MODULE__, {:generate_quality_report, options}, 120_000)
   end

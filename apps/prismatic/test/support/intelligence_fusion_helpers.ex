@@ -9,7 +9,6 @@ defmodule Prismatic.IntelligenceFusionHelpers do
   import ExUnit.Assertions
 
   alias Prismatic.Intelligence.Fusion.SessionCoordinator
-  alias Phoenix.PubSub
 
   @doc """
   Setup test environment with mocked external services.

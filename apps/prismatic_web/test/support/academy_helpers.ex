@@ -11,7 +11,6 @@ defmodule PrismaticWeb.AcademyHelpers do
   import ExUnit.Assertions
   import Phoenix.ConnTest
   import Phoenix.LiveViewTest
-  import Plug.Conn
 
   alias PrismaticWeb.AcademyFixtures
 

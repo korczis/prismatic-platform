@@ -58,6 +58,7 @@ defmodule PrismaticAcademy.TopicRegistry do
   @doc """
   Start the TopicRegistry GenServer.
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -67,6 +68,7 @@ defmodule PrismaticAcademy.TopicRegistry do
 
   Called automatically by the Topic macro during module compilation.
   """
+  @spec register_topic(module(), map()) :: :ok
   def register_topic(module, config) do
     GenServer.cast(__MODULE__, {:register_topic, module, config})
   end
@@ -74,6 +76,7 @@ defmodule PrismaticAcademy.TopicRegistry do
   @doc """
   List all registered topics.
   """
+  @spec list_topics(map()) :: {:ok, [{module(), map()}]}
   def list_topics(opts \\ %{}) do
     GenServer.call(__MODULE__, {:list_topics, opts})
   end
@@ -81,6 +84,7 @@ defmodule PrismaticAcademy.TopicRegistry do
   @doc """
   Get a specific topic by slug.
   """
+  @spec get_topic(String.t()) :: {:ok, {module(), map()}} | {:error, :not_found}
   def get_topic(slug) when is_binary(slug) do
     GenServer.call(__MODULE__, {:get_topic, slug})
   end
@@ -88,6 +92,7 @@ defmodule PrismaticAcademy.TopicRegistry do
   @doc """
   Search topics by query string.
   """
+  @spec search_topics(String.t()) :: {:ok, [{module(), map()}]}
   def search_topics(query) when is_binary(query) do
     GenServer.call(__MODULE__, {:search_topics, query})
   end
@@ -95,6 +100,7 @@ defmodule PrismaticAcademy.TopicRegistry do
   @doc """
   Filter topics by criteria with pagination.
   """
+  @spec filter_topics(topic_filters() | map(), pagination_opts() | map()) :: {:ok, map()}
   def filter_topics(filters, pagination_opts \\ %{}) do
     GenServer.call(__MODULE__, {:filter_topics, filters, pagination_opts})
   end
@@ -102,6 +108,7 @@ defmodule PrismaticAcademy.TopicRegistry do
   @doc """
   Get interconnected content for a topic.
   """
+  @spec get_interconnections(String.t()) :: {:ok, [{String.t(), atom(), String.t()}]}
   def get_interconnections(slug) when is_binary(slug) do
     GenServer.call(__MODULE__, {:get_interconnections, slug})
   end
@@ -109,6 +116,7 @@ defmodule PrismaticAcademy.TopicRegistry do
   @doc """
   Get related topics based on interconnections.
   """
+  @spec get_related_topics(String.t(), pos_integer()) :: {:ok, [{module(), map()}]} | {:error, :not_found}
   def get_related_topics(slug, limit \\ 5) when is_binary(slug) do
     GenServer.call(__MODULE__, {:get_related_topics, slug, limit})
   end
@@ -116,6 +124,7 @@ defmodule PrismaticAcademy.TopicRegistry do
   @doc """
   Get available filter options for UI components.
   """
+  @spec get_filter_options() :: {:ok, map()}
   def get_filter_options do
     GenServer.call(__MODULE__, :get_filter_options)
   end
@@ -123,6 +132,7 @@ defmodule PrismaticAcademy.TopicRegistry do
   @doc """
   Get topic statistics for dashboard display.
   """
+  @spec get_statistics() :: {:ok, map()}
   def get_statistics do
     GenServer.call(__MODULE__, :get_statistics)
   end

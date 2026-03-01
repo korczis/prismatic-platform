@@ -381,7 +381,7 @@ config :prismatic_web, PrismaticWeb.Endpoint,
     port: String.to_integer(System.get_env("PORT") || "4000")
   ],
   check_origin: false,
-  code_reloader: true,
+  code_reloader: false,
   debug_errors: true,
   secret_key_base: "***REMOVED***",
   watchers: [

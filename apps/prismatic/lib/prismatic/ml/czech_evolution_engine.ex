@@ -99,6 +99,7 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
 
   ## GenServer Implementation
 
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -252,6 +253,7 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
   @doc """
   Trigger manual evolution cycle.
   """
+  @spec evolve() :: :ok | {:error, :evolution_failed}
   def evolve do
     GenServer.call(__MODULE__, :evolve, 60_000)
   end
@@ -259,6 +261,7 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
   @doc """
   Get current evolution status and metrics.
   """
+  @spec get_evolution_status() :: {:ok, map()}
   def get_evolution_status do
     GenServer.call(__MODULE__, :get_evolution_status, 5_000)
   end
@@ -266,6 +269,7 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
   @doc """
   Force retraining of all ML models.
   """
+  @spec retrain_models() :: :ok | {:error, :retrain_failed}
   def retrain_models do
     GenServer.call(__MODULE__, :retrain_models, 180_000)
   end
@@ -273,6 +277,7 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
   @doc """
   Get performance insights and recommendations.
   """
+  @spec get_performance_insights() :: {:ok, map()}
   def get_performance_insights do
     GenServer.call(__MODULE__, :get_performance_insights, 10_000)
   end
@@ -280,6 +285,7 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
   @doc """
   Record performance data for learning.
   """
+  @spec record_performance(atom(), atom(), map()) :: :ok
   def record_performance(registry, query_type, metrics) do
     performance_data = %{
       registry: registry,
@@ -294,6 +300,7 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
   @doc """
   Submit pattern for genetic evolution.
   """
+  @spec learn_pattern(atom(), map(), float()) :: :ok
   def learn_pattern(pattern_type, pattern_data, effectiveness) do
     pattern_submission = %{
       type: pattern_type,
@@ -308,6 +315,7 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
   @doc """
   Get optimized extraction patterns for a registry.
   """
+  @spec get_optimal_patterns(atom(), atom()) :: list(map())
   def get_optimal_patterns(registry, pattern_type) do
     case :ets.lookup(@genetic_population_table, {registry, pattern_type}) do
       [{_, population}] ->
@@ -326,6 +334,7 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
   @doc """
   Predict optimal source for a query using ML.
   """
+  @spec predict_optimal_source(list(number())) :: {:ok, atom()} | {:error, term()}
   def predict_optimal_source(query_features) do
     with {:ok, model} <- get_model(:source_selection),
          {:ok, prediction} <- apply_source_selection_model(model, query_features) do
@@ -341,6 +350,7 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
   @doc """
   Assess data quality using ML models.
   """
+  @spec assess_data_quality(list(number())) :: {:ok, map()}
   def assess_data_quality(data_features) do
     with {:ok, model} <- get_model(:quality_assessment),
          {:ok, quality_score} <- apply_quality_model(model, data_features) do

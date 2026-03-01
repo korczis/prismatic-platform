@@ -8,6 +8,9 @@ defmodule PrismaticIntelligenceFusion.TestCase do
 
   use ExUnit.CaseTemplate
 
+  alias PrismaticIntelligenceFusion.SessionRegistry
+  alias PrismaticIntelligenceFusion.SessionSupervisor
+
   using do
     quote do
       use ExUnit.Case, async: true
@@ -70,7 +73,7 @@ defmodule PrismaticIntelligenceFusion.TestCase do
         {:ok, %{status: ^expected_status} = state} ->
           {:ok, state}
 
-        {:ok, %{status: other_status}} ->
+        {:ok, %{status: _other_status}} ->
           Process.sleep(50)
           wait_for_status_loop(session_id, expected_status, end_time)
 

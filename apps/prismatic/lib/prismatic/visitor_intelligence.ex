@@ -64,6 +64,7 @@ defmodule Prismatic.VisitorIntelligence do
         company_id: "comp-456"
       }, ...]
   """
+  @spec list_recent_company_visits(String.t(), keyword()) :: [map()]
   def list_recent_company_visits(workspace_id, opts \\ []) when is_binary(workspace_id) do
     limit = Keyword.get(opts, :limit, 20)
     offset = Keyword.get(opts, :offset, 0)
@@ -130,6 +131,8 @@ defmodule Prismatic.VisitorIntelligence do
 
   List of time buckets with visitor counts.
   """
+  @spec get_visitors_over_time(String.t(), DateTime.t(), DateTime.t(), String.t()) ::
+          {:ok, [map()]} | {:error, term()}
   def get_visitors_over_time(workspace_id, from, to, bucket \\ "hour")
       when is_binary(workspace_id) do
     bucket_interval =
@@ -205,6 +208,7 @@ defmodule Prismatic.VisitorIntelligence do
         session_id: "abc-123"
       }, ...]
   """
+  @spec list_recent_identified_persons(String.t(), keyword()) :: [map()]
   def list_recent_identified_persons(workspace_id, opts \\ []) when is_binary(workspace_id) do
     limit = Keyword.get(opts, :limit, 20)
     offset = Keyword.get(opts, :offset, 0)
@@ -266,6 +270,7 @@ defmodule Prismatic.VisitorIntelligence do
 
   Returns installation status and basic metrics.
   """
+  @spec get_script_status(String.t()) :: {:ok, map()}
   def get_script_status(workspace_id) when is_binary(workspace_id) do
     # Check if we have any recent sessions for this workspace
     one_hour_ago = DateTime.add(DateTime.utc_now(), -3600, :second)
@@ -317,6 +322,7 @@ defmodule Prismatic.VisitorIntelligence do
   Workspace isolation: Guaranteed by namespaced session_id (workspace_id:session_id).
   No cross-workspace collisions possible due to unique session_id per workspace.
   """
+  @spec upsert_session(map()) :: {:ok, VisitorSession.t()} | {:error, Ecto.Changeset.t()}
   def upsert_session(attrs) do
     # Ensure required fields with defaults
     session_attrs =
@@ -409,6 +415,7 @@ defmodule Prismatic.VisitorIntelligence do
   @doc """
   Records a session event.
   """
+  @spec create_session_event(map()) :: {:ok, SessionEvent.t()} | {:error, Ecto.Changeset.t()}
   def create_session_event(attrs) do
     %SessionEvent{}
     |> SessionEvent.changeset(attrs)
@@ -418,6 +425,7 @@ defmodule Prismatic.VisitorIntelligence do
   @doc """
   Gets a session with its events.
   """
+  @spec get_session_with_events(String.t()) :: VisitorSession.t() | nil
   def get_session_with_events(session_id) do
     VisitorSession
     |> Repo.get(session_id)
@@ -431,6 +439,7 @@ defmodule Prismatic.VisitorIntelligence do
   @doc """
   Gets recent visitors for dashboard. Wrapper around list_recent_company_visits.
   """
+  @spec get_recent_visitors(String.t(), non_neg_integer()) :: [map()]
   def get_recent_visitors(workspace_id, limit \\ 10) when is_binary(workspace_id) do
     list_recent_company_visits(workspace_id, limit: limit, order_by: :last_activity_at)
   end
@@ -438,6 +447,7 @@ defmodule Prismatic.VisitorIntelligence do
   @doc """
   Gets session statistics for dashboard.
   """
+  @spec get_session_stats(String.t()) :: map()
   def get_session_stats(workspace_id) when is_binary(workspace_id) do
     %{
       total_sessions: count_total_sessions(workspace_id),
@@ -449,6 +459,7 @@ defmodule Prismatic.VisitorIntelligence do
   @doc """
   Gets count of active sessions (last activity within 1 hour).
   """
+  @spec get_active_sessions_count(String.t()) :: non_neg_integer()
   def get_active_sessions_count(workspace_id) when is_binary(workspace_id) do
     one_hour_ago = DateTime.utc_now() |> DateTime.add(-1, :hour)
 
@@ -625,6 +636,7 @@ defmodule Prismatic.VisitorIntelligence do
       iex> list_sessions_for_workspace("workspace-123", limit: 10, identified_only: true)
       [%VisitorSession{...}, ...]
   """
+  @spec list_sessions_for_workspace(String.t(), keyword()) :: [VisitorSession.t()]
   def list_sessions_for_workspace(workspace_id, opts \\ []) when is_binary(workspace_id) do
     limit = Keyword.get(opts, :limit, 50)
     offset = Keyword.get(opts, :offset, 0)
@@ -673,6 +685,7 @@ defmodule Prismatic.VisitorIntelligence do
   @doc """
   Counts sessions for a workspace with optional filters.
   """
+  @spec count_sessions_for_workspace(String.t(), keyword()) :: non_neg_integer()
   def count_sessions_for_workspace(workspace_id, opts \\ []) when is_binary(workspace_id) do
     from_date = Keyword.get(opts, :from)
     to_date = Keyword.get(opts, :to)
@@ -719,6 +732,7 @@ defmodule Prismatic.VisitorIntelligence do
 
   Returns nil if session doesn't exist or doesn't belong to the workspace.
   """
+  @spec get_session_for_workspace(String.t(), String.t()) :: VisitorSession.t() | nil
   def get_session_for_workspace(session_id, workspace_id)
       when is_binary(session_id) and is_binary(workspace_id) do
     from(vs in VisitorSession,
@@ -734,6 +748,7 @@ defmodule Prismatic.VisitorIntelligence do
   ## Options
     * `:limit` - Number of events to return (default: 100)
   """
+  @spec get_recent_events_for_session(String.t(), keyword()) :: [SessionEvent.t()]
   def get_recent_events_for_session(session_id, opts \\ []) when is_binary(session_id) do
     limit = Keyword.get(opts, :limit, 100)
 
@@ -748,6 +763,7 @@ defmodule Prismatic.VisitorIntelligence do
   @doc """
   Counts unique visitors for a workspace in a time period.
   """
+  @spec count_unique_visitors_for_workspace(String.t(), keyword()) :: non_neg_integer()
   def count_unique_visitors_for_workspace(workspace_id, opts \\ [])
       when is_binary(workspace_id) do
     from_date = Keyword.get(opts, :from)
@@ -771,6 +787,7 @@ defmodule Prismatic.VisitorIntelligence do
   @doc """
   Counts identified companies for a workspace in a time period.
   """
+  @spec count_identified_companies_for_workspace(String.t(), keyword()) :: non_neg_integer()
   def count_identified_companies_for_workspace(workspace_id, opts \\ [])
       when is_binary(workspace_id) do
     from_date = Keyword.get(opts, :from)
@@ -795,6 +812,7 @@ defmodule Prismatic.VisitorIntelligence do
   @doc """
   Counts identified persons for a workspace in a time period.
   """
+  @spec count_identified_persons_for_workspace(String.t(), keyword()) :: non_neg_integer()
   def count_identified_persons_for_workspace(workspace_id, opts \\ [])
       when is_binary(workspace_id) do
     from_date = Keyword.get(opts, :from)
@@ -819,6 +837,7 @@ defmodule Prismatic.VisitorIntelligence do
   @doc """
   Counts total events for a workspace in a time period.
   """
+  @spec count_events_for_workspace(String.t(), keyword()) :: non_neg_integer()
   def count_events_for_workspace(workspace_id, opts \\ []) when is_binary(workspace_id) do
     from_date = Keyword.get(opts, :from)
 
@@ -853,6 +872,7 @@ defmodule Prismatic.VisitorIntelligence do
   @doc """
   Calculates average session duration for a workspace in seconds.
   """
+  @spec avg_session_duration_for_workspace(String.t(), keyword()) :: float()
   def avg_session_duration_for_workspace(workspace_id, opts \\ []) when is_binary(workspace_id) do
     from_date = Keyword.get(opts, :from)
 
@@ -883,6 +903,7 @@ defmodule Prismatic.VisitorIntelligence do
   @doc """
   Calculates average pages per session for a workspace.
   """
+  @spec avg_pages_per_session_for_workspace(String.t(), keyword()) :: float()
   def avg_pages_per_session_for_workspace(workspace_id, opts \\ [])
       when is_binary(workspace_id) do
     from_date = Keyword.get(opts, :from)
