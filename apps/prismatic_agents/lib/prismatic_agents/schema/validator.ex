@@ -152,7 +152,7 @@ defmodule PrismaticAgents.Schema.Validator do
   """
   @spec validate_and_report() :: :ok
   def validate_and_report do
-    IO.puts("\n🔍 Validating Prismatic Agent Specifications...\n")
+    Logger.info("Validating Prismatic Agent Specifications...")
 
     {:ok, agent_results} = validate_all_agents()
     {:ok, workflow_results} = validate_all_workflows()
@@ -348,27 +348,18 @@ defmodule PrismaticAgents.Schema.Validator do
     valid = Enum.count(results, & &1.valid)
     invalid = total - valid
 
-    IO.puts("📊 Summary:")
-    IO.puts("  Total files: #{total}")
-    IO.puts("  ✅ Valid: #{valid}")
-    IO.puts("  ❌ Invalid: #{invalid}")
-    IO.puts("")
+    Logger.info("Summary: Total files: #{total}, Valid: #{valid}, Invalid: #{invalid}")
   end
 
   defp print_errors(results) do
     invalid = Enum.filter(results, &(not &1.valid))
 
     if invalid != [] do
-      IO.puts("❌ Files with Errors:\n")
+      Logger.warning("Files with errors:")
 
       Enum.each(invalid, fn result ->
-        IO.puts("  📄 #{Path.relative_to_cwd(result.file)}")
-
-        Enum.each(result.errors, fn error ->
-          IO.puts("     • #{error}")
-        end)
-
-        IO.puts("")
+        error_list = Enum.map_join(result.errors, ", ", &to_string/1)
+        Logger.warning("  #{Path.relative_to_cwd(result.file)}: #{error_list}")
       end)
     end
   end
@@ -377,44 +368,35 @@ defmodule PrismaticAgents.Schema.Validator do
     with_warnings = Enum.filter(results, &(&1.warnings != []))
 
     if with_warnings != [] do
-      IO.puts("⚠️  Warnings:\n")
+      Logger.warning("Validation warnings:")
 
       Enum.each(with_warnings, fn result ->
-        IO.puts("  📄 #{Path.relative_to_cwd(result.file)}")
-
-        Enum.each(result.warnings, fn warning ->
-          IO.puts("     • #{warning}")
-        end)
-
-        IO.puts("")
+        warning_list = Enum.map_join(result.warnings, ", ", &to_string/1)
+        Logger.warning("  #{Path.relative_to_cwd(result.file)}: #{warning_list}")
       end)
     end
   end
 
   defp print_recommendations(results) do
-    IO.puts("💡 Recommendations:\n")
-
     # Count agents without Elixir implementations
     no_impl = Enum.count(results, fn r -> "No Elixir implementation" in r.warnings end)
 
     if no_impl > 0 do
-      IO.puts("  • #{no_impl} agents need Elixir implementations")
+      Logger.info("Recommendation: #{no_impl} agents need Elixir implementations")
     end
 
     # Count agents without test suites
     no_tests = Enum.count(results, fn r -> "No test suite" in r.warnings end)
 
     if no_tests > 0 do
-      IO.puts("  • #{no_tests} agents need test suites")
+      Logger.info("Recommendation: #{no_tests} agents need test suites")
     end
 
     # Count agents without refinement metrics
     no_metrics = Enum.count(results, fn r -> "No refinement metrics" in r.warnings end)
 
     if no_metrics > 0 do
-      IO.puts("  • #{no_metrics} agents need refinement metrics")
+      Logger.info("Recommendation: #{no_metrics} agents need refinement metrics")
     end
-
-    IO.puts("")
   end
 end

@@ -12,7 +12,7 @@ defmodule PrismaticPerimeter.Security.BreachSecurityHardeningTest do
   """
 
   use ExUnit.Case, async: true
-  use ExUnit.CaptureLog
+  import ExUnit.CaptureLog
 
   alias PrismaticPerimeter.Security.BreachSecurityHardening
 

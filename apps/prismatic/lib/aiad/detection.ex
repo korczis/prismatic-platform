@@ -47,6 +47,8 @@ defmodule AIAD.Detection do
   @max_depth 10
   @manifest_files ["manifest.toml", "manifest.yaml", "manifest.yml", "manifest.json"]
 
+  require Logger
+
   @doc """
   Detect project root containing .aiad/ directory.
 
@@ -410,24 +412,11 @@ defmodule AIAD.Detection do
   end
 
   defp log(level, message) do
-    debug = System.get_env("AIAD_DETECTION_DEBUG") == "true"
-
-    should_log =
-      case level do
-        :debug -> debug
-        _ -> true
-      end
-
-    if should_log do
-      prefix =
-        case level do
-          :info -> "[AIAD.Detection] INFO"
-          :warn -> "[AIAD.Detection] WARN"
-          :error -> "[AIAD.Detection] ERROR"
-          :debug -> "[AIAD.Detection] DEBUG"
-        end
-
-      IO.puts("#{prefix}: #{message}")
+    case level do
+      :debug -> Logger.debug(message)
+      :info -> Logger.info(message)
+      :warn -> Logger.warning(message)
+      :error -> Logger.error(message)
     end
   end
 end

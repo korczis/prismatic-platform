@@ -20,6 +20,8 @@ defmodule AIAD.Adapters do
       adapters = AIAD.Adapters.detect()
   """
 
+  require Logger
+
   @doc """
   Adapter behaviour for tool-specific exports.
   """
@@ -63,11 +65,11 @@ defmodule AIAD.Adapters do
       Enum.map(adapters, fn adapter ->
         case adapter.export(context, plan, opts) do
           {:ok, path} ->
-            log(:info, "Exported #{adapter_name(adapter)} to #{path}")
+            Logger.info("Exported #{adapter_name(adapter)} to #{path}")
             {:ok, adapter, path}
 
           {:error, reason} ->
-            log(:error, "Failed to export #{adapter_name(adapter)}: #{inspect(reason)}")
+            Logger.warning("Failed to export #{adapter_name(adapter)}: #{inspect(reason)}")
             {:error, adapter, reason}
         end
       end)
@@ -115,15 +117,6 @@ defmodule AIAD.Adapters do
     |> List.last()
   end
 
-  defp log(level, message) do
-    prefix =
-      case level do
-        :info -> "[AIAD.Adapters] INFO"
-        :error -> "[AIAD.Adapters] ERROR"
-      end
-
-    IO.puts("#{prefix}: #{message}")
-  end
 end
 
 # ============================================================================

@@ -18,9 +18,11 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
   @category_max_score 30
   @total_max_score 150
 
+  require Logger
+
   @doc "Perform comprehensive cosmic quality analysis"
   def perform_analysis(options \\ %{}) do
-    IO.puts("🔍 Scanning platform for cosmic quality indicators...")
+    Logger.debug("Scanning platform for cosmic quality indicators...")
 
     # Parallel analysis of all categories
     analysis_tasks = [
@@ -67,7 +69,7 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
 
   # Innovation Analysis (0-30 points)
   defp analyze_innovation(_options) do
-    IO.puts("  🚀 Analyzing Innovation Intelligence...")
+    Logger.debug("Analyzing Innovation Intelligence...")
 
     metrics = %{
       ai_ml_integration: analyze_ai_ml_integration(),
@@ -91,7 +93,7 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
 
   # Architecture Analysis (0-30 points)
   defp analyze_architecture(_options) do
-    IO.puts("  🏗️ Analyzing Architecture Excellence...")
+    Logger.debug("Analyzing Architecture Excellence...")
 
     metrics = %{
       microservice_orchestration: analyze_microservice_orchestration(),
@@ -115,7 +117,7 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
 
   # Performance Analysis (0-30 points)
   defp analyze_performance(_options) do
-    IO.puts("  ⚡ Analyzing Performance Transcendence...")
+    Logger.debug("Analyzing Performance Transcendence...")
 
     metrics = %{
       breakthrough_optimizations: analyze_breakthrough_optimizations(),
@@ -139,7 +141,7 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
 
   # Security Analysis (0-30 points)
   defp analyze_security(_options) do
-    IO.puts("  🔐 Analyzing Security Supremacy...")
+    Logger.debug("Analyzing Security Supremacy...")
 
     metrics = %{
       zero_trust_implementation: analyze_zero_trust_architecture(),
@@ -163,7 +165,7 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
 
   # Developer Experience Analysis (0-30 points)
   defp analyze_developer_experience(_options) do
-    IO.puts("  💻 Analyzing Developer Experience Nirvana...")
+    Logger.debug("Analyzing Developer Experience Nirvana...")
 
     metrics = %{
       api_elegance: analyze_api_elegance(),

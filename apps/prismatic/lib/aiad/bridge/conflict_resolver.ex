@@ -388,7 +388,7 @@ defmodule AIAD.Bridge.ConflictResolver do
 
   defp resolve_with_aiad_wins(conflicts, dry_run, verbose) do
     if verbose do
-      IO.puts("\n📝 Resolving conflicts with strategy: AIAD WINS")
+      Logger.info("Resolving conflicts with strategy: AIAD WINS")
     end
 
     resolutions =
@@ -404,12 +404,12 @@ defmodule AIAD.Bridge.ConflictResolver do
 
     if dry_run do
       if verbose do
-        IO.puts("💡 Dry-run mode. Showing resolved values:")
+        Logger.info("Dry-run mode. Showing resolved values:")
         display_resolutions(resolutions)
       end
     else
       if verbose do
-        IO.puts("✅ Resolved #{Enum.count(resolutions)} conflicts (AIAD wins)")
+        Logger.info("Resolved #{Enum.count(resolutions)} conflicts (AIAD wins)")
       end
     end
 
@@ -418,7 +418,7 @@ defmodule AIAD.Bridge.ConflictResolver do
 
   defp resolve_with_registry_wins(conflicts, dry_run, verbose) do
     if verbose do
-      IO.puts("\n📝 Resolving conflicts with strategy: REGISTRY WINS")
+      Logger.info("Resolving conflicts with strategy: REGISTRY WINS")
     end
 
     resolutions =
@@ -434,12 +434,12 @@ defmodule AIAD.Bridge.ConflictResolver do
 
     if dry_run do
       if verbose do
-        IO.puts("💡 Dry-run mode. Showing resolved values:")
+        Logger.info("Dry-run mode. Showing resolved values:")
         display_resolutions(resolutions)
       end
     else
       if verbose do
-        IO.puts("✅ Resolved #{Enum.count(resolutions)} conflicts (Registry wins)")
+        Logger.info("Resolved #{Enum.count(resolutions)} conflicts (Registry wins)")
       end
     end
 
@@ -448,7 +448,7 @@ defmodule AIAD.Bridge.ConflictResolver do
 
   defp resolve_with_auto_merge(conflicts, dry_run, verbose) do
     if verbose do
-      IO.puts("\n📝 Resolving conflicts with strategy: AUTO-MERGE")
+      Logger.info("Resolving conflicts with strategy: AUTO-MERGE")
     end
 
     # Group conflicts by agent
