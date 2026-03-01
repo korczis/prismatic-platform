@@ -540,7 +540,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                   {String.capitalize(@investigation_result.status || "unknown")}
                 </span>
               </div>
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-sm">
                 <div>
                   <span class="text-gray-400">Target:</span>
                   <span class="text-white ml-2 font-medium">{@investigation_result.target}</span>
@@ -555,7 +555,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                 </div>
               </div>
               <%= if @investigation_result.completed_at do %>
-                <div class="mt-2 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                <div class="mt-2 grid grid-cols-1 lg:grid-cols-3 gap-4 text-sm">
                   <div>
                     <span class="text-gray-400">Completed:</span>
                     <span class="text-white ml-2">{format_datetime(@investigation_result.completed_at)}</span>
@@ -690,7 +690,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         
     <!-- Analysis Type Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
           <.analysis_card
             type="email"
             title="🎭 Persona Analysis"
@@ -1109,7 +1109,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     <!-- Analysis Options with Flowbite Cards -->
               <div class="space-y-4">
                 <h3 class="text-lg font-medium text-white">Analysis Options</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
                   <!-- Deep Scan Option -->
                   <label class="relative flex items-start p-4 border border-white/5 rounded-lg cursor-pointer hover:bg-white/[0.03] border-white/5 hover:bg-white/5 group">
                     <div class="flex items-center h-5">
@@ -1233,7 +1233,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               />
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div>
                 <.input
                   type="select"
@@ -1273,7 +1273,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               <label class="block text-sm font-medium text-gray-300 mb-2">
                 Analysis Features
               </label>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div class="space-y-2">
                   <label class="flex items-center">
                     <input
@@ -1449,7 +1449,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
             <.form for={%{}} as={:bulk_analysis} phx-submit="start_analysis" class="space-y-4">
               <input type="hidden" name="type" value="bulk" />
 
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div>
                   <.input
                     type="number"
@@ -1606,7 +1606,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               <label class="block text-sm font-medium text-gray-300 mb-3">
                 🎭 Operation Profile
               </label>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <label class="flex items-center p-3 border border-white/5 rounded-lg cursor-pointer hover:bg-white/5">
                   <input type="radio" name="operation_profile" value="stealth" class="sr-only" />
                   <div class="flex items-center">
@@ -1641,7 +1641,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               <label class="block text-sm font-medium text-gray-300 mb-3">
                 🧠 Intelligence Modules
               </label>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
                 <label class="flex items-center">
                   <input
                     type="checkbox"
@@ -2016,7 +2016,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
       </div>
       
     <!-- Real-time Results Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
         <.intelligence_card
           title="🌐 Social Media"
           count="7"
@@ -2775,7 +2775,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                 <label class="block text-sm font-medium text-white">
                   Analysis Scope
                 </label>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
                   <label class="relative flex items-start p-3 border border-white/5 rounded-lg cursor-pointer hover:bg-white/[0.03] border-white/5 hover:bg-white/5">
                     <input type="radio" name="operation_profile" value="basic" class="sr-only" />
                     <div class="flex items-center">
@@ -2818,7 +2818,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                 <label class="block text-sm font-medium text-white">
                   🧠 Intelligence Modules
                 </label>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
                   <label class="flex items-center p-3 border border-white/5 rounded-lg hover:bg-white/[0.03] border-white/5 hover:bg-white/5">
                     <input
                       type="checkbox"
@@ -3183,7 +3183,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
       </div>
       
     <!-- Real-time Results Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
         <.domain_intelligence_card
           title="🌐 DNS Health"
           status={if @progress >= 15, do: "healthy", else: "checking"}

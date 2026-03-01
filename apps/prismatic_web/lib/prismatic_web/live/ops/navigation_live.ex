@@ -256,7 +256,7 @@ defmodule PrismaticWeb.Ops.NavigationLive do
           
     <!-- Categories Grid -->
           <div class="lg:col-span-3">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <%= for category <- filter_categories(@categories, @search_query) do %>
                 <div class="bg-white/[0.03] rounded-lg shadow hover:shadow-lg transition-shadow">
                   <div class="p-6">

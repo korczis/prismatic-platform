@@ -271,7 +271,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
         </div>
         <!-- 4. MCP OVERVIEW CARDS -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
             <!-- Active Instances Card -->
             <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
               <div class="flex items-center">

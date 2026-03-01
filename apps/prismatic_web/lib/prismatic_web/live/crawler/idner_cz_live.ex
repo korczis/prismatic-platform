@@ -293,7 +293,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
       </div>
       
     <!-- Stats Overview -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-5 gap-4">
         <.crawler_stat_card
           title="Total Articles"
           value={Map.get(@crawler_stats, :total_articles, 0)}
@@ -332,7 +332,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
           Quick Actions
         </h2>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <.action_card
             title="Full Site Crawl"
             description="Crawl entire idner.cz website"
@@ -393,7 +393,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
           <% end %>
         </div>
 
-        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div class="grid grid-cols-2 lg:grid-cols-3 lg:grid-cols-6 gap-4">
           <.queue_stat
             label="Available"
             value={Map.get(@queue_stats, :available, 0)}

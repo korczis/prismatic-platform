@@ -142,7 +142,7 @@ defmodule PrismaticWeb.KernelBlackboardLive do
             </div>
           </div>
 
-          <div :if={@metrics} class="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div :if={@metrics} class="grid grid-cols-1 lg:grid-cols-4 gap-6">
             <div class="text-center">
               <div class="text-2xl font-bold text-white">
                 {@metrics.message_count}
@@ -220,7 +220,7 @@ defmodule PrismaticWeb.KernelBlackboardLive do
           <h3 class="text-lg font-semibold text-white mb-4">
             Namespace Statistics
           </h3>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
             <div
               :for={{namespace, stats} <- @namespace_stats}
               class="border border-white/5 rounded-lg p-4"

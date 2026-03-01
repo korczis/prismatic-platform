@@ -377,7 +377,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
 
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Summary Stats -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-8">
           <div class="bg-white/[0.03] rounded-lg shadow p-6">
             <div class="flex items-center">
               <div class="p-3 rounded-full bg-green-500/10">
@@ -571,7 +571,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
             </h2>
 
             <%= if @view_mode == :grid do %>
-              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
                 <%= for source <- category.sources do %>
                   <% health = Map.get(@health_data, source.id, %{}) %>
                   <div class="bg-white/[0.03] rounded-lg shadow p-4">

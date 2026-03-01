@@ -267,7 +267,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
       
     <!-- Filters -->
       <div class="mb-6 p-4 bg-white/[0.03] rounded-lg">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <div>
             <label class="block text-sm font-medium text-gray-300 mb-2">
               Category
@@ -404,7 +404,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
       <% end %>
       
     <!-- Statistics -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <div class="bg-white/[0.03] rounded-lg shadow-md p-6">
           <div class="text-3xl font-bold text-blue-600">{length(@operations)}</div>
           <div class="text-gray-400">Total Operations</div>

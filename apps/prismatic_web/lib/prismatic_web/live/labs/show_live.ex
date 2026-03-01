@@ -222,7 +222,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
             <h3 class="text-lg font-semibold text-white mb-6">
               Resource Utilization
             </h3>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <.resource_gauge label="CPU Usage" value={@resource_usage.cpu} color="blue" />
               <.resource_gauge label="Memory Usage" value={@resource_usage.memory} color="green" />
               <.resource_gauge label="Storage Usage" value={@resource_usage.storage} color="purple" />
@@ -403,7 +403,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
     <!-- Resource Card Skeleton -->
       <div class="bg-white/[0.03] rounded-xl shadow-md border border-white/5 p-6">
         <div class="h-6 bg-white/10 rounded w-48 mb-6"></div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <%= for _i <- 1..3 do %>
             <div class="space-y-2">
               <div class="flex justify-between">

@@ -512,7 +512,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
           </div>
           
     <!-- Agent Status Grid -->
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="flex items-center p-3 bg-white/[0.03] rounded-lg">
               <div class={"w-3 h-3 rounded-full mr-3 " <> agent_status_color(Map.get(@agents_status, :isir))}></div>
               <div>
@@ -565,7 +565,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
         <h2 class="text-xl font-semibold text-white mb-4">
           Example Investigations
         </h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
           <%= for example <- @examples do %>
             <div class="bg-white/[0.03] shadow rounded-lg p-4 border border-white/5">
               <h3 class="text-lg font-medium text-white mb-2">
@@ -698,7 +698,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
               <h3 class="text-lg font-medium text-white mb-2">
                 ARES Registry Data
               </h3>
-              <dl class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <dl class="grid grid-cols-1 lg:grid-cols-2 gap-3">
                 <div>
                   <dt class="text-sm font-medium text-gray-500">Company Name</dt>
                   <dd class="text-sm text-white">
@@ -755,7 +755,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
         <h2 class="text-xl font-semibold text-white mb-4">
           Data Sources
         </h2>
-        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div class="grid grid-cols-2 lg:grid-cols-3 lg:grid-cols-6 gap-4">
           <%= for source <- data_sources() do %>
             <div class="flex items-center">
               <div class={"w-3 h-3 rounded-full mr-2 " <> source.status_color}></div>

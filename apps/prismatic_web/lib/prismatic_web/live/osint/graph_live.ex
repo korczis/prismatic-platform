@@ -252,7 +252,7 @@ defmodule PrismaticWeb.OSINT.GraphLive do
             </h2>
           </div>
           <div class="p-6">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div>
                 <h3 class="text-sm font-medium text-gray-300 mb-2">Properties</h3>
                 <dl class="space-y-2">
@@ -290,7 +290,7 @@ defmodule PrismaticWeb.OSINT.GraphLive do
       <% end %>
       
     <!-- Graph Statistics -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <div class="bg-gray-950 shadow-lg rounded-lg border border-white/5 p-6">
           <div class="flex items-center justify-between mb-2">
             <h3 class="text-sm font-medium text-gray-300">Total Entities</h3>

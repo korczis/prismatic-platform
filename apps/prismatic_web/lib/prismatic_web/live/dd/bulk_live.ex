@@ -508,7 +508,7 @@ defmodule PrismaticWeb.DD.BulkLive do
       <% end %>
       
     <!-- Summary Stats -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
         <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4">
           <div class="text-sm text-gray-400">Total Entities</div>
           <div class="text-2xl font-bold text-white mt-1">{format_number(@total_entities)}</div>
@@ -545,7 +545,7 @@ defmodule PrismaticWeb.DD.BulkLive do
       <% end %>
       
     <!-- Group Cards Grid -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
         <%= for group <- @group_data do %>
           <% is_seeding = group.key in @active_seedings %>
           <% progress = Map.get(@seeding_progress, group.key, %{}) %>

@@ -749,7 +749,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             ></textarea>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div>
               <label class="block text-sm font-medium text-gray-300 mb-1">
                 Status
@@ -1969,7 +1969,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         </button>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Total Score Card -->
         <div
           class="bg-gray-950 rounded-lg p-4 border border-white/5 hover:border-blue-500/20
@@ -2096,7 +2096,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     </div>
 
     <!-- Stats Grid -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 mb-4 sm:mb-6">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 mb-4 sm:mb-6">
       <div class="bg-gray-950 rounded-lg p-3 sm:p-4 border border-white/5">
         <div class="flex items-center gap-2 sm:gap-3">
           <div class="flex-shrink-0 w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center rounded-lg bg-purple-500/10">
@@ -3176,7 +3176,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     <%= if @show_add_entity do %>
       <div class="mb-4 p-4 bg-blue-500/10 rounded-lg border border-blue-500/20">
         <h4 class="text-sm font-medium text-white mb-3">Add Entity to Case</h4>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-60 overflow-y-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 max-h-60 overflow-y-auto">
           <%= for entity <- @available_entities, entity.id not in @case_entity_ids do %>
             <button
               phx-click="add_entity_to_case"
@@ -3657,7 +3657,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               <%= case @footprint_focus do %>
                 <% "score" -> %>
                   <div class="space-y-6">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                       <!-- Score Breakdown -->
                       <div class="bg-gray-950 rounded-lg p-4">
                         <h3 class="text-lg font-medium text-white mb-4">Score Analysis</h3>
@@ -3713,7 +3713,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 <% "platforms" -> %>
                   <div class="space-y-6">
                     <h3 class="text-lg font-medium text-white">Platform Coverage Details</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
                       <%= for {category, count} <- @digital_footprint_aggregate.platform_categories || [] do %>
                         <div class="bg-gray-950 rounded-lg p-4">
                           <div class="flex items-center gap-2 mb-2">

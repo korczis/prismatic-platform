@@ -316,7 +316,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
                     Select Operation
                   </label>
 
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
                     <%= for prompt <- @selected_app.prompts do %>
                       <button
                         phx-click="select_prompt"

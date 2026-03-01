@@ -548,7 +548,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
     ~H"""
     <div class="space-y-6">
       <!-- System Status Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
         <.system_status_card
           title="Prompt IDE"
           status={@system_metrics.prompt_ide.status}
@@ -592,7 +592,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
         <h3 class="text-lg font-medium text-white mb-4">
           Integration Health Overview
         </h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-5 gap-4">
           <.integration_health_item
             name="Prompt Generator"
             status={@integration_status.prompt_generator}
@@ -621,7 +621,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
         <h3 class="text-lg font-medium text-white mb-4">
           Quick Actions
         </h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
           <.ai_platform_action_button
             title="Sync All Systems"
             description="Synchronize all AI systems"
@@ -726,7 +726,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
       </div>
       
     <!-- Automation Controls -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
         <.automation_control
           title="Prompt Automation"
           description="Automated prompt generation and optimization"
@@ -751,7 +751,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
     ~H"""
     <div class="space-y-6">
       <!-- Performance Metrics -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
         <.metric_card
           title="System Efficiency"
           value={"#{@performance_analytics.system_efficiency}%"}
@@ -799,7 +799,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
         <h3 class="text-lg font-medium text-white mb-4">
           Resource Utilization
         </h3>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <.resource_usage_item
             name="CPU"
             usage={@performance_analytics.resource_utilization.cpu}

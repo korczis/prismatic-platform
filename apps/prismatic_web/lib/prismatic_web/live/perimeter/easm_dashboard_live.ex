@@ -442,7 +442,7 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
       </div>
       
     <!-- Key Metrics Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <!-- Total Assets -->
         <div class="bg-gray-800 rounded-lg shadow p-6 border border-gray-700">
           <div class="flex items-center justify-between">
@@ -612,7 +612,7 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Assets Summary -->
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+      <div class="grid grid-cols-2 lg:grid-cols-3 lg:grid-cols-6 gap-4">
         <%= for {type, count} <- @assets_summary do %>
           <div class="bg-gray-800 rounded-lg shadow p-4 border border-gray-700">
             <p class="text-gray-400 text-sm mb-1 capitalize">{type |> Atom.to_string() |> String.replace("_", " ")}</p>

@@ -223,7 +223,7 @@ defmodule PrismaticWeb.SystemHealthPanelLive do
       </div>
       
     <!-- Health Status Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         <!-- CPU Card -->
         <div class="bg-white/[0.03] rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-4">
@@ -361,7 +361,7 @@ defmodule PrismaticWeb.SystemHealthPanelLive do
       <div class="bg-white/[0.03] rounded-lg shadow p-6">
         <h3 class="text-lg font-semibold text-white mb-4">System Information</h3>
 
-        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
           <div>
             <span class="text-sm text-gray-400">Uptime</span>
             <p class="font-semibold text-white">{@metrics.system.uptime}</p>

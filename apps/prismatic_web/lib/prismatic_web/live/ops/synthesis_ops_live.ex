@@ -145,7 +145,7 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
       </div>
       
     <!-- Synthesis Metrics Overview -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
         <div class="bg-purple-50 bg-purple-500/10/20 rounded-lg p-6">
           <div class="text-sm font-medium text-purple-400">
             Active Synthesis
@@ -401,7 +401,7 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
         <h2 class="text-lg font-semibold text-white mb-4">
           Synthesis Performance Metrics
         </h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div class="text-center">
             <div class="text-2xl font-bold text-white">
               {@synthesis_performance.avg_processing_time}ms

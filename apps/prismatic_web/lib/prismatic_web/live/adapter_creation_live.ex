@@ -877,7 +877,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
       </div>
       
     <!-- Adapter Type Selection -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <%= for {type, info} <- get_adapter_types() do %>
           <div
             class={[
@@ -1231,7 +1231,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
   defp ets_configuration_fields(assigns) do
     ~H"""
     <div class="space-y-4">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <!-- Table Type -->
         <div>
           <label
@@ -1282,7 +1282,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <!-- TTL -->
         <div>
           <label
@@ -1351,7 +1351,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
   defp postgresql_configuration_fields(assigns) do
     ~H"""
     <div class="space-y-4">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <!-- Hostname -->
         <div>
           <label
@@ -1404,7 +1404,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <!-- Database -->
         <div>
           <label
@@ -1466,7 +1466,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <!-- Password -->
         <div>
           <label
@@ -1518,7 +1518,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
     <!-- Advanced Options -->
       <div class="border border-white/5 rounded-lg p-4">
         <h4 class="text-sm font-medium text-white mb-3">Advanced Options</h4>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div>
             <label
               for="config_timeout"
@@ -1546,7 +1546,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
   defp meilisearch_configuration_fields(assigns) do
     ~H"""
     <div class="space-y-4">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <!-- Host -->
         <div>
           <label
@@ -1601,7 +1601,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <!-- Index Name -->
         <div>
           <label
@@ -1742,7 +1742,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <!-- Memory Limit -->
         <div>
           <label

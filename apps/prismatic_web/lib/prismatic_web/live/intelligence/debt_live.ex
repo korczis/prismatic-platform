@@ -319,7 +319,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
     <!-- Main Content -->
       <div class="px-6 py-6">
         <!-- Top Row: Key Metrics (always visible) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
           <.metric_card
             label="Debt Score"
             value={@summary.debt_score}
@@ -404,7 +404,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
         <% end %>
         
     <!-- Navigation Links -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-6">
           <.link
             navigate="/intelligence/quality"
             class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow border border-white/5"
@@ -838,7 +838,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           </div>
           <h2 class="text-xl font-semibold text-white">Debt Heatmap by Application</h2>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
+        <div class="grid grid-cols-2 lg:grid-cols-3 lg:grid-cols-4 lg:grid-cols-6 gap-2">
           <%= for cell <- @heatmap_data do %>
             <div
               class={"p-3 rounded-lg text-center #{heatmap_cell_class(cell.intensity)}"}
@@ -1213,7 +1213,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           </div>
           <h2 class="text-xl font-semibold text-white">CASCADE Elimination Patterns</h2>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
           <%= for pattern <- @qdp_achievement.cascade_patterns do %>
             <div class="p-4 bg-white/[0.02] rounded-lg border border-emerald-500/10">
               <div class="flex items-center justify-between mb-2">
@@ -1264,7 +1264,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
       </div>
       
     <!-- Velocity Achievement Stats -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-5 text-center">
           <div class="text-3xl font-bold text-emerald-400">{@qdp_achievement.eliminated}</div>
           <div class="text-sm text-gray-400 mt-1">Total QDP Eliminated</div>

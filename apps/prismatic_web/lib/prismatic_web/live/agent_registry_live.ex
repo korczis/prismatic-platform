@@ -882,7 +882,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
         >
           Agent Information
         </h2>
-        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+        <dl class="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
           <div class="bg-white/[0.03] px-3 py-2 rounded-md">
             <dt class="text-xs sm:text-sm font-medium text-gray-400">
               Classification
@@ -1017,7 +1017,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
         <h4 class="text-lg font-semibold text-white mb-3">
           Additional Information
         </h4>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <%= if @agent.languages && @agent.languages != [] do %>
             <div>
               <span class="text-sm font-medium text-gray-400">Languages:</span>
@@ -1390,7 +1390,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
     <div
       id="agents-grid"
       phx-update="stream"
-      class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+      class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4"
     >
       <div
         :for={{id, agent} <- @agents_stream}

@@ -842,7 +842,7 @@ defmodule PrismaticWeb.CerDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Metrics Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
         <.metric_card
           title={t(@locale, :total_entities)}
           value={@metrics.total_entities}
@@ -906,7 +906,7 @@ defmodule PrismaticWeb.CerDashboardLive do
         <h3 class="text-lg font-medium text-white mb-4">
           {t(@locale, :quick_actions)}
         </h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <button
             phx-click="switch_tab"
             phx-value-tab="screening"
@@ -991,7 +991,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           {t(@locale, :employee_screening_title)}
         </h3>
         <form phx-submit="screen_employee" class="space-y-4">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div>
               <label class="block text-sm font-medium text-gray-300">
                 {t(@locale, :full_name)} *
@@ -1032,7 +1032,7 @@ defmodule PrismaticWeb.CerDashboardLive do
             <label class="block text-sm font-medium text-gray-300 mb-3">
               {t(@locale, :screening_mode)}
             </label>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <!-- Minimal Mode Option -->
               <label class="relative flex cursor-pointer rounded-lg border border-white/10 bg-white/[0.03] p-4 shadow-sm hover:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500">
                 <input
@@ -1192,7 +1192,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           {t(@locale, :supplier_vetting_title)}
         </h3>
         <form phx-submit="vet_supplier" class="space-y-4">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div>
               <label class="block text-sm font-medium text-gray-300">
                 {t(@locale, :company_ico)} *
@@ -1422,7 +1422,7 @@ defmodule PrismaticWeb.CerDashboardLive do
         <h3 class="text-lg font-medium text-white mb-4">
           {t(@locale, :epistemic_factors)}
         </h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
           <.risk_factor_card
             name={t(@locale, :legal)}
             description={t(@locale, :legal_desc)}
@@ -1463,7 +1463,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           {t(@locale, :continuous_monitoring_title)}
         </h3>
         <form phx-submit="start_monitoring" class="space-y-4">
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
               <label class="block text-sm font-medium text-gray-300">
                 {t(@locale, :entity_id_ico)} *
@@ -1600,7 +1600,7 @@ defmodule PrismaticWeb.CerDashboardLive do
         <h3 class="text-lg font-medium text-white mb-4">
           {t(@locale, :monitored_sources)}
         </h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
           <.source_card name="ISIR" description={t(@locale, :isir_desc)} status="active" locale={@locale} />
           <.source_card name="OR" description={t(@locale, :or_desc)} status="active" locale={@locale} />
           <.source_card name="InfoSoud" description={t(@locale, :infosoud_desc)} status="active" locale={@locale} />
@@ -1808,7 +1808,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           {@mode_label}
         </span>
       </div>
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div>
           <p class="text-sm text-gray-400">{t(@locale, :name)}</p>
           <p class="font-medium text-white">{@result.name}</p>
@@ -1836,7 +1836,7 @@ defmodule PrismaticWeb.CerDashboardLive do
       <h3 class="text-lg font-medium text-white mb-4">
         {t(@locale, :vetting_result)}
       </h3>
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div>
           <p class="text-sm text-gray-400">{t(@locale, :ico)}</p>
           <p class="font-mono font-medium text-white">{@result.ico}</p>
@@ -2047,7 +2047,7 @@ defmodule PrismaticWeb.CerDashboardLive do
     <!-- Modal Content -->
         <div class="space-y-6 max-h-96 overflow-y-auto">
           <!-- Basic Information -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="bg-white/[0.03] p-4 rounded-lg">
               <h4 class="font-medium text-white mb-2">
                 {if @locale == "cs", do: "Základní informace", else: "Basic Information"}
@@ -2109,7 +2109,7 @@ defmodule PrismaticWeb.CerDashboardLive do
             <h4 class="font-medium text-white mb-3">
               {if @locale == "cs", do: "Hodnocení rizika", else: "Risk Assessment"}
             </h4>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
               <div class="text-center">
                 <div class={"text-2xl font-bold mb-1 #{risk_level_color(@screening.risk_level)}"}>
                   {risk_level_label(@screening.risk_level, @locale)}
@@ -2146,7 +2146,7 @@ defmodule PrismaticWeb.CerDashboardLive do
             <h4 class="font-medium text-white mb-3">
               {if @locale == "cs", do: "Prověřené zdroje", else: "Sources Checked"}
             </h4>
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
+            <div class="grid grid-cols-2 lg:grid-cols-3 gap-2">
               <%= for source <- @screening.sources_checked do %>
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
                   ✓ {source_label(source, @locale)}
@@ -2597,7 +2597,7 @@ defmodule PrismaticWeb.CerDashboardLive do
     <!-- Modal Content -->
         <div class="space-y-6 max-h-96 overflow-y-auto">
           <!-- Company Information -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="bg-white/[0.03] p-4 rounded-lg">
               <h4 class="font-medium text-white mb-2">
                 {if @locale == "cs", do: "Informace o společnosti", else: "Company Information"}
@@ -2667,7 +2667,7 @@ defmodule PrismaticWeb.CerDashboardLive do
             <h4 class="font-medium text-white mb-3">
               {if @locale == "cs", do: "Prověřené zdroje", else: "Sources Checked"}
             </h4>
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
+            <div class="grid grid-cols-2 lg:grid-cols-3 gap-2">
               <%= for source <- @vetting.sources_checked do %>
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
                   ✓ {source_label(source, @locale)}

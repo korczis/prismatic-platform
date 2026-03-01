@@ -688,7 +688,7 @@ defmodule PrismaticWeb.BlackboardLive do
       </div>
       
     <!-- Memory Distribution Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
         <.memory_temperature_card
           title="Hot Memory"
           value={Map.get(@memory_status, :memory_distribution, %{}) |> Map.get(:hot, 0)}
@@ -841,7 +841,7 @@ defmodule PrismaticWeb.BlackboardLive do
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           🧬 Pattern Analysis
         </h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <!-- Routing Patterns -->
           <div class="border-l-4 border-blue-500 pl-4">
             <h4 class="text-sm font-medium text-white mb-2">Routing Patterns</h4>
@@ -892,7 +892,7 @@ defmodule PrismaticWeb.BlackboardLive do
         </p>
         
     <!-- Frame Statistics -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <.simple_stat_card
             title="Total Frames"
             value={@frame_count}
@@ -988,7 +988,7 @@ defmodule PrismaticWeb.BlackboardLive do
         </div>
         
     <!-- Statistics -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
           <.simple_stat_card
             title="Total KS"
             value={length(@knowledge_sources)}
@@ -1179,7 +1179,7 @@ defmodule PrismaticWeb.BlackboardLive do
         </div>
         
     <!-- Activation Statistics -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <.simple_stat_card
             title="Total Activations"
             value={@completed_activations + @failed_activations}
@@ -1341,7 +1341,7 @@ defmodule PrismaticWeb.BlackboardLive do
         </p>
         
     <!-- Key Performance Indicators -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
           <.simple_stat_card
             title="Avg Execution Time"
             value={"#{@system_status.avg_execution_time_ms}ms"}
@@ -1491,7 +1491,7 @@ defmodule PrismaticWeb.BlackboardLive do
           Create Test Frame
         </h4>
         <form phx-submit="create_frame" class="space-y-4">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div>
               <label
                 for="frame_type"

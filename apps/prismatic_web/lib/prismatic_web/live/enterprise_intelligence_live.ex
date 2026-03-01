@@ -303,7 +303,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
               Deploy Financial Intelligence Operation
             </h3>
             <form phx-submit="start_financial_intelligence" class="space-y-4">
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div>
                   <label for="target_name" class="block text-sm font-medium text-gray-300 mb-1">
                     Target Name
@@ -338,7 +338,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
                 <label class="block text-sm font-medium text-gray-300 mb-2">
                   Intelligence Modules
                 </label>
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
                   <label class="flex items-center">
                     <input
                       type="checkbox"
@@ -445,7 +445,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
     <!-- Real-time Financial Analytics Dashboard -->
         <%= if @operation_status == :completed do %>
           <!-- Financial Intelligence Summary Cards -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <!-- Investment Analysis Card -->
             <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
               <div class="flex items-center">
@@ -641,7 +641,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
                 Cancel Operation
               </button>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div class="col-span-2">
                 <h4 class="text-sm font-medium text-gray-300 mb-2">Operation Status</h4>
                 <div class="bg-white/[0.03] rounded-lg p-4">

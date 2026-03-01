@@ -71,7 +71,7 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
         <div class="bg-blue-50 bg-blue-500/10/20 rounded-lg p-6">
           <div class="text-sm font-medium text-blue-400">
             CPU Usage

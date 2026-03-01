@@ -207,7 +207,7 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
         </div>
         
     <!-- Investigation Statistics -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <.investigation_stat_card
             title="Active"
             value={@active_investigations_count}

@@ -138,7 +138,7 @@ defmodule PrismaticWeb.ArcherSupreme.StrategicPlanningLive do
       </h1>
       
     <!-- Strategic Assessment -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         <div class="bg-white/[0.03] p-6 rounded-lg shadow">
           <h3 class="text-lg font-semibold mb-2 text-white">Overall Confidence</h3>
           <p class="text-3xl font-bold text-blue-600">{trunc(@strategic_assessment.overall_confidence * 100)}%</p>
@@ -158,7 +158,7 @@ defmodule PrismaticWeb.ArcherSupreme.StrategicPlanningLive do
         <%= for {phase_key, phase} <- [phase_1: @tactical_plan.phase_1, phase_2: @tactical_plan.phase_2, phase_3: @tactical_plan.phase_3] do %>
           <div class="bg-white/[0.03] p-6 rounded-lg shadow">
             <h3 class="text-xl font-semibold mb-4 text-white">{phase.name}</h3>
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
               <div>
                 <p class="text-sm text-gray-400">Operations</p>
                 <p class="text-2xl font-bold text-white">{phase.operations}</p>

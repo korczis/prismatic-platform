@@ -258,7 +258,7 @@ defmodule PrismaticWeb.DevCodeLive do
             </div>
             
     <!-- Priority & Target Worker -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
               <div>
                 <label for="priority" class="block text-sm font-medium text-gray-300 mb-2">
                   Priority
@@ -399,7 +399,7 @@ defmodule PrismaticWeb.DevCodeLive do
 
   defp render_workers(assigns) do
     ~H"""
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
       <%= for {worker_id, worker} <- @workers do %>
         <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex justify-between items-start mb-4">

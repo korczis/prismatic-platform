@@ -112,7 +112,7 @@ defmodule PrismaticWeb.MA.MADashboardLive do
             </div>
             
     <!-- Dashboard Metrics -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
               <.metric_card
                 title="Active Deals"
                 value={@dashboard_metrics.active_deals}
@@ -150,7 +150,7 @@ defmodule PrismaticWeb.MA.MADashboardLive do
             <h2 class="text-lg font-medium text-white">Deal Pipeline</h2>
           </div>
           <div class="px-6 py-4">
-            <form phx-change="filter_deals" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <form phx-change="filter_deals" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
               <div>
                 <label class="block text-sm font-medium text-gray-300 mb-1">
                   Status

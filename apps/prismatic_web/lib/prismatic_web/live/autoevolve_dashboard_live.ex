@@ -295,7 +295,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Status Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
         <.evolution_stat_card
           title="Quality Score"
           value={"#{@status.quality_score}/100"}
@@ -329,7 +329,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
     <!-- Quick Actions -->
       <div class="bg-white/[0.03] shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Quick Actions</h3>
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <button
             type="button"
             phx-click="run_evolve"
@@ -374,7 +374,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
         <h3 class="text-lg font-medium text-white mb-4">
           🔱 Holy Trinity Status
         </h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div class="p-4 bg-white/[0.03] rounded-lg">
             <div class="flex items-center justify-between">
               <span class="text-sm font-medium text-gray-300">Prolog</span>
@@ -441,7 +441,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
         </p>
         
     <!-- Parameters -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
           <.evolution_stat_card title="Population Size" value={@agent_stats.total} icon="👥" color="blue" />
           <.evolution_stat_card title="Elite Tier" value={@agent_stats.elite} icon="🏆" color="yellow" />
           <.evolution_stat_card title="Strategic Tier" value={@agent_stats.strategic} icon="🎯" color="purple" />
@@ -524,7 +524,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
         </p>
         
     <!-- Network Stats -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
           <.evolution_stat_card title="Total Nodes" value={@agent_stats.total} icon="🔗" color="blue" />
           <.evolution_stat_card title="Connected" value={@agent_stats.connected} icon="✅" color="green" />
           <.evolution_stat_card title="Unconnected" value={@agent_stats.unconnected} icon="⚠️" color="yellow" />
@@ -585,7 +585,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
         </p>
         
     <!-- Phases -->
-        <div class="grid grid-cols-2 md:grid-cols-6 gap-4 mb-6">
+        <div class="grid grid-cols-2 lg:grid-cols-6 gap-4 mb-6">
           <div class="p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg text-center">
             <span class="text-2xl">📊</span>
             <p class="mt-2 text-sm font-medium text-blue-300">1. GATHER</p>
@@ -626,7 +626,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
     <!-- Transcendence Metrics -->
       <div class="bg-white/[0.03] shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Transcendence Metrics</h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <.evolution_stat_card title="Transcendence Score" value={@status.transcendence_score} icon="🎯" color="purple" />
           <.evolution_stat_card
             title="Amplification Factor"
@@ -649,7 +649,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
         <h3 class="text-lg font-medium text-white mb-4">
           🤖 AIAD Agent Registry
         </h3>
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <.evolution_stat_card title="Total Agents" value={@agent_stats.total} icon="🤖" color="blue" />
           <.evolution_stat_card title="Mycelial Connected" value={@agent_stats.connected} icon="🍄" color="green" />
           <.evolution_stat_card title="Network Coverage" value={"#{@agent_stats.coverage}%"} icon="📊" color="purple" />

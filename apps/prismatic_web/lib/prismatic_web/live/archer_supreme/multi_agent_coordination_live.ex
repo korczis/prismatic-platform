@@ -658,7 +658,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
             </h2>
 
             <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
-              <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+              <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-4">
                 <div>
                   <p class="text-sm font-medium text-gray-400">Mission</p>
                   <p class="text-base font-semibold text-white">
@@ -885,7 +885,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
             Coordination Metrics
           </h2>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
             <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
               <div class="flex items-center justify-between">
                 <div>

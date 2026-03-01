@@ -441,7 +441,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
     ~H"""
     <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
       <h3 class="text-lg font-semibold text-white mb-4">Facebook Pages</h3>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
         <%= for page <- @facebook_data.pages do %>
           <.page_card page={page} />
         <% end %>

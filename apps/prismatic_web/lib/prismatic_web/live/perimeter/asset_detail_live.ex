@@ -529,7 +529,7 @@ defmodule PrismaticWeb.Perimeter.AssetDetailLive do
                 <div class="bg-gray-800 rounded-lg shadow-lg border border-gray-700 p-6">
                   <h2 class="text-xl font-bold text-white mb-4">Asset Overview</h2>
 
-                  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <div>
                       <h3 class="text-sm font-medium text-gray-400 mb-2">Asset Value</h3>
                       <p class="text-lg font-medium text-white">{@asset.value}</p>
@@ -572,7 +572,7 @@ defmodule PrismaticWeb.Perimeter.AssetDetailLive do
                 <div class="bg-gray-800 rounded-lg shadow-lg border border-gray-700 p-6">
                   <h2 class="text-xl font-bold text-white mb-4">Risk Analysis</h2>
 
-                  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
                     <div class="text-center">
                       <div class="text-3xl font-bold text-white mb-1">{@risk_details.score}</div>
                       <div class="text-sm text-gray-400">Risk Score</div>

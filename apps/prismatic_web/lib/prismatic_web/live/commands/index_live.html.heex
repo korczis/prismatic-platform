@@ -167,7 +167,7 @@
         </div>
       <% else %>
         <!-- Stats Bar -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           <div class="bg-gray-800/50 backdrop-blur rounded-xl p-4 border border-gray-700">
             <div class="text-2xl font-bold text-white">{@total_commands}</div>
             <div class="text-sm text-gray-400">Showing</div>
@@ -192,7 +192,7 @@
 
         <%= if @view_mode == :grid do %>
           <!-- Grid View -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             <%= for command <- @paginated_commands do %>
               <div
                 phx-click="select_command"

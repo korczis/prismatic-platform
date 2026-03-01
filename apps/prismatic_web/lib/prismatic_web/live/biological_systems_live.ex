@@ -443,7 +443,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
 
   defp render_overview(assigns) do
     ~H"""
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <!-- NutrientFlow Card -->
       <div class="bg-white/[0.03] shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-4">
@@ -543,7 +543,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Flow Statistics -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <div class="bg-white/[0.03] shadow rounded-lg p-6">
           <dt class="text-sm text-gray-400">Active Flows</dt>
           <dd class="mt-2 text-3xl font-bold text-white">
@@ -622,7 +622,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Energy Overview -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <div class="bg-white/[0.03] shadow rounded-lg p-6">
           <dt class="text-sm text-gray-400">Total Energy</dt>
           <dd class="mt-2 text-3xl font-bold text-white">
@@ -686,7 +686,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Ecosystem Health -->
-      <div class="grid grid-cols-1 md:grid-cols-5 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
         <div class="bg-white/[0.03] shadow rounded-lg p-6">
           <dt class="text-sm text-gray-400">Total</dt>
           <dd class="mt-2 text-3xl font-bold text-white">

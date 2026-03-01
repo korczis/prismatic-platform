@@ -248,7 +248,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
 
   defp active_runs_grid(assigns) do
     ~H"""
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
       <div :for={run <- @runs} class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
         <div class="px-4 py-5 sm:p-6">
           <div class="flex items-center">
@@ -343,7 +343,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
           System Performance
         </h3>
 
-        <dl class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <dl class="grid grid-cols-1 gap-5 lg:grid-cols-2">
           <div class="px-4 py-5 bg-white/[0.03] rounded-lg">
             <dt class="text-sm font-medium text-gray-500 truncate">Fetch Workers</dt>
             <dd class="mt-1 text-3xl font-semibold text-white">

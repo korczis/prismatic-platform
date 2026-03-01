@@ -480,7 +480,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
         <%= for {scenario_type, scenario} <- @scenario_types do %>
           <div class="bg-gray-900 rounded-xl border border-gray-800 hover:border-gray-700 transition-all duration-200 overflow-hidden group">
             <div class={scenario_header_class(scenario.color)}>
@@ -555,7 +555,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
           Your Progress
         </h3>
 
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
           <div class="text-center">
             <div class="text-3xl font-bold text-blue-400">{@user_progress.total_points || 0}</div>
             <div class="text-sm text-gray-500">Total Points</div>
@@ -661,7 +661,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
               </svg>
               Performance Scoring
             </h3>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-sm">
               <div class="flex items-center gap-2">
                 <div class="w-3 h-3 bg-green-500 rounded-full"></div>
                 <span class="text-gray-300">Speed of Decision</span>
@@ -1090,7 +1090,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
       </div>
       
     <!-- Performance Metrics -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         <div class="bg-gray-900 rounded-lg border border-gray-800 p-6 text-center">
           <div class="text-4xl font-bold text-white mb-2">{@performance_score}%</div>
           <div class="text-gray-400 text-sm">Overall Score</div>
@@ -1128,7 +1128,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
       <div class="bg-gray-900 rounded-lg border border-gray-800 p-6 mb-6">
         <h3 class="text-xl font-semibold text-white mb-4">Performance Breakdown</h3>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div>
             <div class="flex items-center justify-between mb-2">
               <span class="text-gray-400">Decision Speed</span>
@@ -1594,7 +1594,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-sm">
         <div class="bg-gray-950 rounded p-3">
           <strong class="text-gray-300">Key Factors:</strong>
           <ul class="mt-2 text-gray-400 space-y-1">
@@ -1634,7 +1634,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-sm">
         <div class="bg-gray-950 rounded p-3">
           <strong class="text-gray-300">Assessment:</strong>
           <ul class="mt-2 text-gray-400 space-y-1">

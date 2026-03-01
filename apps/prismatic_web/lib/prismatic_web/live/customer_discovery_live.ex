@@ -25,7 +25,7 @@ defmodule PrismaticWeb.CustomerDiscoveryLive do
         Customer Discovery Dashboard
       </h1>
 
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
         <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
           <p class="text-sm text-gray-400">Total Prospects</p>
           <p class="text-3xl font-bold text-white">{@stats.total}</p>

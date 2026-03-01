@@ -107,7 +107,7 @@ defmodule PrismaticWeb.Apps.TelemetryLive do
     ~H"""
     <div class="space-y-6">
       <!-- Real-time Metrics -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
         <.telemetry_metric_card
           title="Requests/sec"
           value={@real_time_metrics.requests_per_second}
@@ -173,7 +173,7 @@ defmodule PrismaticWeb.Apps.TelemetryLive do
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           System Health
         </h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div class="text-center">
             <div class="text-2xl font-bold text-blue-400">
               {@system_health.cpu_usage}%

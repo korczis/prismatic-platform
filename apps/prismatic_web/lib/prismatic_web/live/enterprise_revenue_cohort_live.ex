@@ -99,7 +99,7 @@ defmodule PrismaticWeb.EnterpriseRevenueCohortLive do
           </div>
           
     <!-- Cohort Metrics Grid -->
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <div class="bg-blue-50 bg-blue-500/10/20 rounded-lg p-6">
               <h3 class="text-sm font-medium text-blue-400">Total Revenue</h3>
               <p class="text-2xl font-bold text-blue-900 text-blue-300">

@@ -238,7 +238,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
     <!-- Snapshot Tab -->
       <div :if={@selected_tab == :snapshot} class="space-y-6">
         <!-- Summary Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div class="bg-white/[0.03] rounded-lg shadow p-6">
             <div class="text-sm font-medium text-gray-400">Total Routes</div>
             <div class="mt-2 text-3xl font-bold text-white">
@@ -340,7 +340,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
     <!-- Coverage Tab -->
       <div :if={@selected_tab == :coverage} class="space-y-6">
         <!-- Coverage Summary Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
           <div class="bg-white/[0.03] rounded-lg shadow p-6">
             <div class="text-sm font-medium text-gray-400">Total Routes</div>
             <div class="mt-2 text-3xl font-bold text-white">

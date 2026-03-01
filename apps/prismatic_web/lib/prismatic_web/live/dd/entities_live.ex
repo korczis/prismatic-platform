@@ -800,7 +800,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
         </div>
         
     <!-- Stats Row -->
-        <div class="mt-3 sm:mt-5 grid grid-cols-3 sm:grid-cols-5 gap-2 sm:gap-4 pt-3 sm:pt-5 border-t border-white/5">
+        <div class="mt-3 sm:mt-5 grid grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-4 pt-3 sm:pt-5 border-t border-white/5">
           <div class="text-center">
             <div class="text-lg sm:text-2xl font-bold text-white">{map_size(@entity.identifiers)}</div>
             <div class="text-[10px] sm:text-xs text-gray-400">IDs</div>
@@ -1178,7 +1178,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
               phx-submit="add_identifier"
               class="p-4 bg-blue-50 bg-blue-500/10/20 border-b border-blue-500/20"
             >
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs text-gray-400 mb-1">Key *</label>
                   <input
@@ -1298,7 +1298,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
               phx-submit="add_attribute"
               class="p-4 bg-blue-50 bg-blue-500/10/20 border-b border-blue-500/20"
             >
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs text-gray-400 mb-1">Key *</label>
                   <input
@@ -1353,7 +1353,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
               <p class="mt-2 text-sm text-gray-500">No attributes defined yet.</p>
             </div>
           <% else %>
-            <div class="p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="p-4 grid grid-cols-1 lg:grid-cols-2 gap-3">
               <%= for {k, v} <- @entity.attributes do %>
                 <div class="bg-gray-950 rounded-lg p-3 border border-white/5">
                   <div class="flex items-center justify-between mb-1">
@@ -1615,7 +1615,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
         class="mb-6 p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg border border-blue-500/20"
       >
         <h4 class="text-sm font-medium text-white mb-3">New Relationship</h4>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs text-gray-400 mb-1">Direction</label>
             <select
@@ -1838,7 +1838,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
                   <h3 class="text-sm font-medium text-gray-400 mb-2">
                     Level {level} ({length(level_entities)} entities)
                   </h3>
-                  <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                  <div class="grid grid-cols-2 lg:grid-cols-3 gap-3">
                     <%= for %{entity: entity} <- level_entities do %>
                       <.link
                         navigate={~p"/hub/dd/entities/#{entity.id}"}

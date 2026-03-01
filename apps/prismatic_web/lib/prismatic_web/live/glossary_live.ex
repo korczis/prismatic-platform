@@ -415,7 +415,7 @@ defmodule PrismaticWeb.GlossaryLive do
 
   defp grid_view(assigns) do
     ~H"""
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
       <%= for term <- @terms do %>
         <div
           phx-click="toggle_expand"
@@ -517,7 +517,7 @@ defmodule PrismaticWeb.GlossaryLive do
         <p class="text-sm text-gray-300 leading-relaxed">{@term.description}</p>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
         <%!-- Domain --%>
         <div>
           <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Domain</h4>

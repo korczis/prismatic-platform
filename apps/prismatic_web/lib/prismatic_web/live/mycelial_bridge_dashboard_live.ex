@@ -243,7 +243,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
         </div>
       <% else %>
         <!-- Bridge Status Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
           <.status_card
             title="Bridge ID"
             value={get_in(@bridge_status, [:bridge_id]) || "N/A"}
@@ -271,7 +271,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
         </div>
         
     <!-- Metrics Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-6">
           <.metric_card
             title="Total Propagations"
             value={get_in(@bridge_status, [:metrics, :propagations_total]) || 0}
@@ -302,7 +302,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
     <!-- Editor Status Grid -->
         <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
           <h2 class="text-xl font-bold mb-4 text-white">Editor Connections</h2>
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
             <%= for {editor, status} <- get_editors(@bridge_status) do %>
               <.editor_card
                 editor={editor}

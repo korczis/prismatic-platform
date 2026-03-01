@@ -631,7 +631,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Quick Stats -->
-      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5">
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:grid-cols-5">
         <.llm_stat_card
           title="Active Providers"
           value={count_healthy_providers(@assigns.provider_health)}
@@ -674,7 +674,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
         <h2 class="mb-4 text-lg font-semibold text-white">
           Provider Health Status
         </h2>
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:grid-cols-4">
           <%= for {_provider, health} <- @assigns.provider_health do %>
             <.provider_health_card health={health} />
           <% end %>
@@ -753,7 +753,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
             <label class="block mb-2 text-sm font-medium text-white">
               Select Providers
             </label>
-            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
               <%= for {provider, health} <- @provider_health do %>
                 <label class="flex items-center p-3 bg-white/[0.03] rounded-lg border border-white/5 cursor-pointer hover:bg-white/5 border-white/5 hover:bg-white/5">
                   <input

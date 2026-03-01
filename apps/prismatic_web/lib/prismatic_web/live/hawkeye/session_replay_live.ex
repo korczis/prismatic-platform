@@ -255,7 +255,7 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
         <% else %>
           <%= if @replay do %>
             <!-- Session Overview -->
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
               <.metric_card title="Total Events" value={@replay.metrics.total_events} icon="list" />
               <.metric_card
                 title="Duration"
@@ -555,7 +555,7 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
     ~H"""
     <div class="space-y-6">
       <!-- Navigation Summary -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-4">
           <p class="text-2xl font-bold text-white">{@navigation.total_pages}</p>
           <p class="text-sm text-gray-400">Pages Visited</p>
@@ -639,7 +639,7 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
     ~H"""
     <div class="space-y-6">
       <!-- Intent Summary -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Final Intent Score</h3>
           <div class="flex items-center space-x-4">

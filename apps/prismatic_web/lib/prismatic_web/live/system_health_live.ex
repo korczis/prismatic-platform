@@ -241,7 +241,7 @@ defmodule PrismaticWeb.SystemHealthLive do
         </div>
         
     <!-- Current Status Overview -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <div class={"bg-white/[0.03] rounded-lg shadow-md border-2 #{get_bg_color(Map.get(@metrics, :current_usage, 0))} p-6"}>
             <div class="flex items-center justify-between">
               <div>
@@ -401,7 +401,7 @@ defmodule PrismaticWeb.SystemHealthLive do
           </div>
 
           <div class="p-6">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <%= if @system_type == "cpu" do %>
                 <div class="space-y-4">
                   <div class="flex justify-between items-center py-2 border-b border-gray-100">

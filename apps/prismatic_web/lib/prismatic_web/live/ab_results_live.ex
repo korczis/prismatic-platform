@@ -206,7 +206,7 @@ defmodule PrismaticWeb.AbResultsLive do
       </div>
       
     <!-- Summary stats -->
-      <div class="mt-6 grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div class="mt-6 grid grid-cols-1 lg:grid-cols-4 gap-4">
         <div class="bg-white/[0.03] rounded-lg shadow p-6">
           <div class="text-sm text-gray-400">Total Runs</div>
           <div class="text-2xl font-bold text-white">

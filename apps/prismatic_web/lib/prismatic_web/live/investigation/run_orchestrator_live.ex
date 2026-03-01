@@ -274,7 +274,7 @@ defmodule PrismaticWeb.RunOrchestratorLive do
             </div>
           <% else %>
             <!-- Cases Grid -->
-            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:grid-cols-3">
               <%= for case_record <- @cases do %>
                 <% run = Map.get(@runs, case_record.id) %>
                 <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg border-2 border-white/5 hover:border-indigo-500 hover:border-indigo-500 transition-colors duration-200">

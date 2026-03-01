@@ -679,7 +679,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
           phx-change="validate_due_diligence"
           class="space-y-6"
         >
-          <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <div>
               <label for={@due_diligence_form[:company_name].id} class="block text-sm font-medium text-gray-300">
                 Company Name *
@@ -805,7 +805,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
       </div>
       
     <!-- Key Integration Metrics -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
           <h4 class="font-medium text-white mb-2">Synergy Target</h4>
           <p class="text-2xl font-bold text-green-400">€12.5M</p>
@@ -852,7 +852,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
     ~H"""
     <div class="space-y-6">
       <!-- Risk Overview -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <div class="bg-red-900/20 rounded-lg border border-red-500/20 p-6">
           <h4 class="font-medium text-red-400 mb-2">Critical</h4>
           <p class="text-2xl font-bold text-red-300">3</p>
@@ -932,7 +932,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
     ~H"""
     <div class="space-y-6">
       <!-- Performance KPIs -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
           <div class="flex items-center justify-between">
             <h4 class="font-medium text-white">Revenue Synergies</h4>
@@ -1007,7 +1007,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
     <!-- Integration Scorecard -->
       <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Integration Scorecard</h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div>
             <h4 class="font-medium text-white mb-3">Operational Metrics</h4>
             <div class="space-y-3">
@@ -1054,7 +1054,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
       <!-- Quick Reports -->
       <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Quick Reports</h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
           <%= for report <- get_quick_reports() do %>
             <button class="p-4 bg-white/[0.02] rounded-lg border border-white/5 text-left hover:bg-white/[0.05] transition-colors">
               <h4 class="font-medium text-white mb-2">{report.name}</h4>
@@ -1186,7 +1186,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
     <!-- Export Options -->
       <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Export Options</h3>
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <button class="flex flex-col items-center p-4 bg-white/[0.02] rounded-lg border border-white/5 hover:bg-white/[0.05] transition-colors">
             <svg class="w-8 h-8 text-red-400 mb-2" fill="currentColor" viewBox="0 0 24 24">
               <path d="M8.267 14.68c-.184 0-.308.018-.372.036v1.178c.076.018.171.018.283.018.188 0 .308-.018.372-.036.064-.018.125-.072.125-.18.001-.125-.08-.2-.216-.2-.092 0-.17.018-.192.018v-.834zm3.383.219c-.13 0-.216.036-.265.08-.064.062-.08.133-.08.199v.001c0 .132.016.198.08.256.065.062.134.098.265.098.13 0 .216-.036.265-.098.064-.058.08-.124.08-.256v-.001c0-.066-.016-.137-.08-.199-.049-.044-.135-.08-.265-.08zm-.095-8.999c-.46 0-.92.08-1.36.239-.735.265-1.39.724-1.903 1.333-.513.609-.838 1.34-.947 2.12-.069.494-.044.999.074 1.479.118.48.325.926.605 1.314.28.388.628.719 1.02.973.392.254.828.431 1.283.522.455.091.924.095 1.386.012.462-.083.91-.257 1.315-.51.405-.253.764-.584 1.062-.977.298-.393.533-.838.69-1.31.157-.472.234-.97.227-1.468-.007-.498-.099-.992-.271-1.456-.172-.464-.427-.892-.75-1.263-.323-.371-.709-.679-1.135-.908-.426-.229-.89-.364-1.366-.39-.238-.013-.478 0-.716.026-.24.025-.478.074-.714.148z" />
@@ -1305,7 +1305,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
         <%= case @active_tab do %>
           <% tab when tab in ["consolidation"] -> %>
             <!-- Overview Tab Content -->
-            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:grid-cols-4">
               <!-- Key Metrics Cards -->
               <!-- Enhanced Interactive Metrics Cards -->
               <.metric_card

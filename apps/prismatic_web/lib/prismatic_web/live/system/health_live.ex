@@ -182,7 +182,7 @@ defmodule PrismaticWeb.System.HealthLive do
         
     <!-- Health Summary -->
         <div class="p-6">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <!-- Left: Traffic Lights -->
             <div>
               <h3 class="text-lg font-medium text-gray-200 mb-4">

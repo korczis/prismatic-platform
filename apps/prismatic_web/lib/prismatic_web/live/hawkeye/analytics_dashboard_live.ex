@@ -451,7 +451,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Key Metrics -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
         <.metric_card
           title="Active Visitors"
           value={@summary.active_sessions}
@@ -591,7 +591,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Engagement Metrics -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <.metric_card
           title="Avg Engagement"
           value={"#{Float.round(@trends.avg_engagement * 100, 1)}%"}
@@ -658,7 +658,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Intent Metrics -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <.metric_card
           title="Hot Leads"
           value={@distribution.hot_leads}
@@ -735,7 +735,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Peak Times -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
           <h3 class="text-lg font-semibold text-white mb-2">
             Peak Hour
@@ -795,7 +795,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Entry/Exit Pages -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
           <h3 class="text-lg font-semibold text-white mb-4">
             Entry Pages

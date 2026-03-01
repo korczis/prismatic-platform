@@ -641,7 +641,7 @@ defmodule PrismaticWeb.InvestigationLive do
               Investigation Phases
             </h3>
 
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
               <button
                 id="phase-initialization-button"
                 phx-click="execute_phase"

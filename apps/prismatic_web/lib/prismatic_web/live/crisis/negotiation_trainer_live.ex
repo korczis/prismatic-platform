@@ -443,7 +443,7 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
         <%= for {negotiation_type, negotiation} <- @negotiation_types do %>
           <div class="bg-gray-900 rounded-xl border border-gray-800 hover:border-gray-700 transition-all duration-200 overflow-hidden group">
             <div class={negotiation_header_class(negotiation.color)}>
@@ -517,7 +517,7 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
           Negotiation Techniques You'll Master
         </h3>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
           <%= for {technique, description} <- @negotiation_techniques do %>
             <div class="bg-gray-950 rounded-lg p-4">
               <h4 class="font-medium text-purple-300 mb-2">
@@ -587,7 +587,7 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
               </svg>
               Communication Styles Available
             </h3>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-3">
               <%= for {style, info} <- @communication_styles do %>
                 <div class={"bg-gray-900 rounded p-3 border-l-4 border-#{info.color}-500"}>
                   <h4 class={"font-medium text-#{info.color}-300 mb-1"}>{info.name}</h4>
@@ -935,7 +935,7 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
     <!-- Results Summary -->
       <div class="bg-gray-900 rounded-lg border border-gray-800 p-6 mb-6">
         <h3 class="text-xl font-semibold text-white mb-4">Final Results</h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div class="text-center">
             <div class="text-4xl font-bold text-purple-400 mb-2">
               {format_outcome(@session_result.outcome)}
@@ -1085,7 +1085,7 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
   defp render_offer_form(assigns) do
     ~H"""
     <div class="space-y-4">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div>
           <label class="block text-sm font-medium text-gray-400 mb-1">Primary Offer</label>
           <input

@@ -390,7 +390,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
         <% end %>
         
     <!-- Status Overview -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <!-- System Health -->
           <div class={"bg-white/[0.03] rounded-lg shadow-md border-2 p-6 #{get_status_bg(Map.get(@health_status, :status))}"}>
             <div class="flex items-center justify-between">
@@ -468,7 +468,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
     <!-- Quick Actions -->
         <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 mb-8">
           <h3 class="text-lg font-semibold text-white mb-4">Quick Actions</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
             <button
               phx-click="heal_system"
               class="inline-flex items-center justify-center px-4 py-3 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"

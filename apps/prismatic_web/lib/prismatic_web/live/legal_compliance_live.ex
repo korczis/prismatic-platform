@@ -34,7 +34,7 @@ defmodule PrismaticWeb.LegalComplianceLive do
 
     <div class="p-6">
       <!-- Compliance Overview Cards -->
-      <div class="grid gap-6 mb-8 md:grid-cols-2 xl:grid-cols-4">
+      <div class="grid gap-6 mb-8 lg:grid-cols-2 xl:grid-cols-4">
         <div class="bg-white/[0.03] rounded-lg shadow p-6">
           <div class="flex items-center justify-between">
             <div>

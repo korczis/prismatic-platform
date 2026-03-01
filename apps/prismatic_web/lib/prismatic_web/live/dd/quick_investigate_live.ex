@@ -450,7 +450,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                     {completed_count(@source_progress)}/{map_size(@source_progress)} complete
                   </span>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-2">
                   <%= for {source_module, status} <- @source_progress do %>
                     <div class="flex items-center justify-between p-2 rounded-lg bg-white/[0.02]">
                       <span class="text-sm text-gray-300 truncate">

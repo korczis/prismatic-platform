@@ -190,7 +190,7 @@ defmodule PrismaticWeb.KernelLlmLive do
             </div>
           </div>
 
-          <div :if={@metrics} class="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div :if={@metrics} class="grid grid-cols-1 lg:grid-cols-4 gap-6">
             <div class="text-center">
               <div class="text-2xl font-bold text-white">
                 {@metrics.total_backends}
@@ -217,7 +217,7 @@ defmodule PrismaticWeb.KernelLlmLive do
             </div>
           </div>
 
-          <div :if={@metrics} class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div :if={@metrics} class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div class="text-center">
               <div class="text-lg font-semibold text-white">
                 {if @metrics.average_response_time,

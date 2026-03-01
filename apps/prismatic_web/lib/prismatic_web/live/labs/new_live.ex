@@ -295,7 +295,7 @@ defmodule PrismaticWeb.Labs.NewLive do
           >{Map.get(@form_data, "description", "")}</textarea>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div>
             <label class="block text-sm font-medium text-white mb-2">
               Research Domain <span class="text-red-500">*</span>
@@ -370,7 +370,7 @@ defmodule PrismaticWeb.Labs.NewLive do
           <label class="block text-sm font-medium text-white mb-4">
             Base Cognitive Architecture <span class="text-red-500">*</span>
           </label>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <%= for model <- @available_models do %>
               <div
                 class={[
@@ -416,7 +416,7 @@ defmodule PrismaticWeb.Labs.NewLive do
           <label class="block text-sm font-medium text-white mb-4">
             Model Parameters
           </label>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 p-5 bg-gray-950/50 rounded-xl border border-white/5">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 p-5 bg-gray-950/50 rounded-xl border border-white/5">
             <div>
               <label class="block text-xs font-medium text-gray-400 mb-1.5">
                 Learning Rate
@@ -495,7 +495,7 @@ defmodule PrismaticWeb.Labs.NewLive do
           <label class="block text-sm font-medium text-white mb-4">
             Resource Allocation
           </label>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 p-5 bg-gray-950/50 rounded-xl border border-white/5">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 p-5 bg-gray-950/50 rounded-xl border border-white/5">
             <div>
               <label class="block text-xs font-medium text-gray-400 mb-1.5">
                 CPU Cores
@@ -527,7 +527,7 @@ defmodule PrismaticWeb.Labs.NewLive do
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div>
             <label class="block text-sm font-medium text-white mb-2">
               Storage Requirements
@@ -586,7 +586,7 @@ defmodule PrismaticWeb.Labs.NewLive do
           </h4>
         </div>
         <div class="p-5">
-          <dl class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <dl class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <.review_item label="Lab Name" value={Map.get(@form_data, "name", "Not specified")} />
             <.review_item label="Research Domain" value={format_domain(Map.get(@form_data, "domain", "Not specified"))} />
             <.review_item label="Cognitive Model" value={format_model(Map.get(@form_data, "model", "Not specified"))} />

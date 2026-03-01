@@ -245,7 +245,7 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
         </div>
         
     <!-- Stats Grid -->
-        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-8">
+        <div class="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:grid-cols-4 mb-8">
           <!-- Data Deletions -->
           <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
             <div class="p-5">
@@ -373,7 +373,7 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
             <h3 class="text-lg leading-6 font-medium text-white mb-4">
               GDPR Article Compliance Status
             </h3>
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <%= for article <- gdpr_articles() do %>
                 <div class="flex items-center p-3 bg-white/[0.03] rounded-lg">
                   <div class="flex-shrink-0">

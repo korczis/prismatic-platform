@@ -419,7 +419,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
 
   defp grid_view(assigns) do
     ~H"""
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <%= for prompt <- @prompts do %>
         <div
           phx-click="select_prompt"

@@ -372,7 +372,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
 
     ~H"""
     <!-- Quick Stats Cards -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
       <div class="bg-white/[0.03] rounded-lg shadow p-4 border border-white/5">
         <div class="flex items-center gap-3">
           <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-blue-500/10/50">
@@ -502,7 +502,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
               </svg>
               Required Evidence
             </h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
               <%= for evidence_type <- @evidence_types do %>
                 <div class="flex items-center gap-3 p-3 bg-purple-50 bg-purple-500/10/10 rounded-lg border border-purple-100 border-purple-900/30">
                   <div class="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-purple-500/10/50">

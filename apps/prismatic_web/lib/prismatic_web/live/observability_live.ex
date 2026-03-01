@@ -928,7 +928,7 @@ defmodule PrismaticWeb.ObservabilityLive do
       </div>
       
     <!-- Main Metrics Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
         <!-- Latency Card -->
         <div class="bg-white/[0.03] rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-4">

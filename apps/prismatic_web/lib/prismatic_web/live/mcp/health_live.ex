@@ -68,7 +68,7 @@ defmodule PrismaticWeb.Mcp.HealthLive do
         </div>
         
     <!-- Health Summary Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
           <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5 p-6">
             <div class="flex items-center justify-between">
               <div>

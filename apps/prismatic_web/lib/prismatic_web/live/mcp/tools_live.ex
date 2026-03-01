@@ -167,7 +167,7 @@ defmodule PrismaticWeb.Mcp.ToolsLive do
       </div>
       
     <!-- Tools Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
         <%= for tool <- @filtered_tools do %>
           <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4 hover:shadow-md transition-shadow">
             <div class="flex items-start justify-between mb-3">

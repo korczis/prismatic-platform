@@ -126,7 +126,7 @@ defmodule PrismaticWeb.Apps.SettingsLive do
                 class="mt-1 block w-full border-white/10 bg-white/5 text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
               >{@app_data.description}</textarea>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium text-gray-300">
                   Environment

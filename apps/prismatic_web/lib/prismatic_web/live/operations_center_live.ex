@@ -169,7 +169,7 @@ defmodule PrismaticWeb.OperationsCenterLive do
               </div>
               
     <!-- Operations Grid -->
-              <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
                 <%= for operation <- @operations do %>
                   <.operation_card
                     operation={operation}

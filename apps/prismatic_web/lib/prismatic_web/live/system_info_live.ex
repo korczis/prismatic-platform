@@ -285,7 +285,7 @@ defmodule PrismaticWeb.SystemInfoLive do
   def version_info_panel(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:grid-cols-3">
         <div class="overflow-hidden rounded-lg bg-white/[0.03] shadow">
           <div class="p-6">
             <div class="flex items-center">
@@ -374,7 +374,7 @@ defmodule PrismaticWeb.SystemInfoLive do
           </h3>
         </div>
         <div class="border-t border-white/5 px-6 py-5">
-          <dl class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+          <dl class="grid grid-cols-1 gap-x-4 gap-y-6 lg:grid-cols-2">
             <div>
               <dt class="text-sm font-medium text-gray-400">Git Commit</dt>
               <dd class="mt-1 text-sm text-white font-mono">
@@ -433,7 +433,7 @@ defmodule PrismaticWeb.SystemInfoLive do
   def tests_panel(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="grid grid-cols-1 gap-6 sm:grid-cols-4">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-4">
         <div class="overflow-hidden rounded-lg bg-white/[0.03] shadow">
           <div class="p-6">
             <div class="text-center">
@@ -507,7 +507,7 @@ defmodule PrismaticWeb.SystemInfoLive do
   def coverage_panel(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="grid grid-cols-1 gap-6 sm:grid-cols-3">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div class="overflow-hidden rounded-lg bg-white/[0.03] shadow">
           <div class="p-6">
             <div class="text-center">

@@ -690,7 +690,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
           </span>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
           <!-- Health Score -->
           <div class="text-center">
             <div class="text-4xl font-bold text-white">
@@ -729,7 +729,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
       <div class="bg-white/[0.03] shadow rounded-lg p-6">
         <h2 class="text-xl font-semibold text-white mb-4">Resource Usage</h2>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <%= for {resource, value} <- @platform_health.resource_usage do %>
             <div>
               <div class="flex items-center justify-between mb-2">
@@ -756,7 +756,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
       </div>
       
     <!-- Quick Stats Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
         <!-- Session Stats -->
         <div class="bg-white/[0.03] shadow rounded-lg p-6">
           <div class="text-sm font-medium text-gray-400">Total Sessions</div>

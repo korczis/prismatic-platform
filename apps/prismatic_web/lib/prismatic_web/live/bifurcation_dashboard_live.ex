@@ -202,7 +202,7 @@ defmodule PrismaticWeb.BifurcationDashboardLive do
         </div>
         
     <!-- Status Cards Row -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-8">
           <!-- Health Status Card -->
           <div class={"rounded-lg p-6 #{health_card_class(@platform_status.overall_health)}"}>
             <div class="flex items-center justify-between">
@@ -399,7 +399,7 @@ defmodule PrismaticWeb.BifurcationDashboardLive do
         <%= if @selected_detection do %>
           <div class="bg-gray-800 rounded-lg p-6 mb-8">
             <h2 class="text-lg font-semibold mb-4">Detection Details</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
               <div>
                 <p class="text-sm text-gray-400">Bifurcation Type</p>
                 <p class={"text-xl font-bold mt-1 #{bifurcation_type_class(@selected_detection.type)}"}>
@@ -425,7 +425,7 @@ defmodule PrismaticWeb.BifurcationDashboardLive do
             <%= if @selected_detection.veto_decision do %>
               <div class="mt-6 pt-6 border-t border-gray-700">
                 <h3 class="text-md font-semibold mb-3">VETO Decision</h3>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
                   <div>
                     <p class="text-sm text-gray-400">Should VETO</p>
                     <p class={"text-lg font-bold #{if @selected_detection.veto_decision.should_veto, do: "text-red-400", else: "text-green-400"}"}>

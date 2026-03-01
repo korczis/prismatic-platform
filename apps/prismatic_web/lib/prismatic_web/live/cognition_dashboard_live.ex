@@ -546,7 +546,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Cognitive System Status -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
         <.cognitive_stat_card
           title="Active Entities"
           value={@total_entities}
@@ -592,7 +592,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Cognitive System Health
         </h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div class="text-center">
             <div class="text-2xl font-bold text-green-400">
               {@cognitive_health.stability_score}%
@@ -619,7 +619,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Quick Actions
         </h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
           <button
             phx-click="create_snapshot"
             phx-value-entities="all"
@@ -677,7 +677,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
         </div>
         
     <!-- Traits Statistics -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <.cognitive_stat_card
             title="Total Traits"
             value={@traits_count}
@@ -706,7 +706,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
       </div>
       
     <!-- Traits Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for trait <- @available_traits do %>
           <div class="bg-white/[0.03] shadow rounded-lg p-6 border border-white/5">
             <div class="flex items-start justify-between">
@@ -846,7 +846,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
         </div>
         
     <!-- Modalities Statistics -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <.cognitive_stat_card
             title="Total Modalities"
             value={@modalities_count}
@@ -875,7 +875,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
       </div>
       
     <!-- Modalities Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for modality <- @available_modalities do %>
           <div class="bg-white/[0.03] shadow rounded-lg p-6 border border-white/5">
             <div class="flex items-start justify-between">
@@ -1013,7 +1013,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
         </p>
         
     <!-- Entity Statistics -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <.cognitive_stat_card
             title="Total Entities"
             value={@total_entities}
@@ -1067,7 +1067,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
               </div>
               
     <!-- Modality Values -->
-              <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 <%= for {modality, value} <- entity.modalities do %>
                   <div class="text-center">
                     <div class="text-xs text-gray-400">{modality}</div>
@@ -1115,7 +1115,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
         </div>
         
     <!-- Snapshots Statistics -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <.cognitive_stat_card
             title="Total Snapshots"
             value={@snapshots_count}
@@ -1204,7 +1204,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
         </p>
         
     <!-- Analytics KPIs -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <.cognitive_stat_card
             title="Cognitive Load"
             value={"#{@avg_cognitive_load}%"}

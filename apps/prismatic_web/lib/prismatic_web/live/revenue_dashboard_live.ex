@@ -191,7 +191,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Key Metrics Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
         {render_metric_card(%{
           title: "Monthly Recurring Revenue",
           value: "€#{format_currency(@revenue_dashboard.revenue_metrics.mrr)}",
@@ -298,7 +298,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
       <!-- Conversion Funnel -->
       <div class="bg-white/[0.03] shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-6">Conversion Funnel</h3>
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
           {render_funnel_stage(%{
             title: "Visitors",
             count: "12,450",
@@ -379,7 +379,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Customer Segments -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
         {render_segment_card(%{
           title: "High Value",
           count: 34,
@@ -456,7 +456,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
             <span class="text-sm text-gray-500">Confidence: 85%</span>
           </div>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
           {render_forecast_scenario(%{
             title: "Conservative",
             arr: "€4.2M",
@@ -551,7 +551,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
       <!-- Executive Summary -->
       <div class="bg-white/[0.03] shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Executive Summary</h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
           <div class="text-center">
             <p class="text-3xl font-bold text-blue-600">€2.85M</p>
             <p class="text-sm text-gray-500">Current ARR</p>

@@ -162,7 +162,7 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
             </div>
           </div>
 
-          <div :if={@backend_info} class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div :if={@backend_info} class="grid grid-cols-1 lg:grid-cols-4 gap-4">
             <div class="bg-white/[0.03] rounded-lg p-4">
               <div class="text-sm text-gray-400 mb-1">Status</div>
               <.backend_status_badge status={@backend_info.status} />
@@ -211,7 +211,7 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
           <h2 class="text-lg font-semibold text-white mb-4">
             Performance Metrics
           </h2>
-          <div :if={@backend_info} class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div :if={@backend_info} class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div class="text-center">
               <div class="text-3xl font-bold text-white">
                 {Number.Delimit.number_to_delimited(@backend_info.requests_total)}

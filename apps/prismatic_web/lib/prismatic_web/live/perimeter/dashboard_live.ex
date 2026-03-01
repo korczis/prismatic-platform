@@ -334,7 +334,7 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
         </div>
         
     <!-- Key Metrics Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
           <!-- Total Domains -->
           <div class="bg-gray-800 rounded-lg shadow p-6 border border-gray-700">
             <div class="flex items-center justify-between">

@@ -251,7 +251,7 @@ defmodule PrismaticWeb.OsintCasesLive do
       </div>
       
     <!-- Filters -->
-      <div class="mb-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="mb-6 grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div>
           <label class="block mb-2 text-sm font-medium text-white">
             Status

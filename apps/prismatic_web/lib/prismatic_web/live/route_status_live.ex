@@ -275,7 +275,7 @@ defmodule PrismaticWeb.RouteStatusLive do
           <h3 class="text-sm font-medium text-white mb-4">
             Status Legend
           </h3>
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
             <div class="flex items-center space-x-2">
               <span class="inline-flex h-3 w-3 rounded-full bg-green-500" />
               <span class="text-gray-400">OK - Route works</span>

@@ -221,7 +221,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Server Status Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
         <.mcp_stat_card
           title="Server Status"
           value={@server_status.status |> to_string() |> String.upcase()}
@@ -263,7 +263,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Server Capabilities
         </h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
           <%= for {capability, enabled} <- @server_capabilities do %>
             <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
               <span class="text-sm font-medium text-white">
@@ -311,7 +311,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
         </div>
         
     <!-- Sessions Statistics -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <.mcp_stat_card
             title="Total Sessions"
             value={@sessions_count}
@@ -431,7 +431,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
         </p>
         
     <!-- Tools Statistics -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <.mcp_stat_card
             title="Total Tools"
             value={@tools_count}
@@ -460,7 +460,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
       </div>
       
     <!-- Tools Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for tool <- @available_tools do %>
           <div class="bg-white/[0.03] shadow rounded-lg p-6 border border-white/5">
             <div class="flex items-start justify-between">
@@ -510,7 +510,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
         </p>
         
     <!-- Introspection Capabilities -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <.mcp_stat_card
             title="Loaded Modules"
             value={@loaded_modules_count}
@@ -612,7 +612,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
         </div>
         
     <!-- Event Statistics -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <.mcp_stat_card
             title="Events/min"
             value={@events_per_minute}
@@ -683,7 +683,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
         </h3>
         
     <!-- Performance KPIs -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
           <.mcp_stat_card
             title="Requests/sec"
             value={@requests_per_second}
@@ -716,7 +716,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Client Operation Metrics
         </h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <!-- Execute Tool -->
           <div class="bg-white/[0.03] rounded-lg p-4">
             <h4 class="text-sm font-medium text-gray-300 mb-3">
@@ -823,7 +823,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Worker Pool & Circuit Breaker
         </h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- HTTP Worker Metrics -->
           <div class="bg-white/[0.03] rounded-lg p-4">
             <h4 class="text-sm font-medium text-gray-300 mb-3">
@@ -897,7 +897,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Cache Performance
         </h3>
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
           <.mcp_stat_card
             title="Hit Ratio"
             value={"#{Map.get(@gateway_metrics.cache, :hit_ratio, 0.0) * 100}%"}
@@ -929,7 +929,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
           <h4 class="text-sm font-medium text-gray-300 mb-3">
             Cache Performance by Type
           </h4>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <%= for {type, stats} <- Map.get(@gateway_metrics.cache, :by_type, %{}) do %>
               <div class="bg-white/[0.03] rounded-lg p-4">
                 <h5 class="text-xs font-medium text-gray-400 mb-2">
@@ -960,7 +960,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Instance Discovery & Health
         </h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <.mcp_stat_card
             title="Total Instances"
             value={Map.get(@gateway_metrics.discovery.instances, :total, 0)}

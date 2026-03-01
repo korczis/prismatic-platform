@@ -204,7 +204,7 @@ defmodule PrismaticWeb.Investigations.CasesLive do
       </div>
       
     <!-- Statistics -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
         <div class="bg-blue-50 bg-blue-500/10/20 rounded-lg p-6">
           <div class="text-sm font-medium text-blue-400">
             Total Cases
@@ -244,7 +244,7 @@ defmodule PrismaticWeb.Investigations.CasesLive do
       
     <!-- Filters -->
       <div class="bg-white/[0.03] rounded-lg shadow p-4 mb-6">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <!-- Search -->
           <div>
             <label for="search" class="block text-sm font-medium text-gray-300 mb-2">

@@ -301,7 +301,7 @@ defmodule PrismaticWeb.MycelialDashboardLive do
       </div>
       
     <!-- Main Metrics Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-6">
         <div class="bg-white/[0.03] rounded-lg shadow p-6">
           <div class="text-sm text-gray-400">Inflight</div>
           <div class="text-3xl font-bold text-blue-400 mt-2">
@@ -339,7 +339,7 @@ defmodule PrismaticWeb.MycelialDashboardLive do
       </div>
       
     <!-- Latency Percentiles Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
         <div class="bg-gradient-to-br from-blue-50 to-blue-100 from-blue-900 to-blue-800 rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-2">
             <div class="text-sm font-semibold text-blue-300">Throughput</div>
@@ -512,7 +512,7 @@ defmodule PrismaticWeb.MycelialDashboardLive do
         </div>
         
     <!-- Enhanced Filters Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-4">
           <!-- Type Filter -->
           <div>
             <label class="block text-xs font-medium text-gray-300 mb-1">

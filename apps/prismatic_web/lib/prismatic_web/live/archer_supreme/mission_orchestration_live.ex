@@ -882,7 +882,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
               </div>
               
     <!-- Mission Timing -->
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
                 <div class="bg-white/[0.03] rounded-lg p-4">
                   <p class="text-sm font-medium text-gray-400">Started</p>
                   <p class="text-lg font-semibold text-white">
@@ -956,7 +956,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
                     <% end %>
                     
     <!-- Phase Metrics -->
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
                       <%= if Map.has_key?(phase, :agents_deployed) do %>
                         <div>
                           <span class="text-gray-400">Agents:</span>
@@ -1014,7 +1014,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
             Live Metrics
           </h2>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
             <!-- Agents Deployed -->
             <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
               <div class="flex items-center justify-between">

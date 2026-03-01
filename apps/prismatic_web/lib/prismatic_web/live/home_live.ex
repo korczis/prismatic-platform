@@ -151,7 +151,7 @@ defmodule PrismaticWeb.HomeLive do
             </p>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <%!-- Feature 1: OSINT --%>
             <.link
               navigate="/hub/osint"
@@ -339,7 +339,7 @@ defmodule PrismaticWeb.HomeLive do
       <%!-- Stats Section --%>
       <section class="py-16 md:py-20 border-t border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
             <div class="p-6">
               <div class="text-4xl md:text-5xl font-bold text-indigo-400 mb-2">
                 {@stats.ai_agents}
@@ -388,7 +388,7 @@ defmodule PrismaticWeb.HomeLive do
             </h2>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
             <div class="bg-white/[0.03] border border-white/5 rounded-lg p-6 text-center">
               <div class="w-12 h-12 bg-indigo-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
                 <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">

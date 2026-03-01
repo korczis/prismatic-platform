@@ -188,7 +188,7 @@ defmodule PrismaticWeb.ContactLive do
                 </div>
                 
     <!-- Two Column Layout -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                   <!-- Name Field -->
                   <div>
                     <label
@@ -229,7 +229,7 @@ defmodule PrismaticWeb.ContactLive do
                 </div>
                 
     <!-- Two Column Layout -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                   <!-- Company Field -->
                   <div>
                     <label

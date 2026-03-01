@@ -553,7 +553,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
       </div>
 
       <form phx-change="update_orchestration" class="p-6 space-y-6">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div>
             <label class="block text-sm font-medium text-gray-300">
               Max Concurrent Runs
@@ -662,7 +662,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
         </div>
 
         <form phx-change="update_circuit_breaker" class="p-6 space-y-6">
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div>
               <label class="block text-sm font-medium text-gray-300">
                 Failure Threshold
@@ -730,7 +730,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
         </div>
 
         <div class="p-6">
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
             <%= for {id, name, _desc} <- @source_categories do %>
               <% status = Map.get(@circuit_breaker_status, Atom.to_string(id), :closed) %>
               <div class="border border-white/5 rounded-lg p-4">
@@ -776,7 +776,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
       </div>
 
       <form phx-change="update_rate_limits" class="p-6 space-y-6">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div>
             <label class="block text-sm font-medium text-gray-300">
               Global Rate Limit (req/window)
@@ -852,7 +852,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
           <h3 class="text-sm font-medium text-gray-300 mb-4">
             Effective Limits
           </h3>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div class="bg-white/[0.03] rounded-lg p-4">
               <div class="text-2xl font-bold text-indigo-400">
                 {@rate_limit_config.global_limit + @rate_limit_config.burst_allowance}
@@ -940,7 +940,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
             </div>
 
             <%= if Map.get(config, :enabled, true) do %>
-              <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4 pl-15">
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-4 pl-15">
                 <div>
                   <label class="block text-xs font-medium text-gray-400">
                     Rate Limit

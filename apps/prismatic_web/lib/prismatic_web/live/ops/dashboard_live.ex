@@ -133,7 +133,7 @@ defmodule PrismaticWeb.Ops.DashboardLive do
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Key Metrics -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
           <div class="bg-white/[0.03] rounded-lg shadow p-6">
             <div class="flex items-center justify-between">
               <div>

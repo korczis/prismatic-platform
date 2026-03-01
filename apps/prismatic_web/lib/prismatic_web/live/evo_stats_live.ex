@@ -226,7 +226,7 @@ defmodule PrismaticWeb.EvoStatsLive do
           </h3>
         </div>
         <div class="p-4">
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div class="text-center">
               <div class="text-2xl font-bold text-blue-400">
                 {@generation}
@@ -389,7 +389,7 @@ defmodule PrismaticWeb.EvoStatsLive do
       </div>
       <div class="p-4">
         <form phx-submit="update_config" class="space-y-6">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <!-- Basic Parameters -->
             <div class="space-y-4">
               <h4 class="font-medium text-white">Basic Parameters</h4>

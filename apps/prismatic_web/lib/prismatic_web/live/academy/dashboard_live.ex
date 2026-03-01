@@ -201,7 +201,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
         </div>
       </div>
       <!-- Stats Grid -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <div class="bg-white/[0.03] rounded-lg shadow p-4">
           <div class="text-sm text-gray-400">Total Cases</div>
           <div class="text-2xl font-bold text-white mt-1">
@@ -315,7 +315,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
             </button>
           </div>
         <% else %>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
             <%= for academy_case <- (assigns[:filtered_cases] || @cases || []) do %>
               <div class="bg-white/[0.03] rounded-lg shadow hover:shadow-lg transition-shadow flex flex-col">
                 <div class="p-6 flex-1">
@@ -461,7 +461,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
       </div>
       <!-- Analytics Summary -->
       <%= if @analytics do %>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <!-- Learning Effectiveness -->
           <div class="bg-white/[0.03] rounded-lg shadow p-6">
             <h3 class="text-sm font-medium text-gray-400 mb-4">

@@ -230,7 +230,7 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
         </div>
         
     <!-- Metrics Summary -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <div class="bg-white/[0.03] rounded-lg shadow p-4">
             <div class="text-sm text-gray-400">Active Jobs</div>
             <div class="text-2xl font-bold text-blue-400 mt-1">
@@ -314,7 +314,7 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
               <p class="text-gray-400 mb-4">
                 Interactive workflow builder coming soon
               </p>
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-6">
                 <%= for workflow <- @workflows do %>
                   <div class="bg-white/[0.03] rounded-lg p-4">
                     <h4 class="font-semibold text-white mb-2">
@@ -342,7 +342,7 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
               <p class="text-gray-400 mb-4">
                 {length(@agents)} agents registered
               </p>
-              <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
+              <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mt-6">
                 <%= for agent <- @agents do %>
                   <OrchestratorComponents.node_status_card agent={agent} />
                 <% end %>
@@ -350,7 +350,7 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
             </div>
           <% "health" -> %>
             <div class="space-y-6">
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 <div class="bg-gradient-to-br from-blue-50 to-blue-100 from-blue-900 to-blue-800 rounded-lg p-6">
                   <div class="text-sm font-semibold text-blue-300 mb-2">
                     CPU Usage
@@ -381,7 +381,7 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
 
               <div class="bg-white/[0.03] rounded-lg p-4">
                 <h4 class="font-semibold text-white mb-2">System Status</h4>
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
                   <div>
                     <span class="text-gray-400">Uptime:</span>
                     <span class="ml-2 font-medium text-white">

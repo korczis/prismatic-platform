@@ -37,7 +37,7 @@ defmodule PrismaticWeb.Apps.IndexLive do
       </div>
 
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
@@ -101,7 +101,7 @@ defmodule PrismaticWeb.Apps.IndexLive do
       </div>
 
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
           <%= for app <- @apps do %>
             <.app_card app={app} />
           <% end %>

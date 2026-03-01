@@ -119,7 +119,7 @@ defmodule PrismaticWeb.LegalCasesLive do
       <% end %>
       
     <!-- Cases Grid -->
-      <div class="grid gap-6 mb-8 md:grid-cols-2 xl:grid-cols-3">
+      <div class="grid gap-6 mb-8 lg:grid-cols-2 xl:grid-cols-3">
         <%= for case <- @cases do %>
           <div class="bg-white/[0.03] rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200">
             <div class="p-6">

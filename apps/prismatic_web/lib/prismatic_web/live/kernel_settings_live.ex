@@ -407,7 +407,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div>
               <label class="block text-sm font-medium text-gray-300 mb-2">
                 Warning Threshold (%)
@@ -467,7 +467,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
       <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Safety Configuration</h3>
         <div class="space-y-4">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div>
               <label class="block text-sm font-medium text-gray-300 mb-2">
                 Rollback Retention (days)

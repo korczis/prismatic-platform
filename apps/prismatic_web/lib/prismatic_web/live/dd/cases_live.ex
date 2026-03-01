@@ -408,7 +408,7 @@ defmodule PrismaticWeb.DD.CasesLive do
       </div>
       
     <!-- Stats -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
         <div class="bg-white/[0.03] rounded-lg shadow p-4">
           <div class="text-sm text-gray-400">Total Cases</div>
           <div class="text-2xl font-bold text-white">{length(@cases)}</div>

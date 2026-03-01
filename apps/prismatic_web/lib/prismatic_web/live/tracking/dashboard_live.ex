@@ -380,7 +380,7 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
       <!-- Privacy Protection Summary -->
       <div class="bg-white/[0.03] rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-6">Privacy Protection Assessment</h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <%= for {category, data} <- @privacy_trends do %>
             <div class="text-center">
               <div class="text-3xl font-bold mb-2" class={privacy_score_color(data.score)}>
@@ -407,7 +407,7 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
     ~H"""
     <div class="space-y-8">
       <!-- Risk Level Summary -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <%= for {risk_level, count} <- @risk_distribution do %>
           <div class="bg-white/[0.03] rounded-lg shadow p-6 text-center">
             <div class="text-2xl font-bold mb-2" class={risk_level_color(risk_level)}>

@@ -453,7 +453,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
       </div>
       
     <!-- Status Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
         <!-- Live Reload Status -->
         <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
           <div class="flex items-center justify-between mb-4">
@@ -595,7 +595,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
     <!-- Coordination State -->
       <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-8">
         <h3 class="text-xl font-semibold text-white mb-4">Coordination State</h3>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="text-center">
             <p class="text-2xl font-bold text-blue-500">{@coordination_state.active_agents}</p>
             <p class="text-sm text-gray-400">Active Agents</p>
@@ -620,7 +620,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
     <!-- Real-time Metrics -->
       <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-8">
         <h3 class="text-xl font-semibold text-white mb-4">Real-time Metrics</h3>
-        <div class="grid grid-cols-2 md:grid-cols-5 gap-4 text-center">
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 text-center">
           <div>
             <p class="text-lg font-bold text-white">
               {@real_time_metrics.requests_per_minute}

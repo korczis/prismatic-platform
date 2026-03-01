@@ -253,7 +253,7 @@ defmodule PrismaticWeb.AgentDetailLive do
             <h3 class="text-lg font-semibold text-white mb-4">
               Core Capabilities
             </h3>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
               <%= for capability <- @agent.capabilities do %>
                 <div class="flex items-center space-x-2">
                   <.icon name="hero-check-circle" class="w-5 h-5 text-green-500" />
@@ -406,7 +406,7 @@ defmodule PrismaticWeb.AgentDetailLive do
 
   defp performance_tab(assigns) do
     ~H"""
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
       <%= for metric <- @metrics do %>
         <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-center">

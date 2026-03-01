@@ -302,7 +302,7 @@ defmodule PrismaticWeb.SingularityLive do
         </div>
         
     <!-- System Status Dashboard -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-12">
           <!-- Singularity Proximity -->
           <div class="bg-black/40 backdrop-blur-sm rounded-2xl p-6 border border-white/20 hover:border-purple-500/50 transition-all duration-300">
             <div class="flex items-center justify-between mb-4">
@@ -400,7 +400,7 @@ defmodule PrismaticWeb.SingularityLive do
         </div>
         
     <!-- Singularity Modules Grid -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
           <%= for module <- @singularity_modules do %>
             <button
               phx-click="navigate_to_module"

@@ -278,7 +278,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
           <%= case @current_tab do %>
             <% "home" -> %>
               <!-- Summary Stats Cards -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
                 <%= for stat <- @summary_stats do %>
                   <div class="p-6 bg-white/[0.03] border border-white/5 rounded-lg shadow-sm bg-white/[0.03] border-white/5">
                     <div class="flex items-center justify-between">
@@ -318,7 +318,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
                 <h2 class="text-lg font-semibold text-white mb-4">
                   Quick Actions
                 </h2>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-3">
                   <%= for action <- @quick_actions do %>
                     <.link
                       navigate={action.href}

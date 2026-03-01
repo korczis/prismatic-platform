@@ -507,7 +507,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
       <%= if @loading do %>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
           <div class="animate-pulse">
-            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:grid-cols-4">
               <%= for _ <- 1..4 do %>
                 <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg h-32"></div>
               <% end %>
@@ -517,7 +517,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
       <% else %>
         <!-- Stats Cards -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
-          <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:grid-cols-4">
             <!-- Total Requests -->
             <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
               <div class="p-5">

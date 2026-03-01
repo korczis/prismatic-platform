@@ -238,7 +238,7 @@
                       </button>
                     </div>
                   </div>
-                  <div class="p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div class="p-3 grid grid-cols-1 lg:grid-cols-2 gap-2">
                     <%= for {_mod, config} <- cat_tools do %>
                       <button
                         phx-click="toggle_tool"
@@ -305,7 +305,7 @@
 
             <%!-- Tool status list --%>
             <%= if map_size(@tool_statuses) > 0 do %>
-              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-4">
+              <div class="grid grid-cols-2 lg:grid-cols-3 gap-2 mt-4">
                 <%= for {slug, status} <- Enum.sort(@tool_statuses) do %>
                   <div class={"flex items-center gap-2 px-3 py-2 rounded-lg text-xs #{case status do
                     :completed -> "bg-green-500/10"

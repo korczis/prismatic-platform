@@ -107,7 +107,7 @@ defmodule PrismaticWeb.ArcherSupreme.CrisisManagementLive do
     <!-- Specialists Deployed -->
       <div class="bg-white/[0.03] p-6 rounded-lg shadow mb-8">
         <h2 class="text-xl font-semibold mb-4 text-white">Specialists Deployed</h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <%= for specialist <- @specialists_deployed do %>
             <div class="border-2 border-green-300 border-green-700 rounded-lg p-4">
               <div class="flex items-center justify-between">

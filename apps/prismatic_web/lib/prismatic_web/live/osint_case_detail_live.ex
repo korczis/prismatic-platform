@@ -195,7 +195,7 @@ defmodule PrismaticWeb.OsintCaseDetailLive do
         </div>
         
     <!-- Case Details Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <div class="bg-white/[0.03] rounded-lg shadow p-4">
             <p class="text-sm text-gray-400">Type</p>
             <p class="mt-1 text-lg font-semibold text-white capitalize">

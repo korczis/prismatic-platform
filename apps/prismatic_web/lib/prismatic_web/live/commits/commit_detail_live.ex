@@ -174,7 +174,7 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
               {@commit.subject}
             </h1>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-sm">
               <!-- SHA -->
               <div class="flex items-center gap-2">
                 <span class="text-gray-400 w-20 shrink-0">SHA</span>

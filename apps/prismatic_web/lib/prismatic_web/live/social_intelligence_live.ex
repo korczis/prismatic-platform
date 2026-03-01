@@ -328,7 +328,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
     ~H"""
     <div class="space-y-6">
       <!-- Key Metrics Cards -->
-      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:grid-cols-4">
         <.metric_card
           title="Active Profiles"
           value={@dashboard_data.metrics.active_profiles}

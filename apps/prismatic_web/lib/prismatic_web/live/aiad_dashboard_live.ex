@@ -287,7 +287,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- System Status Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
         <.status_card
           title="System Health"
           value={String.capitalize(to_string(@system_status))}
@@ -324,7 +324,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
         <h3 class="text-lg font-medium text-white mb-4">
           Quick Actions
         </h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
           <button
             phx-click="sync_agents"
             phx-value-direction="aiad_to_registry"
@@ -427,7 +427,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
           Create New Agent
         </h3>
         <.form for={@agent_form} phx-submit="create_agent">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <.input field={Map.get(@agent_form, :name)} label="Agent Name" placeholder="e.g., Data Analyst" />
             <.input field={Map.get(@agent_form, :version)} label="Version" placeholder="e.g., 1.0.0" />
             <.input field={Map.get(@agent_form, :roles)} label="Roles" placeholder="e.g., analysis, reporting" />
@@ -541,7 +541,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
         <h3 class="text-lg font-medium text-white mb-4">
           Synchronization Control
         </h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <button
             phx-click="sync_agents"
             phx-value-direction="aiad_to_registry"
@@ -656,7 +656,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Performance Metrics -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <.metric_card
           title="Sync Performance"
           value="#{@sync_performance.avg_time}ms"
@@ -737,7 +737,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
         <h3 class="text-lg font-medium text-white mb-4">
           Export Settings
         </h3>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <button
             phx-click="export_registry"
             phx-value-format="json"
@@ -767,7 +767,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
         <h3 class="text-lg font-medium text-white mb-4">
           System Information
         </h3>
-        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-4">
+        <dl class="grid grid-cols-1 lg:grid-cols-2 gap-x-4 gap-y-4">
           <div>
             <dt class="text-sm font-medium text-gray-400">AIAD Version</dt>
             <dd class="text-sm text-white">1.0.0</dd>

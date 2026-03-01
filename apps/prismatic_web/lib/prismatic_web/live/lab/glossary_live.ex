@@ -344,7 +344,7 @@ defmodule PrismaticWeb.Lab.GlossaryLive do
             </p>
             
     <!-- Statistics Dashboard -->
-            <div class="mt-12 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
+            <div class="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-4 max-w-4xl mx-auto">
               <.glossary_stat_card
                 title="Total Terms"
                 value={@glossary_stats.total_terms}

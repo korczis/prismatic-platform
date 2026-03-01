@@ -34,7 +34,7 @@ defmodule PrismaticWeb.SettingsSecurityLive do
 
     <div class="p-6">
       <!-- Security Status Cards -->
-      <div class="grid gap-6 mb-8 md:grid-cols-2 xl:grid-cols-4">
+      <div class="grid gap-6 mb-8 lg:grid-cols-2 xl:grid-cols-4">
         <div class="bg-white/[0.03] rounded-lg shadow p-6">
           <div class="flex items-center justify-between">
             <div>
@@ -166,7 +166,7 @@ defmodule PrismaticWeb.SettingsSecurityLive do
               </h3>
 
               <form phx-submit="save_authentication_settings" class="space-y-6">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   <div>
                     <label
                       for="session_timeout"
@@ -406,7 +406,7 @@ defmodule PrismaticWeb.SettingsSecurityLive do
             <h3 class="text-lg font-medium text-white mb-4">Audit & Monitoring</h3>
 
             <form phx-submit="save_audit_settings" class="space-y-6">
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div>
                   <label
                     for="audit_retention_days"

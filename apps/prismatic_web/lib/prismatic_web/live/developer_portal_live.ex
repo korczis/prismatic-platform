@@ -116,7 +116,7 @@ defmodule PrismaticWeb.DeveloperPortalLive do
     ~H"""
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
       <!-- Quick Stats -->
-      <div class="lg:col-span-3 grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      <div class="lg:col-span-3 grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
         <div class="bg-white/[0.03] rounded-lg p-6">
           <div class="text-2xl font-bold text-white">{@api_stats.total_endpoints}</div>
           <div class="text-sm text-gray-400">API Endpoints</div>
@@ -142,7 +142,7 @@ defmodule PrismaticWeb.DeveloperPortalLive do
           <%= for category <- @developer_resources do %>
             <div>
               <h3 class="text-lg font-semibold text-white mb-4">{category.category}</h3>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <%= for item <- category.items do %>
                   <.link
                     navigate={item.link}
@@ -184,7 +184,7 @@ defmodule PrismaticWeb.DeveloperPortalLive do
           The Prismatic Platform provides a comprehensive REST API for integrating
           intelligence capabilities into your applications.
         </p>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <.link
             navigate="/api/openapi"
             class="block p-4 bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
@@ -209,7 +209,7 @@ defmodule PrismaticWeb.DeveloperPortalLive do
     ~H"""
     <div class="max-w-4xl">
       <h2 class="text-2xl font-bold text-white mb-6">Software Development Kits</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white/[0.03] rounded-lg p-6">
           <h3 class="text-lg font-semibold text-white mb-4">TypeScript SDK</h3>
           <p class="text-gray-400 mb-4">Full-featured client with type safety and auto-completion.</p>
@@ -240,7 +240,7 @@ defmodule PrismaticWeb.DeveloperPortalLive do
           Build custom intelligence adapters and extend platform capabilities
           with our plugin development kit.
         </p>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div>
             <h3 class="text-lg font-semibold text-white mb-3">Getting Started</h3>
             <ul class="space-y-2 text-gray-400">
@@ -274,7 +274,7 @@ defmodule PrismaticWeb.DeveloperPortalLive do
           Pre-built UI components for React, Vue, and vanilla JavaScript
           to quickly integrate Prismatic Platform features.
         </p>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div class="text-center">
             <div class="w-16 h-16 bg-blue-600 rounded-lg mx-auto mb-4 flex items-center justify-center">
               <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
@@ -319,7 +319,7 @@ defmodule PrismaticWeb.DeveloperPortalLive do
             Secure your API access with multiple authentication methods including
             API keys, OAuth 2.0, and JWT tokens.
           </p>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="p-4 bg-white/[0.02] rounded-lg">
               <h4 class="font-medium text-white mb-2">API Keys</h4>
               <p class="text-sm text-gray-400">Simple authentication for server-to-server</p>
@@ -336,7 +336,7 @@ defmodule PrismaticWeb.DeveloperPortalLive do
           <p class="text-gray-400 mb-4">
             Built-in compliance monitoring for major regulatory frameworks.
           </p>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div class="p-4 bg-white/[0.02] rounded-lg text-center">
               <h4 class="font-medium text-white mb-2">GDPR</h4>
               <p class="text-sm text-gray-400">EU privacy regulation</p>

@@ -271,7 +271,7 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
     ~H"""
     <div class="space-y-6">
       <%!-- KPI Row --%>
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+      <div class="grid grid-cols-2 lg:grid-cols-3 lg:grid-cols-6 gap-4">
         <.kpi_card
           label="Overall Health"
           value={"#{format_score(@snapshot.overall_score)}%"}
@@ -313,7 +313,7 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
       <%!-- Domain Health Grid --%>
       <div>
         <h2 class="text-sm font-medium text-gray-400 uppercase tracking-wider mb-3">Domain Health</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-5 gap-4">
           <%= for {domain, label} <- @domain_labels do %>
             <% domain_snapshot = Map.get(@snapshot.domains, domain, %{score: 0.0, level: :emergency}) %>
             <div
@@ -559,7 +559,7 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
       <%!-- Predictive model info --%>
       <div class="bg-gray-900 border border-white/10 rounded-xl p-5">
         <h3 class="text-sm font-medium text-gray-300 mb-3">Prediction Model</h3>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs text-gray-500">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs text-gray-500">
           <div>
             <p class="text-gray-400 font-medium">Algorithm</p>
             <p class="mt-1">Linear Regression</p>
@@ -603,7 +603,7 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
           </div>
         </div>
 
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <.dna_stat label="Enforcement Level" value={Map.get(@snapshot.quality_dna, "enforcement_level", "unknown")} />
           <.dna_stat label="Emergency Blocks" value={if Map.get(@snapshot.quality_dna, "emergency_blocks_active", false), do: "ACTIVE", else: "None"} />
           <.dna_stat label="Check Count" value={"#{Map.get(@snapshot.quality_dna, "check_count", 0)}"} />
@@ -639,7 +639,7 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
       <%!-- Quality domains breakdown --%>
       <div class="bg-gray-900 border border-white/10 rounded-xl p-6">
         <h3 class="text-sm font-medium text-gray-300 mb-4">Quality Gate Status</h3>
-        <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+        <div class="grid grid-cols-2 lg:grid-cols-3 gap-3">
           <%= for {gate, label} <- quality_gate_items() do %>
             <div class="flex items-center gap-3 p-3 bg-gray-800/50 rounded-lg">
               <div class="w-2 h-2 rounded-full bg-green-500 flex-shrink-0"></div>
@@ -680,7 +680,7 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
 
   defp domain_metrics_table(assigns) do
     ~H"""
-    <div class="grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-2">
+    <div class="grid grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-2">
       <%= for {key, value} <- format_domain_metrics(@domain, @domain_snapshot) do %>
         <div class="flex items-center justify-between py-1.5 border-b border-white/5">
           <span class="text-xs text-gray-500">{key}</span>

@@ -175,7 +175,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
       </div>
       
     <!-- Vault Status Overview -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
         <div class="bg-purple-50 bg-purple-500/10/20 rounded-lg p-6">
           <div class="text-sm font-medium text-purple-400">
             Total Evidence Items
@@ -535,7 +535,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
         <h2 class="text-lg font-semibold text-white mb-4">
           Evidence Integrity Status
         </h2>
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <div class="text-center">
             <div class="text-2xl font-bold text-green-400">
               {@integrity_status.verified}

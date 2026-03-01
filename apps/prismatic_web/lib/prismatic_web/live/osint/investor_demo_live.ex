@@ -419,7 +419,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
         <h2 class="text-xl font-bold text-white mb-4">
           Target Entity Intelligence
         </h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="space-y-3">
             <div>
               <span class="text-sm font-medium text-gray-400">
@@ -470,7 +470,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
       </div>
       
     <!-- Verification Statistics -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <div class="bg-blue-50 bg-blue-500/10/20 rounded-lg p-6 border border-blue-500/20">
           <div class="text-3xl font-bold text-blue-400">
             {@verification_stats.total}
@@ -795,7 +795,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
           <h3 class="text-lg font-semibold text-white mt-4">
             Export Formats:
           </h3>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 not-prose">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 not-prose">
             <button
               phx-click="export_evidence"
               class="p-4 bg-blue-50 bg-blue-500/10/20 hover:bg-blue-100 hover:bg-blue-900/30 rounded-lg border border-blue-500/20 transition-colors"

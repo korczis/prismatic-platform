@@ -485,7 +485,7 @@ defmodule PrismaticWeb.CerResultsLive do
         <h3 class="text-lg font-medium text-white mb-4">
           Epistemické rizikové faktory
         </h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
           <.risk_factor_card
             name="Právní"
             description="Soudní spory, insolvence, exekuce"

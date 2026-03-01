@@ -98,7 +98,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
       </div>
       
     <!-- Statistics and metadata -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
         <div class="bg-white/[0.03] rounded-lg border border-white/5 p-3">
           <div class="text-gray-400 mb-1">Variables</div>
           <div class="text-lg font-semibold text-white">

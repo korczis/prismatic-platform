@@ -253,7 +253,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
           </span>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
           <div class="text-center">
             <div class="text-2xl font-bold text-blue-400">
               {String.capitalize(to_string(@entity_type))}
@@ -286,7 +286,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Current Modality States
         </h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
           <%= for {modality, value} <- @current_modalities do %>
             <div class="bg-white/[0.03] rounded-lg p-4">
               <div class="flex items-center justify-between mb-3">
@@ -340,7 +340,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
             </div>
           </div>
         <% else %>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
             <%= for trait <- @assigned_traits do %>
               <div class="bg-white/[0.03] rounded-lg p-4">
                 <div class="flex items-center justify-between mb-2">
@@ -388,7 +388,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
           <h4 class="text-base font-medium text-white mb-4">
             Assign New Trait
           </h4>
-          <form phx-submit="assign_trait" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <form phx-submit="assign_trait" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div>
               <label class="block text-sm font-medium text-gray-300">
                 Trait
@@ -473,7 +473,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
         </p>
         
     <!-- Modality Controls Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <%= for {modality, value} <- @current_modalities do %>
             <div class="bg-white/[0.03] rounded-lg p-4">
               <div class="flex items-center justify-between mb-4">

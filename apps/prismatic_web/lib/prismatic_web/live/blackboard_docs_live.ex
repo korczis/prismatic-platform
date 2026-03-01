@@ -277,7 +277,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
     ~H"""
     <div class="space-y-6">
       <!-- System Status Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
         <.status_card
           title="Documentation"
           value={@documentation_status.completion_percentage}
@@ -314,7 +314,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
     <!-- Quick Actions -->
       <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Quick Actions</h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
           <.action_button
             label="Run All Tests"
             description="Execute complete test suite"
@@ -394,7 +394,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
           </button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
           <div class="text-center p-4 bg-white/[0.03] rounded-lg">
             <div class="text-2xl font-bold text-indigo-400">
               {@documentation_status.total_modules}
@@ -524,7 +524,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
         </div>
         
     <!-- Test Results Summary -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <div class="text-center p-4 bg-green-50 bg-green-500/10/20 rounded-lg border border-green-500/20">
             <div class="text-2xl font-bold text-green-400">
               {@test_results.passed}
@@ -605,7 +605,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
           Code Coverage Overview
         </h3>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
           <div class="text-center">
             <div class="relative w-32 h-32 mx-auto mb-4">
               <svg class="w-32 h-32 transform -rotate-90" viewBox="0 0 100 100">
@@ -788,7 +788,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
         </div>
         
     <!-- Benchmark Results Summary -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <%= for benchmark <- @performance_benchmarks.summary do %>
             <div class="text-center p-4 bg-white/[0.03] rounded-lg">
               <div class="text-2xl font-bold text-indigo-400">
@@ -856,7 +856,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
           Blackboard API Documentation
         </h3>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div class="text-center p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg border border-blue-500/20">
             <div class="text-2xl font-bold text-blue-400">
               {api_endpoint_count()}

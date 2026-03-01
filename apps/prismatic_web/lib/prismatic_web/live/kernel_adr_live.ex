@@ -684,7 +684,7 @@ defmodule PrismaticWeb.KernelAdrLive do
           </div>
           
     <!-- ADR Metadata -->
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+          <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
             <div>
               <p class="text-sm text-gray-500">Created</p>
               <p class="font-medium text-white">{format_timestamp(@selected_adr.created_at)}</p>
@@ -791,7 +791,7 @@ defmodule PrismaticWeb.KernelAdrLive do
                   <p class="text-sm text-purple-700">{analysis.executive_summary}</p>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                   <div>
                     <h4 class="font-medium text-purple-800 mb-2">Quality Score</h4>
                     <p class="text-2xl font-bold text-purple-900">

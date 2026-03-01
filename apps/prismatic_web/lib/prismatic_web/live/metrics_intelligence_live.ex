@@ -760,7 +760,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
         Detailed Analysis
       </h3>
 
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <.metric_stat_card
           label="Mean Value"
           value={format_number(@analysis.mean.value)}

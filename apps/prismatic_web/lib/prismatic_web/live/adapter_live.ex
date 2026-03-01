@@ -767,7 +767,7 @@ defmodule PrismaticWeb.AdapterLive do
         <%= if @adapter do %>
           
     <!-- Enhanced BI Metrics Grid -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <!-- Operations Card - Enhanced BI Style -->
             <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
               <div class="flex items-center">
@@ -967,7 +967,7 @@ defmodule PrismaticWeb.AdapterLive do
                 </p>
               </div>
               <div class="border-t border-white/5 px-4 py-5 sm:px-6">
-                <dl class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+                <dl class="grid grid-cols-1 gap-x-4 gap-y-6 lg:grid-cols-2">
                   <%= for {key, value} <- @adapter.config do %>
                     <div>
                       <dt class="text-sm font-medium text-gray-500">
@@ -1948,7 +1948,7 @@ defmodule PrismaticWeb.AdapterLive do
     <!-- 3. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Performance Metrics Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <!-- Operations Card -->
           <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
@@ -2501,7 +2501,7 @@ defmodule PrismaticWeb.AdapterLive do
     <!-- 3. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Status Grid -->
-        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 mb-8">
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:grid-cols-4 mb-8">
           <div class="bg-gray-950 border border-white/5 rounded-lg shadow-sm p-6">
             <div class="flex items-center">
               <div class="flex-shrink-0">

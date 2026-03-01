@@ -239,7 +239,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
       </div>
       
     <!-- Stats Grid -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-4 mb-6 sm:mb-8">
+      <div class="grid grid-cols-2 lg:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-4 mb-6 sm:mb-8">
         <.link
           navigate={~p"/hub/dd/cases"}
           class="bg-white/[0.03] rounded-lg shadow p-3 sm:p-4 hover:shadow-lg transition-shadow cursor-pointer group block active:scale-[0.98]"
@@ -367,7 +367,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
       </div>
       
     <!-- Charts Row -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8">
         <!-- Entity Type Distribution -->
         <div class="bg-white/[0.03] rounded-lg shadow p-4">
           <div class="flex items-center justify-between mb-3">
@@ -537,7 +537,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
       </div>
       
     <!-- Quick Actions -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6 mb-6 sm:mb-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 mb-6 sm:mb-8">
         <.link
           navigate={~p"/hub/dd/cases"}
           class="bg-white/[0.03] rounded-lg shadow p-6 hover:shadow-lg transition-shadow"
@@ -611,7 +611,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
       </div>
       
     <!-- Platform Navigation -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 mb-6 sm:mb-8">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 mb-6 sm:mb-8">
         <.link
           navigate={~p"/dashboard"}
           class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg hover:ring-2 hover:ring-blue-500/50 transition-all group block"

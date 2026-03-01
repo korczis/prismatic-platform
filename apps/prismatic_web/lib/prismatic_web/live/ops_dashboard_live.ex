@@ -265,7 +265,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
     <!-- Filters and Search -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-white/[0.03] rounded-lg shadow p-4">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <!-- Search -->
             <div>
               <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -310,7 +310,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
     <!-- Ops Categories Display -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <%= if @view_mode == "grid" do %>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
             <%= for ops <- filter_ops(@ops_categories, @search_query, @selected_filter) do %>
               <.ops_card ops={ops} status={@society_statuses[ops.id]} />
             <% end %>

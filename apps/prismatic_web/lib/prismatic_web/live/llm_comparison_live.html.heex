@@ -22,7 +22,7 @@
   </div>
   
 <!-- Provider Health Status Cards -->
-  <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
+  <div class="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-2">
     <%= for provider <- @providers do %>
       <% health =
         Map.get(@health_status, provider, %{health_check: :unknown, circuit_breaker: :unknown}) %>

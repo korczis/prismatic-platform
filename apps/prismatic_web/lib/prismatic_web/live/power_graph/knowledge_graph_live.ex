@@ -584,7 +584,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
 
         <!-- Ingestion Stats Row -->
         <%= if @ingestion_stats do %>
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <.kg_stat_card
               label="Runs Processed"
               value={@ingestion_stats.total_runs_processed}
@@ -630,7 +630,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
 
           <%= if @analytics do %>
             <!-- Statistics -->
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
               <.kg_stat_card label="Total Nodes" value={@analytics.statistics.node_count} color="violet" />
               <.kg_stat_card label="Total Edges" value={@analytics.statistics.edge_count} color="blue" />
               <.kg_stat_card label="Communities" value={@analytics.communities.community_count} color="green" />
@@ -688,7 +688,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
             <!-- Entity Type Distribution -->
             <div>
               <h3 class="text-sm font-semibold text-gray-300 mb-3">Entity Type Distribution</h3>
-              <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 <%= for {type, count} <- @analytics.statistics.entity_type_distribution do %>
                   <div class="bg-white/[0.03] rounded-lg border border-white/5 p-3 text-center">
                     <p class="text-xs text-gray-500 mb-1">{type}</p>
@@ -754,7 +754,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
           <!-- Sample Queries -->
           <div class="mt-6">
             <h3 class="text-xs font-semibold text-gray-400 mb-3">Sample Queries</h3>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
               <.sample_query
                 title="All Companies"
                 query="MATCH (n:COMPANY) RETURN n.canonical_name, n.id LIMIT 20"

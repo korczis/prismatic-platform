@@ -148,7 +148,7 @@ defmodule PrismaticWeb.DD.IntakeCaseShowLive do
     <!-- Intake Summary -->
       <div class="bg-gray-50 border border-gray-200 rounded-lg p-5">
         <h2 class="text-lg font-semibold text-gray-900 mb-4">Intake Summary</h2>
-        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
+        <div class="grid grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
           <div>
             <span class="font-medium text-gray-500">Deal Type</span>
             <p class="text-gray-900">{Intake.deal_type_label(Map.get(@intake_case.intake, :deal_type))}</p>

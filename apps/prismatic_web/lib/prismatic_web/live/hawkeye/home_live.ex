@@ -33,7 +33,7 @@ defmodule PrismaticWeb.Hawkeye.HomeLive do
         </div>
         
     <!-- Features Grid -->
-        <div class="grid md:grid-cols-3 gap-8 mb-16">
+        <div class="grid lg:grid-cols-3 gap-8 mb-16">
           <div class="bg-gray-800/50 backdrop-blur-sm rounded-lg p-6 border border-gray-700">
             <div class="text-4xl mb-4">🎯</div>
             <h3 class="text-xl font-semibold text-white mb-2">Visitor Identification</h3>
@@ -75,7 +75,7 @@ defmodule PrismaticWeb.Hawkeye.HomeLive do
         </div>
         
     <!-- Stats Section -->
-        <div class="mt-16 grid md:grid-cols-4 gap-6 text-center">
+        <div class="mt-16 grid lg:grid-cols-4 gap-6 text-center">
           <div>
             <div class="text-3xl font-bold text-blue-400">1,000+</div>
             <div class="text-gray-400">Visitors Tracked</div>

@@ -389,7 +389,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-white/[0.03] shadow rounded-lg p-6">
           <form phx-submit="search" phx-change="search" class="space-y-4">
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:grid-cols-4">
               <!-- Search Query -->
               <div>
                 <label

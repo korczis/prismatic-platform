@@ -144,7 +144,7 @@ defmodule PrismaticWeb.DD.Capital.FrameLive do
       </div>
       
     <!-- Scores -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-4 sm:mb-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 mb-4 sm:mb-6">
         <div class="bg-gray-50 border border-gray-200 rounded-lg p-3 sm:p-4">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs sm:text-sm font-medium text-gray-500">Structural Fragility</span>
@@ -204,7 +204,7 @@ defmodule PrismaticWeb.DD.Capital.FrameLive do
     <!-- Scenarios -->
       <div class="mb-4 sm:mb-6">
         <h2 class="text-base sm:text-lg font-bold text-gray-900 mb-3">Scenarios</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4">
           <%= for scenario <- @effective.scenarios do %>
             <div class={"p-4 rounded-lg border #{scenario_style(scenario.type)}"}>
               <p class="text-sm font-medium text-gray-900">{scenario.title}</p>

@@ -407,7 +407,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
     <!-- Template Selection (if no template selected) -->
       <div
         :if={@selected_template == nil}
-        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+        class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6"
       >
         <div
           :for={template <- @templates}

@@ -515,7 +515,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
 
   defp frame_statistics(assigns) do
     ~H"""
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
       <.blackboard_stat_card title="Total Frames" value={@total} icon="📄" color="blue" />
       <.blackboard_stat_card title="Filtered" value={@filtered} icon="🔍" color="green" />
       <.blackboard_stat_card
@@ -563,7 +563,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
 
   defp frames_grid(assigns) do
     ~H"""
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+    <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
       <%= for frame <- @frames do %>
         <.frame_card frame={frame} selected={MapSet.member?(@selected, frame.id)} />
       <% end %>

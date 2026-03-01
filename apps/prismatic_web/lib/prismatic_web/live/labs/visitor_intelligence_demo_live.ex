@@ -295,7 +295,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
 
     ~H"""
     <div class="bg-gray-950/50 rounded-xl border border-white/5 p-5">
-      <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-4">
+      <div class="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
         <div>
           <p class="text-xs text-gray-400 uppercase tracking-wider">Country</p>
           <p class="text-sm font-medium text-white mt-1">{@lookup.country || "Unknown"}</p>

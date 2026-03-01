@@ -192,7 +192,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
       
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           
     <!-- Current QDP Card -->
           <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
@@ -304,7 +304,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
               QDP Breakdown
             </h3>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div class="text-center p-4 bg-red-50 bg-red-500/10/20 rounded-lg">
                 <div class="text-2xl font-bold text-red-400">
                   {@current_qdp.process_sleep}
@@ -352,7 +352,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
                 Trend Analysis & Forecast
               </h3>
 
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div>
                   <h4 class="font-medium text-white mb-2">Current Trend</h4>
                   <div class="text-sm text-gray-300">

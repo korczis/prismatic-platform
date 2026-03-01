@@ -131,7 +131,7 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
           </div>
           
     <!-- Hero Metrics -->
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
             <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/20">
               <div class="flex items-center">
                 <div class="w-12 h-12 bg-blue-500/20 rounded-lg flex items-center justify-center">
@@ -261,7 +261,7 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
                 </.link>
               </div>
 
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <%= for {key, category} <- @osint_sources do %>
                   <div
                     class="bg-gray-700 rounded-lg p-4 hover:bg-gray-600 transition-colors cursor-pointer"

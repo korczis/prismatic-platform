@@ -201,7 +201,7 @@ defmodule PrismaticWeb.LandingLive do
         </div>
         
     <!-- Quick Stats -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-white/80 text-sm">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 text-white/80 text-sm">
           <.quick_stat icon="database" label="100 UI Features" />
           <.quick_stat icon="search" label="27k+ OSINT Sources" />
           <.quick_stat icon="users" label="180+ AI Agents" />
@@ -265,7 +265,7 @@ defmodule PrismaticWeb.LandingLive do
         </div>
         
     <!-- Feature Cards Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-8">
           <%= for feature <- @features do %>
             <.feature_card feature={feature} />
           <% end %>
@@ -367,7 +367,7 @@ defmodule PrismaticWeb.LandingLive do
         </div>
         
     <!-- Feature Modalities Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-16">
           <!-- UI Features -->
           <div class="bg-white/10 backdrop-blur-lg rounded-3xl p-8 border border-white/20 hover:bg-white/15 transition-all duration-300">
             <div class="w-16 h-16 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center mb-6">
@@ -431,7 +431,7 @@ defmodule PrismaticWeb.LandingLive do
         
     <!-- Coverage Stats -->
         <div class="bg-white/5 backdrop-blur-lg rounded-3xl p-8 border border-white/10">
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-8 text-center">
+          <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 text-center">
             <div>
               <div class="text-4xl font-black text-white mb-2">100%</div>
               <div class="text-white/60">Feature Coverage</div>
@@ -477,7 +477,7 @@ defmodule PrismaticWeb.LandingLive do
         </div>
         
     <!-- Stats Grid -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-16">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
           <.landing_stat_card
             number={@stats.uptime}
             label="Uptime"
@@ -509,7 +509,7 @@ defmodule PrismaticWeb.LandingLive do
         </div>
         
     <!-- Architecture Benefits -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <.benefit_card
             icon="layers"
             title="Unified Architecture"
@@ -555,7 +555,7 @@ defmodule PrismaticWeb.LandingLive do
         </div>
         
     <!-- Benefits Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <%= for benefit <- @benefits do %>
             <.enterprise_benefit_card benefit={benefit} />
           <% end %>
@@ -584,7 +584,7 @@ defmodule PrismaticWeb.LandingLive do
         </div>
         
     <!-- Technology Grid -->
-        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        <div class="grid grid-cols-2 lg:grid-cols-3 lg:grid-cols-4 gap-6">
           <.tech_badge name="Elixir" description="Concurrent, fault-tolerant" />
           <.tech_badge name="Phoenix" description="Real-time web framework" />
           <.tech_badge name="LiveView" description="Interactive UIs" />
@@ -619,7 +619,7 @@ defmodule PrismaticWeb.LandingLive do
         </div>
         
     <!-- Pricing Cards Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
           <!-- I. Ember - $15 -->
           <div class="bg-gradient-to-br from-slate-50 to-slate-100 from-gray-900 to-gray-950 rounded-3xl p-6 border-2 border-slate-300 border-slate-700 shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300">
             <!-- Badge -->

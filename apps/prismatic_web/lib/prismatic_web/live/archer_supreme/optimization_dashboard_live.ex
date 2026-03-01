@@ -45,7 +45,7 @@ defmodule PrismaticWeb.ArcherSupreme.OptimizationDashboardLive do
       <h1 class="text-3xl font-bold mb-8 text-white">Optimization Dashboard</h1>
       <div class="bg-white/[0.03] p-6 rounded-lg shadow mb-8">
         <h2 class="text-xl font-semibold mb-4 text-white">Convergence Metrics</h2>
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <div>
             <p class="text-sm text-gray-400">Gradient Norm</p>
             <p class="text-2xl font-bold text-white">

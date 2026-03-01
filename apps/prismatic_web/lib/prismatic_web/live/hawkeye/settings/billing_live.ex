@@ -232,7 +232,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
             <p class="text-gray-400 mt-1">Choose the plan that fits your visitor tracking needs</p>
           </div>
           <div class="p-6">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
               <!-- Starter Plan -->
               <div class={[
                 "border rounded-lg p-4 transition-all duration-200",

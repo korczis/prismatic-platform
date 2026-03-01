@@ -213,7 +213,7 @@ defmodule PrismaticWeb.SystemMirrorLive do
       <h2 class="text-xl font-semibold text-white mb-4">
         Cognitive State
       </h2>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg text-center">
           <div class="text-2xl mb-2">🧠</div>
           <div class="text-sm font-medium text-blue-900 text-blue-300">

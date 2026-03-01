@@ -356,7 +356,7 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
         </div>
       <% else %>
         <!-- Case Header -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           <div class="bg-white/[0.03] rounded-lg p-6">
             <div class="text-sm font-medium text-gray-400 mb-2">Case ID</div>
             <div class="text-lg font-mono text-white">{@case_id}</div>
@@ -376,7 +376,7 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
     <!-- Agent Status Grid -->
         <div class="mb-8">
           <h2 class="text-lg font-medium text-white mb-4">Agent Status</h2>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <%= for {agent, status} <- @agent_status do %>
               <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4">
                 <div class="flex items-center justify-between">
@@ -475,7 +475,7 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
             <%= if Map.get(@case_ir, :entities) != [] and Map.get(@case_ir, :entities) != nil do %>
               <div class="mb-6">
                 <h3 class="text-sm font-medium text-gray-300 mb-3">Entities</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
                   <%= for entity <- Map.get(@case_ir, :entities, []) do %>
                     <div class="bg-blue-50 bg-blue-500/10 border border-blue-200 border-blue-700 rounded-lg p-3">
                       <div class="text-xs font-medium text-blue-400 uppercase">

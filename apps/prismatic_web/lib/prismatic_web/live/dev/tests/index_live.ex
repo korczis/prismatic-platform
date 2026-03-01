@@ -315,7 +315,7 @@ defmodule PrismaticWeb.DevTools.Tests.IndexLive do
       <% end %>
       
     <!-- Test Statistics -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <.dev_stat_card
           icon="hero-check-circle"
           label="Passed"
@@ -447,7 +447,7 @@ defmodule PrismaticWeb.DevTools.Tests.IndexLive do
 
   defp render_apps_dashboard(assigns) do
     ~H"""
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
       <%= for app <- @apps do %>
         <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
           <div class="flex items-center space-x-4">
@@ -591,7 +591,7 @@ defmodule PrismaticWeb.DevTools.Tests.IndexLive do
             </div>
           </div>
 
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="text-center">
               <div class="text-2xl font-bold text-green-400">{entry.summary.passed}</div>
               <div class="text-sm text-gray-400">Passed</div>

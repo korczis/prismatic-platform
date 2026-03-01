@@ -791,7 +791,7 @@ defmodule PrismaticWeb.McpLive do
             </p>
           </div>
         <% else %>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
             <%= for artifact <- @artifacts do %>
               <div class="border border-white/5 rounded-lg p-4 hover:shadow-md transition-shadow bg-white/[0.03]">
                 <div class="flex items-start space-x-3">
@@ -842,7 +842,7 @@ defmodule PrismaticWeb.McpLive do
     ~H"""
     <div class="space-y-6">
       <!-- System Overview Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
         <!-- CPU Usage -->
         <div class="bg-white/[0.03] rounded-xl border border-white/5 p-6">
           <div class="flex items-center justify-between mb-2">
@@ -941,7 +941,7 @@ defmodule PrismaticWeb.McpLive do
     <!-- System Information -->
       <div class="bg-white/[0.03] rounded-xl border border-white/5 p-6">
         <h3 class="text-lg font-medium text-white mb-4">System Information</h3>
-        <dl class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <dl class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="border-b border-white/5 pb-3">
             <dt class="text-sm font-medium text-gray-400">Elixir Version</dt>
             <dd class="mt-1 text-sm text-white">{System.version()}</dd>

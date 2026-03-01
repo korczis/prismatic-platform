@@ -515,7 +515,7 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
             </p>
           </div>
 
-          <div class="grid md:grid-cols-3 gap-8">
+          <div class="grid lg:grid-cols-3 gap-8">
             <!-- Feature 1 -->
             <div class="bg-white/[0.03] rounded-xl p-8 shadow-sm hover:shadow-lg transition-shadow">
               <div class="w-14 h-14 bg-violet-100 rounded-xl flex items-center justify-center mb-6">

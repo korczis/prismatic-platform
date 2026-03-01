@@ -547,7 +547,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
         </div>
 
         <%!-- Modality Legend --%>
-        <div class="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="flex items-center">
             <div class="w-3 h-3 bg-blue-500 rounded mr-2"></div>
             <span class="text-xs text-gray-400">Focus</span>
@@ -648,7 +648,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
 
       <div class="p-6">
         <%!-- Metrics Grid --%>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div class="text-center">
             <div class="text-2xl font-bold text-blue-400">
               {Map.get(@metrics, :total_entities, 0)}

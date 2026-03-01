@@ -33,7 +33,7 @@ defmodule PrismaticWeb.Osint.PublicDemoLive do
         </div>
         
     <!-- Feature Cards -->
-        <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
+        <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
           <!-- Email Investigation -->
           <.link
             navigate="/osint/public/email"
@@ -155,7 +155,7 @@ defmodule PrismaticWeb.Osint.PublicDemoLive do
             <h3 class="text-2xl font-bold text-center text-white mb-8">
               Platform Capabilities
             </h3>
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-8">
               <div class="text-center">
                 <div class="text-4xl font-bold text-blue-400 mb-2">50+</div>
                 <div class="text-sm text-gray-400">OSINT Engines</div>

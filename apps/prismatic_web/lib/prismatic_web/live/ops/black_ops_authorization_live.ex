@@ -156,7 +156,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
       </div>
       
     <!-- Authorization Status Overview -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
         <div class="bg-yellow-50 bg-yellow-500/10/20 rounded-lg p-6">
           <div class="text-sm font-medium text-yellow-400">
             Pending Authorizations

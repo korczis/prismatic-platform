@@ -277,7 +277,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
       />
       
     <!-- Adapters Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for {_id, adapter} <- @adapters do %>
           <PrismaticWeb.Components.AdapterComponents.adapter_card
             adapter={adapter}
@@ -437,7 +437,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
       <.system_health_overview health={@health_status} metrics={@adapter_metrics} />
       
     <!-- Live Status Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for {_id, adapter} <- @adapters do %>
           <.adapter_status_card adapter={adapter} />
         <% end %>
@@ -509,7 +509,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
 
   defp system_overview_cards(assigns) do
     ~H"""
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
       <div class="bg-gray-950 overflow-hidden shadow rounded-lg border border-white/5">
         <div class="p-5">
           <div class="flex items-center">
@@ -840,7 +840,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
 
   defp health_summary_cards(assigns) do
     ~H"""
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div class="bg-gray-950 overflow-hidden shadow rounded-lg border border-white/5">
         <div class="p-5">
           <div class="flex items-center">

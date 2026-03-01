@@ -1132,7 +1132,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
         </p>
       </div>
 
-      <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <div class="bg-red-50 bg-red-500/10/20 p-3 rounded-lg">
           <div class="text-xs text-red-400">Critical</div>
           <div class="text-2xl font-bold text-red-300">

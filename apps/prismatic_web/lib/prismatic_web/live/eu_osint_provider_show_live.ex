@@ -257,7 +257,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
                 </h3>
               </div>
               <div class="px-6 py-4">
-                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <dl class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                   <div>
                     <dt class="text-sm font-medium text-gray-400">Description</dt>
                     <dd class="mt-1 text-sm text-white">
@@ -329,7 +329,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
                 <h3 class="text-lg font-medium text-white">Capabilities</h3>
               </div>
               <div class="px-6 py-4">
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div class="grid grid-cols-2 lg:grid-cols-3 gap-3">
                   <%= for capability <- @provider.capabilities do %>
                     <div class="flex items-center">
                       <.icon name="hero-check-circle" class="h-4 w-4 text-green-500 mr-2" />
@@ -471,7 +471,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
                 <h3 class="text-lg font-medium text-white">Technical Details</h3>
               </div>
               <div class="px-6 py-4">
-                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <dl class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                   <div>
                     <dt class="text-sm font-medium text-gray-400">API Version</dt>
                     <dd class="mt-1 text-sm text-white">

@@ -415,7 +415,7 @@ defmodule PrismaticWeb.DD.GraphLive do
                   </span>
                   Level {level} - {length(level_entities)} entities
                 </h3>
-                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                <div class="grid grid-cols-2 lg:grid-cols-3 lg:grid-cols-4 gap-3">
                   <%= for %{entity: entity} <- level_entities do %>
                     <div class="p-3 bg-gray-950 rounded-lg border border-white/5">
                       <div class="flex items-center justify-between mb-2">

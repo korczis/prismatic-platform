@@ -214,7 +214,7 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Stats Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
         <.manipulation_stat_card
           title="Total Detections"
           value={@detection_count}
@@ -468,7 +468,7 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
         <h3 class="text-lg font-medium text-white mb-4">
           Detection by Category
         </h3>
-        <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
           <%= for {category, count} <- @category_stats do %>
             <div class="text-center p-4 bg-white/[0.03] rounded-lg">
               <p class="text-2xl font-bold text-white">
@@ -483,7 +483,7 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
       </div>
       
     <!-- Performance Metrics -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="bg-white/[0.03] rounded-lg shadow p-6">
           <h4 class="text-sm font-medium text-gray-400">
             Avg Detection Time
@@ -558,7 +558,7 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
         <h3 class="text-lg font-medium text-white mb-4">
           System Information
         </h3>
-        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-4">
+        <dl class="grid grid-cols-1 lg:grid-cols-2 gap-x-4 gap-y-4">
           <div>
             <dt class="text-sm font-medium text-gray-400">Version</dt>
             <dd class="text-sm text-white">1.0.0</dd>

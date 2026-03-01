@@ -640,7 +640,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
         <%= for {emergency_type, emergency} <- @emergency_types do %>
           <div class="bg-gray-900 rounded-xl border border-gray-800 hover:border-gray-700 transition-all duration-200 overflow-hidden group">
             <div class={emergency_header_class(emergency.color)}>
@@ -730,7 +730,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
           Incident Command System (ICS) Structure
         </h3>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
           <%= for {position, info} <- @ics_positions do %>
             <div class="bg-gray-950 rounded-lg p-4 border-l-4 border-{info.color}-500">
               <h4 class="font-medium text-{info.color}-300 mb-1">{info.name}</h4>
@@ -749,7 +749,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
           Resource Management Categories
         </h3>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
           <%= for {resource_type, info} <- @resource_types do %>
             <div class="bg-gray-950 rounded-lg p-4">
               <div class="flex items-center gap-2 mb-2">
@@ -1332,7 +1332,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
 
   defp render_resource_deployment_form(assigns) do
     ~H"""
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
       <div>
         <label class="block text-sm font-medium text-gray-400 mb-1">Resource Type</label>
         <select class="w-full bg-gray-800 border border-gray-700 text-gray-200 text-sm rounded-lg px-3 py-2">
@@ -1364,7 +1364,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
   defp render_communications_interface(assigns) do
     ~H"""
     <div class="space-y-4">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div>
           <label class="block text-sm font-medium text-gray-400 mb-1">From Agency</label>
           <select class="w-full bg-gray-800 border border-gray-700 text-gray-200 text-sm rounded-lg px-3 py-2">

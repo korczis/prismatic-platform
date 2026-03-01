@@ -930,7 +930,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
     ~H"""
     <div class="space-y-6">
       <!-- Threat Overview Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
         <.metric_card
           title="Active Threats"
           value={Map.get(@threat_overview, :active_threats, 0)}
@@ -1055,7 +1055,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
     ~H"""
     <div class="space-y-6">
       <!-- Threat Actor Overview -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <.metric_card
           title="Tracked Actors"
           value={Map.get(@threat_actors, :tracked_actors, 0)}
@@ -1165,7 +1165,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
           </h3>
         </div>
         <div class="p-6">
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
             <%= for campaign <- @threat_actors.campaign_analysis do %>
               <div class="p-4 border border-white/5 rounded-lg">
                 <div class="flex items-center justify-between mb-2">
@@ -1200,7 +1200,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
     ~H"""
     <div class="space-y-6">
       <!-- Marketplace Overview -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <.metric_card
           title="Monitored Markets"
           value={Map.get(@marketplace_intelligence, :monitored_marketplaces, 0)}
@@ -1366,7 +1366,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
     ~H"""
     <div class="space-y-6">
       <!-- Credential Leak Overview -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <.metric_card
           title="Total Leaked Accounts"
           value={Number.Delimit.number_to_delimited(Map.get(@credential_leaks, :total_leaked_accounts, 0))}
@@ -1565,7 +1565,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
     ~H"""
     <div class="space-y-6">
       <!-- Forum Intelligence Overview -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <.metric_card
           title="Monitored Forums"
           value={Map.get(@forum_intelligence, :monitored_forums, 0)}
@@ -1733,7 +1733,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
     ~H"""
     <div class="space-y-6">
       <!-- Analytics Overview -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <.metric_card
           title="Reports Generated"
           value={@threat_analytics.reports_generated}
@@ -1768,7 +1768,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
           </h3>
         </div>
         <div class="p-6">
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <button
               phx-click="export_threat_report"
               phx-value-format="pdf"
@@ -1882,7 +1882,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
           <h3 class="text-lg font-semibold text-white">Investigation Pipeline</h3>
         </div>
         <div class="p-6">
-          <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
             <%= for stage <- @threat_analytics.investigation_pipeline do %>
               <div class="text-center p-4 bg-white/[0.03] rounded-lg">
                 <h4 class="font-medium text-white">{stage.stage}</h4>
@@ -1914,7 +1914,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
           </h3>
         </div>
         <div class="p-6">
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
             <div class="text-center">
               <div class="text-3xl font-bold text-indigo-400">
                 {@threat_analytics.threat_correlation.correlated_threats}

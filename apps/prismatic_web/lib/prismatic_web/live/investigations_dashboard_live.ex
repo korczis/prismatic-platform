@@ -399,7 +399,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
 
   defp inv_render_stats(assigns) do
     ~H"""
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
       <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 p-6">
         <div class="flex items-center justify-between">
           <div>
@@ -488,7 +488,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
     ~H"""
     <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 p-6 mb-6">
       <h3 class="text-lg font-semibold text-white mb-4">Filters</h3>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <!-- Status Filter -->
         <div>
           <label class="block mb-2 text-sm font-medium text-white">Status</label>
@@ -865,7 +865,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
             <p class="text-sm mt-2">Try adjusting your filters or create a new investigation</p>
           </div>
         <% [_ | _] -> %>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
             <%= for investigation <- @filtered_investigations do %>
               <div class="bg-white/[0.03] border border-white/5 rounded-lg p-6 hover:shadow-xl transition-shadow">
                 <div class="mb-4">
@@ -920,7 +920,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
         <div>
           <h3 class="text-sm font-medium text-gray-600 mb-2">Target Value</h3>
           <p class="text-lg font-semibold text-white">{@investigation.target_value}</p>

@@ -645,7 +645,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
     ~H"""
     <div class="space-y-6">
       <!-- Enhanced Health Status -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
         <.enhanced_health_card
           title="Overall Health"
           score={@enhanced_health_status.overall_score}
@@ -671,7 +671,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Multi-dimensional Health Analysis
         </h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
           <%= for {dimension, score} <- @enhanced_health_status.dimensions do %>
             <div class="bg-white/[0.03] rounded-lg p-4">
               <div class="flex items-center justify-between mb-2">
@@ -699,7 +699,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Ultimate Healing Controls
         </h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
           <button
             phx-click="trigger_ultimate_heal"
             class="inline-flex items-center justify-center px-4 py-3 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 transition-all duration-200"
@@ -770,7 +770,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           📊 Real-time Performance Metrics
         </h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
           <%= for {metric, data} <- @system_performance do %>
             <div class="bg-white/[0.03] rounded-lg p-4">
               <div class="flex items-center justify-between mb-2">
@@ -851,7 +851,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
           <h4 class="text-base font-medium text-white mb-4">
             ⚠️ Risk Assessment
           </h4>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <%= for {timeframe, risk} <- @predictive_insights.risk_assessment do %>
               <div class="text-center p-4 bg-white/[0.03] rounded-lg">
                 <div class={[
@@ -915,7 +915,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
         </p>
         
     <!-- Healing Statistics -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
           <.enhanced_metric_card
             title="Success Rate"
             value={"#{@enhanced_health_status.healing_success_rate}%"}
@@ -943,7 +943,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
         </div>
         
     <!-- Healing Controls -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <button
             phx-click="trigger_ultimate_heal"
             class="inline-flex items-center justify-center px-6 py-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700"
@@ -1034,7 +1034,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
         </p>
         
     <!-- Learning Metrics -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
           <.enhanced_metric_card
             title="Learning Accuracy"
             value={"#{@learning_metrics.learning_accuracy}%"}

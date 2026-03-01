@@ -227,7 +227,7 @@ defmodule PrismaticWeb.DevTools.Benchmarks.IndexLive do
   defp render_benchmark_dashboard(assigns) do
     ~H"""
     <!-- Summary Stats -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
       <.dev_stat_card
         icon="hero-document-text"
         label="Benchmark Files"
@@ -246,7 +246,7 @@ defmodule PrismaticWeb.DevTools.Benchmarks.IndexLive do
     </div>
 
     <!-- Apps with Benchmarks -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
       <%= for {app, app_files} <- Enum.group_by(@files, & &1.app) do %>
         <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
           <div class="flex items-center space-x-4 mb-4">
@@ -413,7 +413,7 @@ defmodule PrismaticWeb.DevTools.Benchmarks.IndexLive do
             </div>
           </div>
 
-          <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+          <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
             <div class="text-center">
               <div class="font-mono text-white">{format_time(result.average)}</div>
               <div class="text-sm text-gray-400">Average</div>

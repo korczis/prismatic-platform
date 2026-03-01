@@ -431,7 +431,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
             </p>
           </div>
 
-          <div class="grid md:grid-cols-3 gap-8">
+          <div class="grid lg:grid-cols-3 gap-8">
             <!-- Feature 1 -->
             <div class="bg-slate-50 rounded-xl p-8 hover:shadow-lg transition-shadow">
               <div class="w-14 h-14 bg-emerald-100 rounded-xl flex items-center justify-center mb-6">

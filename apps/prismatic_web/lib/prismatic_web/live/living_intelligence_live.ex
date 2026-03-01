@@ -247,7 +247,7 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
       </div>
       
     <!-- Main Metrics Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
         <div class="bg-gradient-to-br from-purple-900 to-purple-800 rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-2">
             <div class="text-sm font-semibold text-purple-300">Consciousness Level</div>
@@ -333,7 +333,7 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
     <!-- Action Buttons -->
       <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
         <h2 class="text-xl font-bold text-white mb-4">Execute Actions</h2>
-        <div class="grid grid-cols-2 md:grid-cols-6 gap-3">
+        <div class="grid grid-cols-2 lg:grid-cols-6 gap-3">
           <button
             phx-click="execute_action"
             phx-value-action="analyze"
@@ -471,7 +471,7 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
       </div>
       
     <!-- Stats Grid -->
-      <div class="grid grid-cols-2 md:grid-cols-6 gap-4 mb-6">
+      <div class="grid grid-cols-2 lg:grid-cols-6 gap-4 mb-6">
         <div class="bg-white/[0.03] rounded-lg shadow p-4">
           <div class="text-xs text-gray-400">Executions</div>
           <div class="text-2xl font-bold text-white">{@stats[:executions] || 0}</div>
@@ -501,7 +501,7 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
     <!-- Subsystems Status -->
       <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
         <h2 class="text-xl font-bold text-white mb-4">Subsystems Status</h2>
-        <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
           <%= for {name, status} <- @subsystems do %>
             <div class={"p-3 rounded-lg #{subsystem_class(status)}"}>
               <div class="text-sm font-semibold">{humanize_subsystem(name)}</div>

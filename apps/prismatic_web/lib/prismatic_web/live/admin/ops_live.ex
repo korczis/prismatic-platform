@@ -400,7 +400,7 @@ defmodule PrismaticWeb.Admin.OpsLive do
       </div>
       
     <!-- System Health Overview -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
         <.health_card
           title="System Status"
           status={@system_health.status}

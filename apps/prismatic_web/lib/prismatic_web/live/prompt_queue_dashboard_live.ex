@@ -220,7 +220,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
         </div>
         
     <!-- Queue Status Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6 mb-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 lg:grid-cols-5 gap-6 mb-8">
           {render_status_card(assigns, "Queued", @queue_stats["queued"] || 0, "bg-blue-500")}
           {render_status_card(assigns, "Running", @queue_stats["running"] || 0, "bg-yellow-500")}
           {render_status_card(assigns, "Succeeded", @queue_stats["succeeded"] || 0, "bg-green-500")}
@@ -237,7 +237,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
                 🎯 Demo Scoring Metrics
               </h2>
               <%= if @demo_scores do %>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                   <!-- Success Rate -->
                   <div class="text-center">
                     <div class="text-4xl font-bold text-green-400 mb-2">
@@ -293,7 +293,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
                         {render_status_badge(step.status)}
                       </div>
 
-                      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
                         <div>
                           <span class="text-gray-400">Latency:</span>
                           <span class="ml-1 font-semibold text-white">

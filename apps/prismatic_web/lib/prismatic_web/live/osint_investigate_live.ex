@@ -356,7 +356,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
   defp _render_investigation_list(assigns) do
     ~H"""
     <!-- Metrics Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
       <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
         <div class="p-5">
           <div class="flex items-center">
@@ -637,21 +637,21 @@ defmodule PrismaticWeb.OsintInvestigateLive do
       <div class="border-t border-white/5 px-4 py-5 sm:p-0">
         <%= if @investigation do %>
           <dl class="sm:divide-y sm:divide-white/5 sm:divide-gray-700">
-            <div class="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+            <div class="py-4 sm:py-5 sm:grid lg:grid-cols-3 sm:gap-4 sm:px-6">
               <dt class="text-sm font-medium text-gray-400">Target</dt>
               <dd class="mt-1 text-sm text-white sm:mt-0 sm:col-span-2">
                 {@investigation.target}
               </dd>
             </div>
 
-            <div class="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+            <div class="py-4 sm:py-5 sm:grid lg:grid-cols-3 sm:gap-4 sm:px-6">
               <dt class="text-sm font-medium text-gray-400">Type</dt>
               <dd class="mt-1 text-sm text-white sm:mt-0 sm:col-span-2">
                 {@investigation.type}
               </dd>
             </div>
 
-            <div class="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+            <div class="py-4 sm:py-5 sm:grid lg:grid-cols-3 sm:gap-4 sm:px-6">
               <dt class="text-sm font-medium text-gray-400">Status</dt>
               <dd class="mt-1 text-sm text-white sm:mt-0 sm:col-span-2">
                 <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{_status_color(@investigation.status)}"}>
@@ -660,7 +660,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
               </dd>
             </div>
 
-            <div class="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+            <div class="py-4 sm:py-5 sm:grid lg:grid-cols-3 sm:gap-4 sm:px-6">
               <dt class="text-sm font-medium text-gray-400">Created</dt>
               <dd class="mt-1 text-sm text-white sm:mt-0 sm:col-span-2">
                 {_format_date(@investigation.created_at)}
@@ -668,7 +668,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
             </div>
 
             <%= if @investigation.completed_at do %>
-              <div class="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+              <div class="py-4 sm:py-5 sm:grid lg:grid-cols-3 sm:gap-4 sm:px-6">
                 <dt class="text-sm font-medium text-gray-400">Completed</dt>
                 <dd class="mt-1 text-sm text-white sm:mt-0 sm:col-span-2">
                   {_format_date(@investigation.completed_at)}

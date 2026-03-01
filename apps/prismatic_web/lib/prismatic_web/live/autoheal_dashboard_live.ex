@@ -295,7 +295,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Status Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
         <.healing_stat_card
           title="System Status"
           value={health_status_text(@health.status)}
@@ -329,7 +329,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
     <!-- Quick Actions -->
       <div class="bg-white/[0.03] shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Quick Actions</h3>
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <button
             type="button"
             phx-click="run_scan"
@@ -375,7 +375,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
         <h3 class="text-lg font-medium text-white mb-4">
           🛡️ Component Status
         </h3>
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <div class="p-4 bg-white/[0.03] rounded-lg">
             <div class="flex items-center justify-between">
               <span class="text-sm font-medium text-gray-300">Compilation</span>
@@ -440,7 +440,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
         </p>
         
     <!-- Scope Selection -->
-        <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
           <button
             type="button"
             phx-click="run_scan"
@@ -496,7 +496,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
     <!-- Last Scan Results -->
         <div class="border-t border-white/5 pt-6">
           <h4 class="text-md font-medium text-white mb-4">Latest Scan Results</h4>
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
             <.healing_stat_card title="Compilation" value={@scan_results.compilation} icon="🔨" color="blue" />
             <.healing_stat_card title="Tests" value={@scan_results.tests} icon="🧪" color="green" />
             <.healing_stat_card title="Quality" value={@scan_results.quality} icon="✅" color="yellow" />
@@ -523,7 +523,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
     <!-- Level Selection -->
         <div class="mb-6">
           <h4 class="text-md font-medium text-white mb-4">Select Healing Level</h4>
-          <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
             <button
               type="button"
               phx-click="run_fix"
@@ -705,7 +705,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
         </p>
         
     <!-- SEADF Status -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
           <.healing_stat_card
             title="Coordinator"
             value={if(@seadf.coordinator_running, do: "Running", else: "Stopped")}
@@ -735,7 +735,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
     <!-- SEADF Capabilities -->
         <div class="border-t border-white/5 pt-6">
           <h4 class="text-md font-medium text-white mb-4">Coordinator Capabilities</h4>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div class="p-4 bg-white/[0.03] rounded-lg">
               <h5 class="font-medium text-white">Issue Detection</h5>
               <p class="text-sm text-gray-400 mt-1">

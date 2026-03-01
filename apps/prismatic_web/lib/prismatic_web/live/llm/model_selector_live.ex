@@ -134,7 +134,7 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
         <h2 class="text-lg font-semibold text-white mb-3">
           Token Pool Status
         </h2>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="text-center">
             <div class="text-2xl font-bold text-blue-600">
               {Map.get(@pool_status, :strategy) || "N/A"}
@@ -194,7 +194,7 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
           </button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
           <%= for model <- @recommended_models do %>
             <div
               phx-click="select_model"

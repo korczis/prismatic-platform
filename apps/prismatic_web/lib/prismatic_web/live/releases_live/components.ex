@@ -17,7 +17,7 @@ defmodule PrismaticWeb.ReleasesLive.Components do
         <div class="bg-gray-800 rounded-lg shadow p-6">
           <h3 class="text-lg font-medium text-white mb-4">Current Release Status</h3>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <!-- Version Info -->
             <div class="bg-gray-700 rounded-lg p-4">
               <div class="flex items-center">

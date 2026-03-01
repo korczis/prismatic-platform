@@ -166,7 +166,7 @@ defmodule PrismaticWeb.OsintReportsLive do
       
     <!-- Filters and Search -->
       <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <!-- Search - 1/3 -->
           <div class="col-span-1">
             <.form for={%{}} as={:search} phx-submit="search" phx-change="search" class="flex">

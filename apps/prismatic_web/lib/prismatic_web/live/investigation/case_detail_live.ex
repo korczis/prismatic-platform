@@ -251,7 +251,7 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
                 </span>
               </div>
 
-              <dl class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+              <dl class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-4">
                 <div>
                   <dt class="text-sm font-medium text-gray-400">
                     Identifier Type

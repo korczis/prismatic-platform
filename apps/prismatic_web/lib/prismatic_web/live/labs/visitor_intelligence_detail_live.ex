@@ -262,7 +262,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
     <!-- Main Content -->
       <main class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
         <!-- Stats Overview Cards -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           <!-- Risk Score -->
           <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4 hover:shadow-md transition-shadow duration-300">
             <div class="flex items-center justify-between mb-2">
@@ -710,7 +710,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
                           ({map_size(category_components)} items)
                         </span>
                       </h3>
-                      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+                      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
                         <%= for {key, value} <- category_components do %>
                           <div class="bg-gray-950/50 rounded-lg p-4 border border-white/5 hover:shadow-sm transition-shadow group">
                             <div class="flex items-center justify-between mb-2">
@@ -751,7 +751,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
                         ({map_size(uncategorized)} items)
                       </span>
                     </h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
                       <%= for {key, value} <- uncategorized do %>
                         <div class="bg-gray-950/50 rounded-lg p-4 border border-white/5 hover:shadow-sm transition-shadow">
                           <label class="text-xs text-gray-400 uppercase tracking-wider font-medium block mb-2">
@@ -962,7 +962,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
           </h2>
         </div>
         <div class="p-4">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="bg-slate-900/30 rounded-xl p-4 border border-white/5">
               <div class="text-xs text-slate-500 uppercase tracking-wider mb-2">PubSub Topic</div>
               <div class="font-mono text-sm text-slate-300">visitor_intelligence</div>

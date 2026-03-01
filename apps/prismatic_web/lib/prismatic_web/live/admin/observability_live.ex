@@ -220,7 +220,7 @@ defmodule PrismaticWeb.Admin.ObservabilityLive do
         </div>
       </div>
 
-      <div class="mb-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div class="mb-8 grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-5 gap-4">
         <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
           <div class="text-sm text-gray-400 mb-1">Events/sec</div>
           <div class="text-3xl font-bold text-blue-400">

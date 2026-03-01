@@ -34,7 +34,7 @@ defmodule PrismaticWeb.ArcherSupreme.OsintDashboardLive do
     ~H"""
     <div class="min-h-screen bg-gray-950 p-8">
       <h1 class="text-3xl font-bold mb-8 text-white">OSINT Intelligence Dashboard</h1>
-      <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-8">
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-8">
         <div class="bg-green-500/10 p-4 rounded-lg text-center">
           <p class="text-2xl font-bold text-green-800 text-green-300">{@confidence_distribution.confirmed}</p>
           <p class="text-sm text-gray-400">Confirmed</p>

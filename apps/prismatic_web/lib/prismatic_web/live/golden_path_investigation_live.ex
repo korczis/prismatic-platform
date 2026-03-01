@@ -519,7 +519,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                     </span>
                   <% end %>
                 </label>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
                   <%= for {type, icon_path, label} <- type_cards() do %>
                     <button
                       type="button"
@@ -793,7 +793,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
 
               <div class="p-8">
                 <!-- Summary Cards -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-8">
                   <div class="bg-white/[0.03]/50 rounded-xl p-4">
                     <p class="text-sm text-gray-400 mb-1">Target Type</p>
                     <p class="text-lg font-semibold text-white capitalize">{@result.type}</p>
@@ -855,7 +855,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                     </svg>
                     Intelligence Sources
                   </h3>
-                  <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                  <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
                     <%= for source <- @result.data_sources do %>
                       <div class="bg-gradient-to-br from-gray-50 to-gray-100 from-gray-700/50 to-gray-700/30 rounded-xl p-4 border border-white/5">
                         <div class="flex items-center mb-2">

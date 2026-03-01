@@ -535,7 +535,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   # Dashboard Component: KPI Widgets Row
   defp kpi_widgets_row(assigns) do
     ~H"""
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
       <%= for kpi <- @kpi_metrics do %>
         <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-6">
           <div class="flex items-center justify-between">

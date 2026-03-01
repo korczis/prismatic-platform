@@ -334,7 +334,7 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
     <!-- Domain Scores Grid -->
       <div class="mb-8">
         <h2 class="text-xl font-semibold text-white mb-4">Domain Scores</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           <%= for {domain, score} <- @domain_scores do %>
             <button
               phx-click="select_domain"
@@ -414,7 +414,7 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
       <% end %>
       
     <!-- Navigation Links -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <.link
           navigate="/intelligence/debt"
           class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"

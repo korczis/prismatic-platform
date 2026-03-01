@@ -363,7 +363,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
 
   defp render_overview_tab(assigns) do
     ~H"""
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
       <!-- KPI Cards -->
       <.kpi_card
         title="System Health"
@@ -437,7 +437,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
               </div>
               
     <!-- Test Results -->
-              <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="mt-4 grid grid-cols-1 lg:grid-cols-3 gap-4">
                 <div class="text-center">
                   <p class="text-sm text-gray-500 dark:text-gray-400">Success Rate Lift</p>
                   <p class="text-lg font-medium text-gray-900 dark:text-white">
@@ -482,7 +482,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Deployment Actions</h3>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <button
             phx-click="show_deploy_modal"
             class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
@@ -557,7 +557,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
               </div>
               
     <!-- Deployment Metrics -->
-              <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
+              <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 text-sm">
                 <div>
                   <p class="text-gray-500 dark:text-gray-400">Success Rate</p>
                   <p class="font-medium text-gray-900 dark:text-white">
@@ -674,7 +674,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Configuration Management</h3>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <button
             phx-click="show_config_modal"
             class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700"
@@ -702,7 +702,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Current Configuration</h3>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div>
             <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Performance Settings</h4>
             <dl class="space-y-2">
@@ -888,7 +888,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
     ~H"""
     <div class="space-y-6">
       <!-- Alert Summary -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <.alert_summary_card
           title="Critical"
           count={@alert_summary.critical}

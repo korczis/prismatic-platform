@@ -699,7 +699,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
 
       <div class="p-6">
         <%= if @view_mode == :grid do %>
-          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
             <%= for {category, operations} <- @operations do %>
               <%= for operation <- operations do %>
                 <.operation_card

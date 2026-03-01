@@ -318,7 +318,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
 
   defp overview_cards(assigns) do
     ~H"""
-    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:grid-cols-4">
       <!-- Orchestrator Status -->
       <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
         <div class="p-5">
@@ -599,7 +599,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
         </p>
       </div>
       <div class="px-4 py-5">
-        <dl class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+        <dl class="grid grid-cols-1 gap-x-4 gap-y-6 lg:grid-cols-2">
           <div>
             <dt class="text-sm font-medium text-gray-500">Overall Level</dt>
             <dd class="mt-1 text-sm text-white">
@@ -630,7 +630,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
         <h3 class="text-lg leading-6 font-medium text-white">System Resources</h3>
       </div>
       <div class="px-4 py-5">
-        <dl class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-3">
+        <dl class="grid grid-cols-1 gap-x-4 gap-y-6 lg:grid-cols-3">
           <div>
             <dt class="text-sm font-medium text-gray-500">CPU Usage</dt>
             <dd class="mt-1 text-sm text-white">

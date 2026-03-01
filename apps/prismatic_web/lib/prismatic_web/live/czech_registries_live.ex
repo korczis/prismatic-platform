@@ -254,7 +254,7 @@ defmodule PrismaticWeb.CzechRegistriesLive do
               <h3 class="text-lg font-medium text-white">
                 {Map.get(company, :name) || Map.get(company, "name", "N/A")}
               </h3>
-              <dl class="mt-4 grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
+              <dl class="mt-4 grid grid-cols-1 gap-x-4 gap-y-4 lg:grid-cols-2">
                 <%= if Map.get(company, :ico) || Map.get(company, "ico") do %>
                   <div>
                     <dt class="text-sm font-medium text-gray-400">IČO</dt>
@@ -296,7 +296,7 @@ defmodule PrismaticWeb.CzechRegistriesLive do
           <h3 class="text-lg font-medium text-white">
             {Map.get(entry, :name) || Map.get(entry, "name", "N/A")}
           </h3>
-          <dl class="mt-4 grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
+          <dl class="mt-4 grid grid-cols-1 gap-x-4 gap-y-4 lg:grid-cols-2">
             <%= if Map.get(entry, :ico) || Map.get(entry, "ico") do %>
               <div>
                 <dt class="text-sm font-medium text-gray-400">IČO</dt>
@@ -325,7 +325,7 @@ defmodule PrismaticWeb.CzechRegistriesLive do
       </h2>
       <%= for property <- @normalized do %>
         <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
-          <dl class="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
+          <dl class="grid grid-cols-1 gap-x-4 gap-y-4 lg:grid-cols-2">
             <%= if Map.get(property, :address) || Map.get(property, "address") do %>
               <div>
                 <dt class="text-sm font-medium text-gray-400">Address</dt>
@@ -360,7 +360,7 @@ defmodule PrismaticWeb.CzechRegistriesLive do
         <% summary = Map.get(@results, :summary) || Map.get(@results, "summary") %>
         <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <h3 class="text-lg font-medium text-white mb-4">Summary</h3>
-          <dl class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <dl class="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <div>
               <dt class="text-sm font-medium text-gray-400">
                 Registries Searched

@@ -401,7 +401,7 @@ defmodule PrismaticWeb.DD.PipelineLive do
 
       <%!-- Source Group Grid --%>
       <%= if @view_mode == :grid do %>
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 mb-4">
+        <div class="grid grid-cols-2 lg:grid-cols-3 lg:grid-cols-5 gap-2 mb-4">
           <%= for group <- @group_data do %>
             <div
               class={"relative bg-white/[0.03] border rounded-lg p-3 transition-all cursor-pointer hover:bg-white/[0.05] #{if @selected_group == group.key, do: "border-blue-500/40 ring-1 ring-blue-500/20", else: "border-white/5 hover:border-white/10"}"}

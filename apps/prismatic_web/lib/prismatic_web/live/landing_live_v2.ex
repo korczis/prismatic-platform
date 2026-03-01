@@ -123,7 +123,7 @@ defmodule PrismaticWeb.LandingLiveV2 do
           </div>
           
     <!-- Stats -->
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto animate-fade-in-up animation-delay-600">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-8 max-w-4xl mx-auto animate-fade-in-up animation-delay-600">
             <.landing_stat_card number="6+" label="Storage Backends" />
             <.landing_stat_card number="27K+" label="OSINT Sources" />
             <.landing_stat_card number="15+" label="AI Agents" />
@@ -218,7 +218,7 @@ defmodule PrismaticWeb.LandingLiveV2 do
             </p>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <.enterprise_card
               title="Real-time Analytics"
               description="Comprehensive dashboards with Chart.js integration"

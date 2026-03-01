@@ -287,7 +287,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
           <h2 class="text-xl font-semibold text-white mb-4">
             Society Details
           </h2>
-          <dl class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <dl class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div>
               <dt class="text-sm font-medium text-gray-300">Name</dt>
               <dd class="text-white">{@society.name}</dd>
@@ -426,7 +426,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
           Add New Agent (MCP Integration)
         </h2>
         <.form for={%{}} as={:agent} phx-submit="add_agent" class="space-y-4">
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div>
               <label
                 for="agent_name"

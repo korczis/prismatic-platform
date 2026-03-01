@@ -205,7 +205,7 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
       </div>
       
     <!-- Summary Cards -->
-      <div class="mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="mb-8 grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
           <div class="text-sm text-gray-400">Overall Health</div>
           <div class={"text-3xl font-bold mt-1 #{health_color(@summary.overall_health)}"}>{@summary.overall_health}%</div>
@@ -307,7 +307,7 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
           <h2 class="text-xl font-semibold text-white mb-4">
             Application Connections
           </h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
             <%= for conn <- @connections do %>
               <button
                 phx-click="select_app"
@@ -372,7 +372,7 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
       <% end %>
       
     <!-- Navigation -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <.link
           navigate="/intelligence/quality"
           class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"

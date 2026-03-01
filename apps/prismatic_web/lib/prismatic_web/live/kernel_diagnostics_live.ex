@@ -663,7 +663,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
               </div>
               
     <!-- Category Summary -->
-              <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+              <div class="grid grid-cols-2 lg:grid-cols-3 lg:grid-cols-6 gap-4">
                 <%= for {category, checks} <- diagnostic.categories do %>
                   <div class="text-center">
                     <.icon
@@ -834,7 +834,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Category Summary Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for {category, checks} <- @selected_diagnostic.categories do %>
           <% check = List.first(checks) %>
           <div class={"p-6 bg-white/[0.03] rounded-lg shadow border-l-4 #{if(check.status == "passed", do: "border-green-500", else: if(check.status == "warning", do: "border-yellow-500", else: "border-red-500"))}"}>
@@ -919,7 +919,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
               </span>
             </div>
 
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
               <%= for {key, value} <- check.details do %>
                 <%= if key != :message do %>
                   <div>

@@ -308,7 +308,7 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
     <!-- Stats Bar -->
       <section class="bg-gray-900 border-b border-gray-800">
         <div class="px-4 sm:px-6 lg:px-8 py-4">
-          <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
+          <div class="grid grid-cols-2 lg:grid-cols-4 lg:grid-cols-8 gap-4">
             <div class="bg-gray-800 rounded-lg p-4">
               <div class="text-2xl font-bold text-white">{@stats.events_routed}</div>
               <div class="text-sm text-gray-400">Events Routed</div>
@@ -732,7 +732,7 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
 
   defp render_events_view(%{view_mode: :cards} = assigns) do
     ~H"""
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+    <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
       <%= for event <- paginated_events(@filtered_events || @events, @current_page, @page_size) do %>
         <div
           class="bg-gray-800 rounded-lg p-4 cursor-pointer hover:bg-gray-750 transition-colors h-48 flex flex-col"

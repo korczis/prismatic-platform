@@ -235,7 +235,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
     ~H"""
     <div class="space-y-6">
       <!-- Modalities System Status -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
         <.modality_stat_card
           title="Total Modalities"
           value={@modalities_count}
@@ -271,7 +271,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Quick Actions
         </h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
           <button
             phx-click="show_create_modal"
             class="inline-flex items-center justify-center px-4 py-3 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700"
@@ -336,7 +336,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
         </div>
         
     <!-- Modalities Statistics -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <.modality_stat_card
             title="Total Modalities"
             value={@modalities_count}
@@ -365,7 +365,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
       </div>
       
     <!-- Modalities Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for modality <- @available_modalities do %>
           <div class="bg-white/[0.03] shadow rounded-lg p-6 border border-white/5">
             <div class="flex items-start justify-between mb-4">
@@ -447,7 +447,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
         </p>
         
     <!-- State Statistics -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <.modality_stat_card
             title="Active States"
             value={@active_states_count}

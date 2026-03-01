@@ -1025,7 +1025,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
               </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
               <div>
                 <p class="text-sm text-gray-400">Overall Risk</p>
                 <p class="text-lg font-semibold text-white capitalize">
@@ -1193,7 +1193,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
     ~H"""
     <div class="space-y-6">
       <%!-- Category Summary Cards --%>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
         <%= for category <- [:identity, :legal, :financial, :reputation, :technical, :relationships, :activity] do %>
           <% findings = Map.get(@findings_by_category, category, []) %>
           <% highest_risk =
@@ -1302,7 +1302,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
           </button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <div>
             <p class="text-sm text-gray-400">Total Findings</p>
             <p class="text-2xl font-bold text-white">
@@ -1451,7 +1451,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
       <%!-- Agent Cards Grid --%>
       <%= case @available_agents do %>
         <% [_ | _] -> %>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
             <%= for agent <- @available_agents do %>
               <div class="p-5 bg-white/[0.03] rounded-lg shadow border border-white/5 hover:border-white/10 transition-colors">
                 <%!-- Agent Header --%>
@@ -1538,7 +1538,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
     ~H"""
     <div class="space-y-6">
       <%!-- History Stats Summary --%>
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="p-4 bg-white/[0.03] rounded-lg shadow">
           <p class="text-xs text-gray-400 uppercase tracking-wide">Total Runs</p>
           <p class="mt-1 text-2xl font-bold text-white">{@history_stats.total}</p>
@@ -1677,7 +1677,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
       <%!-- Workflow Cards --%>
       <%= case @available_workflows do %>
         <% [_ | _] -> %>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <%= for workflow <- @available_workflows do %>
               <div class="p-5 bg-white/[0.03] rounded-lg shadow border border-white/5 hover:border-white/10 transition-colors">
                 <div class="flex items-start justify-between mb-3">

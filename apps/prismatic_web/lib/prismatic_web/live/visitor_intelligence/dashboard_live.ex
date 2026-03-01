@@ -386,7 +386,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
     <!-- Main Content Area -->
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
           <!-- Key Metrics -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
             <!-- Total Sessions -->
             <div class="bg-white/[0.03] rounded-lg shadow p-6">
               <div class="flex items-center">
