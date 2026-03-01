@@ -335,13 +335,33 @@ defmodule PrismaticIntelligenceFusion.SessionRegistry do
 
   @impl true
   def handle_info(:health_check, state) do
-    # Periodic health check
-    case health_check() do
-      {:ok, report} ->
-        Logger.debug("Health check completed: #{inspect(report)}")
+    # Periodic health check - call handle_call logic directly to avoid self-call deadlock
+    try do
+      sessions = :ets.tab2list(@table_name)
 
-      {:error, reason} ->
-        Logger.error("Health check failed: #{inspect(reason)}")
+      {healthy, unhealthy, cleaned} =
+        Enum.reduce(sessions, {0, 0, 0}, fn {session_id, pid, _metadata}, {h, u, c} ->
+          cond do
+            not Process.alive?(pid) ->
+              :ets.delete(@table_name, session_id)
+              {h, u, c + 1}
+
+            true ->
+              {h + 1, u, c}
+          end
+        end)
+
+      report = %{
+        healthy_sessions: healthy,
+        unhealthy_sessions: unhealthy,
+        dead_sessions_cleaned: cleaned,
+        total_sessions: state.total_sessions
+      }
+
+      Logger.debug("Health check completed: #{inspect(report)}")
+    rescue
+      error ->
+        Logger.error("Health check failed: #{inspect(error)}")
     end
 
     # Schedule next health check

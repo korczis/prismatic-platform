@@ -51,7 +51,7 @@ defmodule PrismaticOsintCore.ToolPerformanceTest do
 
     test "get_tool/1 completes in under 1ms" do
       {:ok, tools} = ToolRegistry.list_tools()
-      return(if(length(tools) == 0))
+      if length(tools) == 0, do: flunk("No tools registered, cannot test get_tool performance")
 
       {_, first_config} = hd(tools)
       slug = first_config.slug
@@ -150,8 +150,9 @@ defmodule PrismaticOsintCore.ToolPerformanceTest do
     end
 
     @tag timeout: 30_000
+    @tag :skip_no_test_tool
     test "concurrent tool executions scale properly", %{tool_slug: tool_slug} do
-      return(if(is_nil(tool_slug)))
+      if is_nil(tool_slug), do: flunk("No test tool available, skipping")
 
       # 20 concurrent executions
       tasks =
@@ -179,8 +180,9 @@ defmodule PrismaticOsintCore.ToolPerformanceTest do
       assert duration < 20_000, "20 concurrent executions took #{duration}ms (expected < 20s)"
     end
 
+    @tag :skip_no_test_tool
     test "memory usage remains stable during execution", %{tool_slug: tool_slug} do
-      return(if(is_nil(tool_slug)))
+      if is_nil(tool_slug), do: flunk("No test tool available, skipping")
 
       # Measure baseline memory
       :erlang.garbage_collect()
@@ -357,9 +359,4 @@ defmodule PrismaticOsintCore.ToolPerformanceTest do
     end
   end
 
-  # Helper macros
-  return =
-    defmacro return(do: _expr) do
-      quote do: :ok
-    end
 end

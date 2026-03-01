@@ -97,10 +97,12 @@ defmodule PrismaticHydra.Bridge.AdapterRegistryTest do
     end
 
     test "count remains consistent after rediscovery" do
+      # Ensure initial discovery has completed
+      AdapterRegistry.rediscover()
       count_before = AdapterRegistry.count()
       AdapterRegistry.rediscover()
       count_after = AdapterRegistry.count()
-      # Should discover same adapters
+      # Should discover same adapters on subsequent rediscovery
       assert count_after == count_before
     end
   end

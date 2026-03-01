@@ -280,17 +280,26 @@ defmodule PrismaticTranscendenceEngine.EvolutionOrchestrator do
   def handle_info(:fitness_monitoring, state) do
     Logger.debug("📊 EVOLUTION ORCHESTRATOR: Monitoring fitness metrics...")
 
-    # Update fitness metrics
-    current_fitness = FitnessEvaluator.evaluate_system_fitness()
-    updated_metrics = Map.merge(state.fitness_metrics, current_fitness)
+    new_state =
+      try do
+        # Update fitness metrics
+        current_fitness = FitnessEvaluator.evaluate_system_fitness()
+        updated_metrics = Map.merge(state.fitness_metrics, current_fitness)
 
-    new_state = %{state | fitness_metrics: updated_metrics}
+        updated_state = %{state | fitness_metrics: updated_metrics}
 
-    # Check for fitness degradation
-    if detect_fitness_degradation(state.fitness_metrics, current_fitness) do
-      Logger.warning("⚠️ FITNESS DEGRADATION DETECTED")
-      send(self(), :emergency_evolution)
-    end
+        # Check for fitness degradation
+        if detect_fitness_degradation(state.fitness_metrics, current_fitness) do
+          Logger.warning("⚠️ FITNESS DEGRADATION DETECTED")
+          send(self(), :emergency_evolution)
+        end
+
+        updated_state
+      rescue
+        e ->
+          Logger.warning("Fitness monitoring skipped: #{Exception.message(e)}")
+          state
+      end
 
     # Schedule next monitoring
     schedule_fitness_monitoring(30_000)

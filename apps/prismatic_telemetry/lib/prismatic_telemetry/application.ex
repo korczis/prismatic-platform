@@ -20,6 +20,9 @@ defmodule PrismaticTelemetry.Application do
       # Alert management system
       {PrismaticTelemetry.AlertManager, []},
 
+      # Enhanced alerting system with intelligence and auto-remediation
+      {PrismaticTelemetry.EnhancedAlerting, []},
+
       # Performance prediction system
       {PrismaticTelemetry.PerformancePredictor, []},
 
@@ -34,6 +37,9 @@ defmodule PrismaticTelemetry.Application do
 
       # Telemetry supervisor for metrics collection
       {PrismaticTelemetry.MetricsSupervisor, []},
+
+      # Prometheus metrics reporter
+      {PrismaticTelemetry.PrometheusReporter, []},
 
       # Periodic telemetry poller
       {

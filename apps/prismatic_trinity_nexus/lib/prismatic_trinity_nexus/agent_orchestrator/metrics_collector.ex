@@ -481,14 +481,19 @@ defmodule PrismaticTrinityNexus.AgentOrchestrator.MetricsCollector do
   end
 
   defp get_interval_key(timestamp, interval) do
-    case interval do
-      :minute ->
-        timestamp |> DateTime.truncate(:minute) |> DateTime.to_unix()
-      :hour ->
-        timestamp |> DateTime.truncate(:hour) |> DateTime.to_unix()
-      :day ->
-        timestamp |> DateTime.truncate(:day) |> DateTime.to_unix()
-    end
+    truncated =
+      case interval do
+        :minute ->
+          %{timestamp | second: 0, microsecond: {0, 0}}
+
+        :hour ->
+          %{timestamp | minute: 0, second: 0, microsecond: {0, 0}}
+
+        :day ->
+          %{timestamp | hour: 0, minute: 0, second: 0, microsecond: {0, 0}}
+      end
+
+    DateTime.to_unix(truncated)
   end
 
   defp prune_old_intervals(interval_metrics, interval) do

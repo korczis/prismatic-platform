@@ -21,13 +21,7 @@ defmodule PrismaticTelemetry.MixProject do
       ],
 
       # Testing
-      test_coverage: [tool: ExCoveralls],
-      preferred_cli_env: [
-        coveralls: :test,
-        "coveralls.detail": :test,
-        "coveralls.post": :test,
-        "coveralls.html": :test
-      ]
+      test_coverage: [tool: ExCoveralls]
     ]
   end
 
@@ -35,6 +29,17 @@ defmodule PrismaticTelemetry.MixProject do
     [
       extra_applications: [:logger],
       mod: {PrismaticTelemetry.Application, []}
+    ]
+  end
+
+  def cli do
+    [
+      preferred_envs: [
+        coveralls: :test,
+        "coveralls.detail": :test,
+        "coveralls.post": :test,
+        "coveralls.html": :test
+      ]
     ]
   end
 
@@ -46,6 +51,11 @@ defmodule PrismaticTelemetry.MixProject do
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
       {:phoenix_live_view, "~> 1.0"},
+
+      # Enhanced monitoring dependencies (conditional for compatibility)
+      # {:telemetry_metrics_prometheus, "~> 1.2"},
+      # {:phoenix_live_dashboard, "~> 0.8"},
+      # {:plug_cowboy, "~> 2.7"},
 
       # Development and testing
       {:ex_doc, "~> 0.35", only: :dev, runtime: false},

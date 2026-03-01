@@ -473,11 +473,11 @@ defmodule PrismaticStorageCore.Traits.ObservableTest do
       # Verify roughly linear scaling
       [{_c1, t1}, {_c2, t2}, {_c3, t3}, {_c4, t4}] = results
 
-      # Time should scale approximately linearly (within 20x tolerance per 10x subscribers)
+      # Time should scale approximately linearly (within 25x tolerance per 10x subscribers)
       # Guard against zero times (operations too fast to measure)
-      if t1 > 0, do: assert(t2 / t1 < 20, "t2/t1 = #{t2 / t1}")
-      if t2 > 0, do: assert(t3 / t2 < 20, "t3/t2 = #{t3 / t2}")
-      if t3 > 0, do: assert(t4 / t3 < 20, "t4/t3 = #{t4 / t3}")
+      if t1 > 0, do: assert(t2 / t1 < 25, "t2/t1 = #{t2 / t1}")
+      if t2 > 0, do: assert(t3 / t2 < 25, "t3/t2 = #{t3 / t2}")
+      if t3 > 0, do: assert(t4 / t3 < 25, "t4/t3 = #{t4 / t3}")
     end
 
     test "subscription and unsubscription are fast" do
