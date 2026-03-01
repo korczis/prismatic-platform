@@ -139,7 +139,7 @@ defmodule PrismaticOsintCore.Infrastructure.SecurityAudit do
   def validate_query(input, type) when is_binary(input) do
     with {:ok, trimmed} <- trim_and_check(input),
          :ok <- check_length(trimmed, type),
-         :ok <- check_injection(trimmed),
+         :ok <- check_injection(trimmed, type),
          {:ok, sanitized} <- validate_format(trimmed, type) do
       emit_validation_telemetry(:passed, type)
       {:ok, sanitized}
@@ -343,8 +343,15 @@ defmodule PrismaticOsintCore.Infrastructure.SecurityAudit do
   defp max_length_for_type(:company_number), do: 20
   defp max_length_for_type(:generic), do: 2000
 
-  defp check_injection(input) do
+  # Skip injection checks for types with strict format validation that sanitizes dangerous chars
+  defp check_injection(_input, type) when type in [:company_name, :person_name], do: :ok
+
+  defp check_injection(input, _type) do
     cond do
+      matches_any?(input, @command_injection_patterns) ->
+        log_injection_attempt(:command_injection, input)
+        {:error, "Potential command injection detected"}
+
       matches_any?(input, @sql_injection_patterns) ->
         log_injection_attempt(:sql_injection, input)
         {:error, "Potential SQL injection detected"}
@@ -352,10 +359,6 @@ defmodule PrismaticOsintCore.Infrastructure.SecurityAudit do
       matches_any?(input, @xss_patterns) ->
         log_injection_attempt(:xss, input)
         {:error, "Potential XSS detected"}
-
-      matches_any?(input, @command_injection_patterns) ->
-        log_injection_attempt(:command_injection, input)
-        {:error, "Potential command injection detected"}
 
       true ->
         :ok

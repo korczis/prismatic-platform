@@ -1138,7 +1138,7 @@ defmodule PrismaticWeb.DashboardLive do
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
                           <div class="text-sm font-medium text-white">
-                            {adapter.average_latency_ms}ms
+                            {Map.get(adapter, :average_latency_ms, Map.get(adapter, :latency, 0))}ms
                           </div>
                           <div class="text-xs text-gray-500">
                             <%= if adapter.last_health_check do %>

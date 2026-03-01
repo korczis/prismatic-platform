@@ -46,12 +46,11 @@ defmodule PrismaticOsintCore.Infrastructure.CircuitBreakerMixinTest do
     case Process.whereis(PrismaticOsintCore.CircuitBreakerSupervisor) do
       nil ->
         # Infrastructure not running - try to start it for isolated test runs
-        {:ok, _} =
-          start_supervised!(
-            {Registry, keys: :unique, name: PrismaticOsintCore.CircuitBreakerRegistry}
-          )
+        start_supervised!(
+          {Registry, keys: :unique, name: PrismaticOsintCore.CircuitBreakerRegistry}
+        )
 
-        {:ok, _} = start_supervised!(PrismaticOsintCore.CircuitBreakerSupervisor)
+        start_supervised!(PrismaticOsintCore.CircuitBreakerSupervisor)
 
       _pid ->
         # Already running from application - use existing infrastructure

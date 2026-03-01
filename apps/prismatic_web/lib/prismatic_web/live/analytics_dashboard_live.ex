@@ -215,9 +215,9 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
 
   defp safe_load_dashboard_data(socket) do
     load_dashboard_data(socket)
-  rescue
-    e ->
-      Logger.warning("[AnalyticsDashboard] Failed to load data: #{inspect(e)}")
+  catch
+    kind, reason ->
+      Logger.warning("[AnalyticsDashboard] Failed to load data (#{kind}): #{inspect(reason)}")
 
       socket
       |> assign(:loading, false)
@@ -250,9 +250,9 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
 
   defp safe_load_tab_data(socket, tab, time_range) do
     load_tab_data(socket, tab, time_range)
-  rescue
-    e ->
-      Logger.warning("[AnalyticsDashboard] Failed to load tab #{tab}: #{inspect(e)}")
+  catch
+    kind, reason ->
+      Logger.warning("[AnalyticsDashboard] Failed to load tab #{tab} (#{kind}): #{inspect(reason)}")
       socket
   end
 

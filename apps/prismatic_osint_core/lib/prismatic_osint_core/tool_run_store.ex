@@ -157,9 +157,12 @@ defmodule PrismaticOsintCore.ToolRunStore do
       :ok ->
         case :ets.lookup(@runs_table, run_id) do
           [{^run_id, run}] ->
+            # Filter out immutable fields that should not be changed after creation
+            mutable_updates = Map.drop(updates, [:id, :tool_slug, :tool_module, :query, :started_at])
+
             updated =
               run
-              |> Map.merge(updates)
+              |> Map.merge(mutable_updates)
               |> maybe_set_completed_at(updates)
 
             :ets.insert(@runs_table, {run_id, updated})
@@ -258,35 +261,41 @@ defmodule PrismaticOsintCore.ToolRunStore do
         :ok
 
       repo ->
-        Task.Supervisor.start_child(
-          PrismaticOsintCore.TaskSupervisor,
-          fn ->
-            attrs = %{
-              id: run.id,
-              tool_slug: run.tool_slug,
-              tool_module: run.tool_module,
-              user_id: run.user_id,
-              query: run.query,
-              params: run.params,
-              status: to_string(run.status),
-              result: run.result,
-              error: run.error,
-              started_at: run.started_at,
-              completed_at: run.completed_at
-            }
+        case Process.whereis(PrismaticOsintCore.TaskSupervisor) do
+          nil ->
+            :ok
 
-            %ToolRun{}
-            |> ToolRun.changeset(attrs)
-            |> repo.insert(on_conflict: :nothing)
-            |> case do
-              {:ok, _} ->
-                :ok
+          _pid ->
+            Task.Supervisor.start_child(
+              PrismaticOsintCore.TaskSupervisor,
+              fn ->
+                attrs = %{
+                  id: run.id,
+                  tool_slug: run.tool_slug,
+                  tool_module: run.tool_module,
+                  user_id: run.user_id,
+                  query: run.query,
+                  params: run.params,
+                  status: to_string(run.status),
+                  result: run.result,
+                  error: run.error,
+                  started_at: run.started_at,
+                  completed_at: run.completed_at
+                }
 
-              {:error, reason} ->
-                Logger.warning("Failed to persist OSINT run: #{inspect(reason)}")
-            end
-          end
-        )
+                %ToolRun{}
+                |> ToolRun.changeset(attrs)
+                |> repo.insert(on_conflict: :nothing)
+                |> case do
+                  {:ok, _} ->
+                    :ok
+
+                  {:error, reason} ->
+                    Logger.warning("Failed to persist OSINT run: #{inspect(reason)}")
+                end
+              end
+            )
+        end
 
         :ok
     end
@@ -298,34 +307,40 @@ defmodule PrismaticOsintCore.ToolRunStore do
         :ok
 
       repo ->
-        Task.Supervisor.start_child(
-          PrismaticOsintCore.TaskSupervisor,
-          fn ->
-            case repo.get(ToolRun, run_id) do
-              nil ->
-                :ok
+        case Process.whereis(PrismaticOsintCore.TaskSupervisor) do
+          nil ->
+            :ok
 
-              existing ->
-                attrs = %{
-                  status: to_string(run.status),
-                  result: run.result,
-                  error: run.error,
-                  completed_at: run.completed_at
-                }
-
-                existing
-                |> ToolRun.changeset(attrs)
-                |> repo.update()
-                |> case do
-                  {:ok, _} ->
+          _pid ->
+            Task.Supervisor.start_child(
+              PrismaticOsintCore.TaskSupervisor,
+              fn ->
+                case repo.get(ToolRun, run_id) do
+                  nil ->
                     :ok
 
-                  {:error, reason} ->
-                    Logger.warning("Failed to update OSINT run: #{inspect(reason)}")
+                  existing ->
+                    attrs = %{
+                      status: to_string(run.status),
+                      result: run.result,
+                      error: run.error,
+                      completed_at: run.completed_at
+                    }
+
+                    existing
+                    |> ToolRun.changeset(attrs)
+                    |> repo.update()
+                    |> case do
+                      {:ok, _} ->
+                        :ok
+
+                      {:error, reason} ->
+                        Logger.warning("Failed to update OSINT run: #{inspect(reason)}")
+                    end
                 end
-            end
-          end
-        )
+              end
+            )
+        end
 
         :ok
     end

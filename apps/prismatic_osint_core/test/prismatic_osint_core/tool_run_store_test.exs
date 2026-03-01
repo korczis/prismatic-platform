@@ -7,6 +7,11 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
     # Stop any existing store
     if GenServer.whereis(ToolRunStore), do: GenServer.stop(ToolRunStore)
 
+    # Ensure TaskSupervisor is running (needed for async DB persistence)
+    unless Process.whereis(PrismaticOsintCore.TaskSupervisor) do
+      start_supervised!({Task.Supervisor, name: PrismaticOsintCore.TaskSupervisor})
+    end
+
     # Start fresh store for each test
     {:ok, pid} = ToolRunStore.start_link([])
 
@@ -79,7 +84,7 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
 
       for module <- modules do
         {:ok, run} = ToolRunStore.create_run("test", module, "query", %{}, [])
-        expected = "Elixir.#{module}"
+        expected = Atom.to_string(module)
         assert run.tool_module == expected
       end
     end

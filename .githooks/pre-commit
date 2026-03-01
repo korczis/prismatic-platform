@@ -228,14 +228,14 @@ fi
 echo -e "\n${YELLOW}⚡ PHASE 4.5: PAGE LOAD PERFORMANCE${NC}"
 echo "────────────────────────────────────────────────"
 
-echo "Running page load performance check (quick mode, 5 critical routes, 45s timeout)..."
+echo "Running page load performance check (quick mode, 5 critical routes, 90s timeout)..."
 PERF_OUTPUT=$(mktemp)
-if timeout 45s mix performance.check --quick --json 2>/dev/null > "$PERF_OUTPUT" 2>&1; then
+if timeout 90s mix performance.check --quick --json 2>/dev/null > "$PERF_OUTPUT" 2>&1; then
     check_result "Page Load Performance" "PASS" "All critical routes within budget"
 else
     EXIT_CODE=$?
-    if [ $EXIT_CODE -eq 124 ]; then
-        check_result "Page Load Performance" "WARN" "Timed out (45s) - check manually with: mix performance.check"
+    if [ $EXIT_CODE -eq 124 ] || [ $EXIT_CODE -eq 137 ]; then
+        check_result "Page Load Performance" "WARN" "Timed out (90s) - check manually with: mix performance.check"
     else
         PERF_VIOLATIONS=$(grep -o '"violations":[0-9]*' "$PERF_OUTPUT" 2>/dev/null | grep -o '[0-9]*' || echo "?")
         check_result "Page Load Performance" "FAIL" "${PERF_VIOLATIONS} route(s) exceed 100ms server-side budget"

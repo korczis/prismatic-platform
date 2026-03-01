@@ -233,8 +233,8 @@ defmodule PrismaticWeb.Admin.DatabasePerformanceLive do
         datasets: [
           %{
             data: [
-              metrics.connection_pool.available_connections || 0,
-              (metrics.connection_pool.pool_size || 0) - (metrics.connection_pool.available_connections || 0)
+              Map.get(metrics.connection_pool, :available_connections, 0),
+              Map.get(metrics.connection_pool, :pool_size, 0) - Map.get(metrics.connection_pool, :available_connections, 0)
             ],
             backgroundColor: ["#10B981", "#EF4444"]
           }
@@ -245,8 +245,8 @@ defmodule PrismaticWeb.Admin.DatabasePerformanceLive do
         datasets: [
           %{
             data: [
-              metrics.query_cache.total_hits || 0,
-              metrics.query_cache.total_misses || 0
+              Map.get(metrics.query_cache, :total_hits, Map.get(metrics.query_cache, :hits, 0)),
+              Map.get(metrics.query_cache, :total_misses, Map.get(metrics.query_cache, :misses, 0))
             ],
             backgroundColor: ["#3B82F6", "#F59E0B"]
           }

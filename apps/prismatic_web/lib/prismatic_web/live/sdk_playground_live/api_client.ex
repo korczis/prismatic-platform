@@ -36,6 +36,12 @@ defmodule PrismaticWeb.SdkPlaygroundLive.ApiClient do
       {:ok, %{"endpoints" => endpoints}} ->
         Enum.map(endpoints, &normalize_endpoint/1)
 
+      {:ok, %{"data" => endpoints}} when is_list(endpoints) ->
+        Enum.map(endpoints, &normalize_endpoint/1)
+
+      {:ok, %{"data" => endpoints, "count" => _}} ->
+        Enum.map(endpoints, &normalize_endpoint/1)
+
       {:error, reason} ->
         Logger.warning("Failed to discover endpoints", reason: reason)
         build_fallback_endpoints()

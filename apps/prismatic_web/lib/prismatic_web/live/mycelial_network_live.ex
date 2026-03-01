@@ -64,9 +64,17 @@ defmodule PrismaticWeb.MycelialNetworkLive do
       schedule_refresh()
     end
 
-    # Load initial network state
-    {:ok, network_health} = OrganicCoordinator.network_health()
-    {:ok, spores} = OrganicCoordinator.list_spores(:all)
+    # Load initial network state (gracefully handle missing GenServer)
+    {network_health, spores} =
+      try do
+        {:ok, health} = OrganicCoordinator.network_health()
+        {:ok, sp} = OrganicCoordinator.list_spores(:all)
+        {health, sp}
+      catch
+        :exit, _ ->
+          Logger.warning("[MycelialNetworkLive] OrganicCoordinator not available")
+          {%{status: :unavailable, nodes: [], connections: 0}, []}
+      end
 
     {:ok,
      socket
