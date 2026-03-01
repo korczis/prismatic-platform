@@ -58,7 +58,7 @@ defmodule PrismaticPerimeter.Security.AuditExportSecurity do
   }
 
   # Cryptographic constants
-  @signing_algorithm :rsa_pss_pss_sha256
+  @signing_algorithm :sha256
   @encryption_algorithm :aes_256_gcm
   @hash_algorithm :sha256
   @key_size 2048
@@ -694,20 +694,11 @@ defmodule PrismaticPerimeter.Security.AuditExportSecurity do
     # In production, use proper key management (HSM, key rotation, etc.)
     private_key = :public_key.generate_key({:rsa, @key_size, 65537})
 
-    # Extract RSA public key components from private key and DER-encode
-    # OTP 27+ changed the RSA key tuple format; extract modulus and exponent directly
-    public_key =
-      try do
-        rsa_private = elem(private_key, 1)
-        modulus = elem(rsa_private, 1)
-        public_exponent = elem(rsa_private, 2)
-        rsa_public_key = {:RSAPublicKey, modulus, public_exponent}
-        :public_key.der_encode(:RSAPublicKey, rsa_public_key)
-      rescue
-        _ ->
-          # Fallback: use raw public key bytes from crypto hash
-          :crypto.hash(:sha256, :erlang.term_to_binary(private_key))
-      end
+    # RSA private key tuple: {:RSAPrivateKey, version, modulus, publicExponent, ...}
+    # Extract modulus (index 2) and public exponent (index 3) to build public key
+    modulus = elem(private_key, 2)
+    public_exponent = elem(private_key, 3)
+    public_key = {:RSAPublicKey, modulus, public_exponent}
 
     %{
       private: private_key,
@@ -716,7 +707,7 @@ defmodule PrismaticPerimeter.Security.AuditExportSecurity do
   end
 
   defp key_fingerprint(public_key) do
-    :crypto.hash(:md5, public_key) |> Base.encode16(case: :lower)
+    :crypto.hash(:md5, :erlang.term_to_binary(public_key)) |> Base.encode16(case: :lower)
   end
 
   defp get_export_encryption_key do
