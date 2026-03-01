@@ -112,27 +112,34 @@ defmodule PrismaticWeb.Plugs.SecurityHeadersRegressionTest do
     end
 
     test "all security headers are present" do
-      # Force test environment to add HSTS header by setting force_ssl: true
-      conn =
-        :get
-        |> conn("/")
-        |> SecurityHeaders.call(force_ssl: true)
+      # Set force_ssl via application config (plug reads config, not opts)
+      original_config = Application.get_env(:prismatic_web, :security, [])
+      Application.put_env(:prismatic_web, :security, force_ssl: true)
 
-      # Check all expected security headers are present
-      expected_headers = [
-        "content-security-policy",
-        "strict-transport-security",
-        "x-frame-options",
-        "x-content-type-options",
-        "x-xss-protection",
-        "referrer-policy",
-        "permissions-policy"
-      ]
+      try do
+        conn =
+          :get
+          |> conn("/")
+          |> SecurityHeaders.call([])
 
-      for header <- expected_headers do
-        header_value = conn |> get_resp_header(header) |> List.first()
-        assert header_value, "Security header #{header} should be present"
-        refute header_value == "", "Security header #{header} should not be empty"
+        # Check all expected security headers are present
+        expected_headers = [
+          "content-security-policy",
+          "strict-transport-security",
+          "x-frame-options",
+          "x-content-type-options",
+          "x-xss-protection",
+          "referrer-policy",
+          "permissions-policy"
+        ]
+
+        for header <- expected_headers do
+          header_value = conn |> get_resp_header(header) |> List.first()
+          assert header_value, "Security header #{header} should be present"
+          refute header_value == "", "Security header #{header} should not be empty"
+        end
+      after
+        Application.put_env(:prismatic_web, :security, original_config)
       end
     end
 
@@ -151,6 +158,10 @@ defmodule PrismaticWeb.Plugs.SecurityHeadersRegressionTest do
         "img-src",
         "font-src",
         "connect-src",
+        "worker-src",
+        "object-src",
+        "media-src",
+        "manifest-src",
         "frame-ancestors",
         "form-action",
         "base-uri"
@@ -160,6 +171,54 @@ defmodule PrismaticWeb.Plugs.SecurityHeadersRegressionTest do
         assert String.contains?(csp_header, directive),
                "CSP should contain #{directive} directive"
       end
+    end
+
+    test "CSP whitelists all external CDN domains used by the application" do
+      conn =
+        :get
+        |> conn("/")
+        |> SecurityHeaders.call([])
+
+      csp_header = conn |> get_resp_header("content-security-policy") |> List.first()
+
+      # These CDNs are used by Swagger UI, GraphiQL, Flowbite, and D3.js
+      required_cdn_domains = [
+        "cdn.jsdelivr.net",
+        "unpkg.com",
+        "cdnjs.cloudflare.com",
+        "d3js.org",
+        "fonts.googleapis.com",
+        "fonts.gstatic.com"
+      ]
+
+      for domain <- required_cdn_domains do
+        assert String.contains?(csp_header, domain),
+               "CSP should whitelist #{domain} - used by external libraries"
+      end
+    end
+
+    test "CSP blocks object embeds for security" do
+      conn =
+        :get
+        |> conn("/")
+        |> SecurityHeaders.call([])
+
+      csp_header = conn |> get_resp_header("content-security-policy") |> List.first()
+
+      assert String.contains?(csp_header, "object-src 'none'"),
+             "CSP should block object/embed/applet elements"
+    end
+
+    test "CSP allows blob: URIs for worker-src" do
+      conn =
+        :get
+        |> conn("/")
+        |> SecurityHeaders.call([])
+
+      csp_header = conn |> get_resp_header("content-security-policy") |> List.first()
+
+      assert String.contains?(csp_header, "worker-src 'self' blob:"),
+             "CSP should allow blob: URIs for web workers"
     end
   end
 end

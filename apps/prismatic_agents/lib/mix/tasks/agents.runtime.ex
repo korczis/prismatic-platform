@@ -377,8 +377,10 @@ defmodule Mix.Tasks.Agents.Runtime do
       show_runtime_status(Keyword.delete(opts, :watch))
     end)
 
-    # Keep the process alive for watching
-    Process.sleep(:infinity)
+    # Keep the process alive for watching with proper shutdown support
+    receive do
+      :stop -> :ok
+    end
   end
 
   defp format_boolean(true), do: "✅ YES"

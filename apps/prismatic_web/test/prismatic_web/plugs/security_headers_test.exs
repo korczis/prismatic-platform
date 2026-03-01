@@ -13,6 +13,10 @@ defmodule PrismaticWeb.Plugs.SecurityHeadersTest do
       assert csp =~ "style-src 'self' 'unsafe-inline'"
       assert csp =~ "img-src 'self' data: https:"
       assert csp =~ "connect-src 'self' ws: wss:"
+      assert csp =~ "worker-src 'self' blob:"
+      assert csp =~ "object-src 'none'"
+      assert csp =~ "media-src 'self'"
+      assert csp =~ "manifest-src 'self'"
       assert csp =~ "frame-ancestors 'self'"
       assert csp =~ "form-action 'self'"
     end

@@ -754,7 +754,12 @@ defmodule PrismaticWeb.DevToolsIntegrationTest do
 
       # Simulate registry restart (data loss)
       GenServer.stop(EnhancedRegistry, :normal)
-      {:ok, _new_registry} = EnhancedRegistry.start_link([])
+      Process.sleep(50)
+
+      case EnhancedRegistry.start_link([]) do
+        {:ok, _new_registry} -> :ok
+        {:error, {:already_started, _pid}} -> :ok
+      end
 
       # Re-register tools (simulating recovery)
       config = IntegrationTestTool.get_enhanced_config()

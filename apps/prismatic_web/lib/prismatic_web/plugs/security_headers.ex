@@ -75,11 +75,15 @@ defmodule PrismaticWeb.Plugs.SecurityHeaders do
 
     """
     default-src 'self';
-    script-src 'self' 'unsafe-inline' 'unsafe-eval' https://#{host} https://cdn.jsdelivr.net https://d3js.org;
-    style-src 'self' 'unsafe-inline' https://#{host} https://cdn.jsdelivr.net;
+    script-src 'self' 'unsafe-inline' 'unsafe-eval' https://#{host} https://cdn.jsdelivr.net https://d3js.org https://unpkg.com https://cdnjs.cloudflare.com;
+    style-src 'self' 'unsafe-inline' https://#{host} https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com https://fonts.googleapis.com;
     img-src 'self' data: https: https://#{host};
-    font-src 'self' data: https://#{host} https://cdn.jsdelivr.net;
-    connect-src 'self' ws: wss:;
+    font-src 'self' data: https://#{host} https://cdn.jsdelivr.net https://fonts.gstatic.com;
+    connect-src 'self' ws: wss: https://#{host};
+    worker-src 'self' blob:;
+    object-src 'none';
+    media-src 'self';
+    manifest-src 'self';
     frame-ancestors 'self';
     form-action 'self';
     base-uri 'self'
