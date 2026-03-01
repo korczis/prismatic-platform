@@ -15,9 +15,18 @@ defmodule PrismaticApi.Application do
         ]
       else
         [
+          # Core services
           PrismaticApi.Telemetry,
           PrismaticApi.Discovery.Registry,
           PrismaticApi.Types.TypeCache,
+
+          # Security services
+          PrismaticApi.Security.APIShield,
+          PrismaticApi.Security.ApiKeyManager,
+          PrismaticApi.Security.JWTManager,
+          PrismaticApi.Security.RateLimiter,
+
+          # HTTP endpoint
           PrismaticApi.Endpoint
         ]
       end

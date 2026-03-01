@@ -319,10 +319,10 @@ defmodule Mix.Tasks.Api.Keys do
       ]
     )
 
-    format = Keyword.get(opts, :format, "csv")
-    output_file = Keyword.get(opts, :output)
+    _format = Keyword.get(opts, :format, "csv")
+    _output_file = Keyword.get(opts, :output)
 
-    Mix.shell().info("📤 Export functionality not yet implemented")
+    Mix.shell().info("Export functionality not yet implemented")
   end
 
   # Helper Functions

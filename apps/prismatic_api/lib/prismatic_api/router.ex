@@ -29,12 +29,33 @@ defmodule PrismaticApi.Router do
   pipeline :api do
     plug :accepts, ["json"]
     plug OpenApiSpex.Plug.PutApiSpec, module: PrismaticApi.Spec.ApiSpec
+    plug PrismaticApi.Security.APIShield
   end
 
-  # Authenticated API pipeline - adds auth, rate limiting, telemetry, versioning
+  # Authenticated API pipeline - production authentication and security
   pipeline :authenticated do
-    plug PrismaticWeb.Plugs.APIAuth
-    plug PrismaticWeb.Plugs.RateLimiter, rate_limit: 1000, window_size: 60
+    plug PrismaticApi.Security.ApiAuthPlug,
+      methods: [:api_key, :jwt],
+      required_scope: :read,
+      rate_limit: true,
+      domain_check: true,
+      shield_protection: true,
+      audit_logging: true
+
+    plug PrismaticApi.Plugs.TelemetryPlug
+    plug PrismaticApi.Plugs.ApiVersion
+  end
+
+  # Admin API pipeline - requires elevated permissions
+  pipeline :admin do
+    plug PrismaticApi.Security.ApiAuthPlug,
+      methods: [:api_key, :jwt],
+      required_scope: :admin,
+      rate_limit: true,
+      domain_check: true,
+      shield_protection: true,
+      audit_logging: true
+
     plug PrismaticApi.Plugs.TelemetryPlug
     plug PrismaticApi.Plugs.ApiVersion
   end
@@ -64,11 +85,12 @@ defmodule PrismaticApi.Router do
     post "/health/refresh", PrismaticApiWeb.HealthController, :refresh
   end
 
-  # Authenticated health endpoints (recovery actions require auth)
+  # Authenticated health endpoints (recovery actions require admin)
   scope "/api/v1" do
-    pipe_through [:api, :authenticated]
+    pipe_through [:api, :admin]
 
     post "/health/recovery/:app", PrismaticApiWeb.HealthController, :trigger_recovery
+    post "/admin/rescan", PrismaticApi.Controllers.DispatchController, :rescan_endpoints
   end
 
   # Asset Discovery endpoints (Phase 2 - synchronous discovery)

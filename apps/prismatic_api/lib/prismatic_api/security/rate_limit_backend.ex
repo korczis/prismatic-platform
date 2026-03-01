@@ -274,7 +274,6 @@ defmodule PrismaticApi.Security.RateLimitBackend.Redis do
     case redis_command(["GET", key]) do
       {:ok, nil} -> nil
       {:ok, value} -> :erlang.binary_to_term(value)
-      {:error, _reason} -> nil
     end
   end
 
@@ -282,28 +281,22 @@ defmodule PrismaticApi.Security.RateLimitBackend.Redis do
   def set(key, value) do
     encoded_value = :erlang.term_to_binary(value)
 
-    case redis_command(["SET", key, encoded_value]) do
-      {:ok, "OK"} -> :ok
-      {:error, _reason} -> :ok
-    end
+    {:ok, "OK"} = redis_command(["SET", key, encoded_value])
+    :ok
   end
 
   @impl true
   def increment(key) do
-    case redis_command(["INCR", key]) do
-      {:ok, count} -> count
-      {:error, _reason} -> 1
-    end
+    {:ok, count} = redis_command(["INCR", key])
+    count
   end
 
   @impl true
   def expire(key, ttl_ms) do
     ttl_seconds = div(ttl_ms, 1000)
 
-    case redis_command(["EXPIRE", key, ttl_seconds]) do
-      {:ok, _} -> :ok
-      {:error, _reason} -> :ok
-    end
+    {:ok, _} = redis_command(["EXPIRE", key, ttl_seconds])
+    :ok
   end
 
   @impl true

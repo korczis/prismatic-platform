@@ -46,7 +46,7 @@ defmodule PrismaticApi.Security.ApiAuthPlug do
   import Plug.Conn
   import Phoenix.Controller, only: [json: 2]
 
-  alias PrismaticApi.Security.{ApiKeyManager, JWTManager, ApiShield, RateLimiter}
+  alias PrismaticApi.Security.{ApiKeyManager, JWTManager, APIShield, RateLimiter}
 
   require Logger
 
@@ -212,7 +212,7 @@ defmodule PrismaticApi.Security.ApiAuthPlug do
 
   defp maybe_apply_shield(conn, %{shield_protection: false}), do: {:ok, conn}
   defp maybe_apply_shield(conn, %{shield_protection: true}) do
-    case ApiShield.analyze_request(conn) do
+    case APIShield.analyze_request(conn) do
       :safe ->
         {:ok, conn}
 
