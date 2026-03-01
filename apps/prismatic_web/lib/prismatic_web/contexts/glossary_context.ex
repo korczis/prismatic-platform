@@ -30,10 +30,9 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
   """
   @spec list_glossary_terms(keyword()) :: [map()]
   def list_glossary_terms(opts \\ []) do
-    case GlossaryIndexer.list_all(opts) do
-      {:ok, terms} -> atomize_terms(terms)
-      {:error, _} -> []
-    end
+    # GlossaryIndexer.list_all/1 always returns {:ok, terms} (falls back to ETS internally)
+    {:ok, terms} = GlossaryIndexer.list_all(opts)
+    atomize_terms(terms)
   end
 
   @doc """
@@ -86,10 +85,9 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
   """
   @spec search_glossary_terms(String.t()) :: [map()]
   def search_glossary_terms(search_text) when is_binary(search_text) and search_text != "" do
-    case GlossaryIndexer.search(search_text, limit: 100) do
-      {:ok, results} -> atomize_terms(results)
-      {:error, _} -> []
-    end
+    # GlossaryIndexer.search/2 always returns {:ok, results} (falls back to ETS internally)
+    {:ok, results} = GlossaryIndexer.search(search_text, limit: 100)
+    atomize_terms(results)
   end
 
   def search_glossary_terms(_), do: []
