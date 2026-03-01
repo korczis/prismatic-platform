@@ -228,7 +228,7 @@ defmodule AiDrift.Enterprise.CostModel do
     end
   end
 
-  def evaluatedecision(%__MODULE__{}, probability, _decision) do
+  def evaluate_decision(%__MODULE__{}, probability, _decision) do
     {:error, "Probability must be a float between 0.0 and 1.0, got: #{inspect(probability)}"}
   end
 

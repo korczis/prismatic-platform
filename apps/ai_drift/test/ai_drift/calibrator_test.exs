@@ -764,10 +764,23 @@ defmodule AiDrift.CalibratorTest do
 
       {:ok, cost_model} = CostModelEngine.create(%{
         business_impact: %{
-          cost_fn: 1000.0,
-          cost_fp: 100.0
+          false_negative: %{
+            financial_loss: 1000,
+            regulatory_fine: 0,
+            reputation_damage: 0
+          },
+          false_positive: %{
+            operational_cost: 100,
+            investigation_cost: 0,
+            resource_allocation: 0
+          }
         },
-        framework: :nis2
+        framework: :nis2,
+        confidence_requirements: %{
+          minimum_threshold: 0.95,
+          uncertainty_tolerance: 0.01,
+          confidence_level: 0.999
+        }
       })
 
       # This should trigger audit trail recording without errors
@@ -788,10 +801,23 @@ defmodule AiDrift.CalibratorTest do
 
       {:ok, cost_model} = CostModelEngine.create(%{
         business_impact: %{
-          cost_fn: 1000.0,
-          cost_fp: 100.0
+          false_negative: %{
+            financial_loss: 1000,
+            regulatory_fine: 0,
+            reputation_damage: 0
+          },
+          false_positive: %{
+            operational_cost: 100,
+            investigation_cost: 0,
+            resource_allocation: 0
+          }
         },
-        framework: :sox
+        framework: :sox,
+        confidence_requirements: %{
+          minimum_threshold: 0.95,
+          uncertainty_tolerance: 0.01,
+          confidence_level: 0.999
+        }
       })
 
       {:ok, calibrator} = Calibrator.create_enterprise(%{
@@ -857,7 +883,12 @@ defmodule AiDrift.CalibratorTest do
         cost_fn: 1000.0,
         cost_fp: 100.0
       },
-      framework: :sox
+      framework: :sox,
+      confidence_requirements: %{
+        minimum_threshold: 0.95,
+        uncertainty_tolerance: 0.01,
+        confidence_level: 0.999
+      }
     })
 
     {:ok, calibrator} = Calibrator.create_enterprise(%{
