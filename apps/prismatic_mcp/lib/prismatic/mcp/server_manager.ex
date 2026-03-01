@@ -17,6 +17,7 @@ defmodule Prismatic.MCP.ServerManager do
   @doc """
   Start the ServerManager GenServer.
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -24,6 +25,7 @@ defmodule Prismatic.MCP.ServerManager do
   @doc """
   List all configured MCP servers.
   """
+  @spec list_servers() :: [map()]
   def list_servers do
     GenServer.call(__MODULE__, :list_servers)
   end
@@ -31,6 +33,7 @@ defmodule Prismatic.MCP.ServerManager do
   @doc """
   Get the status of a specific server.
   """
+  @spec get_server_status(term()) :: {:ok, map()} | {:error, term()}
   def get_server_status(server_name) do
     GenServer.call(__MODULE__, {:get_server_status, server_name})
   end
@@ -38,6 +41,7 @@ defmodule Prismatic.MCP.ServerManager do
   @doc """
   Start a specific MCP server.
   """
+  @spec start_server(term()) :: {:ok, pid() | port() | atom()} | {:error, term()}
   def start_server(server_name) do
     GenServer.call(__MODULE__, {:start_server, server_name}, @startup_timeout + 5_000)
   end
@@ -45,6 +49,7 @@ defmodule Prismatic.MCP.ServerManager do
   @doc """
   Stop a specific MCP server.
   """
+  @spec stop_server(term()) :: :ok | {:error, term()}
   def stop_server(server_name) do
     GenServer.call(__MODULE__, {:stop_server, server_name}, @shutdown_timeout + 5_000)
   end
@@ -52,6 +57,7 @@ defmodule Prismatic.MCP.ServerManager do
   @doc """
   Restart a specific MCP server.
   """
+  @spec restart_server(term()) :: {:ok, pid() | port() | atom()} | {:error, term()}
   def restart_server(server_name) do
     GenServer.call(
       __MODULE__,
@@ -63,6 +69,7 @@ defmodule Prismatic.MCP.ServerManager do
   @doc """
   Check the health of a specific server.
   """
+  @spec check_server_health(term()) :: {:ok, map()} | {:error, term()}
   def check_server_health(server_name) do
     GenServer.call(__MODULE__, {:check_server_health, server_name})
   end
