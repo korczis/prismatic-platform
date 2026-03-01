@@ -42,7 +42,7 @@ RUN mix local.hex --force && mix local.rebar --force
 # Copy dependency manifests (changes rarely -> cached well)
 COPY mix.exs mix.lock ./
 COPY escript/build/mix_helpers.exs escript/build/
-COPY config/config.exs config/prod.exs config/reference_data.exs config/runtime.exs config/ops.exs config/oban.exs config/hawkeye_circuit_breakers.exs config/phases.exs config/performance_optimizations.exs config/telemetry.exs config/
+COPY config/config.exs config/prod.exs config/reference_data.exs config/runtime.exs config/ops.exs config/oban.exs config/hawkeye_circuit_breakers.exs config/phases.exs config/performance_optimizations.exs config/telemetry.exs config/intelligence_fusion_prod.exs config/
 COPY config/hardcoded_extraction/ config/hardcoded_extraction/
 
 # Auto-discover all umbrella app mix.exs files (replaces 100+ COPY lines)
