@@ -136,6 +136,8 @@ if is_prod do
       [
         url: database_url || "ecto://postgres:postgres@localhost/prismatic_staging",
         pool_size: String.to_integer(System.get_env("DB_POOL_SIZE") || "20"),
+        # IPv6 socket options for Fly.io private networking (ECTO_IPV6=true)
+        socket_options: if(System.get_env("ECTO_IPV6") in ~w(true 1), do: [:inet6], else: []),
         queue_target: 50,
         queue_interval: 1000,
         timeout: 15_000,
