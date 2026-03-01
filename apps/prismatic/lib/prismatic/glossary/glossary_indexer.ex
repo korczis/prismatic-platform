@@ -48,6 +48,7 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
   @default_max_retries 3
   @default_retry_base_delay 1_000
   @cache_table_name :glossary_cache
+  @terms_store_table :glossary_terms_store
   @cache_ttl :timer.hours(1)
   @health_check_interval :timer.minutes(5)
 
@@ -58,6 +59,7 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
   defstruct [
     :cache_enabled,
     :cache_table,
+    :terms_store,
     :batch_size,
     :max_retries,
     :retry_base_delay,
@@ -75,6 +77,7 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
   @type t :: %__MODULE__{
           cache_enabled: boolean(),
           cache_table: :ets.table() | nil,
+          terms_store: :ets.table() | nil,
           batch_size: pos_integer(),
           max_retries: non_neg_integer(),
           retry_base_delay: non_neg_integer(),
@@ -214,6 +217,21 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
         end
       end
 
+    # ETS store for all parsed terms (Meilisearch-independent fallback)
+    terms_store =
+      case :ets.whereis(@terms_store_table) do
+        :undefined ->
+          :ets.new(@terms_store_table, [
+            :set,
+            :public,
+            :named_table,
+            read_concurrency: true
+          ])
+
+        tid ->
+          tid
+      end
+
     health_check_ref =
       if health_check_interval > 0 do
         Process.send_after(self(), :periodic_health_check, health_check_interval)
@@ -222,11 +240,15 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
     state = %__MODULE__{
       cache_enabled: cache_enabled,
       cache_table: cache_table,
+      terms_store: terms_store,
       batch_size: batch_size,
       max_retries: max_retries,
       retry_base_delay: retry_base_delay,
       health_check_ref: health_check_ref
     }
+
+    # Load terms into ETS on startup (independent of Meilisearch)
+    send(self(), :load_terms_to_ets)
 
     Logger.info(
       "[GlossaryIndexer] Started with cache_enabled: #{cache_enabled}, batch_size: #{batch_size}"
@@ -333,6 +355,28 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
     {:noreply, updated_state}
   end
 
+  @impl GenServer
+  def handle_info(:load_terms_to_ets, state) do
+    case parse_glossary_directory(@glossary_dir) do
+      {:ok, terms} when terms != [] ->
+        store_terms_in_ets(state.terms_store, terms)
+
+        Logger.info(
+          "[GlossaryIndexer] Loaded #{length(terms)} terms into ETS fallback store"
+        )
+
+      {:ok, []} ->
+        Logger.info("[GlossaryIndexer] No glossary terms found to load into ETS")
+
+      {:error, reason} ->
+        Logger.warning(
+          "[GlossaryIndexer] Failed to load terms into ETS fallback: #{inspect(reason)}"
+        )
+    end
+
+    {:noreply, state}
+  end
+
   # ---------------------------------------------------------------------------
   # Enhanced Public API (with telemetry and caching)
   # ---------------------------------------------------------------------------
@@ -414,7 +458,10 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
   """
   @spec search(String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
   def search(query, opts \\ []) do
-    search_enhanced(query, opts)
+    case search_enhanced(query, opts) do
+      {:ok, results} -> {:ok, results}
+      {:error, _} -> search_from_ets(query, opts)
+    end
   end
 
   @doc """
@@ -428,21 +475,9 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
   """
   @spec list_all(keyword()) :: {:ok, [map()]} | {:error, term()}
   def list_all(opts \\ []) do
-    limit = Keyword.get(opts, :limit, 1000)
-    domain = Keyword.get(opts, :domain)
-    complexity = Keyword.get(opts, :complexity)
-
-    filters =
-      []
-      |> maybe_add_filter("domain", domain)
-      |> maybe_add_filter("complexity", complexity)
-
-    with {:ok, adapter} <- get_adapter() do
-      if filters == [] do
-        PrismaticStorageMeilisearch.query(adapter, :all, limit: limit)
-      else
-        PrismaticStorageMeilisearch.query(adapter, {:filter, filters}, limit: limit)
-      end
+    case list_all_from_meilisearch(opts) do
+      {:ok, terms} -> {:ok, terms}
+      {:error, _} -> list_all_from_ets(opts)
     end
   end
 
@@ -451,8 +486,9 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
   """
   @spec get_by_slug(String.t()) :: {:ok, map()} | {:error, :not_found | term()}
   def get_by_slug(slug) when is_binary(slug) do
-    with {:ok, adapter} <- get_adapter() do
-      PrismaticStorageMeilisearch.get(adapter, slug)
+    case get_by_slug_from_meilisearch(slug) do
+      {:ok, term} -> {:ok, term}
+      {:error, _} -> get_by_slug_from_ets(slug)
     end
   end
 
@@ -461,8 +497,9 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
   """
   @spec count() :: {:ok, non_neg_integer()} | {:error, term()}
   def count do
-    with {:ok, adapter} <- get_adapter() do
-      PrismaticStorageMeilisearch.count(adapter, :all)
+    case count_from_meilisearch() do
+      {:ok, count} -> {:ok, count}
+      {:error, _} -> count_from_ets()
     end
   end
 
@@ -1197,6 +1234,162 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
       failed_results = Enum.reject(results, &(&1 == :ok))
       {:error, {:partial_failure, failures, failed_results}}
     end
+  end
+
+  # ---------------------------------------------------------------------------
+  # Helpers
+  # ---------------------------------------------------------------------------
+
+  # ---------------------------------------------------------------------------
+  # Meilisearch Direct Queries (used by fallback-aware public API)
+  # ---------------------------------------------------------------------------
+
+  defp list_all_from_meilisearch(opts) do
+    limit = Keyword.get(opts, :limit, 1000)
+    domain = Keyword.get(opts, :domain)
+    complexity = Keyword.get(opts, :complexity)
+
+    filters =
+      []
+      |> maybe_add_filter("domain", domain)
+      |> maybe_add_filter("complexity", complexity)
+
+    with {:ok, adapter} <- get_adapter() do
+      if filters == [] do
+        PrismaticStorageMeilisearch.query(adapter, :all, limit: limit)
+      else
+        PrismaticStorageMeilisearch.query(adapter, {:filter, filters}, limit: limit)
+      end
+    end
+  end
+
+  defp get_by_slug_from_meilisearch(slug) do
+    with {:ok, adapter} <- get_adapter() do
+      PrismaticStorageMeilisearch.get(adapter, slug)
+    end
+  end
+
+  defp count_from_meilisearch do
+    with {:ok, adapter} <- get_adapter() do
+      PrismaticStorageMeilisearch.count(adapter, :all)
+    end
+  end
+
+  # ---------------------------------------------------------------------------
+  # ETS Fallback (when Meilisearch is unavailable)
+  # ---------------------------------------------------------------------------
+
+  @spec store_terms_in_ets(:ets.table() | nil, [map()]) :: :ok
+  defp store_terms_in_ets(nil, _terms), do: :ok
+
+  defp store_terms_in_ets(table, terms) do
+    # Store each term keyed by its slug/id
+    Enum.each(terms, fn term ->
+      :ets.insert(table, {term["id"], term})
+    end)
+
+    # Store a special key with the list of all term IDs for enumeration
+    all_ids = Enum.map(terms, & &1["id"])
+    :ets.insert(table, {:__all_term_ids__, all_ids})
+    :ok
+  end
+
+  @spec list_all_from_ets(keyword()) :: {:ok, [map()]}
+  defp list_all_from_ets(opts) do
+    limit = Keyword.get(opts, :limit, 1000)
+    domain = Keyword.get(opts, :domain)
+    complexity = Keyword.get(opts, :complexity)
+
+    case :ets.info(@terms_store_table) do
+      :undefined ->
+        {:ok, []}
+
+      _ ->
+        case :ets.lookup(@terms_store_table, :__all_term_ids__) do
+          [{:__all_term_ids__, ids}] ->
+            terms =
+              ids
+              |> Enum.map(fn id ->
+                case :ets.lookup(@terms_store_table, id) do
+                  [{^id, term}] -> term
+                  _ -> nil
+                end
+              end)
+              |> Enum.reject(&is_nil/1)
+              |> maybe_filter_terms("domain", domain)
+              |> maybe_filter_terms("complexity", complexity)
+              |> Enum.take(limit)
+
+            {:ok, terms}
+
+          _ ->
+            {:ok, []}
+        end
+    end
+  end
+
+  @spec get_by_slug_from_ets(String.t()) :: {:ok, map()} | {:error, :not_found}
+  defp get_by_slug_from_ets(slug) do
+    case :ets.info(@terms_store_table) do
+      :undefined ->
+        {:error, :not_found}
+
+      _ ->
+        case :ets.lookup(@terms_store_table, slug) do
+          [{^slug, term}] -> {:ok, term}
+          _ -> {:error, :not_found}
+        end
+    end
+  end
+
+  @spec count_from_ets() :: {:ok, non_neg_integer()}
+  defp count_from_ets do
+    case :ets.info(@terms_store_table) do
+      :undefined ->
+        {:ok, 0}
+
+      _ ->
+        case :ets.lookup(@terms_store_table, :__all_term_ids__) do
+          [{:__all_term_ids__, ids}] -> {:ok, length(ids)}
+          _ -> {:ok, 0}
+        end
+    end
+  end
+
+  @spec search_from_ets(String.t(), keyword()) :: {:ok, [map()]}
+  defp search_from_ets(query, opts) do
+    limit = Keyword.get(opts, :limit, 100)
+    query_lower = String.downcase(query)
+
+    case list_all_from_ets(limit: 10_000) do
+      {:ok, terms} ->
+        results =
+          terms
+          |> Enum.filter(fn term ->
+            title = String.downcase(Map.get(term, "title", ""))
+            description = String.downcase(Map.get(term, "description", ""))
+            tags = Map.get(term, "tags", []) |> Enum.map(&String.downcase/1)
+
+            String.contains?(title, query_lower) or
+              String.contains?(description, query_lower) or
+              Enum.any?(tags, &String.contains?(&1, query_lower))
+          end)
+          |> Enum.take(limit)
+
+        {:ok, results}
+
+      error ->
+        error
+    end
+  end
+
+  defp maybe_filter_terms(terms, _field, nil), do: terms
+  defp maybe_filter_terms(terms, _field, ""), do: terms
+
+  defp maybe_filter_terms(terms, field, value) do
+    Enum.filter(terms, fn term ->
+      Map.get(term, field) == value
+    end)
   end
 
   # ---------------------------------------------------------------------------

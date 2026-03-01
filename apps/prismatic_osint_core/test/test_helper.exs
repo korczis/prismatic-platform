@@ -1,4 +1,4 @@
-ExUnit.start()
+ExUnit.start(exclude: [:requires_platform])
 
 # Support files in test/support/ are auto-compiled via elixirc_paths(:test)
 # No need to manually load them with Code.require_file

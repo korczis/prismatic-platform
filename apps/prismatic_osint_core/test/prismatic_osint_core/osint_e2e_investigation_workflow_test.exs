@@ -4,6 +4,8 @@ defmodule PrismaticOsintCore.OsintE2EInvestigationWorkflowTest do
   @moduletag :integration
   @moduletag :e2e
   @moduletag :slow
+  # Requires full platform infrastructure (Prismatic.Investigations, PubSub, DB)
+  @moduletag :requires_platform
 
   alias PrismaticOsintCore.{
     ToolRegistry,

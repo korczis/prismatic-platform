@@ -67,10 +67,13 @@ defmodule PrismaticOSINTTest do
     if :ets.info(:osint_tools) != :undefined, do: :ets.delete_all_objects(:osint_tools)
     if :ets.info(:osint_runs) != :undefined, do: :ets.delete_all_objects(:osint_runs)
 
-    # Clean database
-    Ecto.Adapters.SQL.Sandbox.checkout(PrismaticStorageEcto.Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(PrismaticStorageEcto.Repo, {:shared, self()})
-    PrismaticStorageEcto.Repo.delete_all(PrismaticOsintCore.Schemas.ToolRun)
+    # Clean database if available (not always present in isolated test runs)
+    if Code.ensure_loaded?(PrismaticStorageEcto.Repo) and
+         Process.whereis(PrismaticStorageEcto.Repo) != nil do
+      Ecto.Adapters.SQL.Sandbox.checkout(PrismaticStorageEcto.Repo)
+      Ecto.Adapters.SQL.Sandbox.mode(PrismaticStorageEcto.Repo, {:shared, self()})
+      PrismaticStorageEcto.Repo.delete_all(PrismaticOsintCore.Schemas.ToolRun)
+    end
 
     # Register test tools
     ToolRegistry.register_tool(TestFacadeTool, TestFacadeTool.get_tool_config())

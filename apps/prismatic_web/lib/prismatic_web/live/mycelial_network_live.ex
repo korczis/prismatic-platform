@@ -73,7 +73,17 @@ defmodule PrismaticWeb.MycelialNetworkLive do
       catch
         :exit, _ ->
           Logger.warning("[MycelialNetworkLive] OrganicCoordinator not available")
-          {%{status: :unavailable, nodes: [], connections: 0}, []}
+
+          {%{
+             status: :unavailable,
+             network_health_score: 0.0,
+             fungal_nodes: %{},
+             conversation_threads: 0,
+             context_spores: 0,
+             active_symbioses: 0,
+             nodes: [],
+             connections: 0
+           }, []}
       end
 
     {:ok,

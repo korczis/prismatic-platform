@@ -211,7 +211,8 @@ defmodule PrismaticWeb.Admin.DatabasePerformanceLive do
   end
 
   defp load_performance_metrics do
-    PerformanceMonitor.current_metrics()
+    metrics = PerformanceMonitor.current_metrics()
+    normalize_performance_metrics(metrics)
   rescue
     e ->
       Logger.warning("[DatabasePerformanceLive] Performance metrics unavailable: #{inspect(e)}")
@@ -225,6 +226,23 @@ defmodule PrismaticWeb.Admin.DatabasePerformanceLive do
         error: inspect(e)
       }
   end
+
+  defp normalize_performance_metrics(metrics) when is_map(metrics) do
+    %{
+      query_count: Map.get(metrics, :query_count, 0),
+      avg_duration: Map.get(metrics, :avg_duration, Map.get(metrics, :avg_duration_ms, 0.0)),
+      slow_query_count: Map.get(metrics, :slow_query_count, 0),
+      error_rate: Map.get(metrics, :error_rate, 0.0),
+      percentiles:
+        Map.get(metrics, :percentiles, %{
+          p50: Map.get(metrics, :p50_duration_ms, 0),
+          p95: Map.get(metrics, :p95_duration_ms, 0),
+          p99: Map.get(metrics, :p99_duration_ms, 0)
+        })
+    }
+  end
+
+  defp normalize_performance_metrics(_), do: %{query_count: 0, avg_duration: 0.0, slow_query_count: 0, error_rate: 0.0, percentiles: %{p50: 0, p95: 0, p99: 0}}
 
   defp prepare_chart_data(metrics) do
     %{
