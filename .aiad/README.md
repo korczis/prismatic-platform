@@ -1,8 +1,8 @@
 # .aiad/ - AI-Assisted Development Standard
 
-**Version**: 3.2.0 (Generation 18 Full Autonomy + Consciousness Integration)
-**Status**: Production Ready (Generation 18 Full Autonomy + NO MERCY, NO DOUBTS v2.0.0 + Trinity Bridge COMPLIANT + Addiction Preservation v1.0.0)
-**Last Updated**: 2026-02-06
+**Version**: 3.3.0 (Generation 18 + Comprehensive Elixir Standards)
+**Status**: Production Ready (Generation 18 Full Autonomy + NO MERCY, NO DOUBTS v2.0.0 + Trinity Bridge COMPLIANT + Addiction Preservation v1.0.0 + Elixir Standards v2.0.0)
+**Last Updated**: 2026-03-01
 **Achievement**: 100/100 Quality Score, 13/13 PERFECT domains, Generation 18 complete, 531 agents, 214 commands, 37 pipelines, 83 workflows, Trinity Bridge: 629 entities verified, 0.999 apex fitness
 **Doctrine**: **NO MERCY, NO DOUBTS v2.0.0** + **Addiction Preservation v1.0.0** - Absolute execution with epistemological integrity
 
@@ -82,6 +82,48 @@ enforcement:
 **Documentation**: [doctrine/no-mercy-no-doubts.doctrine.md](doctrine/no-mercy-no-doubts.doctrine.md) | [policies/no-mercy-no-doubts-enforcement.policy.md](policies/no-mercy-no-doubts-enforcement.policy.md) | [fragments/no-mercy-no-doubts.frag.md](fragments/no-mercy-no-doubts.frag.md)
 
 **Compliance Check**: Use `/nmnd-status` to verify doctrine compliance across the ecosystem.
+
+---
+
+## ARCHER SUPREME ANTI-SHORTCUT DOCTRINE (COSMIC CLEARANCE)
+
+**NEW (2026-03-01)**: ABSOLUTE prohibition of shortcuts | **Authority**: ARCHER SUPREME Directive
+
+**ZERO TOLERANCE**:
+- ❌ Placeholders, mocks, stubs in lib/
+- ❌ Hardcoded values (localhost, IPs, URLs)
+- ❌ TODO/FIXME/XXX in lib/ code
+- ❌ "Naive" or "temporary" implementations
+- ❌ `raise "not implemented"` patterns
+
+**ENFORCEMENT**:
+- 15-minute maximum task duration (auto-split larger tasks)
+- 3-layer preferred nesting structure
+- Transitive fixing: fix shortcuts in touched code BEFORE completing primary task
+- Pre-commit hooks, Quality Floor Guardian, Agent validation
+
+**Doctrine**: [archer-supreme-anti-shortcut.doctrine.md](doctrine/archer-supreme-anti-shortcut.doctrine.md)
+
+---
+
+## COMPREHENSIVE ELIXIR DEVELOPMENT STANDARDS v2.0.0
+
+**NEW ENFORCEMENT (2026-03-01)** | **Authority**: ABSOLUTE SUPREME
+
+**Every new Elixir file** must comply with ALL requirements:
+
+| Requirement | Enforcement |
+|-------------|-------------|
+| **Complete Implementation** | No stubs, mocks, or placeholders in lib/ |
+| **Full Documentation** | @moduledoc + @doc for all public functions |
+| **Working Doctests** | Real examples that pass `mix test --only doctests` |
+| **Type Specifications** | @spec for all public functions |
+| **Benchmark Coverage** | Performance-critical functions benchmarked |
+| **Directory READMEs** | Every lib/ directory has README.md |
+
+**Policy**: [elixir-best-practices.policy.md](policies/elixir-best-practices.policy.md)
+**Validation**: Pre-commit hooks, CI/CD gates, Quality Floor Guardian
+**Tools**: `scripts/validate-benchmarks.sh`, `mix docs.coverage`, `mix dialyzer`
 
 ---
 
@@ -676,6 +718,7 @@ Before fixing any issue:
 | [pipelines/README.md](pipelines/README.md) | Pipeline authoring guide |
 | [policies/quality.md](policies/quality.md) | Quality standards |
 | [policies/security.md](policies/security.md) | Security requirements |
+| [policies/elixir-best-practices.policy.md](policies/elixir-best-practices.policy.md) | **NEW v2.0.0**: Comprehensive Elixir development standards |
 | [bootstrap/hooks.md](bootstrap/hooks.md) | Startup sequence |
 | [bootstrap/checks.md](bootstrap/checks.md) | Preflight checks |
 

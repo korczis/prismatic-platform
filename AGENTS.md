@@ -91,6 +91,180 @@ Every code-generating agent MUST:
 
 ---
 
+## MANDATORY AGENT PROTOCOL: COMPREHENSIVE ELIXIR STANDARDS
+
+**NON-BYPASSABLE | ALWAYS ACTIVE | ALL ELIXIR AGENTS MUST COMPLY**
+
+**Policy Reference**: [Elixir Best Practices Policy v2.0.0](.aiad/policies/elixir-best-practices.policy.md)
+
+Every agent creating or modifying Elixir files MUST enforce:
+
+### File Completeness Requirements
+
+| Requirement | Enforcement | Validation |
+|-------------|-------------|------------|
+| **All public functions fully implemented** | HARD BLOCK | No stubs, mocks, or placeholders in lib/ |
+| **Complete @moduledoc for every module** | HARD BLOCK | Comprehensive module documentation |
+| **@doc for every public function** | HARD BLOCK | Purpose, parameters, returns, examples |
+| **@spec for every public function** | HARD BLOCK | Complete type specifications |
+| **Working doctests for every public function** | HARD BLOCK | Real usage examples that pass |
+| **Benchmarks for performance-critical functions** | HARD BLOCK | `bench/` directory with Benchee tests |
+| **README.md in every lib/ directory** | HARD BLOCK | Purpose, modules, usage, performance notes |
+
+### Agent Compliance Protocol
+
+```yaml
+before_file_creation:
+  - validate_no_forbidden_patterns: true
+  - ensure_complete_documentation: true
+  - verify_all_functions_implemented: true
+  - check_typespec_coverage: true
+
+during_file_modification:
+  - preserve_existing_doctests: true
+  - update_documentation: true
+  - maintain_benchmark_coverage: true
+  - ensure_readme_accuracy: true
+
+after_file_delivery:
+  - run_doctest_validation: true
+  - verify_dialyzer_compliance: true
+  - check_documentation_coverage: 100%
+  - validate_benchmark_existence: true
+```
+
+### Validation Commands (MANDATORY)
+
+Every Elixir agent MUST run these validations before delivery:
+
+```bash
+# 1. Implementation completeness
+grep -r "raise.*not implemented\|TODO\|FIXME\|XXX" lib/ && exit 1
+
+# 2. Documentation coverage
+mix docs.coverage --threshold 100
+
+# 3. Type specification coverage
+mix dialyzer --halt-exit-status
+
+# 4. Doctest execution
+mix test --only doctests --failed-fast
+
+# 5. README coverage
+find lib/ -type d -not -path "*/.*" -exec test -f {}/README.md \; || exit 1
+```
+
+**Bypass**: NONE | **Authority**: ABSOLUTE SUPREME
+**Enforcement**: Pre-commit hooks, CI/CD gates, Quality Floor Guardian
+
+### Agent Implementation Examples
+
+**CORRECT Agent Behavior**:
+```elixir
+# Agent creates complete module
+defmodule MyApp.NewFeature do
+  @moduledoc """
+  Comprehensive feature implementation with complete documentation.
+
+  Provides X functionality for Y use case with Z guarantees.
+
+  ## Examples
+
+      iex> MyApp.NewFeature.process(data)
+      {:ok, result}
+  """
+
+  @doc """
+  Processes input data according to business rules.
+
+  ## Parameters
+  - data: Input data structure
+
+  ## Returns
+  - {:ok, result} on success
+  - {:error, reason} on failure
+
+  ## Examples
+
+      iex> MyApp.NewFeature.process(%{valid: true})
+      {:ok, %{processed: true}}
+  """
+  @spec process(map()) :: {:ok, map()} | {:error, atom()}
+  def process(%{valid: true} = data) do
+    # Complete implementation
+    {:ok, Map.put(data, :processed, true)}
+  end
+  def process(_), do: {:error, :invalid_data}
+end
+```
+
+**WRONG Agent Behavior**:
+```elixir
+# Agent creates incomplete module - VIOLATION
+defmodule MyApp.NewFeature do
+  def process(data) do
+    # TODO: Implement this
+    raise "not implemented"
+  end
+end
+```
+
+---
+
+## ARCHER SUPREME PROTOCOL: ANTI-SHORTCUT ENFORCEMENT
+
+**COSMIC CLEARANCE | NON-BYPASSABLE | ALL AGENTS MUST COMPLY**
+
+**Effective**: 2026-03-01 | **Authority**: ARCHER SUPREME Directive
+
+### Universal Prohibition
+
+Every agent MUST:
+
+| Requirement | Enforcement | Validation |
+|-------------|-------------|------------|
+| **NEVER generate shortcuts** | HARD BLOCK | No placeholders, mocks, stubs, hardcoded values |
+| **SCAN output before delivery** | MANDATORY | Pre-delivery forbidden pattern scan |
+| **FIX transitive shortcuts** | MANDATORY | Fix shortcuts in touched code before task completion |
+| **LIMIT task duration** | 15 minutes MAX | Auto-split larger tasks into 15-min chunks |
+| **PREFER 3-layer structure** | STRUCTURAL | Task → Subtasks → Micro-tasks |
+
+### Forbidden Patterns (ABSOLUTE)
+
+```yaml
+forbidden_patterns:
+  placeholders: ["TODO", "FIXME", "XXX", "HACK", "WORKAROUND"]
+  implementations: ["raise \"not implemented\"", "naive implementation", "temporary solution"]
+  hardcoded: ["localhost", "127.0.0.1", "hardcoded", "hard-coded"]
+  markers: ["# placeholder", "# stub", "# mock", "# temporary", "# quick and dirty"]
+```
+
+### Agent Compliance Template
+
+```elixir
+defmodule MyAgent do
+  @doc """
+  ARCHER SUPREME enforcement - validate before ANY code delivery
+  """
+  def pre_delivery_validation(code, _context) do
+    with :ok <- scan_shortcuts(code),
+         :ok <- validate_task_duration(),
+         :ok <- check_implementation_completeness(code),
+         :ok <- fix_transitive_shortcuts(code) do
+      {:ok, code}
+    else
+      {:error, violations} ->
+        {:error, "ARCHER SUPREME VIOLATION: #{inspect(violations)}"}
+    end
+  end
+end
+```
+
+**Bypass**: NONE | **Authority**: COSMIC CLEARANCE
+**Doctrine**: [archer-supreme-anti-shortcut.doctrine.md](.aiad/doctrine/archer-supreme-anti-shortcut.doctrine.md)
+
+---
+
 ## EPISTEMOLOGICAL COMPLIANCE FRAMEWORK
 
 **Authority**: COSMIC CLEARANCE | **Doctrine**: Addiction Preservation v1.0.0

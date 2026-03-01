@@ -137,6 +137,25 @@ claude --model qwen3-coder "Generate REST API endpoint"
 
 ---
 
+## ARCHER SUPREME Anti-Shortcut Doctrine (COSMIC CLEARANCE)
+
+**NEW (2026-03-01)**: ABSOLUTE PROHIBITION of shortcuts | **Authority**: COSMIC CLEARANCE
+
+**NEVER EVER** introduce shortcuts in ANY form:
+- ❌ Placeholders, mocks, stubs in lib/
+- ❌ Hardcoded values (use config/env)
+- ❌ TODO/FIXME/XXX in lib/ code
+- ❌ "Naive" or "temporary" implementations
+- ❌ `raise "not implemented"` patterns
+
+**TASK LIMITS**: Maximum 15 minutes per task | Prefer 3-layer nesting
+**TRANSITIVE FIXING**: Fix ANY shortcuts discovered in touched code BEFORE completing primary task
+
+**Doctrine**: [archer-supreme-anti-shortcut.doctrine.md](.aiad/doctrine/archer-supreme-anti-shortcut.doctrine.md)
+**Enforcement**: Pre-commit hooks, Quality Floor Guardian, Agent validation
+
+---
+
 ## NO MERCY, NO DOUBTS
 
 **UNIVERSAL DOCTRINE** | Sig Nihl L3 | Governs ALL platform operations
@@ -667,6 +686,13 @@ mix test --cover                           # 100% coverage
 
 **MANDATORY POLICY**: All Elixir code MUST comply with [Elixir Best Practices Policy](.aiad/policies/elixir-best-practices.policy.md)
 **Enforcement Agent**: [Elixir Architect](.aiad/agents/elixir-architect.agent.md)
+**NEW (v2.0.0)**: COMPREHENSIVE DEVELOPMENT STANDARDS - Every new Elixir file MUST have:
+- ✅ ALL public functions fully implemented (zero stubs/mocks/placeholders)
+- ✅ COMPLETE documentation (@moduledoc + @doc for all public functions)
+- ✅ WORKING doctests for all public functions
+- ✅ TYPE specifications (@spec) for all public functions
+- ✅ BENCHMARKS for performance-critical functions
+- ✅ README.md in every lib/ directory
 
 ### Absolute Rules
 
@@ -682,12 +708,22 @@ mix test --cover                           # 100% coverage
 ### Quick Checklist
 
 ```
+ARCHITECTURE & OTP:
 □ Process for every stateful entity
 □ Supervision tree documented
 □ Functions are pure (side-effects at edges)
 □ {:ok, _} / {:error, _} pattern
 □ No forbidden naming (Manager, Handler, Utils)
 □ Could NOT be written same way in Node.js
+
+FILE STANDARDS (v2.0.0 - NEW):
+□ ALL public functions fully implemented (no stubs)
+□ EVERY public function has @doc + @spec
+□ EVERY public function has working doctests
+□ Performance-critical functions have benchmarks
+□ EVERY lib/ directory has README.md
+□ Zero TODO/FIXME/XXX in lib/ code
+□ 100% documentation coverage
 ```
 
 ### Meta-Rule

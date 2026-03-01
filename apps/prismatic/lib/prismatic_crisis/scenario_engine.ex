@@ -1215,6 +1215,7 @@ defmodule PrismaticCrisis.ScenarioEngine do
         }
       }
     }
+    }
   end
 
   @doc """

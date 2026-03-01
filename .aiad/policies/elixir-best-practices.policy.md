@@ -1,9 +1,10 @@
 # Elixir/OTP Best Practices Policy
 
 **ID**: `elixir-best-practices`
-**Version**: 1.0.0
+**Version**: 2.0.0
 **Authority**: ABSOLUTE - NO EXCEPTIONS
 **Enforcement**: HARD CONSTRAINT for all Elixir agents
+**Extended**: COMPREHENSIVE DEVELOPMENT STANDARDS
 
 ---
 
@@ -88,7 +89,61 @@ NEVER for:
 
 **If a macro surprises the reader, it's wrong.**
 
-### 7. Error Handling is Part of Design
+### 7. Comprehensive File Standards (NEW)
+
+**EVERY NEW ELIXIR FILE** must comply with ALL requirements below:
+
+#### A. Complete Implementation Requirement
+- **ZERO stubs, mocks, or placeholders** in `lib/` directories
+- ALL public functions MUST be fully implemented
+- NO `raise "not implemented"` or similar placeholders
+- NO temporary or naive implementations without explicit tracking
+
+#### B. Documentation Requirement
+- **EVERY module** MUST have comprehensive `@moduledoc`
+- **EVERY public function** MUST have `@doc` with:
+  - Purpose description
+  - Parameter explanations
+  - Return value specification
+  - Usage examples
+  - Error conditions (when applicable)
+
+#### C. Doctest Requirement
+- **EVERY public function** MUST have working doctests
+- Doctests MUST demonstrate real usage scenarios
+- Doctests MUST cover edge cases and error conditions
+- ALL doctests MUST pass: `mix test --only doctests`
+
+#### D. Type Specification Requirement
+- **EVERY public function** MUST have `@spec` annotations
+- **EVERY struct** MUST have `@type t` definition
+- Complex return types MUST be explicitly typed
+- Use `Dialyzer` validation: `mix dialyzer`
+
+#### E. Benchmark Requirement
+- **EVERY performance-critical function** MUST have benchmarks
+- Benchmarks MUST be in `bench/` directory with same path structure
+- Use `Benchee` for all performance measurements
+- Critical functions: queries, algorithms, data transformations
+- Acceptable benchmark patterns:
+  ```elixir
+  # bench/lib/my_app/my_module_bench.exs
+  Benchee.run(%{
+    "function_name" => fn -> MyModule.function_name(test_data) end,
+    "function_variant" => fn -> MyModule.function_variant(test_data) end
+  })
+  ```
+
+#### F. Folder README Requirement
+- **EVERY directory in `lib/`** MUST have `README.md`
+- README MUST contain:
+  - Purpose of the directory/module
+  - Key modules and their responsibilities
+  - Usage examples
+  - Dependencies and relationships
+  - Performance characteristics (if applicable)
+
+### 8. Error Handling is Part of Design
 
 - `{:ok, value}` / `{:error, reason}` as standard
 - `raise` ONLY for:
@@ -173,6 +228,50 @@ When multiple variants exist:
 | **L2** | Pattern violation | Block + required refactor |
 | **L3** | Architecture violation | Reject + mandatory review |
 | **L4** | OTP fundamental breach | Reject + escalate to supreme |
+| **L5** | **Incomplete file standards** | **HARD BLOCK + immediate fix required** |
+
+### New File Validation Requirements
+
+**EVERY NEW ELIXIR FILE** must pass ALL validation checks:
+
+1. **Implementation Completeness Check**:
+   ```bash
+   # Check for forbidden patterns
+   grep -r "raise.*not implemented" lib/ && exit 1
+   grep -r "TODO\|FIXME\|XXX" lib/ && exit 1
+   grep -r "@placeholder\|@stub\|@mock" lib/ && exit 1
+   ```
+
+2. **Documentation Completeness Check**:
+   ```bash
+   # Validate all public functions have @doc and @spec
+   mix docs.coverage --threshold 100
+   mix dialyzer --halt-exit-status
+   ```
+
+3. **Doctest Coverage Check**:
+   ```bash
+   # All doctests must pass
+   mix test --only doctests --failed-fast
+   ```
+
+4. **Benchmark Coverage Check**:
+   ```bash
+   # Verify benchmarks exist for performance-critical modules
+   ./scripts/validate-benchmarks.sh
+   ```
+
+5. **README Coverage Check**:
+   ```bash
+   # Verify all lib/ directories have README.md
+   find lib/ -type d -not -path "*/.*" -exec test -f {}/README.md \; -print || exit 1
+   ```
+
+**ENFORCEMENT**: These checks run automatically in:
+- Pre-commit hooks (Phase 6)
+- CI/CD pipeline (mandatory gate)
+- Quality gates (`mix quality.gates`)
+- Agent validation workflows
 
 ---
 
@@ -203,6 +302,7 @@ constraints:
 ┌─────────────────────────────────────────────────────────────┐
 │                 ELIXIR/OTP CHECKLIST                        │
 ├─────────────────────────────────────────────────────────────┤
+│ ARCHITECTURE & OTP:                                         │
 │ □ Process for every stateful entity                         │
 │ □ Supervision tree documented                               │
 │ □ Restart strategy explicit                                 │
@@ -212,6 +312,16 @@ constraints:
 │ □ Macros don't hide logic                                   │
 │ □ Tests cover behavior, not implementation                  │
 │ □ Could NOT be written same way in Node.js                  │
+├─────────────────────────────────────────────────────────────┤
+│ FILE STANDARDS (NEW):                                       │
+│ □ ALL public functions fully implemented (no stubs)         │
+│ □ EVERY public function has @doc + @spec                    │
+│ □ EVERY public function has working doctests                │
+│ □ Performance-critical functions have benchmarks           │
+│ □ EVERY lib/ directory has README.md                       │
+│ □ ALL validation checks pass                               │
+│ □ Zero TODO/FIXME/XXX in lib/ code                         │
+│ □ 100% documentation coverage                              │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -277,14 +387,166 @@ def handle_order(conn, params) do
 end
 ```
 
+### BAD: Incomplete Documentation
+```elixir
+# WRONG - Missing @moduledoc, @doc, @spec, doctests
+defmodule MyApp.Calculator do
+  def add(a, b), do: a + b
+  def multiply(x, y), do: x * y
+end
+```
+
+### GOOD: Complete Documentation Standards
+```elixir
+# CORRECT - Full documentation, specs, and doctests
+defmodule MyApp.Calculator do
+  @moduledoc """
+  Mathematical calculator providing basic arithmetic operations.
+
+  This module handles integer and float arithmetic with proper
+  error handling for edge cases like division by zero.
+
+  ## Examples
+
+      iex> MyApp.Calculator.add(2, 3)
+      5
+
+      iex> MyApp.Calculator.divide(10, 0)
+      {:error, :division_by_zero}
+  """
+
+  @doc """
+  Adds two numbers together.
+
+  ## Parameters
+
+  - `a` - First number (integer or float)
+  - `b` - Second number (integer or float)
+
+  ## Returns
+
+  Sum of the two numbers.
+
+  ## Examples
+
+      iex> MyApp.Calculator.add(2, 3)
+      5
+
+      iex> MyApp.Calculator.add(1.5, 2.5)
+      4.0
+  """
+  @spec add(number(), number()) :: number()
+  def add(a, b) when is_number(a) and is_number(b), do: a + b
+
+  @doc """
+  Multiplies two numbers.
+
+  ## Parameters
+
+  - `x` - First number (integer or float)
+  - `y` - Second number (integer or float)
+
+  ## Returns
+
+  Product of the two numbers.
+
+  ## Examples
+
+      iex> MyApp.Calculator.multiply(3, 4)
+      12
+
+      iex> MyApp.Calculator.multiply(2.5, 4)
+      10.0
+  """
+  @spec multiply(number(), number()) :: number()
+  def multiply(x, y) when is_number(x) and is_number(y), do: x * y
+
+  @doc """
+  Safely divides two numbers.
+
+  ## Parameters
+
+  - `dividend` - Number to be divided
+  - `divisor` - Number to divide by
+
+  ## Returns
+
+  - `{:ok, result}` when division is successful
+  - `{:error, :division_by_zero}` when divisor is zero
+
+  ## Examples
+
+      iex> MyApp.Calculator.divide(10, 2)
+      {:ok, 5.0}
+
+      iex> MyApp.Calculator.divide(10, 0)
+      {:error, :division_by_zero}
+  """
+  @spec divide(number(), number()) :: {:ok, float()} | {:error, :division_by_zero}
+  def divide(_dividend, 0), do: {:error, :division_by_zero}
+  def divide(dividend, divisor), do: {:ok, dividend / divisor}
+end
+```
+
+### BAD: Missing README
+```
+lib/my_app/calculator/
+├── advanced.ex
+├── basic.ex
+└── statistics.ex
+# NO README.md - VIOLATION
+```
+
+### GOOD: Comprehensive Directory README
+```markdown
+# lib/my_app/calculator/README.md
+
+# Calculator Module
+
+Mathematical calculation utilities providing arithmetic, statistical, and advanced mathematical operations.
+
+## Modules
+
+- `MyApp.Calculator.Basic` - Basic arithmetic operations (+, -, *, /)
+- `MyApp.Calculator.Advanced` - Advanced operations (power, root, logarithm)
+- `MyApp.Calculator.Statistics` - Statistical functions (mean, median, mode, std dev)
+
+## Usage Examples
+
+```elixir
+# Basic arithmetic
+{:ok, result} = MyApp.Calculator.Basic.divide(10, 2)
+
+# Advanced operations
+result = MyApp.Calculator.Advanced.power(2, 8)
+
+# Statistics
+mean = MyApp.Calculator.Statistics.mean([1, 2, 3, 4, 5])
+```
+
+## Performance Characteristics
+
+- Basic operations: O(1)
+- Statistical operations: O(n)
+- Advanced operations: Variable based on algorithm complexity
+
+## Dependencies
+
+- None (uses only Erlang math functions)
+
+## Benchmarks
+
+See `bench/lib/my_app/calculator/` for performance benchmarks.
+```
+
 ---
 
 *This policy is a hammer, not a pillow.*
 *Enforce without mercy. No exceptions.*
 
-**Version**: 1.0.0
+**Version**: 2.0.0
 **Authority**: ABSOLUTE SUPREME
-**Last Updated**: 2025-01-26
+**Last Updated**: 2026-03-01
 
 ---
 

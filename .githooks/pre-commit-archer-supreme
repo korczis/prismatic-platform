@@ -20,9 +20,13 @@ VIOLATIONS=0
 # Phase 7: Shortcut Detection
 echo -e "\n${BOLD}Phase 7: Scanning for forbidden shortcuts...${NC}"
 
+# Whitelisted paths: enforcement infrastructure that MUST reference forbidden patterns
+# These files contain pattern definitions for scanning, not actual shortcuts
+WHITELIST_PATTERN="lib/mix/tasks/(quality|archer|forbidden)"
+
 # Check for TODO/FIXME/XXX in lib/ code
 echo -e "${BLUE}  Checking for TODO/FIXME/XXX markers...${NC}"
-if git diff --cached --name-only | grep "^lib/.*\.ex$" | xargs grep -l -E "(TODO|FIXME|XXX|HACK|WORKAROUND)" 2>/dev/null; then
+if git diff --cached --name-only | grep "^lib/.*\.ex$" | grep -v -E "$WHITELIST_PATTERN" | xargs grep -l -E "(TODO|FIXME|XXX|HACK|WORKAROUND)" 2>/dev/null; then
     echo -e "${RED}❌ ARCHER SUPREME VIOLATION: TODO/FIXME/XXX markers detected in lib/!${NC}"
     echo -e "${YELLOW}   These must be resolved before commit.${NC}"
     VIOLATIONS=$((VIOLATIONS + 1))
@@ -30,7 +34,7 @@ fi
 
 # Check for not implemented patterns
 echo -e "${BLUE}  Checking for 'not implemented' patterns...${NC}"
-if git diff --cached --name-only | grep "^lib/.*\.ex$" | xargs grep -l -E "raise.*[\"']not.*(implemented|supported)[\"']" 2>/dev/null; then
+if git diff --cached --name-only | grep "^lib/.*\.ex$" | grep -v -E "$WHITELIST_PATTERN" | xargs grep -l -E "raise.*[\"']not.*(implemented|supported)[\"']" 2>/dev/null; then
     echo -e "${RED}❌ ARCHER SUPREME VIOLATION: 'not implemented' patterns detected!${NC}"
     echo -e "${YELLOW}   All functions must be fully implemented.${NC}"
     VIOLATIONS=$((VIOLATIONS + 1))
@@ -38,15 +42,15 @@ fi
 
 # Check for placeholder/stub patterns
 echo -e "${BLUE}  Checking for placeholder/stub patterns...${NC}"
-if git diff --cached --name-only | grep "^lib/.*\.ex$" | xargs grep -l -E "(\bplaceholder\b|\bstub\b|\bmock\b|\bnaive\b|\btemporary\b)" 2>/dev/null; then
+if git diff --cached --name-only | grep "^lib/.*\.ex$" | grep -v -E "$WHITELIST_PATTERN" | xargs grep -l -E "(\bplaceholder\b|\bstub\b|\bmock\b|\bnaive\b|\btemporary\b)" 2>/dev/null; then
     echo -e "${RED}❌ ARCHER SUPREME VIOLATION: Placeholder/stub patterns detected!${NC}"
     echo -e "${YELLOW}   All implementations must be complete.${NC}"
     VIOLATIONS=$((VIOLATIONS + 1))
 fi
 
-# Check for hardcoded values (excluding config/test)
+# Check for hardcoded values (excluding config/test/enforcement)
 echo -e "${BLUE}  Checking for hardcoded values...${NC}"
-if git diff --cached --name-only | grep "^lib/.*\.ex$" | xargs grep -l -E "(localhost|127\.0\.0\.1)" 2>/dev/null | grep -v -E "(config|test)"; then
+if git diff --cached --name-only | grep "^lib/.*\.ex$" | grep -v -E "$WHITELIST_PATTERN" | xargs grep -l -E "(localhost|127\.0\.0\.1)" 2>/dev/null | grep -v -E "(config|test)"; then
     echo -e "${RED}❌ ARCHER SUPREME VIOLATION: Hardcoded localhost/IPs detected!${NC}"
     echo -e "${YELLOW}   Use Application.get_env or System.get_env instead.${NC}"
     VIOLATIONS=$((VIOLATIONS + 1))
@@ -54,7 +58,7 @@ fi
 
 # Check for "quick and dirty" patterns
 echo -e "${BLUE}  Checking for 'quick and dirty' patterns...${NC}"
-if git diff --cached --name-only | grep "^lib/.*\.ex$" | xargs grep -l -E "(quick.*dirty|temporary.*fix|hack)" 2>/dev/null; then
+if git diff --cached --name-only | grep "^lib/.*\.ex$" | grep -v -E "$WHITELIST_PATTERN" | xargs grep -l -E "(quick.*dirty|temporary.*fix|hack)" 2>/dev/null; then
     echo -e "${RED}❌ ARCHER SUPREME VIOLATION: 'Quick and dirty' patterns detected!${NC}"
     echo -e "${YELLOW}   All code must be production-ready.${NC}"
     VIOLATIONS=$((VIOLATIONS + 1))
@@ -62,7 +66,7 @@ fi
 
 # Check for Mox.defmock in lib/
 echo -e "${BLUE}  Checking for mocks in lib/ code...${NC}"
-if git diff --cached --name-only | grep "^lib/.*\.ex$" | xargs grep -l "Mox\.defmock" 2>/dev/null; then
+if git diff --cached --name-only | grep "^lib/.*\.ex$" | grep -v -E "$WHITELIST_PATTERN" | xargs grep -l "Mox\.defmock" 2>/dev/null; then
     echo -e "${RED}❌ ARCHER SUPREME VIOLATION: Mocks detected in lib/ code!${NC}"
     echo -e "${YELLOW}   Mocks are forbidden in production code.${NC}"
     VIOLATIONS=$((VIOLATIONS + 1))
@@ -84,7 +88,7 @@ FORBIDDEN_PATTERNS=(
 )
 
 for pattern in "${FORBIDDEN_PATTERNS[@]}"; do
-    if git diff --cached --name-only | grep "^lib/.*\.ex$" | xargs grep -l -i "$pattern" 2>/dev/null; then
+    if git diff --cached --name-only | grep "^lib/.*\.ex$" | grep -v -E "$WHITELIST_PATTERN" | xargs grep -l -i "$pattern" 2>/dev/null; then
         echo -e "${RED}❌ ARCHER SUPREME VIOLATION: Pattern '$pattern' detected!${NC}"
         VIOLATIONS=$((VIOLATIONS + 1))
     fi
