@@ -205,9 +205,11 @@ config :prismatic, :mcp,
   heartbeat_interval_ms: 10_000
 
 # Meilisearch configuration (CORE BUSINESS LOGIC - belongs in :prismatic app)
+# Env var fallback: MEILISEARCH_HOST > MEILISEARCH_URL > localhost
+# API key: MEILISEARCH_API_KEY > MEILISEARCH_MASTER_KEY (legacy)
 config :prismatic, :meilisearch,
-  host: System.get_env("MEILISEARCH_HOST") || "http://localhost:7700",
-  api_key: System.get_env("MEILISEARCH_MASTER_KEY")
+  host: System.get_env("MEILISEARCH_HOST") || System.get_env("MEILISEARCH_URL") || "http://localhost:7700",
+  api_key: System.get_env("MEILISEARCH_API_KEY") || System.get_env("MEILISEARCH_MASTER_KEY")
 
 # Configure PrismaticCore JWT authentication for development
 config :prismatic_core, :jwt,

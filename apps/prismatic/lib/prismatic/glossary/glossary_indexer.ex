@@ -960,32 +960,37 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
   @spec get_adapter() :: {:ok, PrismaticStorageMeilisearch.t()} | {:error, term()}
   defp get_adapter do
     config = Application.get_env(:prismatic, :meilisearch, [])
+    host = Keyword.get(config, :host, "http://localhost:7700")
 
-    adapter =
-      PrismaticStorageMeilisearch.new(
-        host: Keyword.get(config, :host, "http://localhost:7700"),
-        api_key: Keyword.get(config, :api_key),
-        index_name: @index_name,
-        primary_key: "id",
-        searchable_attributes: [
-          "title",
-          "description",
-          "content",
-          "tags",
-          "category"
-        ],
-        filterable_attributes: [
-          "category",
-          "complexity",
-          "domain",
-          "stability",
-          "beam_related",
-          "security_relevant"
-        ],
-        sortable_attributes: ["title", "weight", "date_updated"]
-      )
+    if is_nil(host) or host == "" do
+      {:error, :meilisearch_host_not_configured}
+    else
+      adapter =
+        PrismaticStorageMeilisearch.new(
+          host: host,
+          api_key: Keyword.get(config, :api_key),
+          index_name: @index_name,
+          primary_key: "id",
+          searchable_attributes: [
+            "title",
+            "description",
+            "content",
+            "tags",
+            "category"
+          ],
+          filterable_attributes: [
+            "category",
+            "complexity",
+            "domain",
+            "stability",
+            "beam_related",
+            "security_relevant"
+          ],
+          sortable_attributes: ["title", "weight", "date_updated"]
+        )
 
-    {:ok, adapter}
+      {:ok, adapter}
+    end
   end
 
   @spec maybe_skip_if_loaded(PrismaticStorageMeilisearch.t(), boolean()) ::

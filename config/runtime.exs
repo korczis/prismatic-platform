@@ -520,14 +520,28 @@ if is_prod do
   # ============================================================================
   # MEILISEARCH CONFIGURATION
   # ============================================================================
-  # ============================================================================
   # Meilisearch for full-text search with instant results and typo tolerance
-  # PRISMATIC API CONFIGURATION (AUTO-INTROSPECTING REST GATEWAY)
-  # ============================================================================
+  # Env var fallback chain: MEILISEARCH_HOST (Fly secret) > MEILISEARCH_URL (fly.toml) > localhost
+  # API key: MEILISEARCH_API_KEY (Fly secret) > MEILISEARCH_MASTER_KEY (legacy)
 
+  meilisearch_host =
+    System.get_env("MEILISEARCH_HOST") ||
+      System.get_env("MEILISEARCH_URL") ||
+      "http://localhost:7700"
+
+  meilisearch_api_key =
+    System.get_env("MEILISEARCH_API_KEY") ||
+      System.get_env("MEILISEARCH_MASTER_KEY")
+
+  # GlossaryIndexer Meilisearch config (prismatic app)
+  config :prismatic, :meilisearch,
+    host: meilisearch_host,
+    api_key: meilisearch_api_key
+
+  # PrismaticStorageMeilisearch adapter config
   config :prismatic_storage_meilisearch,
-    host: System.get_env("MEILISEARCH_HOST") || "http://localhost:7700",
-    api_key: System.get_env("MEILISEARCH_MASTER_KEY"),
+    host: meilisearch_host,
+    api_key: meilisearch_api_key,
     index_name: System.get_env("MEILISEARCH_INDEX") || "prismatic_production",
     timeout: String.to_integer(System.get_env("MEILISEARCH_TIMEOUT") || "10000"),
     max_results: String.to_integer(System.get_env("MEILISEARCH_MAX_RESULTS") || "1000"),

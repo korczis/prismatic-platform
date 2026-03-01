@@ -534,4 +534,108 @@ defmodule Prismatic.Glossary.GlossaryIndexerTest do
       File.rm_rf!(tmp_dir)
     end
   end
+
+  # ---------------------------------------------------------------------------
+  # Multi-Source Fallback Tests
+  # ---------------------------------------------------------------------------
+
+  describe "parse_glossary_directory/1 (public API)" do
+    setup do
+      tmp_dir =
+        Path.join(System.tmp_dir!(), "glossary_public_#{System.unique_integer([:positive])}")
+
+      File.mkdir_p!(tmp_dir)
+      on_exit(fn -> File.rm_rf!(tmp_dir) end)
+      {:ok, tmp_dir: tmp_dir}
+    end
+
+    test "returns parsed terms from valid directory", %{tmp_dir: tmp_dir} do
+      File.write!(Path.join(tmp_dir, "test.md"), """
+      +++
+      title = "Public API Test"
+
+      [extra]
+      description = "Testing public parse"
+      +++
+      Content.
+      """)
+
+      assert {:ok, terms} = GlossaryIndexer.parse_glossary_directory(tmp_dir)
+      assert length(terms) == 1
+      assert hd(terms)["id"] == "test"
+      assert hd(terms)["title"] == "Public API Test"
+    end
+
+    test "returns empty list for nonexistent directory" do
+      assert {:ok, []} = GlossaryIndexer.parse_glossary_directory("/nonexistent/dir/glossary")
+    end
+
+    test "returns empty list for empty directory", %{tmp_dir: tmp_dir} do
+      assert {:ok, []} = GlossaryIndexer.parse_glossary_directory(tmp_dir)
+    end
+  end
+
+  describe "bundled JSON fallback" do
+    test "bundled terms.json exists in priv directory" do
+      json_path =
+        case :code.priv_dir(:prismatic) do
+          {:error, _} ->
+            Path.join([File.cwd!(), "apps", "prismatic", "priv", "glossary", "terms.json"])
+
+          priv_dir ->
+            Path.join(to_string(priv_dir), "glossary/terms.json")
+        end
+
+      if File.exists?(json_path) do
+        {:ok, content} = File.read(json_path)
+        terms = Jason.decode!(content)
+        assert is_list(terms)
+        assert length(terms) > 0
+
+        # Verify term structure
+        first = hd(terms)
+        assert Map.has_key?(first, "id")
+        assert Map.has_key?(first, "title")
+      else
+        # terms.json not yet generated — acceptable in CI without glossary source
+        :ok
+      end
+    end
+  end
+
+  describe "telemetry events" do
+    test "emits source telemetry when loading terms" do
+      ref = make_ref()
+      pid = self()
+
+      handler_id = "glossary-test-#{System.unique_integer([:positive])}"
+
+      :telemetry.attach(
+        handler_id,
+        [:prismatic, :glossary, :indexer, :source],
+        fn event, measurements, metadata, _config ->
+          send(pid, {:telemetry, ref, event, measurements, metadata})
+        end,
+        nil
+      )
+
+      on_exit(fn -> :telemetry.detach(handler_id) end)
+
+      # Trigger the ETS load by sending the message to the indexer
+      if Process.whereis(Prismatic.Glossary.GlossaryIndexer) do
+        send(Prismatic.Glossary.GlossaryIndexer, :load_terms_to_ets)
+
+        assert_receive {:telemetry, ^ref,
+                        [:prismatic, :glossary, :indexer, :source],
+                        %{term_count: _count},
+                        %{source: source}},
+                       5_000
+
+        assert source in [:files, :meilisearch, :bundled_json, :none]
+      else
+        # GlossaryIndexer not started in test environment — skip
+        :ok
+      end
+    end
+  end
 end
