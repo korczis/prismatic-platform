@@ -89,6 +89,15 @@ defmodule PrismaticPowerGraph.KuzuSync do
   end
 
   @doc """
+  Returns the KuzuDB adapter for direct query access.
+  Used by OsintIngestion for relationship edge creation.
+  """
+  @spec get_adapter() :: PrismaticStorageKuzudb.t() | nil
+  def get_adapter do
+    GenServer.call(__MODULE__, :get_adapter)
+  end
+
+  @doc """
   Forces a schema refresh in KuzuDB.
   """
   @spec refresh_schema() :: :ok | {:error, term()}
@@ -226,6 +235,10 @@ defmodule PrismaticPowerGraph.KuzuSync do
     }
 
     {:reply, {:ok, status}, state}
+  end
+
+  def handle_call(:get_adapter, _from, state) do
+    {:reply, state.adapter, state}
   end
 
   def handle_call(:refresh_schema, _from, state) do

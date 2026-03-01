@@ -220,6 +220,104 @@ defmodule PrismaticPowerGraph do
     PrismaticPowerGraph.VersionedStore.Coordinator.cleanup_idle_stores()
   end
 
+  # OSINT Ingestion API
+
+  @doc """
+  Ingests an OSINT tool result into the Power Graph.
+
+  Accepts a completed OSINT tool result map and automatically extracts
+  entities and relationships, storing them in the versioned store and
+  syncing to KuzuDB.
+
+  ## Example
+
+      {:ok, stats} = PrismaticPowerGraph.ingest_osint_result(%{
+        tool_slug: "czech-ares",
+        tool_category: :czech,
+        query: "Navigara",
+        data: [%{ico: "21893641", nazev: "Navigara s.r.o."}],
+        confidence: 0.95,
+        retrieved_at: DateTime.utc_now()
+      })
+  """
+  @spec ingest_osint_result(map()) :: {:ok, map()} | {:error, term()}
+  def ingest_osint_result(osint_result) do
+    PrismaticPowerGraph.OsintIngestion.ingest(osint_result)
+  end
+
+  @doc """
+  Returns the OSINT ingestion pipeline statistics.
+  """
+  @spec get_ingestion_stats() :: {:ok, map()}
+  def get_ingestion_stats do
+    PrismaticPowerGraph.OsintIngestion.get_stats()
+  end
+
+  @doc """
+  Runs graph analytics: community detection, PageRank, and centrality.
+  """
+  @spec run_graph_analytics() :: {:ok, map()} | {:error, term()}
+  def run_graph_analytics do
+    with {:ok, stats} <- PrismaticPowerGraph.GraphAnalytics.graph_statistics(),
+         {:ok, communities} <- PrismaticPowerGraph.GraphAnalytics.detect_communities(),
+         {:ok, pagerank} <- PrismaticPowerGraph.GraphAnalytics.compute_pagerank() do
+      {:ok, %{
+        statistics: stats,
+        communities: communities,
+        pagerank: %{
+          top_10: Enum.take(pagerank.rankings, 10),
+          total_nodes: map_size(pagerank.scores)
+        }
+      }}
+    end
+  end
+
+  @doc """
+  Finds cross-domain entity correlations for a search query.
+  """
+  @spec cross_domain_correlations(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  def cross_domain_correlations(query, opts \\ []) do
+    PrismaticPowerGraph.GraphAnalytics.cross_domain_correlations(query, opts)
+  end
+
+  @doc """
+  Computes relationship strength between two entities.
+  """
+  @spec relationship_strength(Entity.entity_id(), Entity.entity_id()) ::
+          {:ok, map()} | {:error, term()}
+  def relationship_strength(entity_id_1, entity_id_2) do
+    PrismaticPowerGraph.GraphAnalytics.relationship_strength(entity_id_1, entity_id_2)
+  end
+
+  # DD Cross-Reference API
+
+  @doc """
+  Import DD (Due Diligence) entities into the Power Graph.
+
+  Reads from ForbesCz, Parliament, Senate, LocalGov DD sources and
+  creates corresponding Power Graph entities.
+  """
+  @spec import_dd_entities(keyword()) :: {:ok, map()} | {:error, term()}
+  def import_dd_entities(opts \\ []) do
+    PrismaticPowerGraph.DdCrossReference.import_dd_entities(opts)
+  end
+
+  @doc """
+  Find a Power Graph entity matching a DD entity.
+  """
+  @spec find_dd_match(String.t(), atom()) :: {:ok, map()}
+  def find_dd_match(identifier, entity_type \\ :company) do
+    PrismaticPowerGraph.DdCrossReference.find_power_graph_match(identifier, entity_type)
+  end
+
+  @doc """
+  Generate a cross-domain correlation report merging DD and Power Graph results.
+  """
+  @spec dd_correlation_report(String.t()) :: {:ok, map()} | {:error, term()}
+  def dd_correlation_report(query) do
+    PrismaticPowerGraph.DdCrossReference.correlation_report(query)
+  end
+
   # Convenience Functions for Czech Data
 
   @doc """

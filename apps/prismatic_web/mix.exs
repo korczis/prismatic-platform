@@ -59,6 +59,7 @@ defmodule PrismaticWeb.MixProject do
       {:prismatic_system, in_umbrella: true},
       {:prismatic, in_umbrella: true},
       {:prismatic_dd, in_umbrella: true},
+      {:prismatic_power_graph, in_umbrella: true},
       {:prismatic_perimeter_web, in_umbrella: true},
       {:prismatic_perimeter, in_umbrella: true},
       {:prismatic_claude, in_umbrella: true},

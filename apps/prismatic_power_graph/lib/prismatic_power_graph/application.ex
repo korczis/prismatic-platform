@@ -27,10 +27,17 @@ defmodule PrismaticPowerGraph.Application do
       PrismaticPowerGraph.KuzuSync,
 
       # File layout manager
-      PrismaticPowerGraph.FileLayout
+      PrismaticPowerGraph.FileLayout,
+
+      # OSINT result ingestion pipeline (auto-subscribes to OSINT execution events)
+      {PrismaticPowerGraph.OsintIngestion, [enabled: osint_ingestion_enabled?()]}
     ]
 
     opts = [strategy: :one_for_one, name: PrismaticPowerGraph.Supervisor]
     Supervisor.start_link(children, opts)
+  end
+
+  defp osint_ingestion_enabled? do
+    Application.get_env(:prismatic_power_graph, :osint_ingestion_enabled, true)
   end
 end

@@ -477,8 +477,11 @@ defmodule PrismaticWeb.Router do
       live "/releases", ReleasesLive, :index
       live "/releases/:version", ReleasesLive, :show
 
-      # Block B - Observability Dashboard
+      # Block B - Observability Dashboard (existing simple version)
       live "/observability", ObservabilityLive, :index
+
+      # Unified Platform Observability Dashboard - comprehensive cross-app health monitoring
+      live "/observability/platform", Hub.ObservabilityLive, :index
 
       # Telemetry Infrastructure Dashboard
       live "/telemetry/dashboard", TelemetryDashboardLive, :index
@@ -1135,6 +1138,10 @@ defmodule PrismaticWeb.Router do
       live "/academy/cases/:slug", Academy.CaseLive, :show
       live "/academy/cases/:slug/lab", Academy.LabLive, :lab
       live "/academy/learn/:type/:slug", Academy.LearnLive, :show
+
+      # Power Graph - Knowledge Intelligence Graph (OSINT + KuzuDB)
+      live "/power-graph", PowerGraph.KnowledgeGraphLive, :index
+      live "/power-graph/:view", PowerGraph.KnowledgeGraphLive, :view
 
       # Meta Registry - Unified view of all platform entities
       live "/meta/registry", Meta.RegistryLive, :index

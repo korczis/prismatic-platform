@@ -233,9 +233,9 @@ defmodule PrismaticIntelligenceFusion.DdIntegrator do
   @spec find_or_create_entity(map()) :: {:ok, String.t(), atom()} | {:error, any()}
   defp find_or_create_entity(entity_data) do
     # Try to find existing entity by identifier
-    identifier_key = identifier_key_for_type(entity_data.type)
+    identifier_key = identifier_key_for_type(entity_data[:type])
 
-    case EntityStore.find_by_identifier(identifier_key, entity_data.identifier) do
+    case EntityStore.find_by_identifier(identifier_key, entity_data[:identifier]) do
       {:ok, existing_entity} ->
         entity_id = get_entity_id(existing_entity)
         Logger.info("Correlated with existing DD entity: #{entity_id}")
@@ -257,18 +257,18 @@ defmodule PrismaticIntelligenceFusion.DdIntegrator do
   defp create_new_entity(entity_data) do
     # Build entity struct for DD store
     # PrismaticDd.Entity uses :name, :identifiers (map), :attributes, :metadata - not :identifier/:source
-    identifier_str = Map.get(entity_data, :identifier, inspect(entity_data.type))
+    identifier_str = Map.get(entity_data, :identifier, inspect(entity_data[:type]))
     source_str = Map.get(entity_data, :source, "intelligence_fusion")
 
     dd_entity = %PrismaticDd.Entity{
       id: Ecto.UUID.generate(),
-      type: entity_data.type,
+      type: entity_data[:type],
       name: identifier_str,
       identifiers: %{"primary" => identifier_str},
       attributes: Map.get(entity_data, :attributes, %{}),
       metadata: %{"source" => source_str, "created_via" => "intelligence_fusion"},
-      created_at: DateTime.utc_now(),
-      updated_at: DateTime.utc_now()
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     case EntityStore.save(dd_entity) do

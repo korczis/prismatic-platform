@@ -31,13 +31,15 @@ import './academy_dashboard';
 import { RiskGauge, CounterAnimation } from './hooks/enterprise_landing_hooks';
 // OSINT interactive hooks
 import { CopyToClipboard, OsintFormValidator, OsintKeyboardShortcuts, OsintFavorites, JsonResultViewer } from './hooks/osint_interactive_hooks';
+// Power Graph Cytoscape.js hook
+import PowerGraphCytoscape from './hooks/power-graph-cytoscape';
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute('content');
 
 const liveSocket = new LiveSocket('/live', Socket, {
   longPollFallbackMs: 2500,
   params: { _csrf_token: csrfToken },
-  hooks: { ...Hooks, ...LearnHooks, RiskGauge, CounterAnimation, CopyToClipboard, OsintFormValidator, OsintKeyboardShortcuts, OsintFavorites, JsonResultViewer },
+  hooks: { ...Hooks, ...LearnHooks, RiskGauge, CounterAnimation, CopyToClipboard, OsintFormValidator, OsintKeyboardShortcuts, OsintFavorites, JsonResultViewer, PowerGraphCytoscape },
   timeout: 30000, // Increase push event timeout to 30 seconds for VET modal loading
 });
 

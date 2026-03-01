@@ -132,11 +132,13 @@ const {
 
 import { MonacoEditor } from './hooks/monaco_editor.js';
 import { IdeWorkspace } from './ide/workspace';
+import { PlatformHealthChart } from './hooks/platform-health-chart.js';
 
 const Hooks = {
   DDChart,
   MonacoEditor,
   IdeWorkspace,
+  PlatformHealthChart,
   ContextMenuTrigger: {
     mounted() {
       this.el.addEventListener("contextmenu", (e) => {

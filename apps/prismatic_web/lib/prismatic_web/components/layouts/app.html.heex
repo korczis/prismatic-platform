@@ -752,6 +752,15 @@
         </li>
         <li>
           <.link
+            navigate="/hub/observability/platform"
+            class={sidebar_link_classes(assigns, "/hub/observability/platform", [:platform_health])}
+          >
+            <.icon name="hero-chart-bar" class="w-5 h-5" />
+            <span class="ms-3">Platform Health</span>
+          </.link>
+        </li>
+        <li>
+          <.link
             navigate="/hub/telemetry/dashboard"
             class={sidebar_link_classes(assigns, "/hub/telemetry", [:telemetry])}
           >

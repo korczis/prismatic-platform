@@ -35,6 +35,9 @@ defmodule PrismaticTelemetry.Application do
       # Quality gates monitor
       {PrismaticTelemetry.QualityGatesMonitor, []},
 
+      # Platform-wide cross-app health aggregator (unified observability)
+      {PrismaticTelemetry.PlatformHealthAggregator, []},
+
       # Telemetry supervisor for metrics collection
       {PrismaticTelemetry.MetricsSupervisor, []},
 

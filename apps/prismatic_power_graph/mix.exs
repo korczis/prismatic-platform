@@ -50,6 +50,7 @@ defmodule PrismaticPowerGraph.MixProject do
       # Prismatic platform dependencies
       {:prismatic_storage_core, in_umbrella: true},
       {:prismatic_storage_kuzudb, in_umbrella: true},
+      {:prismatic_osint_core, in_umbrella: true},
       {:phoenix_pubsub, "~> 2.1"},
       {:jason, "~> 1.4"},
       {:telemetry, "~> 1.0"},
