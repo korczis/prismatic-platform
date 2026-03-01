@@ -80,7 +80,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
           verb: route.verb |> to_string() |> String.upcase(),
           path: route.path,
           controller: route.plug |> inspect() |> String.replace("Elixir.", ""),
-          action: to_string(route.plug_opts),
+          action: if(is_atom(route.plug_opts), do: to_string(route.plug_opts), else: inspect(route.plug_opts)),
           helper: to_string(route.helper)
         }
       end)
@@ -112,7 +112,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
     end)
     |> Enum.map(fn route ->
       controller = route.plug |> inspect() |> String.replace("Elixir.", "")
-      action = to_string(route.plug_opts)
+      action = if(is_atom(route.plug_opts), do: to_string(route.plug_opts), else: inspect(route.plug_opts))
 
       %{
         verb: route.verb |> to_string() |> String.upcase(),
@@ -159,7 +159,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
   end
 
   defp analyze_coverage(routes, test_files) do
-    test_content = Enum.join(test_files, "\n")
+    test_content = test_files |> Enum.map(&to_string/1) |> Enum.join("\n")
 
     routes_with_coverage =
       Enum.map(routes, fn route ->

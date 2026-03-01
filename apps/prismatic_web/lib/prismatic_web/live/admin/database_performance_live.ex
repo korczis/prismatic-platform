@@ -161,7 +161,27 @@ defmodule PrismaticWeb.Admin.DatabasePerformanceLive do
   end
 
   defp load_connection_pool_metrics do
-    ConnectionPoolOptimizer.health_status()
+    case ConnectionPoolOptimizer.health_status() do
+      %{} = metrics ->
+        metrics
+
+      status when is_atom(status) ->
+        %{
+          status: status,
+          pool_size: 0,
+          available_connections: 0,
+          queue_length: 0
+        }
+
+      other ->
+        %{
+          status: :unknown,
+          pool_size: 0,
+          available_connections: 0,
+          queue_length: 0,
+          error: inspect(other)
+        }
+    end
   rescue
     e ->
       Logger.warning("[DatabasePerformanceLive] Connection pool metrics unavailable: #{inspect(e)}")

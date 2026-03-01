@@ -16,7 +16,8 @@ defmodule PrismaticWeb.DevToolsIntegrationTest do
   """
 
   # async: false because tests share the named EnhancedRegistry GenServer
-  use PrismaticWeb.ConnCase, async: false
+  # Using ExUnit.Case instead of ConnCase - no database needed for GenServer tests
+  use ExUnit.Case, async: false
 
   alias PrismaticWeb.DevTools.BenchmarkRunner
   alias PrismaticWeb.DevTools.DocBrowser

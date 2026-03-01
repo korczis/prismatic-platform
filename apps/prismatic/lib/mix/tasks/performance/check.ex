@@ -8,9 +8,12 @@ defmodule Mix.Tasks.Performance.Check do
   ## Usage
 
       mix performance.check
+      mix performance.check --quick
       mix performance.check --verbose
       mix performance.check --route /perimeter
       mix performance.check --format json
+      mix performance.check --save-baseline
+      mix performance.check --check-regression
 
   ## Performance Budgets (P0 - NON-NEGOTIABLE)
 
@@ -18,6 +21,17 @@ defmodule Mix.Tasks.Performance.Check do
       Server-side render:     < 100ms
       LiveView mount:         < 150ms
       Health check:           <  10ms
+
+  ## Quick Mode
+
+  The `--quick` flag tests only the 5 most critical routes for fast
+  pre-commit validation (~5s instead of ~20s).
+
+  ## Baseline Management
+
+  Use `--save-baseline` to persist results as a JSON baseline file.
+  Use `--check-regression` to compare against the saved baseline and
+  detect performance regressions (>20% slower).
 
   ## Exit Codes
 
@@ -35,6 +49,8 @@ defmodule Mix.Tasks.Performance.Check do
 
   @server_render_budget_ms 100
   @health_check_budget_ms 10
+  @baseline_path ".aiad/evidence/performance_baseline.json"
+  @regression_threshold_pct 20
 
   @spec routes() :: list({String.t(), pos_integer(), atom()})
   def routes do
@@ -66,13 +82,32 @@ defmodule Mix.Tasks.Performance.Check do
     ]
   end
 
+  @spec quick_routes() :: list({String.t(), pos_integer(), atom()})
+  def quick_routes do
+    [
+      {"/api/v1/health", @health_check_budget_ms, :health},
+      {"/", @server_render_budget_ms, :dashboard},
+      {"/perimeter", @server_render_budget_ms, :perimeter},
+      {"/osint/toolbox", @server_render_budget_ms, :osint},
+      {"/academy", @server_render_budget_ms, :learning}
+    ]
+  end
+
   @impl Mix.Task
   @spec run(list(String.t())) :: :ok
   def run(args) do
     {opts, _args, _invalid} =
       OptionParser.parse(args,
-        switches: [verbose: :boolean, route: :string, format: :string, json: :boolean],
-        aliases: [v: :verbose, r: :route, f: :format, j: :json]
+        switches: [
+          verbose: :boolean,
+          route: :string,
+          format: :string,
+          json: :boolean,
+          quick: :boolean,
+          save_baseline: :boolean,
+          check_regression: :boolean
+        ],
+        aliases: [v: :verbose, r: :route, f: :format, j: :json, q: :quick]
       )
 
     opts =
@@ -80,18 +115,21 @@ defmodule Mix.Tasks.Performance.Check do
         do: Keyword.put(opts, :format, "json"),
         else: opts
 
+    quick? = Keyword.get(opts, :quick, false)
+    mode_label = if quick?, do: "QUICK (5 critical routes)", else: "FULL (#{length(routes())} routes)"
+
     Mix.Task.run("app.start")
 
     IO.puts("""
 
     ======================================================================
-      PAGE LOAD PERFORMANCE CHECK
+      PAGE LOAD PERFORMANCE CHECK [#{mode_label}]
       Budget: 250ms total | #{@server_render_budget_ms}ms server-side
       Policy: .aiad/policies/page-load-performance.policy.md
     ======================================================================
     """)
 
-    target_routes = filter_routes(opts)
+    target_routes = filter_routes(opts, quick?)
     results = benchmark_routes(target_routes)
     violations = Enum.reject(results, & &1.within_budget)
 
@@ -100,27 +138,52 @@ defmodule Mix.Tasks.Performance.Check do
       _ -> output_console(results, violations, Keyword.get(opts, :verbose, false))
     end
 
-    if Enum.empty?(violations) do
+    if Keyword.get(opts, :save_baseline, false), do: save_baseline(results)
+
+    regression_violations =
+      if Keyword.get(opts, :check_regression, false),
+        do: check_regression(results),
+        else: []
+
+    all_violations = length(violations) + length(regression_violations)
+
+    if all_violations == 0 do
       IO.puts("\nAll routes within budget.")
       :ok
     else
-      IO.puts("\n#{length(violations)} route(s) exceed budget:")
+      if violations != [] do
+        IO.puts("\n#{length(violations)} route(s) exceed budget:")
 
-      Enum.each(violations, fn r ->
-        IO.puts(
-          "  VIOLATION: #{r.path} - #{Float.round(r.server_render_ms, 1)}ms (budget: #{r.budget_ms}ms)"
-        )
-      end)
+        Enum.each(violations, fn r ->
+          IO.puts(
+            "  VIOLATION: #{r.path} - #{Float.round(r.server_render_ms, 1)}ms (budget: #{r.budget_ms}ms)"
+          )
+        end)
+      end
 
-      Mix.raise("Page load performance check failed. #{length(violations)} violation(s).")
+      if regression_violations != [] do
+        IO.puts("\n#{length(regression_violations)} route(s) regressed:")
+
+        Enum.each(regression_violations, fn {path, baseline_ms, current_ms, pct} ->
+          IO.puts(
+            "  REGRESSION: #{path} - #{Float.round(current_ms, 1)}ms vs baseline #{Float.round(baseline_ms, 1)}ms (+#{Float.round(pct, 1)}%)"
+          )
+        end)
+      end
+
+      Mix.raise("Page load performance check failed. #{all_violations} violation(s).")
     end
   end
 
-  @spec filter_routes(keyword()) :: list({String.t(), pos_integer(), atom()})
-  defp filter_routes(opts) do
+  @spec filter_routes(keyword(), boolean()) :: list({String.t(), pos_integer(), atom()})
+  defp filter_routes(opts, quick?) do
     case Keyword.get(opts, :route) do
-      nil -> routes()
-      filter -> Enum.filter(routes(), fn {path, _, _} -> String.contains?(path, filter) end)
+      nil ->
+        if quick?, do: quick_routes(), else: routes()
+
+      filter ->
+        base = if quick?, do: quick_routes(), else: routes()
+        Enum.filter(base, fn {path, _, _} -> String.contains?(path, filter) end)
     end
   end
 
@@ -206,10 +269,72 @@ defmodule Mix.Tasks.Performance.Check do
       total_routes: length(results),
       violations: length(violations),
       pass: Enum.empty?(violations),
+      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
       results: results
     }
 
     IO.puts(Jason.encode!(output, pretty: true))
     :ok
+  end
+
+  @spec save_baseline(list(map())) :: :ok
+  defp save_baseline(results) do
+    baseline = %{
+      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      budget_ms: 250,
+      server_render_budget_ms: @server_render_budget_ms,
+      regression_threshold_pct: @regression_threshold_pct,
+      routes:
+        Map.new(results, fn r ->
+          {r.path, %{render_ms: r.server_render_ms, budget_ms: r.budget_ms, category: r.category}}
+        end)
+    }
+
+    File.mkdir_p!(Path.dirname(@baseline_path))
+    File.write!(@baseline_path, Jason.encode!(baseline, pretty: true))
+    IO.puts("\nBaseline saved to #{@baseline_path}")
+    :ok
+  end
+
+  @spec check_regression(list(map())) :: list({String.t(), float(), float(), float()})
+  defp check_regression(results) do
+    case File.read(@baseline_path) do
+      {:ok, content} ->
+        baseline = Jason.decode!(content)
+        baseline_routes = baseline["routes"] || %{}
+
+        regressions =
+          Enum.flat_map(results, fn r ->
+            case Map.get(baseline_routes, r.path) do
+              nil ->
+                []
+
+              %{"render_ms" => baseline_ms} when baseline_ms > 0 ->
+                pct_change = (r.server_render_ms - baseline_ms) / baseline_ms * 100
+
+                if pct_change > @regression_threshold_pct do
+                  [{r.path, baseline_ms, r.server_render_ms, pct_change}]
+                else
+                  []
+                end
+
+              _ ->
+                []
+            end
+          end)
+
+        if regressions != [] do
+          IO.puts("\nRegression check: #{length(regressions)} route(s) regressed >#{@regression_threshold_pct}%")
+        else
+          IO.puts("\nRegression check: No regressions detected vs baseline")
+        end
+
+        regressions
+
+      {:error, :enoent} ->
+        IO.puts("\nNo baseline found at #{@baseline_path} - skipping regression check")
+        IO.puts("Run with --save-baseline to create one")
+        []
+    end
   end
 end

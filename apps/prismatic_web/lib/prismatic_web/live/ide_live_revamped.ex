@@ -59,9 +59,6 @@ defmodule PrismaticWeb.IdeLiveRevamped do
 
   require Logger
 
-  # Automatically set social meta tags
-  on_mount PrismaticWeb.SocialMetaHook
-
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do

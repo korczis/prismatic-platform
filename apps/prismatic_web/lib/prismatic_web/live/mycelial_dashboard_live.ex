@@ -440,13 +440,13 @@ defmodule PrismaticWeb.MycelialDashboardLive do
           <div>
             <div class="text-sm text-gray-400">Memory</div>
             <div class="text-lg font-semibold text-white">
-              {Float.round(@system["memory_mb"] || 0, 1)} MB
+              {Float.round((@system["memory_mb"] || 0) / 1.0, 1)} MB
             </div>
           </div>
           <div>
             <div class="text-sm text-gray-400">CPU</div>
             <div class="text-lg font-semibold text-white">
-              {Float.round(@system["cpu_percent"] || 0, 1)}%
+              {Float.round((@system["cpu_percent"] || 0) / 1.0, 1)}%
             </div>
           </div>
           <div>

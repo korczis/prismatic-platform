@@ -75,9 +75,6 @@ defmodule PrismaticWeb.SdkPlaygroundLive do
 
   require Logger
 
-  # Automatically set social meta tags
-  on_mount PrismaticWeb.SocialMetaHook
-
   @impl true
   @spec mount(map(), map(), Socket.t()) :: {:ok, Socket.t()}
   def mount(_params, _session, socket) do

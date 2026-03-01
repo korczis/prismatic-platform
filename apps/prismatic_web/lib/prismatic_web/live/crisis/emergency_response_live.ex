@@ -603,15 +603,15 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
         <!-- Main Content Based on State -->
         <%= case @exercise_state do %>
           <% :selection -> %>
-            <.render_emergency_selection assigns />
+            <.render_emergency_selection {assigns} />
           <% :briefing -> %>
-            <.render_emergency_briefing assigns />
+            <.render_emergency_briefing {assigns} />
           <% :active -> %>
-            <.render_active_exercise assigns />
+            <.render_active_exercise {assigns} />
           <% :paused -> %>
-            <.render_paused_exercise assigns />
+            <.render_paused_exercise {assigns} />
           <% :completed -> %>
-            <.render_exercise_results assigns />
+            <.render_exercise_results {assigns} />
         <% end %>
       </div>
       
@@ -966,7 +966,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
               Resource Deployment
             </h3>
 
-            <.render_resource_deployment_form assigns />
+            <.render_resource_deployment_form {assigns} />
           </div>
           
     <!-- Communications Center -->
@@ -982,7 +982,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
               Communications Center
             </h3>
 
-            <.render_communications_interface assigns />
+            <.render_communications_interface {assigns} />
           </div>
         </div>
         
@@ -993,7 +993,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
             <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3">
               ICS Structure
             </h3>
-            <.render_ics_assignments assigns />
+            <.render_ics_assignments {assigns} />
           </div>
           
     <!-- Active Agencies -->

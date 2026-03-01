@@ -406,15 +406,15 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
         <!-- Main Content Based on State -->
         <%= case @session_state do %>
           <% :selection -> %>
-            <.render_negotiation_selection assigns />
+            <.render_negotiation_selection {assigns} />
           <% :briefing -> %>
-            <.render_negotiation_briefing assigns />
+            <.render_negotiation_briefing {assigns} />
           <% :active -> %>
-            <.render_active_negotiation assigns />
+            <.render_active_negotiation {assigns} />
           <% :paused -> %>
-            <.render_paused_negotiation assigns />
+            <.render_paused_negotiation {assigns} />
           <% :completed -> %>
-            <.render_negotiation_results assigns />
+            <.render_negotiation_results {assigns} />
         <% end %>
       </div>
       
@@ -720,7 +720,7 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
             </h3>
             
     <!-- Offer Form -->
-            <.render_offer_form assigns />
+            <.render_offer_form {assigns} />
           </div>
           
     <!-- Negotiation History -->

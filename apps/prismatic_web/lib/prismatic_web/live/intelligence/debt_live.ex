@@ -26,8 +26,6 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
 
   require Logger
 
-  on_mount PrismaticWeb.SocialMetaHook
-
   @pubsub_topic "architecture:debt"
   @quality_debt_topic "quality:debt"
   @refresh_interval 15_000

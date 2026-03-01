@@ -15,9 +15,6 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
 
   use PrismaticWeb, :live_view
 
-  # Automatically set social meta tags
-  on_mount PrismaticWeb.SocialMetaHook
-
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do

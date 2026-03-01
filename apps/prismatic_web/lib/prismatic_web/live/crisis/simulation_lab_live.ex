@@ -438,21 +438,21 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
         <!-- Main Content Based on State -->
         <%= case @simulation_state do %>
           <% :selection -> %>
-            <.render_scenario_selection assigns />
+            <.render_scenario_selection {assigns} />
           <% :briefing -> %>
-            <.render_scenario_briefing assigns />
+            <.render_scenario_briefing {assigns} />
           <% :active -> %>
-            <.render_active_simulation assigns />
+            <.render_active_simulation {assigns} />
           <% :paused -> %>
-            <.render_paused_simulation assigns />
+            <.render_paused_simulation {assigns} />
           <% :completed -> %>
-            <.render_simulation_results assigns />
+            <.render_simulation_results {assigns} />
         <% end %>
       </div>
       
     <!-- Replay Modal -->
       <%= if @show_replay do %>
-        <.render_replay_modal assigns />
+        <.render_replay_modal {assigns} />
       <% end %>
       
     <!-- Loading Overlay -->
