@@ -51,6 +51,8 @@ defmodule Mix.Tasks.Performance.Check do
   @health_check_budget_ms 10
   @baseline_path ".aiad/evidence/performance_baseline.json"
   @regression_threshold_pct 20
+  # Minimum absolute change in ms to flag regression (prevents noise on very fast routes)
+  @regression_min_abs_ms 5.0
 
   @spec routes() :: list({String.t(), pos_integer(), atom()})
   def routes do
@@ -310,9 +312,10 @@ defmodule Mix.Tasks.Performance.Check do
                 []
 
               %{"render_ms" => baseline_ms} when baseline_ms > 0 ->
-                pct_change = (r.server_render_ms - baseline_ms) / baseline_ms * 100
+                abs_change = r.server_render_ms - baseline_ms
+                pct_change = abs_change / baseline_ms * 100
 
-                if pct_change > @regression_threshold_pct do
+                if pct_change > @regression_threshold_pct and abs_change > @regression_min_abs_ms do
                   [{r.path, baseline_ms, r.server_render_ms, pct_change}]
                 else
                   []

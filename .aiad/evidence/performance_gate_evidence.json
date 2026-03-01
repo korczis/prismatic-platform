@@ -1,0 +1,18 @@
+{
+  "gate": "performance-check",
+  "version": "1.0.0",
+  "doctrine": "no-mercy-no-doubts",
+  "timestamp": "2026-03-01T09:06:04Z",
+  "pipeline_id": "local",
+  "commit_sha": "e0318a8a3415bcbb2a658acfebbfb10f8aa10e3d",
+  "commit_short": "e0318a8a34",
+  "result": "pass",
+  "reason": "",
+  "violations": 0,
+  "budget_ms": 250,
+  "server_render_budget_ms": 100,
+  "health_check_budget_ms": 10,
+  "mode": "quick",
+  "regression_check": false,
+  "enforcement": "blocking"
+}

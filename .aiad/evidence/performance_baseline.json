@@ -1,0 +1,33 @@
+{
+  "timestamp": "2026-03-01T09:05:36.498399Z",
+  "server_render_budget_ms": 100,
+  "regression_threshold_pct": 20,
+  "routes": {
+    "/": {
+      "category": "dashboard",
+      "budget_ms": 100,
+      "render_ms": 1.25
+    },
+    "/academy": {
+      "category": "learning",
+      "budget_ms": 100,
+      "render_ms": 0.58
+    },
+    "/api/v1/health": {
+      "category": "health",
+      "budget_ms": 10,
+      "render_ms": 0.51
+    },
+    "/osint/toolbox": {
+      "category": "osint",
+      "budget_ms": 100,
+      "render_ms": 0.56
+    },
+    "/perimeter": {
+      "category": "perimeter",
+      "budget_ms": 100,
+      "render_ms": 0.6
+    }
+  },
+  "budget_ms": 250
+}
