@@ -86,21 +86,30 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
   @doc """
   Get the current platform health snapshot from ETS (sub-millisecond).
   Returns cached data without blocking the GenServer.
+  Returns empty snapshot if ETS table is not available (e.g., in test context).
   """
   @spec get_snapshot() :: platform_snapshot()
   def get_snapshot do
-    case :ets.lookup(@ets_table, :current_snapshot) do
-      [{:current_snapshot, snapshot}] -> snapshot
-      [] -> build_empty_snapshot()
+    try do
+      case :ets.lookup(@ets_table, :current_snapshot) do
+        [{:current_snapshot, snapshot}] -> snapshot
+        [] -> build_empty_snapshot()
+      end
+    rescue
+      ArgumentError -> build_empty_snapshot()
     end
   end
 
   @doc "Get historical time-series data for a domain."
   @spec get_history(atom(), non_neg_integer()) :: [map()]
   def get_history(domain, limit \\ 60) do
-    case :ets.lookup(@history_ets, domain) do
-      [{^domain, history}] -> Enum.take(history, limit)
-      [] -> []
+    try do
+      case :ets.lookup(@history_ets, domain) do
+        [{^domain, history}] -> Enum.take(history, limit)
+        [] -> []
+      end
+    rescue
+      ArgumentError -> []
     end
   end
 
@@ -111,24 +120,32 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
     severity_order = [:info, :warning, :critical, :emergency]
     min_idx = Enum.find_index(severity_order, &(&1 == min_severity)) || 0
 
-    case :ets.lookup(@ets_table, :active_alerts) do
-      [{:active_alerts, alerts}] ->
-        Enum.filter(alerts, fn alert ->
-          idx = Enum.find_index(severity_order, &(&1 == alert.severity)) || 0
-          idx >= min_idx
-        end)
+    try do
+      case :ets.lookup(@ets_table, :active_alerts) do
+        [{:active_alerts, alerts}] ->
+          Enum.filter(alerts, fn alert ->
+            idx = Enum.find_index(severity_order, &(&1 == alert.severity)) || 0
+            idx >= min_idx
+          end)
 
-      [] ->
-        []
+        [] ->
+          []
+      end
+    rescue
+      ArgumentError -> []
     end
   end
 
   @doc "Get degradation predictions for the next N intervals."
   @spec get_predictions() :: [map()]
   def get_predictions do
-    case :ets.lookup(@ets_table, :predictions) do
-      [{:predictions, preds}] -> preds
-      [] -> []
+    try do
+      case :ets.lookup(@ets_table, :predictions) do
+        [{:predictions, preds}] -> preds
+        [] -> []
+      end
+    rescue
+      ArgumentError -> []
     end
   end
 
@@ -339,15 +356,18 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
   end
 
   defp collect_business_metrics(_state) do
-    osint_stats =
+    tool_count =
       try do
-        %{tool_count: length(PrismaticOsintCore.Tool.Registry.list_tools())}
+        tools = apply(:"Elixir.PrismaticOsintCore.Tool.Registry", :list_tools, [])
+        length(tools)
       rescue
-        _ -> %{tool_count: 0}
+        _ -> 0
+      catch
+        :exit, _ -> 0
       end
 
     %{
-      osint_tool_count: Map.get(osint_stats, :tool_count, 0),
+      osint_tool_count: tool_count,
       osint_ops_today: 0,
       dd_entities_loaded: 0,
       academy_topics_active: 0,
@@ -378,7 +398,7 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
       pubsub_topics: pubsub_status.topic_count,
       ets_tables: length(:ets.all()),
       app_count: length(all_apps()),
-      node_count: length([node() | Node.list()]),
+      node_count: length([Node.self() | Node.list()]),
       uptime_seconds: System.system_time(:second) - start_time(),
       timestamp: now()
     }
@@ -389,9 +409,9 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
   # ============================================================================
 
   defp score_domain(:quality, data) do
-    base = Map.get(data, :score, 100)
-    violations_penalty = Map.get(data, :dialyzer_violations, 0) * 5
-    warn_penalty = Map.get(data, :compilation_warnings, 0) * 2
+    base = safe_number(Map.get(data, :score, 100))
+    violations_penalty = safe_number(Map.get(data, :dialyzer_violations, 0)) * 5
+    warn_penalty = safe_number(Map.get(data, :compilation_warnings, 0)) * 2
     emergency_penalty = if Map.get(data, :emergency_blocks, false), do: 20, else: 0
     score = max(0.0, base - violations_penalty - warn_penalty - emergency_penalty)
 
@@ -404,8 +424,8 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
   end
 
   defp score_domain(:performance, data) do
-    avg_rt = Map.get(data, :avg_response_time_ms, 45.0)
-    error_rate = Map.get(data, :error_rate_pct, 0.0)
+    avg_rt = safe_number(Map.get(data, :avg_response_time_ms, 45.0))
+    error_rate = safe_number(Map.get(data, :error_rate_pct, 0.0))
 
     rt_score =
       cond do
@@ -434,8 +454,8 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
   end
 
   defp score_domain(:business, data) do
-    sessions = Map.get(data, :active_sessions, 0)
-    osint_count = Map.get(data, :osint_tool_count, 0)
+    sessions = safe_number(Map.get(data, :active_sessions, 0))
+    osint_count = safe_number(Map.get(data, :osint_tool_count, 0))
 
     session_score = min(100, sessions * 5 + 50)
     osint_score = if osint_count > 0, do: min(100, osint_count / 1.27), else: 30
@@ -451,8 +471,8 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
   end
 
   defp score_domain(:security, data) do
-    auth_failures = Map.get(data, :auth_failures_last_hour, 0)
-    vulns = Map.get(data, :vulnerability_count, 0)
+    auth_failures = safe_number(Map.get(data, :auth_failures_last_hour, 0))
+    vulns = safe_number(Map.get(data, :vulnerability_count, 0))
 
     failure_penalty = min(50, auth_failures * 2)
     vuln_penalty = vulns * 10
@@ -470,14 +490,14 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
     db_score = if Map.get(data, :db_connected, false), do: 40, else: 0
 
     db_latency_score =
-      case Map.get(data, :db_query_time_ms, 999) do
+      case safe_number(Map.get(data, :db_query_time_ms, 999)) do
         ms when ms <= 50 -> 30
         ms when ms <= 100 -> 20
         _ -> 0
       end
 
     pubsub_score = if Map.get(data, :pubsub_connected, false), do: 20, else: 0
-    node_score = min(10, Map.get(data, :node_count, 1) * 5)
+    node_score = min(10, safe_number(Map.get(data, :node_count, 1)) * 5)
 
     score = db_score + db_latency_score + pubsub_score + node_score
 
@@ -829,7 +849,7 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
   # System Data Collection Helpers
   # ============================================================================
 
-  defp load_quality_dna(_state \\ nil), do: load_quality_dna_raw()
+  defp load_quality_dna(_state), do: load_quality_dna_raw()
 
   defp load_quality_dna_raw do
     path = Path.join([File.cwd!(), ".claude", "quality-dna", "current-state.json"])
@@ -850,27 +870,35 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
 
   defp collect_supervisor_health do
     try do
-      PrismaticSupervisor.health()
+      apply(:"Elixir.PrismaticSupervisor", :health, [])
     rescue
       _ -> %{status: :unknown, domains: [], app_count: 0}
+    catch
+      :exit, _ -> %{status: :unknown, domains: [], app_count: 0}
+      :error, :undef -> %{status: :unknown, domains: [], app_count: 0}
     end
   end
 
   defp check_database_health do
     try do
       start = System.monotonic_time(:millisecond)
-      Prismatic.Repo.query!("SELECT 1", [], timeout: 2_000)
+      apply(:"Elixir.Prismatic.Repo", :query!, ["SELECT 1", [], [timeout: 2_000]])
       latency = System.monotonic_time(:millisecond) - start
       %{connected: true, latency_ms: latency}
     rescue
       _ -> %{connected: false, latency_ms: 9999}
+    catch
+      :exit, _ -> %{connected: false, latency_ms: 9999}
+      :error, :undef -> %{connected: false, latency_ms: 9999}
     end
   end
 
   defp check_pubsub_health do
     try do
-      topics = Phoenix.PubSub.list_subscriptions(@pubsub)
-      %{connected: true, topic_count: length(topics)}
+      # Use :sys.get_state to check if PubSub is alive without calling private functions
+      pid = Process.whereis(@pubsub)
+      connected = is_pid(pid) and Process.alive?(pid)
+      %{connected: connected, topic_count: 0}
     rescue
       _ -> %{connected: true, topic_count: 0}
     end
@@ -938,6 +966,9 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
   end
 
   defp now, do: DateTime.utc_now()
+
+  defp safe_number(n) when is_number(n), do: n
+  defp safe_number(_), do: 0
 
   defp schedule_refresh do
     Process.send_after(self(), :refresh, @refresh_interval)
