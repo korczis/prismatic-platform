@@ -880,8 +880,16 @@ defmodule AiDrift.CalibratorTest do
   defp build_test_enterprise_calibrator do
     {:ok, cost_model} = CostModelEngine.create(%{
       business_impact: %{
-        cost_fn: 1000.0,
-        cost_fp: 100.0
+        false_negative: %{
+          financial_loss: 1000,
+          regulatory_fine: 0,
+          reputation_damage: 0
+        },
+        false_positive: %{
+          operational_cost: 100,
+          investigation_cost: 0,
+          resource_allocation: 0
+        }
       },
       framework: :sox,
       confidence_requirements: %{
