@@ -429,7 +429,10 @@ defmodule Prismatic.MCP.Tools.Reload do
     _error -> []
   end
 
+  @max_reload_history 100
+
   @doc false
+  @spec record_reload_event(atom(), map()) :: :ok
   def record_reload_event(event_type, details) do
     # Record reload event in history
     timestamp = DateTime.utc_now()
@@ -453,9 +456,52 @@ defmodule Prismatic.MCP.Tools.Reload do
       end
 
       :ets.insert(:prismatic_reload_history, {event_id, entry})
+
+      # Enforce bounded history to prevent unbounded memory growth
+      enforce_history_limit()
     rescue
       _error -> :ok
     end
+  end
+
+  @doc """
+  Clean up the reload history ETS table.
+
+  Should be called during application shutdown to prevent ETS table orphaning.
+  """
+  @spec cleanup_reload_history() :: :ok
+  def cleanup_reload_history do
+    case :ets.whereis(:prismatic_reload_history) do
+      :undefined -> :ok
+      _table -> :ets.delete(:prismatic_reload_history)
+    end
+
+    :ok
+  rescue
+    ArgumentError -> :ok
+  end
+
+  defp enforce_history_limit do
+    case :ets.whereis(:prismatic_reload_history) do
+      :undefined ->
+        :ok
+
+      _table ->
+        size = :ets.info(:prismatic_reload_history, :size)
+
+        if size > @max_reload_history do
+          # Get all entries sorted by id (monotonic, so oldest first)
+          entries = :ets.tab2list(:prismatic_reload_history)
+          sorted = Enum.sort_by(entries, fn {id, _entry} -> id end)
+          to_remove = Enum.take(sorted, size - @max_reload_history)
+
+          Enum.each(to_remove, fn {id, _entry} ->
+            :ets.delete(:prismatic_reload_history, id)
+          end)
+        end
+    end
+  rescue
+    _error -> :ok
   end
 
   # Helper function to safely check if hot-reload module is available

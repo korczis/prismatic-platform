@@ -343,8 +343,8 @@ defmodule PrismaticMcp.Cooperation.TurnManager do
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
-    # Ensure turn history table exists
-    unless :ets.whereis(@turn_history_table) != :undefined do
+    # Ensure turn history table exists (idempotent creation)
+    if :ets.whereis(@turn_history_table) == :undefined do
       :ets.new(@turn_history_table, [:bag, :named_table, :public])
     end
 

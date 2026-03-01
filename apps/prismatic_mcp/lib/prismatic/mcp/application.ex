@@ -48,6 +48,18 @@ defmodule Prismatic.MCP.Application do
     PrismaticKernel.ProductGate.standalone_mode?()
   end
 
+  @impl true
+  @spec stop(term()) :: :ok
+  def stop(_state) do
+    # Clean up telemetry handlers and ETS tables on shutdown
+    Prismatic.MCP.Telemetry.detach_handlers()
+
+    # Clean up reload history ETS table
+    Prismatic.MCP.Tools.Reload.cleanup_reload_history()
+
+    :ok
+  end
+
   defp do_start(_type, _args) do
     # Note: :fuse is an Erlang application, not a supervisor child.
     # It's started via application dependencies, not as a supervisor child.

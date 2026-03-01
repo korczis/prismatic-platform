@@ -552,6 +552,8 @@ defmodule PrismaticMcp.Cooperation do
     safe_delete_table(@sessions_table)
     safe_delete_table(@envelopes_table)
     safe_delete_table(@turn_state_table)
+    # TurnManager lazily creates this table - clean it up here
+    safe_delete_table(:cooperation_turn_history)
     :ok
   end
 
