@@ -574,7 +574,7 @@ defmodule PrismaticAiRouter.ProviderManager do
     timeout = Map.get(config, :timeout_ms, 30_000)
 
     # Check if Ollama server is responding
-    case Req.get("#{base_url}/api/tags", connect_options: [timeout: timeout]) do
+    case Req.get("#{base_url}/api/tags", connect_options: [timeout: timeout], retry: false) do
       {:ok, %{status: 200}} ->
         :ok
 
@@ -607,7 +607,8 @@ defmodule PrismaticAiRouter.ProviderManager do
                messages: [%{role: "user", content: "hi"}]
              },
              headers: headers,
-             connect_options: [timeout: Map.get(config, :timeout_ms, 30_000)]
+             connect_options: [timeout: Map.get(config, :timeout_ms, 30_000)],
+             retry: false
            ) do
         {:ok, %{status: 200}} -> :ok
         {:ok, %{status: 401}} -> {:error, :invalid_api_key}
@@ -632,7 +633,8 @@ defmodule PrismaticAiRouter.ProviderManager do
       # List models endpoint is lightweight for health check
       case Req.get("https://api.openai.com/v1/models",
              headers: headers,
-             connect_options: [timeout: Map.get(config, :timeout_ms, 30_000)]
+             connect_options: [timeout: Map.get(config, :timeout_ms, 30_000)],
+             retry: false
            ) do
         {:ok, %{status: 200}} -> :ok
         {:ok, %{status: 401}} -> {:error, :invalid_api_key}
@@ -657,7 +659,8 @@ defmodule PrismaticAiRouter.ProviderManager do
       # Check OpenRouter models endpoint
       case Req.get("https://openrouter.ai/api/v1/models",
              headers: headers,
-             connect_options: [timeout: Map.get(config, :timeout_ms, 30_000)]
+             connect_options: [timeout: Map.get(config, :timeout_ms, 30_000)],
+             retry: false
            ) do
         {:ok, %{status: 200}} -> :ok
         {:ok, %{status: 401}} -> {:error, :invalid_api_key}

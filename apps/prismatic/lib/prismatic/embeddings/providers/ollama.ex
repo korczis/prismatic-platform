@@ -70,7 +70,8 @@ defmodule Prismatic.Embeddings.Providers.Ollama do
                prompt: text
              },
              headers: [{"Content-Type", "application/json"}],
-             receive_timeout: timeout
+             receive_timeout: timeout,
+             retry: false
            ) do
         {:ok, %{status: 200, body: body}} ->
           embedding = Map.get(body, "embedding")
@@ -184,7 +185,7 @@ defmodule Prismatic.Embeddings.Providers.Ollama do
   def health_check do
     config = get_config()
 
-    case Req.get("#{config.base_url}/api/tags", receive_timeout: 5_000) do
+    case Req.get("#{config.base_url}/api/tags", receive_timeout: 5_000, retry: false) do
       {:ok, %{status: 200, body: body}} ->
         models = Map.get(body, "models", [])
         model_names = Enum.map(models, & &1["name"])
@@ -223,7 +224,8 @@ defmodule Prismatic.Embeddings.Providers.Ollama do
     case Req.post(
            "#{config.base_url}/api/pull",
            json: %{name: config.model},
-           receive_timeout: 300_000
+           receive_timeout: 300_000,
+           retry: false
          ) do
       {:ok, %{status: 200}} ->
         Logger.info("[Ollama] Model #{config.model} pulled successfully")

@@ -295,7 +295,8 @@ defmodule Prismatic.Embeddings.Client do
              {"Authorization", "Bearer #{config.api_key}"},
              {"Content-Type", "application/json"}
            ],
-           receive_timeout: timeout
+           receive_timeout: timeout,
+           retry: false
          ) do
       {:ok, %{status: 200, body: body}} ->
         embedding = get_in(body, ["data", Access.at(0), "embedding"])
@@ -325,7 +326,8 @@ defmodule Prismatic.Embeddings.Client do
              {"Authorization", "Bearer #{config.api_key}"},
              {"Content-Type", "application/json"}
            ],
-           receive_timeout: timeout
+           receive_timeout: timeout,
+           retry: false
          ) do
       {:ok, %{status: 200, body: body}} ->
         embeddings =

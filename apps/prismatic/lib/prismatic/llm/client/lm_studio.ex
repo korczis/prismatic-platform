@@ -35,7 +35,7 @@ defmodule Prismatic.LLM.Client.LMStudio do
       "max_tokens" => max_tokens
     }
 
-    case Req.post("#{base_url()}/v1/chat/completions", json: body, receive_timeout: 120_000) do
+    case Req.post("#{base_url()}/v1/chat/completions", json: body, receive_timeout: 120_000, retry: false) do
       {:ok, %{status: 200, body: resp}} ->
         content = get_in(resp, ["choices", Access.at(0), "message", "content"]) || ""
         usage = Map.get(resp, "usage", %{})
@@ -70,7 +70,7 @@ defmodule Prismatic.LLM.Client.LMStudio do
   @doc "Check LM Studio health by querying the models endpoint."
   @spec health_check() :: :ok | {:error, term()}
   def health_check do
-    case Req.get("#{base_url()}/v1/models", receive_timeout: 5_000) do
+    case Req.get("#{base_url()}/v1/models", receive_timeout: 5_000, retry: false) do
       {:ok, %{status: 200}} -> :ok
       {:ok, %{status: status}} -> {:error, {:http_error, status}}
       {:error, reason} -> {:error, reason}
@@ -84,7 +84,7 @@ defmodule Prismatic.LLM.Client.LMStudio do
   @doc "List available LM Studio models."
   @spec list_models() :: {:ok, list(map())} | {:error, term()}
   def list_models do
-    case Req.get("#{base_url()}/v1/models", receive_timeout: 5_000) do
+    case Req.get("#{base_url()}/v1/models", receive_timeout: 5_000, retry: false) do
       {:ok, %{status: 200, body: %{"data" => models}}} ->
         formatted = Enum.map(models, fn m -> %{id: Map.get(m, "id", "unknown")} end)
         {:ok, formatted}
