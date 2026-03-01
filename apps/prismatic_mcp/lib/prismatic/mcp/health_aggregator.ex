@@ -25,6 +25,7 @@ defmodule Prismatic.MCP.HealthAggregator do
   @doc """
   Start the HealthAggregator GenServer.
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -32,6 +33,7 @@ defmodule Prismatic.MCP.HealthAggregator do
   @doc """
   Get the overall health overview of the entire MCP infrastructure.
   """
+  @spec get_health_overview() :: map()
   def get_health_overview do
     GenServer.call(__MODULE__, :get_health_overview)
   end
@@ -39,6 +41,7 @@ defmodule Prismatic.MCP.HealthAggregator do
   @doc """
   Check the health of a specific server.
   """
+  @spec check_server_health(term()) :: {:ok, map()} | {:error, term()}
   def check_server_health(server_name) do
     GenServer.call(__MODULE__, {:check_server_health, server_name})
   end
@@ -46,6 +49,7 @@ defmodule Prismatic.MCP.HealthAggregator do
   @doc """
   Force an immediate health check across all components.
   """
+  @spec force_health_check() :: map()
   def force_health_check do
     GenServer.call(__MODULE__, :force_health_check)
   end
@@ -53,6 +57,7 @@ defmodule Prismatic.MCP.HealthAggregator do
   @doc """
   Get health status with minimal overhead for monitoring.
   """
+  @spec get_health_status() :: map()
   def get_health_status do
     GenServer.call(__MODULE__, :get_health_status)
   end
