@@ -142,8 +142,8 @@ defmodule PrismaticOsintCore.Infrastructure.CircuitBreakerTest do
       CircuitBreaker.call(@service_name, fn -> {:error, :failure} end)
       CircuitBreaker.call(@service_name, fn -> {:error, :failure} end)
 
-      # Allow async state propagation
-      Process.sleep(50)
+      # Synchronize: GenServer.call forces processing of pending casts
+      assert {:ok, :open} = CircuitBreaker.status(@service_name)
 
       # Call with custom fallback
       result =

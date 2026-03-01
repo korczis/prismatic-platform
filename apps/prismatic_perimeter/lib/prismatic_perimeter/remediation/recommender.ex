@@ -369,10 +369,10 @@ defmodule PrismaticPerimeter.Remediation.Recommender do
     GenServer.call(__MODULE__, :status)
   end
 
-  @spec list_rules() :: [atom()]
+  @spec list_rules() :: [map()]
   def list_rules do
     @recommendation_templates
-    |> Map.keys()
+    |> Enum.map(fn {id, template} -> Map.put(template, :id, id) end)
   end
 
   @spec get_rule(atom()) :: {:ok, map()} | {:error, :not_found}

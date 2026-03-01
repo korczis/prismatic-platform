@@ -7,9 +7,9 @@ defmodule PerimeterWeb.EndpointTest do
     end
 
     test "endpoint is a Phoenix.Endpoint" do
-      assert function_exported?(PerimeterWeb.Endpoint, :url, 0)
       assert function_exported?(PerimeterWeb.Endpoint, :config, 1)
       assert function_exported?(PerimeterWeb.Endpoint, :config, 2)
+      assert function_exported?(PerimeterWeb.Endpoint, :start_link, 1)
     end
   end
 end

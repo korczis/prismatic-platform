@@ -123,12 +123,14 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.InstallerBehaviourTest do
     end
 
     test "install returns manual_required for missing pip tools" do
+      unique_name = "nonexistent_pip_tool_#{System.unique_integer([:positive])}"
+
       tool = %{
-        name: "fake_pip_tool",
+        name: unique_name,
         version: "latest",
-        binary_name: "fake_pip_tool",
+        binary_name: unique_name,
         install_method: :pip_install,
-        hint: "pip install fake_pip_tool"
+        hint: "pip install #{unique_name}"
       }
 
       result = Pip.install(tool, {:darwin, :amd64})

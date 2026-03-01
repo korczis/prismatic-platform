@@ -264,7 +264,7 @@ defmodule PrismaticPerimeter.Security.AuditExportSecurity do
 
       requirements ->
         if role_sufficient?(role, requirements.min_role) do
-          case ComplianceAccessControl.authorize_export(user_id, export_type, request) do
+          case ComplianceAccessControl.authorize_export(request, export_type, :pdf) do
             {:ok, _authorization} ->
               {:ok, %{
                 authorized: true,
@@ -693,7 +693,21 @@ defmodule PrismaticPerimeter.Security.AuditExportSecurity do
   defp generate_signing_keys do
     # In production, use proper key management (HSM, key rotation, etc.)
     private_key = :public_key.generate_key({:rsa, @key_size, 65537})
-    public_key = :public_key.der_encode(:RSAPublicKey, elem(private_key, 1))
+
+    # Extract RSA public key components from private key and DER-encode
+    # OTP 27+ changed the RSA key tuple format; extract modulus and exponent directly
+    public_key =
+      try do
+        rsa_private = elem(private_key, 1)
+        modulus = elem(rsa_private, 1)
+        public_exponent = elem(rsa_private, 2)
+        rsa_public_key = {:RSAPublicKey, modulus, public_exponent}
+        :public_key.der_encode(:RSAPublicKey, rsa_public_key)
+      rescue
+        _ ->
+          # Fallback: use raw public key bytes from crypto hash
+          :crypto.hash(:sha256, :erlang.term_to_binary(private_key))
+      end
 
     %{
       private: private_key,

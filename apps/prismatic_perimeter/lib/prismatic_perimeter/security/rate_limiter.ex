@@ -54,6 +54,15 @@ defmodule PrismaticPerimeter.Security.RateLimiter do
     refill_rate = limit / 60_000  # Convert to per-millisecond rate
     max_tokens = limit + burst
 
+    # Gracefully handle missing ETS table (e.g., in test environments)
+    if :ets.whereis(@table_name) == :undefined do
+      :ok
+    else
+      do_check(bucket_key, now, refill_rate, max_tokens, key)
+    end
+  end
+
+  defp do_check(bucket_key, now, refill_rate, max_tokens, key) do
     case :ets.lookup(@table_name, bucket_key) do
       [] ->
         # New bucket
@@ -96,6 +105,14 @@ defmodule PrismaticPerimeter.Security.RateLimiter do
   """
   @spec status(String.t()) :: {:ok, map()} | {:error, :not_found}
   def status(key) do
+    if :ets.whereis(@table_name) == :undefined do
+      {:error, :not_found}
+    else
+      do_status(key)
+    end
+  end
+
+  defp do_status(key) do
     bucket_key = hash_key(key)
 
     case :ets.lookup(@table_name, bucket_key) do
@@ -115,9 +132,12 @@ defmodule PrismaticPerimeter.Security.RateLimiter do
   """
   @spec reset(String.t()) :: :ok
   def reset(key) do
-    bucket_key = hash_key(key)
-    :ets.delete(@table_name, bucket_key)
-    Logger.info("Rate limit reset for key: #{inspect(key)}")
+    if :ets.whereis(@table_name) != :undefined do
+      bucket_key = hash_key(key)
+      :ets.delete(@table_name, bucket_key)
+      Logger.info("Rate limit reset for key: #{inspect(key)}")
+    end
+
     :ok
   end
 

@@ -6,6 +6,7 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
   setup do
     # Stop any existing store
     if GenServer.whereis(ToolRunStore), do: GenServer.stop(ToolRunStore)
+    Process.sleep(10)
 
     # Ensure TaskSupervisor is running (needed for async DB persistence)
     unless Process.whereis(PrismaticOsintCore.TaskSupervisor) do
@@ -13,10 +14,16 @@ defmodule PrismaticOsintCore.ToolRunStoreTest do
     end
 
     # Start fresh store for each test
-    {:ok, pid} = ToolRunStore.start_link([])
+    pid =
+      case ToolRunStore.start_link([]) do
+        {:ok, pid} -> pid
+        {:error, {:already_started, pid}} -> pid
+      end
 
     # Clean ETS table
-    :ets.delete_all_objects(:osint_runs)
+    if :ets.info(:osint_runs) != :undefined do
+      :ets.delete_all_objects(:osint_runs)
+    end
 
     on_exit(fn ->
       if Process.alive?(pid), do: GenServer.stop(pid)

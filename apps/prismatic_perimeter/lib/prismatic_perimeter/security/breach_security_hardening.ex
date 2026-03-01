@@ -42,7 +42,17 @@ defmodule PrismaticPerimeter.Security.BreachSecurityHardening do
     :input_validation_failed,
     :privacy_violation_detected,
     :unauthorized_access_attempt,
-    :data_encryption_applied
+    :data_encryption_applied,
+    :domain_validation_success,
+    :validation_error,
+    :secure_api_call_success,
+    :secure_api_call_failed,
+    :encryption_failed,
+    :data_decryption_success,
+    :decryption_integrity_failed,
+    :decryption_failed,
+    :privacy_compliance_applied,
+    :encrypted_request_initiated
   ]
 
   def start_link(opts \\ []) do
@@ -321,17 +331,30 @@ defmodule PrismaticPerimeter.Security.BreachSecurityHardening do
 
   defp anonymize_pii(data) do
     # Remove or hash personally identifiable information
+    # Support both atom and string keys
+    pii_keys = [:email, :phone, :address, "email", "phone", "address"]
+
     data
-    |> Map.drop(["email", "phone", "address"])
-    |> Map.update("username", nil, fn username ->
-      if username, do: hash_pii(username), else: nil
-    end)
+    |> Map.drop(pii_keys)
+    |> maybe_hash_field(:username)
+    |> maybe_hash_field("username")
+  end
+
+  defp maybe_hash_field(data, key) do
+    case Map.fetch(data, key) do
+      {:ok, val} when is_binary(val) -> Map.put(data, key, hash_pii(val))
+      _ -> data
+    end
   end
 
   defp apply_data_minimization(data, :strict) do
-    # Keep only essential fields for strict privacy
-    essential_fields = ["domain", "breach_count", "last_breach_date", "risk_level"]
-    Map.take(data, essential_fields)
+    # Keep only essential fields for strict privacy (both atom and string keys)
+    essential_atoms = [:domain, :breach_count, :last_breach_date, :risk_level,
+                       :breach_summary, :breaches, :dark_web_mentions,
+                       :risk_assessment, :timestamp]
+    essential_strings = ["domain", "breach_count", "last_breach_date", "risk_level"]
+
+    Map.take(data, essential_atoms ++ essential_strings)
   end
 
   defp apply_data_minimization(data, _) do
@@ -364,7 +387,7 @@ defmodule PrismaticPerimeter.Security.BreachSecurityHardening do
   end
 
   defp log_security_event(event_type, metadata) when event_type in @security_events do
-    Logger.info("Security Event", [
+    Logger.info("Security Event: #{event_type}", [
       event_type: event_type,
       timestamp: DateTime.utc_now(),
       metadata: metadata,

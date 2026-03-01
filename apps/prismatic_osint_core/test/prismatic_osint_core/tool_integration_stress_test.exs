@@ -19,6 +19,8 @@ defmodule PrismaticOsintCore.ToolIntegrationStressTest do
 
   alias PrismaticOsintCore.{ToolRegistry, ToolExecutor, ToolRunStore, RateLimiter}
 
+  # Requires full platform with all tools and infrastructure
+  @moduletag :requires_platform
   # 15 minutes for stress testing
   @moduletag timeout: 900_000
 

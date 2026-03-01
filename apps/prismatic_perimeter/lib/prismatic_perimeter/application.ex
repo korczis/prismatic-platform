@@ -116,9 +116,61 @@ defmodule PrismaticPerimeter.Application do
   """
   @spec health_check() :: {:ok, map()} | {:error, term()}
   def health_check do
-    # Delegate to the supervisor for comprehensive health check
     PrismaticPerimeter.Supervisor.health()
   end
+
+  @doc """
+  Returns a quick legacy-format health check.
+  """
+  @spec quick_health_check() :: {:ok, map()}
+  def quick_health_check do
+    service_names = [
+      :monitor_supervisor, :threat_intelligence, :compliance,
+      :risk_scorer, :exposure_analyzer, :cve_inference,
+      :breach_detector, :remediation_recommender, :audit_exporter
+    ]
+
+    services =
+      Enum.into(service_names, %{}, fn name ->
+        {name, check_service_health(name)}
+      end)
+
+    healthy = Enum.all?(Map.values(services), &(&1 == :healthy))
+
+    {:ok, %{
+      healthy: healthy,
+      services: services,
+      timestamp: DateTime.utc_now()
+    }}
+  end
+
+  defp check_service_health(service_name) do
+    process_name = service_to_process(service_name)
+
+    case Process.whereis(process_name) do
+      nil -> :down
+      pid -> if Process.alive?(pid), do: :healthy, else: :down
+    end
+  end
+
+  defp service_to_process(:monitor_supervisor), do: PrismaticPerimeter.AttackSurface.MonitorSupervisor
+  defp service_to_process(:threat_intelligence), do: PrismaticPerimeter.ThreatIntelligence.Aggregator
+  defp service_to_process(:compliance), do: PrismaticPerimeter.Compliance.Assessor
+  defp service_to_process(:risk_scorer), do: PrismaticPerimeter.Risk.UnifiedScorer
+  defp service_to_process(:exposure_analyzer), do: PrismaticPerimeter.Exposure.Analyzer
+  defp service_to_process(:cve_inference), do: PrismaticPerimeter.CVE.Inference
+  defp service_to_process(:breach_detector), do: PrismaticPerimeter.Breach.Detector
+  defp service_to_process(:remediation_recommender), do: PrismaticPerimeter.Remediation.Recommender
+  defp service_to_process(:audit_exporter), do: PrismaticPerimeter.Audit.Exporter
+
+  @doc "Delegates to PrismaticPerimeter.Supervisor.domain_status/1"
+  defdelegate domain_status(domain), to: PrismaticPerimeter.Supervisor
+
+  @doc "Delegates to PrismaticPerimeter.Supervisor.list_monitors/0"
+  defdelegate list_monitors(), to: PrismaticPerimeter.Supervisor
+
+  @doc "Delegates to PrismaticPerimeter.Supervisor.process_counts/0"
+  defdelegate process_counts(), to: PrismaticPerimeter.Supervisor
 
   defp sandbox_opts do
     Application.get_env(:prismatic_perimeter, :sandbox, [])

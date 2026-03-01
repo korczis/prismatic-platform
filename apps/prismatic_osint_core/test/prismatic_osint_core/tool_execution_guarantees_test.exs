@@ -20,6 +20,8 @@ defmodule PrismaticOsintCore.ToolExecutionGuaranteesTest do
 
   alias PrismaticOsintCore.{ToolRegistry, ToolExecutor, RateLimiter, ToolRunStore}
 
+  # Requires full platform with 127+ tools registered
+  @moduletag :requires_platform
   # 10 minutes for comprehensive testing
   @moduletag timeout: 600_000
 

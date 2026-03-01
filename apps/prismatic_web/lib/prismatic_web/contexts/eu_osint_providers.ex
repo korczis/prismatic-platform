@@ -17,8 +17,7 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
 
   require Logger
 
-  # Meilisearch configuration
-  @meilisearch_config Application.compile_env(:prismatic, :meilisearch)
+  # Meilisearch configuration (runtime, not compile-time)
   @index_name "eu_osint_providers"
 
   # EU Countries (27 member states)
@@ -899,8 +898,9 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
   # Meilisearch helper functions
 
   defp get_meilisearch_client do
-    host = Keyword.get(@meilisearch_config, :host) || "http://localhost:7700"
-    api_key = Keyword.get(@meilisearch_config, :api_key)
+    config = Application.get_env(:prismatic, :meilisearch, [])
+    host = Keyword.get(config, :host) || "http://localhost:7700"
+    api_key = Keyword.get(config, :api_key)
 
     client = %{
       host: String.trim_trailing(host, "/"),

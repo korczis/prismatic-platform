@@ -24,21 +24,24 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
 
   alias PrismaticOsintCore.{ToolRegistry, ToolExecutor, ToolRunStore, RateLimiter}
 
+  # Requires full platform with all tools and infrastructure
+  @moduletag :requires_platform
   # 20 minutes for comprehensive production validation
   @moduletag timeout: 1_200_000
 
   setup_all do
     # Production-grade setup with all systems
     services = [
-      {ToolRegistry, []},
-      {{Task.Supervisor, name: PrismaticOsintCore.TaskSupervisor}, []},
-      {ToolRunStore, []},
-      {RateLimiter, []}
+      {ToolRegistry, ToolRegistry},
+      {{Task.Supervisor, name: PrismaticOsintCore.TaskSupervisor},
+       PrismaticOsintCore.TaskSupervisor},
+      {ToolRunStore, ToolRunStore},
+      {RateLimiter, RateLimiter}
     ]
 
-    for {service, opts} <- services do
-      unless GenServer.whereis(service) do
-        start_supervised!({service, opts})
+    for {service_spec, service_name} <- services do
+      unless GenServer.whereis(service_name) do
+        start_supervised!(service_spec)
       end
     end
 

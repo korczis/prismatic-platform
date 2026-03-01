@@ -70,7 +70,9 @@ defmodule PrismaticOSINT do
 
   `{:ok, {module, config}}` on success, `{:error, :not_found}` if tool doesn't exist.
   """
-  @spec get_tool(String.t()) :: {:ok, {module(), map()}} | {:error, :not_found}
+  @spec get_tool(String.t() | nil) :: {:ok, {module(), map()}} | {:error, :not_found}
+  def get_tool(nil), do: {:error, :not_found}
+
   def get_tool(tool_slug) when is_binary(tool_slug) do
     ToolRegistry.get_tool(tool_slug)
   end
@@ -90,9 +92,11 @@ defmodule PrismaticOSINT do
   `{:ok, run}` with run details including ID for tracking progress.
   Subscribe to `"osint:run:{run_id}"` PubSub topic for real-time updates.
   """
-  @spec execute_tool(String.t(), String.t(), map(), keyword()) :: {:ok, map()} | {:error, term()}
+  @spec execute_tool(String.t(), String.t(), map() | nil, keyword()) ::
+          {:ok, map()} | {:error, term()}
   def execute_tool(tool_slug, query, params \\ %{}, opts \\ [])
       when is_binary(tool_slug) and is_binary(query) do
+    params = if is_map(params), do: params, else: %{}
     ToolExecutor.execute(tool_slug, query, params, opts)
   end
 
@@ -128,26 +132,51 @@ defmodule PrismaticOSINT do
 
   `{:ok, run}` with full run details, or `{:error, :not_found}` if run doesn't exist.
   """
-  @spec get_run(String.t()) :: {:ok, map()} | {:error, :not_found}
+  @spec get_run(String.t() | nil) :: {:ok, map()} | {:error, :not_found}
+  def get_run(nil), do: {:error, :not_found}
+
   def get_run(run_id) when is_binary(run_id) do
     ToolRunStore.get_run(run_id)
   end
 
   @doc """
-  List recent runs for a specific tool.
+  List recent runs with optional filters.
 
   ## Parameters
 
-  - `tool_slug` - The tool identifier
-  - `limit` - Maximum number of runs to return (default: 20)
+  - `opts` - Optional keyword list with filters:
+    - `:tool_slug` - Filter by tool slug
+    - `:user_id` - Filter by user ID
+    - `:status` - Filter by run status
+    - `:limit` - Maximum number of results (default: 100)
 
   ## Returns
 
   `{:ok, runs}` with list of recent runs, most recent first.
   """
-  @spec list_runs(String.t(), pos_integer()) :: {:ok, list()}
-  def list_runs(tool_slug, limit \\ 20) when is_binary(tool_slug) and is_integer(limit) do
-    ToolRunStore.list_runs(tool_slug: tool_slug, limit: limit)
+  @spec list_runs(keyword()) :: {:ok, list()}
+  def list_runs(opts \\ []) when is_list(opts) do
+    ToolRunStore.list_runs(opts)
+  end
+
+  @doc """
+  Get run history for a specific tool and user.
+
+  ## Parameters
+
+  - `tool_slug` - The tool identifier
+  - `user_id` - The user identifier
+  - `opts` - Optional keyword list with:
+    - `:limit` - Maximum number of results (default: 20)
+
+  ## Returns
+
+  `{:ok, runs}` with list of runs for the tool/user combination.
+  """
+  @spec get_tool_history(String.t(), String.t(), keyword()) :: {:ok, list()}
+  def get_tool_history(tool_slug, user_id, opts \\ [])
+      when is_binary(tool_slug) and is_binary(user_id) do
+    ToolRunStore.get_history(tool_slug, user_id, opts)
   end
 
   @doc """

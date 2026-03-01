@@ -14,6 +14,7 @@ defmodule PrismaticOsintCore.ToolPerformanceTest do
   alias PrismaticOsintCore.{ToolRegistry, ToolExecutor, ToolRunStore}
 
   @moduletag :performance
+  @moduletag :requires_platform
 
   setup_all do
     # Start required processes

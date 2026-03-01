@@ -4,6 +4,11 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
   alias PrismaticOsintCore.{ToolExecutor, ToolRunStore, ToolRegistry}
 
   setup do
+    # Ensure PubSub is running (required for event streaming tests)
+    unless Process.whereis(PrismaticOsintCore.PubSub) do
+      start_supervised!({Phoenix.PubSub, name: PrismaticOsintCore.PubSub})
+    end
+
     # Ensure required processes are running (skip if already started by application)
     unless Process.whereis(PrismaticOsintCore.TaskSupervisor) do
       start_supervised!({Task.Supervisor, name: PrismaticOsintCore.TaskSupervisor})
@@ -18,9 +23,7 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
     end
 
     # Subscribe to global PubSub topic for testing
-    if Process.whereis(PrismaticOsintCore.PubSub) do
-      Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "osint:execution")
-    end
+    Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "osint:execution")
 
     # Clean ETS tables
     if :ets.info(:osint_tools) != :undefined, do: :ets.delete_all_objects(:osint_tools)

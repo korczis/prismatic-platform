@@ -8,6 +8,9 @@ defmodule PrismaticOsintCore.ToolContractTest do
 
   use ExUnit.Case, async: false
 
+  # Requires full OSINT source compilation (127+ tools registered)
+  @moduletag :requires_platform
+
   alias PrismaticOsintCore.{ToolRegistry, ToolExecutor}
 
   setup_all do

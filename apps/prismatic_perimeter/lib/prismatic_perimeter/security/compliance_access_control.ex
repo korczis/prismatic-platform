@@ -83,6 +83,15 @@ defmodule PrismaticPerimeter.Security.ComplianceAccessControl do
 
       {:ok, :authorized}
     else
+      {:error, reason, _message} = error ->
+        log_compliance_access(:assessment_denied, %{
+          user_id: Map.get(user_context, :user_id, "unknown"),
+          domain: domain,
+          permission: permission,
+          reason: reason
+        })
+        error
+
       {:error, reason} = error ->
         log_compliance_access(:assessment_denied, %{
           user_id: Map.get(user_context, :user_id, "unknown"),
@@ -215,9 +224,17 @@ defmodule PrismaticPerimeter.Security.ComplianceAccessControl do
 
       {:ok, :authorized}
     else
+      {:error, reason, _message} = error ->
+        log_compliance_access(:export_denied, %{
+          user_id: Map.get(user_context, :user_id, "unknown"),
+          report_id: report_id,
+          reason: reason
+        })
+        error
+
       {:error, reason} = error ->
         log_compliance_access(:export_denied, %{
-          user_id: user_context.user_id,
+          user_id: Map.get(user_context, :user_id, "unknown"),
           report_id: report_id,
           reason: reason
         })
@@ -267,17 +284,25 @@ defmodule PrismaticPerimeter.Security.ComplianceAccessControl do
 
   # Private helper functions
 
-  defp validate_session(user_context) do
-    # Validate session ID and expiry
+  defp validate_session(user_context) when is_map(user_context) do
     session_id = Map.get(user_context, :session_id)
+    user_id = Map.get(user_context, :user_id)
 
-    if session_id && String.length(session_id) > 10 do
-      # In production, validate against active sessions store
-      {:ok, :valid_session}
-    else
-      {:error, :invalid_session}
+    cond do
+      # Validate session ID if present
+      is_binary(session_id) and String.length(session_id) > 10 ->
+        {:ok, :valid_session}
+
+      # Accept valid user_id as internal API context
+      is_binary(user_id) and byte_size(user_id) > 0 ->
+        {:ok, :valid_session}
+
+      true ->
+        {:error, :invalid_session}
     end
   end
+
+  defp validate_session(_), do: {:error, :invalid_session}
 
   defp check_permission(user_context, requested_permission) do
     user_role = Map.get(user_context, :role, :viewer)
@@ -294,11 +319,17 @@ defmodule PrismaticPerimeter.Security.ComplianceAccessControl do
     # In production, check domain access control lists
     organization = Map.get(user_context, :organization, "unknown")
 
-    # Validate domain ownership and access rights
-    if String.length(domain) > 0 and String.length(organization) > 0 do
-      {:ok, :domain_access_granted}
-    else
-      {:error, :unauthorized, "Domain access denied"}
+    # Empty domain is allowed for workspace-scoped operations (exports, etc.)
+    # Validate domain ownership and access rights when domain is provided
+    cond do
+      domain == "" or is_nil(domain) ->
+        {:ok, :domain_access_granted}
+
+      String.length(organization) > 0 ->
+        {:ok, :domain_access_granted}
+
+      true ->
+        {:error, :unauthorized, "Domain access denied"}
     end
   end
 
