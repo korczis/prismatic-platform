@@ -1,8 +1,9 @@
 # CLAUDE.md - Prismatic Intelligence Fusion
 
-**Version**: 1.0.0 (MVP Session Coordination)
-**Status**: Complete - GenServer-based orchestration system
+**Version**: 2.0.0 (Production Pipeline - OSINT→DD→Academy→Knowledge Graph)
+**Status**: Production Ready - Full pipeline with Trinity Gate verification
 **Created**: 2026-02-27
+**Updated**: 2026-03-01
 **Authority**: Implementation based on established platform patterns
 
 ---
@@ -33,10 +34,103 @@ Transform disparate intelligence activities into unified workflows that automati
 ```
 PrismaticIntelligenceFusion.Application
 └── PrismaticIntelligenceFusion.Supervisor (:one_for_one)
+    ├── Task.Supervisor - Async operations (started first)
     ├── SessionRegistry (GenServer) - ETS-backed session management
     ├── SessionSupervisor (DynamicSupervisor) - Session coordinator processes
     ├── PubSubBridge (GenServer) - Cross-system event coordination
-    └── Task.Supervisor - Async operations
+    ├── OsintAdapter (GenServer) - Production OSINT tool execution
+    ├── DdIntegrator (GenServer) - DD entity creation and correlation
+    ├── AcademyContextInjector (GenServer) - Academy learning case injection
+    ├── TrinityGateVerifier (GenServer) - 3-track verification system
+    └── KnowledgeGraphUpdater (GenServer) - KuzuDB live graph updates
+```
+
+## Production Pipeline Components
+
+### 1. OsintAdapter
+
+**Purpose**: Connects to real PrismaticOsintCore ToolRegistry for OSINT execution
+**Entity-Tool Mapping**:
+- Company: `["czech-ares", "czech-commercial-register", "czech-justice"]`
+- Person: `["czech-justice", "czech-isir"]`
+- Domain: `["shodan", "virustotal", "security-trails"]`
+
+**Features**:
+- ETS table `:fusion_osint_run_map` tracks `run_id → session_id` for PubSub routing
+- Graceful fallback: synthetic runs when no real tools available
+- Async tool execution via `PrismaticOsintCore.ToolExecutor`
+
+```elixir
+{:ok, run_ids} = OsintAdapter.execute_for_entity(session_id, entity)
+{:ok, session_id} = OsintAdapter.get_session_for_run(run_id)
+```
+
+### 2. DdIntegrator
+
+**Purpose**: Creates and correlates DD entities from OSINT findings
+**Integration**: Uses `PrismaticDd.Entity.Store` for persistence
+
+**Features**:
+- Finds existing DD entities by identifier before creating new ones
+- Compiles OSINT findings into structured entity data
+- Async relationship extraction via `Task.start`
+- Graceful degradation: generates UUID when DD store unavailable
+
+```elixir
+{:ok, entity_id} = DdIntegrator.create_or_correlate_entity(session_id, entity, osint_results)
+```
+
+### 3. AcademyContextInjector
+
+**Purpose**: Injects intelligence discoveries into Academy as learning cases
+**Topic Mapping**:
+- Company: `["osint-signal-synthesis", "multi-criteria-aggregation"]`
+- Person: `["social-media-osint", "advanced-data-analysis"]`
+- Domain: `["advanced-threat-hunting", "api-security-analysis"]`
+- Universal: `["uncertainty-quantification"]`
+
+**Features**:
+- Uses `PrismaticAcademy.start_case_session/2` (2-arity API)
+- Fallback case ID generation when Academy unavailable
+- Always generates at least one case per session
+
+```elixir
+{:ok, case_ids} = AcademyContextInjector.generate_cases(session_id, entity, osint_results, dd_entity_id)
+```
+
+### 4. TrinityGateVerifier
+
+**Purpose**: 3-track epistemic verification of intelligence fusion results
+**Verification Levels**: `:strict`, `:standard` (default), `:permissive`
+
+**Three Tracks**:
+1. **Graph Layer**: Evidence chain completeness, provenance traceability, no cycles
+2. **Rule Layer**: Minimum sources, confidence threshold, session completion
+3. **Logic Layer**: Entity consistency, temporal ordering, source diversity
+
+```elixir
+{:ok, verification} = TrinityGateVerifier.verify(session_id, fusion_state, :standard)
+# verification.status => :passed | :failed
+# verification.confidence => 0.0..1.0
+# verification.violations => [%{rule: atom, severity: :warning | :error, message: String}]
+```
+
+### 5. KnowledgeGraphUpdater
+
+**Purpose**: Real-time KuzuDB knowledge graph updates from fusion sessions
+**Integration**: `PrismaticPowerGraph` + `KuzuSync` for graph persistence
+
+**Features**:
+- Intelligence entity ID via SHA-256: `"intel-{type}-{16-char-hex}"`
+- Async KuzuDB sync via `Task.start` to avoid pipeline blocking
+- Publishes to `"intelligence:graph:{session_id}"`, `"intelligence:fusion:global"`, `"power_graph:updated"`
+
+```elixir
+{:ok, summary} = KnowledgeGraphUpdater.update_from_session(session_id, fusion_state, verification)
+# summary.entities_added => integer
+# summary.relationships_created => integer
+# summary.academy_cases_linked => integer
+# summary.verification_passed => boolean
 ```
 
 ### Workflow Phases

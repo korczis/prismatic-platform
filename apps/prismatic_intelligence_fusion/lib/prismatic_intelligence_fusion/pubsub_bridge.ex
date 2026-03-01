@@ -70,12 +70,15 @@ defmodule PrismaticIntelligenceFusion.PubSubBridge do
   @spec publish_session_event(String.t(), tuple()) :: :ok
   def publish_session_event(session_id, event) do
     topic = "intelligence:fusion:#{session_id}"
-    Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, topic, event)
 
-    # Also publish to global fusion topic for system monitoring
-    Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, "intelligence:fusion:global", event)
+    try do
+      Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, topic, event)
+      Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, "intelligence:fusion:global", event)
+      Logger.debug("Published session event: #{inspect(event)} to #{topic}")
+    rescue
+      _ -> Logger.debug("PubSub unavailable, skipping publish to #{topic}")
+    end
 
-    Logger.debug("Published session event: #{inspect(event)} to #{topic}")
     :ok
   end
 
@@ -92,8 +95,13 @@ defmodule PrismaticIntelligenceFusion.PubSubBridge do
   """
   @spec publish_global_event(tuple()) :: :ok
   def publish_global_event(event) do
-    Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, "intelligence:fusion:global", event)
-    Logger.debug("Published global fusion event: #{inspect(event)}")
+    try do
+      Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, "intelligence:fusion:global", event)
+      Logger.debug("Published global fusion event: #{inspect(event)}")
+    rescue
+      _ -> Logger.debug("PubSub unavailable, skipping global publish")
+    end
+
     :ok
   end
 
