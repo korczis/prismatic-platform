@@ -32,6 +32,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
         params: params,
         receive_timeout: timeout,
         retry: :transient,
+        retry_log_level: :debug,
         max_retries: retry_attempts,
         retry_delay: fn attempt ->
           (@default_retry_delay * :math.pow(2, attempt - 1)) |> trunc()
@@ -80,6 +81,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
         json: body,
         receive_timeout: timeout,
         retry: :transient,
+        retry_log_level: :debug,
         max_retries: retry_attempts,
         retry_delay: fn attempt ->
           (@default_retry_delay * :math.pow(2, attempt - 1)) |> trunc()

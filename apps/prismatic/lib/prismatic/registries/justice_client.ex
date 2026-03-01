@@ -153,6 +153,7 @@ defmodule Prismatic.Registries.JusticeClient do
       ],
       receive_timeout: 45_000,
       retry: :transient,
+      retry_log_level: :debug,
       max_retries: 2
     ]
 
@@ -262,6 +263,7 @@ defmodule Prismatic.Registries.JusticeClient do
       ],
       receive_timeout: 30_000,
       retry: :transient,
+      retry_log_level: :debug,
       max_retries: 2
     ]
 

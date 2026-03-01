@@ -194,6 +194,7 @@ defmodule Hawkeye.Billing.DodoClient do
       headers: headers,
       json: body,
       retry: :transient,
+      retry_log_level: :debug,
       retry_delay: 1000,
       max_retries: 3
     ]

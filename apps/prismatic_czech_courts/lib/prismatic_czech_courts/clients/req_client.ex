@@ -69,6 +69,7 @@ defmodule PrismaticCzechCourts.Clients.ReqClient do
         headers: default_headers() ++ headers,
         receive_timeout: timeout,
         retry: :transient,
+        retry_log_level: :debug,
         max_retries: max_retries,
         retry_delay: fn attempt -> (retry_delay * :math.pow(2, attempt - 1)) |> trunc() end
       )
@@ -129,6 +130,7 @@ defmodule PrismaticCzechCourts.Clients.ReqClient do
         headers: default_headers() ++ headers,
         receive_timeout: timeout,
         retry: :transient,
+        retry_log_level: :debug,
         max_retries: max_retries,
         retry_delay: fn attempt -> (retry_delay * :math.pow(2, attempt - 1)) |> trunc() end
       )

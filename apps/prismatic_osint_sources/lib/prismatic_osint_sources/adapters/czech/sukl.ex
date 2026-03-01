@@ -325,6 +325,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Sukl do
           ],
           receive_timeout: 30_000,
           retry: :transient,
+          retry_log_level: :debug,
           max_retries: 3
         ]
 

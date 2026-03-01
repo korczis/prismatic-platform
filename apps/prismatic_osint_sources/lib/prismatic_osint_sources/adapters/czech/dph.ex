@@ -277,6 +277,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Dph do
           ],
           receive_timeout: @timeout,
           retry: :transient,
+          retry_log_level: :debug,
           max_retries: 3
         ]
 

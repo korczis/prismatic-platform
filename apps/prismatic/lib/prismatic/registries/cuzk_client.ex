@@ -195,6 +195,7 @@ defmodule Prismatic.Registries.CuzkClient do
       ],
       receive_timeout: 45_000,
       retry: :transient,
+      retry_log_level: :debug,
       max_retries: 3,
       # Follow redirects for login/session management
       redirect: true

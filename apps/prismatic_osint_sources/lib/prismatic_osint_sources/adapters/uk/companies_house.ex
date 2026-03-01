@@ -614,6 +614,7 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
       ],
       receive_timeout: timeout(),
       retry: :transient,
+      retry_log_level: :debug,
       max_retries: 3
     ]
 

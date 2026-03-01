@@ -520,6 +520,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Podnikatel do
       body: body,
       receive_timeout: timeout,
       retry: :transient,
+      retry_log_level: :debug,
       max_retries: 2
     ]
 
@@ -702,6 +703,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Podnikatel do
       ],
       receive_timeout: timeout,
       retry: :transient,
+      retry_log_level: :debug,
       max_retries: 2
     ]
 
@@ -786,6 +788,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Podnikatel do
       ],
       receive_timeout: timeout,
       retry: :transient,
+      retry_log_level: :debug,
       max_retries: 3
     ]
 

@@ -249,6 +249,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
       ],
       receive_timeout: 30_000,
       retry: :transient,
+      retry_log_level: :debug,
       max_retries: 2
     ]
 
@@ -404,6 +405,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
       ],
       receive_timeout: 15_000,
       retry: :transient,
+      retry_log_level: :debug,
       max_retries: 2
     ]
 
