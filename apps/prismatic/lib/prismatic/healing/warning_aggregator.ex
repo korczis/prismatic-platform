@@ -175,7 +175,7 @@ defmodule Prismatic.Healing.WarningAggregator do
 
   @impl GenServer
   def handle_cast({:force_trigger_healing, category, reason}, state) do
-    Logger.warning("[WarningAggregator] Force triggering self-healing for #{category}: #{reason}")
+    Logger.debug("[WarningAggregator] Force triggering self-healing for #{category}: #{reason}")
     trigger_self_healing(category, reason, [])
     {:noreply, state}
   end
@@ -316,7 +316,7 @@ defmodule Prismatic.Healing.WarningAggregator do
   defp trigger_self_healing(category, reason, context_warnings) do
     # ALPINE MODE FIX #2: Skip self-healing in Perimeter standalone mode
     if System.get_env("PRISMATIC_PRODUCT") == "perimeter" do
-      Logger.info(
+      Logger.debug(
         "[WarningAggregator] Skipping self-healing in Perimeter mode (category: #{category}, reason: #{reason})"
       )
 
@@ -336,7 +336,7 @@ defmodule Prismatic.Healing.WarningAggregator do
             })
           rescue
             UndefinedFunctionError ->
-              Logger.info(
+              Logger.debug(
                 "[WarningAggregator] CompileIngest.trigger_healing/2 not available - using fallback"
               )
 
@@ -370,13 +370,13 @@ defmodule Prismatic.Healing.WarningAggregator do
         })
       rescue
         UndefinedFunctionError ->
-          Logger.info("[WarningAggregator] Health.update_component_status/3 not available")
+          Logger.debug("[WarningAggregator] Health.update_component_status/3 not available")
       end
     end
   end
 
   defp trigger_performance_healing(warnings, reason) do
-    Logger.info("[WarningAggregator] Triggering performance healing: #{reason}")
+    Logger.debug("[WarningAggregator] Triggering performance healing: #{reason}")
 
     # Analyze performance warnings for specific actions
     performance_actions = analyze_performance_warnings(warnings)
@@ -386,7 +386,7 @@ defmodule Prismatic.Healing.WarningAggregator do
       case action do
         :memory_cleanup ->
           :erlang.garbage_collect()
-          Logger.info("[SelfHealing] Executed memory cleanup")
+          Logger.debug("[SelfHealing] Executed memory cleanup")
 
         :process_audit ->
           process_count = length(Process.list())
@@ -396,7 +396,7 @@ defmodule Prismatic.Healing.WarningAggregator do
           end
 
         _ ->
-          Logger.info("[SelfHealing] Performance action: #{action}")
+          Logger.debug("[SelfHealing] Performance action: #{action}")
       end
     end)
   end
@@ -441,7 +441,7 @@ defmodule Prismatic.Healing.WarningAggregator do
   end
 
   defp trigger_database_healing(warnings, reason) do
-    Logger.warning("[WarningAggregator] Triggering database healing: #{reason}")
+    Logger.debug("[WarningAggregator] Triggering database healing: #{reason}")
 
     # Database-specific healing actions
     db_actions = analyze_database_warnings(warnings)
@@ -450,13 +450,13 @@ defmodule Prismatic.Healing.WarningAggregator do
       case action do
         :connection_pool_restart ->
           # Would restart connection pools if implemented
-          Logger.info("[SelfHealing] Database connection pool restart requested")
+          Logger.debug("[SelfHealing] Database connection pool restart requested")
 
         :query_optimization ->
-          Logger.info("[SelfHealing] Database query optimization triggered")
+          Logger.debug("[SelfHealing] Database query optimization triggered")
 
         _ ->
-          Logger.info("[SelfHealing] Database action: #{action}")
+          Logger.debug("[SelfHealing] Database action: #{action}")
       end
     end)
   end
@@ -561,8 +561,8 @@ defmodule Prismatic.Healing.WarningAggregator do
   end
 
   defp execute_compile_healing_fallback(warnings, reason) do
-    Logger.info("[WarningAggregator] Executing fallback compile healing: #{reason}")
-    Logger.info("[WarningAggregator] Processing #{length(warnings)} compile warnings")
+    Logger.debug("[WarningAggregator] Executing fallback compile healing: #{reason}")
+    Logger.debug("[WarningAggregator] Processing #{length(warnings)} compile warnings")
 
     # Basic compile healing actions
     compile_actions = [
@@ -574,22 +574,22 @@ defmodule Prismatic.Healing.WarningAggregator do
     Enum.each(compile_actions, fn action ->
       case action do
         :clear_compilation_cache ->
-          Logger.info("[SelfHealing] Clearing compilation cache")
+          Logger.debug("[SelfHealing] Clearing compilation cache")
 
         # Could implement cache clearing here
 
         :restart_compilation_processes ->
-          Logger.info("[SelfHealing] Restarting compilation processes")
+          Logger.debug("[SelfHealing] Restarting compilation processes")
 
         # Could implement process restart here
 
         :check_dependency_issues ->
-          Logger.info("[SelfHealing] Checking dependency issues")
+          Logger.debug("[SelfHealing] Checking dependency issues")
 
         # Could implement dependency checks here
 
         _ ->
-          Logger.info("[SelfHealing] Compile healing action: #{action}")
+          Logger.debug("[SelfHealing] Compile healing action: #{action}")
       end
     end)
   end
