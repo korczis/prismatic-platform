@@ -153,7 +153,7 @@ defmodule PrismaticApi.Security.APIShield do
   """
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
-    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+    GenServer.start_link(__MODULE__, {:server, opts}, name: __MODULE__)
   end
 
   @doc """
@@ -171,6 +171,39 @@ defmodule PrismaticApi.Security.APIShield do
          :safe <- analyze_headers(conn.req_headers) do
       :safe
     end
+  end
+
+  @doc """
+  Plug initialization.
+  """
+  def init(opts) when is_list(opts), do: opts
+
+  @impl true
+  def init({:server, opts}) do
+    # Create ETS tables
+    :ets.new(@blocked_ips_table, [:set, :named_table, :public])
+    :ets.new(@threat_log_table, [:set, :named_table, :public])
+
+    config = %{
+      mode: Keyword.get(opts, :mode, :block),
+      max_request_size: Keyword.get(opts, :max_request_size, 10_000_000),
+      max_parameter_length: Keyword.get(opts, :max_parameter_length, 10_000),
+      blocked_ips: MapSet.new(Keyword.get(opts, :blocked_ips, [])),
+      whitelist_ips: MapSet.new(Keyword.get(opts, :whitelist_ips, ["127.0.0.1"])),
+      custom_rules: Keyword.get(opts, :custom_rules, [])
+    }
+
+    # Schedule cleanup
+    schedule_cleanup()
+
+    {:ok, config}
+  end
+
+  @doc """
+  Plug call function for integration with Phoenix router.
+  """
+  def call(conn, _opts) do
+    protect(conn)
   end
 
   @doc """
@@ -306,27 +339,6 @@ defmodule PrismaticApi.Security.APIShield do
   def sanitize(input), do: input
 
   # Server Callbacks
-
-  @impl true
-  def init(opts) do
-    # Create ETS tables
-    :ets.new(@blocked_ips_table, [:set, :named_table, :public])
-    :ets.new(@threat_log_table, [:set, :named_table, :public])
-
-    config = %{
-      mode: Keyword.get(opts, :mode, :block),
-      max_request_size: Keyword.get(opts, :max_request_size, 10_000_000),
-      max_parameter_length: Keyword.get(opts, :max_parameter_length, 10_000),
-      blocked_ips: MapSet.new(Keyword.get(opts, :blocked_ips, [])),
-      whitelist_ips: MapSet.new(Keyword.get(opts, :whitelist_ips, ["127.0.0.1"])),
-      custom_rules: Keyword.get(opts, :custom_rules, [])
-    }
-
-    # Schedule cleanup
-    schedule_cleanup()
-
-    {:ok, config}
-  end
 
   @impl true
   def handle_call(:get_config, _from, config) do

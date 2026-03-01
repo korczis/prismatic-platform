@@ -26,7 +26,8 @@ defmodule PrismaticIntelligenceFusion.Application do
     DdIntegrator,
     AcademyContextInjector,
     TrinityGateVerifier,
-    KnowledgeGraphUpdater
+    KnowledgeGraphUpdater,
+    ProductionHealthMonitor
   }
 
   require Logger
@@ -62,13 +63,18 @@ defmodule PrismaticIntelligenceFusion.Application do
       {TrinityGateVerifier, []},
 
       # Knowledge graph updater: real-time KuzuDB updates for all fusion results
-      {KnowledgeGraphUpdater, []}
+      {KnowledgeGraphUpdater, []},
+
+      # Production health monitor: comprehensive monitoring and alerting for the fusion pipeline
+      {ProductionHealthMonitor, []}
     ]
 
     opts = [strategy: :one_for_one, name: PrismaticIntelligenceFusion.Supervisor]
 
     case Supervisor.start_link(children, opts) do
       {:ok, pid} ->
+        # Setup telemetry and attach handlers
+        PrismaticIntelligenceFusion.Telemetry.attach_handlers()
         Logger.info("PrismaticIntelligenceFusion Production Pipeline started successfully")
         {:ok, pid}
 
@@ -81,6 +87,8 @@ defmodule PrismaticIntelligenceFusion.Application do
   @impl true
   def stop(_state) do
     Logger.info("Stopping PrismaticIntelligenceFusion Production Pipeline")
+    # Detach telemetry handlers
+    PrismaticIntelligenceFusion.Telemetry.detach_handlers()
     :ok
   end
 end

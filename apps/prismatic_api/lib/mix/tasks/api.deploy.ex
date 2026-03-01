@@ -116,7 +116,7 @@ defmodule Mix.Tasks.Api.Deploy do
     end
   end
 
-  defp validate_required_secrets(env, verbose) do
+  defp validate_required_secrets(_env, verbose) do
     Mix.shell().info("🔐 Validating secrets and API keys...")
 
     secret_checks = [

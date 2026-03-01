@@ -147,7 +147,7 @@ primary_region = 'fra'
   [[http_service.checks]]
     interval = '15s'
     timeout = '5s'
-    grace_period = '180s'
+    grace_period = '60s'
     method = 'GET'
     path = '/health/live'
     protocol = 'http'
@@ -157,10 +157,39 @@ primary_region = 'fra'
   [[http_service.checks]]
     interval = '30s'
     timeout = '10s'
-    grace_period = '120s'
+    grace_period = '60s'
     method = 'GET'
     path = '/health/ready'
     protocol = 'http'
+
+# =============================================================================
+# API Gateway Service Configuration
+# =============================================================================
+[[services]]
+  protocol = "tcp"
+  internal_port = 4004
+  processes = ['app']
+
+  [[services.ports]]
+    port = 4004
+    handlers = ["tls", "http"]
+
+  [services.concurrency]
+    type = "connections"
+    hard_limit = 1000
+    soft_limit = 800
+
+  # API-specific health checks
+  [[services.tcp_checks]]
+    interval = "10s"
+    timeout = "2s"
+
+  [[services.http_checks]]
+    interval = "30s"
+    timeout = "10s"
+    method = "GET"
+    path = "/api/v1/health"
+    headers = {}
 
 # =============================================================================
 # Process Groups Configuration

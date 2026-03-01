@@ -850,4 +850,23 @@ defmodule AiDrift.CalibratorTest do
       assert is_number(quality.refinement)
     end
   end
+
+  defp build_test_enterprise_calibrator do
+    {:ok, cost_model} = CostModelEngine.create(%{
+      business_impact: %{
+        cost_fn: 1000.0,
+        cost_fp: 100.0
+      },
+      framework: :sox
+    })
+
+    {:ok, calibrator} = Calibrator.create_enterprise(%{
+      method: :platt,
+      cost_model_engine: cost_model
+    })
+
+    {scores, labels} = GoldenData.training_data()
+    {:ok, trained} = Calibrator.train_enterprise(calibrator, scores, labels)
+    trained
+  end
 end

@@ -391,7 +391,7 @@ defmodule PrismaticApi.Security.ApiKeyManager do
     |> Enum.map(&format_key_for_listing/1)
   end
 
-  defp do_get_usage_stats(key, opts) do
+  defp do_get_usage_stats(key, _opts) do
     # This would typically query a separate usage analytics table
     # For now, return basic stats from the API key record
     key_hash = hash_key(key)
@@ -471,7 +471,7 @@ defmodule PrismaticApi.Security.ApiKeyManager do
     end
   end
 
-  defp check_rate_limits(key_info, ip) do
+  defp check_rate_limits(_key_info, _ip) do
     # Rate limiting would be implemented here
     # For now, just return :ok
     # In production, this would check Redis counters or similar

@@ -544,3 +544,6 @@ config :telemetry_poller,
   ],
   # 15 seconds for production (reduced CPU overhead vs 10s)
   period: 15_000
+
+# Intelligence Fusion Production Configuration
+import_config "intelligence_fusion_prod.exs"

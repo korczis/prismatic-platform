@@ -783,6 +783,18 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @spec get_investigation_metrics() :: {:ok, term()} | {:error, term()}
   def get_investigation_metrics do
     Investigations.get_investigation_metrics()
+  rescue
+    e ->
+      Logger.warning("[OsintPersistent] Failed to get investigation metrics: #{inspect(e)}")
+
+      {:ok,
+       %{
+         total: 0,
+         active: 0,
+         completed: 0,
+         failed: 0,
+         success_rate: 0.0
+       }}
   end
 
   @doc """

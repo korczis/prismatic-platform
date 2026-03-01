@@ -87,7 +87,7 @@ defmodule AiDrift.HrDecisionMonitor.BiasDetector do
     }
   end
 
-  defp apply_bias_detection_method(:statistical_parity, decision_type, decision_data, protected_attributes) do
+  def apply_bias_detection_method(:statistical_parity, decision_type, decision_data, protected_attributes) do
     # Statistical parity: P(positive outcome | protected group) should be similar across groups
     # For hiring: P(hired | gender=F) ≈ P(hired | gender=M)
 
@@ -134,7 +134,7 @@ defmodule AiDrift.HrDecisionMonitor.BiasDetector do
     }
   end
 
-  defp apply_bias_detection_method(:equalized_odds, decision_type, decision_data, protected_attributes) do
+  def apply_bias_detection_method(:equalized_odds, decision_type, decision_data, protected_attributes) do
     # Equalized odds: P(predicted positive | actual positive, group) should be equal across groups
     # More complex - requires ground truth labels which we may not have for individual decisions
 
@@ -171,7 +171,7 @@ defmodule AiDrift.HrDecisionMonitor.BiasDetector do
     }
   end
 
-  defp apply_bias_detection_method(:demographic_parity, decision_type, decision_data, protected_attributes) do
+  def apply_bias_detection_method(:demographic_parity, decision_type, decision_data, protected_attributes) do
     # Demographic parity: outcomes should be independent of protected attributes
     # Similar to statistical parity but focuses on maintaining proportional representation
 
@@ -209,7 +209,7 @@ defmodule AiDrift.HrDecisionMonitor.BiasDetector do
     }
   end
 
-  defp apply_bias_detection_method(:individual_fairness, decision_type, decision_data, protected_attributes) do
+  def apply_bias_detection_method(:individual_fairness, decision_type, decision_data, protected_attributes) do
     # Individual fairness: similar individuals should receive similar treatment
     # Find similar individuals and compare their outcomes
 
@@ -237,7 +237,7 @@ defmodule AiDrift.HrDecisionMonitor.BiasDetector do
     end
   end
 
-  defp apply_bias_detection_method(:intersectional_analysis, decision_type, decision_data, protected_attributes) do
+  def apply_bias_detection_method(:intersectional_analysis, decision_type, decision_data, protected_attributes) do
     # Intersectional bias: analyze combinations of protected attributes
     # E.g., bias against women of color specifically
 

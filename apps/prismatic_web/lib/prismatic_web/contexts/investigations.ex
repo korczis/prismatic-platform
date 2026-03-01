@@ -34,39 +34,55 @@ defmodule PrismaticWeb.Contexts.Investigations do
     |> apply_sorting(Keyword.get(opts, :sort_by, :inserted_at))
     |> apply_pagination(Keyword.get(opts, :limit), Keyword.get(opts, :offset))
     |> Repo.all()
+  rescue
+    e in [Postgrex.Error, DBConnection.ConnectionError] ->
+      Logger.warning("Failed to list investigations: #{Exception.message(e)}")
+      []
   end
 
   @doc """
   Gets a single investigation by ID.
   Returns nil if the investigation is not found.
   """
-  @spec get_investigation(term()) :: {:ok, term()} | {:error, term()}
+  @spec get_investigation(term()) :: term()
   def get_investigation(id) when is_binary(id) do
     Investigation
     |> where([i], i.id == ^id and is_nil(i.deleted_at))
     |> Repo.one()
+  rescue
+    e in [Postgrex.Error, DBConnection.ConnectionError] ->
+      Logger.warning("Failed to get investigation #{id}: #{Exception.message(e)}")
+      nil
   end
 
   @doc """
   Gets a single investigation by investigation_id (external UUID).
   Returns nil if the investigation is not found.
   """
-  @spec get_investigation_by_investigation_id(term()) :: {:ok, term()} | {:error, term()}
+  @spec get_investigation_by_investigation_id(term()) :: term()
   def get_investigation_by_investigation_id(investigation_id) when is_binary(investigation_id) do
     Investigation
     |> where([i], i.investigation_id == ^investigation_id and is_nil(i.deleted_at))
     |> Repo.one()
+  rescue
+    e in [Postgrex.Error, DBConnection.ConnectionError] ->
+      Logger.warning("Failed to get investigation by investigation_id #{investigation_id}: #{Exception.message(e)}")
+      nil
   end
 
   @doc """
   Gets a single investigation by analysis_id (for email investigations compatibility).
   Returns nil if the investigation is not found.
   """
-  @spec get_investigation_by_analysis_id(term()) :: {:ok, term()} | {:error, term()}
+  @spec get_investigation_by_analysis_id(term()) :: term()
   def get_investigation_by_analysis_id(analysis_id) when is_binary(analysis_id) do
     Investigation
     |> where([i], i.analysis_id == ^analysis_id and is_nil(i.deleted_at))
     |> Repo.one()
+  rescue
+    e in [Postgrex.Error, DBConnection.ConnectionError] ->
+      Logger.warning("Failed to get investigation by analysis_id #{analysis_id}: #{Exception.message(e)}")
+      nil
   end
 
   @doc """
@@ -252,7 +268,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
   @doc """
   Lists investigations with filtering and pagination.
   """
-  @spec list_investigations_paginated(term()) :: list()
+  @spec list_investigations_paginated(term()) :: {:ok, term()} | {:error, term()}
   def list_investigations_paginated(filter_params) do
     page = Map.get(filter_params, :page, 1)
     page_size = Map.get(filter_params, :page_size, 25)
@@ -286,6 +302,10 @@ defmodule PrismaticWeb.Contexts.Investigations do
        has_next: page < total_pages,
        has_prev: page > 1
      }}
+  rescue
+    e in [Postgrex.Error, DBConnection.ConnectionError] ->
+      Logger.warning("Failed to list paginated investigations: #{Exception.message(e)}")
+      {:error, "Database query failed: #{Exception.message(e)}"}
   end
 
   @doc """
@@ -304,10 +324,12 @@ defmodule PrismaticWeb.Contexts.Investigations do
   """
   @spec get_investigation_metrics() :: {:ok, term()} | {:error, term()}
   def get_investigation_metrics do
-    total = Repo.aggregate(Investigation, :count, :id, where: [deleted_at: nil])
-    active = Repo.aggregate(Investigation, :count, :id, where: [status: "active", deleted_at: nil])
-    completed = Repo.aggregate(Investigation, :count, :id, where: [status: "completed", deleted_at: nil])
-    failed = Repo.aggregate(Investigation, :count, :id, where: [status: "failed", deleted_at: nil])
+    base_query = from(i in Investigation, where: is_nil(i.deleted_at))
+
+    total = Repo.aggregate(base_query, :count, :id)
+    active = Repo.aggregate(from(i in base_query, where: i.status == "active"), :count, :id)
+    completed = Repo.aggregate(from(i in base_query, where: i.status == "completed"), :count, :id)
+    failed = Repo.aggregate(from(i in base_query, where: i.status == "failed"), :count, :id)
 
     success_rate = if total > 0, do: completed / total * 100, else: 0.0
 
@@ -319,6 +341,18 @@ defmodule PrismaticWeb.Contexts.Investigations do
        failed: failed,
        success_rate: Float.round(success_rate, 1)
      }}
+  rescue
+    e in [Postgrex.Error, DBConnection.ConnectionError] ->
+      Logger.warning("Failed to get investigation metrics: #{Exception.message(e)}")
+
+      {:ok,
+       %{
+         total: 0,
+         active: 0,
+         completed: 0,
+         failed: 0,
+         success_rate: 0.0
+       }}
   end
 
   @doc """
@@ -340,6 +374,10 @@ defmodule PrismaticWeb.Contexts.Investigations do
     |> apply_sorting(Keyword.get(opts, :sort_by, :inserted_at))
     |> apply_pagination(Keyword.get(opts, :limit), Keyword.get(opts, :offset))
     |> Repo.all()
+  rescue
+    e in [Postgrex.Error, DBConnection.ConnectionError] ->
+      Logger.warning("Failed to search investigations: #{Exception.message(e)}")
+      []
   end
 
   ## Email Investigation Compatibility Functions

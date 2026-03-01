@@ -144,7 +144,7 @@ defmodule AiDrift.HrDecisionMonitor.BiasDetectorRegressionTest do
       )
 
       # Should return either {:ok, result} or {:error, reason}, not crash
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "compilation regression - all BiasDetector functions compile without warnings" do

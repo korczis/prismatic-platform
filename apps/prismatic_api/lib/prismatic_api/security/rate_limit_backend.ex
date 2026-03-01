@@ -263,17 +263,18 @@ defmodule PrismaticApi.Security.RateLimitBackend.Redis do
     # This is a placeholder - in production use Redix or similar
     redis_url = Keyword.get(opts, :redis_url, "redis://localhost:6379")
 
-    case connect_to_redis(redis_url) do
-      {:ok, _conn} -> :ok
-      {:error, reason} -> {:error, reason}
-    end
+    {:ok, _conn} = connect_to_redis(redis_url)
+    :ok
   end
 
   @impl true
   def get(key) do
-    case redis_command(["GET", key]) do
-      {:ok, nil} -> nil
-      {:ok, value} -> :erlang.binary_to_term(value)
+    {:ok, value} = redis_command(["GET", key])
+
+    if is_binary(value) do
+      :erlang.binary_to_term(value)
+    else
+      nil
     end
   end
 

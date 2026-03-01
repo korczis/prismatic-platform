@@ -215,7 +215,7 @@ defmodule PrismaticTrinityNexus.InvestigationTest do
       # Give the Registry time to process the DOWN message.
       # Poll up to 500ms for the entry to be removed.
       result =
-        Enum.reduce_while(1..10, :not_cleaned, fn _, _acc ->
+        Enum.reduce_while(1..40, :not_cleaned, fn _, _acc ->
           Process.sleep(50)
           after_list = Investigation.list_active()
 

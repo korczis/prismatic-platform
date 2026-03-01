@@ -60,6 +60,7 @@ defmodule PrismaticTelemetry.MixProject do
       # Development and testing
       {:ex_doc, "~> 0.35", only: :dev, runtime: false},
       {:excoveralls, "~> 0.18", only: :test},
+      {:stream_data, "~> 1.0", only: [:dev, :test]},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false}
     ]

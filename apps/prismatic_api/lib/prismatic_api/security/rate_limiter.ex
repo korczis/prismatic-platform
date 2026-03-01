@@ -114,6 +114,19 @@ defmodule PrismaticApi.Security.RateLimiter do
     }
   end
 
+  @impl true
+  def init({:server, opts}) do
+    backend = Keyword.get(opts, :backend, :ets)
+
+    # Initialize the storage backend
+    RateLimitBackend.init(backend, opts)
+
+    # Schedule cleanup of expired entries
+    schedule_cleanup()
+
+    {:ok, %{backend: backend, cleanup_interval: Keyword.get(opts, :cleanup_interval, 60_000)}}
+  end
+
   def call(conn, config) do
     identifier = config.identifier_fn.(conn)
 
@@ -157,19 +170,6 @@ defmodule PrismaticApi.Security.RateLimiter do
 
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, {:server, opts}, name: __MODULE__)
-  end
-
-  @impl true
-  def init({:server, opts}) do
-    backend = Keyword.get(opts, :backend, :ets)
-
-    # Initialize the storage backend
-    RateLimitBackend.init(backend, opts)
-
-    # Schedule cleanup of expired entries
-    schedule_cleanup()
-
-    {:ok, %{backend: backend, cleanup_interval: Keyword.get(opts, :cleanup_interval, 60_000)}}
   end
 
   @impl true
