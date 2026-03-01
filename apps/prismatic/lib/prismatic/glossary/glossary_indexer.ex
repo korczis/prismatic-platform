@@ -357,24 +357,138 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
 
   @impl GenServer
   def handle_info(:load_terms_to_ets, state) do
-    case parse_glossary_directory(@glossary_dir) do
-      {:ok, terms} when terms != [] ->
+    {terms, source} = load_terms_multi_source(state)
+
+    case {terms, source} do
+      {terms, source} when is_list(terms) and length(terms) > 0 ->
         store_terms_in_ets(state.terms_store, terms)
 
+        :telemetry.execute(
+          [:prismatic, :glossary, :indexer, :source],
+          %{term_count: length(terms)},
+          %{source: source}
+        )
+
         Logger.info(
-          "[GlossaryIndexer] Loaded #{length(terms)} terms into ETS fallback store"
+          "[GlossaryIndexer] Loaded #{length(terms)} terms into ETS from #{source}"
         )
 
-      {:ok, []} ->
-        Logger.info("[GlossaryIndexer] No glossary terms found to load into ETS")
+        # Seed Meilisearch if terms came from a non-Meilisearch source
+        if source != :meilisearch do
+          seed_meilisearch_async(terms)
+        end
 
-      {:error, reason} ->
-        Logger.warning(
-          "[GlossaryIndexer] Failed to load terms into ETS fallback: #{inspect(reason)}"
+      _ ->
+        :telemetry.execute(
+          [:prismatic, :glossary, :indexer, :source],
+          %{term_count: 0},
+          %{source: :none}
         )
+
+        Logger.warning("[GlossaryIndexer] No glossary terms available from any source")
     end
 
     {:noreply, state}
+  end
+
+  # ---------------------------------------------------------------------------
+  # Multi-Source Term Loading (files → Meilisearch → bundled JSON)
+  # ---------------------------------------------------------------------------
+
+  @spec load_terms_multi_source(t()) :: {[map()], atom()}
+  defp load_terms_multi_source(state) do
+    # Priority 1: Local files (works in dev, fails in prod Docker)
+    case load_terms_from_files() do
+      {:ok, terms} when is_list(terms) and length(terms) > 0 ->
+        {terms, :files}
+
+      _ ->
+        # Priority 2: Meilisearch (works when configured and reachable)
+        case load_terms_from_meilisearch(state) do
+          {:ok, terms} when is_list(terms) and length(terms) > 0 ->
+            {terms, :meilisearch}
+
+          _ ->
+            # Priority 3: Bundled JSON (always available in release)
+            case load_terms_from_bundled_json() do
+              {:ok, terms} when is_list(terms) and length(terms) > 0 ->
+                {terms, :bundled_json}
+
+              _ ->
+                {[], :none}
+            end
+        end
+    end
+  end
+
+  @spec load_terms_from_files() :: {:ok, [map()]} | {:error, term()}
+  defp load_terms_from_files do
+    parse_glossary_directory(@glossary_dir)
+  end
+
+  @spec load_terms_from_meilisearch(t()) :: {:ok, [map()]} | {:error, term()}
+  defp load_terms_from_meilisearch(_state) do
+    with {:ok, adapter} <- get_adapter(),
+         {:ok, terms} when is_list(terms) <-
+           PrismaticStorageMeilisearch.query(adapter, :all, limit: 10_000) do
+      {:ok, terms}
+    else
+      _ -> {:error, :meilisearch_unavailable}
+    end
+  rescue
+    _ -> {:error, :meilisearch_unavailable}
+  end
+
+  @spec load_terms_from_bundled_json() :: {:ok, [map()]} | {:error, term()}
+  defp load_terms_from_bundled_json do
+    json_path =
+      case :code.priv_dir(:prismatic) do
+        {:error, _} ->
+          Path.join([File.cwd!(), "apps", "prismatic", "priv", "glossary", "terms.json"])
+
+        priv_dir ->
+          Path.join(to_string(priv_dir), "glossary/terms.json")
+      end
+
+    case File.read(json_path) do
+      {:ok, content} ->
+        {:ok, Jason.decode!(content)}
+
+      {:error, _} ->
+        {:error, :bundled_json_not_found}
+    end
+  rescue
+    _ -> {:error, :bundled_json_parse_error}
+  end
+
+  @spec seed_meilisearch_async([map()]) :: :ok
+  defp seed_meilisearch_async(terms) do
+    spawn(fn ->
+      try do
+        {:ok, adapter} = get_adapter()
+
+        results =
+          terms
+          |> Enum.chunk_every(50)
+          |> Enum.reduce(0, fn batch, indexed ->
+            batch_results =
+              Enum.map(batch, fn term ->
+                PrismaticStorageMeilisearch.put(adapter, term["id"], term)
+              end)
+
+            indexed + Enum.count(batch_results, &(&1 == :ok))
+          end)
+
+        if results > 0 do
+          Logger.info("[GlossaryIndexer] Seeded #{results} terms into Meilisearch")
+        end
+      rescue
+        e ->
+          Logger.debug("[GlossaryIndexer] Meilisearch seeding failed: #{Exception.message(e)}")
+      end
+    end)
+
+    :ok
   end
 
   # ---------------------------------------------------------------------------
@@ -889,8 +1003,14 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
   # Parsing
   # ---------------------------------------------------------------------------
 
+  @doc """
+  Parses all glossary markdown files from a directory.
+
+  Returns a list of term maps with parsed TOML frontmatter data.
+  Skips `_index.md` and non-`.md` files.
+  """
   @spec parse_glossary_directory(String.t()) :: {:ok, [map()]} | {:error, term()}
-  defp parse_glossary_directory(dir) do
+  def parse_glossary_directory(dir) do
     case File.ls(dir) do
       {:ok, files} ->
         terms =
