@@ -56,8 +56,8 @@ defmodule PrismaticWeb.Perimeter.Components.GradeBadgeComponent do
           
     <!-- Trend -->
           <div class="text-center">
-            <div class={"text-4xl font-bold #{trend_class(@rating.trend)}"}>
-              <%= if @rating.trend == :improving do %>
+            <div class={"text-4xl font-bold #{trend_class(Map.get(@rating, :trend, :stable))}"}>
+              <%= if Map.get(@rating, :trend, :stable) == :improving do %>
                 <svg class="w-10 h-10 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
                 </svg>
@@ -67,13 +67,13 @@ defmodule PrismaticWeb.Perimeter.Components.GradeBadgeComponent do
                 </svg>
               <% end %>
             </div>
-            <p class="text-gray-400 text-sm mt-2 capitalize">{@rating.trend}</p>
+            <p class="text-gray-400 text-sm mt-2 capitalize">{Map.get(@rating, :trend, :stable)}</p>
           </div>
         </div>
       </div>
       
     <!-- Grade Change Info -->
-      <%= if @rating.previous_grade && @rating.previous_grade != @rating.grade do %>
+      <%= if Map.get(@rating, :previous_grade) && Map.get(@rating, :previous_grade) != @rating.grade do %>
         <div class="mt-4 pt-4 border-t border-gray-700">
           <div class="flex items-center text-sm">
             <span class="text-gray-400">Grade changed from</span>

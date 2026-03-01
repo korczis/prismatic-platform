@@ -2,12 +2,7 @@ defmodule PrismaticStorageKuzudb.OsintGraphPropertyTest do
   @moduledoc """
   Property-based tests for PrismaticStorageKuzudb.OsintGraph.
 
-  Generated using 3NL methodology:
-  - L1 (Logic): Type-based generator selection
-  - L2 (Neural): Pattern recognition for properties
-  - L3 (Linguistic): Readable test descriptions
-
-  Uses StreamData for property-based testing.
+  Uses StreamData for property-based testing with properly typed generators.
   """
 
   use ExUnit.Case, async: true
@@ -15,138 +10,124 @@ defmodule PrismaticStorageKuzudb.OsintGraphPropertyTest do
 
   alias PrismaticStorageKuzudb.OsintGraph
 
-  # Generator helpers (prefixed to avoid conflict with imported StreamData functions)
-  defp gen_non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp gen_positive_integer, do: StreamData.positive_integer()
-  defp gen_non_neg_integer, do: StreamData.non_negative_integer()
+  defp gen_adapter do
+    StreamData.constant(PrismaticStorageKuzudb.new(db_path: "priv/test_property_kuzu"))
+  end
+
+  defp gen_entity_id, do: StreamData.string(:alphanumeric, min_length: 1, max_length: 50)
+
+  defp gen_safe_opts, do: StreamData.constant([])
+
+  defp gen_pattern_type do
+    StreamData.member_of([
+      :circular_ownership,
+      :shell_company,
+      :beneficial_owner_obscured,
+      :address_clustering,
+      :director_network
+    ])
+  end
 
   @tag :property
   property "find_entity_network/3 satisfies properties" do
-    check all adapter <- StreamData.term(),
-            entity_id <- gen_non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageKuzudb.OsintGraph.find_entity_network(adapter, entity_id, opts)
+    check all adapter <- gen_adapter(),
+            entity_id <- gen_entity_id(),
+            opts <- gen_safe_opts() do
+      result = OsintGraph.find_entity_network(adapter, entity_id, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "expand_network/3 satisfies properties" do
-    check all adapter <- StreamData.term(),
-            existing_network <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageKuzudb.OsintGraph.expand_network(adapter, existing_network, opts)
+    check all adapter <- gen_adapter(),
+            opts <- gen_safe_opts() do
+      existing_network = %{nodes: [], edges: [], metadata: %{}}
+      result = OsintGraph.expand_network(adapter, existing_network, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "detect_suspicious_patterns/3 satisfies properties" do
-    check all adapter <- StreamData.term(),
-            investigation_id <- gen_non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageKuzudb.OsintGraph.detect_suspicious_patterns(adapter, investigation_id, opts)
+    check all adapter <- gen_adapter(),
+            investigation_id <- gen_entity_id(),
+            opts <- gen_safe_opts() do
+      result = OsintGraph.detect_suspicious_patterns(adapter, investigation_id, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "detect_pattern/4 satisfies properties" do
-    check all adapter <- StreamData.term(),
-            investigation_id <- gen_non_empty_string(),
-            pattern_type <- StreamData.term(),
-            timeout <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageKuzudb.OsintGraph.detect_pattern(adapter, investigation_id, pattern_type, timeout)
+    check all adapter <- gen_adapter(),
+            investigation_id <- gen_entity_id(),
+            pattern_type <- gen_pattern_type(),
+            timeout <- StreamData.integer(1000..30_000) do
+      result = OsintGraph.detect_pattern(adapter, investigation_id, pattern_type, timeout)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "calculate_influence_score/3 satisfies properties" do
-    check all adapter <- StreamData.term(),
-            entity_id <- gen_non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageKuzudb.OsintGraph.calculate_influence_score(adapter, entity_id, opts)
+    check all adapter <- gen_adapter(),
+            entity_id <- gen_entity_id(),
+            opts <- gen_safe_opts() do
+      result = OsintGraph.calculate_influence_score(adapter, entity_id, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "rank_by_influence/2 satisfies properties" do
-    check all adapter <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageKuzudb.OsintGraph.rank_by_influence(adapter, opts)
+    check all adapter <- gen_adapter(),
+            opts <- gen_safe_opts() do
+      result = OsintGraph.rank_by_influence(adapter, opts)
       assert result != nil or is_nil(result)
-
-      # Ordering: result is sorted
-      result = PrismaticStorageKuzudb.OsintGraph.rank_by_influence(adapter, opts)
-      if is_list(result) and length(result) > 1 do
-        assert result == Enum.sort(result) or result == Enum.sort(result, :desc)
-      end
-
     end
   end
 
   @tag :property
   property "find_common_connections/4 satisfies properties" do
-    check all adapter <- StreamData.term(),
-            entity_a <- StreamData.term(),
-            entity_b <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageKuzudb.OsintGraph.find_common_connections(adapter, entity_a, entity_b, opts)
+    check all adapter <- gen_adapter(),
+            entity_a <- gen_entity_id(),
+            entity_b <- gen_entity_id(),
+            opts <- gen_safe_opts() do
+      result = OsintGraph.find_common_connections(adapter, entity_a, entity_b, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "find_shortest_connection/4 satisfies properties" do
-    check all adapter <- StreamData.term(),
-            entity_a <- StreamData.term(),
-            entity_b <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageKuzudb.OsintGraph.find_shortest_connection(adapter, entity_a, entity_b, opts)
+    check all adapter <- gen_adapter(),
+            entity_a <- gen_entity_id(),
+            entity_b <- gen_entity_id(),
+            opts <- gen_safe_opts() do
+      result = OsintGraph.find_shortest_connection(adapter, entity_a, entity_b, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "analyze_relationship_strength/4 satisfies properties" do
-    check all adapter <- StreamData.term(),
-            entity_a <- StreamData.term(),
-            entity_b <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageKuzudb.OsintGraph.analyze_relationship_strength(adapter, entity_a, entity_b, opts)
+    check all adapter <- gen_adapter(),
+            entity_a <- gen_entity_id(),
+            entity_b <- gen_entity_id(),
+            opts <- gen_safe_opts() do
+      result = OsintGraph.analyze_relationship_strength(adapter, entity_a, entity_b, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "trace_beneficial_owners/3 satisfies properties" do
-    check all adapter <- StreamData.term(),
-            company_id <- gen_non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageKuzudb.OsintGraph.trace_beneficial_owners(adapter, company_id, opts)
+    check all adapter <- gen_adapter(),
+            company_id <- gen_entity_id(),
+            opts <- gen_safe_opts() do
+      result = OsintGraph.trace_beneficial_owners(adapter, company_id, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

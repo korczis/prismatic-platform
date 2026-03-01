@@ -87,6 +87,7 @@ defmodule PrismaticWeb.Perimeter.DataTransformer do
       score: Map.get(rating, :score, 0),
       industry_percentile: Map.get(rating, :industry_percentile),
       peer_comparison: peer_comparison_from_percentile(Map.get(rating, :industry_percentile)),
+      trend: Map.get(rating, :trend, :stable),
       previous_grade: nil,
       grade_change_date: nil
     }
@@ -291,6 +292,7 @@ defmodule PrismaticWeb.Perimeter.DataTransformer do
       score: 0,
       industry_percentile: nil,
       peer_comparison: :unknown,
+      trend: :stable,
       previous_grade: nil,
       grade_change_date: nil
     }
@@ -300,8 +302,8 @@ defmodule PrismaticWeb.Perimeter.DataTransformer do
 
   def default_for(:compliance) do
     %{
-      nis2: %{compliant: false, score: 0, requirements_met: 0, requirements_total: 0, critical_gaps: 0},
-      zkb_264_2025: %{compliant: false, score: 0, requirements_met: 0, requirements_total: 0, critical_gaps: 0}
+      nis2: %{compliant: false, score: 0, requirements_met: 0, requirements_total: 0, critical_gaps: 0, next_review: nil},
+      zkb_264_2025: %{compliant: false, score: 0, requirements_met: 0, requirements_total: 0, critical_gaps: 0, next_review: nil}
     }
   end
 
