@@ -1,4 +1,4 @@
-defmodule PrismaticStorage.Test.StorageFactory do
+defmodule PrismaticStorageEts.Test.StorageFactory do
   @moduledoc """
   Factory for generating realistic test data for storage adapter testing.
   Simplified version for ETS adapter tests that doesn't require Faker or ExMachina.

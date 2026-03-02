@@ -1,4 +1,4 @@
-defmodule PrismaticStorage.Test.StorageFactory do
+defmodule PrismaticStorageRedis.Test.StorageFactory do
   @moduledoc """
   Test data factory for storage adapter testing.
 
