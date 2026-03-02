@@ -691,6 +691,24 @@ if is_prod do
     api_key: System.get_env("STRIPE_SECRET_KEY")
 end
 
+# ============================================================================
+# PRISMATIC PERIMETER SANDBOX CONFIGURATION
+# ============================================================================
+# Runtime configuration for sandbox resource limits based on environment
+if is_prod do
+  memory_limit_mb = String.to_integer(System.get_env("MEMORY_LIMIT_MB") || "4096")
+
+  config :prismatic_perimeter,
+    sandbox: [
+      isolation_level: :standard,
+      rate_limit: 100,
+      rate_window_ms: 60_000,
+      memory_limit_mb: memory_limit_mb,
+      cpu_limit_percent: 80,
+      max_operations: 1000
+    ]
+end
+
 if is_prod do
   config :prismatic_dark, PrismaticDarkWeb.Endpoint,
     http: [:inet6, port: String.to_integer(System.get_env("DARK_PORT") || System.get_env("PORT") || "8080")]

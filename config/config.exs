@@ -606,7 +606,7 @@ config :prismatic_perimeter,
     isolation_level: :standard,
     rate_limit: 100,
     rate_window_ms: 60_000,
-    memory_limit_mb: String.to_integer(System.get_env("MEMORY_LIMIT_MB") || "4096"),
+    memory_limit_mb: 4096,  # Will be overridden by runtime.exs
     cpu_limit_percent: 80,
     max_operations: 1000
   ]
