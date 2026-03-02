@@ -71,10 +71,11 @@ status:
     echo "   Justfile ←→ Mix Tasks ←→ Git Hooks ←→ Scripts ←→ AIAD"
     echo ""
     echo -e "{{BLUE}}⚡ Quick Commands:{{NC}}"
+    echo "   just dx          Interactive developer menu"
+    echo "   just health      Environment health check"
+    echo "   just dx-fix      Auto-fix common issues"
     echo "   just discover    Show all available tools"
-    echo "   just dev         Start development server"
     echo "   just check       Run quality checks"
-    echo "   just archer      ARCHER SUPREME enforcement"
     echo ""
 
 # Discover all available tools across the ecosystem
@@ -90,6 +91,7 @@ discover:
     mix help 2>/dev/null | grep -E '^mix (quality|bench|prismatic|blackboard|aiad|mcp|kernel|upgrade|production|feature|osint|docs|agents|storage|hygiene|systematic|orchestration|archer)' | head -30 || echo "  (Run 'mix help' for full list)"
     echo ""
     echo -e "{{BLUE}}🔧 JUST RECIPES (by category):{{NC}}"
+    echo "  dx:          dx, health, dx-fix, dx-code, dx-test, dx-deploy, dx-onboard, find, quick"
     echo "  mycelium:    status, discover, network"
     echo "  hooks:       hooks-install, hooks-check, hooks-run"
     echo "  dev:         setup, serve, serve-iex, livebook, livebook-remote, compile, clean"
@@ -507,8 +509,8 @@ scripts-list:
 # 🏠 Core Development Lifecycle
 # ============================================================================
 
-# Default recipe - show status (changed from setup for safety)
-default: status
+# Default recipe - enhanced DX launcher (interactive developer menu)
+default: dx
 
 # ============================================================================
 # ⚡ CANONICAL COMMANDS - Primary Entry Points (Phase A Unified Tooling)
@@ -565,6 +567,54 @@ strict:
     @echo -e "{{RED}}🔒 Strict checks (all environments + dialyzer)...{{NC}}"
     mix check.strict
 
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# DOCTRINE ENFORCEMENT - NO MERCY, NO DOUBTS + NO WAY BACK
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+# Validate NMND + NWB doctrine compliance
+[group('doctrine')]
+validate-doctrine:
+    @echo -e "{{BLUE}}🚨 DOCTRINE VALIDATION: NO MERCY, NO DOUBTS + NO WAY BACK{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    @echo "🔍 Checking for NMND violations..."
+    @! find lib -name "*.ex" | xargs grep -l "TODO\|FIXME\|PLACEHOLDER" || (echo -e "{{RED}}❌ SHORTCUTS FOUND IN lib/ - NMND VIOLATION{{NC}}" && exit 1)
+    @echo -e "{{GREEN}}✅ No shortcuts in lib/ directory{{NC}}"
+    @echo "🔍 Checking for NWB violations..."
+    @! find lib -name "*.ex" | xargs grep -l "deprecated\|legacy\|backwards.*compatibility" || (echo -e "{{RED}}❌ BACKWARDS COMPATIBILITY FOUND - NWB VIOLATION{{NC}}" && exit 1)
+    @echo -e "{{GREEN}}✅ No backwards compatibility violations{{NC}}"
+    @echo -e "{{GREEN}}🎯 ALL DOCTRINE VALIDATIONS PASSED{{NC}}"
+
+# Enforce complete quality + doctrine compliance
+[group('doctrine')]
+enforce-quality:
+    @echo -e "{{RED}}🛡️ ENFORCING COMPLETE QUALITY + DOCTRINE COMPLIANCE{{NC}}"
+    just validate-doctrine
+    mix compile --warnings-as-errors
+    mix credo --strict
+    mix test --cover
+    @echo -e "{{GREEN}}✅ COMPLETE QUALITY + DOCTRINE ENFORCEMENT PASSED{{NC}}"
+
+# Validate permanent architecture (NWB)
+[group('doctrine')]
+validate-permanent:
+    @echo -e "{{BLUE}}🔒 NO WAY BACK: Permanent Architecture Validation{{NC}}"
+    @echo "🔍 Checking for rollback scenarios in migrations..."
+    @! find priv/repo/migrations -name "*.exs" | xargs grep -l "def down\|def rollback" || (echo -e "{{RED}}❌ ROLLBACK FOUND IN MIGRATIONS - NWB VIOLATION{{NC}}" && exit 1)
+    @echo -e "{{GREEN}}✅ No rollback scenarios found{{NC}}"
+    @echo "🔍 Checking for temporary solutions..."
+    @! find lib -name "*.ex" | xargs grep -l "temporary\|temp_\|quick.fix\|hack\|workaround" || (echo -e "{{RED}}❌ TEMPORARY SOLUTIONS FOUND - NWB VIOLATION{{NC}}" && exit 1)
+    @echo -e "{{GREEN}}✅ No temporary solutions found{{NC}}"
+    @echo -e "{{GREEN}}🎯 PERMANENT ARCHITECTURE VALIDATION PASSED{{NC}}"
+
+# Setup git hooks for doctrine enforcement
+[group('doctrine')]
+setup-hooks:
+    @echo -e "{{BLUE}}🔧 Setting up doctrine enforcement hooks...{{NC}}"
+    git config core.hooksPath .githooks
+    chmod +x .githooks/pre-commit
+    @echo -e "{{GREEN}}✅ Git hooks configured for doctrine enforcement{{NC}}"
+    @echo -e "{{YELLOW}}📋 Doctrine enforcement now active on all commits{{NC}}"
+
 # Fast tests - exclude slow tests (~1-2min)
 [group('canonical')]
 test-fast:
@@ -584,12 +634,433 @@ format-check:
     mix format --check-formatted
 
 # ============================================================================
+# 🚀 DEVELOPER EXPERIENCE (DX) - Enhanced Workflows
+# ============================================================================
+
+# Interactive developer experience launcher
+[group('dx')]
+dx:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🚀 Prismatic Platform - Developer Experience{{NC}}"
+    echo ""
+    echo "Choose your workflow:"
+    echo "  1) 🏁 New developer setup (just dx-onboard)"
+    echo "  2) 💻 Start coding session (just dx-code)"
+    echo "  3) 🧪 Run tests & quality checks (just dx-test)"
+    echo "  4) 🚢 Prepare for deployment (just dx-deploy)"
+    echo "  5) 🔧 Fix common issues (just dx-fix)"
+    echo "  6) 🏥 Environment health check (just health)"
+    echo "  7) 🔍 Find commands (just find <query>)"
+    echo ""
+    read -p "Enter choice (1-7): " choice
+    case $choice in
+        1) just dx-onboard ;;
+        2) just dx-code ;;
+        3) just dx-test ;;
+        4) just dx-deploy ;;
+        5) just dx-fix ;;
+        6) just health ;;
+        7) echo "Usage: just find <search-term>" ;;
+        *) echo "Invalid choice. Try again with just dx" ;;
+    esac
+
+# Comprehensive developer environment health check
+[group('dx')]
+health:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🏥 Developer Environment Health Check{{NC}}"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo ""
+
+    # System resources
+    echo -e "{{BLUE}}🖥️  System Resources:{{NC}}"
+    CORES=$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo "unknown")
+    echo "  CPU: $CORES cores"
+
+    if command -v free >/dev/null 2>&1; then
+        RAM_GB=$(($(free -m 2>/dev/null | awk '/^Mem:/{print $2}' || echo 8192) / 1024))
+        echo "  RAM: ${RAM_GB}GB"
+    elif command -v vm_stat >/dev/null 2>&1; then
+        RAM_PAGES=$(vm_stat 2>/dev/null | grep "Pages free" | awk '{print $3}' | tr -d '.' || echo "2000000")
+        RAM_GB=$((RAM_PAGES * 4096 / 1024 / 1024 / 1024))
+        echo "  RAM: ~${RAM_GB}GB"
+    else
+        echo "  RAM: Unable to detect"
+    fi
+
+    echo "  Disk: $(df -h . 2>/dev/null | tail -1 | awk '{print $4}' || echo 'unknown') free"
+
+    # Dependencies
+    echo ""
+    echo -e "{{BLUE}}📦 Dependencies:{{NC}}"
+    if command -v elixir >/dev/null 2>&1; then
+        echo "  ✅ $(elixir --version 2>/dev/null | head -1 | sed 's/Elixir/Elixir:/')"
+    else
+        echo "  ❌ Elixir: NOT INSTALLED"
+    fi
+
+    if command -v node >/dev/null 2>&1; then
+        echo "  ✅ Node: $(node --version)"
+    else
+        echo "  ❌ Node: NOT INSTALLED"
+    fi
+
+    if command -v psql >/dev/null 2>&1; then
+        echo "  ✅ $(psql --version | head -1)"
+    else
+        echo "  ❌ PostgreSQL: NOT INSTALLED"
+    fi
+
+    # Project health
+    echo ""
+    echo -e "{{BLUE}}🏗️  Project Status:{{NC}}"
+    if mix deps.check >/dev/null 2>&1; then
+        echo "  ✅ Dependencies: OK"
+    else
+        echo "  ❌ Dependencies: Issues detected (run just dx-fix)"
+    fi
+
+    if mix compile --warnings-as-errors >/dev/null 2>&1; then
+        echo "  ✅ Compilation: Clean"
+    else
+        echo "  ⚠️  Compilation: Warnings detected"
+    fi
+
+    if mix test --max-failures=1 >/dev/null 2>&1; then
+        echo "  ✅ Tests: Passing"
+    else
+        echo "  ❌ Tests: Failing (run just test for details)"
+    fi
+
+    # Services
+    echo ""
+    echo -e "{{BLUE}}🛠️  Services:{{NC}}"
+    if pg_ctl status >/dev/null 2>&1 || pgrep -f postgres >/dev/null 2>&1; then
+        echo "  ✅ PostgreSQL: Running"
+    else
+        echo "  ❌ PostgreSQL: Stopped"
+    fi
+
+    if curl -s http://localhost:6379/ping >/dev/null 2>&1 || pgrep -f redis >/dev/null 2>&1; then
+        echo "  ✅ Redis: Running"
+    else
+        echo "  ❌ Redis: Stopped (optional)"
+    fi
+
+    echo ""
+    echo -e "{{GREEN}}💡 Quick fixes: just dx-fix | Full setup: just setup{{NC}}"
+
+# Automated problem detection and resolution
+[group('dx')]
+dx-fix:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🔧 Detecting and fixing common issues...{{NC}}"
+    echo ""
+
+    ISSUES=()
+    FIXED=()
+
+    # Check dependencies
+    echo "🔍 Checking dependencies..."
+    if ! mix deps.check >/dev/null 2>&1; then
+        ISSUES+=("deps")
+        echo "📦 Fixing dependencies..."
+        mix deps.get && mix deps.compile
+        if mix deps.check >/dev/null 2>&1; then
+            FIXED+=("dependencies")
+        fi
+    fi
+
+    # Check database
+    echo "🔍 Checking database..."
+    if ! mix ecto.migrate --quiet >/dev/null 2>&1; then
+        ISSUES+=("database")
+        echo "🗃️  Fixing database..."
+        mix ecto.create >/dev/null 2>&1 || true
+        mix ecto.migrate
+        if mix ecto.migrate --quiet >/dev/null 2>&1; then
+            FIXED+=("database")
+        fi
+    fi
+
+    # Check assets
+    echo "🔍 Checking assets..."
+    if [ -d "apps/prismatic_web/assets" ] && [ ! -d "apps/prismatic_web/assets/node_modules" ]; then
+        ISSUES+=("assets")
+        echo "🎨 Fixing assets..."
+        (cd apps/prismatic_web/assets && npm install)
+        if [ -d "apps/prismatic_web/assets/node_modules" ]; then
+            FIXED+=("assets")
+        fi
+    fi
+
+    # Check compilation
+    echo "🔍 Checking compilation..."
+    if ! mix compile >/dev/null 2>&1; then
+        ISSUES+=("compilation")
+        echo "🔨 Fixing compilation..."
+        mix deps.compile --force
+        mix compile --force
+        if mix compile >/dev/null 2>&1; then
+            FIXED+=("compilation")
+        fi
+    fi
+
+    echo ""
+    if [ ${#ISSUES[@]} -eq 0 ]; then
+        echo -e "{{GREEN}}✅ No issues detected! Environment is healthy.{{NC}}"
+    else
+        echo -e "{{YELLOW}}🔧 Detected ${#ISSUES[@]} issues, fixed ${#FIXED[@]}{{NC}}"
+        if [ ${#FIXED[@]} -gt 0 ]; then
+            echo "Fixed: ${FIXED[*]}"
+        fi
+        if [ ${#ISSUES[@]} -ne ${#FIXED[@]} ]; then
+            echo "Run 'just health' for detailed status"
+        fi
+    fi
+
+# Smart development session with auto-optimization
+[group('dx')]
+dx-code:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}💻 Starting optimized development session...{{NC}}"
+    echo ""
+
+    # Auto-detect best setup based on system resources
+    CORES=$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)
+
+    # Check if dependencies are ready
+    if ! mix deps.check >/dev/null 2>&1; then
+        echo "🔧 Dependencies not ready, running quick fix..."
+        just dx-fix
+    fi
+
+    # Optimize based on system capabilities
+    if [ "$CORES" -gt 8 ]; then
+        echo "🔥 High-performance mode detected ($CORES cores)"
+        export ERL_FLAGS="+P 1048576 +Q 1048576"
+    else
+        echo "🔧 Standard mode ($CORES cores)"
+    fi
+
+    # Auto-start helpful services in tmux if available
+    if command -v tmux >/dev/null 2>&1 && [ -n "${TMUX:-}" ]; then
+        echo "📱 Tmux detected - consider running in separate session"
+    fi
+
+    echo ""
+    echo -e "{{GREEN}}🚀 Starting development server...{{NC}}"
+    echo -e "{{CYAN}}   → http://localhost:4000{{NC}}"
+    echo -e "{{CYAN}}   → Press Ctrl+C to stop{{NC}}"
+    echo ""
+
+    just serve
+
+# Comprehensive testing and quality workflow
+[group('dx')]
+dx-test:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🧪 Running comprehensive tests and quality checks...{{NC}}"
+    echo ""
+
+    echo "1️⃣ Quick compilation check..."
+    if ! just compile; then
+        echo -e "{{RED}}❌ Compilation failed{{NC}}"
+        exit 1
+    fi
+
+    echo ""
+    echo "2️⃣ Running tests with coverage..."
+    if ! just test; then
+        echo -e "{{RED}}❌ Tests failed{{NC}}"
+        exit 1
+    fi
+
+    echo ""
+    echo "3️⃣ Running quality checks..."
+    if ! just check; then
+        echo -e "{{RED}}❌ Quality checks failed{{NC}}"
+        exit 1
+    fi
+
+    echo ""
+    echo -e "{{GREEN}}✅ All tests and quality checks passed!{{NC}}"
+
+# Deployment preparation workflow
+[group('dx')]
+dx-deploy:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🚢 Preparing for deployment...{{NC}}"
+    echo ""
+
+    echo "1️⃣ Running full CI checks..."
+    if ! just ci; then
+        echo -e "{{RED}}❌ CI checks failed{{NC}}"
+        exit 1
+    fi
+
+    echo ""
+    echo "2️⃣ Checking git status..."
+    if [ -n "$(git diff --staged)" ]; then
+        echo "📦 Staged changes ready for commit"
+        git status --porcelain
+    elif [ -n "$(git diff)" ]; then
+        echo "⚠️  Unstaged changes detected:"
+        git status --porcelain
+        echo ""
+        echo "Commit changes first with: git add . && git commit"
+    else
+        echo "✅ Working tree is clean"
+    fi
+
+    echo ""
+    echo -e "{{GREEN}}🎯 Deployment preparation complete!{{NC}}"
+    echo "Next steps:"
+    echo "  • Commit changes: git add . && git commit"
+    echo "  • Push to remote: git push"
+    echo "  • Deploy: just deploy"
+
+# New developer onboarding workflow
+[group('dx')]
+dx-onboard:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🏁 Welcome to Prismatic Platform!{{NC}}"
+    echo -e "{{CYAN}}Running complete development environment setup...{{NC}}"
+    echo ""
+
+    echo "📋 This will:"
+    echo "  • Check system dependencies"
+    echo "  • Install project dependencies"
+    echo "  • Set up database"
+    echo "  • Install git hooks"
+    echo "  • Run health checks"
+    echo ""
+
+    read -p "Continue with setup? (Y/n): " -n 1 -r
+    echo ""
+    if [[ ! $REPLY =~ ^[Yy]$ ]] && [[ ! -z $REPLY ]]; then
+        echo "Setup cancelled."
+        exit 0
+    fi
+
+    echo ""
+    echo "🚀 Starting complete setup..."
+    just setup
+
+    echo ""
+    echo "🎣 Installing git hooks..."
+    just hooks-install
+
+    echo ""
+    echo "🏥 Final health check..."
+    just health
+
+    echo ""
+    echo -e "{{GREEN}}🎉 Onboarding complete! Welcome to the team!{{NC}}"
+    echo ""
+    echo "Quick start commands:"
+    echo "  just dx-code     # Start development session"
+    echo "  just health      # Check environment health"
+    echo "  just dx-fix      # Fix common issues"
+    echo "  just dx          # Interactive menu"
+
+# Intelligent command discovery
+[group('dx')]
+find QUERY:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🔍 Finding commands matching: '{{QUERY}}'{{NC}}"
+    echo ""
+
+    # Search justfile recipes
+    echo -e "{{BLUE}}📋 Just recipes:{{NC}}"
+    just --summary 2>/dev/null | tr ' ' '\n' | grep -i "{{QUERY}}" | head -5 | sed 's/^/  just /' || echo "  No matches found"
+
+    # Search mix tasks
+    echo ""
+    echo -e "{{BLUE}}🧪 Mix tasks:{{NC}}"
+    mix help 2>/dev/null | grep -i "{{QUERY}}" | head -5 | sed 's/^/  /' || echo "  No matches found"
+
+    # Search scripts
+    echo ""
+    echo -e "{{BLUE}}📜 Scripts:{{NC}}"
+    find scripts -name "*{{QUERY}}*" -type f 2>/dev/null | head -5 | sed 's|^scripts/|  ./scripts/|' || echo "  No matches found"
+
+    # Suggest common workflows based on query
+    echo ""
+    echo -e "{{BLUE}}💡 Suggested workflows:{{NC}}"
+    case "{{QUERY}}" in
+        *test*|*spec*)
+            echo "  just dx-test    # Run all tests with coverage"
+            echo "  just test       # Quick test run"
+            ;;
+        *deploy*|*ship*)
+            echo "  just dx-deploy  # Prepare and deploy"
+            echo "  just deploy     # Deploy to staging"
+            ;;
+        *fix*|*repair*|*solve*)
+            echo "  just dx-fix     # Auto-fix common issues"
+            echo "  just health     # Check environment status"
+            ;;
+        *start*|*run*|*serve*)
+            echo "  just dx-code    # Start development session"
+            echo "  just serve      # Start Phoenix server"
+            ;;
+        *setup*|*install*)
+            echo "  just dx-onboard # New developer setup"
+            echo "  just setup      # Quick project setup"
+            ;;
+        *)
+            echo "  just dx         # Interactive developer menu"
+            echo "  just health     # Environment health check"
+            echo "  just status     # Platform status overview"
+            ;;
+    esac
+
+# Context-aware quick actions
+[group('dx')]
+quick:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    # Detect current context
+    if [ -n "$(git diff --cached 2>/dev/null)" ]; then
+        echo "🔄 Staged changes detected - running pre-commit checks"
+        just precommit
+    elif [ -n "$(git diff 2>/dev/null)" ]; then
+        echo "✏️ Unstaged changes detected - running quick checks"
+        just check
+    elif git log --oneline -1 2>/dev/null | grep -q "WIP\|wip\|temp\|TODO\|FIXME"; then
+        echo "🚧 WIP commit detected"
+        echo "Consider amending with: git commit --amend"
+    else
+        echo "✨ Ready for development - starting optimized session"
+        just dx-code
+    fi
+
+# ============================================================================
 # ⚡ QUICK COMMANDS - Convenience Aliases
 # ============================================================================
 
-# Start development server (alias)
+# Smart aliases for enhanced DX
+alias q := quick
+alias f := dx-fix
+alias h := health
+alias s := serve
+# Note: 't' recipe already exists, so no alias needed
+alias c := check
+alias d := discover
+
+# Start development server (enhanced with DX features)
 [group('quick')]
-dev: serve
+dev: dx-code
 
 # Run tests (alias)
 [group('quick')]
