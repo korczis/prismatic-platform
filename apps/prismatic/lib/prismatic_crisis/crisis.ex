@@ -1435,7 +1435,48 @@ defmodule PrismaticCrisis.Crisis do
           %{description: "Rescue and utility repair teams share limited heavy equipment"},
           %{description: "Every hour of hospital power outage increases patient risk"}
         ],
-        steps: %{},
+        steps: %{
+          "1" => %{
+            prompt: "Bridge collapsed 10 minutes ago. Dozens of vehicles in the river. Gas main rupture creating visible cloud. Power lines down - hospital district going dark. What is your immediate priority?",
+            options: [
+              %{id: "if_1_gas", text: "Gas company to isolate the main immediately. Evacuate 2-block radius. Then deploy rescue to bridge.", risk_level: "low", consequence: %{type: "success", text: "Gas isolated in 15 minutes. Explosion risk eliminated. Rescue teams deploy safely to bridge.", impact: "positive", score_impact: 20, trust_delta: 10}},
+              %{id: "if_1_rescue", text: "Water rescue for bridge survivors is most time-critical. Deploy all available rescue to the river.", risk_level: "high", consequence: %{type: "partial_success", text: "Survivors being pulled from river but gas cloud expanding. Two responders affected by fumes.", impact: "neutral", score_impact: 10, trust_delta: 0}},
+              %{id: "if_1_hospital", text: "Hospital power is critical - redirect utility crews to restore power to medical district first", risk_level: "medium", consequence: %{type: "partial_success", text: "Hospital on backup generators (4hr fuel). Power crews redirected but bridge survivors still in water.", impact: "neutral", score_impact: 8, trust_delta: -5}}
+            ]
+          },
+          "2" => %{
+            prompt: "Gas main isolated. Bridge rescue underway - 12 survivors recovered, 8 critical. Hospital generators have 3 hours of fuel. Water main break flooding a 4-block area. Utility companies each want your resources.",
+            options: [
+              %{id: "if_2_unified", text: "Establish unified command with all utility companies. Prioritize: hospital power > water shutoff > traffic.", risk_level: "low", consequence: %{type: "success", text: "Unified command streamlines operations. Hospital power restored from alternate feed. Water main isolated.", impact: "positive", score_impact: 18, trust_delta: 12}},
+              %{id: "if_2_parallel", text: "Let each utility handle their own system independently while you focus on bridge rescue", risk_level: "medium", consequence: %{type: "partial_success", text: "Utility crews work at cross purposes. Power crew damages water repair. Delays compound.", impact: "neutral", score_impact: 5, trust_delta: -5}},
+              %{id: "if_2_fuel", text: "Priority on getting generator fuel to the hospital. Everything else can wait.", risk_level: "medium", consequence: %{type: "partial_success", text: "Fuel delivered but flooding blocks access to 2 hospitals. Water main still gushing.", impact: "neutral", score_impact: 8, trust_delta: 0}}
+            ]
+          },
+          "3" => %{
+            prompt: "Rush hour traffic gridlock as all bridge-dependent routes are closed. Emergency vehicles can't reach the hospital. 500 residents displaced by flooding. A second gas leak detected downstream.",
+            options: [
+              %{id: "if_3_routes", text: "Police create emergency-only corridors on 3 alternate routes. Contra-flow on highway for evacuation.", risk_level: "low", consequence: %{type: "success", text: "Emergency corridors open. Ambulances reaching hospitals. Evacuation routes flowing.", impact: "positive", score_impact: 15, trust_delta: 10}},
+              %{id: "if_3_airlift", text: "Request helicopter airlift for critical patients. Faster than clearing ground routes.", risk_level: "medium", consequence: %{type: "partial_success", text: "2 patients airlifted but limited helicopter availability. Ground routes still blocked.", impact: "neutral", score_impact: 10, trust_delta: 5}},
+              %{id: "if_3_delay", text: "Focus on fixing the second gas leak first - another explosion risk near residential area", risk_level: "medium", consequence: %{type: "partial_success", text: "Second leak secured but traffic and medical transport issues worsen. One patient dies en route.", impact: "neutral", score_impact: 5, trust_delta: -8}}
+            ]
+          },
+          "4" => %{
+            prompt: "12 hours in. Bridge: 18 rescued, 6 dead, 4 missing. Infrastructure: power restored to hospitals, water partially repaired, gas secured. Now the structural engineers report the adjacent parking garage is showing stress fractures from the bridge collapse impact.",
+            options: [
+              %{id: "if_4_evacuate", text: "Immediately evacuate the parking garage and surrounding buildings. Cordon 200m radius.", risk_level: "low", consequence: %{type: "success", text: "500 people evacuated. Engineers stabilize the structure overnight. No secondary collapse.", impact: "positive", score_impact: 15, trust_delta: 10}},
+              %{id: "if_4_monitor", text: "Install monitoring sensors and keep the area open with restricted access", risk_level: "high", consequence: %{type: "failure", text: "Partial garage collapse 4 hours later. 3 more injured. Should have evacuated.", impact: "negative", score_impact: -15, trust_delta: -20}},
+              %{id: "if_4_engineer", text: "Emergency shoring operation - bring in heavy equipment to stabilize while keeping area open", risk_level: "medium", consequence: %{type: "partial_success", text: "Shoring crew works through the night. Structure holds but it's a close call. Heavy equipment ties up resources.", impact: "neutral", score_impact: 8, trust_delta: 0}}
+            ]
+          },
+          "5" => %{
+            prompt: "Day 2. NTSB investigating bridge collapse cause (suspected maintenance neglect). Media demanding accountability. City council emergency session. Infrastructure repair will take 6-18 months. Your recommendation?",
+            options: [
+              %{id: "if_5_plan", text: "Present comprehensive recovery plan: temporary bridge timeline, infrastructure audit of all bridges, emergency fund request", risk_level: "low", consequence: %{type: "success", text: "Council approves emergency measures. Temporary bridge contract awarded. Full infrastructure audit begins.", impact: "positive", score_impact: 20, trust_delta: 15}},
+              %{id: "if_5_accountability", text: "Call for independent investigation of maintenance records and accountability for any negligence", risk_level: "medium", consequence: %{type: "partial_success", text: "Investigation launched. Politically charged. Repairs slightly delayed by legal proceedings.", impact: "neutral", score_impact: 12, trust_delta: 5}},
+              %{id: "if_5_deflect", text: "Emphasize the heroic response effort and focus forward rather than backward", risk_level: "high", consequence: %{type: "failure", text: "Families of deceased demand answers. Media investigation reveals maintenance warnings were ignored.", impact: "negative", score_impact: -10, trust_delta: -20}}
+            ]
+          }
+        },
         tags: ["emergency", "infrastructure", "cascading-failure"]
       },
       %{
@@ -1465,7 +1506,48 @@ defmodule PrismaticCrisis.Crisis do
           %{description: "Hospital capacity is the binding constraint"},
           %{description: "Information gaps require decisions under uncertainty"}
         ],
-        steps: %{},
+        steps: %{
+          "1" => %{
+            prompt: "Three hospital clusters identified: 47 cases, 5 ICU, 1 death. Pathogen confirmed as novel respiratory virus. R0 estimated 2.5-4.0. 72 hours since first known case. Contact tracing identifies 200+ potential exposures. What's your first public health order?",
+            options: [
+              %{id: "ph_1_trace", text: "Activate full contact tracing teams, isolate confirmed cases, quarantine close contacts for 14 days", risk_level: "low", consequence: %{type: "success", text: "200 contacts identified and monitored. 30 new cases caught early and isolated. Chains of transmission mapped.", impact: "positive", score_impact: 20, trust_delta: 10}},
+              %{id: "ph_1_lockdown", text: "Recommend city-wide shelter-in-place order immediately - don't wait for more data", risk_level: "medium", consequence: %{type: "partial_success", text: "Spread slowed dramatically but economy takes massive hit. Public backlash begins immediately.", impact: "neutral", score_impact: 10, trust_delta: -10}},
+              %{id: "ph_1_monitor", text: "Enhanced surveillance only - monitor hospital admissions and wait for CDC guidance", risk_level: "high", consequence: %{type: "failure", text: "CDC arrives in 48 hours. By then, 300 new cases identified. Containment window narrowing fast.", impact: "negative", score_impact: -10, trust_delta: -5}}
+            ]
+          },
+          "2" => %{
+            prompt: "Cases doubling every 3 days. Now 120 confirmed, 15 ICU. Hospitals requesting surge planning. Schools asking if they should close. Employers want guidance. CDC confirms high transmissibility. Public communication strategy?",
+            options: [
+              %{id: "ph_2_transparent", text: "Daily press briefings with data dashboards. Clear, honest messaging about what's known and unknown.", risk_level: "low", consequence: %{type: "success", text: "Public informed and generally compliant. Dashboard becomes trusted source. Misinformation reduced.", impact: "positive", score_impact: 18, trust_delta: 15}},
+              %{id: "ph_2_reassure", text: "Emphasize low mortality rate, compare to seasonal flu, avoid alarming language", risk_level: "medium", consequence: %{type: "partial_success", text: "Initial calm but when ICU numbers rise, public feels misled. Trust erodes.", impact: "neutral", score_impact: 5, trust_delta: -8}},
+              %{id: "ph_2_delegate", text: "Let CDC handle all public communication - they have the expertise and credibility", risk_level: "medium", consequence: %{type: "partial_success", text: "CDC messaging is accurate but generic. Local concerns unaddressed. Residents feel abandoned.", impact: "neutral", score_impact: 8, trust_delta: -5}}
+            ]
+          },
+          "3" => %{
+            prompt: "Day 7. Cases: 400. ICU: 35. Deaths: 4. Hospital surge capacity activated. CDC recommends targeted closures. Schools want a decision by morning. What containment measures?",
+            options: [
+              %{id: "ph_3_targeted", text: "Close schools in affected clusters. Remote work recommended for non-essential businesses. Mask mandate in public spaces.", risk_level: "low", consequence: %{type: "success", text: "Targeted closures reduce transmission without full economic shutdown. R0 drops to 1.5.", impact: "positive", score_impact: 20, trust_delta: 12}},
+              %{id: "ph_3_full", text: "Full school closure city-wide, non-essential business closure for 2 weeks", risk_level: "medium", consequence: %{type: "partial_success", text: "Effective at reducing spread but massive economic and social disruption. Compliance wanes after week 1.", impact: "neutral", score_impact: 12, trust_delta: -5}},
+              %{id: "ph_3_voluntary", text: "Issue voluntary guidelines only - recommend but don't mandate closures or masks", risk_level: "high", consequence: %{type: "failure", text: "Compliance at 30%. Cases continue accelerating. Hospital capacity crisis in 5 days.", impact: "negative", score_impact: -10, trust_delta: -15}}
+            ]
+          },
+          "4" => %{
+            prompt: "Day 14. Cases: 1,200. ICU at 80% capacity. CDC experimental treatment shows promise. Vaccine development announced but 6 months away. Anti-restriction protests planned. Staff burnout mounting.",
+            options: [
+              %{id: "ph_4_surge", text: "Activate mutual aid agreements with neighboring jurisdictions. Deploy National Guard medical units to expand capacity.", risk_level: "low", consequence: %{type: "success", text: "ICU capacity expanded 50%. Staff rotations reduce burnout. Treatment protocols improving outcomes.", impact: "positive", score_impact: 18, trust_delta: 10}},
+              %{id: "ph_4_triage", text: "Implement crisis standards of care triage protocols. Focus resources on patients most likely to survive.", risk_level: "medium", consequence: %{type: "partial_success", text: "Medically sound but emotionally devastating. Legal challenges filed. Staff moral injury.", impact: "neutral", score_impact: 8, trust_delta: -10}},
+              %{id: "ph_4_ease", text: "Ease restrictions to address economic concerns and protest pressure", risk_level: "high", consequence: %{type: "failure", text: "Cases surge 40% in next week. Hospitals overwhelmed. Crisis standards of care forced anyway.", impact: "negative", score_impact: -15, trust_delta: -15}}
+            ]
+          },
+          "5" => %{
+            prompt: "Day 30. Curve flattening. Cases: 3,500 total, 180 deaths. Containment measures working. Pressure to reopen growing. CDC says data supports cautious reopening. How do you proceed?",
+            options: [
+              %{id: "ph_5_phased", text: "Phased reopening tied to clear metrics (case rate, ICU capacity, testing). Each phase has reversal triggers.", risk_level: "low", consequence: %{type: "success", text: "Metrics-based approach provides clarity. Businesses plan accordingly. Minor second wave managed.", impact: "positive", score_impact: 20, trust_delta: 15}},
+              %{id: "ph_5_rapid", text: "Rapid full reopening with continued mask recommendation and contact tracing", risk_level: "medium", consequence: %{type: "partial_success", text: "Economic recovery faster but second wave forces partial re-closure. Public fatigued.", impact: "neutral", score_impact: 10, trust_delta: -5}},
+              %{id: "ph_5_cautious", text: "Maintain current restrictions until cases drop to near-zero. Safety above all.", risk_level: "medium", consequence: %{type: "partial_success", text: "Health outcomes excellent but economic devastation severe. Political support collapses.", impact: "neutral", score_impact: 8, trust_delta: -10}}
+            ]
+          }
+        },
         tags: ["emergency", "public-health", "outbreak"]
       },
       # --- Negotiation Templates ---
