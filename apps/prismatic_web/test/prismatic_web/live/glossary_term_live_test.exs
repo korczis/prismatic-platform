@@ -499,7 +499,7 @@ defmodule PrismaticWeb.GlossaryTermLiveTest do
       {:ok, _view, html} = live(conn, "/glossary/actor-model")
 
       assert html =~ "References"
-      assert html =~ "Platform Documentation"
+      assert html =~ "Prismatic Glossary"
     end
   end
 
