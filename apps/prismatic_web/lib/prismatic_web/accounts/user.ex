@@ -28,6 +28,8 @@ defmodule PrismaticWeb.Accounts.User do
 
   import Ecto.Changeset
 
+  @behaviour Access
+
   @type t :: %__MODULE__{
           id: binary(),
           email: String.t(),

@@ -10,13 +10,14 @@ defmodule PrismaticWeb.SidebarNavigationTest do
   # Links to exclude from crawling (external, javascript, etc)
   @excluded_links [
     "#",
-    "/",
     "javascript:void(0)",
     "/logout",
     # Known issue or external ref maybe
     "/ide-revamped",
     "https://",
-    "http://"
+    "http://",
+    # Invalid/redirect values
+    "redirect"
   ]
 
   setup %{conn: conn} do
@@ -26,24 +27,31 @@ defmodule PrismaticWeb.SidebarNavigationTest do
   end
 
   test "verify all sidebar links are accessible", %{conn: conn} do
-    # 1. Access the main dashboard to render the sidebar
-    # We use /dashboard as it's a standard protected route that uses the app layout
-    {:ok, _view, html} = live(conn, "/dashboard")
+    # 1. Access the agents page to render the sidebar
+    # We use /hub/agents as it's a standard protected route that uses the app layout
+    {:ok, _view, html} = live(conn, "/hub/agents")
 
     # 2. Scrape all links from the sidebar
-    # The sidebar is within an <aside> tag or similar.
-    # We'll look for all <a> tags within the designated sidebar area.
-    # Adjust selector based on `app.html.heex`.
-    sidebar_links =
+    # Start with traditional <a> tags with href attributes
+    sidebar_links_a =
       html
       |> Floki.parse_document!()
-      |> Floki.find("aside#sidebar-navigation a")
+      |> Floki.find("aside#sidebar-navigation a[href]")
       |> Enum.map(fn link -> Floki.attribute(link, "href") end)
       |> List.flatten()
+      |> Enum.reject(&is_nil/1)
+
+# Use only traditional <a> links as they work correctly
+    sidebar_links = sidebar_links_a
       |> Enum.uniq()
       |> Enum.reject(fn href ->
-        Enum.any?(@excluded_links, &String.starts_with?(href, &1))
+        href in @excluded_links || href == "/" || String.trim(href) == "" ||
+          Enum.any?(@excluded_links, fn pattern ->
+            String.contains?(pattern, "://") && String.starts_with?(href, pattern)
+          end)
       end)
+
+# Debug info removed for cleaner output
 
     assert length(sidebar_links) > 0, "No sidebar links found! Check the selector."
 
