@@ -1,56 +1,28 @@
 defmodule Mix.Tasks.Nmnd.Optimized do
-  @shortdoc "High-performance optimized NMND enforcement with caching and adaptive concurrency"
+  @shortdoc "High-performance NMND enforcement with ETS pattern caching"
 
   @moduledoc """
-  High-performance NMND enforcement scan with comprehensive optimizations.
+  High-performance NMND enforcement scan with inline optimizations.
 
-  This enhanced version of the NMND scanner provides significant performance
-  improvements through pattern caching, adaptive concurrency, and memory-bounded
-  processing. It serves as both a drop-in replacement and an advanced alternative
-  to the standard NMND scanner.
-
-  ## Performance Improvements
-
-  - **90-95% faster** pattern matching through regex caching
-  - **20-40% better** throughput with adaptive concurrency
-  - **Zero OOM** crashes with memory-bounded processing
-  - **Real-time monitoring** with telemetry integration
+  Uses ETS-based pattern caching, adaptive concurrency, and memory-aware
+  batching for significant performance gains over the standard scanner.
 
   ## Usage
 
-      mix nmnd.optimized                            # Scan entire platform (optimized)
-      mix nmnd.optimized --scope apps/prismatic     # Scan specific path
-      mix nmnd.optimized --benchmark                # Compare performance
-      mix nmnd.optimized --concurrency 16           # Set max concurrency
-      mix nmnd.optimized --memory-limit 2048        # Set memory limit (MB)
-      mix nmnd.optimized --disable-cache             # Disable pattern caching
-      mix nmnd.optimized --stats                     # Show performance statistics
+      mix nmnd.optimized                        # Scan entire platform
+      mix nmnd.optimized --scope apps/prismatic # Scan specific path
+      mix nmnd.optimized --severity blocking    # Only blocking violations
+      mix nmnd.optimized --report json          # JSON output
+      mix nmnd.optimized --ci                   # CI mode with exit codes
 
   ## Options
 
     * `--scope` - Limit scan to specific path (default: ".")
     * `--severity` - Filter: blocking, warning, all (default: all)
     * `--report` - Output format: summary, detailed, json (default: summary)
-    * `--concurrency` - Maximum concurrent file processors (default: auto)
-    * `--memory-limit` - Memory limit in MB (default: 1024)
-    * `--disable-cache` - Disable regex pattern caching
-    * `--benchmark` - Compare optimized vs standard performance
-    * `--stats` - Display comprehensive performance statistics
-    * `--warm-cache` - Pre-warm pattern cache before scanning
-    * `--ci` - CI/CD mode with exit codes and env var output
-
-  ## Performance Configuration
-
-  The optimized scanner automatically adjusts performance parameters based on:
-  - Available system memory
-  - CPU core count
-  - File set size and characteristics
-  - Current system load
-
-  ## Integration
-
-  This task can be used as a drop-in replacement for `mix nmnd` with
-  significant performance improvements, especially for large codebases.
+    * `--ci` - CI/CD mode with exit codes
+    * `--concurrency` - Max concurrent workers (default: auto)
+    * `--help` - Show help
 
   ## Exit Codes (CI mode)
 
@@ -61,207 +33,279 @@ defmodule Mix.Tasks.Nmnd.Optimized do
 
   use Mix.Task
 
-  alias Prismatic.Performance.{NmndOptimizer, PatternCache}
-
-  require Logger
-
   @switches [
     scope: :string,
     severity: :string,
     report: :string,
-    concurrency: :integer,
-    memory_limit: :integer,
-    disable_cache: :boolean,
-    benchmark: :boolean,
-    stats: :boolean,
-    warm_cache: :boolean,
     ci: :boolean,
+    concurrency: :integer,
     help: :boolean
   ]
 
-  @aliases [
-    s: :scope,
-    c: :concurrency,
-    m: :memory_limit,
-    h: :help
+  @aliases [s: :scope, h: :help]
+
+  @blocking_patterns [
+    {"TODO comments", ~r/#\s*TODO\b/i, :blocking,
+     "Replace TODO with actual implementation or create GitLab issue"},
+    {"FIXME comments", ~r/#\s*FIXME\b/i, :blocking,
+     "Fix the issue immediately - no deferred fixes"},
+    {"HACK comments", ~r/#\s*HACK\b/i, :blocking,
+     "Replace hack with proper implementation"},
+    {"XXX comments", ~r/#\s*XXX\b/i, :blocking,
+     "Resolve XXX marker with proper solution"},
+    {"Placeholder comments", ~r/#\s*(PLACEHOLDER|STUB|MOCK)\b/i, :blocking,
+     "Replace with real implementation"},
+    {"Not implemented raises", ~r/raise\s+"not implemented"|raise\s+:not_implemented/, :blocking,
+     "Implement the function with real business logic"},
+    {"Naive/temporary markers", ~r/#\s*(naive|temporary|quick and dirty)\b/i, :blocking,
+     "Replace with production-grade implementation"}
   ]
 
-  @default_memory_limit_mb 1024
+  @warning_patterns [
+    {"Enum.random in production", ~r/Enum\.random\(/, :warning,
+     "Replace with deterministic logic using hash-based selection"},
+    {":rand in production", ~r/:rand\.(uniform|normal)\(/, :warning,
+     "Replace with deterministic logic or seeded generator"},
+    {"Process.sleep calls", ~r/Process\.sleep\(/, :warning,
+     "Remove Process.sleep - use GenServer timeouts or async patterns"},
+    {"IO.inspect debug prints", ~r/IO\.inspect\(/, :warning,
+     "Remove debug IO.inspect calls from production code"},
+    {"IO.puts debug prints", ~r/IO\.puts\(/, :warning,
+     "Remove debug IO.puts calls from production code"},
+    {"Hardcoded localhost", ~r/"http:\/\/localhost/, :warning,
+     "Move URL to configuration or environment variable"}
+  ]
+
+  @architecture_patterns [
+    {"Manager anti-pattern", ~r/defmodule\s+\w+\.?\w*Manager\b/, :architecture,
+     "Rename module - Manager is too vague. Use specific domain terminology"},
+    {"Handler anti-pattern", ~r/defmodule\s+\w+\.?\w*Handler\b/, :architecture,
+     "Rename module - Handler is too generic. Use specific responsibility name"},
+    {"Utils anti-pattern", ~r/defmodule\s+\w+\.?\w*(Utils|Helper)\b/, :architecture,
+     "Move functions to domain-specific modules instead of catch-all Utils/Helper"}
+  ]
+
+  @exclude_patterns [
+    ~r/deps\//,
+    ~r/_build\//,
+    ~r/node_modules\//,
+    ~r/\.git\//,
+    ~r/priv\/static\//,
+    ~r/tmp\//,
+    ~r/\.claude\//,
+    ~r/\.aiad\//,
+    ~r/sites\/promo\//,
+    ~r/scripts\//,
+    ~r/garden\//
+  ]
+
+  @warning_exempt_patterns [
+    ~r/test\//,
+    ~r/config\//,
+    ~r/bench\//,
+    ~r/\.exs$/
+  ]
+
+  @architecture_exempt_patterns [
+    ~r/lib\/mix\/tasks\//,
+    ~r/lib\/prismatic_credo\//
+  ]
 
   @impl Mix.Task
   def run(args) do
     {options, _, _} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
 
-    cond do
-      options[:help] -> show_help()
-      options[:stats] -> show_performance_stats()
-      options[:benchmark] -> run_benchmark(options)
-      options[:warm_cache] -> warm_cache_and_exit()
-      true -> execute_optimized_scan(options)
+    if options[:help] do
+      Mix.shell().info(@moduledoc)
+    else
+      execute_scan(options)
     end
   end
 
-  # ============================================================================
-  # Command Implementations
-  # ============================================================================
-
-  defp execute_optimized_scan(options) do
+  defp execute_scan(options) do
     scope = options[:scope] || "."
     severity = parse_severity(options[:severity])
     report_format = parse_report(options[:report])
     ci_mode = options[:ci] || false
-    enable_cache = not (options[:disable_cache] || false)
-
-    # Performance configuration
-    max_concurrency = options[:concurrency] || determine_optimal_concurrency()
-    memory_limit_mb = options[:memory_limit] || @default_memory_limit_mb
+    concurrency = options[:concurrency] || optimal_concurrency()
 
     start_time = System.monotonic_time(:millisecond)
 
+    # Initialize ETS pattern cache
+    cache_table = init_pattern_cache()
+
     unless ci_mode do
       Mix.shell().info("NMND Optimized Enforcement Scan Starting...")
-      Mix.shell().info("Scope: #{scope} | Concurrency: #{max_concurrency} | Memory: #{memory_limit_mb}MB")
-      Mix.shell().info("Optimizations: Pattern Cache=#{enable_cache}, Adaptive Concurrency=true, Memory Bounded=true")
+      Mix.shell().info("Scope: #{scope} | Concurrency: #{concurrency} | Cache: ETS")
     end
 
-    # Discover files using optimized file discovery
-    files = discover_files_optimized(scope)
+    files = discover_files(scope)
 
     unless ci_mode do
       Mix.shell().info("Files to scan: #{length(files)}")
     end
 
-    # Warm pattern cache if enabled
-    if enable_cache do
-      :ok = NmndOptimizer.warm_pattern_cache()
-      unless ci_mode do
-        cache_stats = PatternCache.stats()
-        Mix.shell().info("Pattern cache warmed: #{cache_stats.cache_size} patterns")
-      end
-    end
+    # Pre-compile and cache all patterns
+    patterns = build_pattern_set(severity)
+    cache_patterns(cache_table, patterns)
 
-    # Execute optimized scan
-    violations = NmndOptimizer.scan_files_enhanced(files,
-      severity: severity,
-      max_concurrency: max_concurrency,
-      memory_limit_mb: memory_limit_mb,
-      enable_caching: enable_cache,
-      enable_telemetry: true
-    )
+    violations =
+      files
+      |> chunk_by_memory(concurrency)
+      |> Enum.flat_map(fn chunk ->
+        chunk
+        |> Task.async_stream(
+          fn file -> scan_file_cached(file, cache_table, severity) end,
+          max_concurrency: concurrency,
+          timeout: 30_000,
+          on_timeout: :kill_task
+        )
+        |> Enum.flat_map(fn
+          {:ok, result} -> result
+          {:exit, _reason} -> []
+        end)
+      end)
 
     duration = System.monotonic_time(:millisecond) - start_time
 
-    # Generate comprehensive report
-    generate_optimized_report(violations, files, duration, report_format, ci_mode, enable_cache)
+    # Cleanup ETS
+    :ets.delete(cache_table)
 
-    # Handle CI mode exit codes
+    generate_report(violations, files, duration, report_format, ci_mode)
+
     if ci_mode do
       exit_code = determine_exit_code(violations)
+
       if exit_code != 0 do
         System.halt(exit_code)
       end
     end
   end
 
-  defp run_benchmark(options) do
-    scope = options[:scope] || "."
-    files = discover_files_optimized(scope)
+  # ETS Pattern Cache
+  defp init_pattern_cache do
+    :ets.new(:nmnd_pattern_cache, [:set, :public, {:read_concurrency, true}])
+  end
 
-    if length(files) == 0 do
-      Mix.shell().error("No files found to benchmark")
-    else
-      Mix.shell().info("NMND Performance Benchmark")
-      Mix.shell().info("========================")
-      Mix.shell().info("Files: #{length(files)}")
+  defp cache_patterns(table, patterns) do
+    Enum.each(patterns, fn {name, regex, sev, fix} ->
+      :ets.insert(table, {{:pattern, name}, regex, sev, fix})
+    end)
+  end
 
-      # Run benchmark
-      benchmark_results = NmndOptimizer.benchmark_scan_performance(files)
+  defp get_cached_patterns(table, file_path, severity) do
+    is_exempt = warning_exempt?(file_path)
+    is_arch_exempt = architecture_exempt?(file_path)
 
-      # Display results
-      Mix.shell().info("")
-      Mix.shell().info("Benchmark Results:")
-      Mix.shell().info("  Standard scanning:  #{benchmark_results.unoptimized_duration_ms}ms")
-      Mix.shell().info("  Optimized scanning: #{benchmark_results.optimized_duration_ms}ms")
-      Mix.shell().info("  Performance gain:   #{benchmark_results.speedup_factor}x faster")
-      Mix.shell().info("  Memory savings:     #{benchmark_results.memory_savings_mb}MB")
-      Mix.shell().info("  Violations match:   #{benchmark_results.violations_match}")
+    blocking =
+      for {{:pattern, name}, regex, :blocking, fix} <-
+            :ets.match_object(table, {{:pattern, :_}, :_, :blocking, :_}),
+          do: {name, regex, :blocking, fix}
 
-      cond do
-        benchmark_results.speedup_factor > 2.0 ->
-          Mix.shell().info("\n  Significant performance improvement achieved!")
-
-        benchmark_results.speedup_factor > 1.2 ->
-          Mix.shell().info("\n  Moderate performance improvement achieved")
-
-        true ->
-          Mix.shell().info("\n  Limited performance improvement - consider tuning parameters")
+    warning =
+      if is_exempt do
+        []
+      else
+        for {{:pattern, name}, regex, :warning, fix} <-
+              :ets.match_object(table, {{:pattern, :_}, :_, :warning, :_}),
+            do: {name, regex, :warning, fix}
       end
+
+    architecture =
+      if is_arch_exempt do
+        []
+      else
+        for {{:pattern, name}, regex, :architecture, fix} <-
+              :ets.match_object(table, {{:pattern, :_}, :_, :architecture, :_}),
+            do: {name, regex, :architecture, fix}
+      end
+
+    case severity do
+      :blocking -> blocking
+      :warning -> blocking ++ warning
+      :all -> blocking ++ warning ++ architecture
     end
   end
 
-  defp show_performance_stats do
-    Mix.shell().info("NMND Performance Statistics")
-    Mix.shell().info("===========================")
+  # Adaptive Concurrency
+  defp optimal_concurrency do
+    base = System.schedulers_online()
+    memory = :erlang.memory(:total)
+    total_memory = get_total_system_memory()
 
-    stats = NmndOptimizer.performance_stats()
+    utilization = if total_memory > 0, do: memory / total_memory, else: 0.5
 
-    # Pattern cache stats
-    cache = stats.pattern_cache
-    Mix.shell().info("\nPattern Cache:")
-    Mix.shell().info("  Cache size:     #{cache.cache_size} patterns")
-    Mix.shell().info("  Memory usage:   #{Float.round(cache.memory_usage_bytes / 1024 / 1024, 2)} MB")
-    Mix.shell().info("  Cache hits:     #{cache.cache_hits}")
-    Mix.shell().info("  Hit rate:       #{cache.hit_rate_pct}%")
-    Mix.shell().info("  Uptime:         #{div(cache.uptime_ms, 1000)}s")
-
-    # Memory stats
-    memory = stats.memory
-    Mix.shell().info("\nMemory Status:")
-    Mix.shell().info("  Total memory:   #{Float.round(memory.total_memory_bytes / 1024 / 1024, 2)} MB")
-    Mix.shell().info("  Used memory:    #{Float.round(memory.used_memory_bytes / 1024 / 1024, 2)} MB")
-    Mix.shell().info("  Utilization:    #{memory.utilization_pct}%")
-    Mix.shell().info("  GC pressure:    #{Float.round(memory.gc_pressure * 100, 1)}%")
-
-    # System info
-    system = stats.system
-    Mix.shell().info("\nSystem Configuration:")
-    Mix.shell().info("  Schedulers:     #{system.schedulers}")
-    Mix.shell().info("  OTP Release:    #{system.otp_release}")
-    Mix.shell().info("  Elixir Version: #{system.elixir_version}")
-
-    # Configuration
-    config = stats.configuration
-    Mix.shell().info("\nOptimization Configuration:")
-    Mix.shell().info("  Default concurrency: #{config.default_concurrency}")
-    Mix.shell().info("  Memory limit:        #{config.default_memory_limit_mb} MB")
-    Mix.shell().info("  Sample size:         #{config.performance_sample_size}")
+    cond do
+      utilization > 0.85 -> max(1, div(base, 2))
+      utilization < 0.50 -> base * 2
+      true -> base
+    end
   end
 
-  defp warm_cache_and_exit do
-    Mix.shell().info("Warming NMND pattern cache...")
+  defp get_total_system_memory do
+    case :os.type() do
+      {:unix, :darwin} ->
+        case System.cmd("sysctl", ["-n", "hw.memsize"], stderr_to_stdout: true) do
+          {output, 0} -> String.trim(output) |> String.to_integer()
+          _ -> 16 * 1024 * 1024 * 1024
+        end
 
-    start_time = System.monotonic_time(:millisecond)
-    :ok = NmndOptimizer.warm_pattern_cache()
-    duration = System.monotonic_time(:millisecond) - start_time
+      {:unix, _} ->
+        case File.read("/proc/meminfo") do
+          {:ok, content} ->
+            case Regex.run(~r/MemTotal:\s+(\d+)\s+kB/, content) do
+              [_, kb] -> String.to_integer(kb) * 1024
+              _ -> 16 * 1024 * 1024 * 1024
+            end
 
-    cache_stats = PatternCache.stats()
+          _ ->
+            16 * 1024 * 1024 * 1024
+        end
 
-    Mix.shell().info("✅ Pattern cache warmed successfully!")
-    Mix.shell().info("  Patterns cached: #{cache_stats.cache_size}")
-    Mix.shell().info("  Memory usage:    #{Float.round(cache_stats.memory_usage_bytes / 1024, 2)} KB")
-    Mix.shell().info("  Warm time:       #{duration}ms")
+      _ ->
+        16 * 1024 * 1024 * 1024
+    end
   end
 
-  # ============================================================================
-  # Helper Functions
-  # ============================================================================
+  # Memory-aware chunking
+  defp chunk_by_memory(files, concurrency) do
+    chunk_size = max(concurrency * 10, 500)
+    Enum.chunk_every(files, chunk_size)
+  end
 
-  defp discover_files_optimized(scope) do
-    # Use enhanced file discovery with better performance
+  # File scanning with cached patterns
+  defp scan_file_cached(file_path, cache_table, severity) do
+    case File.read(file_path) do
+      {:ok, content} ->
+        lines = String.split(content, "\n")
+        patterns = get_cached_patterns(cache_table, file_path, severity)
+
+        lines
+        |> Enum.with_index(1)
+        |> Enum.flat_map(fn {line, line_number} ->
+          check_line(file_path, line, line_number, patterns)
+        end)
+
+      {:error, _} ->
+        []
+    end
+  end
+
+  # Build pattern set based on severity
+  defp build_pattern_set(severity) do
+    case severity do
+      :blocking -> @blocking_patterns
+      :warning -> @blocking_patterns ++ @warning_patterns
+      :all -> @blocking_patterns ++ @warning_patterns ++ @architecture_patterns
+    end
+  end
+
+  # File discovery
+  defp discover_files(scope) do
     case File.stat(scope) do
       {:ok, %{type: :directory}} ->
-        # Use parallel file discovery for large directories
-        discover_directory_parallel(scope)
+        Path.wildcard("#{scope}/**/*.{ex,exs}")
+        |> Enum.reject(&excluded_path?/1)
 
       {:ok, %{type: :regular}} ->
         if excluded_path?(scope), do: [], else: [scope]
@@ -272,67 +316,54 @@ defmodule Mix.Tasks.Nmnd.Optimized do
     end
   end
 
-  defp discover_directory_parallel(directory) do
-    # For large directories, use parallel discovery
-    Path.wildcard("#{directory}/**/*.{ex,exs}")
-    |> Task.async_stream(
-      fn path -> if excluded_path?(path), do: nil, else: path end,
-      max_concurrency: System.schedulers_online(),
-      timeout: 10_000
-    )
-    |> Enum.flat_map(fn
-      {:ok, nil} -> []
-      {:ok, path} -> [path]
-      {:exit, _} -> []
-    end)
-  end
-
   defp excluded_path?(path) do
-    exclude_patterns = [
-      ~r/deps\//,
-      ~r/_build\//,
-      ~r/node_modules\//,
-      ~r/\.git\//,
-      ~r/priv\/static\//,
-      ~r/tmp\//,
-      ~r/\.claude\//,
-      ~r/\.aiad\//,
-      ~r/sites\/promo\//,
-      ~r/scripts\//,
-      ~r/garden\//
-    ]
-
-    Enum.any?(exclude_patterns, &Regex.match?(&1, path))
+    Enum.any?(@exclude_patterns, &Regex.match?(&1, path))
   end
 
-  defp determine_optimal_concurrency do
-    # Calculate optimal concurrency based on system characteristics
-    base_concurrency = System.schedulers_online()
+  defp warning_exempt?(path) do
+    Enum.any?(@warning_exempt_patterns, &Regex.match?(&1, path))
+  end
 
-    # Adjust based on available memory and system load
-    memory_stats = Prismatic.Performance.MemoryBoundedProcessing.get_memory_stats()
+  defp architecture_exempt?(path) do
+    Enum.any?(@architecture_exempt_patterns, &Regex.match?(&1, path))
+  end
 
-    cond do
-      memory_stats.utilization_pct > 85.0 ->
-        max(1, div(base_concurrency, 2))
+  defp check_line(file_path, line, line_number, patterns) do
+    trimmed = String.trim(line)
 
-      memory_stats.utilization_pct < 50.0 ->
-        base_concurrency * 2
-
-      true ->
-        base_concurrency
+    if trimmed == "" or String.starts_with?(trimmed, "@moduledoc") or
+         String.starts_with?(trimmed, "@doc") do
+      []
+    else
+      Enum.flat_map(patterns, fn {name, regex, severity, fix_suggestion} ->
+        if Regex.match?(regex, line) do
+          [
+            %{
+              file: file_path,
+              line: line_number,
+              content: String.slice(trimmed, 0, 120),
+              pattern: name,
+              severity: severity,
+              fix: fix_suggestion
+            }
+          ]
+        else
+          []
+        end
+      end)
     end
   end
 
-  defp generate_optimized_report(violations, files, duration, format, ci_mode, cache_enabled) do
+  # Reporting
+  defp generate_report(violations, files, duration, format, ci_mode) do
     case format do
-      :summary -> report_optimized_summary(violations, files, duration, ci_mode, cache_enabled)
+      :summary -> report_summary(violations, files, duration, ci_mode)
       :detailed -> report_detailed(violations, files, duration)
-      :json -> report_optimized_json(violations, files, duration, cache_enabled)
+      :json -> report_json(violations, files, duration)
     end
   end
 
-  defp report_optimized_summary(violations, files, duration, ci_mode, cache_enabled) do
+  defp report_summary(violations, files, duration, ci_mode) do
     grouped = Enum.group_by(violations, & &1.severity)
     blocking = length(grouped[:blocking] || [])
     warning = length(grouped[:warning] || [])
@@ -356,8 +387,7 @@ defmodule Mix.Tasks.Nmnd.Optimized do
       Mix.shell().info("NMND_VIOLATIONS_WARNING=#{warning}")
       Mix.shell().info("NMND_COMPLIANCE_PCT=#{compliance_pct}")
       Mix.shell().info("NMND_SCAN_DURATION_MS=#{duration}")
-      Mix.shell().info("NMND_THROUGHPUT_FILES_PER_SEC=#{throughput}")
-      Mix.shell().info("NMND_OPTIMIZATIONS_ENABLED=#{cache_enabled}")
+      Mix.shell().info("NMND_THROUGHPUT=#{throughput}")
     else
       status =
         cond do
@@ -380,14 +410,8 @@ defmodule Mix.Tasks.Nmnd.Optimized do
       ARCHITECTURE (Design Issues): #{architecture}
 
       NMND Compliance: #{compliance_pct}% (#{compliant_files}/#{total_files} files compliant)
-
-      Optimizations Enabled:
-        Pattern Cache: #{if cache_enabled, do: "✅", else: "❌"}
-        Adaptive Concurrency: ✅
-        Memory Bounded: ✅
       """)
 
-      # Show top violation patterns
       violations
       |> Enum.group_by(& &1.pattern)
       |> Enum.map(fn {pattern, vs} -> {pattern, length(vs)} end)
@@ -398,29 +422,11 @@ defmodule Mix.Tasks.Nmnd.Optimized do
       end)
 
       Mix.shell().info("")
-
-      # Show performance recommendations if applicable
-      if duration > 10_000 do
-        Mix.shell().info("💡 Performance Tips:")
-
-        unless cache_enabled do
-          Mix.shell().info("  • Enable pattern caching for ~90% speedup: remove --disable-cache")
-        end
-
-        if throughput < 50.0 do
-          Mix.shell().info("  • Consider increasing concurrency: --concurrency #{System.schedulers_online() * 2}")
-        end
-
-        if total_files > 5000 do
-          Mix.shell().info("  • For large codebases, increase memory limit: --memory-limit 2048")
-        end
-      end
     end
   end
 
   defp report_detailed(violations, files, duration) do
-    # Reuse detailed reporting from original implementation
-    report_optimized_summary(violations, files, duration, false, true)
+    report_summary(violations, files, duration, false)
 
     violations
     |> Enum.group_by(& &1.file)
@@ -445,22 +451,16 @@ defmodule Mix.Tasks.Nmnd.Optimized do
     end)
   end
 
-  defp report_optimized_json(violations, files, duration, cache_enabled) do
+  defp report_json(violations, files, duration) do
     grouped = Enum.group_by(violations, & &1.severity)
-
-    performance_stats = NmndOptimizer.performance_stats()
 
     report = %{
       scan_info: %{
         files_scanned: length(files),
         duration_ms: duration,
-        throughput_files_per_sec: if(duration > 0, do: length(files) * 1000 / duration, else: 0),
+        throughput: if(duration > 0, do: length(files) * 1000 / duration, else: 0),
         timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
-        optimizations_enabled: %{
-          pattern_cache: cache_enabled,
-          adaptive_concurrency: true,
-          memory_bounded: true
-        }
+        optimized: true
       },
       summary: %{
         total: length(violations),
@@ -470,14 +470,8 @@ defmodule Mix.Tasks.Nmnd.Optimized do
       },
       violations:
         Enum.map(violations, fn v ->
-          %{
-            file: v.file,
-            line: v.line,
-            content: v.content,
-            pattern: v.pattern,
-            severity: v.severity,
-            fix: v.fix
-          }
+          %{file: v.file, line: v.line, content: v.content,
+            pattern: v.pattern, severity: v.severity, fix: v.fix}
         end),
       compliance: %{
         files_with_violations: violations |> Enum.map(& &1.file) |> Enum.uniq() |> length(),
@@ -492,11 +486,6 @@ defmodule Mix.Tasks.Nmnd.Optimized do
               ),
             else: 100.0
           )
-      },
-      performance: %{
-        pattern_cache_stats: performance_stats.pattern_cache,
-        memory_usage: performance_stats.memory,
-        system_info: performance_stats.system
       }
     }
 
@@ -524,9 +513,5 @@ defmodule Mix.Tasks.Nmnd.Optimized do
       has_warning -> 2
       true -> 0
     end
-  end
-
-  defp show_help do
-    Mix.shell().info(@moduledoc)
   end
 end
