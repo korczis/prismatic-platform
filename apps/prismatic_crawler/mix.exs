@@ -24,6 +24,7 @@ defmodule PrismaticCrawler.MixProject do
 
   defp deps do
     [
+      {:prismatic_core, in_umbrella: true},
       # HTTP client with connection pooling
       {:finch, "~> 0.18"},
 

@@ -45,6 +45,7 @@ defmodule Sparkline.MixProject do
   defp deps do
     [
       # Umbrella Dependencies
+      {:prismatic_core, in_umbrella: true},
       {:prismatic_kernel, in_umbrella: true},
       {:phoenix, "~> 1.8.3"},
       {:phoenix_ecto, "~> 4.5"},

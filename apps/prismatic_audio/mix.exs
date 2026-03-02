@@ -53,6 +53,7 @@ defmodule PrismaticAudio.MixProject do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     base_deps = [
+      {:prismatic_core, in_umbrella: true},
       {:telemetry, "~> 1.2"},
       {:telemetry_poller, "~> 1.0"},
       {:req, "~> 0.5"},

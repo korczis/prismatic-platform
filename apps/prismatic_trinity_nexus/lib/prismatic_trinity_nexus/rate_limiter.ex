@@ -12,6 +12,18 @@ defmodule PrismaticTrinityNexus.RateLimiter do
   """
 
   use GenServer
+  use PrismaticCore.InvariantAnnotation
+
+  invariant :rate_limit_non_negative,
+    level: :L1,
+    description: "Rate limit counters are always non-negative",
+    verification: :test
+
+  invariant :token_replenishment_bounded,
+    level: :L1,
+    description: "Token replenishment does not exceed maximum capacity",
+    verification: :test
+
   require Logger
 
   @type bucket_key :: String.t()

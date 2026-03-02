@@ -15,6 +15,18 @@ defmodule PrismaticAudio.STT.CircuitBreaker do
   - Success threshold in half_open: 2 consecutive successes
   """
   use GenServer
+  use PrismaticCore.InvariantAnnotation
+
+  invariant :circuit_breaker_state_bounded,
+    level: :L1,
+    description: "Circuit breaker state transitions are bounded to :closed, :open, :half_open",
+    verification: :test
+
+  invariant :failure_count_non_negative,
+    level: :L1,
+    description: "Failure count is always non-negative",
+    verification: :test
+
   require Logger
 
   @failure_threshold 5

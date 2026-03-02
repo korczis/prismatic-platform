@@ -38,6 +38,7 @@ defmodule PrismaticDisasterRecovery.MixProject do
 
   defp deps do
     [
+      {:prismatic_core, in_umbrella: true},
       {:ecto, "~> 3.11"},
       {:ecto_sql, "~> 3.11"},
       {:postgrex, "~> 0.17"},

@@ -45,6 +45,18 @@ defmodule PrismaticOsintCore.Infrastructure.RateLimiter do
   """
 
   use GenServer
+  use PrismaticCore.InvariantAnnotation
+
+  invariant :rate_limit_non_negative,
+    level: :L1,
+    description: "Rate limit counters are always non-negative",
+    verification: :test
+
+  invariant :token_replenishment_bounded,
+    level: :L1,
+    description: "Token replenishment does not exceed maximum capacity",
+    verification: :test
+
   require Logger
 
   @table_name :osint_rate_limits

@@ -41,6 +41,7 @@ defmodule PrismaticPerimeter.MixProject do
   defp deps do
     [
       # Umbrella dependencies
+      {:prismatic_core, in_umbrella: true},
       {:prismatic_perimeter_core, in_umbrella: true},
       {:prismatic_compliance, in_umbrella: true},
       {:prismatic_osint_sources, in_umbrella: true},

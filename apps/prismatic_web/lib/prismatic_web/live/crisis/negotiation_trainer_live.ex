@@ -24,9 +24,11 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
   use PrismaticWeb, :live_view
 
   alias PrismaticCrisis.CommunicationAnalyzer
+  alias PrismaticCrisis.Crisis
   alias PrismaticCrisis.NegotiationEngine
   alias PrismaticCrisis.PsychProfiler
 
+  # FALLBACK: Used when no negotiation templates exist in DB (Crisis.list_templates)
   @negotiation_types %{
     business_contract: %{
       name: "Business Contract Negotiation",
@@ -107,11 +109,40 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
   def mount(_params, _session, socket) do
     user_id = get_user_id(socket)
 
+    # Hybrid approach: DB for templates, ETS for simulation
+    # Load negotiation templates from DB, fall back to module attribute
+    db_templates = Crisis.list_templates(category: "negotiation", is_active: true)
+
+    negotiation_types =
+      if Enum.empty?(db_templates) do
+        @negotiation_types
+      else
+        db_templates
+        |> Enum.reduce(%{}, fn template, acc ->
+          key = String.to_atom(template.scenario_type)
+
+          Map.put(acc, key, %{
+            id: template.id,
+            name: template.name,
+            difficulty: String.to_atom(template.difficulty),
+            duration: template.duration_minutes,
+            description: String.slice(template.briefing || "", 0..120) <> "...",
+            icon: negotiation_icon(template.scenario_type),
+            color: negotiation_color(template.scenario_type),
+            context: template_context(template.scenario_type),
+            slug: template.slug,
+            glossary_terms: template.glossary_terms || [],
+            academy_topics: template.academy_topics || [],
+            tags: template.tags || []
+          })
+        end)
+      end
+
     socket =
       socket
       |> assign(:page_title, "Negotiation Training Simulator")
       |> assign(:user_id, user_id)
-      |> assign(:negotiation_types, @negotiation_types)
+      |> assign(:negotiation_types, negotiation_types)
       |> assign(:negotiation_techniques, @negotiation_techniques)
       |> assign(:communication_styles, @communication_styles)
       |> assign(:selected_negotiation, nil)
@@ -142,7 +173,7 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
   @impl true
   def handle_event("select_negotiation", %{"negotiation_type" => negotiation_type}, socket) do
     negotiation_atom = String.to_existing_atom(negotiation_type)
-    negotiation_config = @negotiation_types[negotiation_atom]
+    negotiation_config = socket.assigns.negotiation_types[negotiation_atom]
 
     socket =
       socket
@@ -1023,7 +1054,7 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
   end
 
   # More helper functions for rendering components...
-  defp negotiation_icon(assigns) do
+  defp negotiation_icon(assigns) when is_map(assigns) do
     # Implementation similar to scenario_icon but for negotiation contexts
     ~H"""
     <svg class="w-6 h-6 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1035,6 +1066,19 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
       />
     </svg>
     """
+  end
+
+  # DB template helper: map scenario_type string to icon name
+  defp negotiation_icon(scenario_type) when is_binary(scenario_type) do
+    case scenario_type do
+      "business_contract_negotiation" -> "briefcase"
+      "hostage_situation_negotiation" -> "shield-exclamation"
+      "diplomatic_treaty" -> "globe-alt"
+      "labor_dispute" -> "users"
+      "family_mediation" -> "home"
+      "merger_acquisition" -> "chart-bar"
+      _ -> "chat-bubble-left-right"
+    end
   end
 
   # More CSS and formatting helpers would be implemented here...
@@ -1269,4 +1313,31 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
   defp format_outcome(:failure), do: "Failed"
   defp format_outcome(:timeout), do: "Timeout"
   defp format_outcome(_), do: "Unknown"
+
+
+  # DB template helper: map scenario_type string to color
+  defp negotiation_color(scenario_type) do
+    case scenario_type do
+      "business_contract_negotiation" -> "blue"
+      "hostage_situation_negotiation" -> "red"
+      "diplomatic_treaty" -> "purple"
+      "labor_dispute" -> "green"
+      "family_mediation" -> "yellow"
+      "merger_acquisition" -> "indigo"
+      _ -> "blue"
+    end
+  end
+
+  # DB template helper: map scenario_type string to context atom
+  defp template_context(scenario_type) do
+    case scenario_type do
+      "business_contract_negotiation" -> :business
+      "hostage_situation_negotiation" -> :crisis
+      "diplomatic_treaty" -> :diplomatic
+      "labor_dispute" -> :labor
+      "family_mediation" -> :mediation
+      "merger_acquisition" -> :corporate
+      _ -> :general
+    end
+  end
 end

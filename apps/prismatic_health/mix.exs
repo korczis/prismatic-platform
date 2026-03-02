@@ -43,6 +43,7 @@ defmodule PrismaticHealth.MixProject do
 
   defp deps do
     [
+      {:prismatic_core, in_umbrella: true},
       # Core dependencies
       {:jason, "~> 1.4"},
       {:telemetry, "~> 1.2"},

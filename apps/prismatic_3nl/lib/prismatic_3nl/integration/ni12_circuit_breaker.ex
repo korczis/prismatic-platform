@@ -32,6 +32,18 @@ defmodule Prismatic3NL.Integration.NI12CircuitBreaker do
   """
 
   use GenServer
+  use PrismaticCore.InvariantAnnotation
+
+  invariant :circuit_breaker_state_bounded,
+    level: :L1,
+    description: "Circuit breaker state transitions are bounded to :closed, :open, :half_open",
+    verification: :test
+
+  invariant :failure_count_non_negative,
+    level: :L1,
+    description: "Failure count is always non-negative",
+    verification: :test
+
   require Logger
 
   alias Prismatic3NL.Layers.{L1AuthorityGuard, L2DependencyDetector, L3NormativeFilter}

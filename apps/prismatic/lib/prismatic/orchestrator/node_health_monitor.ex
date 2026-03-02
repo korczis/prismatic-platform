@@ -61,6 +61,18 @@ defmodule Prismatic.Orchestrator.NodeHealthMonitor do
   """
 
   use GenServer
+  use PrismaticCore.InvariantAnnotation
+
+  invariant :health_status_bounded,
+    level: :L1,
+    description: "Health status is bounded to :healthy, :degraded, :unhealthy",
+    verification: :test
+
+  invariant :check_interval_positive,
+    level: :L1,
+    description: "Health check interval is always positive",
+    verification: :test
+
   require Logger
 
   alias Prismatic.Orchestrator.EventStreamingAdapter

@@ -35,6 +35,7 @@ defmodule PrismaticPatterns.MixProject do
 
   defp deps do
     [
+      {:prismatic_core, in_umbrella: true},
       {:ex_doc, "~> 0.31", only: :dev, runtime: false},
       {:excoveralls, "~> 0.18.0", only: :test},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},

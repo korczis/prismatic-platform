@@ -44,6 +44,7 @@ defmodule PrismaticPluginKit.MixProject do
 
   defp deps do
     [
+      {:prismatic_core, in_umbrella: true},
       {:jason, "~> 1.4"},
       {:telemetry, "~> 1.3"},
 

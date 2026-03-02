@@ -41,6 +41,13 @@ defmodule PrismaticHealth.PlatformCoordinator do
   """
 
   use GenServer
+  use PrismaticCore.InvariantAnnotation
+
+  invariant :state_consistency,
+    level: :L1,
+    description: "Internal state remains consistent across operations",
+    verification: :test
+
   require Logger
 
   # Module aliases - conditional loading for optional dependencies

@@ -32,6 +32,13 @@ defmodule PrismaticSupervisor.DependencyResolver do
       :no_cycles = DependencyResolver.detect_cycles(deps)
   """
 
+  use PrismaticCore.InvariantAnnotation
+
+  invariant :state_consistency,
+    level: :L1,
+    description: "Internal state remains consistent across operations",
+    verification: :test
+
   require Logger
 
   @typedoc "Dependency graph as adjacency list (app => its dependencies)"

@@ -25,9 +25,12 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
   use PrismaticWeb, :live_view
 
   alias PrismaticCrisis.CommunicationHub
+  alias PrismaticCrisis.Crisis
   alias PrismaticCrisis.EmergencyEngine
   alias PrismaticCrisis.ResourceManager
 
+  # FALLBACK: Static emergency types used when no DB templates are available.
+  # Production loads templates from the database via Crisis.list_templates/1.
   @emergency_types %{
     natural_earthquake: %{
       name: "Major Earthquake Response",
@@ -192,11 +195,40 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
   def mount(_params, _session, socket) do
     user_id = get_user_id(socket)
 
+    # Hybrid approach: load templates from DB, fall back to static @emergency_types
+    db_templates = Crisis.list_templates(category: "emergency", is_active: true)
+
+    emergency_types =
+      if Enum.empty?(db_templates) do
+        @emergency_types
+      else
+        db_templates
+        |> Enum.reduce(%{}, fn template, acc ->
+          key = String.to_atom(template.scenario_type)
+
+          Map.put(acc, key, %{
+            id: template.id,
+            name: template.name,
+            difficulty: String.to_atom(template.difficulty),
+            duration: template.duration_minutes,
+            description: String.slice(template.briefing || "", 0..120) <> "...",
+            icon: emergency_icon(template.scenario_type),
+            color: emergency_color(template.scenario_type),
+            category: emergency_category(template.scenario_type),
+            agencies: default_agencies(template.scenario_type),
+            slug: template.slug,
+            glossary_terms: template.glossary_terms || [],
+            academy_topics: template.academy_topics || [],
+            tags: template.tags || []
+          })
+        end)
+      end
+
     socket =
       socket
       |> assign(:page_title, "Emergency Response Laboratory")
       |> assign(:user_id, user_id)
-      |> assign(:emergency_types, @emergency_types)
+      |> assign(:emergency_types, emergency_types)
       |> assign(:agency_roles, @agency_roles)
       |> assign(:ics_positions, @ics_positions)
       |> assign(:resource_types, @resource_types)
@@ -230,7 +262,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
   @impl true
   def handle_event("select_emergency", %{"emergency_type" => emergency_type}, socket) do
     emergency_atom = String.to_existing_atom(emergency_type)
-    emergency_config = @emergency_types[emergency_atom]
+    emergency_config = socket.assigns.emergency_types[emergency_atom]
 
     socket =
       socket
@@ -481,6 +513,15 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
     # Clean up current exercise
     if socket.assigns.current_exercise do
       EmergencyEngine.cleanup_exercise(socket.assigns.current_exercise.id)
+
+      # Async DB persistence of exercise progress
+      user_id = socket.assigns.user_id
+      emergency_type = socket.assigns.selected_emergency
+      score = Map.get(socket.assigns.performance_metrics, :overall_score, 0)
+
+      Task.start(fn ->
+        Crisis.update_progress(user_id, to_string(emergency_type), score)
+      end)
     end
 
     socket =
@@ -1172,6 +1213,100 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
 
   # Additional helper functions and components would be implemented here...
 
+  # -- DB Template Mapping Helpers --
+  # These functions map scenario_type strings from DB templates to UI attributes.
+
+  defp emergency_icon(scenario_type) when is_binary(scenario_type) do
+    case scenario_type do
+      t when t in ["earthquake_response", "natural_disaster"] -> "exclamation-triangle"
+      "flash_flood_emergency" -> "cloud-rain"
+      t when t in ["hazmat_incident", "chemical_incident"] -> "exclamation-circle"
+      "mass_casualty_incident" -> "hospital"
+      t when t in ["pandemic_emergency", "public_health"] -> "shield-check"
+      t when t in ["cyber_physical_attack", "cyber_attack"] -> "computer-desktop"
+      "infrastructure_failure" -> "wrench"
+      "crowd_panic_deescalation" -> "users"
+      _ -> "exclamation-triangle"
+    end
+  end
+
+  defp emergency_icon(assigns) when is_map(assigns) do
+    ~H"""
+    <svg class="w-6 h-6 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"
+      />
+    </svg>
+    """
+  end
+
+  defp emergency_color(scenario_type) do
+    case scenario_type do
+      t when t in ["earthquake_response", "mass_casualty_incident", "natural_disaster"] -> "red"
+      "flash_flood_emergency" -> "blue"
+      t when t in ["hazmat_incident", "chemical_incident"] -> "yellow"
+      t when t in ["pandemic_emergency", "public_health"] -> "purple"
+      t when t in ["cyber_physical_attack", "cyber_attack"] -> "indigo"
+      _ -> "red"
+    end
+  end
+
+  defp emergency_category(scenario_type) do
+    case scenario_type do
+      t when t in ["earthquake_response", "flash_flood_emergency", "natural_disaster"] ->
+        :natural_disaster
+
+      t when t in ["hazmat_incident", "chemical_incident"] ->
+        :industrial
+
+      "mass_casualty_incident" ->
+        :structural
+
+      t when t in ["pandemic_emergency", "public_health"] ->
+        :health
+
+      t when t in ["cyber_physical_attack", "cyber_attack"] ->
+        :cyber_security
+
+      "infrastructure_failure" ->
+        :infrastructure
+
+      _ ->
+        :emergency
+    end
+  end
+
+  defp default_agencies(scenario_type) do
+    case scenario_type do
+      t when t in ["earthquake_response", "natural_disaster"] ->
+        [:fire, :police, :ems, :emergency_mgmt, :public_works, :utilities]
+
+      "flash_flood_emergency" ->
+        [:fire, :police, :ems, :emergency_mgmt, :coast_guard, :red_cross]
+
+      t when t in ["hazmat_incident", "chemical_incident"] ->
+        [:fire, :hazmat, :police, :ems, :epa, :emergency_mgmt, :public_health]
+
+      "mass_casualty_incident" ->
+        [:fire, :police, :ems, :usar, :emergency_mgmt, :hospitals]
+
+      t when t in ["pandemic_emergency", "public_health"] ->
+        [:public_health, :emergency_mgmt, :hospitals, :police, :national_guard]
+
+      t when t in ["cyber_physical_attack", "cyber_attack"] ->
+        [:emergency_mgmt, :fbi, :dhs, :utilities, :police, :fire, :ems]
+
+      "infrastructure_failure" ->
+        [:fire, :police, :ems, :emergency_mgmt, :public_works, :utilities]
+
+      _ ->
+        [:fire, :police, :ems, :emergency_mgmt]
+    end
+  end
+
   defp get_user_id(socket) do
     case Map.get(socket.assigns, :current_user) do
       nil -> "anonymous-#{4 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}"
@@ -1193,19 +1328,6 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
   defp emergency_button_class(color),
     do:
       "w-full px-4 py-2 bg-#{color}-600 hover:bg-#{color}-700 text-white font-medium rounded-lg transition-all duration-200 flex items-center justify-center group"
-
-  defp emergency_icon(assigns) do
-    ~H"""
-    <svg class="w-6 h-6 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        stroke-width="2"
-        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"
-      />
-    </svg>
-    """
-  end
 
   defp difficulty_badge(assigns) do
     ~H"""

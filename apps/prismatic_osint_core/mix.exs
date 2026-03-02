@@ -42,6 +42,7 @@ defmodule PrismaticOsintCore.MixProject do
       {:flow, "~> 1.2"},
 
       # Umbrella dependencies
+      {:prismatic_core, in_umbrella: true},
       {:prismatic_storage_redis, in_umbrella: true},
 
       # Testing dependencies

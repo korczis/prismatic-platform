@@ -35,6 +35,7 @@ defmodule PrismaticPropertyIntelligence.MixProject do
 
   defp deps do
     [
+      {:prismatic_core, in_umbrella: true},
       # HTTP client
       {:tesla, "~> 1.8"},
       {:hackney, "~> 1.18"},

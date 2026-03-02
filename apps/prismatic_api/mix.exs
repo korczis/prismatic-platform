@@ -42,6 +42,7 @@ defmodule PrismaticApi.MixProject do
       # HTTP client for real network analysis
       {:req, "~> 0.4"},
       # Umbrella dependencies - only compile-time deps on web for auth plugs
+      {:prismatic_core, in_umbrella: true},
       {:prismatic_web, in_umbrella: true},
       # Need access to Prismatic.Repo for database operations
       {:prismatic, in_umbrella: true},

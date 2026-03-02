@@ -31,6 +31,7 @@ defmodule PrismaticIntelligenceFusion.MixProject do
 
   defp deps do
     [
+      {:prismatic_core, in_umbrella: true},
       {:prismatic, in_umbrella: true},
       {:prismatic_dd, in_umbrella: true},
       {:prismatic_osint_core, in_umbrella: true},

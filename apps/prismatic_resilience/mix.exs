@@ -31,6 +31,7 @@ defmodule PrismaticResilience.MixProject do
 
   defp deps do
     [
+      {:prismatic_core, in_umbrella: true},
       {:telemetry, "~> 1.2"},
       {:jason, "~> 1.4"}
     ]

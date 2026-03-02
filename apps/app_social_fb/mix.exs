@@ -25,6 +25,7 @@ defmodule AppSocialFb.MixProject do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
+      {:prismatic_core, in_umbrella: true},
       # HTTP client
       {:req, "~> 0.5"},
 
