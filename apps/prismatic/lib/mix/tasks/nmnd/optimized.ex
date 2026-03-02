@@ -206,18 +206,22 @@ defmodule Mix.Tasks.Nmnd.Optimized do
       if is_exempt do
         []
       else
-        for {{:pattern, name}, regex, :warning, fix} <-
-              :ets.match_object(table, {{:pattern, :_}, :_, :warning, :_}),
-            do: {name, regex, :warning, fix}
+        for(
+          {{:pattern, name}, regex, :warning, fix} <-
+            :ets.match_object(table, {{:pattern, :_}, :_, :warning, :_}),
+          do: {name, regex, :warning, fix}
+        )
       end
 
     architecture =
       if is_arch_exempt do
         []
       else
-        for {{:pattern, name}, regex, :architecture, fix} <-
-              :ets.match_object(table, {{:pattern, :_}, :_, :architecture, :_}),
-            do: {name, regex, :architecture, fix}
+        for(
+          {{:pattern, name}, regex, :architecture, fix} <-
+            :ets.match_object(table, {{:pattern, :_}, :_, :architecture, :_}),
+          do: {name, regex, :architecture, fix}
+        )
       end
 
     case severity do
