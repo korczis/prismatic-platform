@@ -40,7 +40,8 @@ defmodule Mix.Tasks.Quality.Gates do
   12. **Credo: Design** - Design-level violations
   13. **Credo: Custom P0** - Custom platform checks
   14. **NMND Enforcement** - No Mercy, No Doubts doctrine violations
-  15. **Code Formatting** - Format check
+  15. **LIEP Compliance** - LLM Interaction Enforcement Protocol compliance
+  16. **Code Formatting** - Format check
   16. **Dialyzer Analysis** - Static type analysis
   17. **Typespec Coverage** - All public functions have @spec
   18. **Lean4 Adapter Quality** - Typespec coverage, tests, doctests
@@ -105,6 +106,7 @@ defmodule Mix.Tasks.Quality.Gates do
       credo_design: run_gate("Credo: Design", &check_credo_design/0, opts),
       credo_custom: run_gate("Credo: Custom P0", &check_credo_custom/0, opts),
       nmnd_enforcement: run_gate("NMND Enforcement", &check_nmnd_enforcement/0, opts),
+      liep_compliance: run_gate("LIEP Compliance", &check_liep_compliance/0, opts),
       formatting: run_gate("Code Formatting", &check_formatting/0, opts),
       dialyzer: run_gate("Dialyzer Analysis", &check_dialyzer/0, opts),
       typespec_coverage: run_gate("Typespec Coverage", &check_typespec_coverage/0, opts),
@@ -427,6 +429,109 @@ defmodule Mix.Tasks.Quality.Gates do
           }}
         else
           {:pass, %{output: output, violations: 0}}
+        end
+    end
+  end
+
+  defp check_liep_compliance do
+    Mix.shell().info("   Running LIEP protocol compliance validation...")
+
+    # Check if LIEP validation Mix task exists and run it
+    result = Mix.Shell.cmd("mix liep.validate 2>&1", stderr_to_stdout: true)
+
+    case result do
+      {output, 0} ->
+        # Parse successful output for detailed information
+        if String.contains?(output, "VERIFIED - 0 violations") do
+          {:pass, %{
+            output: output,
+            violations: 0,
+            message: "LIEP v1.0.0 compliance verified across all documentation"
+          }}
+        else
+          {:pass, %{output: output, violations: 0}}
+        end
+
+      {output, 1} ->
+        # Parse output to extract violation count
+        violation_count =
+          case Regex.run(~r/(\d+) violations/, output) do
+            [_, count_str] -> String.to_integer(count_str)
+            nil -> 1  # Default to 1 if we can't parse
+          end
+
+        {:fail, %{
+          output: output,
+          violations: violation_count,
+          message: "LIEP compliance violations detected: #{violation_count} issues found",
+          fix_suggestions: [
+            "Add LIEP integration section to CLAUDE.md if missing",
+            "Add LIEP compliance requirements to AGENTS.md if missing",
+            "Add LIEP component requirements to AIAD README.md if missing",
+            "Verify LIEP protocol file exists: .aiad/protocols/llm-interaction-enforcement-protocol.md",
+            "Use: mix liep.enforce --target all --fix to auto-resolve violations"
+          ],
+          recommended_action: "mix liep.enforce --target all --fix"
+        }}
+
+      {output, _exit_code} ->
+        # Task not found or other error - check basic LIEP integration presence
+        Mix.shell().info("   LIEP validation task not available, running basic compliance check...")
+
+        basic_violations = []
+
+        # Check CLAUDE.md for LIEP integration
+        basic_violations =
+          if File.exists?("CLAUDE.md") do
+            content = File.read!("CLAUDE.md")
+            if String.contains?(content, "LLM INTERACTION ENFORCEMENT PROTOCOL") do
+              basic_violations
+            else
+              ["CLAUDE.md missing LIEP integration section" | basic_violations]
+            end
+          else
+            ["CLAUDE.md not found" | basic_violations]
+          end
+
+        # Check for LIEP protocol file
+        basic_violations =
+          if File.exists?(".aiad/protocols/llm-interaction-enforcement-protocol.md") do
+            basic_violations
+          else
+            ["LIEP protocol file missing" | basic_violations]
+          end
+
+        # Check AIAD README for LIEP integration
+        basic_violations =
+          if File.exists?(".aiad/README.md") do
+            content = File.read!(".aiad/README.md")
+            if String.contains?(content, "liep_compliance:") do
+              basic_violations
+            else
+              ["AIAD README.md missing LIEP integration" | basic_violations]
+            end
+          else
+            [".aiad/README.md not found" | basic_violations]
+          end
+
+        if Enum.empty?(basic_violations) do
+          {:pass, %{
+            output: "Basic LIEP compliance check passed",
+            violations: 0,
+            message: "Basic LIEP integration present (install mix liep.* tasks for detailed validation)"
+          }}
+        else
+          {:fail, %{
+            output: output,
+            violations: length(basic_violations),
+            violation_list: basic_violations,
+            message: "LIEP integration violations: #{length(basic_violations)} missing components",
+            fix_suggestions: basic_violations ++ [
+              "Add LIEP protocol to .aiad/protocols/",
+              "Update documentation with LIEP integration sections",
+              "Install LIEP Mix tasks for automated validation"
+            ]
+          }}
         end
     end
   end

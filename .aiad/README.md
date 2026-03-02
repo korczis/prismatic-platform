@@ -112,6 +112,70 @@ enforcement:
 
 ---
 
+## LLM INTERACTION ENFORCEMENT PROTOCOL (LIEP)
+
+**Version**: 1.0.0 | **Authority**: COSMIC CLEARANCE | **Classification**: MANDATORY ENFORCEMENT
+**Scope**: ALL AIAD components (agents, commands, pipelines, policies, adapters)
+
+### AIAD Component Requirements
+Every AIAD component MUST specify LIEP compliance requirements:
+
+```yaml
+liep_compliance:
+  version: "1.0.0"
+  enforcement_level: mandatory
+  zero_ambiguity: required
+  role_separation: explicit
+  sequential_discipline: enforced
+  structured_output: schema_validated
+  formal_efficiency: no_shortcuts
+```
+
+### Core Enforcement Rules
+1. **Zero Ambiguity**: All instructions explicit and verifiable (no "should probably", "might want to")
+2. **Role Separation**: Clear LLM/human/system role boundaries with explicit handoffs
+3. **Sequential Discipline**: Strict phase gates and completion criteria
+4. **Structured Output**: Machine-parseable formatted responses with compliance verification
+5. **Formal Efficiency**: Maximum efficiency through structure, NOT shortcuts
+
+### Quality Gates Integration
+LIEP compliance is enforced through quality gates as Domain 14:
+
+```bash
+mix quality.liep_compliance      # Validate LIEP compliance
+mix quality.liep_enforce --fix   # Auto-fix LIEP violations
+mix liep.validate                # Full platform validation
+mix liep.report --format json    # Compliance reporting
+```
+
+### Mandatory Compliance Verification
+**EVERY LLM RESPONSE** with AIAD components must include:
+
+```markdown
+## LIEP Compliance Verification
+- [ ] Zero ambiguity requirement: [VERIFICATION_METHOD]
+- [ ] Role separation maintained: [HANDOFF_DOCUMENTATION]
+- [ ] Sequential discipline followed: [PHASE_GATE_LOG]
+- [ ] Structured output provided: [SCHEMA_VALIDATION]
+
+**LIEP Compliance**: ✅ VERIFIED | **Protocol Version**: 1.0.0
+```
+
+### Pre-commit Integration
+```yaml
+# .githooks/pre-commit phase
+liep_validation:
+  phase: 12
+  command: mix liep.validate
+  blocking: true
+  description: "LIEP Protocol Compliance Validation"
+```
+
+**Full Protocol**: [protocols/llm-interaction-enforcement-protocol.md](protocols/llm-interaction-enforcement-protocol.md)
+**Bypass**: NONE | **Exceptions**: NONE | **Authority**: COSMIC CLEARANCE
+
+---
+
 ## COMPREHENSIVE ELIXIR DEVELOPMENT STANDARDS v2.0.0
 
 **NEW ENFORCEMENT (2026-03-01)** | **Authority**: ABSOLUTE SUPREME
