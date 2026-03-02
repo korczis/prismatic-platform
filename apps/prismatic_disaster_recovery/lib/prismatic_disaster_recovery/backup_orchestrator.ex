@@ -321,9 +321,8 @@ defmodule PrismaticDisasterRecovery.BackupOrchestrator do
     # Simulate backup execution with progress updates
     parent = self()
 
-    for progress <- [10, 25, 50, 75, 90] do
-      Process.sleep(100)
-      send(parent, {:backup_progress, operation.id, progress / 1.0})
+    for {progress, delay} <- Enum.with_index([10, 25, 50, 75, 90]) do
+      Process.send_after(parent, {:backup_progress, operation.id, progress / 1.0}, delay * 100)
     end
 
     # Simulate actual backup
