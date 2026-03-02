@@ -126,7 +126,25 @@ defmodule PrismaticClaude.SessionHooks do
         []
       end
 
-    session_start_hooks ++ pre_command_hooks ++ post_command_hooks ++ session_end_hooks ++ gitlab_time_tracking_hooks
+    # NMND Compliance Verification hooks - always enabled for security
+    nmnd_compliance_hooks = [
+      {:session_start, &session_start_nmnd_compliance_check/1,
+       [priority: 5, description: "NMND compliance verification"]},
+      {:session_end, &session_end_nmnd_compliance_enforce/1,
+       [priority: 5, description: "NMND compliance enforcement"]}
+    ]
+
+    # Stack-Based Conversation Mode hooks - MANDATORY (P0 ABSOLUTE ENFORCEMENT)
+    stack_conversation_hooks = [
+      {:session_start, &session_start_stack_conversation_init/1,
+       [priority: 1, description: "Mandatory stack-based conversation initialization"]},
+      {:pre_command, &pre_command_create_frame/1,
+       [priority: 1, description: "Auto-create conversation frame"]},
+      {:session_end, &session_end_stack_conversation_persist/1,
+       [priority: 1, description: "Persist conversation stack"]}
+    ]
+
+    session_start_hooks ++ pre_command_hooks ++ post_command_hooks ++ session_end_hooks ++ gitlab_time_tracking_hooks ++ nmnd_compliance_hooks ++ stack_conversation_hooks
   end
 
   # ============================================================================
@@ -498,6 +516,274 @@ defmodule PrismaticClaude.SessionHooks do
   end
 
   # ============================================================================
+  # NMND Compliance Hooks
+  # ============================================================================
+
+  @doc """
+  Executes NMND compliance verification on session start.
+
+  Performs a quick compliance check to ensure all critical AIAD resources
+  have proper enforcement blocks. This is a foundational security check
+  that runs before any other session operations.
+  """
+  @spec session_start_nmnd_compliance_check(hook_context()) :: hook_result()
+  def session_start_nmnd_compliance_check(context) do
+    Logger.info("[SessionHooks] Running NMND compliance check for session #{context.session_id}")
+
+    case execute_mix_task("nmnd.compliance", ["--quick"], @quality_gates_timeout_ms) do
+      {:ok, output} ->
+        Logger.debug("[SessionHooks] NMND compliance check passed")
+        {:ok, %{task: "nmnd.compliance", status: :passed, output: output}}
+
+      {:error, {:exit_status, 1, output}} ->
+        # Critical compliance violations found
+        Logger.error("[SessionHooks] 🚨 CRITICAL: NMND compliance violations detected")
+        Logger.error("Platform security may be compromised - review compliance report")
+
+        # Log first few lines of output for context
+        output_lines = String.split(output, "\n") |> Enum.take(5)
+        Enum.each(output_lines, fn line ->
+          if String.trim(line) != "", do: Logger.error("  #{line}")
+        end)
+
+        {:error, {:nmnd_compliance_violations, output}}
+
+      {:error, reason} ->
+        Logger.error("[SessionHooks] NMND compliance check failed: #{inspect(reason)}")
+        {:error, {:nmnd_compliance_check_failed, reason}}
+    end
+  end
+
+  @doc """
+  Enforces NMND compliance on session end.
+
+  Runs comprehensive compliance verification and enforcement at the end of
+  the session to ensure all changes maintain platform security standards.
+  This is a blocking check - session cannot end cleanly with critical violations.
+  """
+  @spec session_end_nmnd_compliance_enforce(hook_context()) :: hook_result()
+  def session_end_nmnd_compliance_enforce(context) do
+    Logger.info("[SessionHooks] Enforcing NMND compliance for session #{context.session_id}")
+
+    case execute_mix_task("nmnd.compliance", ["--enforce"], @quality_gates_timeout_ms) do
+      {:ok, output} ->
+        Logger.info("[SessionHooks] ✅ NMND compliance verified - session end allowed")
+        {:ok, %{task: "nmnd.compliance.enforce", status: :verified, output: output}}
+
+      {:error, {:exit_status, 1, output}} ->
+        # Critical compliance violations - block session end
+        Logger.error("[SessionHooks] 🛑 BLOCKING: Critical NMND compliance violations")
+        Logger.error("Session cannot end cleanly - manual intervention required")
+        Logger.error("Run: mix nmnd.compliance --fix")
+
+        # Extract key violation info
+        if String.contains?(output, "CRITICAL:") do
+          critical_lines = output
+                          |> String.split("\n")
+                          |> Enum.filter(&String.contains?(&1, "CRITICAL:"))
+                          |> Enum.take(3)
+
+          Enum.each(critical_lines, fn line ->
+            Logger.error("  #{String.trim(line)}")
+          end)
+        end
+
+        {:error, {:nmnd_compliance_blocking, output}}
+
+      {:error, reason} ->
+        Logger.error("[SessionHooks] NMND compliance enforcement failed: #{inspect(reason)}")
+        {:error, {:nmnd_compliance_enforcement_failed, reason}}
+    end
+  end
+
+  # ============================================================================
+  # Stack-Based Conversation Mode Hooks (P0 MANDATORY)
+  # ============================================================================
+
+  @doc """
+  Initializes mandatory stack-based conversation mode on session start.
+
+  This is a P0 ABSOLUTE ENFORCEMENT hook that ensures every Claude session
+  operates in frame-based conversation mode with no opt-out capability.
+  Creates Frame 0 as the session initialization frame.
+  """
+  @spec session_start_stack_conversation_init(hook_context()) :: hook_result()
+  def session_start_stack_conversation_init(context) do
+    Logger.info("[SessionHooks] 📚 Initializing MANDATORY stack-based conversation for session #{context.session_id}")
+
+    try do
+      # Ensure StackConversation GenServer is running
+      case GenServer.whereis(PrismaticClaude.StackConversation) do
+        nil ->
+          # Start StackConversation if not running
+          case PrismaticClaude.StackConversation.start_link([]) do
+            {:ok, _pid} ->
+              Logger.info("[SessionHooks] Started StackConversation GenServer")
+            {:error, {:already_started, _pid}} ->
+              Logger.debug("[SessionHooks] StackConversation already running")
+            {:error, reason} ->
+              Logger.error("[SessionHooks] CRITICAL: Failed to start StackConversation: #{inspect(reason)}")
+              throw({:early_return, {:error, {:stack_conversation_init_failed, reason}}})
+          end
+        _pid ->
+          Logger.debug("[SessionHooks] StackConversation already running")
+      end
+
+      # Create Frame 0 - Session Initialization
+      frame_0_data = %{
+        user_input: "SESSION_START",
+        assistant_output: "Initializing stack-based conversation mode for session #{context.session_id}",
+        assumptions: [
+          "All conversation tracking will be frame-based",
+          "Stack-based mode is mandatory with no opt-out"
+        ],
+        decisions: [
+          "Enabled P0 absolute enforcement of stack-based conversation",
+          "Created Frame 0 as session initialization marker"
+        ],
+        metadata: %{
+          session_id: context.session_id,
+          hook_id: context.hook_id,
+          frame_type: :session_initialization,
+          mandatory_mode: true
+        }
+      }
+
+      case PrismaticClaude.StackConversation.push_frame(frame_0_data) do
+        {:ok, frame} ->
+          Logger.info("[SessionHooks] ✅ Created Frame 0 (ID: #{frame.id}) - Stack-based conversation initialized")
+          Logger.info("[SessionHooks] 🔒 MANDATORY MODE: No opt-out from frame-based conversation tracking")
+
+          {:ok, %{
+            task: "stack_conversation_init",
+            frame_id: frame.id,
+            status: :mandatory_mode_enabled,
+            session_id: context.session_id
+          }}
+
+        {:error, reason} ->
+          Logger.error("[SessionHooks] 🚨 CRITICAL: Failed to create Frame 0: #{inspect(reason)}")
+          Logger.error("[SessionHooks] Session BLOCKED - Stack-based conversation is MANDATORY")
+          {:error, {:frame_creation_failed, reason}}
+      end
+
+    rescue
+      error ->
+        Logger.error("[SessionHooks] CRITICAL: Stack conversation initialization exception: #{inspect(error)}")
+        {:error, {:stack_conversation_exception, error}}
+    catch
+      {:early_return, result} -> result
+    end
+  end
+
+  @doc """
+  Auto-creates conversation frames for every command/interaction.
+
+  This mandatory hook ensures that every user interaction or command
+  execution is tracked in a conversation frame. There is no bypass.
+  """
+  @spec pre_command_create_frame(hook_context()) :: hook_result()
+  def pre_command_create_frame(context) do
+    Logger.debug("[SessionHooks] 📝 Auto-creating conversation frame (mandatory)")
+
+    # Extract command or interaction info from context
+    command_info = extract_command_info(context)
+
+    frame_data = %{
+      user_input: command_info.user_input || "COMMAND_EXECUTION",
+      assistant_output: "Preparing to execute: #{command_info.command || "system_operation"}",
+      assumptions: ["Stack-based tracking active", "Frame creation mandatory"],
+      decisions: ["Auto-created frame for command tracking"],
+      metadata: %{
+        session_id: context.session_id,
+        hook_id: context.hook_id,
+        command: command_info.command,
+        frame_type: :command_execution,
+        auto_created: true
+      }
+    }
+
+    case PrismaticClaude.StackConversation.push_frame(frame_data) do
+      {:ok, frame} ->
+        Logger.debug("[SessionHooks] ✅ Auto-created Frame #{frame.id} for command execution")
+        {:ok, %{task: "auto_create_frame", frame_id: frame.id}}
+
+      {:error, reason} ->
+        Logger.warning("[SessionHooks] ⚠️  Frame auto-creation failed: #{inspect(reason)}")
+        # Don't block command execution for frame creation failures, just log
+        {:error, {:frame_auto_creation_failed, reason}}
+    end
+  rescue
+    error ->
+      Logger.warning("[SessionHooks] Frame auto-creation exception: #{inspect(error)}")
+      {:error, {:frame_auto_creation_exception, error}}
+  end
+
+  @doc """
+  Persists conversation stack on session end.
+
+  Ensures conversation frames are saved for future session continuity.
+  This is part of the mandatory stack-based conversation enforcement.
+  """
+  @spec session_end_stack_conversation_persist(hook_context()) :: hook_result()
+  def session_end_stack_conversation_persist(context) do
+    Logger.info("[SessionHooks] 💾 Persisting stack-based conversation for session #{context.session_id}")
+
+    try do
+      # Get current stack info
+      case PrismaticClaude.StackConversation.get_stack() do
+        {:ok, stack} ->
+          frame_count = length(stack)
+
+          # Create final frame for session end
+          final_frame_data = %{
+            user_input: "SESSION_END",
+            assistant_output: "Session completed with #{frame_count} frames tracked",
+            assumptions: ["All conversation frames preserved"],
+            decisions: ["Session stack persisted for continuity"],
+            metadata: %{
+              session_id: context.session_id,
+              hook_id: context.hook_id,
+              frame_type: :session_end,
+              total_frames: frame_count
+            }
+          }
+
+          case PrismaticClaude.StackConversation.push_frame(final_frame_data) do
+            {:ok, final_frame} ->
+              Logger.info("[SessionHooks] ✅ Created final Frame #{final_frame.id} - Session end recorded")
+              Logger.info("[SessionHooks] 📊 Session completed with #{frame_count + 1} total frames")
+
+              {:ok, %{
+                task: "stack_conversation_persist",
+                final_frame_id: final_frame.id,
+                total_frames: frame_count + 1,
+                session_id: context.session_id
+              }}
+
+            {:error, reason} ->
+              Logger.warning("[SessionHooks] ⚠️  Failed to create final frame: #{inspect(reason)}")
+              # Still consider success since main stack was retrieved
+              {:ok, %{
+                task: "stack_conversation_persist",
+                total_frames: frame_count,
+                warning: "final_frame_creation_failed"
+              }}
+          end
+
+        {:error, reason} ->
+          Logger.error("[SessionHooks] ❌ Failed to retrieve conversation stack: #{inspect(reason)}")
+          {:error, {:stack_retrieval_failed, reason}}
+      end
+
+    rescue
+      error ->
+        Logger.error("[SessionHooks] Stack conversation persistence exception: #{inspect(error)}")
+        {:error, {:stack_conversation_persistence_exception, error}}
+    end
+  end
+
+  # ============================================================================
   # Private Functions
   # ============================================================================
 
@@ -538,5 +824,13 @@ defmodule PrismaticClaude.SessionHooks do
       {:exit, reason} ->
         {:error, {:exit, reason}}
     end
+  end
+
+  defp extract_command_info(context) do
+    # Extract command information from context or set defaults
+    %{
+      user_input: context[:user_input] || context[:command] || "SYSTEM_INTERACTION",
+      command: context[:command] || context[:event] || "unknown_command"
+    }
   end
 end

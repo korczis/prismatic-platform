@@ -233,9 +233,7 @@ defmodule PrismaticSDK.Labs do
   """
   @spec terminate_session(client(), session_id(), String.t()) :: :ok | {:error, term()}
   def terminate_session(client, session_id, reason \\ "manual") do
-    params = %{reason: reason}
-
-    case Client.delete(client, "/api/v1/labs/sessions/#{session_id}", params) do
+    case Client.delete(client, "/api/v1/labs/sessions/#{session_id}", body: %{reason: reason}) do
       {:ok, _} -> :ok
       {:error, reason} -> {:error, reason}
     end
@@ -437,11 +435,34 @@ defmodule PrismaticSDK.Labs do
   def supported_lab_types(client) do
     case Client.get(client, "/api/v1/labs/types") do
       {:ok, %{"lab_types" => types}} ->
-        {:ok, Enum.map(types, &String.to_existing_atom/1)}
+        {:ok, Enum.map(types, &safe_to_atom/1)}
       {:ok, types} when is_list(types) ->
-        {:ok, Enum.map(types, &String.to_existing_atom/1)}
+        {:ok, Enum.map(types, &safe_to_atom/1)}
       {:error, reason} ->
         {:error, reason}
+    end
+  end
+
+  @known_lab_atoms %{
+    "playbook" => :playbook,
+    "blackboard" => :blackboard,
+    "lean4" => :lean4,
+    "smalltalk" => :smalltalk,
+    "jupyter" => :jupyter,
+    "sandbox" => :sandbox,
+    "repl" => :repl,
+    "notebook" => :notebook,
+    "public" => :public,
+    "internal" => :internal,
+    "confidential" => :confidential,
+    "secret" => :secret,
+    "top_secret" => :top_secret
+  }
+
+  defp safe_to_atom(string) when is_binary(string) do
+    case Map.get(@known_lab_atoms, string) do
+      nil -> String.to_existing_atom(string)
+      atom -> atom
     end
   end
 

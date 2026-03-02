@@ -46,6 +46,7 @@ defmodule PrismaticClaude.MixProject do
       {:plug, "~> 1.15"},
       {:ecto, "~> 3.11"},
       {:oban, "~> 2.17"},
+      {:prismatic_core, in_umbrella: true},
       {:prismatic, in_umbrella: true},
       {:prismatic_ir_pvm, in_umbrella: true}
     ]
