@@ -262,21 +262,17 @@ defmodule PrismaticWeb.Application do
 
     # PATTERN 1: Safe glossary indexing
     SafeCall.call_if_alive(
-      PrismaticWeb.GlossaryTaskSupervisor,
+      Task.Supervisor,
       :start_child,
-      [
-        fn -> safe_glossary_indexing() end
-      ],
+      [PrismaticWeb.GlossaryTaskSupervisor, fn -> safe_glossary_indexing() end],
       5000
     )
 
     # PATTERN 1: Safe prompt library indexing
     SafeCall.call_if_alive(
-      PrismaticWeb.PromptLibraryTaskSupervisor,
+      Task.Supervisor,
       :start_child,
-      [
-        fn -> safe_prompt_library_indexing() end
-      ],
+      [PrismaticWeb.PromptLibraryTaskSupervisor, fn -> safe_prompt_library_indexing() end],
       5000
     )
 
