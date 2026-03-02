@@ -1,0 +1,408 @@
+import Config
+
+alias Ecto.Adapters.SQL.Sandbox
+
+# ============================================================================
+# AI DRIFT TEST CONFIGURATION - DISABLED (cutover to ai_drift_standalone)
+# ============================================================================
+# config :app_ai_drift, AppAiDrift.Repo,
+#   username: "postgres",
+#   password: "postgres",
+#   hostname: System.get_env("POSTGRES_HOST") || "localhost",
+#   database: "ai_drift_test#{System.get_env("MIX_TEST_PARTITION")}",
+#   pool: Sandbox,
+#   pool_size: System.schedulers_online() * 2,
+#   ownership_timeout: 120_000,
+#   timeout: 60_000
+
+# Configure AI Drift with ecto_repos for migrations
+# config :app_ai_drift,
+#   ecto_repos: [AppAiDrift.Repo]
+
+# ============================================================================
+# APP IDE TEST CONFIGURATION
+# ============================================================================
+config :app_ide, AppIdeWeb.Endpoint,
+  http: [ip: {127, 0, 0, 1}, port: 4016],
+  secret_key_base: "test_only_app_ide_secret_key_base_must_be_at_least_64_bytes_long_for_testing",
+  server: false
+
+config :app_ide,
+  workspace_allowlist: ["/tmp/test_workspace"],
+  max_sessions: 10,
+  session_timeout_ms: 60_000,
+  audit_enabled: false
+
+# Configure ChromicPDF for test environment (disable or use test-friendly config)
+config :chromic_pdf,
+  on_demand: true,
+  discard: true
+
+# Configure PdfGenerator to not raise on missing wkhtmltopdf binary
+config :pdf_generator, raise_on_missing_wkhtmltopdf_binary: false
+
+# ============================================================================
+# JOKEN JWT CONFIGURATION FOR PRISMATIC PERIMETER
+# ============================================================================
+# Configure Joken for JWT token generation and validation
+config :joken, default_signer: "test-jwt-secret-key-for-deterministic-testing-results"
+
+config :logger, :console, level: :warning
+
+# Initialize plugs at runtime for faster test compilation
+config :phoenix, :plug_init_mode, :runtime
+
+# Enable helpful, but potentially expensive runtime checks
+config :phoenix_live_view,
+  enable_expensive_runtime_checks: true
+
+# Configure embeddings for test environment
+config :prismatic, Prismatic.Embeddings,
+  provider: :openai,
+  providers: %{
+    openai: %{
+      base_url: "https://api.openai.com/v1",
+      api_key: "test-api-key",
+      model: "text-embedding-3-small",
+      dimensions: 384
+    },
+    ollama: %{
+      base_url: "http://localhost:11434",
+      model: "bge-m3",
+      dimensions: 1024,
+      timeout: 30_000
+    }
+  },
+  cache: %{
+    embedding_ttl_hours: 24,
+    query_cache_size: 1000
+  }
+
+# Configure Ollama embedder provider
+config :prismatic, Prismatic.Embeddings.Providers.Ollama,
+  base_url: "http://localhost:11434",
+  model: "bge-m3",
+  dimensions: 1024,
+  timeout: 30_000
+
+# =============================================================================
+# DATABASE CONFIGURATION FOR PARALLEL TESTS (ARCHER SUPREME Optimization)
+
+# In test we don't send emails
+# =============================================================================
+# The MIX_TEST_PARTITION environment variable provides built-in test
+# partitioning in CI environment for 8-way parallel execution.
+config :prismatic, Prismatic.Mailer, adapter: Swoosh.Adapters.Test
+
+config :prismatic, Prismatic.Repo,
+  username: "postgres",
+  password: "postgres",
+  # Use CI DATABASE_URL if available, otherwise localhost
+  # Run `mix help test` for more information.
+  # =============================================================================
+
+  hostname: System.get_env("POSTGRES_HOST") || "localhost",
+  database: "prismatic_test#{System.get_env("MIX_TEST_PARTITION")}",
+  pool: Sandbox,
+  # Optimized pool size for parallel execution (reduced per-partition)
+  pool_size: "POOL_SIZE" |> System.get_env("10") |> String.to_integer(),
+  # Increased ownership timeout for long-running tests in CI
+  ownership_timeout: "OWNERSHIP_TIMEOUT" |> System.get_env("60000") |> String.to_integer(),
+  # Queue management for high-concurrency scenarios
+  queue_target: 5000,
+  queue_interval: 1000,
+  # Disable prepared statements for better connection sharing
+  prepare: :unnamed
+
+config :prismatic, :chaos,
+  # Enabled for automated testing
+  enabled?: true,
+  default_profile: :test,
+
+  # Only production-safe layers for integration tests
+  allow_layers: [:process_kill, :data_corrupt, :semantic_deform],
+
+  # Lower budget for focused testing
+  entropy_budget_per_hour: 50,
+  intensity: :low,
+
+  # Dry-run mode for safety in CI
+  dry_run?: true,
+
+  # Test-friendly configuration
+  ledger_wal_path: "priv/chaos/test_ledger.wal",
+
+  # Minimal telemetry for fast tests
+  telemetry: [
+    enabled: true,
+    detailed_logging: false,
+    metrics_window_seconds: 60
+  ],
+
+  # Strict safety thresholds for test stability
+  safety_thresholds: [
+    cpu_usage_max: 0.85,
+    memory_usage_max: 0.85,
+    error_rate_max: 0.05,
+    latency_p95_max_ms: 200,
+    gc_pressure_max: 0.75
+  ]
+
+# Set environment to :test for conditional worker supervision
+config :prismatic, :env, :test
+
+# 1 second for overall health check in tests
+
+# MCP (Model Context Protocol) configuration for testing
+config :prismatic, :mcp,
+  # Enable MCP endpoints in test environment
+  enabled: false,
+  # Test token (fixed for test reproducibility)
+  token: "test-mcp-token-for-automated-testing-fixed-value-48-bytes",
+  # Disable authentication for test environment
+  require_auth: false,
+  # Rate limiting configuration (generous limits for testing)
+  # Set to 10000 requests/minute to avoid rate limiting during tests
+  rate_limit_max_requests: 10_000,
+  # Maximum concurrent executions
+  # ============================================================================
+  # CHAOS ENGINEERING - TEST ENVIRONMENT
+  max_concurrent_executions: 10,
+  # Test default society and room
+  # ============================================================================
+  # Test environment uses chaos for automated resilience testing.
+  # Fast heartbeat for testing (1 second)
+  default_society: "test_society",
+  default_room: "test_room",
+  heartbeat_interval_ms: 1_000
+
+# ============================================================================
+# MEILISEARCH TEST CONFIGURATION
+# ============================================================================
+# Configure Meilisearch for testing (matches GitHub Actions service config)
+config :prismatic, :meilisearch,
+  # Use localhost for local testing and GitHub Actions services
+  host: System.get_env("MEILISEARCH_HOST") || "http://localhost:7700",
+  # Test master key (matches GitHub Actions and docker-compose)
+  api_key: System.get_env("MEILISEARCH_API_KEY") || "test-master-key",
+  # Test index name
+  index: "test_documents",
+  # Fast settings for testing
+  batch_size: 100,
+  timeout: 5_000,
+  max_retries: 2,
+  retry_delay: 500
+
+# Set environment to test
+config :prismatic, env: :test
+
+# ============================================================================
+# PRISMATIC CONVERGENCE TEST CONFIGURATION
+# ============================================================================
+# Reduce DNS timeout in test environment to avoid slow DNS resolution blocking tests
+config :prismatic_convergence, dns_timeout_ms: 5_000
+
+# Configure PrismaticCore JWT authentication for testing
+config :prismatic_core, :jwt,
+  # Use HS256 for fast testing (no key pairs needed)
+  algorithm: :hs256,
+  # Test secret key (fixed for deterministic testing)
+  secret_key: "test-jwt-secret-key-for-deterministic-testing-results",
+  # Short expiration for testing edge cases
+  expiration_hours: 1,
+  # Moderate refresh for testing refresh functionality
+  refresh_hours: 2
+
+# Configure PrismaticCore feature flags for testing
+# Master toggle for MCP infrastructure - disabled in test environment
+config :prismatic_core, :mcp_enabled, false
+
+# Configure PrismaticCore rate limiting for testing
+config :prismatic_core, :rate_limiter,
+  # Test-friendly rate limiting settings
+  # 1 second window (fast tests)
+  default_window_ms: 1_000,
+  # Very high limit for parallel tests
+  default_max_requests: 1000,
+  # Clean up every 5 seconds (fast cleanup)
+  cleanup_interval_ms: 5_000,
+  # Enable for testing functionality
+  enabled: true
+
+# Disable PrismaticDark endpoint server in test environment
+config :prismatic_dark, PrismaticDarkWeb.Endpoint,
+  http: [ip: {127, 0, 0, 1}, port: 4003],
+  secret_key_base: "test_secret_key_base_for_prismatic_dark_educational_system_only_must_be_at_least_64_bytes_long",
+  server: false
+
+# ============================================================================
+# PRISMATIC DARK TEST CONFIGURATION
+# ============================================================================
+# Configure PrismaticDark for test environment (educational simulation)
+config :prismatic_dark, :environment_type, :synthetic_educational
+
+# ============================================================================
+# HAWKEYE DATABASE CONFIGURATION (TEST - Parallel Optimized)
+# ============================================================================
+config :prismatic_hawkeye, PrismaticHawkeye.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: System.get_env("POSTGRES_HOST") || "localhost",
+  database: "hawkeye_test#{System.get_env("MIX_TEST_PARTITION")}",
+  pool: Sandbox,
+  pool_size: "POOL_SIZE" |> System.get_env("10") |> String.to_integer(),
+  ownership_timeout: "OWNERSHIP_TIMEOUT" |> System.get_env("60000") |> String.to_integer(),
+  prepare: :unnamed
+
+# Set environment to :test for conditional behavior (e.g., schema management)
+config :prismatic_hawkeye, :env, :test
+
+# Configure Hawkeye Web endpoint for tests
+config :prismatic_hawkeye_web, PrismaticHawkeyeWeb.Endpoint,
+  http: [ip: {127, 0, 0, 1}, port: 4003],
+  secret_key_base: "hawkeye_test_secret_base_***REMOVED***",
+  server: false
+
+# Configure IR/PVM Repo for testing (Parallel Optimized)
+config :prismatic_ir_pvm, PrismaticIrPvm.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: System.get_env("POSTGRES_HOST") || "localhost",
+  database: "prismatic_ir_pvm_test#{System.get_env("MIX_TEST_PARTITION")}",
+  pool: Sandbox,
+  pool_size: "POOL_SIZE" |> System.get_env("10") |> String.to_integer(),
+  ownership_timeout: "OWNERSHIP_TIMEOUT" |> System.get_env("60000") |> String.to_integer(),
+  queue_target: 5000,
+  queue_interval: 1000,
+  prepare: :unnamed
+
+# Configure IR/PVM environment for testing (used by Application module)
+config :prismatic_ir_pvm, :env, :test
+
+# PrismaticOllama - Use mock HTTP client in tests
+config :prismatic_ollama,
+  http_client: PrismaticOllama.HttpClient.Mock,
+  base_url: "http://localhost:0",
+  timeout_ms: 5_000
+
+# Disable PrismaticOsintMonitoring in test environment
+config :prismatic_osint_monitoring, enabled: false
+
+# Disable SystemCollector in test environment to prevent spawn loop issues
+config :prismatic_storage, PrismaticStorage.Telemetry.SystemCollector,
+  enabled: false,
+  os_mon_enabled: false
+
+# ============================================================================
+# DUCKDB TEST CONFIGURATION
+# ============================================================================
+# Use in-memory database for tests to avoid file lock contention
+config :prismatic_storage_duckdb, use_memory_db: true
+
+# PrismaticTooling test configuration
+config :prismatic_tooling,
+  env: :test,
+  health_timeout: 1_000
+
+# ============================================================================
+# EPISTEMIC ASSERTIONS - TEST (STRICT MODE)
+# ============================================================================
+# HAWKEYE Epistemic Hardening - Phase 2.5
+# Strict mode ensures test suite catches epistemic violations
+config :prismatic_visitor_intelligence, :epistemic_assertions,
+  enabled: true,
+  # Raises EpistemicAssertionError on violations
+  mode: :strict
+
+# We don't run a server during test. If one is required,
+# you can enable the server option below.
+# For E2E tests with Wallaby, server needs to be running
+config :prismatic_web, PrismaticWeb.Endpoint,
+  http: [ip: {127, 0, 0, 1}, port: 4002],
+  secret_key_base: "***REMOVED***",
+  # Disable server by default, enable only for E2E tests with server: true tag
+  server: false
+
+# Configure test mocks for dependency injection
+config :prismatic_web, :agent_registry, PrismaticWeb.Test.AgentRegistryMock
+config :prismatic_web, :mcp_auto_loader, PrismaticClaude.McpAutoLoaderMock
+
+# MCP LiveView module mocks for testing
+config :prismatic_web, :mcp_blackboard_tools, Prismatic.MCP.Tools.BlackboardMock
+config :prismatic_web, :mcp_execution_history, Prismatic.MCP.ExecutionHistoryMock
+config :prismatic_web, :mcp_server, Prismatic.MCP.ServerMock
+
+# Enable dev routes in test mode for LiveView testing
+config :prismatic_web, dev_routes: true
+
+config :prismatic_web,
+  stripe_api_key: "sk_test_fake_test_key",
+  stripe_publishable_key: "pk_test_fake_test_key",
+  stripe_webhook_secret: "whsec_fake_test_secret",
+  # Use FakeStripeClient for deterministic testing without real API calls
+  stripe_client: PrismaticWeb.Billing.FakeStripeClient
+
+# Sparkline Oban configuration for test environment
+# Using :manual testing mode - jobs can be tested explicitly
+# name: ensures unique Oban instance to avoid conflicts with other apps
+config :sparkline, Oban,
+  name: Sparkline.Oban,
+  repo: Sparkline.Repo,
+  testing: :manual
+
+# Sparkline.Repo configuration for umbrella test environment
+# (Sparkline is a path dependency at root level, not in apps/)
+config :sparkline, Sparkline.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: System.get_env("POSTGRES_HOST") || "localhost",
+  database: "sparkline_test#{System.get_env("MIX_TEST_PARTITION")}",
+  pool: Sandbox,
+  pool_size: "POOL_SIZE" |> System.get_env("10") |> String.to_integer()
+
+# SparklineWeb.Endpoint configuration for umbrella test environment
+# Required for LiveView tests (signing_salt, secret_key_base)
+config :sparkline, SparklineWeb.Endpoint,
+  http: [ip: {127, 0, 0, 1}, port: 4002],
+  secret_key_base: "***REMOVED***",
+  server: false,
+  render_errors: [
+    formats: [html: SparklineWeb.ErrorHTML, json: SparklineWeb.ErrorJSON],
+    layout: false
+  ],
+  pubsub_server: Sparkline.PubSub,
+  live_view: [signing_salt: "eFpDbD98"]
+
+config :sparkline, dev_routes: true
+
+# ============================================================================
+# STRIPE TEST CONFIGURATION
+# ============================================================================
+# Use FakeStripeClient in test environment for deterministic testing
+config :stripity_stripe,
+  api_key: "sk_test_fake_test_key"
+
+# Disable swoosh api client as it is only required for production adapters
+config :swoosh, :api_client, false
+
+# Wallaby browser automation configuration for E2E tests
+config :wallaby,
+  # Use Chrome for browser automation
+  driver: Wallaby.Chrome,
+  # Chrome-specific options
+  chromedriver: [
+    # Run headless for CI environments
+    headless: System.get_env("CI") == "true" || System.get_env("WALLABY_HEADLESS") == "true"
+  ],
+  # Screenshot settings
+  screenshot_on_failure: true,
+  screenshot_dir: "tmp/wallaby_screenshots",
+  # Timeouts
+  max_wait_time: 10_000,
+  # Phoenix server settings for E2E tests
+  # Start server for E2E tests tagged with :e2e
+  otp_app: :prismatic_web,
+  # Use test endpoint
+  endpoint: PrismaticWeb.Endpoint,
+  # Enable SQL sandbox for E2E tests
+  sql_sandbox: true

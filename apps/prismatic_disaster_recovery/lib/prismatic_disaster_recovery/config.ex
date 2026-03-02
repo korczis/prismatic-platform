@@ -90,6 +90,32 @@ defmodule PrismaticDisasterRecovery.Config do
     GenServer.cast(__MODULE__, :reload_config)
   end
 
+  @doc """
+  Gets a configuration value with a default fallback.
+  """
+  @spec get(atom(), any()) :: any()
+  def get(key, default \\ nil) do
+    try do
+      config = GenServer.call(__MODULE__, :get_config)
+      Map.get(config, key, default)
+    catch
+      :exit, _ -> default
+    end
+  end
+
+  @doc """
+  Returns the names of all configured regions.
+  """
+  @spec get_region_names() :: [String.t()]
+  def get_region_names do
+    try do
+      regions = GenServer.call(__MODULE__, :get_regions)
+      Enum.map(regions, & &1.name)
+    catch
+      :exit, _ -> ["local"]
+    end
+  end
+
   ## Server Callbacks
 
   @impl true
