@@ -101,7 +101,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
       </script>
 
       <!-- Main Content -->
-      <div class="min-h-screen bg-gray-900 text-white">
+      <div class="min-h-screen bg-gray-900 text-white" id="glossary-term-page" phx-hook="SocialSharing">
         <!-- Breadcrumb Navigation -->
         <nav class="bg-gray-800 border-b border-gray-700">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -246,13 +246,13 @@ defmodule PrismaticWeb.GlossaryTermLive do
                   Interconnections Network
                 </h2>
                 <div class="bg-gray-800 rounded-lg p-6">
-                  <canvas
+                  <div
                     id="interconnections-chart"
                     phx-hook="InterconnectionsNetwork"
                     data-interconnections={Jason.encode!(@interconnections)}
                     data-current-term={@term.id}
                     class="w-full h-96"
-                  ></canvas>
+                  ></div>
                   <p class="text-sm text-gray-400 mt-4 text-center">
                     Interactive network showing relationships between terms. Click nodes to explore connected concepts.
                   </p>
@@ -495,15 +495,17 @@ defmodule PrismaticWeb.GlossaryTermLive do
   defp load_interconnections(socket, term) do
     related_terms = GlossaryContext.get_related_terms(term.id)
 
-    # Build interconnections network data from related terms for D3.js visualization
+    # Build edge data for D3.js force-directed graph (from/to format)
     interconnections =
       related_terms
       |> Enum.map(fn related ->
         %{
-          id: related.id,
-          title: related.title,
+          from: term.id,
+          to: related.id,
+          label: related.title,
+          type: "related",
           domain: related.domain,
-          complexity: related.complexity
+          strength: 1
         }
       end)
 

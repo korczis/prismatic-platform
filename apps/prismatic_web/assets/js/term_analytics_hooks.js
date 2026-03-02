@@ -399,22 +399,24 @@ export const InterconnectionsNetwork = {
         });
       }
 
-      if (!nodes.has(targetId)) {
+      if (targetId && !nodes.has(targetId)) {
         nodes.set(targetId, {
           id: targetId,
-          label: targetId.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+          label: connection.label || targetId.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
           type: connection.type || 'related',
           domain: connection.domain
         });
       }
 
-      // Add link
-      links.push({
-        source: sourceId,
-        target: targetId,
-        strength: connection.strength || 1,
-        type: connection.type
-      });
+      // Add link (only if both source and target exist)
+      if (sourceId && targetId) {
+        links.push({
+          source: sourceId,
+          target: targetId,
+          strength: connection.strength || 1,
+          type: connection.type
+        });
+      }
     });
 
     return {
