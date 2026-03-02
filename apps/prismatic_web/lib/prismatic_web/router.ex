@@ -321,7 +321,7 @@ defmodule PrismaticWeb.Router do
       # Glossary - Public-facing terminology browser (also available at /hub/glossary for authenticated users)
       # Consolidated from /hub/glossary (legacy stub) to public access with main navbar
       live "/glossary", GlossaryLive, :index
-      live "/glossary/:term_id", GlossaryLive, :term
+      live "/glossary/:slug", GlossaryTermLive, :show
     end
 
     # Simple landing page controller for UI_PREVIEW mode (no database dependencies)

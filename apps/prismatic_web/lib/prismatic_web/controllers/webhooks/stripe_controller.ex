@@ -1546,7 +1546,6 @@ defmodule PrismaticWeb.Webhooks.StripeController do
   defp format_currency(amount, currency) do
     # Convert cents to dollars
     formatted_amount = amount / 100
-  IO.puts(
     "#{String.upcase(currency)} #{:erlang.float_to_binary(formatted_amount, decimals: 2)}"
   end
 

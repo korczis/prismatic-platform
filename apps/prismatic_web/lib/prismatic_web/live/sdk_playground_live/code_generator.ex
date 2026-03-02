@@ -432,14 +432,10 @@ defmodule PrismaticWeb.SdkPlaygroundLive.CodeGenerator do
 
     import (
     	"context"
-   IO.puts(
     	"fmt"
-   IO.puts(
     	"log"
-   IO.puts(
     	"time"
 
-   IO.puts(
     	"github.com/prismatic/go-sdk"
     )
 

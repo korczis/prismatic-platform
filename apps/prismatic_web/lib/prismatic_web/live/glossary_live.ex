@@ -442,7 +442,6 @@ defmodule PrismaticWeb.GlossaryLive do
           phx-click="toggle_expand"
           phx-value-id={term.id}
           class={[
-          IO.puts(
             "p-4 rounded-lg border transition-all cursor-pointer",
             if(@expanded_term_id == term.id,
               do: "bg-indigo-500/[0.05] border-indigo-500/30",

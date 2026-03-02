@@ -364,7 +364,7 @@ defmodule AIAD.IndexerTrinityBridge do
 
         # Base score minus violations, but never below 0
         base_score = 100.0
-        final_score = max(0, base_score - violation_penalty)
+        final_score = max(0.0, base_score - violation_penalty)
 
         Float.round(final_score, 1)
 

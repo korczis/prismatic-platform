@@ -2299,7 +2299,7 @@ defmodule AIAD.EnterpriseHealer do
 
       severity_penalty = (critical_issues * 10) + (high_issues * 5)
 
-      Float.round(max(0, base_score - severity_penalty), 1)
+      Float.round(max(0.0, base_score - severity_penalty), 1)
     end
   end
 
