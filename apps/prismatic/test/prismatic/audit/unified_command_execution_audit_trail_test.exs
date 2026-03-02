@@ -77,7 +77,7 @@ defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrailTest do
 
       error_record = Enum.find(trail, & &1.phase == :error)
       assert error_record
-      assert error_record.event_data["error"] == "deployment_failed"
+      assert error_record.event_data[:error] == "deployment_failed"
     end
 
     test "handles multiple concurrent executions" do
