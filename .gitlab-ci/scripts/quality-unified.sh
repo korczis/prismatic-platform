@@ -108,6 +108,9 @@ case "$MODE" in
             echo_info "Credo analysis..."
             mix credo --strict
 
+            echo_info "NMND enforcement (non-blocking in precommit)..."
+            .gitlab-ci/scripts/credo-nmnd-enforcement.sh analysis || echo_warn "NMND analysis completed with findings"
+
             echo_info "Basic test run..."
             mix test --max-failures 5 --exclude integration
         } || {
@@ -125,6 +128,9 @@ case "$MODE" in
             echo_info "Format and style..."
             mix format --check-formatted
             mix credo --strict
+
+            echo_info "NMND enforcement (blocking in CI)..."
+            .gitlab-ci/scripts/credo-nmnd-enforcement.sh enforce
 
             echo_info "Type analysis..."
             if [ -f "priv/plts/dialyzer.plt" ]; then
@@ -151,6 +157,9 @@ case "$MODE" in
             mix compile --warnings-as-errors
             mix format --check-formatted
             mix credo --strict
+
+            echo_info "NMND enforcement (strict for release)..."
+            .gitlab-ci/scripts/credo-nmnd-enforcement.sh strict
 
             if [ -f "priv/plts/dialyzer.plt" ]; then
                 mix dialyzer --format dialyxir
