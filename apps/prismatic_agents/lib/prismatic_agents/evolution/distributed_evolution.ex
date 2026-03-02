@@ -78,7 +78,7 @@ defmodule PrismaticAgents.Evolution.DistributedEvolution do
 
   @impl true
   def init(_opts) do
-    Logger.info("Starting distributed evolution coordinator")
+    Logger.debug("Starting distributed evolution coordinator")
 
     # Schedule periodic evolution activities
     schedule_selection_pressure()
@@ -102,7 +102,7 @@ defmodule PrismaticAgents.Evolution.DistributedEvolution do
 
   @impl true
   def handle_call({:apply_selection_pressure, intensity}, _from, state) do
-    Logger.info("Applying cluster-wide selection pressure: #{intensity}")
+    Logger.debug("Applying cluster-wide selection pressure: #{intensity}")
 
     result =
       case perform_selection_pressure(intensity) do
@@ -143,7 +143,7 @@ defmodule PrismaticAgents.Evolution.DistributedEvolution do
 
   @impl true
   def handle_call(:evolve_migration, _from, state) do
-    Logger.info("Triggering evolution through migration")
+    Logger.debug("Triggering evolution through migration")
 
     # perform_evolution_migration always returns {:ok, count}
     {:ok, migrated_count} = perform_evolution_migration()
@@ -214,11 +214,11 @@ defmodule PrismaticAgents.Evolution.DistributedEvolution do
 
     if should_apply_selection_pressure?(ecosystem_health) do
       intensity = calculate_selection_intensity(ecosystem_health)
-      Logger.info("Automatic selection pressure triggered: #{intensity}")
+      Logger.debug("Automatic selection pressure triggered: #{intensity}")
 
       case perform_selection_pressure(intensity) do
         {:ok, eliminated} ->
-          Logger.info("Automatic selection eliminated #{eliminated} organisms")
+          Logger.debug("Automatic selection eliminated #{eliminated} organisms")
 
         {:error, reason} ->
           Logger.error("Automatic selection failed: #{inspect(reason)}")
@@ -235,11 +235,11 @@ defmodule PrismaticAgents.Evolution.DistributedEvolution do
     ecosystem_distribution = PrismaticAgents.Ecosystem.DistributedSupervisor.get_ecosystem_distribution()
 
     if should_trigger_migration?(ecosystem_distribution) do
-      Logger.info("Triggering automatic ecosystem rebalancing")
+      Logger.debug("Triggering automatic ecosystem rebalancing")
 
       # rebalance_ecosystem always returns {:ok, result}
       {:ok, result} = PrismaticAgents.Ecosystem.DistributedSupervisor.rebalance_ecosystem()
-      Logger.info("Ecosystem rebalanced: #{result.migrations} migrations")
+      Logger.debug("Ecosystem rebalanced: #{result.migrations} migrations")
     end
 
     schedule_migration_check()
@@ -263,7 +263,7 @@ defmodule PrismaticAgents.Evolution.DistributedEvolution do
     nodes = [Node.self() | Node.list()]
     threshold = calculate_selection_threshold(intensity)
 
-    Logger.info(
+    Logger.debug(
       "Applying selection pressure across #{length(nodes)} nodes with threshold #{threshold}"
     )
 
@@ -286,7 +286,7 @@ defmodule PrismaticAgents.Evolution.DistributedEvolution do
             end
           end)
 
-        Logger.info("Cluster-wide selection eliminated #{eliminated_count} organisms")
+        Logger.debug("Cluster-wide selection eliminated #{eliminated_count} organisms")
 
         # Broadcast evolution event
         PrismaticAgents.Ecosystem.DistributedRegistry.trigger_evolution_event(
@@ -391,7 +391,7 @@ defmodule PrismaticAgents.Evolution.DistributedEvolution do
     # Identify organisms that would benefit from different node environments
     migration_candidates = identify_migration_candidates()
 
-    Logger.info("Found #{length(migration_candidates)} migration candidates")
+    Logger.debug("Found #{length(migration_candidates)} migration candidates")
 
     migrated_count =
       migration_candidates
@@ -410,7 +410,7 @@ defmodule PrismaticAgents.Evolution.DistributedEvolution do
         end
       end)
 
-    Logger.info("Evolution migration completed: #{migrated_count} organisms migrated")
+    Logger.debug("Evolution migration completed: #{migrated_count} organisms migrated")
 
     PrismaticAgents.Ecosystem.DistributedRegistry.trigger_evolution_event(
       :evolution_migration,
@@ -484,7 +484,7 @@ defmodule PrismaticAgents.Evolution.DistributedEvolution do
 
       case start_hybrid_organism(hybrid_spec, optimal_node) do
         {:ok, hybrid_id} ->
-          Logger.info(
+          Logger.debug(
             "Created hybrid organism #{hybrid_id} from parents #{parent1_id} + #{parent2_id}"
           )
 
