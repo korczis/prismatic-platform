@@ -11,6 +11,7 @@ defmodule PrismaticWeb.Layouts do
   # Embed all files in layouts/* within this module.
   # This creates functions like app/1 and root/1 from the template files.
   alias PrismaticWeb.RoutingContext
+  alias PrismaticWeb.Components.SidebarComponents, as: SC
 
   embed_templates "layouts/*"
 
@@ -102,14 +103,14 @@ defmodule PrismaticWeb.Layouts do
   # All active state detection delegates to PrismaticWeb.RoutingContext.
   # ---------------------------------------------------------------------------
 
-  @sidebar_link_base "flex items-center p-2 rounded-lg transition-colors duration-150 group"
-  @sidebar_link_active "text-white bg-white/10 font-medium"
-  @sidebar_link_inactive "text-gray-400 hover:text-white hover:bg-white/5"
+  @sidebar_link_base "flex items-center gap-3 p-2.5 rounded-lg transition-all duration-200 group"
+  @sidebar_link_active "text-white bg-indigo-600/20 ring-1 ring-indigo-500/20 font-medium"
+  @sidebar_link_inactive "text-gray-400 hover:text-white hover:bg-white/8"
 
-  @sidebar_collapse_base "flex items-center w-full p-2 text-base rounded-lg transition-colors duration-150 group"
+  @sidebar_collapse_base "flex items-center w-full p-2.5 text-base rounded-lg transition-all duration-200 group"
 
-  @sidebar_sublink_base "flex items-center w-full p-2 pl-11 text-sm rounded-lg transition-colors duration-150"
-  @sidebar_sublink_active "text-white bg-white/10 font-medium"
+  @sidebar_sublink_base "flex items-center w-full p-2 pl-11 text-sm rounded-lg transition-all duration-200"
+  @sidebar_sublink_active "text-white bg-white/10 font-medium border-l-2 border-indigo-500 -ml-px"
   @sidebar_sublink_inactive "text-gray-400 hover:text-white hover:bg-white/5"
 
   @doc """

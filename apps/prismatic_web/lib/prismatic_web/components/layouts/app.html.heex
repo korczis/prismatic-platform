@@ -6,932 +6,234 @@
 >
   <div class="h-full px-3 py-4 overflow-y-auto bg-gray-950 border-r border-white/5">
     <%!-- MAIN --%>
-    <div class="mb-4">
-      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
-        Main
-      </span>
-      <ul class="mt-2 space-y-1">
-        <li>
-          <.link
-            navigate="/hub/dashboard"
-            class={sidebar_link_classes(assigns, "/hub/dashboard", [:dashboard])}
-          >
-            <.icon name="hero-chart-bar-square" class="w-5 h-5" />
-            <span class="ms-3">Dashboard</span>
-          </.link>
-        </li>
-        <li>
-          <.link
-            navigate="/home"
-            class={sidebar_link_classes(assigns, "/home", [:home])}
-          >
-            <.icon name="hero-home" class="w-5 h-5" />
-            <span class="ms-3">Home</span>
-          </.link>
-        </li>
-      </ul>
-    </div>
+    <SC.sidebar_section title="Main">
+      <SC.sidebar_link href="/hub/dashboard" icon="hero-chart-bar-square" page_atoms={[:dashboard]}>
+        Dashboard
+      </SC.sidebar_link>
+      <SC.sidebar_link href="/home" icon="hero-home" page_atoms={[:home]}>
+        Home
+      </SC.sidebar_link>
+    </SC.sidebar_section>
 
     <%!-- INTELLIGENCE --%>
-    <div class="mb-4">
-      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
-        Intelligence
-      </span>
-      <ul class="mt-2 space-y-1">
-        <%!-- OSINT with sub-items --%>
-        <li>
-          <button
-            type="button"
-            class={
-              sidebar_collapse_button_classes(assigns, ["/hub/osint", "/hub/investigations", "/osint/public"], [
-                :osint,
-                :osint_analyze,
-                :osint_cases,
-                :osint_investigations,
-                :osint_email,
-                :osint_graph,
-                :osint_reports,
-                :osint_toolbox,
-                :osint_eu_providers,
-                :osint_google_dorks,
-                :osint_breach,
-                :osint_darkweb
-              ])
-            }
-            aria-controls="sidebar-osint-submenu"
-            data-collapse-toggle="sidebar-osint-submenu"
-          >
-            <.icon name="hero-globe-alt" class="w-5 h-5" />
-            <span class="flex-1 ms-3 text-left whitespace-nowrap">OSINT</span>
-            <svg class="w-3 h-3" aria-hidden="true" fill="none" viewBox="0 0 10 6">
-              <path
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="m1 1 4 4 4-4"
-              />
-            </svg>
-          </button>
-          <ul
-            id="sidebar-osint-submenu"
-            class={
-              sidebar_submenu_classes(assigns, ["/hub/osint", "/hub/investigations", "/osint/public"], [
-                :osint,
-                :osint_analyze,
-                :osint_cases,
-                :osint_investigations,
-                :osint_email,
-                :osint_graph,
-                :osint_reports,
-                :osint_toolbox,
-                :osint_eu_providers,
-                :osint_google_dorks,
-                :osint_breach,
-                :osint_darkweb
-              ])
-            }
-          >
-            <li>
-              <.link
-                navigate="/hub/osint"
-                class={sidebar_sublink_classes(assigns, "/hub/osint", [:osint])}
-              >
-                Hub
-              </.link>
-            </li>
-            <li>
-              <.link
-                navigate="/hub/osint/analyze"
-                class={sidebar_sublink_classes(assigns, "/hub/osint/analyze", [:osint_analyze])}
-              >
-                Analyze
-              </.link>
-            </li>
-            <li>
-              <.link
-                navigate="/hub/osint/cases"
-                class={sidebar_sublink_classes(assigns, "/hub/osint/cases", [:osint_cases])}
-              >
-                Cases
-              </.link>
-            </li>
-            <li>
-              <.link
-                navigate="/hub/investigations"
-                class={sidebar_sublink_classes(assigns, "/hub/investigations", [:osint_investigations])}
-              >
-                Investigations
-              </.link>
-            </li>
-            <li>
-              <.link
-                navigate="/osint/public/email"
-                class={sidebar_sublink_classes(assigns, "/osint/public/email", [:osint_email])}
-              >
-                Email
-              </.link>
-            </li>
-            <li>
-              <.link
-                navigate="/hub/osint/reports"
-                class={sidebar_sublink_classes(assigns, "/hub/osint/reports", [:osint_reports])}
-              >
-                Reports
-              </.link>
-            </li>
-            <li>
-              <.link
-                navigate="/hub/osint/graph"
-                class={sidebar_sublink_classes(assigns, "/hub/osint/graph", [:osint_graph])}
-              >
-                Graph
-              </.link>
-            </li>
-            <li>
-              <.link
-                navigate="/hub/osint/eu/providers"
-                class={sidebar_sublink_classes(assigns, "/hub/osint/eu", [:osint_eu_providers])}
-              >
-                EU Providers
-              </.link>
-            </li>
-            <li>
-              <.link
-                navigate="/hub/osint/toolbox"
-                class={sidebar_sublink_classes(assigns, "/hub/osint/toolbox", [:osint_toolbox])}
-              >
-                Toolbox
-              </.link>
-            </li>
-            <li>
-              <.link
-                navigate="/hub/osint/google-dorks"
-                class={sidebar_sublink_classes(assigns, "/hub/osint/google-dorks", [:osint_google_dorks])}
-              >
-                Google Dorks
-              </.link>
-            </li>
-          </ul>
-        </li>
+    <SC.sidebar_section title="Intelligence">
+      <SC.sidebar_dropdown
+        title="OSINT"
+        icon="hero-globe-alt"
+        id="sidebar-osint-submenu"
+        href_prefixes={["/hub/osint", "/hub/investigations", "/osint/public"]}
+        page_atoms={[:osint, :osint_analyze, :osint_cases, :osint_investigations, :osint_email, :osint_graph, :osint_reports, :osint_toolbox, :osint_eu_providers, :osint_google_dorks, :osint_breach, :osint_darkweb]}
+      >
+        <SC.sidebar_sublink href="/hub/osint" page_atoms={[:osint]}>Hub</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/osint/analyze" page_atoms={[:osint_analyze]}>Analyze</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/osint/cases" page_atoms={[:osint_cases]}>Cases</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/investigations" page_atoms={[:osint_investigations]}>Investigations</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/osint/public/email" page_atoms={[:osint_email]}>Email</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/osint/reports" page_atoms={[:osint_reports]}>Reports</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/osint/graph" page_atoms={[:osint_graph]}>Graph</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/osint/eu/providers" href_prefix="/hub/osint/eu" page_atoms={[:osint_eu_providers]}>EU Providers</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/osint/toolbox" page_atoms={[:osint_toolbox]}>Toolbox</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/osint/google-dorks" page_atoms={[:osint_google_dorks]}>Google Dorks</SC.sidebar_sublink>
+      </SC.sidebar_dropdown>
 
-        <%!-- DD Platform with sub-items --%>
-        <li>
-          <button
-            type="button"
-            class={
-              sidebar_collapse_button_classes(assigns, ["/hub/dd"], [
-                :dd,
-                :due_diligence,
-                :dd_cases,
-                :dd_investigate,
-                :dd_entities,
-                :dd_graph,
-                :dd_pipeline,
-                :dd_bulk
-              ])
-            }
-            aria-controls="sidebar-dd-submenu"
-            data-collapse-toggle="sidebar-dd-submenu"
-          >
-            <.icon name="hero-magnifying-glass-circle" class="w-5 h-5" />
-            <span class="flex-1 ms-3 text-left whitespace-nowrap">DD Platform</span>
-            <svg class="w-3 h-3" aria-hidden="true" fill="none" viewBox="0 0 10 6">
-              <path
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="m1 1 4 4 4-4"
-              />
-            </svg>
-          </button>
-          <ul
-            id="sidebar-dd-submenu"
-            class={
-              sidebar_submenu_classes(assigns, ["/hub/dd"], [
-                :dd,
-                :due_diligence,
-                :dd_cases,
-                :dd_investigate,
-                :dd_entities,
-                :dd_graph,
-                :dd_pipeline,
-                :dd_bulk
-              ])
-            }
-          >
-            <li>
-              <.link
-                navigate="/hub/dd"
-                class={sidebar_sublink_classes(assigns, "/hub/dd", [:dd, :due_diligence])}
-              >
-                Overview
-              </.link>
-            </li>
-            <li>
-              <.link
-                navigate="/hub/dd/investigate"
-                class={sidebar_sublink_classes(assigns, "/hub/dd/investigate", [:dd_investigate])}
-              >
-                Investigate
-              </.link>
-            </li>
-            <li>
-              <.link
-                navigate="/hub/dd/cases"
-                class={sidebar_sublink_classes(assigns, "/hub/dd/cases", [:dd_cases])}
-              >
-                Cases
-              </.link>
-            </li>
-            <li>
-              <.link
-                navigate="/hub/dd/entities"
-                class={sidebar_sublink_classes(assigns, "/hub/dd/entities", [:dd_entities])}
-              >
-                Entities
-              </.link>
-            </li>
-            <li>
-              <.link
-                navigate="/hub/dd/graph"
-                class={sidebar_sublink_classes(assigns, "/hub/dd/graph", [:dd_graph])}
-              >
-                Graph
-              </.link>
-            </li>
-            <li>
-              <.link
-                navigate="/hub/dd/pipeline"
-                class={sidebar_sublink_classes(assigns, "/hub/dd/pipeline", [:dd_pipeline])}
-              >
-                Pipeline
-              </.link>
-            </li>
-            <li>
-              <.link
-                navigate="/hub/dd/bulk"
-                class={sidebar_sublink_classes(assigns, "/hub/dd/bulk", [:dd_bulk])}
-              >
-                Bulk Seeding
-              </.link>
-            </li>
-          </ul>
-        </li>
+      <SC.sidebar_dropdown
+        title="DD Platform"
+        icon="hero-magnifying-glass-circle"
+        id="sidebar-dd-submenu"
+        href_prefixes={["/hub/dd"]}
+        page_atoms={[:dd, :due_diligence, :dd_cases, :dd_investigate, :dd_entities, :dd_graph, :dd_pipeline, :dd_bulk]}
+      >
+        <SC.sidebar_sublink href="/hub/dd" page_atoms={[:dd, :due_diligence]}>Overview</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/dd/investigate" page_atoms={[:dd_investigate]}>Investigate</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/dd/cases" page_atoms={[:dd_cases]}>Cases</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/dd/entities" page_atoms={[:dd_entities]}>Entities</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/dd/graph" page_atoms={[:dd_graph]}>Graph</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/dd/pipeline" page_atoms={[:dd_pipeline]}>Pipeline</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/dd/bulk" page_atoms={[:dd_bulk]}>Bulk Seeding</SC.sidebar_sublink>
+      </SC.sidebar_dropdown>
 
-        <li>
-          <.link
-            navigate="/hub/investigations"
-            class={sidebar_link_classes(assigns, "/hub/investigations", [:investigations])}
-          >
-            <.icon name="hero-document-magnifying-glass" class="w-5 h-5" />
-            <span class="ms-3">Investigations</span>
-          </.link>
-        </li>
-      </ul>
-    </div>
+      <SC.sidebar_link href="/hub/investigations" icon="hero-document-magnifying-glass" page_atoms={[:investigations]}>
+        Investigations
+      </SC.sidebar_link>
+    </SC.sidebar_section>
 
     <%!-- LEARNING --%>
-    <div class="mb-4">
-      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
-        Learning
-      </span>
-      <ul class="mt-2 space-y-1">
-        <%!-- Academy with sub-items --%>
-        <li>
-          <button
-            type="button"
-            class={sidebar_collapse_button_classes(assigns, ["/hub/academy"], [:academy, :academy_cases])}
-            aria-controls="sidebar-academy-submenu"
-            data-collapse-toggle="sidebar-academy-submenu"
-          >
-            <.icon name="hero-academic-cap" class="w-5 h-5" />
-            <span class="flex-1 ms-3 text-left whitespace-nowrap">Academy</span>
-            <svg class="w-3 h-3" aria-hidden="true" fill="none" viewBox="0 0 10 6">
-              <path
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="m1 1 4 4 4-4"
-              />
-            </svg>
-          </button>
-          <ul
-            id="sidebar-academy-submenu"
-            class={sidebar_submenu_classes(assigns, ["/hub/academy"], [:academy, :academy_cases])}
-          >
-            <li>
-              <.link
-                navigate="/hub/academy"
-                class={sidebar_sublink_classes(assigns, "/hub/academy", [:academy])}
-              >
-                Overview
-              </.link>
-            </li>
-            <li>
-              <.link
-                navigate="/hub/academy/cases"
-                class={sidebar_sublink_classes(assigns, "/hub/academy/cases", [:academy_cases])}
-              >
-                Cases
-              </.link>
-            </li>
-          </ul>
-        </li>
+    <SC.sidebar_section title="Learning">
+      <SC.sidebar_dropdown
+        title="Academy"
+        icon="hero-academic-cap"
+        id="sidebar-academy-submenu"
+        href_prefixes={["/hub/academy"]}
+        page_atoms={[:academy, :academy_cases]}
+      >
+        <SC.sidebar_sublink href="/hub/academy" page_atoms={[:academy]}>Overview</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/academy/cases" page_atoms={[:academy_cases]}>Cases</SC.sidebar_sublink>
+      </SC.sidebar_dropdown>
 
-        <%!-- Crisis Training with sub-items --%>
-        <li>
-          <button
-            type="button"
-            class={
-              sidebar_collapse_button_classes(assigns, ["/crisis"], [
-                :crisis_simulation,
-                :crisis_negotiation,
-                :crisis_emergency
-              ])
-            }
-            aria-controls="sidebar-crisis-submenu"
-            data-collapse-toggle="sidebar-crisis-submenu"
-          >
-            <.icon name="hero-exclamation-triangle" class="w-5 h-5" />
-            <span class="flex-1 ms-3 text-left whitespace-nowrap">Crisis Training</span>
-            <svg class="w-3 h-3" aria-hidden="true" fill="none" viewBox="0 0 10 6">
-              <path
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="m1 1 4 4 4-4"
-              />
-            </svg>
-          </button>
-          <ul
-            id="sidebar-crisis-submenu"
-            class={
-              sidebar_submenu_classes(assigns, ["/crisis"], [
-                :crisis_simulation,
-                :crisis_negotiation,
-                :crisis_emergency
-              ])
-            }
-          >
-            <li>
-              <.link
-                navigate="/hub/crisis/simulation-lab"
-                class={sidebar_sublink_classes(assigns, "/hub/crisis/simulation-lab", [:crisis_simulation])}
-              >
-                <.icon name="hero-shield-exclamation" class="w-4 h-4" /> Simulation Lab
-              </.link>
-            </li>
-            <li>
-              <.link
-                navigate="/hub/crisis/negotiation-trainer"
-                class={sidebar_sublink_classes(assigns, "/hub/crisis/negotiation-trainer", [:crisis_negotiation])}
-              >
-                <.icon name="hero-chat-bubble-left-right" class="w-4 h-4" /> Negotiation Trainer
-              </.link>
-            </li>
-            <li>
-              <.link
-                navigate="/hub/crisis/emergency-response"
-                class={sidebar_sublink_classes(assigns, "/hub/crisis/emergency-response", [:crisis_emergency])}
-              >
-                <.icon name="hero-truck" class="w-4 h-4" /> Emergency Response
-              </.link>
-            </li>
-          </ul>
-        </li>
+      <SC.sidebar_dropdown
+        title="Crisis Training"
+        icon="hero-exclamation-triangle"
+        id="sidebar-crisis-submenu"
+        href_prefixes={["/crisis"]}
+        page_atoms={[:crisis_simulation, :crisis_negotiation, :crisis_emergency]}
+      >
+        <SC.sidebar_sublink href="/hub/crisis/simulation-lab" page_atoms={[:crisis_simulation]} icon="hero-shield-exclamation">
+          Simulation Lab
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/crisis/negotiation-trainer" page_atoms={[:crisis_negotiation]} icon="hero-chat-bubble-left-right">
+          Negotiation Trainer
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/crisis/emergency-response" page_atoms={[:crisis_emergency]} icon="hero-truck">
+          Emergency Response
+        </SC.sidebar_sublink>
+      </SC.sidebar_dropdown>
 
-        <li>
-          <.link
-            navigate="/labs"
-            class={sidebar_link_classes(assigns, "/labs", [:labs])}
-          >
-            <.icon name="hero-beaker" class="w-5 h-5" />
-            <span class="ms-3">Labs</span>
-          </.link>
-        </li>
-
-        <li>
-          <.link
-            navigate="/glossary"
-            class={sidebar_link_classes(assigns, "/glossary", [:glossary])}
-          >
-            <.icon name="hero-book-open" class="w-5 h-5" />
-            <span class="ms-3">Glossary</span>
-          </.link>
-        </li>
-
-        <li>
-          <.link
-            navigate="/hub/prompts"
-            class={sidebar_link_classes(assigns, "/hub/prompts", [:prompt_library])}
-          >
-            <.icon name="hero-document-text" class="w-5 h-5" />
-            <span class="ms-3">Prompt Library</span>
-          </.link>
-        </li>
-      </ul>
-    </div>
+      <SC.sidebar_link href="/labs" icon="hero-beaker" page_atoms={[:labs]}>
+        Labs
+      </SC.sidebar_link>
+      <SC.sidebar_link href="/glossary" icon="hero-book-open" page_atoms={[:glossary]}>
+        Glossary
+      </SC.sidebar_link>
+      <SC.sidebar_link href="/hub/prompts" icon="hero-document-text" page_atoms={[:prompt_library]}>
+        Prompt Library
+      </SC.sidebar_link>
+    </SC.sidebar_section>
 
     <%!-- SECURITY --%>
-    <div class="mb-4">
-      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
-        Security
-      </span>
-      <ul class="mt-2 space-y-1">
-        <%!-- Perimeter EASM with sub-items --%>
-        <li>
-          <button
-            type="button"
-            class={
-              sidebar_collapse_button_classes(assigns, ["/hub/perimeter"], [
-                :perimeter,
-                :perimeter_assets,
-                :perimeter_compliance,
-                :perimeter_easm
-              ])
-            }
-            aria-controls="sidebar-perimeter-submenu"
-            data-collapse-toggle="sidebar-perimeter-submenu"
-          >
-            <.icon name="hero-shield-check" class="w-5 h-5" />
-            <span class="flex-1 ms-3 text-left whitespace-nowrap">Perimeter EASM</span>
-            <svg class="w-3 h-3" aria-hidden="true" fill="none" viewBox="0 0 10 6">
-              <path
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="m1 1 4 4 4-4"
-              />
-            </svg>
-          </button>
-          <ul
-            id="sidebar-perimeter-submenu"
-            class={
-              sidebar_submenu_classes(assigns, ["/hub/perimeter"], [
-                :perimeter,
-                :perimeter_assets,
-                :perimeter_compliance,
-                :perimeter_easm
-              ])
-            }
-          >
-            <li>
-              <.link
-                navigate="/hub/perimeter"
-                class={sidebar_sublink_classes(assigns, "/hub/perimeter", [:perimeter])}
-              >
-                Dashboard
-              </.link>
-            </li>
-            <li>
-              <.link
-                navigate="/hub/perimeter/assets"
-                class={sidebar_sublink_classes(assigns, "/hub/perimeter/assets", [:perimeter_assets])}
-              >
-                Assets
-              </.link>
-            </li>
-            <li>
-              <.link
-                navigate="/hub/perimeter/compliance"
-                class={sidebar_sublink_classes(assigns, "/hub/perimeter/compliance", [:perimeter_compliance])}
-              >
-                Compliance
-              </.link>
-            </li>
-            <li>
-              <.link
-                navigate="/hub/perimeter/easm"
-                class={sidebar_sublink_classes(assigns, "/hub/perimeter/easm", [:perimeter_easm])}
-              >
-                EASM Dashboard
-              </.link>
-            </li>
-          </ul>
-        </li>
-      </ul>
-    </div>
+    <SC.sidebar_section title="Security">
+      <SC.sidebar_dropdown
+        title="Perimeter EASM"
+        icon="hero-shield-check"
+        id="sidebar-perimeter-submenu"
+        href_prefixes={["/hub/perimeter"]}
+        page_atoms={[:perimeter, :perimeter_assets, :perimeter_compliance, :perimeter_easm]}
+      >
+        <SC.sidebar_sublink href="/hub/perimeter" page_atoms={[:perimeter]}>Dashboard</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/perimeter/assets" page_atoms={[:perimeter_assets]}>Assets</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/perimeter/compliance" page_atoms={[:perimeter_compliance]}>Compliance</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/perimeter/easm" page_atoms={[:perimeter_easm]}>EASM Dashboard</SC.sidebar_sublink>
+      </SC.sidebar_dropdown>
+    </SC.sidebar_section>
 
     <%!-- PLATFORM --%>
-    <div class="mb-4">
-      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
-        Platform
-      </span>
-      <ul class="mt-2 space-y-1">
-        <li>
-          <.link
-            navigate="/hub/agents"
-            class={sidebar_link_classes(assigns, "/hub/agents", [:agents])}
-          >
-            <.icon name="hero-user-group" class="w-5 h-5" />
-            <span class="ms-3">Agents</span>
-          </.link>
-        </li>
-        <li>
-          <.link
-            navigate="/hub/kernel"
-            class={sidebar_link_classes(assigns, "/hub/kernel", [:kernel])}
-          >
-            <.icon name="hero-cpu-chip" class="w-5 h-5" />
-            <span class="ms-3">Kernel</span>
-          </.link>
-        </li>
-        <li>
-          <.link
-            navigate="/hub/mcp"
-            class={sidebar_link_classes(assigns, "/hub/mcp", [:mcp])}
-          >
-            <.icon name="hero-server-stack" class="w-5 h-5" />
-            <span class="ms-3">MCP</span>
-          </.link>
-        </li>
-        <li>
-          <.link
-            navigate="/hub/blackboard"
-            class={sidebar_link_classes(assigns, "/hub/blackboard", [:blackboard])}
-          >
-            <.icon name="hero-clipboard-document-list" class="w-5 h-5" />
-            <span class="ms-3">Blackboard</span>
-          </.link>
-        </li>
-        <li>
-          <.link
-            navigate="/hub/analytics/dashboard"
-            class={sidebar_link_classes(assigns, "/hub/analytics", [:analytics])}
-          >
-            <.icon name="hero-chart-pie" class="w-5 h-5" />
-            <span class="ms-3">Analytics</span>
-          </.link>
-        </li>
-        <li>
-          <.link
-            navigate="/hub/commits"
-            class={sidebar_link_classes(assigns, "/hub/commits", [:commits])}
-          >
-            <.icon name="hero-code-bracket" class="w-5 h-5" />
-            <span class="ms-3">Commits</span>
-          </.link>
-        </li>
-        <li>
-          <.link
-            navigate="/hub/api"
-            class={sidebar_link_classes(assigns, "/hub/api", [:api])}
-          >
-            <.icon name="hero-server" class="w-5 h-5" />
-            <span class="ms-3">API</span>
-          </.link>
-        </li>
-      </ul>
-    </div>
+    <SC.sidebar_section title="Platform">
+      <SC.sidebar_link href="/hub/agents" icon="hero-user-group" page_atoms={[:agents]}>
+        Agents
+      </SC.sidebar_link>
+      <SC.sidebar_link href="/hub/kernel" icon="hero-cpu-chip" page_atoms={[:kernel]}>
+        Kernel
+      </SC.sidebar_link>
+      <SC.sidebar_link href="/hub/mcp" icon="hero-server-stack" page_atoms={[:mcp]}>
+        MCP
+      </SC.sidebar_link>
+      <SC.sidebar_link href="/hub/blackboard" icon="hero-clipboard-document-list" page_atoms={[:blackboard]}>
+        Blackboard
+      </SC.sidebar_link>
+      <SC.sidebar_link href="/hub/analytics/dashboard" icon="hero-chart-pie" href_prefix="/hub/analytics" page_atoms={[:analytics]}>
+        Analytics
+      </SC.sidebar_link>
+      <SC.sidebar_link href="/hub/commits" icon="hero-code-bracket" page_atoms={[:commits]}>
+        Commits
+      </SC.sidebar_link>
+      <SC.sidebar_link href="/hub/api" icon="hero-server" page_atoms={[:api]}>
+        API
+      </SC.sidebar_link>
+    </SC.sidebar_section>
 
     <%!-- TOOLS --%>
-    <div class="mb-4">
-      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
-        Tools
-      </span>
-      <ul class="mt-2 space-y-1">
-        <li>
-          <.link
-            navigate="/hub/llm"
-            class={sidebar_link_classes(assigns, "/hub/llm", [:llm])}
-          >
-            <.icon name="hero-chat-bubble-left-right" class="w-5 h-5" />
-            <span class="ms-3">LLM Hub</span>
-          </.link>
-        </li>
-        <li>
-          <.link
-            navigate="/hub/prompts"
-            class={sidebar_link_classes(assigns, "/hub/prompts", [:prompts])}
-          >
-            <.icon name="hero-command-line" class="w-5 h-5" />
-            <span class="ms-3">Prompts</span>
-          </.link>
-        </li>
-        <li>
-          <.link
-            navigate="/hub/ide-revamped"
-            class={sidebar_link_classes(assigns, "/hub/ide", [:ide, :prompt_ide])}
-          >
-            <.icon name="hero-code-bracket-square" class="w-5 h-5" />
-            <span class="ms-3">IDE</span>
-          </.link>
-        </li>
-      </ul>
-    </div>
+    <SC.sidebar_section title="Tools">
+      <SC.sidebar_link href="/hub/llm" icon="hero-chat-bubble-left-right" page_atoms={[:llm]}>
+        LLM Hub
+      </SC.sidebar_link>
+      <SC.sidebar_link href="/hub/prompts" icon="hero-command-line" page_atoms={[:prompts]}>
+        Prompts
+      </SC.sidebar_link>
+      <SC.sidebar_link href="/hub/ide-revamped" icon="hero-code-bracket-square" href_prefix="/hub/ide" page_atoms={[:ide, :prompt_ide]}>
+        IDE
+      </SC.sidebar_link>
+    </SC.sidebar_section>
 
     <%!-- DEVELOPER TOOLS --%>
-    <div class="mb-4">
-      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
-        Developer Tools
-      </span>
-      <ul class="mt-2 space-y-1">
-        <%!-- Developer Tools with sub-items --%>
-        <li>
-          <button
-            type="button"
-            class={
-              sidebar_collapse_button_classes(assigns, ["/dev", "/sdk"], [
-                :dev_tools,
-                :dev_coverage,
-                :dev_docs,
-                :dev_tests,
-                :dev_benchmarks,
-                :sdk_playground
-              ])
-            }
-            aria-controls="sidebar-dev-submenu"
-            data-collapse-toggle="sidebar-dev-submenu"
-          >
-            <.icon name="hero-wrench-screwdriver" class="w-5 h-5" />
-            <span class="flex-1 ms-3 text-left whitespace-nowrap">Development</span>
-            <svg class="w-3 h-3" aria-hidden="true" fill="none" viewBox="0 0 10 6">
-              <path
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="m1 1 4 4 4-4"
-              />
-            </svg>
-          </button>
-          <ul
-            id="sidebar-dev-submenu"
-            class={
-              sidebar_submenu_classes(assigns, ["/dev", "/sdk"], [
-                :dev_tools,
-                :dev_coverage,
-                :dev_docs,
-                :dev_tests,
-                :dev_benchmarks,
-                :sdk_playground
-              ])
-            }
-          >
-            <li>
-              <.link
-                navigate="/dev/tools"
-                class={sidebar_sublink_classes(assigns, "/dev/tools", [:dev_tools])}
-              >
-                <.icon name="hero-squares-2x2" class="w-4 h-4 me-2" /> Overview
-              </.link>
-            </li>
-            <li>
-              <.link
-                navigate="/dev/coverage"
-                class={sidebar_sublink_classes(assigns, "/dev/coverage", [:dev_coverage])}
-              >
-                <.icon name="hero-shield-check" class="w-4 h-4 me-2" /> Coverage
-              </.link>
-            </li>
-            <li>
-              <.link
-                navigate="/dev/docs"
-                class={sidebar_sublink_classes(assigns, "/dev/docs", [:dev_docs])}
-              >
-                <.icon name="hero-book-open" class="w-4 h-4 me-2" /> Documentation
-              </.link>
-            </li>
-            <li>
-              <.link
-                navigate="/dev/tests"
-                class={sidebar_sublink_classes(assigns, "/dev/tests", [:dev_tests])}
-              >
-                <.icon name="hero-beaker" class="w-4 h-4 me-2" /> Test Dashboard
-              </.link>
-            </li>
-            <li>
-              <.link
-                navigate="/dev/benchmarks"
-                class={sidebar_sublink_classes(assigns, "/dev/benchmarks", [:dev_benchmarks])}
-              >
-                <.icon name="hero-chart-bar" class="w-4 h-4 me-2" /> Performance
-              </.link>
-            </li>
-            <li>
-              <.link
-                navigate="/sdk/playground"
-                class={sidebar_sublink_classes(assigns, "/sdk/playground", [:sdk_playground])}
-              >
-                <.icon name="hero-play" class="w-4 h-4 me-2" /> SDK Playground
-              </.link>
-            </li>
-          </ul>
-        </li>
-      </ul>
-    </div>
+    <SC.sidebar_section title="Developer Tools">
+      <SC.sidebar_dropdown
+        title="Development"
+        icon="hero-wrench-screwdriver"
+        id="sidebar-dev-submenu"
+        href_prefixes={["/dev", "/sdk"]}
+        page_atoms={[:dev_tools, :dev_coverage, :dev_docs, :dev_tests, :dev_benchmarks, :sdk_playground]}
+      >
+        <SC.sidebar_sublink href="/dev/tools" page_atoms={[:dev_tools]} icon="hero-squares-2x2">Overview</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/dev/coverage" page_atoms={[:dev_coverage]} icon="hero-shield-check">Coverage</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/dev/docs" page_atoms={[:dev_docs]} icon="hero-book-open">Documentation</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/dev/tests" page_atoms={[:dev_tests]} icon="hero-beaker">Test Dashboard</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/dev/benchmarks" page_atoms={[:dev_benchmarks]} icon="hero-chart-bar">Performance</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/sdk/playground" page_atoms={[:sdk_playground]} icon="hero-play">SDK Playground</SC.sidebar_sublink>
+      </SC.sidebar_dropdown>
+    </SC.sidebar_section>
 
     <%!-- MONITORING --%>
-    <div class="mb-4">
-      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
-        Monitoring
-      </span>
-      <ul class="mt-2 space-y-1">
-        <li>
-          <.link
-            navigate="/hub/health-dashboard"
-            class={sidebar_link_classes(assigns, "/hub/health-dashboard", [:health_dashboard])}
-          >
-            <.icon name="hero-heart" class="w-5 h-5" />
-            <span class="ms-3">Health</span>
-          </.link>
-        </li>
-        <li>
-          <.link
-            navigate="/hub/observability"
-            class={sidebar_link_classes(assigns, "/hub/observability", [:observability])}
-          >
-            <.icon name="hero-eye" class="w-5 h-5" />
-            <span class="ms-3">Observability</span>
-          </.link>
-        </li>
-        <li>
-          <.link
-            navigate="/hub/observability/platform"
-            class={sidebar_link_classes(assigns, "/hub/observability/platform", [:platform_health])}
-          >
-            <.icon name="hero-chart-bar" class="w-5 h-5" />
-            <span class="ms-3">Platform Health</span>
-          </.link>
-        </li>
-        <li>
-          <.link
-            navigate="/hub/telemetry/dashboard"
-            class={sidebar_link_classes(assigns, "/hub/telemetry", [:telemetry])}
-          >
-            <.icon name="hero-signal" class="w-5 h-5" />
-            <span class="ms-3">Telemetry</span>
-          </.link>
-        </li>
-        <li>
-          <.link
-            navigate="/hub/system/command-center"
-            class={sidebar_link_classes(assigns, "/hub/system/command-center", [:command_center])}
-          >
-            <.icon name="hero-tv" class="w-5 h-5" />
-            <span class="ms-3">Command Center</span>
-          </.link>
-        </li>
-      </ul>
-    </div>
+    <SC.sidebar_section title="Monitoring">
+      <SC.sidebar_link href="/hub/health-dashboard" icon="hero-heart" page_atoms={[:health_dashboard]}>
+        Health
+      </SC.sidebar_link>
+      <SC.sidebar_link href="/hub/observability" icon="hero-eye" page_atoms={[:observability]}>
+        Observability
+      </SC.sidebar_link>
+      <SC.sidebar_link href="/hub/observability/platform" icon="hero-chart-bar" page_atoms={[:platform_health]}>
+        Platform Health
+      </SC.sidebar_link>
+      <SC.sidebar_link href="/hub/telemetry/dashboard" icon="hero-signal" href_prefix="/hub/telemetry" page_atoms={[:telemetry]}>
+        Telemetry
+      </SC.sidebar_link>
+      <SC.sidebar_link href="/hub/system/command-center" icon="hero-tv" page_atoms={[:command_center]}>
+        Command Center
+      </SC.sidebar_link>
+    </SC.sidebar_section>
 
     <%!-- OPERATIONS --%>
-    <div class="mb-4">
-      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
-        Operations
-      </span>
-      <ul class="mt-2 space-y-1">
-        <li>
-          <.link
-            navigate="/hub/ops/center"
-            class={sidebar_link_classes(assigns, "/hub/ops", [:ops, :ops_center])}
-          >
-            <.icon name="hero-cog-6-tooth" class="w-5 h-5" />
-            <span class="ms-3">Ops Center</span>
-          </.link>
-        </li>
-        <li>
-          <button
-            type="button"
-            class={
-              sidebar_collapse_button_classes(assigns, ["/hub/mycelial"], [
-                :mycelial,
-                :mycelial_dashboard,
-                :mycelial_network,
-                :mycelial_living
-              ])
-            }
-            aria-controls="sidebar-mycelial-submenu"
-            data-collapse-toggle="sidebar-mycelial-submenu"
-          >
-            <.icon name="hero-sparkles" class="w-5 h-5" />
-            <span class="flex-1 ms-3 text-left whitespace-nowrap">Mycelial</span>
-            <svg class="w-3 h-3" aria-hidden="true" fill="none" viewBox="0 0 10 6">
-              <path
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="m1 1 4 4 4-4"
-              />
-            </svg>
-          </button>
-          <ul
-            id="sidebar-mycelial-submenu"
-            class={
-              sidebar_submenu_classes(assigns, ["/hub/mycelial"], [
-                :mycelial,
-                :mycelial_dashboard,
-                :mycelial_network,
-                :mycelial_living
-              ])
-            }
-          >
-            <li>
-              <.link
-                navigate="/hub/mycelial/dashboard"
-                class={sidebar_sublink_classes(assigns, "/hub/mycelial/dashboard", [:mycelial_dashboard])}
-              >
-                Dashboard
-              </.link>
-            </li>
-            <li>
-              <.link
-                navigate="/hub/mycelial/network"
-                class={sidebar_sublink_classes(assigns, "/hub/mycelial/network", [:mycelial_network])}
-              >
-                Network
-              </.link>
-            </li>
-            <li>
-              <.link
-                navigate="/hub/mycelial/living"
-                class={sidebar_sublink_classes(assigns, "/hub/mycelial/living", [:mycelial_living])}
-              >
-                Living Intelligence
-              </.link>
-            </li>
-          </ul>
-        </li>
-        <li>
-          <.link
-            navigate="/hub/autoevolve"
-            class={sidebar_link_classes(assigns, "/hub/autoevolve", [:autoevolve])}
-          >
-            <.icon name="hero-arrow-path-rounded-square" class="w-5 h-5" />
-            <span class="ms-3">AutoEvolve</span>
-          </.link>
-        </li>
-        <li>
-          <.link
-            navigate="/hub/autoheal"
-            class={sidebar_link_classes(assigns, "/hub/autoheal", [:autoheal])}
-          >
-            <.icon name="hero-wrench-screwdriver" class="w-5 h-5" />
-            <span class="ms-3">AutoHeal</span>
-          </.link>
-        </li>
-      </ul>
-    </div>
+    <SC.sidebar_section title="Operations">
+      <SC.sidebar_link href="/hub/ops/center" icon="hero-cog-6-tooth" href_prefix="/hub/ops" page_atoms={[:ops, :ops_center]}>
+        Ops Center
+      </SC.sidebar_link>
+
+      <SC.sidebar_dropdown
+        title="Mycelial"
+        icon="hero-sparkles"
+        id="sidebar-mycelial-submenu"
+        href_prefixes={["/hub/mycelial"]}
+        page_atoms={[:mycelial, :mycelial_dashboard, :mycelial_network, :mycelial_living]}
+      >
+        <SC.sidebar_sublink href="/hub/mycelial/dashboard" page_atoms={[:mycelial_dashboard]}>Dashboard</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/mycelial/network" page_atoms={[:mycelial_network]}>Network</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/mycelial/living" page_atoms={[:mycelial_living]}>Living Intelligence</SC.sidebar_sublink>
+      </SC.sidebar_dropdown>
+
+      <SC.sidebar_link href="/hub/autoevolve" icon="hero-arrow-path-rounded-square" page_atoms={[:autoevolve]}>
+        AutoEvolve
+      </SC.sidebar_link>
+      <SC.sidebar_link href="/hub/autoheal" icon="hero-wrench-screwdriver" page_atoms={[:autoheal]}>
+        AutoHeal
+      </SC.sidebar_link>
+    </SC.sidebar_section>
 
     <%!-- ADMIN --%>
-    <div class="mb-4">
-      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
-        Admin
-      </span>
-      <ul class="mt-2 space-y-1">
-        <li>
-          <.link
-            navigate="/hub/system/health"
-            class={sidebar_link_classes(assigns, "/hub/system/health", [:system_health])}
-          >
-            <.icon name="hero-server" class="w-5 h-5" />
-            <span class="ms-3">System</span>
-          </.link>
-        </li>
-        <li>
-          <.link
-            navigate="/hub/database/performance"
-            class={sidebar_link_classes(assigns, "/hub/database", [:database])}
-          >
-            <.icon name="hero-circle-stack" class="w-5 h-5" />
-            <span class="ms-3">Database</span>
-          </.link>
-        </li>
-        <li>
-          <.link
-            navigate="/hub/adapters"
-            class={sidebar_link_classes(assigns, "/hub/adapters", [:adapters])}
-          >
-            <.icon name="hero-puzzle-piece" class="w-5 h-5" />
-            <span class="ms-3">Adapters</span>
-          </.link>
-        </li>
-        <li>
-          <.link
-            navigate="/hub/kernel/routes"
-            class={sidebar_link_classes(assigns, "/hub/kernel/routes", [:routes_diagnostics])}
-          >
-            <.icon name="hero-map" class="w-5 h-5" />
-            <span class="ms-3">Routes</span>
-          </.link>
-        </li>
-        <li>
-          <.link
-            navigate="/hub/kernel/settings"
-            class={sidebar_link_classes(assigns, "/hub/kernel/settings", [:kernel_settings])}
-          >
-            <.icon name="hero-adjustments-horizontal" class="w-5 h-5" />
-            <span class="ms-3">Settings</span>
-          </.link>
-        </li>
-      </ul>
-    </div>
+    <SC.sidebar_section title="Admin">
+      <SC.sidebar_link href="/hub/system/health" icon="hero-server" page_atoms={[:system_health]}>
+        System
+      </SC.sidebar_link>
+      <SC.sidebar_link href="/hub/database/performance" icon="hero-circle-stack" href_prefix="/hub/database" page_atoms={[:database]}>
+        Database
+      </SC.sidebar_link>
+      <SC.sidebar_link href="/hub/adapters" icon="hero-puzzle-piece" page_atoms={[:adapters]}>
+        Adapters
+      </SC.sidebar_link>
+      <SC.sidebar_link href="/hub/kernel/routes" icon="hero-map" page_atoms={[:routes_diagnostics]}>
+        Routes
+      </SC.sidebar_link>
+      <SC.sidebar_link href="/hub/kernel/settings" icon="hero-adjustments-horizontal" page_atoms={[:kernel_settings]}>
+        Settings
+      </SC.sidebar_link>
+    </SC.sidebar_section>
   </div>
 </aside>
 

@@ -18,7 +18,8 @@ defmodule PrismaticWeb.GlossaryLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.UnifiedTable
+  import PrismaticWeb.Components.UnifiedTable, except: [sidebar_link: 1]
+  alias PrismaticWeb.Components.UnifiedTable
 
   alias Phoenix.LiveView.Socket
   alias PrismaticWeb.Contexts.GlossaryContext
@@ -200,10 +201,10 @@ defmodule PrismaticWeb.GlossaryLive do
           <%!-- Quick Links --%>
           <.sidebar_card title="Quick Links" icon="hero-link">
             <div class="space-y-1">
-              <.sidebar_link navigate="/agents" icon="hero-user-group" label="Agent Registry" />
-              <.sidebar_link navigate="/labs" icon="hero-beaker" label="Labs" />
-              <.sidebar_link navigate="/academy" icon="hero-academic-cap" label="Academy" />
-              <.sidebar_link navigate="/osint/toolbox" icon="hero-wrench-screwdriver" label="OSINT Toolbox" />
+              <UnifiedTable.sidebar_link navigate="/agents" icon="hero-user-group" label="Agent Registry" />
+              <UnifiedTable.sidebar_link navigate="/labs" icon="hero-beaker" label="Labs" />
+              <UnifiedTable.sidebar_link navigate="/academy" icon="hero-academic-cap" label="Academy" />
+              <UnifiedTable.sidebar_link navigate="/osint/toolbox" icon="hero-wrench-screwdriver" label="OSINT Toolbox" />
             </div>
           </.sidebar_card>
 
