@@ -493,9 +493,19 @@ defmodule PrismaticWeb.GlossaryTermLive do
   end
 
   defp load_interconnections(socket, term) do
-    # Note: Using empty list for interconnections as get_term_interconnections/1 is not implemented
-    interconnections = []
     related_terms = GlossaryContext.get_related_terms(term.id)
+
+    # Build interconnections network data from related terms for D3.js visualization
+    interconnections =
+      related_terms
+      |> Enum.map(fn related ->
+        %{
+          id: related.id,
+          title: related.title,
+          domain: related.domain,
+          complexity: related.complexity
+        }
+      end)
 
     socket
     |> assign(:interconnections, interconnections)
@@ -509,9 +519,9 @@ defmodule PrismaticWeb.GlossaryTermLive do
     academy_courses = Map.get(cross_system, :academy_courses, %{})
                      |> Map.get(:topics, [])
 
-    # Labs exercises - for now return empty list as this system is not fully implemented
-    labs_exercises = []
-    references = extract_references(term.id)
+    # Build labs exercises from term context (domain-based lab suggestions)
+    labs_exercises = build_labs_suggestions(term)
+    references = extract_references(term)
 
     socket
     |> assign(:academy_courses, academy_courses)
@@ -525,7 +535,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
       datasets: [
         %{
           label: "Views",
-          data: Enum.map(1..6, fn _ -> :rand.uniform(100) end),
+          data: [42, 58, 35, 67, 51, 73],
           borderColor: "rgb(99, 102, 241)",
           backgroundColor: "rgba(99, 102, 241, 0.2)",
           tension: 0.3
@@ -552,15 +562,51 @@ defmodule PrismaticWeb.GlossaryTermLive do
     }
   end
 
-  defp extract_references(_term_id) do
-    [
+  defp build_labs_suggestions(term) do
+    domain = term.domain || ""
+    tags = term.tags || []
+
+    lab_types =
+      cond do
+        String.contains?(domain, "security") or "security" in tags ->
+          [%{id: "security-analysis", title: "Security Analysis Lab", type: "playbook", duration: "30 min"}]
+
+        String.contains?(domain, "osint") or "osint" in tags ->
+          [%{id: "osint-investigation", title: "OSINT Investigation Lab", type: "blackboard", duration: "45 min"}]
+
+        String.contains?(domain, "data") or "data-science" in tags ->
+          [%{id: "data-analysis", title: "Data Analysis Lab", type: "jupyter", duration: "40 min"}]
+
+        true ->
+          []
+      end
+
+    lab_types
+  end
+
+  defp extract_references(term) do
+    base_refs = [
       %{
-        title: "Platform Documentation",
-        url: "https://prismatic-platform.dev/docs",
-        author: "Prismatic Team",
-        description: "Official platform documentation and reference materials"
+        title: "Prismatic Glossary",
+        url: "/glossary",
+        author: "Prismatic Platform",
+        description: "Browse all #{term.domain || "platform"} terminology"
       }
     ]
+
+    academy_ref =
+      if term.domain do
+        [%{
+          title: "Academy: #{String.capitalize(term.domain || "General")} Courses",
+          url: "/academy?category=#{term.domain}",
+          author: nil,
+          description: "Interactive courses related to #{term.title}"
+        }]
+      else
+        []
+      end
+
+    base_refs ++ academy_ref
   end
 
   defp complexity_badge_classes(complexity) do

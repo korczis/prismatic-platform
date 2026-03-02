@@ -383,7 +383,12 @@ defmodule PrismaticWeb.GlossaryLive do
               ]}
             >
               <td class="px-4 py-3">
-                <span class="font-medium text-white">{term.title}</span>
+                <a
+                  href={~p"/glossary/#{term.id}"}
+                  class="font-medium text-white hover:text-indigo-300 transition-colors"
+                  phx-click="navigate_away"
+                  phx-value-slug={term.id}
+                >{term.title}</a>
               </td>
               <td class="px-4 py-3 hidden lg:table-cell max-w-xs">
                 <p class="text-gray-400 line-clamp-2">{term.description}</p>
@@ -450,7 +455,7 @@ defmodule PrismaticWeb.GlossaryLive do
           ]}
         >
           <div class="flex items-start justify-between mb-2">
-            <h3 class="text-lg font-semibold text-white">{term.title}</h3>
+            <a href={~p"/glossary/#{term.id}"} class="text-lg font-semibold text-white hover:text-indigo-300 transition-colors">{term.title}</a>
             <span class={[
               "px-2 py-0.5 text-xs font-medium rounded-full whitespace-nowrap ml-2 shrink-0",
               complexity_badge_class(term.complexity)
@@ -498,7 +503,7 @@ defmodule PrismaticWeb.GlossaryLive do
         >
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-3">
-              <span class="font-medium text-white truncate">{term.title}</span>
+              <a href={~p"/glossary/#{term.id}"} class="font-medium text-white hover:text-indigo-300 transition-colors truncate">{term.title}</a>
               <%= if term.domain do %>
                 <span class="px-2 py-0.5 text-xs font-medium bg-indigo-500/20 text-indigo-300 rounded-full whitespace-nowrap shrink-0">
                   {humanize_domain(term.domain)}
@@ -639,6 +644,17 @@ defmodule PrismaticWeb.GlossaryLive do
           </div>
         </div>
       <% end %>
+
+      <%!-- View Full Details Link --%>
+      <div class="pt-2">
+        <a
+          href={~p"/glossary/#{@term.id}"}
+          class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 rounded-lg hover:bg-indigo-500/20 hover:text-indigo-200 transition-colors"
+        >
+          <.icon name="hero-arrow-top-right-on-square" class="w-4 h-4" />
+          View Full Details
+        </a>
+      </div>
     </div>
     """
   end
@@ -786,42 +802,11 @@ defmodule PrismaticWeb.GlossaryLive do
   end
 
   def handle_event("navigate_to_term", %{"slug" => slug}, socket) do
-    case safe_get_term_by_slug(slug) do
-      {:ok, term} ->
-        # Find the term in the current filtered list, or search for it
-        all_terms = safe_list_terms([])
-        sorted = sort_terms(all_terms, socket.assigns.sort_field, socket.assigns.sort_direction)
+    {:noreply, push_navigate(socket, to: ~p"/glossary/#{slug}")}
+  end
 
-        # Find the page containing this term
-        term_index = Enum.find_index(sorted, &(&1.id == term.id))
-
-        {new_page, new_terms} =
-          if term_index do
-            page = div(term_index, @per_page) + 1
-            page_data = paginate(sorted, page)
-            {page, page_data}
-          else
-            page_data = paginate(sorted, 1)
-            {1, page_data}
-          end
-
-        socket
-        |> assign(:search, "")
-        |> assign(:domain_filter, "")
-        |> assign(:complexity_filter, "")
-        |> assign(:all_terms, all_terms)
-        |> assign(:filtered_terms, sorted)
-        |> assign(:terms, new_terms.entries)
-        |> assign(:page, new_page)
-        |> assign(:total_pages, new_terms.total_pages)
-        |> assign(:total_count, new_terms.total_count)
-        |> assign(:expanded_term_id, term.id)
-        |> assign(:expanded_term, term)
-        |> then(&{:noreply, &1})
-
-      {:error, :not_found} ->
-        {:noreply, socket}
-    end
+  def handle_event("navigate_away", _params, socket) do
+    {:noreply, socket}
   end
 
   def handle_event("change_page", %{"page" => page_str}, socket) do
