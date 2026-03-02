@@ -149,7 +149,9 @@ defmodule PrismaticWeb.Application do
   # PATTERN 2: Multi-Mode Startup - Base children for all modes
   defp base_children do
     [
-      PrismaticWeb.Telemetry
+      PrismaticWeb.Telemetry,
+      # Dynamic CSP configuration manager for runtime domain management
+      PrismaticWeb.Security.ContentSecurityPolicy
     ]
   end
 

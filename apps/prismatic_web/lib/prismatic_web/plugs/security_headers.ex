@@ -34,10 +34,13 @@ defmodule PrismaticWeb.Plugs.SecurityHeaders do
   @impl true
   def init(opts) do
     # Pre-compute static headers at init time instead of per-request
+    # NOTE: CSP is computed at runtime in call/2 because the ContentSecurityPolicy
+    # GenServer may not be running at compile time (Plug.Builder calls init/1
+    # during compilation).
     config = Application.get_env(:prismatic_web, :security, [])
 
     Keyword.merge(opts,
-      csp_header: if(Keyword.get(config, :csp_enabled, true), do: csp_header(), else: nil),
+      csp_enabled: Keyword.get(config, :csp_enabled, true),
       hsts_header: build_hsts_header(config),
       permissions_policy: permissions_policy()
     )
@@ -46,8 +49,10 @@ defmodule PrismaticWeb.Plugs.SecurityHeaders do
   @spec call(term(), term()) :: term()
   @impl true
   def call(conn, opts) do
+    csp = if opts[:csp_enabled], do: csp_header(), else: nil
+
     conn
-    |> maybe_put_header("content-security-policy", opts[:csp_header])
+    |> maybe_put_header("content-security-policy", csp)
     |> maybe_put_header("strict-transport-security", opts[:hsts_header])
     |> put_resp_header("x-frame-options", "SAMEORIGIN")
     |> put_resp_header("x-content-type-options", "nosniff")
@@ -72,18 +77,36 @@ defmodule PrismaticWeb.Plugs.SecurityHeaders do
   end
 
   defp csp_header do
+    # Use dynamic CSP manager if available, fallback to static configuration.
+    # Using catch instead of rescue because GenServer.call raises :exit (not an exception)
+    # when the process is not alive.
+    try do
+      PrismaticWeb.Security.ContentSecurityPolicy.generate_csp_header()
+    catch
+      _kind, _reason ->
+        fallback_csp_header()
+    end
+  end
+
+  # Fallback CSP for when dynamic ContentSecurityPolicy GenServer is not available
+  defp fallback_csp_header do
     # Use HTTPS URLs - CSP doesn't support protocol-relative URLs.
     # Sanitize the host to prevent CSP directive injection via PHX_HOST.
-    raw_host = System.get_env("PHX_HOST", "prismatic-reality.com")
+    raw_host = System.get_env("PHX_HOST", "localhost")
     host = sanitize_csp_host(raw_host)
+    fly_host = fly_app_host()
+
+    # Build domain-specific source entries
+    domain_sources = Enum.join(fallback_domain_https_sources(host, fly_host), " ")
+    ws_sources = Enum.join(fallback_domain_ws_sources(host, fly_host), " ")
 
     """
     default-src 'self';
-    script-src 'self' 'unsafe-inline' 'unsafe-eval' https://#{host} https://cdn.jsdelivr.net https://d3js.org https://unpkg.com https://cdnjs.cloudflare.com;
-    style-src 'self' 'unsafe-inline' https://#{host} https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com https://fonts.googleapis.com;
-    img-src 'self' data: https: https://#{host};
-    font-src 'self' data: https://#{host} https://cdn.jsdelivr.net https://fonts.gstatic.com;
-    connect-src 'self' ws: wss: https://#{host};
+    script-src 'self' 'unsafe-inline' 'unsafe-eval' #{domain_sources} https://cdn.jsdelivr.net https://d3js.org https://unpkg.com https://cdnjs.cloudflare.com;
+    style-src 'self' 'unsafe-inline' #{domain_sources} https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com https://fonts.googleapis.com;
+    img-src 'self' data: https: #{domain_sources};
+    font-src 'self' data: #{domain_sources} https://cdn.jsdelivr.net https://fonts.gstatic.com;
+    connect-src 'self' ws: wss: #{domain_sources} #{ws_sources};
     worker-src 'self' blob:;
     object-src 'none';
     media-src 'self';
@@ -94,6 +117,23 @@ defmodule PrismaticWeb.Plugs.SecurityHeaders do
     """
     |> String.replace("\n", " ")
     |> String.trim()
+  end
+
+  defp fallback_domain_https_sources(host, fly_host) do
+    ["https://#{host}" | if(fly_host, do: ["https://#{fly_host}"], else: [])]
+  end
+
+  defp fallback_domain_ws_sources(host, fly_host) do
+    base = ["ws://#{host}", "wss://#{host}"]
+    fly = if fly_host, do: ["ws://#{fly_host}", "wss://#{fly_host}"], else: []
+    base ++ fly
+  end
+
+  defp fly_app_host do
+    case System.get_env("FLY_APP_NAME") do
+      nil -> nil
+      app_name -> sanitize_csp_host("#{app_name}.fly.dev")
+    end
   end
 
   # Sanitizes a PHX_HOST value for safe interpolation into CSP header values.
@@ -109,7 +149,7 @@ defmodule PrismaticWeb.Plugs.SecurityHeaders do
     if valid_hostname?(sanitized) do
       sanitized
     else
-      "prismatic-reality.com"
+      "localhost"
     end
   end
 

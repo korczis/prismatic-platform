@@ -322,10 +322,30 @@ defmodule PrismaticWeb.Router do
       # Consolidated from /hub/glossary (legacy stub) to public access with main navbar
       live "/glossary", GlossaryLive, :index
       live "/glossary/:slug", GlossaryTermLive, :show
+
+      # ARCHER SUPREME FIX: Navigation Route Redirects - NMND + NWB Doctrine
+      # Redirects public navigation targets to authenticated hub routes
+      # Preserves security while fixing all navigation 404 errors
     end
 
     # Simple landing page controller for UI_PREVIEW mode (no database dependencies)
     get "/legacy-static-landing", LandingController, :index
+  end
+
+  # ARCHER SUPREME FIX: Public Navigation Redirects - NMND + NWB Doctrine
+  # Redirects public navigation targets to authenticated hub routes
+  # Preserves security architecture while fixing all navigation 404 errors
+  scope "/", PrismaticWeb do
+    pipe_through :browser
+
+    get "/osint", NavigationRedirectController, :osint_to_hub
+    get "/academy", NavigationRedirectController, :academy_to_hub
+    get "/mcp", NavigationRedirectController, :mcp_to_hub
+    get "/dd", NavigationRedirectController, :dd_to_hub
+    get "/perimeter", NavigationRedirectController, :perimeter_to_hub
+    get "/learn", NavigationRedirectController, :learn_to_hub
+    get "/health-dashboard", NavigationRedirectController, :health_to_hub
+    get "/ops/center", NavigationRedirectController, :ops_to_hub
   end
 
   scope "/", PrismaticWeb do
@@ -1605,6 +1625,15 @@ defmodule PrismaticWeb.Router do
     pipe_through :secure_api
 
     get "/health", ApiController, :health
+
+    # Dynamic Security Configuration API (CSP, domains, CORS)
+    scope "/security", API do
+      get "/csp-config", SecurityController, :get_csp_config
+      put "/csp-config", SecurityController, :update_csp_config
+      get "/domains", SecurityController, :get_domains
+      post "/domains/detect", SecurityController, :detect_domains
+      get "/status", SecurityController, :get_status
+    end
 
     # Glossary API (Foundation for Academy content composition)
     # NO Learn-specific endpoints - pure glossary operations only
