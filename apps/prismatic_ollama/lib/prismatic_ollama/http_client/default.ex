@@ -14,7 +14,7 @@ defmodule PrismaticOllama.HttpClient.Default do
     url = build_url(path)
     timeout = Keyword.get(opts, :timeout, default_timeout())
 
-    Req.post(url, json: body, receive_timeout: timeout)
+    Req.post(url, json: body, receive_timeout: timeout, retry: false)
     |> handle_response()
   end
 
@@ -24,7 +24,7 @@ defmodule PrismaticOllama.HttpClient.Default do
     url = build_url(path)
     timeout = Keyword.get(opts, :timeout, default_timeout())
 
-    Req.get(url, receive_timeout: timeout)
+    Req.get(url, receive_timeout: timeout, retry: false)
     |> handle_response()
   end
 

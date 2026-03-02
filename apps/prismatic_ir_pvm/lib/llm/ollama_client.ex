@@ -165,7 +165,7 @@ defmodule LLM.OllamaClient do
     endpoint = get_base_endpoint(opts)
     models_endpoint = "#{endpoint}/api/tags"
 
-    case Req.get(models_endpoint) do
+    case Req.get(models_endpoint, retry: false) do
       {:ok, %{status: 200, body: %{"models" => models}}} when is_list(models) ->
         Enum.any?(models, fn model ->
           model_name_val = Map.get(model, "name")
@@ -187,7 +187,7 @@ defmodule LLM.OllamaClient do
     endpoint = get_base_endpoint(opts)
     models_endpoint = "#{endpoint}/api/tags"
 
-    case Req.get(models_endpoint) do
+    case Req.get(models_endpoint, retry: false) do
       {:ok, %{status: 200, body: %{"models" => models}}} when is_list(models) ->
         model_info =
           Enum.map(models, fn model ->
@@ -226,7 +226,7 @@ defmodule LLM.OllamaClient do
 
     body = %{name: model_name, stream: false}
 
-    case Req.post(pull_endpoint, json: body, receive_timeout: timeout) do
+    case Req.post(pull_endpoint, json: body, receive_timeout: timeout, retry: false) do
       {:ok, %{status: 200}} ->
         Logger.info("Model pulled successfully: #{model_name}")
         :ok

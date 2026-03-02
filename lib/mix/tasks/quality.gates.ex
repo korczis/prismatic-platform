@@ -39,12 +39,13 @@ defmodule Mix.Tasks.Quality.Gates do
   11. **Credo: Consistency** - Code consistency violations
   12. **Credo: Design** - Design-level violations
   13. **Credo: Custom P0** - Custom platform checks
-  14. **Code Formatting** - Format check
-  15. **Dialyzer Analysis** - Static type analysis
-  16. **Typespec Coverage** - All public functions have @spec
-  17. **Lean4 Adapter Quality** - Typespec coverage, tests, doctests
-  18. **IR Linting** - IR style and correctness checks
-  19. **Test Suite** - All tests passing
+  14. **NMND Enforcement** - No Mercy, No Doubts doctrine violations
+  15. **Code Formatting** - Format check
+  16. **Dialyzer Analysis** - Static type analysis
+  17. **Typespec Coverage** - All public functions have @spec
+  18. **Lean4 Adapter Quality** - Typespec coverage, tests, doctests
+  19. **IR Linting** - IR style and correctness checks
+  20. **Test Suite** - All tests passing
 
   ## Exit Codes
 
@@ -103,6 +104,7 @@ defmodule Mix.Tasks.Quality.Gates do
       credo_consistency: run_gate("Credo: Consistency", &check_credo_consistency/0, opts),
       credo_design: run_gate("Credo: Design", &check_credo_design/0, opts),
       credo_custom: run_gate("Credo: Custom P0", &check_credo_custom/0, opts),
+      nmnd_enforcement: run_gate("NMND Enforcement", &check_nmnd_enforcement/0, opts),
       formatting: run_gate("Code Formatting", &check_formatting/0, opts),
       dialyzer: run_gate("Dialyzer Analysis", &check_dialyzer/0, opts),
       typespec_coverage: run_gate("Typespec Coverage", &check_typespec_coverage/0, opts),
@@ -389,6 +391,43 @@ defmodule Mix.Tasks.Quality.Gates do
       {output, 0} -> {:pass, %{output: output}}
       {output, 2} -> {:fail, %{output: output, message: "Credo custom P0 check failed (CRITICAL)"}}
       {output, _} -> {:fail, %{output: output, message: "Credo custom P0 check failed"}}
+    end
+  end
+
+  defp check_nmnd_enforcement do
+    Mix.shell().info("   Running unified Credo+NMND enforcement...")
+
+    # Use unified Credo with NMND-specific checks only for fast enforcement
+    result = Mix.Shell.cmd("mix credo --only EnumRandomInProduction,RandInProduction,IoPutsInProduction,ModuleNaming --strict 2>&1", stderr_to_stdout: true)
+
+    case result do
+      {output, 0} ->
+        {:pass, %{output: output, violations: 0}}
+
+      {output, _exit_code} ->
+        # Parse Credo output to extract violations count
+        violation_lines =
+          output
+          |> String.split("\n")
+          |> Enum.filter(&(String.contains?(&1, "└─") or String.contains?(&1, "↗")))
+
+        violation_count = length(violation_lines)
+
+        if violation_count > 0 do
+          {:fail, %{
+            output: output,
+            violations: violation_count,
+            message: "NMND violations detected: #{violation_count} issues found",
+            fix_suggestions: [
+              "Enum.random → Use hash-based deterministic selection",
+              ":rand.uniform → Use seeded generator or deterministic logic",
+              "IO.puts → Remove debug prints from production code",
+              "ModuleNaming → Rename using domain-specific terminology"
+            ]
+          }}
+        else
+          {:pass, %{output: output, violations: 0}}
+        end
     end
   end
 

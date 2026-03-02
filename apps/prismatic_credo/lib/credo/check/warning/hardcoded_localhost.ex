@@ -124,40 +124,14 @@ defmodule Credo.Check.Warning.HardcodedLocalhost do
     end
   end
 
-  # Match string literals containing http://localhost
-  defp traverse({:__block__, _, args} = ast, issues, issue_meta) do
-    new_issues = Enum.reduce(args, [], fn arg, acc ->
-      case check_for_localhost(arg, issue_meta) do
-        nil -> acc
-        issue -> [issue | acc]
-      end
-    end)
-    {ast, new_issues ++ issues}
-  end
-
-  # Match binary/string literals
-  defp traverse({:<<>>, meta, segments} = ast, issues, issue_meta) do
-    # Check if any segment contains localhost
-    case check_binary_segments(segments) do
-      true ->
-        line_no = extract_line_number(meta)
-        issue = issue_for(issue_meta, line_no, "hardcoded localhost URL")
-        {ast, [issue | issues]}
-      false ->
-        {ast, issues}
-    end
-  end
-
-  # Match simple string literals
+  # Match string literals containing localhost URLs
   defp traverse({string, meta} = ast, issues, issue_meta) when is_binary(string) do
-    case String.contains?(string, "localhost") and
-         (String.contains?(string, "http://localhost") or String.contains?(string, "https://localhost")) do
-      true ->
-        line_no = extract_line_number(meta)
-        issue = issue_for(issue_meta, line_no, "hardcoded localhost URL")
-        {ast, [issue | issues]}
-      false ->
-        {ast, issues}
+    if contains_localhost_url?(string) do
+      line_no = extract_line_number(meta)
+      issue = issue_for(issue_meta, line_no, "hardcoded localhost URL")
+      {ast, [issue | issues]}
+    else
+      {ast, issues}
     end
   end
 
@@ -165,30 +139,9 @@ defmodule Credo.Check.Warning.HardcodedLocalhost do
     {ast, issues}
   end
 
-  defp check_for_localhost(ast, issue_meta) do
-    case ast do
-      {string, meta} when is_binary(string) ->
-        case String.contains?(string, "localhost") and
-             (String.contains?(string, "http://localhost") or String.contains?(string, "https://localhost")) do
-          true ->
-            line_no = extract_line_number(meta)
-            issue_for(issue_meta, line_no, "hardcoded localhost URL")
-          false ->
-            nil
-        end
-      _ ->
-        nil
-    end
-  end
-
-  defp check_binary_segments(segments) do
-    Enum.any?(segments, fn
-      {string, _} when is_binary(string) ->
-        String.contains?(string, "localhost") and
-        (String.contains?(string, "http://localhost") or String.contains?(string, "https://localhost"))
-      _ ->
-        false
-    end)
+  defp contains_localhost_url?(string) do
+    String.contains?(string, "localhost") and
+    (String.contains?(string, "http://localhost") or String.contains?(string, "https://localhost"))
   end
 
   defp extract_line_number(meta) do

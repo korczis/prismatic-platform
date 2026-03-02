@@ -939,7 +939,7 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
                 |> String.downcase()
                 |> String.replace(~r/[^a-z0-9_]/, "_")
 
-    {:ok, String.to_atom("custom_#{sanitized}")}
+    {:ok, "custom_#{sanitized}"}
   end
 
   defp store_custom_framework(framework_id, config) do

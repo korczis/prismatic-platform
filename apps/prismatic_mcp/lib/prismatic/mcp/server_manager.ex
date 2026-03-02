@@ -405,7 +405,7 @@ defmodule Prismatic.MCP.ServerManager do
     base_url = Map.get(config.config, "baseUrl", "http://localhost:4000")
     health_url = base_url <> "/health"
 
-    case Req.get(health_url, receive_timeout: @health_check_timeout) do
+    case Req.get(health_url, receive_timeout: @health_check_timeout, retry: false) do
       {:ok, %Req.Response{status: 200, body: body}} ->
         case Jason.decode(body) do
           {:ok, health_data} -> {:ok, health_data}

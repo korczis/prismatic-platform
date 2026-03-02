@@ -359,7 +359,7 @@ defmodule PrismaticPerimeter.Sandbox.ResourceMonitor do
 
     new_state =
       if total_memory_mb > state.memory_limit_mb do
-        Logger.warning("[ResourceMonitor] Memory limit exceeded: #{total_memory_mb}MB > #{state.memory_limit_mb}MB")
+        Logger.debug("[ResourceMonitor] Memory limit exceeded: #{total_memory_mb}MB > #{state.memory_limit_mb}MB")
         AuditLogger.log_resource_check(:memory, {:error, :memory_exceeded})
         %{state | limit_breaches: state.limit_breaches + 1}
       else
@@ -380,7 +380,7 @@ defmodule PrismaticPerimeter.Sandbox.ResourceMonitor do
       case stale_ops do
         [_ | _] ->
           stale_count = length(stale_ops)
-          Logger.warning("[ResourceMonitor] Found #{stale_count} stale operations")
+          Logger.debug("[ResourceMonitor] Found #{stale_count} stale operations")
           AuditLogger.log_resource_check(:execution_time, {:error, :stale_operations})
           active = Map.drop(new_state.active_operations, stale_ops)
           timeouts = new_state.timeout_operations + stale_count

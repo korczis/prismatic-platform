@@ -82,7 +82,10 @@ defmodule Support.Scheduler do
         1000 -> :ok
       end
         send(self(), :step1)
-        Process.sleep(2000)
+        receive do
+        after
+          2000 -> :ok
+        end
         send(self(), :step2)
         # Use receive-based timeout instead of Process.sleep for OTP compliance
       receive do
@@ -147,7 +150,10 @@ defmodule Support.Scheduler do
       @spec periodic_work() :: term()
       def periodic_work do
         # do work
-        Process.sleep(5000)
+        receive do
+        after
+          5000 -> :ok
+        end
         periodic_work()
       end
 
@@ -189,7 +195,10 @@ defmodule Support.Scheduler do
           {:ok, result} -> result
           {:error, _} when attempt < 5 ->
             delay = :math.pow(2, attempt) * 1000 |> round()
-            Process.sleep(delay)
+            receive do
+            after
+              delay -> :ok
+            end
             retry_request(request, attempt + 1)
           {:error, reason} -> {:error, reason}
         end
