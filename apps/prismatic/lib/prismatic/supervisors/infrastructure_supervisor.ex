@@ -11,11 +11,12 @@ defmodule Prismatic.Supervisors.InfrastructureSupervisor do
   2. **DNSCluster** - Service discovery for distributed Elixir
   3. **Req.Finch** - HTTP client connection pool (conditional)
   4. **Phoenix.PubSub** - Event broadcasting system (conditional)
-  5. **Prismatic.FeatureFlagsServer** - Feature flag lifecycle management
-  6. **Prismatic.Cache.Redis** - Redis connection pool for distributed caching
-  7. **Prismatic.NanoPubSub** - High-performance coordination infrastructure
-  8. **Prismatic.ReferenceData.Cache** - Country metadata, IP geolocation cache
-  9. **Prismatic.ReferenceData.Loader** - Reference data loading
+  5. **Prismatic.Audit.UnifiedCommandExecutionAuditTrail** - Centralized command execution audit trail
+  6. **Prismatic.FeatureFlagsServer** - Feature flag lifecycle management
+  7. **Prismatic.Cache.Redis** - Redis connection pool for distributed caching
+  8. **Prismatic.NanoPubSub** - High-performance coordination infrastructure
+  9. **Prismatic.ReferenceData.Cache** - Country metadata, IP geolocation cache
+  10. **Prismatic.ReferenceData.Loader** - Reference data loading
 
   ## Supervision Strategy
 
@@ -157,6 +158,9 @@ defmodule Prismatic.Supervisors.InfrastructureSupervisor do
 
     # PubSub (conditional - may already be started in umbrella)
     children = children ++ build_pubsub_spec(opts)
+
+    # Unified Command Execution Audit Trail (depends on Repo and PubSub)
+    children = children ++ [Prismatic.Audit.UnifiedCommandExecutionAuditTrail]
 
     # Feature Flags Server
     children = children ++ [Prismatic.FeatureFlagsServer]

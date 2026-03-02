@@ -1256,10 +1256,10 @@ defmodule PrismaticWeb.Router do
       live "/archer-supreme/storage", ArcherSupreme.StorageOperationsLive, :index
       live "/archer-supreme/strategic-planning", ArcherSupreme.StrategicPlanningLive, :index
 
-      # AGENT REGISTRY - Comprehensive agent directory and management
-      live "/agents", AgentRegistryLive, :index
+      # AGENT REGISTRY - Performance-optimized with ETS search (974+ agents)
+      live "/agents", OptimizedAgentRegistryLive, :index
       live "/agent-builder", AgentBuilderLive, :index
-      live "/agents/:id", AgentRegistryLive, :show
+      live "/agents/:id", OptimizedAgentRegistryLive, :show
 
       # AI ASSISTANT - Production-grade AI Assistant with streaming and society integration
       live "/ai-assistant", AiAssistantLive, :index

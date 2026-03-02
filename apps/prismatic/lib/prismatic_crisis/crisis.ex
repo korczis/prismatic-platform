@@ -211,8 +211,8 @@ defmodule PrismaticCrisis.Crisis do
             scenario_type: template.scenario_type,
             status: "active",
             current_step: 1,
-            score: 0.0,
-            trust_level: 50.0,
+            score: 0,
+            trust_level: 50,
             time_elapsed_seconds: 0,
             state_data: %{
               briefing: template.briefing,
@@ -230,8 +230,8 @@ defmodule PrismaticCrisis.Crisis do
             scenario_type: scenario_type,
             status: "active",
             current_step: 1,
-            score: 0.0,
-            trust_level: 50.0,
+            score: 0,
+            trust_level: 50,
             time_elapsed_seconds: 0,
             state_data: %{},
             started_at: now
@@ -942,7 +942,48 @@ defmodule PrismaticCrisis.Crisis do
           %{description: "Aggressive moves risk hostage safety"},
           %{description: "Patience and active listening build rapport"}
         ],
-        steps: %{},
+        steps: %{
+          "1" => %{
+            prompt: "The phone line connects. You can hear heavy breathing and muffled voices in the background. The suspect answers with an aggressive 'What do you want?' How do you open the conversation?",
+            options: [
+              %{id: "hn_1_calm", text: "Introduce yourself calmly by first name, ask if everyone is okay", risk_level: "low", consequence: %{type: "success", text: "The suspect pauses. 'Nobody's hurt... yet.' Your calm tone slightly reduces tension.", impact: "positive", score_impact: 15, trust_delta: 10}},
+              %{id: "hn_1_authority", text: "Identify yourself as the lead negotiator and state you're here to help", risk_level: "medium", consequence: %{type: "partial_success", text: "The suspect is wary but continues talking. 'Help? You mean help yourselves.'", impact: "neutral", score_impact: 5, trust_delta: 0}},
+              %{id: "hn_1_demand", text: "Ask directly what the suspect wants to end this peacefully", risk_level: "high", consequence: %{type: "failure", text: "The suspect becomes more agitated. 'You don't get to ask the questions here!'", impact: "negative", score_impact: -5, trust_delta: -15}}
+            ]
+          },
+          "2" => %{
+            prompt: "The suspect demands a car and safe passage to the airport. He threatens to start shooting hostages in 30 minutes if demands aren't met. How do you respond?",
+            options: [
+              %{id: "hn_2_listen", text: "Acknowledge his demands, ask him to tell you more about what happened", risk_level: "low", consequence: %{type: "success", text: "The suspect begins venting about financial troubles. Talking is progress.", impact: "positive", score_impact: 15, trust_delta: 12}},
+              %{id: "hn_2_partial", text: "Say you're working on the car but need time, ask for a hostage as goodwill", risk_level: "medium", consequence: %{type: "partial_success", text: "The suspect considers it. 'Maybe... but the clock is ticking.'", impact: "neutral", score_impact: 10, trust_delta: 5}},
+              %{id: "hn_2_refuse", text: "Tell him that demands won't be met until hostages are released", risk_level: "high", consequence: %{type: "failure", text: "The suspect screams and fires a warning shot. Hostages cry out.", impact: "negative", score_impact: -10, trust_delta: -20}}
+            ]
+          },
+          "3" => %{
+            prompt: "A hostage can be heard pleading in the background. The suspect sounds increasingly stressed and mentions he 'didn't mean for this to happen.' What's your approach?",
+            options: [
+              %{id: "hn_3_empathy", text: "Show empathy: 'It sounds like things got out of hand. Let's figure this out together.'", risk_level: "low", consequence: %{type: "success", text: "The suspect's voice softens. 'You don't understand what they did to me...' He starts opening up.", impact: "positive", score_impact: 20, trust_delta: 15}},
+              %{id: "hn_3_hostage", text: "Focus on the hostages: 'Those people have families. Can we let the injured one go?'", risk_level: "medium", consequence: %{type: "partial_success", text: "The suspect pauses. 'Fine. The old lady can go. But the others stay.'", impact: "positive", score_impact: 15, trust_delta: 8}},
+              %{id: "hn_3_pressure", text: "Remind him of the consequences: 'Nobody has been seriously hurt yet. Let's keep it that way.'", risk_level: "medium", consequence: %{type: "partial_success", text: "The suspect grows quiet, then: 'I know what happens to people like me.'", impact: "neutral", score_impact: 5, trust_delta: -5}}
+            ]
+          },
+          "4" => %{
+            prompt: "After 25 minutes of negotiation, the suspect is calmer but insists on the car. SWAT reports they have a clear tactical option. How do you proceed?",
+            options: [
+              %{id: "hn_4_negotiate", text: "Continue negotiating - offer food and water in exchange for another hostage", risk_level: "low", consequence: %{type: "success", text: "The suspect agrees to release one more hostage in exchange for food. Trust continues building.", impact: "positive", score_impact: 20, trust_delta: 10}},
+              %{id: "hn_4_compromise", text: "Offer a compromise: a vehicle to the edge of town, but with remaining hostages released first", risk_level: "medium", consequence: %{type: "partial_success", text: "The suspect considers the offer. 'How do I know this isn't a trap?'", impact: "neutral", score_impact: 10, trust_delta: 5}},
+              %{id: "hn_4_tactical", text: "Recommend the SWAT tactical option to command", risk_level: "high", consequence: %{type: "failure", text: "The tactical team moves in. Shots fired. One hostage is injured in the chaos.", impact: "negative", score_impact: -15, trust_delta: -30}}
+            ]
+          },
+          "5" => %{
+            prompt: "The suspect asks you to guarantee no charges will be filed. He sounds exhausted and says 'I just want to go home.' This is the critical moment.",
+            options: [
+              %{id: "hn_5_honest", text: "Be honest but hopeful: 'I can't make that promise, but I'll make sure your story is heard. Come out peacefully.'", risk_level: "low", consequence: %{type: "success", text: "After a long pause, the suspect releases the remaining hostages and surrenders. Mission accomplished.", impact: "positive", score_impact: 25, trust_delta: 20}},
+              %{id: "hn_5_lawyer", text: "Suggest getting a lawyer involved: 'Let me connect you with someone who can help with the legal side.'", risk_level: "medium", consequence: %{type: "partial_success", text: "The suspect agrees but the process is slow. Eventually he surrenders after another hour.", impact: "neutral", score_impact: 15, trust_delta: 10}},
+              %{id: "hn_5_false", text: "Promise no charges will be filed to get him out immediately", risk_level: "high", consequence: %{type: "failure", text: "The suspect senses the lie. 'You're all the same!' He barricades the door. Resolution delayed.", impact: "negative", score_impact: -10, trust_delta: -25}}
+            ]
+          }
+        },
         tags: ["negotiation", "hostage", "law-enforcement"]
       },
       %{
@@ -971,7 +1012,40 @@ defmodule PrismaticCrisis.Crisis do
           %{description: "Every word matters - choose carefully"},
           %{description: "Time is your ally if used wisely"}
         ],
-        steps: %{},
+        steps: %{
+          "1" => %{
+            prompt: "You approach the bridge carefully. The individual is standing on the outer railing, gripping the rail behind him. He sees you and shouts 'Stay back! Don't come any closer!' How do you begin?",
+            options: [
+              %{id: "si_1_stop", text: "Stop immediately, raise your hands, and say 'I'm staying right here. I just want to talk.'", risk_level: "low", consequence: %{type: "success", text: "He watches you cautiously but doesn't move further. 'Who are you?'", impact: "positive", score_impact: 15, trust_delta: 12}},
+              %{id: "si_1_name", text: "Introduce yourself by first name and ask his name", risk_level: "low", consequence: %{type: "success", text: "After a pause: 'It's David.' Using names creates a personal connection.", impact: "positive", score_impact: 12, trust_delta: 10}},
+              %{id: "si_1_approach", text: "Slowly continue walking closer while talking calmly", risk_level: "high", consequence: %{type: "failure", text: "He leans further over the edge. 'I said stay back!' The situation escalates.", impact: "negative", score_impact: -10, trust_delta: -20}}
+            ]
+          },
+          "2" => %{
+            prompt: "David tells you he lost his job, his wife left, and he can't afford to see his kids anymore. He says 'Nobody cares what happens to me.' What do you say?",
+            options: [
+              %{id: "si_2_validate", text: "Validate his pain: 'That sounds incredibly hard. Losing all of that at once... I can understand why you're hurting.'", risk_level: "low", consequence: %{type: "success", text: "David's shoulders drop slightly. 'You have no idea...' but he keeps talking.", impact: "positive", score_impact: 20, trust_delta: 15}},
+              %{id: "si_2_kids", text: "Ask about his kids: 'Tell me about your children. What are their names?'", risk_level: "low", consequence: %{type: "success", text: "His voice changes: 'Emma and Jake. They're 7 and 5.' A flicker of warmth.", impact: "positive", score_impact: 18, trust_delta: 12}},
+              %{id: "si_2_fix", text: "Try to problem-solve: 'There are programs that can help with employment and custody.'", risk_level: "medium", consequence: %{type: "partial_success", text: "'You think I haven't tried?' He's frustrated but still engaged.", impact: "neutral", score_impact: 5, trust_delta: -5}}
+            ]
+          },
+          "3" => %{
+            prompt: "David has been talking for 10 minutes. He's calmer but still on the railing. He asks 'What's the point? Even if I come down, nothing changes.' How do you respond?",
+            options: [
+              %{id: "si_3_kids_future", text: "Connect to his children: 'Emma and Jake need their dad. Not a perfect dad - their dad.'", risk_level: "low", consequence: %{type: "success", text: "David breaks down crying. 'I just want them to be proud of me.' He grips the rail tighter - holding on.", impact: "positive", score_impact: 25, trust_delta: 20}},
+              %{id: "si_3_honest", text: "Be honest: 'I don't know what happens next. But I know it can't happen from up there.'", risk_level: "medium", consequence: %{type: "partial_success", text: "David goes quiet. He's thinking. 'What if it just gets worse?'", impact: "neutral", score_impact: 10, trust_delta: 5}},
+              %{id: "si_3_promise", text: "Promise things will get better: 'I guarantee your life will improve if you come down.'", risk_level: "high", consequence: %{type: "failure", text: "'Don't make promises you can't keep.' David turns away from you.", impact: "negative", score_impact: -8, trust_delta: -15}}
+            ]
+          },
+          "4" => %{
+            prompt: "David is crying and has shifted his weight back toward the bridge deck. He says 'I'm scared.' This is the decisive moment.",
+            options: [
+              %{id: "si_4_hand", text: "Slowly extend your hand: 'I'm right here. Take my hand whenever you're ready. No rush.'", risk_level: "low", consequence: %{type: "success", text: "After an agonizing minute, David reaches out and takes your hand. He climbs back over the railing. Safe.", impact: "positive", score_impact: 30, trust_delta: 25}},
+              %{id: "si_4_step", text: "Ask him to take one small step: 'Just swing one leg back over. That's all. One step at a time.'", risk_level: "low", consequence: %{type: "success", text: "David slowly swings one leg over, then the other. He sits on the bridge deck, exhausted but safe.", impact: "positive", score_impact: 25, trust_delta: 20}},
+              %{id: "si_4_team", text: "Signal the rescue team to move in while he's distracted", risk_level: "high", consequence: %{type: "partial_success", text: "The team grabs David. He panics but is pulled to safety. Physically safe, but trust is broken.", impact: "neutral", score_impact: 10, trust_delta: -15}}
+            ]
+          }
+        },
         tags: ["psychological", "intervention", "crisis"]
       },
       %{
@@ -999,7 +1073,40 @@ defmodule PrismaticCrisis.Crisis do
           %{description: "Communication between units is essential"},
           %{description: "Resource allocation determines outcomes"}
         ],
-        steps: %{},
+        steps: %{
+          "1" => %{
+            prompt: "You arrive as incident commander. Patrol units report active gunfire in the food court. Civilians are fleeing from multiple exits. SWAT ETA is 8 minutes. What is your first order?",
+            options: [
+              %{id: "as_1_perimeter", text: "Establish inner and outer perimeters, direct patrol to secure evacuation routes", risk_level: "low", consequence: %{type: "success", text: "Perimeter established. Civilians are funneling through safe corridors. Casualties being triaged at rally point.", impact: "positive", score_impact: 15, trust_delta: 10}},
+              %{id: "as_1_entry", text: "Order available patrol units to form contact teams and enter immediately", risk_level: "high", consequence: %{type: "partial_success", text: "Officers engage but without proper coordination. One officer is wounded. Shooter changes position.", impact: "neutral", score_impact: 5, trust_delta: -5}},
+              %{id: "as_1_wait", text: "Hold all units and wait for SWAT to arrive with proper equipment", risk_level: "medium", consequence: %{type: "failure", text: "Additional shots fired during the wait. Two more civilians are hit.", impact: "negative", score_impact: -10, trust_delta: -15}}
+            ]
+          },
+          "2" => %{
+            prompt: "Reports indicate the shooter is moving toward the parking garage. 200+ civilians are still inside the mall. You have 6 patrol teams and fire/EMS staged outside. How do you allocate?",
+            options: [
+              %{id: "as_2_split", text: "4 teams on evacuation, 2 teams tracking shooter toward parking garage", risk_level: "low", consequence: %{type: "success", text: "Evacuation proceeds efficiently. Tracking teams report shooter's position to SWAT.", impact: "positive", score_impact: 20, trust_delta: 10}},
+              %{id: "as_2_all_chase", text: "All 6 teams pursue the shooter to neutralize the threat quickly", risk_level: "high", consequence: %{type: "failure", text: "Evacuation stalls. Panicked civilians obstruct corridors. Multiple injuries from trampling.", impact: "negative", score_impact: -10, trust_delta: -10}},
+              %{id: "as_2_all_evac", text: "All 6 teams on evacuation, let SWAT handle the shooter", risk_level: "medium", consequence: %{type: "partial_success", text: "Evacuation is thorough but shooter reaches parking garage unchallenged.", impact: "neutral", score_impact: 10, trust_delta: 5}}
+            ]
+          },
+          "3" => %{
+            prompt: "SWAT arrives. The shooter has barricaded in a store and has taken 4 people hostage. The situation has shifted from active shooter to barricade. How do you transition command?",
+            options: [
+              %{id: "as_3_handoff", text: "Brief SWAT commander, transfer tactical command while you maintain overall incident command", risk_level: "low", consequence: %{type: "success", text: "Clean command transfer. SWAT deploys negotiators and tactical teams in parallel.", impact: "positive", score_impact: 20, trust_delta: 15}},
+              %{id: "as_3_retain", text: "Retain tactical command since you have the full situational picture", risk_level: "medium", consequence: %{type: "partial_success", text: "SWAT operators frustrated by split authority. Coordination suffers but situation stable.", impact: "neutral", score_impact: 5, trust_delta: -5}},
+              %{id: "as_3_full", text: "Turn over full command to SWAT and step back completely", risk_level: "medium", consequence: %{type: "partial_success", text: "SWAT lacks context on evacuee status and staging areas. Time lost on re-briefing.", impact: "neutral", score_impact: 5, trust_delta: 0}}
+            ]
+          },
+          "4" => %{
+            prompt: "The barricade is resolved - shooter surrendered after negotiation. Now you face the aftermath: 8 wounded, 2 critical, families arriving demanding information. Media is broadcasting live. Priorities?",
+            options: [
+              %{id: "as_4_medical", text: "Priority on medical: ensure all critical patients transported, set up family reunification center", risk_level: "low", consequence: %{type: "success", text: "Both critical patients reach trauma center in time. Families directed to reunification. Media managed by PIO.", impact: "positive", score_impact: 20, trust_delta: 15}},
+              %{id: "as_4_media", text: "Hold a press conference immediately to control the narrative and calm public fear", risk_level: "medium", consequence: %{type: "partial_success", text: "Media satisfied but families still searching for loved ones. One critical patient delayed.", impact: "neutral", score_impact: 10, trust_delta: 5}},
+              %{id: "as_4_scene", text: "Focus on securing the crime scene for evidence preservation", risk_level: "high", consequence: %{type: "failure", text: "Evidence secured but families are outraged at lack of communication. Public trust damaged.", impact: "negative", score_impact: -5, trust_delta: -10}}
+            ]
+          }
+        },
         tags: ["law-enforcement", "tactical", "emergency"]
       },
       %{
@@ -1029,7 +1136,56 @@ defmodule PrismaticCrisis.Crisis do
           %{description: "Public information prevents panic"},
           %{description: "Triage decisions affect survival"}
         ],
-        steps: %{},
+        steps: %{
+          "1" => %{
+            prompt: "The EOC is activated. Initial reports: 3 collapsed buildings, a hospital at 200% capacity, power grid down in 4 sectors. You have fire, police, EMS, National Guard, and Red Cross available. First priorities?",
+            options: [
+              %{id: "er_1_sar", text: "Deploy fire teams to collapsed buildings for search and rescue, EMS to triage stations", risk_level: "low", consequence: %{type: "success", text: "SAR teams locate survivors in two buildings. Triage stations operational within 20 minutes.", impact: "positive", score_impact: 15, trust_delta: 10}},
+              %{id: "er_1_hospital", text: "Focus on hospital support first - they need generators and staff reinforcements", risk_level: "medium", consequence: %{type: "partial_success", text: "Hospital stabilized but SAR is delayed. Some trapped survivors' conditions worsen.", impact: "neutral", score_impact: 8, trust_delta: 5}},
+              %{id: "er_1_comms", text: "Establish communications network first - can't coordinate without reliable comms", risk_level: "medium", consequence: %{type: "partial_success", text: "Comms up in 30 minutes but critical time lost. Other agencies acted independently.", impact: "neutral", score_impact: 5, trust_delta: 0}}
+            ]
+          },
+          "2" => %{
+            prompt: "Reports of a gas main break near the largest collapsed building. 40+ people believed trapped. Gas leak creates explosion risk. HAZMAT ETA: 45 minutes. SAR teams are ready but the area is dangerous.",
+            options: [
+              %{id: "er_2_controlled", text: "Send SAR with gas detectors, establish safe perimeter, proceed cautiously", risk_level: "medium", consequence: %{type: "success", text: "Teams work carefully. Gas levels monitored in real-time. 12 survivors extracted before HAZMAT arrives.", impact: "positive", score_impact: 20, trust_delta: 12}},
+              %{id: "er_2_wait", text: "Wait for HAZMAT to secure the gas leak before sending SAR teams in", risk_level: "low", consequence: %{type: "partial_success", text: "Safe approach but 45-minute delay. Three trapped survivors don't survive the wait.", impact: "neutral", score_impact: 5, trust_delta: -5}},
+              %{id: "er_2_rush", text: "Rush all SAR teams in immediately - every minute counts for trapped survivors", risk_level: "high", consequence: %{type: "failure", text: "Small gas ignition injures two firefighters. Teams must evacuate. Total delay now 2 hours.", impact: "negative", score_impact: -15, trust_delta: -15}}
+            ]
+          },
+          "3" => %{
+            prompt: "The governor calls offering National Guard deployment. You need to decide: shelters for 5,000 displaced residents, traffic control for emergency vehicle routes, or security for damaged areas to prevent looting.",
+            options: [
+              %{id: "er_3_shelters", text: "National Guard sets up emergency shelters at schools and community centers", risk_level: "low", consequence: %{type: "success", text: "3 shelters operational by evening. Displaced families have food, water, and medical screening.", impact: "positive", score_impact: 15, trust_delta: 10}},
+              %{id: "er_3_routes", text: "Guard secures emergency vehicle corridors and directs traffic away from danger zones", risk_level: "low", consequence: %{type: "success", text: "Response time improves 40%. Ambulances reaching hospitals faster. Civilian vehicles cleared.", impact: "positive", score_impact: 15, trust_delta: 8}},
+              %{id: "er_3_security", text: "Guard deploys for security patrols in damaged commercial district", risk_level: "medium", consequence: %{type: "partial_success", text: "Looting prevented but displaced residents sleep in cars. Media criticizes humanitarian gaps.", impact: "neutral", score_impact: 5, trust_delta: -5}}
+            ]
+          },
+          "4" => %{
+            prompt: "24 hours in. Total rescued: 89. Confirmed dead: 14. Missing: 23. Aftershock warnings issued. Hospital requesting patient transfers to neighboring cities. Resources are depleting.",
+            options: [
+              %{id: "er_4_transfer", text: "Coordinate patient transfers via helicopter and ambulance convoys to regional hospitals", risk_level: "low", consequence: %{type: "success", text: "45 patients transferred. Local hospital capacity freed for incoming casualties.", impact: "positive", score_impact: 15, trust_delta: 10}},
+              %{id: "er_4_sar", text: "Double down on SAR before aftershock hits - 23 still missing under rubble", risk_level: "medium", consequence: %{type: "partial_success", text: "8 more found alive, 4 deceased. But hospital overwhelmed without transfers.", impact: "neutral", score_impact: 10, trust_delta: 5}},
+              %{id: "er_4_evac", text: "Begin mass evacuation of aftershock-threatened zones - safety first", risk_level: "medium", consequence: %{type: "partial_success", text: "Evacuation orderly but SAR paused. Hospital still overwhelmed. Mixed outcomes.", impact: "neutral", score_impact: 8, trust_delta: 0}}
+            ]
+          },
+          "5" => %{
+            prompt: "Major aftershock strikes. Two more buildings partially collapse. Your teams are exhausted after 30 hours. Fresh federal resources are 12 hours away. How do you manage?",
+            options: [
+              %{id: "er_5_rotate", text: "Mandatory rest rotations - fresh teams work while exhausted teams sleep 4 hours", risk_level: "low", consequence: %{type: "success", text: "Rotation system sustains operations. Fewer mistakes from fatigue. Fresh teams productive.", impact: "positive", score_impact: 15, trust_delta: 10}},
+              %{id: "er_5_push", text: "Keep all teams working - the new collapses need immediate attention", risk_level: "high", consequence: %{type: "failure", text: "Exhausted firefighter makes critical error. Equipment accident injures a SAR team member.", impact: "negative", score_impact: -10, trust_delta: -10}},
+              %{id: "er_5_volunteer", text: "Activate trained volunteer reserve corps to supplement professional teams", risk_level: "medium", consequence: %{type: "partial_success", text: "Volunteers help with light rescue and shelter operations. Professionals focus on heavy SAR.", impact: "positive", score_impact: 12, trust_delta: 8}}
+            ]
+          },
+          "6" => %{
+            prompt: "Day 3. Federal resources arrived. Transition from emergency response to recovery phase. 112 rescued, 22 dead, 8 missing. How do you handle the transition?",
+            options: [
+              %{id: "er_6_formal", text: "Formal command transition with detailed briefing, status boards, and written handoff", risk_level: "low", consequence: %{type: "success", text: "Seamless transition. Federal teams have full situational awareness. Recovery begins efficiently.", impact: "positive", score_impact: 20, trust_delta: 15}},
+              %{id: "er_6_parallel", text: "Run parallel command for 24 hours to ensure smooth handoff", risk_level: "low", consequence: %{type: "success", text: "Extended overlap catches gaps. Both teams aligned. Community sees continuity of care.", impact: "positive", score_impact: 18, trust_delta: 12}},
+              %{id: "er_6_immediate", text: "Immediate handoff - your teams need to rest and debrief", risk_level: "medium", consequence: %{type: "partial_success", text: "Your teams get needed rest but federal team struggles with local context for first 12 hours.", impact: "neutral", score_impact: 10, trust_delta: 5}}
+            ]
+          }
+        },
         tags: ["emergency", "multi-agency", "earthquake"]
       },
       %{
@@ -1058,7 +1214,48 @@ defmodule PrismaticCrisis.Crisis do
           %{description: "First responder safety is paramount"},
           %{description: "Public communication prevents secondary exposure"}
         ],
-        steps: %{},
+        steps: %{
+          "1" => %{
+            prompt: "You arrive on scene. Yellowish cloud visible near the derailment. Wind blowing NE at 10mph - directly toward Lincoln Elementary School (450 students, 2 blocks away). First responders are approaching without PPE. What's your first action?",
+            options: [
+              %{id: "ci_1_halt", text: "Halt all unprotected responders, establish 500m exclusion zone, trigger school evacuation", risk_level: "low", consequence: %{type: "success", text: "Responders pulled back safely. School begins evacuation to upwind rally point.", impact: "positive", score_impact: 20, trust_delta: 10}},
+              %{id: "ci_1_identify", text: "Send HAZMAT-equipped team to identify the chemical before establishing zones", risk_level: "medium", consequence: %{type: "partial_success", text: "Chemical identified as chlorine in 15 minutes, but 3 responders exposed during approach.", impact: "neutral", score_impact: 10, trust_delta: 5}},
+              %{id: "ci_1_rescue", text: "Priority on rescuing visible casualties near the derailment site", risk_level: "high", consequence: %{type: "failure", text: "Two first responders collapse from exposure. Now you have more casualties.", impact: "negative", score_impact: -10, trust_delta: -15}}
+            ]
+          },
+          "2" => %{
+            prompt: "HAZMAT identifies the chemical as chlorine gas (TIH Zone A). Wind shift predicted in 30 minutes. 200 residents in the downwind zone. You have 4 HAZMAT units and 10 ambulances. School evacuation in progress.",
+            options: [
+              %{id: "ci_2_zone", text: "Establish hot/warm/cold zones per ERG guidelines, deploy decon corridors at warm zone boundary", risk_level: "low", consequence: %{type: "success", text: "Zones established. Decon corridor operational. Residents directed to cold zone shelters.", impact: "positive", score_impact: 15, trust_delta: 10}},
+              %{id: "ci_2_shelter", text: "Issue shelter-in-place for residents - seal windows, turn off HVAC", risk_level: "medium", consequence: %{type: "partial_success", text: "Most residents comply but 30% don't receive the alert. Some exposure cases emerge.", impact: "neutral", score_impact: 8, trust_delta: 0}},
+              %{id: "ci_2_mass_evac", text: "Full mass evacuation of entire 1-mile radius immediately", risk_level: "medium", consequence: %{type: "partial_success", text: "Evacuation causes traffic gridlock. Some evacuees drive through the contamination plume.", impact: "neutral", score_impact: 5, trust_delta: -5}}
+            ]
+          },
+          "3" => %{
+            prompt: "45 patients at decon station. 8 critical (respiratory distress). Hospital reports they can take 20 HAZMAT patients. School evacuated successfully. Wind shifting - plume direction changing.",
+            options: [
+              %{id: "ci_3_triage", text: "START triage: 8 critical to hospital immediately, remaining treated on-site with bronchodilators", risk_level: "low", consequence: %{type: "success", text: "All critical patients transported. On-site treatment stabilizes the rest.", impact: "positive", score_impact: 20, trust_delta: 12}},
+              %{id: "ci_3_all_hospital", text: "Transport all 45 to hospital - chemical exposure needs proper medical evaluation", risk_level: "medium", consequence: %{type: "partial_success", text: "Hospital overwhelmed. Critical patients wait in line with minor cases. One deteriorates.", impact: "neutral", score_impact: 5, trust_delta: -5}},
+              %{id: "ci_3_shift_zone", text: "Priority on shifting zones to match new wind pattern before treating patients", risk_level: "medium", consequence: %{type: "partial_success", text: "Zones updated but treatment delayed. Two critical patients worsen during the shift.", impact: "neutral", score_impact: 8, trust_delta: 0}}
+            ]
+          },
+          "4" => %{
+            prompt: "Leak contained by rail company hazmat team. Air monitoring shows dispersing levels. Media asking for press conference. 150 displaced residents need temporary housing. EPA on the way.",
+            options: [
+              %{id: "ci_4_comms", text: "Joint press conference with health dept: clear messaging on exposure risks, shelter locations, follow-up care", risk_level: "low", consequence: %{type: "success", text: "Public informed and calm. Residents directed to shelters. Follow-up clinic established.", impact: "positive", score_impact: 15, trust_delta: 10}},
+              %{id: "ci_4_epa", text: "Wait for EPA arrival before making public statements about contamination levels", risk_level: "medium", consequence: %{type: "partial_success", text: "Accurate data but 4-hour delay. Public frustrated by lack of information. Social media rumors spread.", impact: "neutral", score_impact: 5, trust_delta: -8}},
+              %{id: "ci_4_reopen", text: "Declare the area safe and allow residents to return based on current air readings", risk_level: "high", consequence: %{type: "failure", text: "Residual contamination in basements. Several residents report symptoms after return. Liability issues.", impact: "negative", score_impact: -15, trust_delta: -20}}
+            ]
+          },
+          "5" => %{
+            prompt: "48-hour mark. All patients stable. EPA environmental assessment ongoing. Residents demanding to return home. Rail company seeking to limit their liability. Your final command decisions?",
+            options: [
+              %{id: "ci_5_phased", text: "Phased re-entry with air monitoring clearance per building, health screening at re-entry point", risk_level: "low", consequence: %{type: "success", text: "Methodical re-entry ensures safety. Health records documented for future claims.", impact: "positive", score_impact: 20, trust_delta: 15}},
+              %{id: "ci_5_blanket", text: "Allow immediate return once EPA gives overall area clearance", risk_level: "medium", consequence: %{type: "partial_success", text: "Fast return but some hot spots missed. A few residents report irritation over next week.", impact: "neutral", score_impact: 10, trust_delta: 5}},
+              %{id: "ci_5_extended", text: "Keep exclusion zone for full week pending comprehensive soil and water testing", risk_level: "low", consequence: %{type: "partial_success", text: "Thorough but residents lose patience. Political pressure mounts. Some break through barriers.", impact: "neutral", score_impact: 8, trust_delta: -5}}
+            ]
+          }
+        },
         tags: ["emergency", "hazmat", "chemical"]
       },
       %{
@@ -1088,7 +1285,56 @@ defmodule PrismaticCrisis.Crisis do
           %{description: "Communication failures compound problems"},
           %{description: "Resource allocation is zero-sum"}
         ],
-        steps: %{},
+        steps: %{
+          "1" => %{
+            prompt: "Storm surge is flooding coastal neighborhoods. 911 calls from 50+ stranded families. You have 6 rescue boats, 2 helicopters, and the National Guard hasn't arrived yet. How do you triage?",
+            options: [
+              %{id: "nd_1_priority", text: "Map calls by location and vulnerability (elderly, children, medical needs), deploy boats to highest-risk clusters", risk_level: "low", consequence: %{type: "success", text: "Rescue teams reach most vulnerable first. 35 people rescued in first 2 hours.", impact: "positive", score_impact: 20, trust_delta: 10}},
+              %{id: "nd_1_first", text: "Send boats to the first calls received - first come, first served", risk_level: "medium", consequence: %{type: "partial_success", text: "Some rescued but boats deployed inefficiently. Critical medical cases in distant areas still waiting.", impact: "neutral", score_impact: 8, trust_delta: 0}},
+              %{id: "nd_1_heli", text: "Use helicopters for all rescues - they can cover more ground", risk_level: "high", consequence: %{type: "failure", text: "Wind gusts ground helicopters after 30 minutes. No boat deployments during that time. Critical delay.", impact: "negative", score_impact: -10, trust_delta: -15}}
+            ]
+          },
+          "2" => %{
+            prompt: "Shelters are at 120% capacity. 2,000 people in shelters designed for 1,600. More evacuees arriving. Food for 24 hours. A second shelter was rejected by residents due to flood zone proximity.",
+            options: [
+              %{id: "nd_2_expand", text: "Open additional shelters at inland schools, coordinate with Red Cross for supplies and cots", risk_level: "low", consequence: %{type: "success", text: "Three new shelters open. Supply convoys redirected. Capacity crisis averted.", impact: "positive", score_impact: 15, trust_delta: 10}},
+              %{id: "nd_2_ration", text: "Implement strict rationing at existing shelters, focus resources on rescue", risk_level: "medium", consequence: %{type: "partial_success", text: "Rationing works short-term but tensions rise. A fight breaks out at the main shelter.", impact: "neutral", score_impact: 5, trust_delta: -5}},
+              %{id: "nd_2_turn", text: "Direct new arrivals to neighboring county shelters 40 miles away", risk_level: "medium", consequence: %{type: "partial_success", text: "Roads flooded - many can't reach neighboring county. Families stranded on highways.", impact: "neutral", score_impact: 3, trust_delta: -10}}
+            ]
+          },
+          "3" => %{
+            prompt: "National Guard arrives with 200 troops and heavy equipment. Storm still raging. You need them for: continued water rescue, debris clearance for ambulance access, and shelter security. Split how?",
+            options: [
+              %{id: "nd_3_rescue_heavy", text: "120 on water rescue with Guard boats, 50 on debris clearance, 30 on shelter support", risk_level: "low", consequence: %{type: "success", text: "Rescue operations tripled. Ambulance routes cleared. Shelters stabilized.", impact: "positive", score_impact: 18, trust_delta: 12}},
+              %{id: "nd_3_balanced", text: "Even split: 70 rescue, 70 debris, 60 shelter/supply distribution", risk_level: "medium", consequence: %{type: "partial_success", text: "All tasks progressing but none optimally. Rescue pace insufficient for rising waters.", impact: "neutral", score_impact: 10, trust_delta: 5}},
+              %{id: "nd_3_debris", text: "Priority on debris clearance to restore infrastructure access", risk_level: "medium", consequence: %{type: "partial_success", text: "Roads cleared but rescue operations understaffed. More 911 calls going unanswered.", impact: "neutral", score_impact: 8, trust_delta: -3}}
+            ]
+          },
+          "4" => %{
+            prompt: "Storm passing. Flooding remains. 200 rescued, 8 confirmed dead, 30+ missing. Power out to 80% of the area. Water treatment plant compromised. Boil water advisory needed.",
+            options: [
+              %{id: "nd_4_water", text: "Issue boil water advisory immediately, deploy National Guard water distribution trucks to shelters", risk_level: "low", consequence: %{type: "success", text: "Advisory issued. Clean water distributed. No waterborne illness outbreak.", impact: "positive", score_impact: 15, trust_delta: 10}},
+              %{id: "nd_4_search", text: "Priority on finding the 30+ missing before water advisory - they could be trapped", risk_level: "medium", consequence: %{type: "partial_success", text: "More survivors found but water advisory delayed. Some residents drink contaminated water.", impact: "neutral", score_impact: 10, trust_delta: 0}},
+              %{id: "nd_4_power", text: "Focus on power restoration - everything else depends on electricity", risk_level: "medium", consequence: %{type: "partial_success", text: "Power grid repair begins but slow. Neither water nor search operations get full attention.", impact: "neutral", score_impact: 5, trust_delta: -5}}
+            ]
+          },
+          "5" => %{
+            prompt: "Day 3 post-storm. FEMA declared disaster area. Cleanup beginning. 3,000 displaced, 15 dead, 12 still missing. How do you transition to recovery?",
+            options: [
+              %{id: "nd_5_fema", text: "Set up FEMA disaster recovery centers, coordinate insurance assessments, begin debris removal", risk_level: "low", consequence: %{type: "success", text: "Recovery centers operational. Residents filing claims. Debris removal on schedule.", impact: "positive", score_impact: 15, trust_delta: 12}},
+              %{id: "nd_5_search", text: "Continue search operations for missing 12 while beginning limited recovery", risk_level: "low", consequence: %{type: "success", text: "4 more survivors found. Families grateful. Recovery starts with slight delay.", impact: "positive", score_impact: 15, trust_delta: 10}},
+              %{id: "nd_5_rapid", text: "Rapid recovery push - get residents back in homes as fast as possible", risk_level: "high", consequence: %{type: "failure", text: "Some buildings not properly inspected. Structural collapse injures a family. Liability issues.", impact: "negative", score_impact: -10, trust_delta: -15}}
+            ]
+          },
+          "6" => %{
+            prompt: "One week post-storm. Community meeting demanded by residents. Anger about slow response, missing persons, and insurance delays. Media present. How do you handle it?",
+            options: [
+              %{id: "nd_6_transparent", text: "Full transparency: present timeline, acknowledge gaps, share improvement plan, take questions", risk_level: "low", consequence: %{type: "success", text: "Residents still frustrated but feel heard. Media coverage balanced. Community begins healing.", impact: "positive", score_impact: 20, trust_delta: 15}},
+              %{id: "nd_6_stats", text: "Focus on accomplishments: 200 rescued, shelters operated, services restoring", risk_level: "medium", consequence: %{type: "partial_success", text: "Some residents acknowledge good work but families of deceased feel dismissed.", impact: "neutral", score_impact: 10, trust_delta: 0}},
+              %{id: "nd_6_deflect", text: "Point to federal/state response timeline - local resources were overwhelmed by unprecedented storm", risk_level: "high", consequence: %{type: "failure", text: "Residents see it as blame-shifting. Media hammers the deflection. Public trust collapses.", impact: "negative", score_impact: -10, trust_delta: -25}}
+            ]
+          }
+        },
         tags: ["emergency", "natural-disaster", "hurricane"]
       },
       %{
@@ -1118,7 +1364,48 @@ defmodule PrismaticCrisis.Crisis do
           %{description: "Manual overrides exist but require trained operators"},
           %{description: "Public communication must balance transparency with operational security"}
         ],
-        steps: %{},
+        steps: %{
+          "1" => %{
+            prompt: "SCADA anomalies detected in power grid. Water plant controls unresponsive. Hospital reports ransomware on admin systems. Are these connected or coincidental? You have a SOC team, city IT, and utility operators. First move?",
+            options: [
+              %{id: "ca_1_isolate", text: "Assume coordinated attack. Isolate IT/OT networks at all critical facilities. Switch to manual operations where possible.", risk_level: "low", consequence: %{type: "success", text: "Networks isolated. Manual operations engaged. Attack spread halted. SOC begins forensic analysis.", impact: "positive", score_impact: 20, trust_delta: 10}},
+              %{id: "ca_1_investigate", text: "Investigate each incident separately first to determine if they're related before taking drastic action", risk_level: "medium", consequence: %{type: "partial_success", text: "By the time correlation is confirmed, attacker has moved to traffic management systems.", impact: "neutral", score_impact: 5, trust_delta: -5}},
+              %{id: "ca_1_hospital", text: "Focus on hospital first - patient safety is paramount. Disconnect their network immediately.", risk_level: "medium", consequence: %{type: "partial_success", text: "Hospital isolated but power grid and water plant attacks continue unchecked.", impact: "neutral", score_impact: 8, trust_delta: 0}}
+            ]
+          },
+          "2" => %{
+            prompt: "SOC identifies the attack: APT group using supply chain compromise. They have persistence in power grid SCADA. Water plant restored via manual override. CISA and FBI notified. Power grid still compromised. 100K residents affected.",
+            options: [
+              %{id: "ca_2_manual", text: "Switch power grid to full manual operation. Slower but removes the attack vector. Warn hospitals to activate generators.", risk_level: "low", consequence: %{type: "success", text: "Manual operations restore power in 4 hours. Hospitals on generator backup. No patient impact.", impact: "positive", score_impact: 18, trust_delta: 10}},
+              %{id: "ca_2_patch", text: "Attempt to patch SCADA systems while keeping them online - minimize downtime", risk_level: "high", consequence: %{type: "failure", text: "Attacker detects remediation attempt and triggers protective shutdown. Full blackout in 3 sectors.", impact: "negative", score_impact: -15, trust_delta: -15}},
+              %{id: "ca_2_cisa", text: "Wait for CISA incident response team to arrive with proper forensic tools before any remediation", risk_level: "medium", consequence: %{type: "partial_success", text: "CISA team arrives in 6 hours. Power outage extends. Hospital generator fuel running low.", impact: "neutral", score_impact: 5, trust_delta: -8}}
+            ]
+          },
+          "3" => %{
+            prompt: "FBI wants to monitor attacker activity for attribution. CISA wants immediate eradication. Your city needs power restored. Ransomware demands $2M in Bitcoin from hospital. Conflicting priorities - your call.",
+            options: [
+              %{id: "ca_3_eradicate", text: "Eradicate immediately. Restore services. Provide FBI with forensic copies for offline analysis.", risk_level: "low", consequence: %{type: "success", text: "Systems cleaned. Power restored. FBI has forensic images. Hospital back online without paying ransom.", impact: "positive", score_impact: 20, trust_delta: 12}},
+              %{id: "ca_3_monitor", text: "Give FBI 24 hours to monitor while manually maintaining services", risk_level: "medium", consequence: %{type: "partial_success", text: "FBI gathers intelligence but manual operations strain utility workers. Some power fluctuations.", impact: "neutral", score_impact: 10, trust_delta: 5}},
+              %{id: "ca_3_pay", text: "Pay the hospital ransom to restore medical systems immediately while addressing infrastructure separately", risk_level: "high", consequence: %{type: "failure", text: "Ransom paid but decryption key doesn't work. No guarantee from criminals. Public outraged at payment.", impact: "negative", score_impact: -15, trust_delta: -20}}
+            ]
+          },
+          "4" => %{
+            prompt: "Systems restored. No ransom paid. CISA confirms full eradication. Now: public communication, lessons learned, and hardening. Media knows about the attack. What's your communication strategy?",
+            options: [
+              %{id: "ca_4_transparent", text: "Hold press conference with technical details (sanitized), timeline, and hardening plan", risk_level: "low", consequence: %{type: "success", text: "Public appreciates transparency. Neighboring cities request your incident playbook. Trust restored.", impact: "positive", score_impact: 15, trust_delta: 15}},
+              %{id: "ca_4_minimal", text: "Confirm there was a cyber incident, emphasize no data was lost, and decline technical details for security", risk_level: "medium", consequence: %{type: "partial_success", text: "Media speculates. FOIA requests filed. Residents uncertain about water safety.", impact: "neutral", score_impact: 8, trust_delta: 0}},
+              %{id: "ca_4_deny", text: "Downplay the incident as a 'technical malfunction' that has been resolved", risk_level: "high", consequence: %{type: "failure", text: "Leaked emails reveal the truth. Cover-up narrative dominates. City council demands investigation.", impact: "negative", score_impact: -15, trust_delta: -25}}
+            ]
+          },
+          "5" => %{
+            prompt: "Post-incident review. Budget request to city council for cybersecurity improvements: network segmentation, OT monitoring, incident response team, training. Council asks 'How much and why?' - your pitch.",
+            options: [
+              %{id: "ca_5_comprehensive", text: "Present full cost-benefit analysis: $5M investment prevents potential $50M+ future incident. Phase it over 3 years.", risk_level: "low", consequence: %{type: "success", text: "Council approves phased budget. Cybersecurity improvements begin. City becomes regional model.", impact: "positive", score_impact: 20, trust_delta: 15}},
+              %{id: "ca_5_minimum", text: "Request minimum viable improvements: network segmentation and basic monitoring. $1.5M.", risk_level: "medium", consequence: %{type: "partial_success", text: "Budget approved quickly but improvements incomplete. Residual vulnerabilities remain.", impact: "neutral", score_impact: 10, trust_delta: 5}},
+              %{id: "ca_5_scare", text: "Use fear tactics: 'Next time it could be worse - people could die if water treatment is weaponized.'", risk_level: "medium", consequence: %{type: "partial_success", text: "Full budget approved but council members leak the 'fear briefing.' Public panic about water safety.", impact: "neutral", score_impact: 8, trust_delta: -10}}
+            ]
+          }
+        },
         tags: ["emergency", "cyber", "critical-infrastructure"]
       },
       %{

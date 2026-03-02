@@ -236,8 +236,9 @@ defmodule PrismaticWeb.Application do
       PrismaticWeb.Leads.LeadStore,
       PrismaticWeb.Analytics.GoldenPathAnalytics,
 
-      # Agent services
+      # Agent services - Enhanced with search indexing
       PrismaticWeb.Contexts.AgentRegistryCache,
+      PrismaticWeb.Contexts.AgentSearchIndex,
       PrismaticWeb.Contexts.AgentExecutionHistory,
       PrismaticWeb.Contexts.AgentWorkflowExecutor,
 
