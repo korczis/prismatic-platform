@@ -185,7 +185,6 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
       IO.puts("")
     else
       if drift_count > 0 do
-        IO.puts(
           "❌ Traits: Drift detected (#{drift_count} issues: #{Enum.count(missing)} missing, #{Enum.count(orphaned)} orphaned, #{Enum.count(mismatched)} mismatched)"
         )
       else
@@ -280,7 +279,6 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
       IO.puts("")
     else
       if drift_count > 0 do
-        IO.puts(
           "❌ Modalities: Drift detected (#{drift_count} issues: #{Enum.count(missing)} missing, #{Enum.count(orphaned)} orphaned, #{Enum.count(mismatched)} mismatched)"
         )
       else

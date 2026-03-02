@@ -98,7 +98,6 @@ defmodule Prismatic.CLI.UI do
         color(:border) <> box(:d_vertical) <> color(:reset)
     )
 
-    IO.puts(
       color(:border) <> box(:d_bottom_left) <> line <> box(:d_bottom_right) <> color(:reset)
     )
 
@@ -173,7 +172,6 @@ defmodule Prismatic.CLI.UI do
     end)
 
     # Bottom border
-    IO.puts(
       color(:border) <>
         box(:bottom_left) <>
         String.duplicate(box(:horizontal), width) <>
@@ -220,13 +218,11 @@ defmodule Prismatic.CLI.UI do
         String.duplicate(box(:horizontal), width) <> box(:top_right) <> color(:reset)
     )
 
-    IO.puts(
       color <>
         box(:vertical) <>
         padding <> icon <> " " <> message <> padding <> box(:vertical) <> color(:reset)
     )
 
-    IO.puts(
       color <>
         box(:bottom_left) <>
         String.duplicate(box(:horizontal), width) <> box(:bottom_right) <> color(:reset)
@@ -375,7 +371,6 @@ defmodule Prismatic.CLI.UI do
     total_width = Enum.sum(col_widths) + length(col_widths) * 3 + 1
 
     # Top border
-    IO.puts(
       color(:border) <>
         box(:top_left) <>
         String.duplicate(box(:horizontal), total_width) <>
@@ -389,7 +384,6 @@ defmodule Prismatic.CLI.UI do
       |> Enum.map(fn {h, i} -> String.pad_trailing(to_string(h), Enum.at(col_widths, i)) end)
       |> Enum.join(" " <> color(:dim) <> "|" <> color(:reset) <> " ")
 
-    IO.puts(
       color(:border) <>
         box(:vertical) <>
         color(:reset) <>
@@ -402,7 +396,6 @@ defmodule Prismatic.CLI.UI do
     )
 
     # Separator
-    IO.puts(
       color(:border) <>
         box(:t_right) <>
         String.duplicate(box(:horizontal), total_width) <>
@@ -419,7 +412,6 @@ defmodule Prismatic.CLI.UI do
         end)
         |> Enum.join(" " <> color(:dim) <> "|" <> color(:reset) <> " ")
 
-      IO.puts(
         color(:border) <>
           box(:vertical) <>
           color(:reset) <>
@@ -433,7 +425,6 @@ defmodule Prismatic.CLI.UI do
     end)
 
     # Bottom border
-    IO.puts(
       color(:border) <>
         box(:bottom_left) <>
         String.duplicate(box(:horizontal), total_width) <>
@@ -499,7 +490,6 @@ defmodule Prismatic.CLI.UI do
   """
   @spec info(String.t(), any()) :: :ok
   def info(label, value) do
-    IO.puts(
       color(:label) <>
         "#{label}:" <>
         color(:reset) <>

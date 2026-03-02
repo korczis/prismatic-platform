@@ -190,7 +190,6 @@ defmodule Hawkeye.Billing.DodoProvider do
 
       "payment_intent.succeeded" ->
         transform_payment_succeeded(dodo_event)
-
       "payment_intent.failed" ->
         transform_payment_failed(dodo_event)
 

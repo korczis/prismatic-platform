@@ -298,7 +298,8 @@ defmodule Mix.Tasks.Prismatic.Seed.Mendel do
 
     # Display next steps
     Logger.info("🎯 Next Steps:")
-    Logger.info("   1. Open Phoenix server: http://localhost:4000")
+    web_url = System.get_env("PHX_HOST", "localhost:4000")
+    Logger.info("   1. Open Phoenix server: http://#{web_url}")
     Logger.info("   2. Add heartbeat to LiveView with: <.heartbeat_indicator />")
     Logger.info("   3. Watch for Mendel config changes in logs")
     Logger.info("   4. Test manual overrides: Mendel.override_config(:temperature, 0.8)")

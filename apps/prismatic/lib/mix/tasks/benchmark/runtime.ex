@@ -1403,7 +1403,6 @@ defmodule Mix.Tasks.Benchmark.Runtime do
 
     Enum.take(ets.top_by_memory, 5)
     |> Enum.each(fn table ->
-      IO.puts(
         "    #{String.pad_trailing(truncate(table.name, 35), 37)} " <>
           "#{String.pad_leading(table.memory_human, 12)} " <>
           "(#{format_number(table.size)} entries, #{table.type})"

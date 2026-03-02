@@ -580,7 +580,6 @@ defmodule Prismatic.Mycelium.CrossDomainIntegrationTest do
 
       # Log comparison (parallel may have overhead for small datasets)
       # For larger datasets, parallel should be faster
-      IO.puts(
         "\n  Sequential: #{seq_time}μs, Parallel: #{par_time}μs, " <>
           "Ratio: #{if par_time > 0, do: Float.round(seq_time / par_time, 2), else: "∞"}"
       )

@@ -195,7 +195,6 @@ defmodule PrismaticIrPvm.Migrations.AddCustomerIdRegressionTest do
 
         {:error, %Postgrex.Error{postgres: %{code: :undefined_table}}} ->
           # subscriptions table doesn't exist in test database - skip this test
-          IO.puts(
             "Skipping data integrity test - #{@subscriptions_table} table not found in test database"
           )
 

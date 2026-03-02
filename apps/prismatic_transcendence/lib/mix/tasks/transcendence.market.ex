@@ -318,7 +318,6 @@ defmodule Mix.Tasks.Transcendence.Market do
           IO.puts("\n💰 Customer Lifetime Value Predictions:")
 
           for {segment, ltv} <- models.lifetime_value_models do
-            IO.puts(
               "   • #{segment}: $#{:erlang.float_to_binary(ltv.lifetime_value, decimals: 0)}"
             )
 

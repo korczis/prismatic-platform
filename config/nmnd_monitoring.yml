@@ -1,0 +1,321 @@
+# =============================================================================
+# NMND Performance Monitoring Dashboard Configuration
+# =============================================================================
+# Grafana/Prometheus dashboard configuration for monitoring NMND optimizations
+# Provides real-time insights into performance, cache efficiency, and quality
+#
+# Deployment: Copy to monitoring infrastructure
+# Usage: Import into Grafana with Prometheus data source
+# =============================================================================
+
+dashboard:
+  title: "NMND Performance Optimization Dashboard"
+  tags:
+    - nmnd
+    - performance
+    - quality
+    - optimization
+  version: 1
+  refresh: "10s"
+  time_range:
+    from: "now-1h"
+    to: "now"
+
+# =============================================================================
+# Performance Overview Panel
+# =============================================================================
+panels:
+  - title: "NMND Performance Overview"
+    type: "stat"
+    targets:
+      - expr: "rate(nmnd_scan_duration_seconds[5m])"
+        legendFormat: "Scan Duration (avg)"
+      - expr: "rate(nmnd_scan_files_total[5m])"
+        legendFormat: "Files Processed/sec"
+      - expr: "nmnd_speedup_factor"
+        legendFormat: "Speedup Factor"
+      - expr: "nmnd_compliance_percentage"
+        legendFormat: "Compliance %"
+    thresholds:
+      - color: "red"
+        value: 0
+      - color: "yellow"
+        value: 50
+      - color: "green"
+        value: 85
+
+  # =============================================================================
+  # Pattern Cache Efficiency
+  # =============================================================================
+  - title: "Pattern Cache Performance"
+    type: "timeseries"
+    targets:
+      - expr: "rate(nmnd_pattern_cache_hits_total[5m])"
+        legendFormat: "Cache Hits/sec"
+      - expr: "rate(nmnd_pattern_cache_misses_total[5m])"
+        legendFormat: "Cache Misses/sec"
+      - expr: "nmnd_pattern_cache_hit_rate * 100"
+        legendFormat: "Hit Rate %"
+      - expr: "nmnd_pattern_cache_size"
+        legendFormat: "Cache Size"
+    alert_rules:
+      - alert: "NMNDCacheHitRateLow"
+        expr: "nmnd_pattern_cache_hit_rate < 0.85"
+        for: "2m"
+        annotations:
+          summary: "NMND pattern cache hit rate below 85%"
+          description: "Pattern cache efficiency degraded: {{ $value }}%"
+
+  # =============================================================================
+  # Memory Usage and GC Pressure
+  # =============================================================================
+  - title: "Memory Management"
+    type: "timeseries"
+    targets:
+      - expr: "nmnd_memory_usage_bytes / (1024 * 1024)"
+        legendFormat: "Memory Usage (MB)"
+      - expr: "nmnd_memory_limit_bytes / (1024 * 1024)"
+        legendFormat: "Memory Limit (MB)"
+      - expr: "nmnd_gc_pressure_ratio * 100"
+        legendFormat: "GC Pressure %"
+      - expr: "rate(nmnd_oom_prevention_total[5m])"
+        legendFormat: "OOM Prevention Events/sec"
+    alert_rules:
+      - alert: "NMNDMemoryPressureHigh"
+        expr: "nmnd_memory_usage_bytes / nmnd_memory_limit_bytes > 0.90"
+        for: "1m"
+        annotations:
+          summary: "NMND memory usage approaching limit"
+          description: "Memory usage: {{ $value }}% of limit"
+      - alert: "NMNDGCPressureHigh"
+        expr: "nmnd_gc_pressure_ratio > 0.75"
+        for: "2m"
+        annotations:
+          summary: "High garbage collection pressure in NMND"
+          description: "GC pressure: {{ $value }}%"
+
+  # =============================================================================
+  # Adaptive Concurrency
+  # =============================================================================
+  - title: "Concurrency Management"
+    type: "timeseries"
+    targets:
+      - expr: "nmnd_concurrent_workers"
+        legendFormat: "Active Workers"
+      - expr: "nmnd_max_concurrent_workers"
+        legendFormat: "Max Workers"
+      - expr: "rate(nmnd_concurrency_adjustments_total[5m])"
+        legendFormat: "Concurrency Adjustments/sec"
+      - expr: "rate(nmnd_task_timeouts_total[5m])"
+        legendFormat: "Task Timeouts/sec"
+      - expr: "nmnd_backpressure_active"
+        legendFormat: "Backpressure Active"
+
+  # =============================================================================
+  # Quality Enforcement Metrics
+  # =============================================================================
+  - title: "Quality Enforcement"
+    type: "timeseries"
+    targets:
+      - expr: "rate(nmnd_violations_total[5m])"
+        legendFormat: "Violations Detected/sec"
+      - expr: "rate(nmnd_blocking_violations_total[5m])"
+        legendFormat: "Blocking Violations/sec"
+      - expr: "rate(nmnd_enforcement_blocks_total[5m])"
+        legendFormat: "Enforcement Blocks/sec"
+      - expr: "nmnd_compliance_percentage"
+        legendFormat: "Compliance %"
+    alert_rules:
+      - alert: "NMNDQualityViolationsHigh"
+        expr: "rate(nmnd_violations_total[5m]) > 0.1"
+        for: "2m"
+        annotations:
+          summary: "High rate of NMND quality violations"
+          description: "Violation rate: {{ $value }}/sec"
+      - alert: "NMNDComplianceLow"
+        expr: "nmnd_compliance_percentage < 95"
+        for: "5m"
+        annotations:
+          summary: "NMND compliance below 95%"
+          description: "Compliance: {{ $value }}%"
+
+  # =============================================================================
+  # Performance Comparison
+  # =============================================================================
+  - title: "Performance Comparison (Optimized vs Standard)"
+    type: "timeseries"
+    targets:
+      - expr: "nmnd_optimized_scan_duration_ms"
+        legendFormat: "Optimized Scan Duration (ms)"
+      - expr: "nmnd_standard_scan_duration_ms"
+        legendFormat: "Standard Scan Duration (ms)"
+      - expr: "nmnd_optimized_scan_duration_ms / nmnd_standard_scan_duration_ms"
+        legendFormat: "Performance Ratio"
+      - expr: "nmnd_speedup_factor"
+        legendFormat: "Speedup Factor"
+    alert_rules:
+      - alert: "NMNDSpeedupFactorLow"
+        expr: "nmnd_speedup_factor < 15.0"
+        for: "5m"
+        annotations:
+          summary: "NMND speedup factor below expected threshold"
+          description: "Speedup factor: {{ $value }}x (expected: >15x)"
+
+  # =============================================================================
+  # System Resource Usage
+  # =============================================================================
+  - title: "System Resource Impact"
+    type: "timeseries"
+    targets:
+      - expr: "rate(process_cpu_seconds_total[5m]) * 100"
+        legendFormat: "CPU Usage %"
+      - expr: "process_resident_memory_bytes / (1024 * 1024)"
+        legendFormat: "Memory Usage (MB)"
+      - expr: "go_memstats_sys_bytes / (1024 * 1024)"
+        legendFormat: "System Memory (MB)"
+      - expr: "rate(go_gc_duration_seconds_sum[5m])"
+        legendFormat: "GC Duration/sec"
+
+  # =============================================================================
+  # CI/CD Pipeline Performance
+  # =============================================================================
+  - title: "CI/CD Integration Performance"
+    type: "timeseries"
+    targets:
+      - expr: "nmnd_ci_scan_duration_seconds"
+        legendFormat: "CI Scan Duration (s)"
+      - expr: "nmnd_ci_files_scanned_total"
+        legendFormat: "CI Files Scanned"
+      - expr: "nmnd_ci_violations_total"
+        legendFormat: "CI Violations Found"
+      - expr: "nmnd_ci_pipeline_failures_total"
+        legendFormat: "CI Pipeline Failures"
+    alert_rules:
+      - alert: "NMNDCIScanSlow"
+        expr: "nmnd_ci_scan_duration_seconds > 30"
+        for: "1m"
+        annotations:
+          summary: "NMND CI scan taking too long"
+          description: "CI scan duration: {{ $value }}s (expected: <30s)"
+      - alert: "NMNDCIPipelineFailures"
+        expr: "rate(nmnd_ci_pipeline_failures_total[5m]) > 0.01"
+        for: "1m"
+        annotations:
+          summary: "NMND CI pipeline failures detected"
+          description: "Failure rate: {{ $value }}/sec"
+
+# =============================================================================
+# Alert Groups and Routing
+# =============================================================================
+alert_groups:
+  - name: "nmnd_critical"
+    rules:
+      - alert: "NMNDSystemDown"
+        expr: "up{job='nmnd'} == 0"
+        for: "1m"
+        labels:
+          severity: "critical"
+        annotations:
+          summary: "NMND optimization system is down"
+          description: "NMND telemetry collection has stopped"
+
+  - name: "nmnd_performance"
+    rules:
+      - alert: "NMNDPerformanceDegraded"
+        expr: "nmnd_speedup_factor < 10.0"
+        for: "3m"
+        labels:
+          severity: "warning"
+        annotations:
+          summary: "NMND performance significantly degraded"
+          description: "Speedup factor dropped to {{ $value }}x"
+
+  - name: "nmnd_quality"
+    rules:
+      - alert: "NMNDQualityThresholdBreach"
+        expr: "nmnd_compliance_percentage < 90"
+        for: "2m"
+        labels:
+          severity: "warning"
+        annotations:
+          summary: "NMND quality compliance below threshold"
+          description: "Code compliance dropped to {{ $value }}%"
+
+# =============================================================================
+# Dashboard Variables
+# =============================================================================
+templating:
+  - name: "environment"
+    type: "custom"
+    options:
+      - "production"
+      - "staging"
+      - "development"
+    current: "production"
+
+  - name: "time_range"
+    type: "interval"
+    options:
+      - "5m"
+      - "15m"
+      - "1h"
+      - "6h"
+      - "24h"
+    current: "1h"
+
+# =============================================================================
+# Export Configuration
+# =============================================================================
+export:
+  prometheus_metrics:
+    - name: "nmnd_scan_duration_seconds"
+      help: "Duration of NMND scans in seconds"
+      type: "histogram"
+      buckets: [0.1, 0.5, 1.0, 2.5, 5.0, 10.0, 30.0, 60.0]
+
+    - name: "nmnd_pattern_cache_hits_total"
+      help: "Total number of pattern cache hits"
+      type: "counter"
+
+    - name: "nmnd_pattern_cache_misses_total"
+      help: "Total number of pattern cache misses"
+      type: "counter"
+
+    - name: "nmnd_violations_total"
+      help: "Total number of violations detected"
+      type: "counter"
+      labels: ["severity", "pattern_type"]
+
+    - name: "nmnd_speedup_factor"
+      help: "Current speedup factor compared to standard scanning"
+      type: "gauge"
+
+    - name: "nmnd_compliance_percentage"
+      help: "Code compliance percentage"
+      type: "gauge"
+
+    - name: "nmnd_memory_usage_bytes"
+      help: "Current memory usage in bytes"
+      type: "gauge"
+
+    - name: "nmnd_concurrent_workers"
+      help: "Number of active concurrent workers"
+      type: "gauge"
+
+# =============================================================================
+# Data Source Configuration
+# =============================================================================
+datasources:
+  - name: "prometheus"
+    type: "prometheus"
+    url: "http://prometheus:9090"
+    access: "proxy"
+    isDefault: true
+
+annotations:
+  - name: "deployments"
+    datasource: "prometheus"
+    expr: "increase(deployment_total[1m])"
+    step: "60s"
+    titleFormat: "Deployment"
+    textFormat: "{{ version }}"

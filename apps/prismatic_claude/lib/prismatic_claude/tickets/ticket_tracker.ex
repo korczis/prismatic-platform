@@ -444,6 +444,7 @@ defmodule PrismaticClaude.Tickets.TicketTracker do
       fn _, current ->
         current_hours = String.to_integer(current)
         new_hours = current_hours + hours
+      IO.puts(
         "**Actual Hours**: #{new_hours}h"
       end
     )

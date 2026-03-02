@@ -250,7 +250,6 @@ defmodule Mix.Tasks.Product.Test do
         end
 
       {:error, missing} ->
-        IO.puts(
           IO.ANSI.yellow() <> "  Warning: Missing apps: #{inspect(missing)}" <> IO.ANSI.reset()
         )
     end

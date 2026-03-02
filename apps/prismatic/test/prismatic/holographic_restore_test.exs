@@ -125,7 +125,6 @@ defmodule Prismatic.HolographicRestoreTest do
       assert metadata.fidelity_verified == true
 
       # Log performance (may exceed 100ms for 10MB, but should be close)
-      IO.puts(
         "Large state restoration: size=10MB, latency=#{latency_ms}ms, " <>
           "compression=#{Float.round(snapshot.compression_ratio, 2)}:1"
       )

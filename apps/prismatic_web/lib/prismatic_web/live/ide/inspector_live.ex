@@ -726,7 +726,6 @@ defmodule PrismaticWeb.IdeLive.Inspector do
           prompt_content: data.body,
           prompt_front_matter: data.front_matter
         )
-
       "prompt_version" ->
         # Load specific version
         data = load_prompt_version_data(socket.assigns.selected_entity)

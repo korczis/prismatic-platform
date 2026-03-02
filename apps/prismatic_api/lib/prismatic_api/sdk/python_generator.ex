@@ -1055,7 +1055,7 @@ defmodule PrismaticApi.SDK.PythonGenerator do
 
     client = PrismaticClient(
         api_key="prism_your_api_key",
-        base_url="https://api.prismatic-prod.fly.dev",
+        base_url=os.environ.get("PRISMATIC_API_URL", "http://localhost:4004"),
     )
 
     # Make API calls
@@ -1116,11 +1116,12 @@ defmodule PrismaticApi.SDK.PythonGenerator do
 
     ```python
     client = PrismaticClient(
-        base_url="https://api.prismatic-prod.fly.dev",  # API base URL
+        base_url=os.environ.get("PRISMATIC_API_URL", "http://localhost:4004"),  # API base URL
         api_key="prism_xxx",                        # API key
         timeout=30.0,                               # Request timeout (seconds)
         debug=True,                                 # Enable debug logging
         headers={                                   # Custom headers
+          IO.puts(
             "X-Custom-Header": "value"
         }
     )

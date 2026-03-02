@@ -155,7 +155,6 @@ defmodule Mix.Tasks.Chatgpt.Chat do
 
     case prompt do
       "exit" ->
-        IO.puts(
           "\n#{IO.ANSI.cyan()}Session cost: $#{Float.round(session.total_cost, 4)}#{IO.ANSI.reset()}"
         )
 

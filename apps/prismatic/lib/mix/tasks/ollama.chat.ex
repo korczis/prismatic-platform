@@ -172,7 +172,6 @@ defmodule Mix.Tasks.Ollama.Chat do
         end
 
       {:ok, %{status: status, body: body}} ->
-        IO.puts(
           "#{IO.ANSI.red()}Error: API returned status #{status}: #{inspect(body)}#{IO.ANSI.reset()}"
         )
 
@@ -282,7 +281,6 @@ defmodule Mix.Tasks.Ollama.Chat do
             interactive_loop(final_messages, opts)
 
           {:ok, %{status: status, body: error_body}} ->
-            IO.puts(
               "#{IO.ANSI.red()}Error: API returned #{status}: #{inspect(error_body)}#{IO.ANSI.reset()}\n"
             )
 

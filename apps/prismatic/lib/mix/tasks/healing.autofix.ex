@@ -104,7 +104,6 @@ defmodule Mix.Tasks.Healing.Autofix do
   end
 
   defp dry_run(_opts) do
-    IO.puts(
       "\n#{IO.ANSI.cyan()}═══════════════════════════════════════════════════════════════#{IO.ANSI.reset()}"
     )
 

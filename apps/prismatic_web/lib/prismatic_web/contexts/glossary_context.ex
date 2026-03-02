@@ -156,6 +156,109 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
     end
   end
 
+  @doc """
+  Find Academy topics related to a glossary term.
+
+  Returns topics that mention this term in their interconnections.glossary configuration.
+
+  ## Examples
+
+      iex> find_related_academy_topics("actor-model")
+      [%{slug: "osint-signal-synthesis", title: "...", ...}, ...]
+  """
+  @spec find_related_academy_topics(String.t()) :: [map()]
+  def find_related_academy_topics(term_slug) when is_binary(term_slug) do
+    try do
+      case PrismaticAcademy.TopicRegistry.list_topics() do
+        {:ok, topics} ->
+          Enum.filter(topics, fn topic ->
+            glossary_terms = Map.get(topic.interconnections || %{}, :glossary, [])
+            term_slug in glossary_terms
+          end)
+          |> Enum.map(fn topic ->
+            %{
+              slug: topic.slug,
+              title: topic.title,
+              category: topic.category,
+              difficulty: topic.difficulty,
+              duration: topic.estimated_duration,
+              description: topic.description
+            }
+          end)
+
+        {:error, _} ->
+          []
+      end
+    rescue
+      _ -> []
+    end
+  end
+
+  @doc """
+  Generate cross-system resource links for a glossary term.
+
+  Returns structured links to related resources across the platform.
+  """
+  @spec get_cross_system_resources(String.t()) :: map()
+  def get_cross_system_resources(term_slug) when is_binary(term_slug) do
+    domain = extract_term_domain(term_slug)
+    related_topics = find_related_academy_topics(term_slug)
+
+    %{
+      api_discovery: %{
+        url: "/api/swaggerui#/glossary",
+        label: "API Reference",
+        description: "Explore glossary API endpoints"
+      },
+      academy_courses: %{
+        url: "/academy?domain=#{domain}",
+        label: "Related Courses",
+        description: "Learn courses using this term",
+        count: length(related_topics),
+        topics: related_topics
+      },
+      labs: %{
+        url: "/labs?search=#{term_slug}",
+        label: "Labs Exercises",
+        description: "Interactive exercises related to this term"
+      }
+    }
+  end
+
+  @doc """
+  Preserve filter context when navigating to a term.
+
+  Creates URL parameters to maintain state across navigation.
+  """
+  @spec build_context_preserving_url(String.t(), map()) :: String.t()
+  def build_context_preserving_url(term_slug, context_params) when is_map(context_params) do
+    base_path = "/glossary?term_id=#{term_slug}"
+
+    params =
+      context_params
+      |> Enum.filter(fn {_k, v} -> v != "" and v != nil end)
+      |> Enum.map(fn {k, v} -> "&#{k}=#{URI.encode_www_form(to_string(v))}" end)
+      |> Enum.join()
+
+    base_path <> params
+  end
+
+  # ---------------------------------------------------------------------------
+  # Private: Cross-system helper functions
+  # ---------------------------------------------------------------------------
+
+  @spec extract_term_domain(String.t()) :: String.t()
+  defp extract_term_domain(term_slug) do
+    # Extract domain from term slug based on common patterns
+    cond do
+      String.contains?(term_slug, ["security", "attack", "defense", "threat"]) -> "security"
+      String.contains?(term_slug, ["intelligence", "osint", "investigation"]) -> "osint"
+      String.contains?(term_slug, ["neural", "learning", "model"]) -> "ai"
+      String.contains?(term_slug, ["network", "infrastructure", "system"]) -> "architecture"
+      true -> "general"
+    end
+  end
+
   # ---------------------------------------------------------------------------
   # Private: Atomize keys for LiveView compatibility
   # ---------------------------------------------------------------------------
@@ -167,11 +270,15 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
 
   @spec atomize_term(map()) :: map()
   defp atomize_term(term) when is_map(term) do
+    content = get_string(term, "content")
+    rendered_content = render_markdown_content(content)
+
     %{
       id: get_string(term, "id"),
       title: get_string(term, "title"),
       description: get_string(term, "description"),
-      content: get_string(term, "content"),
+      content: content,
+      rendered_content: rendered_content,
       category: get_string(term, "category"),
       domain: get_string(term, "domain"),
       complexity: get_string(term, "complexity"),
@@ -186,6 +293,42 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
       content_length: get_value(term, "content_length", 0),
       indexed_at: get_string(term, "indexed_at")
     }
+  end
+
+  @doc """
+  Renders markdown content to HTML using Earmark.
+
+  ## Options
+
+  - `:math` - Enable math rendering (default: false)
+  - `:pure_html` - Render inline HTML as-is (default: true)
+
+  ## Returns
+
+  HTML string with prose styling classes applied.
+  Safe for Phoenix.HTML rendering via raw/1.
+  """
+  @spec render_markdown_content(String.t()) :: Phoenix.HTML.safe()
+  defp render_markdown_content(content) when is_binary(content) and content != "" do
+    content
+    |> Earmark.as_html!(
+      math: false,
+      pure_html: true,
+      breaks: true
+    )
+    |> wrap_prose_styling()
+  end
+
+  defp render_markdown_content(_), do: ""
+
+  @spec wrap_prose_styling(String.t()) :: Phoenix.HTML.safe()
+  defp wrap_prose_styling(html) do
+    """
+    <div class="prose prose-invert prose-lg max-w-none prose-headings:text-white prose-p:text-gray-300 prose-strong:text-white prose-code:text-indigo-300 prose-a:text-indigo-400 hover:prose-a:text-indigo-300 prose-li:text-gray-300 prose-blockquote:text-gray-400 prose-hr:border-white/10">
+      #{html}
+    </div>
+    """
+    |> Phoenix.HTML.raw()
   end
 
   defp get_string(map, key) do

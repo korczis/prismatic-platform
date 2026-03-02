@@ -74,7 +74,6 @@ defmodule Mix.Tasks.Mcp.Exec do
               decoded
 
             {:error, reason} ->
-              IO.puts(
                 IO.ANSI.red() <>
                   "Error: Invalid JSON arguments - #{inspect(reason)}" <> IO.ANSI.reset()
               )

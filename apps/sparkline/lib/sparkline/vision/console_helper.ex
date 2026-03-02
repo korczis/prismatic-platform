@@ -47,9 +47,7 @@ defmodule Sparkline.Vision.ConsoleHelper do
     IO.puts("\nAPI Keys:")
 
     if debug_info.runtime_checks.has_anthropic_from_env do
-      IO.puts(
-        IO.ANSI.format([:green, "✓ ANTHROPIC_API_KEY: #{debug_info.env_vars.anthropic_api_key}"])
-      )
+      IO.puts(IO.ANSI.format([:green, "✓ ANTHROPIC_API_KEY: #{debug_info.env_vars.anthropic_api_key}"]))
     else
       IO.puts(IO.ANSI.format([:red, "✗ ANTHROPIC_API_KEY: not configured"]))
     end

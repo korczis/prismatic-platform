@@ -417,7 +417,6 @@ defmodule Mix.Tasks.SessionContext.Benchmark do
   end
 
   defp print_header(iterations) do
-    IO.puts(
       "\n#{IO.ANSI.yellow()}╔═══════════════════════════════════════════════════════════════╗#{IO.ANSI.reset()}"
     )
 
@@ -491,13 +490,11 @@ defmodule Mix.Tasks.SessionContext.Benchmark do
 
         status =
           if actual_us && actual_us <= target_us do
-            IO.puts(
               "  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} #{op}: #{format_time(actual_us)} (target: #{format_time(target_us)})"
             )
 
             acc + 1
           else
-            IO.puts(
               "  #{IO.ANSI.red()}✗#{IO.ANSI.reset()} #{op}: #{format_time(actual_us || 0)} (target: #{format_time(target_us)})"
             )
 

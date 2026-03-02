@@ -143,7 +143,6 @@ defmodule Mix.Tasks.Profile.Startup do
     IO.puts("FPROF SUMMARY (top #{top_n} by own time)")
     IO.puts(String.duplicate("-", 90))
 
-    IO.puts(
       String.pad_trailing("Function", 55) <>
         String.pad_leading("Own (ms)", 12) <>
         String.pad_leading("ACC (ms)", 12) <>
@@ -153,7 +152,6 @@ defmodule Mix.Tasks.Profile.Startup do
     IO.puts(String.duplicate("-", 90))
 
     Enum.each(summary, fn {func_name, own_ms, acc_ms, calls} ->
-      IO.puts(
         String.pad_trailing(truncate_string(func_name, 54), 55) <>
           String.pad_leading(format_ms(own_ms), 12) <>
           String.pad_leading(format_ms(acc_ms), 12) <>
@@ -305,7 +303,6 @@ defmodule Mix.Tasks.Profile.Startup do
     IO.puts("EPROF SUMMARY (top #{top_n} by time)")
     IO.puts(String.duplicate("-", 80))
 
-    IO.puts(
       String.pad_trailing("Function", 50) <>
         String.pad_leading("Time (ms)", 12) <>
         String.pad_leading("Calls", 10) <>
@@ -317,7 +314,6 @@ defmodule Mix.Tasks.Profile.Startup do
     Enum.each(summary, fn {func_name, time_us, calls} ->
       per_call = if calls > 0, do: Float.round(time_us / calls, 1), else: 0.0
 
-      IO.puts(
         String.pad_trailing(truncate_string(func_name, 49), 50) <>
           String.pad_leading(format_ms(time_us / 1000), 12) <>
           String.pad_leading(Integer.to_string(calls), 10) <>
@@ -472,7 +468,6 @@ defmodule Mix.Tasks.Profile.Startup do
     IO.puts("CPROF SUMMARY (top #{top_n} functions by call count)")
     IO.puts(String.duplicate("-", 70))
 
-    IO.puts(
       String.pad_trailing("Function", 55) <>
         String.pad_leading("Calls", 15)
     )
@@ -480,7 +475,6 @@ defmodule Mix.Tasks.Profile.Startup do
     IO.puts(String.duplicate("-", 70))
 
     Enum.each(top_entries, fn {func_name, count} ->
-      IO.puts(
         String.pad_trailing(truncate_string(func_name, 54), 55) <>
           String.pad_leading(format_number(count), 15)
       )
@@ -493,7 +487,6 @@ defmodule Mix.Tasks.Profile.Startup do
     IO.puts("TOP MODULES BY CALL COUNT")
     IO.puts(String.duplicate("-", 70))
 
-    IO.puts(
       String.pad_trailing("Module", 55) <>
         String.pad_leading("Calls", 15)
     )
@@ -501,7 +494,6 @@ defmodule Mix.Tasks.Profile.Startup do
     IO.puts(String.duplicate("-", 70))
 
     Enum.each(module_summary, fn {mod_name, count} ->
-      IO.puts(
         String.pad_trailing(truncate_string(mod_name, 54), 55) <>
           String.pad_leading(format_number(count), 15)
       )

@@ -366,9 +366,7 @@ defmodule Mix.Tasks.Quality.Predict do
     IO.puts("Confidence Intervals:")
 
     for interval <- prediction.confidence_intervals do
-      IO.puts(
-        "  #{Float.round(interval.confidence * 100, 0)}%: [#{interval.lower}, #{interval.upper}]"
-      )
+      IO.puts("  #{Float.round(interval.confidence * 100, 0)}%: [#{interval.lower}, #{interval.upper}]")
     end
 
     IO.puts("")
@@ -396,9 +394,7 @@ defmodule Mix.Tasks.Quality.Predict do
       IO.puts("Critical Predictions:")
 
       for pred <- status.critical_predictions do
-        IO.puts(
-          "  - #{pred.horizon}: #{format_score(pred.predicted_score)} (#{pred.alert_level})"
-        )
+        IO.puts("  - #{pred.horizon}: #{format_score(pred.predicted_score)} (#{pred.alert_level})")
       end
 
       IO.puts("")
@@ -444,12 +440,10 @@ defmodule Mix.Tasks.Quality.Predict do
     IO.puts("Predictions:")
 
     for pred <- metrics.predictions do
-      IO.puts(
-        "  #{String.pad_trailing(to_string(pred.horizon), 10)} | " <>
-          "#{format_score(pred.predicted_score)} | " <>
-          "#{format_alert_level(pred.alert_level)} | " <>
-          "#{trend_symbol(pred.trend)}"
-      )
+      IO.puts("  #{String.pad_trailing(to_string(pred.horizon), 10)} | " <>
+        "#{format_score(pred.predicted_score)} | " <>
+        "#{format_alert_level(pred.alert_level)} | " <>
+        "#{trend_symbol(pred.trend)}")
     end
 
     IO.puts("")

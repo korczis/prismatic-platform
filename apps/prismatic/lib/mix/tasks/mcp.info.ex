@@ -88,7 +88,6 @@ defmodule Mix.Tasks.Mcp.Info do
     by_category = Enum.group_by(tools, & &1.category)
 
     for {category, category_tools} <- by_category |> Enum.sort() do
-      IO.puts(
         "  #{String.capitalize(category)}:#{String.duplicate(" ", 10 - String.length(category))}#{length(category_tools)} tools"
       )
     end

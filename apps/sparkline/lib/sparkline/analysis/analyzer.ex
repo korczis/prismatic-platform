@@ -102,7 +102,6 @@ defmodule Sparkline.Analysis.Analyzer do
             case analysis.input_metadata["vision_provider"] do
               "anthropic" ->
                 :anthropic
-
               "openai" ->
                 Logger.error(
                   "OpenAI provider BLOCKED per security policy - only Anthropic allowed"

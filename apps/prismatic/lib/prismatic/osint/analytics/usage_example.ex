@@ -140,7 +140,6 @@ defmodule Prismatic.OSINT.Analytics.UsageExample do
       IO.puts("   No recent investigations")
     else
       for inv <- recent do
-        IO.puts(
           "   #{format_investigation_type(inv.investigation_type)} - #{inv.target} - #{format_status(inv.status)}"
         )
       end

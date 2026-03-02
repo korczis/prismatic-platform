@@ -119,7 +119,6 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
               )
 
               result
-
             "person" ->
               send(
                 pid,
@@ -132,7 +131,6 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
                 last_name: params["last_name"],
                 dob: params["dob"]
               )
-
             "property" ->
               send(
                 pid,
@@ -141,7 +139,6 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
               )
 
               CzechLegalIntelligence.investigate_property(ico: params["ico"])
-
             "comprehensive" ->
               send(
                 pid,

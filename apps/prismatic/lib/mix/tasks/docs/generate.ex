@@ -670,7 +670,9 @@ defmodule Mix.Tasks.Docs.Generate do
 
     import (
         "fmt"
+      IO.puts(
         "log"
+      IO.puts(
         "github.com/prismatic-platform/go-sdk"
     )
 

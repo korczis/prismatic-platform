@@ -382,12 +382,12 @@ defmodule AppIdeWeb.AIADLive do
             <button
               phx-click="back_to_dashboard"
               class={[
-                "w-full flex items-center gap-2 px-3 py-2 rounded-md text-xs transition-colors",
-                if(!@active_type,
-                  do: "bg-indigo-500/15 text-indigo-200",
-                  else: "text-ide-text-muted hover:bg-ide-surface hover:text-ide-text"
-                )
-              ]}
+                  "w-full flex items-center gap-2 px-3 py-2 rounded-md text-xs transition-colors",
+                  if(!@active_type,
+                    do: "bg-indigo-500/15 text-indigo-200",
+                    else: "text-ide-text-muted hover:bg-ide-surface hover:text-ide-text"
+                  )
+                ]}
             >
               <span class="text-xs font-semibold text-indigo-400 w-4 text-center">*</span>
               <span>Dashboard</span>
@@ -404,12 +404,12 @@ defmodule AppIdeWeb.AIADLive do
               phx-click="select_type"
               phx-value-type={type}
               class={[
-                "w-full flex items-center justify-between gap-2 px-3 py-1.5 rounded-md text-xs transition-colors",
-                if(@active_type == type,
-                  do: "bg-indigo-500/15 text-indigo-200",
-                  else: "text-ide-text-secondary hover:bg-ide-surface hover:text-ide-text"
-                )
-              ]}
+                  "w-full flex items-center justify-between gap-2 px-3 py-1.5 rounded-md text-xs transition-colors",
+                  if(@active_type == type,
+                    do: "bg-indigo-500/15 text-indigo-200",
+                    else: "text-ide-text-secondary hover:bg-ide-surface hover:text-ide-text"
+                  )
+                ]}
             >
               <div class="flex items-center gap-2">
                 <span class={"text-xs font-bold w-4 text-center #{type_color(type)}"}>
@@ -433,12 +433,12 @@ defmodule AppIdeWeb.AIADLive do
               phx-click="select_type"
               phx-value-type={type}
               class={[
-                "w-full flex items-center justify-between gap-2 px-3 py-1.5 rounded-md text-xs transition-colors",
-                if(@active_type == type,
-                  do: "bg-indigo-500/15 text-indigo-200",
-                  else: "text-ide-text-secondary hover:bg-ide-surface hover:text-ide-text"
-                )
-              ]}
+                  "w-full flex items-center justify-between gap-2 px-3 py-1.5 rounded-md text-xs transition-colors",
+                  if(@active_type == type,
+                    do: "bg-indigo-500/15 text-indigo-200",
+                    else: "text-ide-text-secondary hover:bg-ide-surface hover:text-ide-text"
+                  )
+                ]}
             >
               <div class="flex items-center gap-2">
                 <span class={"text-xs font-bold w-4 text-center #{type_color(type)}"}>

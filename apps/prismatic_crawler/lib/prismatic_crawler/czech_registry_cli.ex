@@ -703,9 +703,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
   end
 
   defp display_investigation_summary(investigation_id, status) do
-    IO.puts(
-      "#{String.slice(investigation_id, 0, 20)}... | #{format_status(Map.get(status, :status))} | #{Map.get(status, :last_update, "Unknown")}"
-    )
+    "#{String.slice(investigation_id, 0, 20)}... | #{format_status(Map.get(status, :status))} | #{Map.get(status, :last_update, "Unknown")}"
   end
 
   # Utility Functions

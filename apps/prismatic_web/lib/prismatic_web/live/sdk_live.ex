@@ -251,6 +251,7 @@ defmodule PrismaticWeb.SdkLive do
 
         import (
             "context"
+          IO.puts(
             "github.com/prismatic/go-sdk"
         )
 

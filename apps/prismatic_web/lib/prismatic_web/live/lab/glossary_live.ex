@@ -378,8 +378,8 @@ defmodule PrismaticWeb.Lab.GlossaryLive do
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Tab Navigation -->
         <div class="mb-8">
-          <div class="border-b border-white/10">
-            <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+          <div class="border-b border-white/10 overflow-x-auto">
+            <nav class="-mb-px flex flex-nowrap space-x-8" aria-label="Tabs">
               <.tab_button
                 active={@active_tab == "search"}
                 tab="search"
@@ -469,11 +469,11 @@ defmodule PrismaticWeb.Lab.GlossaryLive do
               </p>
             </div>
 
-            <div class="flex items-center space-x-3">
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
               <button
                 phx-click="export_results"
                 phx-value-format="json"
-                class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
+                class="px-4 sm:px-6 py-2.5 sm:py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors touch-target"
               >
                 <.icon name="hero-code-bracket" class="w-4 h-4 mr-2" /> JSON
               </button>
@@ -481,7 +481,7 @@ defmodule PrismaticWeb.Lab.GlossaryLive do
               <button
                 phx-click="export_results"
                 phx-value-format="csv"
-                class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm font-medium transition-colors"
+                class="px-4 sm:px-6 py-2.5 sm:py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm font-medium transition-colors touch-target"
               >
                 <.icon name="hero-table-cells" class="w-4 h-4 mr-2" /> CSV
               </button>
@@ -489,7 +489,7 @@ defmodule PrismaticWeb.Lab.GlossaryLive do
               <button
                 phx-click="export_results"
                 phx-value-format="report"
-                class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-sm font-medium transition-colors"
+                class="px-4 sm:px-6 py-2.5 sm:py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-sm font-medium transition-colors touch-target"
               >
                 <.icon name="hero-document-text" class="w-4 h-4 mr-2" /> Report
               </button>
@@ -533,7 +533,7 @@ defmodule PrismaticWeb.Lab.GlossaryLive do
       phx-click="change_tab"
       phx-value-tab={@tab}
       class={[
-        "group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm",
+        "group inline-flex items-center py-4 px-3 border-b-2 font-medium text-sm whitespace-nowrap",
         if(@active,
           do: "border-indigo-500 text-indigo-400",
           else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-gray-300"

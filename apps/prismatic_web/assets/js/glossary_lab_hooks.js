@@ -14,15 +14,18 @@ export const NetworkVisualization = {
     console.debug("NetworkVisualization hook mounted");
     this.initializeVisualization();
 
+    // Bind resize handler to preserve reference for removal
+    this.handleResize = () => {
+      this.resizeVisualization();
+    };
+
     // Listen for network data updates from LiveView
     this.handleEvent("update_network", (data) => {
       this.updateVisualization(data);
     });
 
-    // Handle window resize
-    window.addEventListener('resize', () => {
-      this.resizeVisualization();
-    });
+    // Handle window resize with bound handler
+    window.addEventListener('resize', this.handleResize);
   },
 
   destroyed() {
@@ -30,7 +33,9 @@ export const NetworkVisualization = {
     if (this.simulation) {
       this.simulation.stop();
     }
-    window.removeEventListener('resize', this.resizeVisualization);
+    if (this.handleResize) {
+      window.removeEventListener('resize', this.handleResize);
+    }
   },
 
   initializeVisualization() {

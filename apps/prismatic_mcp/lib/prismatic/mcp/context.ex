@@ -216,7 +216,6 @@ defmodule Prismatic.MCP.Context do
 
           "cache" ->
             :cache
-
           "config" ->
             :config
 
