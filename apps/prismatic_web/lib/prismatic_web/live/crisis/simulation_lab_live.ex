@@ -25,11 +25,14 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
   use PrismaticWeb, :live_view
 
   alias PrismaticCrisis.BadgeSystem
+  alias PrismaticCrisis.Crisis
   alias PrismaticCrisis.ProgressTracker
   alias PrismaticCrisis.ScenarioEngine
 
   require Logger
 
+  # FALLBACK: Used only when the database has no active templates.
+  # Primary source is Crisis.list_templates(is_active: true) loaded in mount/3.
   @scenario_types %{
     hostage_negotiation: %{
       name: "Hostage Negotiation",
@@ -126,14 +129,52 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
     user_progress = ProgressTracker.get_user_progress(user_id)
     user_badges = BadgeSystem.get_user_badges(user_id)
 
+    # Load scenario templates from DB; fall back to hardcoded @scenario_types if empty
+    db_templates = Crisis.list_templates(is_active: true)
+
+    scenario_types =
+      if Enum.empty?(db_templates) do
+        @scenario_types
+      else
+        db_templates
+        |> Enum.reduce(%{}, fn template, acc ->
+          key = String.to_atom(template.scenario_type)
+
+          Map.put(acc, key, %{
+            id: template.id,
+            name: template.name,
+            difficulty: String.to_atom(template.difficulty || "intermediate"),
+            duration: template.duration_minutes || 30,
+            description:
+              (template.briefing || "")
+              |> String.slice(0..120)
+              |> Kernel.<>("..."),
+            icon: template_icon(template.category, template.scenario_type),
+            color: template_color(template.category),
+            slug: template.slug,
+            glossary_terms: template.glossary_terms || [],
+            academy_topics: template.academy_topics || [],
+            tags: template.tags || []
+          })
+        end)
+      end
+
+    # Load persistent user progress from DB
+    db_progress =
+      case Crisis.get_or_create_progress(user_id) do
+        {:ok, progress} -> progress
+        _ -> nil
+      end
+
     socket =
       socket
       |> assign(:page_title, "Crisis Simulation Lab")
       |> assign(:user_id, user_id)
-      |> assign(:scenario_types, @scenario_types)
+      |> assign(:scenario_types, scenario_types)
       |> assign(:achievements, @achievements)
       |> assign(:user_progress, user_progress)
       |> assign(:user_badges, user_badges)
+      |> assign(:db_progress, db_progress)
       |> assign(:selected_scenario, nil)
       |> assign(:current_simulation, nil)
       |> assign(:simulation_state, :selection)
@@ -156,7 +197,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
   @impl true
   def handle_event("select_scenario", %{"scenario_type" => scenario_type}, socket) do
     scenario_atom = String.to_existing_atom(scenario_type)
-    scenario_config = @scenario_types[scenario_atom]
+    scenario_config = socket.assigns.scenario_types[scenario_atom]
 
     socket =
       socket
@@ -1356,23 +1397,55 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
 
   # -- Helper Functions --
 
+  # Maps a DB template category to a Heroicon name for display
+  @spec template_icon(String.t(), String.t()) :: String.t()
+  defp template_icon(category, _scenario_type) do
+    case category do
+      "negotiation" -> "chat-bubble-left-right"
+      "emergency" -> "exclamation-triangle"
+      "law_enforcement" -> "shield-check"
+      "psychological" -> "heart"
+      "training" -> "academic-cap"
+      _ -> "puzzle-piece"
+    end
+  end
+
+  # Maps a DB template category to a TailwindCSS color token
+  @spec template_color(String.t()) :: String.t()
+  defp template_color(category) do
+    case category do
+      "negotiation" -> "blue"
+      "emergency" -> "red"
+      "law_enforcement" -> "indigo"
+      "psychological" -> "purple"
+      "training" -> "green"
+      _ -> "gray"
+    end
+  end
+
   defp complete_simulation(socket, simulation) do
     %{user_id: user_id, decisions_made: decisions, performance_score: score} = socket.assigns
+    scenario_type = socket.assigns.selected_scenario
 
     # Record final results
     result = %{
-      scenario_type: socket.assigns.selected_scenario,
+      scenario_type: scenario_type,
       final_score: score,
       decisions_count: length(decisions),
       outcome: simulation.outcome,
       shareable: score >= 70
     }
 
-    # Update progress tracker
-    ProgressTracker.record_completion(user_id, socket.assigns.selected_scenario, score)
+    # Update ETS progress tracker
+    ProgressTracker.record_completion(user_id, scenario_type, score)
+
+    # Persist results to DB asynchronously
+    Task.start(fn ->
+      Crisis.update_progress(user_id, to_string(scenario_type), score)
+    end)
 
     # Check for new badges
-    newly_earned = BadgeSystem.check_achievements(user_id, socket.assigns.selected_scenario, score, decisions)
+    newly_earned = BadgeSystem.check_achievements(user_id, scenario_type, score, decisions)
 
     socket
     |> assign(:simulation_state, :completed)

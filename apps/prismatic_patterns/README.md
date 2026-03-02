@@ -1,0 +1,133 @@
+# Prismatic Patterns (`prismatic_patterns`)
+
+## Abstract
+
+Prismatic Patterns is the platform's shared OTP pattern library, providing reusable, battle-tested patterns for common distributed systems challenges. It includes safe process calling, idempotent startup, multi-mode startup strategies, content diffing, and secret validation. These patterns are consumed across the platform to ensure consistent, reliable behavior in process management, state initialization, and data handling.
+
+---
+
+## 1. Theoretical Foundation
+
+### 1.1 Problem Space
+
+Distributed OTP applications frequently encounter recurring challenges: safe inter-process communication, idempotent initialization, graceful degradation, and secure secret handling. Centralizing these patterns prevents ad-hoc reimplementation and ensures platform-wide consistency.
+
+### 1.2 Algorithmic Approach
+
+- **Safe Call**: Wrapped GenServer calls with timeout, error handling, and circuit-breaking
+- **Idempotent Start**: Process startup that is safe to call multiple times without side effects
+- **Multi-Mode Startup**: Configurable startup strategies (full, degraded, minimal) based on environment
+- **Content Diff**: Efficient structural diffing for detecting changes in complex data
+- **Secret Validation**: Cryptographic validation of secrets and credentials
+
+---
+
+## 2. Architecture & Design
+
+### 2.1 System Composition
+
+```mermaid
+graph TD
+    A[Prismatic Patterns] --> B[Safe Call]
+    A --> C[Idempotent Start]
+    A --> D[Multi-Mode Startup]
+    A --> E[Content Diff]
+    A --> F[Secret Validation]
+    E --> G[Diff Manager]
+```
+
+### 2.2 Supervision Tree
+
+The application provides a minimal supervisor for the Content Diff Manager GenServer. Most patterns are stateless utility modules.
+
+### 2.3 Data Flow
+
+Patterns are invoked by consuming applications. Each pattern encapsulates a specific concern and returns standardized `{:ok, _} | {:error, _}` results.
+
+---
+
+## 3. Implementation Details
+
+### 3.1 Key Modules
+
+- `PrismaticPatterns`: Main facade module
+- `PrismaticPatterns.Application`: OTP application supervisor
+- `PrismaticPatterns.SafeCall`: Wrapped process calls with error boundaries
+- `PrismaticPatterns.IdempotentStart`: Idempotent process startup helpers
+- `PrismaticPatterns.MultiModeStartup`: Environment-aware startup strategies
+- `PrismaticPatterns.ContentDiff`: Structural data diffing
+- `PrismaticPatterns.ContentDiff.Manager`: Stateful diff tracking GenServer
+- `PrismaticPatterns.SecretValidation`: Cryptographic secret verification
+
+### 3.2 State Management
+
+- **Content Diff Manager**: Maintains previous state snapshots for diff computation
+- **Other modules**: Stateless utility functions
+
+---
+
+## 4. API Specification
+
+### 4.1 Public Interface
+
+```elixir
+@spec safe_call(server :: GenServer.server(), request :: term(), timeout :: pos_integer()) ::
+  {:ok, term()} | {:error, :timeout | :noproc | term()}
+
+@spec idempotent_start(module :: module(), args :: term()) ::
+  {:ok, pid()} | {:error, reason()}
+
+@spec content_diff(old :: term(), new :: term()) ::
+  {:ok, diff()} | {:error, reason()}
+
+@spec validate_secret(secret :: String.t(), opts :: keyword()) ::
+  :ok | {:error, :invalid | :expired}
+```
+
+---
+
+## 5. Platform Integration
+
+- **[Prismatic Live Intelligence](../prismatic_live_intelligence/README.md)**: Uses patterns for stream processing
+- **[Prismatic Transcendence Engine](../prismatic_transcendence_engine/README.md)**: Uses patterns for process management
+- **[Prismatic Core](../prismatic_core/README.md)**: Core traits and protocols foundation
+- **[Prismatic API](/api)**: Pattern utilities available via API introspection
+
+---
+
+## 6. Implementation & Usage
+
+### 6.1 Installation
+
+```elixir
+{:prismatic_patterns, in_umbrella: true}
+```
+
+### 6.2 Examples
+
+```elixir
+# Safe GenServer call with timeout
+{:ok, result} = PrismaticPatterns.SafeCall.call(MyServer, :get_state, 5_000)
+
+# Idempotent process startup
+{:ok, pid} = PrismaticPatterns.IdempotentStart.ensure_started(MyWorker, [])
+
+# Content diffing
+{:ok, diff} = PrismaticPatterns.ContentDiff.diff(old_data, new_data)
+```
+
+---
+
+## 7. References
+
+- [OTP Design Principles](https://www.erlang.org/doc/design_principles/des_princ.html)
+- [Patterns for Fault-Tolerant Software](https://erlang.org/doc/design_principles/sup_princ.html)
+
+---
+
+## Connect & Contribute
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

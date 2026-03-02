@@ -70,6 +70,7 @@ defmodule Mix.Tasks.Epistemic.EnforceContracts do
   @default_max_concurrency 5
   @default_timeout 30_000
 
+  @impl Mix.Task
   def run(args) do
     {options, _, invalid} = OptionParser.parse(args,
       switches: [

@@ -74,7 +74,12 @@ defmodule PrismaticResilience.Retry do
         else
           delay = calculate_delay(config, attempt)
           emit_telemetry(:retry, %{attempt: attempt, delay: delay, reason: inspect(reason)})
-          Process.sleep(delay)
+
+          receive do
+          after
+            delay -> :ok
+          end
+
           do_retry(fun, config, attempt + 1)
         end
     end

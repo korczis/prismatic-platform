@@ -232,7 +232,7 @@ defmodule PrismaticPowerGraph.OsintIngestion do
         {:ok, ingested}
       else
         {:error, reason} = err ->
-          Logger.warning("OsintIngestion: failed to ingest result from #{osint_result[:tool_slug]}: #{inspect(reason)}")
+          Logger.warning("OsintIngestion: failed to ingest result from #{Map.get(osint_result, :tool_slug)}: #{inspect(reason)}")
           err
       end
 
@@ -336,7 +336,7 @@ defmodule PrismaticPowerGraph.OsintIngestion do
 
   defp broadcast_graph_update(osint_result, ingested) do
     message = %{
-      source_tool: osint_result[:tool_slug],
+      source_tool: Map.get(osint_result, :tool_slug),
       entities_added: ingested.entities_ingested,
       relationships_added: ingested.relationships_ingested,
       entity_ids: ingested.entity_ids,

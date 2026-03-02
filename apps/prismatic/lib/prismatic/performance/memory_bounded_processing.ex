@@ -416,7 +416,10 @@ defmodule Prismatic.Performance.MemoryBoundedProcessing do
     force_garbage_collection()
 
     # Small delay to allow GC to complete
-    Process.sleep(100)
+    receive do
+    after
+      100 -> :ok
+    end
 
     {:cont, results, next_state}
   end

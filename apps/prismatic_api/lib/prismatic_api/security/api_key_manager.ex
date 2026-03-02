@@ -436,7 +436,7 @@ defmodule PrismaticApi.Security.ApiKeyManager do
           %{
             user_id: record.user_id,
             tier: record.tier,
-            endpoint: usage_data[:endpoint]
+            endpoint: Map.get(usage_data, :endpoint)
           }
         )
 

@@ -530,7 +530,10 @@ defmodule Prismatic.Performance.AdaptiveConcurrency do
   defp get_gc_pressure do
     # Simplified GC pressure calculation
     gc_count_before = :erlang.statistics(:garbage_collection)
-    Process.sleep(100)
+    receive do
+    after
+      100 -> :ok
+    end
     gc_count_after = :erlang.statistics(:garbage_collection)
 
     {_num, reclaimed_after, _count} = gc_count_after

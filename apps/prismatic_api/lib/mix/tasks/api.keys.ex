@@ -45,6 +45,7 @@ defmodule Mix.Tasks.Api.Keys do
 
   @requirements ["app.start"]
 
+  @impl Mix.Task
   def run(["generate" | args]) do
     generate_key(args)
   end

@@ -224,7 +224,7 @@ defmodule PrismaticIntelligenceFusion.KnowledgeGraphUpdater do
   defp do_update_from_session(session_id, fusion_state, verification_result) do
     entity = fusion_state[:entity] || %{}
     osint_results = fusion_state[:osint_results] || %{}
-    dd_entity_id = fusion_state[:dd_entity_id]
+    dd_entity_id = Map.get(fusion_state, :dd_entity_id)
     academy_cases = fusion_state[:academy_cases] || []
 
     # Build the intelligence entity for the graph

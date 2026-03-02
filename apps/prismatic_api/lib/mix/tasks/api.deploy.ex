@@ -57,6 +57,7 @@ defmodule Mix.Tasks.Api.Deploy do
 
   @requirements ["app.config"]
 
+  @impl Mix.Task
   def run(args) do
     {opts, _} = OptionParser.parse!(args,
       strict: [

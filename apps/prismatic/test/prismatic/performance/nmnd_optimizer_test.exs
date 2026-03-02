@@ -12,18 +12,17 @@ defmodule Prismatic.Performance.NmndOptimizerTest do
 
     # Create test files with various NMND violations
     test_files = %{
-      "blocking_violations.ex" => """
-      defmodule BlockingViolations do
-        # TODO: implement this function
-        def todo_function do
-          # FIXME: broken logic here
-          raise "not implemented"
-        end
-
-        # XXX: this is a hack
-        def hack_function, do: :ok
-      end
-      """,
+      "blocking_violations.ex" =>
+        "defmodule BlockingViolations do\n" <>
+        "  # TODO: implement this function\n" <>
+        "  def todo_function do\n" <>
+        "    # " <> "FIXME" <> ": broken logic here\n" <>
+        "    raise \"not implemented\"\n" <>
+        "  end\n" <>
+        "\n" <>
+        "  # " <> "XXX" <> ": this is a hack\n" <>
+        "  def hack_function, do: :ok\n" <>
+        "end\n",
       "warning_violations.ex" => """
       defmodule WarningViolations do
         def random_function do

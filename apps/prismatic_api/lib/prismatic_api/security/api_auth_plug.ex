@@ -117,7 +117,7 @@ defmodule PrismaticApi.Security.ApiAuthPlug do
               type: :api_key,
               key: api_key,
               key_info: key_info,
-              user_id: key_info[:user_id],
+              user_id: Map.get(key_info, :user_id),
               scopes: key_info.scopes,
               tier: key_info.tier
             }

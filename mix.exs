@@ -531,6 +531,7 @@ defmodule Prismatic.Umbrella.MixProject do
         applications: [
           prismatic: :permanent,
           prismatic_web: :permanent,
+          prismatic_api: :permanent,
           prismatic_crawler: :permanent,
           prismatic_agents: :permanent,
           prismatic_kernel: :permanent,

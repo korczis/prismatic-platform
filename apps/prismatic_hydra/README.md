@@ -1,15 +1,177 @@
-# PrismaticHydra
+# Prismatic Hydra (`prismatic_hydra`)
 
-Continuous Intelligence Pipeline for the Prismatic Platform. Provides infrastructure for continuous, scheduled intelligence gathering and processing across multiple data sources.
+## Abstract
 
-## Usage
+Prismatic Hydra is the continuous intelligence pipeline engine for the Prismatic Platform. It provides auto-discovery of all 127+ OSINT adapters, Broadway streaming pipelines with backpressure management, content-addressable change detection via SHA-256 fingerprinting, circuit breaker flow control, dead letter queuing, and PubSub event emission. The system bridges raw OSINT adapter capabilities with the unified entity model in Prismatic Nexus through production-grade streaming architecture.
+
+---
+
+## 1. Theoretical Foundation
+
+### 1.1 Problem Space
+
+Intelligence gathering requires continuous, scheduled data collection from 127+ sources across 7 categories. Each source has different refresh rates, data formats, and reliability characteristics. Hydra provides a unified pipeline framework handling scheduling, backpressure, error recovery, content-addressable change detection, and data normalization.
+
+### 1.2 Algorithmic Approach
+
+- **Broadway Streaming**: GenStage producer-consumer chains with demand-driven dispatch and backpressure
+- **Content-Addressable Fingerprinting**: SHA-256 hashing with deterministic canonicalization (Jason.OrderedObject) for change detection
+- **Circuit Breaker Flow Control**: 3-state (closed/half-open/open) circuit breaker with dynamic demand adjustment
+- **Dead Letter Queue**: ETS-backed persistent storage (max 10K entries, 24h retention) with retry backoff
+
+---
+
+## 2. Architecture & Design
+
+### 2.1 System Composition
+
+```mermaid
+graph TD
+    A[Prismatic Hydra] --> B[Adapter Registry]
+    A --> C[Schedule Policy]
+    A --> D[Czech Pipeline - Broadway]
+    A --> E[Global Pipeline - Broadway]
+    A --> F[Sanctions Pipeline - Broadway]
+    D --> G[Producer]
+    D --> H[Processor]
+    H --> I[Change Detector]
+    H --> J[Event Bus - PubSub]
+    A --> K[Backpressure - Circuit Breaker]
+    A --> L[Dead Letter Queue]
+```
+
+### 2.2 Supervision Tree
+
+```
+PrismaticHydra.Supervisor
+  PrismaticHydra.Supervision.PipelineSupervisor (one_for_one)
+    Phoenix.PubSub (PrismaticHydra.PubSub)
+    PrismaticHydra.Bridge.AdapterRegistry (GenServer + ETS)
+    PrismaticHydra.Change.Detector (GenServer + ETS)
+    PrismaticHydra.Flow.Backpressure (GenServer)
+    PrismaticHydra.Flow.DeadLetter (GenServer + ETS)
+    PrismaticHydra.Pipeline.CzechPipeline (Broadway - 5 processors, 34 adapters)
+    PrismaticHydra.Pipeline.GlobalPipeline (Broadway - 10 processors, 85 adapters)
+    PrismaticHydra.Pipeline.SanctionsPipeline (Broadway - 3 processors, 6 adapters)
+```
+
+### 2.3 Data Flow
+
+1. Adapter Registry auto-discovers all 127+ OSINT adapters at boot time
+2. Schedule Policy determines polling intervals per category (1h-24h)
+3. Pipeline Producers generate work items based on schedule
+4. Processors invoke adapters with 30s timeout and error handling
+5. Change Detector classifies results (new/modified/confirmed/error/removed)
+6. Event Bus broadcasts changes to hierarchical PubSub topics
+7. Failed operations enter Dead Letter Queue for retry
+
+---
+
+## 3. Implementation Details
+
+### 3.1 Key Modules
+
+- `PrismaticHydra`: Main facade with status and health
+- `PrismaticHydra.Bridge.AdapterRegistry`: Auto-discovers and catalogs all OSINT adapters (GenServer + ETS)
+- `PrismaticHydra.Bridge.AdapterSpec`: Adapter metadata struct (capabilities, rate limits, priority)
+- `PrismaticHydra.Schedule.Policy`: Per-category scheduling rules with backoff
+- `PrismaticHydra.Pipeline.CzechPipeline`: Broadway pipeline for 34 Czech adapters
+- `PrismaticHydra.Pipeline.GlobalPipeline`: Broadway pipeline for 85 global adapters
+- `PrismaticHydra.Pipeline.SanctionsPipeline`: Broadway pipeline for 6 sanctions adapters
+- `PrismaticHydra.Pipeline.Producer`: GenStage producer with internal queue
+- `PrismaticHydra.Pipeline.Processor`: Adapter invocation with change detection
+- `PrismaticHydra.Change.Fingerprint`: Content-addressable SHA-256 hashing
+- `PrismaticHydra.Change.Detector`: Diff engine with 5 classification types
+- `PrismaticHydra.Flow.Backpressure`: Circuit breaker with demand adjustment
+- `PrismaticHydra.Flow.DeadLetter`: Failed operation storage with retry
+- `PrismaticHydra.Emit.EventBus`: Phoenix.PubSub broadcasting
+
+### 3.2 Adapter Categories
+
+| Category | Adapters | Priority | Poll Interval | Rate Limit |
+|----------|----------|----------|---------------|------------|
+| Czech | 34 | 2 | 6 hours | 60 rpm |
+| Global | 85 | 5 | 24 hours | 30 rpm |
+| Sanctions | 3 | 1 (highest) | 12 hours | 20 rpm |
+| EU | 1 | 3 | 12 hours | 30 rpm |
+| UK | 1 | 4 | 24 hours | 30 rpm |
+| US | 1 | 4 | 24 hours | 30 rpm |
+| Universal | 2 | 6 | 1 hour | 120 rpm |
+
+---
+
+## 4. API Specification
+
+### 4.1 Public Interface
 
 ```elixir
-{:ok, pipeline} = PrismaticHydra.start_pipeline(config)
+@spec status() :: map()
+@spec start_pipeline(config :: map()) :: {:ok, pid()} | {:error, reason()}
+@spec pipeline_status(pipeline :: atom()) :: {:ok, status()} | {:error, reason()}
 ```
 
-## Testing
+### 4.2 Events & Messages
+
+| Topic | Description |
+|-------|-------------|
+| `hydra:changes` | Firehose - all change events |
+| `hydra:changes:{category}` | Per-category changes |
+| `hydra:changes:{adapter_key}` | Per-adapter changes |
+| `hydra:pipeline:{name}` | Pipeline lifecycle events |
+| `hydra:errors` | Error events for monitoring |
+
+---
+
+## 5. Platform Integration
+
+- **[Prismatic Nexus](../prismatic_nexus/README.md)**: Entity resolution destination
+- **[Prismatic Hydra Nexus](../prismatic_hydra_nexus/README.md)**: Coordination layer
+- **[Prismatic OSINT Core](../prismatic_osint_core/README.md)**: Source adapters (127+)
+- **[Prismatic API](/api)**: REST endpoints at `/api/v1/hydra/*`
+
+---
+
+## 6. Implementation & Usage
+
+### 6.1 Installation
+
+```elixir
+{:prismatic_hydra, in_umbrella: true}
+```
+
+### 6.2 Examples
+
+```elixir
+# Subscribe to real-time change events
+PrismaticHydra.Emit.EventBus.subscribe("hydra:changes:czech")
+
+# Check status
+PrismaticHydra.status()
+
+# Check circuit breaker state
+PrismaticHydra.Flow.Backpressure.circuit_state(:czech)
+```
+
+### 6.3 Testing
 
 ```bash
-mix test --app prismatic_hydra
+cd apps/prismatic_hydra && mix test
+# 130 tests, 0 failures
 ```
+
+---
+
+## 7. References
+
+- [Broadway - Concurrent Data Processing](https://hexdocs.pm/broadway/)
+- [Circuit Breaker Pattern](https://martinfowler.com/bliki/CircuitBreaker.html)
+- [Content-Addressable Storage](https://en.wikipedia.org/wiki/Content-addressable_storage)
+
+---
+
+## Connect & Contribute
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

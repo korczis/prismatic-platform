@@ -1,0 +1,158 @@
+# AI Drift (`ai_drift`)
+
+## Abstract
+
+AI Drift is a statistical drift detection and monitoring engine for AI/ML systems within the Prismatic Platform. It provides ensemble-based distribution drift detection, HR decision monitoring with bias detection and fairness analysis, and golden dataset management for model validation. The application implements multiple statistical tests (KS, PSI, ensemble) to identify when AI model behavior deviates from established baselines, enabling proactive intervention before degraded performance impacts production systems.
+
+---
+
+## 1. Theoretical Foundation
+
+### 1.1 Problem Space
+
+AI models deployed in production environments experience **concept drift** and **data drift** over time as underlying data distributions shift. Without continuous monitoring, model predictions degrade silently, leading to incorrect decisions. In regulated domains like HR, unchecked drift can introduce discriminatory bias. AI Drift addresses this through:
+
+- **Statistical Distribution Monitoring**: Detecting shifts in input feature and output prediction distributions
+- **Ensemble Detection**: Combining multiple statistical tests for robust drift identification
+- **Fairness-Aware Monitoring**: Ensuring AI-driven HR decisions maintain equity across protected groups
+
+### 1.2 Algorithmic Approach
+
+- **Kolmogorov-Smirnov Test**: Non-parametric test measuring maximum distance between cumulative distribution functions
+- **Population Stability Index (PSI)**: Quantifies distribution shift between reference and current populations
+- **Ensemble Aggregation**: Combines KS, PSI, and custom adapters for multi-signal drift verdicts
+- **Bias Detection**: Statistical tests across demographic groups for disparate impact analysis
+- **Compliance Checking**: Automated regulatory compliance verification for AI decisions
+
+---
+
+## 2. Architecture & Design
+
+### 2.1 System Composition
+
+```mermaid
+graph TD
+    A[AI Drift Facade] --> B[Ensemble Engine]
+    A --> C[HR Decision Monitor]
+    A --> D[Golden Dataset Manager]
+    B --> E[KS Adapter]
+    B --> F[PSI Adapter]
+    B --> G[Test Adapter]
+    C --> H[Bias Detector]
+    C --> I[Fairness Analyzer]
+    C --> J[Compliance Checker]
+    C --> K[Audit Trail]
+    D --> L[Enterprise Compliance Engine]
+```
+
+### 2.2 Supervision Tree
+
+The application runs under the platform's supervision with dedicated GenServers for ensemble management and HR monitoring pipelines.
+
+### 2.3 Data Flow
+
+1. Model predictions and input features flow into the Ensemble Engine
+2. Multiple statistical adapters (KS, PSI) independently assess drift
+3. Ensemble aggregation produces a unified drift verdict with confidence
+4. HR Decision Monitor applies bias detection and fairness analysis
+5. Compliance Checker validates against regulatory requirements
+6. Audit Trail records all decisions for post-hoc review
+
+---
+
+## 3. Implementation Details
+
+### 3.1 Key Modules
+
+- `AiDrift`: Main facade module providing the public API
+- `AiDrift.Ensemble.KsAdapter`: Kolmogorov-Smirnov statistical test implementation
+- `AiDrift.Ensemble.PsiAdapter`: Population Stability Index calculation
+- `AiDrift.HrDecisionMonitor`: Monitors AI-driven HR decisions for bias
+- `AiDrift.HrDecisionMonitor.BiasDetector`: Detects statistical bias across protected groups
+- `AiDrift.HrDecisionMonitor.FairnessAnalyzer`: Analyzes fairness metrics (disparate impact, equal opportunity)
+- `AiDrift.HrDecisionMonitor.ComplianceChecker`: Regulatory compliance verification
+- `AiDrift.HrDecisionMonitor.AuditTrail`: Immutable audit log for all HR decisions
+- `AiDrift.GoldenDataset`: Reference dataset management for drift baselines
+- `AiDrift.Enterprise.ComplianceEngine`: Enterprise-grade compliance orchestration
+
+### 3.2 State Management
+
+- **Golden Datasets**: Stored as versioned reference distributions for baseline comparison
+- **Drift History**: Time-series of drift scores maintained for trend analysis
+- **Audit Trail**: Immutable append-only log of all monitored decisions
+
+---
+
+## 4. API Specification
+
+### 4.1 Public Interface
+
+```elixir
+@spec detect_drift(reference :: list(), current :: list(), opts :: keyword()) :: {:ok, drift_result()} | {:error, reason()}
+@spec monitor_hr_decision(decision :: map()) :: {:ok, monitoring_result()} | {:error, reason()}
+@spec check_fairness(decisions :: list(), opts :: keyword()) :: {:ok, fairness_report()} | {:error, reason()}
+```
+
+### 4.2 Events & Messages
+
+- `[:ai_drift, :drift, :detected]` - Drift threshold exceeded
+- `[:ai_drift, :hr, :decision_monitored]` - HR decision processed
+- `[:ai_drift, :bias, :detected]` - Bias threshold exceeded
+
+---
+
+## 5. Platform Integration
+
+- **[Prismatic Algorithms](../prismatic_algorithms/README.md)**: Statistical algorithm implementations
+- **[App AI Evo Monitor](../app_ai_evo_monitor/README.md)**: AI evolution monitoring integration
+- **[Prismatic Academy](/academy)**: Learning paths for drift detection and fairness analysis
+- **[Prismatic API](/api)**: Auto-discovered REST endpoints at `/api/v1/ai_drift/*`
+
+---
+
+## 6. Implementation & Usage
+
+### 6.1 Installation
+
+```elixir
+{:ai_drift, in_umbrella: true}
+```
+
+### 6.2 Configuration
+
+```elixir
+config :ai_drift,
+  drift_threshold: 0.05,
+  ensemble_adapters: [:ks, :psi],
+  fairness_threshold: 0.8
+```
+
+### 6.3 Examples
+
+```elixir
+# Detect distribution drift
+reference = [1.0, 2.0, 3.0, 4.0, 5.0]
+current = [1.5, 2.5, 3.5, 4.5, 5.5]
+{:ok, result} = AiDrift.detect_drift(reference, current)
+
+# Monitor an HR decision
+decision = %{type: :hiring, candidate_id: "C123", score: 0.85, demographics: %{}}
+{:ok, monitoring} = AiDrift.monitor_hr_decision(decision)
+```
+
+---
+
+## 7. References
+
+- [Kolmogorov-Smirnov Test](https://en.wikipedia.org/wiki/Kolmogorov%E2%80%93Smirnov_test)
+- [Population Stability Index](https://scholarworks.wmich.edu/dissertations/3208/)
+- [AI Fairness 360](https://aif360.mybluemix.net/)
+
+---
+
+## Connect & Contribute
+
+**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
