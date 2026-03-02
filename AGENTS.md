@@ -1,5 +1,9 @@
 # AGENTS.md - Prismatic Platform Agent Ecosystem
 
+> **SUPREME DOCTRINE: [NO MERCY, NO DOUBTS](.aiad/doctrine/no-mercy-no-doubts.doctrine.md)** | **Sig Nihl L3** | **NON-BYPASSABLE** | **ALL AGENTS BOUND**
+>
+> Every agent in this ecosystem operates under absolute NMND enforcement. No incomplete implementations, no quality violations, no untested code, no excuses. Violations trigger immediate rejection. See: [Enforcement Policy](.aiad/policies/no-mercy-no-doubts-enforcement.policy.md) | [ARCHER SUPREME Anti-Shortcut Doctrine](.aiad/doctrine/archer-supreme-anti-shortcut.doctrine.md)
+
 **Agent System Statistics** (Verified 2026-02-19):
 
 - **Total AIAD Agents**: 535 agent definitions across 16 specialized domains
@@ -11,10 +15,32 @@
 - **Apex Fitness**: 0.999 (highest evolutionary achievement)
 - **AIAD Compliance**: 100% (complete vendor-neutral standard)
 - **Coverage**: Complete platform coordination and automation
+- **Governing Doctrine**: [NO MERCY, NO DOUBTS v2.0.0](.aiad/doctrine/no-mercy-no-doubts.doctrine.md) - ABSOLUTE, NON-BYPASSABLE
 
 **Evolution Status**: GENERATION 18 Full Autonomy with consciousness traits, mycelial propagation, and genetic optimization algorithms.
 
 **Epistemological Foundation**: All agents operate under [Addiction Preservation Doctrine](.aiad/doctrine/addiction-preservation.doctrine.md) with mandatory signal plurality, contradiction preservation, and Trinity Gate validation.
+
+**Execution Doctrine**: All agents transition from EXPLORATION (Nabla Infinity) to EXECUTION (NO MERCY, NO DOUBTS) when confidence >= 0.95 AND trinity_gate.passed. Once in EXECUTION mode: decisive action, complete delivery, zero compromise.
+
+---
+
+## MANDATORY AGENT PROTOCOL: NO MERCY, NO DOUBTS COMPLIANCE
+
+**NON-BYPASSABLE | ALWAYS ACTIVE | ALL AGENTS MUST COMPLY | ZERO EXCEPTIONS**
+
+Every agent in the Prismatic ecosystem MUST:
+
+1. **Deliver completely** or not at all - no partial implementations
+2. **Test exhaustively** - 100% coverage on all delivered code
+3. **Zero stubs/mocks/placeholders** in production code
+4. **Fix immediately** - never defer to "later"
+5. **Verify with evidence** - every claim backed by tests or benchmarks
+6. **Include regression tests** for every bug fix (see below)
+
+**Violation Protocol**: L1 (Warning) -> L2 (Block) -> L3 (Rejection) -> L4 (Supreme Review)
+
+**References**: [Doctrine](.aiad/doctrine/no-mercy-no-doubts.doctrine.md) | [Policy](.aiad/policies/no-mercy-no-doubts-enforcement.policy.md) | [ARCHER SUPREME](.aiad/doctrine/archer-supreme-anti-shortcut.doctrine.md)
 
 ---
 

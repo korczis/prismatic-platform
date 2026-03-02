@@ -1,22 +1,28 @@
 # .aiad/ - AI-Assisted Development Standard
 
+> **SUPREME GOVERNING DOCTRINE: [NO MERCY, NO DOUBTS](doctrine/no-mercy-no-doubts.doctrine.md)** | **Sig Nihl L3** | **NON-BYPASSABLE** | **ZERO EXCEPTIONS**
+>
+> The AIAD standard, all agents, commands, pipelines, policies, and adapters operate under absolute NMND enforcement. This doctrine is unskippable, unavoidable, and non-negotiable. Every component MUST comply or be rejected.
+>
+> **References**: [Doctrine](doctrine/no-mercy-no-doubts.doctrine.md) | [Enforcement Policy](policies/no-mercy-no-doubts-enforcement.policy.md) | [ARCHER SUPREME](doctrine/archer-supreme-anti-shortcut.doctrine.md) | [Platform CLAUDE.md](../CLAUDE.md) | [AGENTS.md](../AGENTS.md)
+
 **Version**: 3.3.0 (Generation 18 + Comprehensive Elixir Standards)
 **Status**: Production Ready (Generation 18 Full Autonomy + NO MERCY, NO DOUBTS v2.0.0 + Trinity Bridge COMPLIANT + Addiction Preservation v1.0.0 + Elixir Standards v2.0.0)
-**Last Updated**: 2026-03-01
+**Last Updated**: 2026-03-02
 **Achievement**: 100/100 Quality Score, 13/13 PERFECT domains, Generation 18 complete, 531 agents, 219 commands, 37 pipelines, 83 workflows, Trinity Bridge: 629 entities verified, 0.999 apex fitness
-**Doctrine**: **NO MERCY, NO DOUBTS v2.0.0** + **Addiction Preservation v1.0.0** - Absolute execution with epistemological integrity
+**Doctrine**: **[NO MERCY, NO DOUBTS v2.0.0](doctrine/no-mercy-no-doubts.doctrine.md)** + **[Addiction Preservation v1.0.0](doctrine/addiction-preservation.doctrine.md)** + **[ARCHER SUPREME Anti-Shortcut](doctrine/archer-supreme-anti-shortcut.doctrine.md)** - Absolute execution with epistemological integrity
 
 ### Garden Integration
 **116 repositories** | **~3,050+ files** | **20+ years history** | **55+ patterns** | **14 extractable components**
 
 ### Epistemological Foundation
-**ADDICTION PRESERVATION v1.0.0** - All AIAD components operate under rigorous epistemological constraints ensuring evidence-based decision making, contradiction preservation, and formal verification protocols. See: [Doctrine](.aiad/doctrine/addiction-preservation.doctrine.md)
+**ADDICTION PRESERVATION v1.0.0** - All AIAD components operate under rigorous epistemological constraints ensuring evidence-based decision making, contradiction preservation, and formal verification protocols. See: [Doctrine](doctrine/addiction-preservation.doctrine.md)
 
 ---
 
 ## NO MERCY, NO DOUBTS
 
-**ALL AIAD TOOLING OPERATES UNDER THIS DOCTRINE** | **Sig Nihl Classification: L3**
+**ALL AIAD TOOLING OPERATES UNDER THIS DOCTRINE** | **Sig Nihl Classification: L3** | **[Full Doctrine](doctrine/no-mercy-no-doubts.doctrine.md)** | **[Enforcement Policy](policies/no-mercy-no-doubts-enforcement.policy.md)**
 
 > *"Reality has memory. And no sense of humor. Systems don't care about intentions. They respond only to execution."*
 
