@@ -19,7 +19,6 @@ defmodule PrismaticWeb.GlossaryTermLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.UnifiedTable
   alias PrismaticWeb.Contexts.GlossaryContext
   alias Phoenix.LiveView.Socket
 
@@ -44,7 +43,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
   @impl true
   @spec handle_params(map(), String.t(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_params(%{"slug" => slug}, _uri, socket) do
-    case GlossaryContext.get_term_by_slug(slug) do
+    case GlossaryContext.get_glossary_term_by_slug(slug) do
       {:ok, term} ->
         socket =
           socket
@@ -495,8 +494,9 @@ defmodule PrismaticWeb.GlossaryTermLive do
   end
 
   defp load_interconnections(socket, term) do
-    interconnections = GlossaryContext.get_term_interconnections(term)
-    related_terms = GlossaryContext.get_related_terms(term, limit: 10)
+    # Note: Using empty list for interconnections as get_term_interconnections/1 is not implemented
+    interconnections = []
+    related_terms = GlossaryContext.get_related_terms(term.id)
 
     socket
     |> assign(:interconnections, interconnections)
@@ -504,10 +504,14 @@ defmodule PrismaticWeb.GlossaryTermLive do
   end
 
   defp load_cross_system_resources(socket, term) do
-    cross_system = GlossaryContext.get_cross_system_resources(term)
+    cross_system = GlossaryContext.get_cross_system_resources(term.id)
 
-    academy_courses = cross_system.academy_courses || []
-    labs_exercises = cross_system.labs_exercises || []
+    # Extract topics from academy_courses structure
+    academy_courses = Map.get(cross_system, :academy_courses, %{})
+                     |> Map.get(:topics, [])
+
+    # Labs exercises - for now return empty list as this system is not fully implemented
+    labs_exercises = []
     references = extract_references(term)
 
     socket
@@ -516,7 +520,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
     |> assign(:references, references)
   end
 
-  defp generate_usage_trends(term) do
+  defp generate_usage_trends(_term) do
     # Generate mock trend data for Chart.js
     # In production, this would query actual usage analytics
     %{
@@ -556,7 +560,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
     %{}
   end
 
-  defp extract_references(term) do
+  defp extract_references(_term) do
     # Extract references from term content or metadata
     # This is a placeholder - in production would parse actual references
     [

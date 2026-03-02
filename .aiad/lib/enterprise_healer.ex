@@ -2291,7 +2291,7 @@ defmodule AIAD.EnterpriseHealer do
       issues_per_entity = total_issues / total_entities
 
       # Score from 0-100 where 0 issues = 100 score
-      base_score = max(0, 100 - (issues_per_entity * 20))
+      base_score = max(0.0, 100.0 - (issues_per_entity * 20))
 
       # Adjust for severity
       critical_issues = count_issues_by_severity(diagnosis, :critical)

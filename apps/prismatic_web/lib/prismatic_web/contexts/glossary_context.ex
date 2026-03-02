@@ -93,6 +93,37 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
   def search_glossary_terms(_), do: []
 
   @doc """
+  Gets a single glossary term by slug (simpler alias for get_glossary_term_by_slug/1).
+
+  ## Examples
+
+      iex> get_term_by_slug("actor-model")
+      {:ok, %{id: "actor-model", ...}}
+
+      iex> get_term_by_slug("nonexistent")
+      {:error, :not_found}
+  """
+  @spec get_term_by_slug(String.t()) :: {:ok, map()} | {:error, :not_found}
+  def get_term_by_slug(slug), do: get_glossary_term_by_slug(slug)
+
+  @doc """
+  Get interconnections for a given term.
+
+  Currently returns empty list as interconnections system is not fully implemented.
+
+  ## Examples
+
+      iex> get_term_interconnections("actor-model")
+      []
+  """
+  @spec get_term_interconnections(String.t()) :: [map()]
+  def get_term_interconnections(_slug) do
+    # TODO: Implement interconnections system
+    # This would return a list of interconnected terms with relationship types
+    []
+  end
+
+  @doc """
   Get related terms for a given term slug.
 
   ## Examples
@@ -116,6 +147,25 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
       _ ->
         []
     end
+  end
+
+  @doc """
+  Get related terms for a given term slug with options.
+
+  Accepts options as second parameter for consistency with other functions,
+  but currently delegates to get_related_terms/1.
+
+  ## Examples
+
+      iex> get_related_terms("actor-model", [])
+      [%{id: "genserver", ...}, ...]
+
+      iex> get_related_terms("actor-model", limit: 5)
+      [%{id: "genserver", ...}, ...]
+  """
+  @spec get_related_terms(String.t(), keyword()) :: [map()]
+  def get_related_terms(slug, _opts) do
+    get_related_terms(slug)
   end
 
   @doc """
@@ -295,19 +345,14 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
     }
   end
 
-  @doc """
-  Renders markdown content to HTML using Earmark.
-
-  ## Options
-
-  - `:math` - Enable math rendering (default: false)
-  - `:pure_html` - Render inline HTML as-is (default: true)
-
-  ## Returns
-
-  HTML string with prose styling classes applied.
-  Safe for Phoenix.HTML rendering via raw/1.
-  """
+  # Renders markdown content to HTML using Earmark.
+  #
+  # Options:
+  # - :math - Enable math rendering (default: false)
+  # - :pure_html - Render inline HTML as-is (default: true)
+  #
+  # Returns HTML string with prose styling classes applied.
+  # Safe for Phoenix.HTML rendering via raw/1.
   @spec render_markdown_content(String.t()) :: Phoenix.HTML.safe()
   defp render_markdown_content(content) when is_binary(content) and content != "" do
     content
