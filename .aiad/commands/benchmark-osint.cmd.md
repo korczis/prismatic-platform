@@ -35,6 +35,11 @@ mix benchmark.osint
 mix benchmark.osint --quick
 mix benchmark.osint --category threat_intelligence
 mix benchmark.osint --report
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## 3NL Architecture

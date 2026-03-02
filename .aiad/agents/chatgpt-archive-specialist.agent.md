@@ -38,6 +38,11 @@ agent-spec:
   dependencies:
     - chatgpt-integration-commander
     - file-management-specialist
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Mission

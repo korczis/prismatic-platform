@@ -52,6 +52,11 @@ agent-spec:
       - "Process-Improvement"
       - "Innovation-Lab"
       - "Technical-Decisions"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Core Functions

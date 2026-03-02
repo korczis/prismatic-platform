@@ -12,6 +12,11 @@ Generate executive summary for board presentation:
 
 ```bash
 /ma-generate-report --deal-id deal_ma_2025_001 --type executive --format pdf
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 Generate detailed report with specific sections:

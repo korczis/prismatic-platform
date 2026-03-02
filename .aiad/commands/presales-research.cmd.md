@@ -10,6 +10,11 @@ Competitive intelligence research - analyzes competitive landscape and positioni
 
 ```bash
 /presales-research <company-or-opportunity> [options]
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Options

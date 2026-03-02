@@ -55,6 +55,11 @@ command-spec:
       max: 1.0
       default: 0.8
       required: false
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Command Overview

@@ -68,6 +68,11 @@ command-spec:
     scan_time: 2s
     file_coverage: 100%
     false_positive_rate: <1%
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Core Mission

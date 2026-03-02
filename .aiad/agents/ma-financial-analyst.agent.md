@@ -61,6 +61,11 @@ calculate_financial_ratios(%{
 
 # Perform trend analysis
 perform_trend_analysis(metrics: [:revenue, :ebitda, :free_cash_flow], periods: 12)
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### Valuation Modeling

@@ -47,6 +47,11 @@ logical reasoning - `--generations=N`: Number of genetic generations (default: 1
 
 # Selective features
 /auto-ultimate --lean4=true --mycelial=false
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Comparison Matrix

@@ -28,6 +28,11 @@ quality_gates:
   - zero_data_loss
   - deployment_verification
   - sub_3s_deployment
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Overview

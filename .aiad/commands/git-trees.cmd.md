@@ -50,6 +50,11 @@ structures. Using `git ls-tree` is **100x faster** than filesystem traversal for
 
 # Tree structure
 /git-trees tree apps/ --depth 2
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### Output Formats

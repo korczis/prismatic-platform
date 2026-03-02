@@ -60,6 +60,11 @@ def check_aiad_registry_sync do
   compare_actual_vs_documented_agents()
   |> create_atomic_sync_issues()
 end
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### 🎯 **Atomic Issue Generation**

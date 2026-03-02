@@ -46,6 +46,11 @@ enforcement_rules = [
   "CHECK_PERFORMANCE_COMPLIANCE",
   "ENSURE_DECOMPRESSION_INTEGRITY"
 ]
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### 2. Universal Bootstrap Integration

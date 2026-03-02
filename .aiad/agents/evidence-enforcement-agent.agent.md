@@ -27,6 +27,11 @@ triggers:
   - on_issue_close
   - on_commit_push
   - scheduled_scan
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ---

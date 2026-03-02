@@ -32,6 +32,11 @@ Secondary indicators:
   - .formatter.exs
   - config/config.exs
   - priv/ directory
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 **Python**:

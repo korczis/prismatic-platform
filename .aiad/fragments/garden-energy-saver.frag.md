@@ -30,6 +30,11 @@ Cache | `platform/cache/` | ~1 day | | Rust NIF | `v6/native/` | ~2 days |
 
 # "Extract and use"
 /garden-extract component --from=repo --to=app
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Pattern Quick Reference

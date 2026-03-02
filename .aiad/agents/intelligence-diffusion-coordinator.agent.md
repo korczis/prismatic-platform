@@ -6,6 +6,11 @@
 
 ### Pattern 1: Direct Flow
 
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 OSINT Provider -> Consumer Agent
      |               |

@@ -68,6 +68,11 @@ quality_gates:
   - "scalability_requirement_validation"
   - "performance_impact_assessment"
   - "technical_debt_threshold_check"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ---

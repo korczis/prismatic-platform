@@ -176,6 +176,11 @@ mix quality.osint --report
 
 # Layer-specific debugging
 mix quality.osint --layer 1 --verbose
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Performance Requirements

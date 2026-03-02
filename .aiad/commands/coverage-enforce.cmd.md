@@ -18,6 +18,11 @@ integration and quality gate blocking.
 
 # Create new baseline for current branch
 /coverage-enforce --mode baseline-create
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### Advanced Operations

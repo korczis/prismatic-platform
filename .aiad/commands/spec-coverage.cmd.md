@@ -47,6 +47,11 @@ quality_gates:
   - "accurate_distinction_callback_vs_spec"
   - "correct_behavior_recognition"
   - "comprehensive_public_function_detection"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ---

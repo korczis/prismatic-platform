@@ -39,6 +39,11 @@ command-spec:
     priority: "high"
     source: ".aiad/commands/dd-seed.cmd.md"
     aiad_version: "1.0.0"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Agent Association

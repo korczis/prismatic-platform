@@ -46,6 +46,11 @@ Capability Match (10%):
   - Optional capability detected: 0.8
   - Nice-to-have capability: 0.5
   - Not applicable: 0.0
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 **Example Scoring**:

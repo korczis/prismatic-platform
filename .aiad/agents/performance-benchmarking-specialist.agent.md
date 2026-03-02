@@ -17,6 +17,11 @@ Agent: performance-benchmarking-specialist
 Mission: "Validate Wave 2 performance optimization claims"
 Scope: "11 critical operations with budget compliance"
 Authority: "Production readiness certification"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### Integration Usage - Orchestration Support

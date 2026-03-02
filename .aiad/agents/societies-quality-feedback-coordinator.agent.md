@@ -19,6 +19,11 @@ Positive trend
 
 This is the quality hub that connects all domains:
 
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
        Core
          |

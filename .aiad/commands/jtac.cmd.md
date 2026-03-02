@@ -45,6 +45,11 @@ tickets - `--inject-todos`: Inject TODO comments into code
 
 # Multi-focus analysis
 /jtac apps/prismatic "performance,security,quality"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Analysis Modes

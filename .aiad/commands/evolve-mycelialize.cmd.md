@@ -206,6 +206,11 @@ command-spec:
     aiad_version: "1.0.0"
     created_by: "ARCHER SUPREME"
     created_at: "2025-12-11"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Revolutionary Fusion Architecture

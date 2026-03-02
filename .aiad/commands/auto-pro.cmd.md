@@ -45,6 +45,11 @@ mycelial pattern propagation (default: true) - `--generations=N`: Number of gene
 
 # Custom quality floor
 /auto-pro --quality-floor=95
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Enhanced Features vs /auto

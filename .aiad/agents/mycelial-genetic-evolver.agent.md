@@ -23,6 +23,11 @@ Rebalance connection weights
 parent_a: [capability_1, capability_2]
 parent_b: [capability_3, capability_4]
 offspring: [capability_1, capability_3]  # Best from each
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 #### Channel Union

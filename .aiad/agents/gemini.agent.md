@@ -15,6 +15,11 @@ handoff mechanism.
 
 ### Handoff to Gemini To hand off a session to Gemini, use the following command in Claude:
 
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 /handoff gemini
 ```

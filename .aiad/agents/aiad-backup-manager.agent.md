@@ -23,6 +23,11 @@ quality_gates:
   - zero_data_loss
   - atomic_operations
   - backup_verification
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Overview

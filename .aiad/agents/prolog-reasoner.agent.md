@@ -162,6 +162,11 @@ agent-spec:
       autonomous_evolution: true
       swarm_decision_making: true
       cross_domain_synthesis: true
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Core Reasoning Capabilities

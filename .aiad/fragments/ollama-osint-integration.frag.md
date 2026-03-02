@@ -208,6 +208,13 @@ This pattern should propagate to:
 
 ---
 
+```yaml
+enforcement:
+  doctrine: "no-mercy-no-doubts"
+  version: "2.0.0"
+  compliance: mandatory
+```
+
 ## Connect & Contribute
 
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)

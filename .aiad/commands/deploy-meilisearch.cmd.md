@@ -42,6 +42,11 @@ using Docker (default: true)
 
 # Custom port
 /deploy-meilisearch development --port=7701
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Deployment Workflow

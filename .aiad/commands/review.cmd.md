@@ -26,6 +26,11 @@ deliverables
 
 ```bash
 /review "apps/prismatic_web/lib/auth" "security"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Original Documentation

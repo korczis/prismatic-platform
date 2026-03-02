@@ -35,6 +35,11 @@ Multi-agent coordination for export workflow - Security and access control enfor
 
 # Business-focused export for GPT-4 analysis
 /intel-export monetization llm-optimized --model=gpt4_turbo --focus=business
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Original Documentation

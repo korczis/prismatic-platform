@@ -41,6 +41,11 @@ custom
 
 # Emergency mode
 /svihadlo --emergency "status page for system health"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Core Philosophy

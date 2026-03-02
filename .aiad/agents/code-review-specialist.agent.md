@@ -38,6 +38,11 @@ typespec propagation
 # Run type safety analysis
 mix dialyzer --force-check                # Zero errors required
 mix quality.typespec_coverage             # ≥95% coverage required
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 **Type Safety Review Checklist**:

@@ -42,6 +42,11 @@ command-spec:
     - "/evo-stats robust --variance-penalty 0.7"
     - "/evo-stats pareto --objectives sharpe,volatility"
     - "/evo-stats landscape --export landscape.json"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Actions

@@ -48,6 +48,11 @@ command-spec:
     timeout_ms: 300000
     parallel: true
     cache_enabled: true
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Mission Parameters

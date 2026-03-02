@@ -10,6 +10,11 @@ Initial opportunity analysis - extracts requirements, assesses fit, and generate
 
 ```bash
 /presales-analyze <input-source> [options]
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Options

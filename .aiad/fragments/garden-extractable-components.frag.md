@@ -39,6 +39,11 @@ usage: |
   {:ok, space} = Blackboard.create_space(:ai_coordination)
   Blackboard.post(space, :goal, %{objective: "complete task"})
   entries = Blackboard.query(space, :goal)
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### LLM Middleware Pipeline

@@ -48,6 +48,11 @@ command-spec:
       - enforce_reduction_requirement
       - update_baseline
       - generate_report
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Enforcement Protocol

@@ -11,6 +11,11 @@ Tests | Per-change | 100% pass | | Coverage | Daily | >80% | | Quality Score | C
 
 ### Domain Aggregation
 
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 OSINT Metrics  ──┐
 Nabla Metrics  ──┼──> Core Aggregation ──> Platform Health

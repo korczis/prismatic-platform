@@ -41,6 +41,11 @@ deep) - `--fix`: Auto-fix if solution is found
 
 # Scoped investigation
 /debug-investigation "compilation warning" --scope apps/prismatic_web
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Investigation Workflow

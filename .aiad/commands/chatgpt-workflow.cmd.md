@@ -64,6 +64,11 @@ command-spec:
     mcp: "chatgpt:workflow:execute"
     agent: "chatgpt-workflow-orchestrator"
     flow: "chatgpt-consultation-flow"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Usage Patterns

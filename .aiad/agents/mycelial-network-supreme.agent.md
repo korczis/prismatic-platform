@@ -51,6 +51,11 @@ propagation_metrics:
   success_rate: 97.8  # successful adaptations
   contamination_risk: 0.03  # well below 0.1 threshold
   emergence_rate: 0.15  # new capabilities per hour
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Capabilities

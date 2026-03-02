@@ -43,6 +43,11 @@ experience diagnostics - Seamless platform integration
 
 # Diagnose DX issues
 /archer-supreme-dx diagnose --verbose
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## DX Enhancement Areas

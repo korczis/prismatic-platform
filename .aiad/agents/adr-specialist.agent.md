@@ -117,6 +117,11 @@ agent-spec:
     source: ".aiad/agents/adr-specialist.agent.md"
     created_at: "2025-11-15T00:00:00Z"
     aiad_version: "1.0.0"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Command Authority

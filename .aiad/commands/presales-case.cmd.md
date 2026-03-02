@@ -10,6 +10,11 @@ Case management - create, list, update, and manage presales cases.
 
 ```bash
 /presales-case <action> [options]
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Actions

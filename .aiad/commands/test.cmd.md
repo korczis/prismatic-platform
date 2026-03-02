@@ -25,6 +25,11 @@ deliverables
 
 ```bash
 /test "apps/prismatic_storage_ets"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Original Documentation

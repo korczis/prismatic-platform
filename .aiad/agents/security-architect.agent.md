@@ -44,6 +44,11 @@ agent-spec:
     - pre_commit_hooks: ["pre-commit-ip-leakage-prevention"]
     - scripts: ["extract-for-oss.sh", "validate-security-measures.sh"]
     - policies: ["open-source-ip-protection.policy.md"]
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Purpose

@@ -21,6 +21,11 @@ and cultivate operations.
 /gardener sync                    # Status of all repos
 /gardener sync all               # Sync all repositories
 /gardener sync sig               # Sync specific repo
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### EXPLORE - Deep Exploration

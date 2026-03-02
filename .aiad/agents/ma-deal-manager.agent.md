@@ -58,6 +58,11 @@ update_deal_status(deal_id, :due_diligence)
 update_deal_status(deal_id, :valuation)
 update_deal_status(deal_id, :negotiation)
 update_deal_status(deal_id, :closing)
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### Multi-Team Coordination

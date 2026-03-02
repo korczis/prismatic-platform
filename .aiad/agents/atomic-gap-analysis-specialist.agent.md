@@ -42,6 +42,11 @@ Detailed documentation linking - **Due Date Assignment**: Priority-based timelin
 
 # NOT:
 - "📖 Add CLAUDE.md Documentation for Multiple Apps" ❌
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### 🧪 **Test Coverage Gaps**

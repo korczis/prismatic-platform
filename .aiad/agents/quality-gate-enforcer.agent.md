@@ -18,6 +18,11 @@ Agent: quality-gate-enforcer
 Mission: "Validate quality gates before QA Squad deployment"
 Scope: "compilation, credo, quality-score"
 Authority: "blocking progression until 100% compliance"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### Integration Usage - Orchestration Support

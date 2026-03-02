@@ -42,6 +42,11 @@ integration - Ollama/LM Studio paths - AI development aliases
 
 ```bash
 /setup-shell --preset developer
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### From Source Configuration

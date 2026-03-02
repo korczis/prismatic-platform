@@ -44,6 +44,11 @@ Cross-referencing with related decisions
 
 # Check status of all ADRs
 /adr status
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## ADR Template Structure

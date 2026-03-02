@@ -37,6 +37,11 @@ defmodule PrismaticMcp.Bridges.Lean4Bridge do
   def query_theorems(pid, pattern)
   def extract_type_info(pid, expression)
 end
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 **Lean4 Integration Points**: - **Theorem Database**: Maintain catalog of proven theorems - **Type

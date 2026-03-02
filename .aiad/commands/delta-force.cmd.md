@@ -104,6 +104,11 @@ Attribution Risk | | **Precision Level** | Surgical Accuracy | | **Confidence Th
 
 # Specialized precision investigation (this command)
 /delta-force target-subject surgical-precision
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 The `/investigate` command automatically applies precision protocols when surgical accuracy is

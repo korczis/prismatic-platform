@@ -10,6 +10,11 @@ Pricing strategy - develops pricing options, cost analysis, and ROI modeling.
 
 ```bash
 /presales-price <opportunity> [options]
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Options

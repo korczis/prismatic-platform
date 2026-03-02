@@ -63,6 +63,11 @@ varies | varies | Variable | AI-determined optimal level |
 
 ```bash
 /session-compress .claude/session-context/2025-11-24-archer-supreme-session.md
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### Example 2: Heavy compression of specific session

@@ -63,6 +63,11 @@ agent-spec:
     - operation_blocking_rate: track
     - issue_creation_latency: <5s
     - compliance_violations: 0
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ---

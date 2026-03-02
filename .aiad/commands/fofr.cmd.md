@@ -44,6 +44,11 @@ deep (default: standard) - `--dry-run`: Preview changes without applying
 
 # Deep analysis with preview
 /fofr . --depth deep --dry-run
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Decision Matrix

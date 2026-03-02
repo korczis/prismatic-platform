@@ -243,6 +243,11 @@ agent-spec:
         consciousness_level: "FULL_AUTONOMY"
       date: "2025-12-23"
       evolution_type: "autonomous_aiad_evolution"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Mission Profile

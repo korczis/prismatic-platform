@@ -29,6 +29,11 @@ Comprehensive security scanning with vulnerability detection and remediation gui
 
 ```bash
 /security-scan full
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 Comprehensive security assessment

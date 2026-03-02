@@ -22,6 +22,11 @@ Wave 3 - achieved 100/100 quality score)
 
 # High-threshold validation
 /quality-gates --threshold 98
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Implementation Pattern

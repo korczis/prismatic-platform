@@ -49,6 +49,11 @@ command-spec:
 
   agent: aiad-dashboard-commander.agent.md
   classification: STRATEGIC_COMMAND
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Purpose

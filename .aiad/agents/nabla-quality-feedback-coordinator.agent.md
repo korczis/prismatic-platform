@@ -15,6 +15,11 @@ Target: >95%
 
 ## Cross-Domain Data Flow
 
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 OSINT Intelligence -> Nabla Processing -> Quality Validated -> CATCH/Societies
      |                      |                    |

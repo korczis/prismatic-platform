@@ -117,6 +117,13 @@ If a route cannot meet the budget:
 
 ---
 
+```yaml
+enforcement:
+  doctrine: "no-mercy-no-doubts"
+  version: "2.0.0"
+  compliance: mandatory
+```
+
 ## Connect & Contribute
 
 **Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)

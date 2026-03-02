@@ -54,6 +54,11 @@ logic/constraints/disabled
   --ast=live \
   --lean4=proofs \
   --prolog=logic
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Architecture

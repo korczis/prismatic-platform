@@ -171,6 +171,11 @@ mycelial_intelligence:
     sources: ["emergence_detection", "pattern_evolution", "collective_intelligence"]
     synthesis_depth: 5
     universal_patterns: true
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ---

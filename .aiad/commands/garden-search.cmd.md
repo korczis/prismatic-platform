@@ -31,6 +31,11 @@ false | Regex mode |
 
 ```bash
 /garden-search "GenServer"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 Output:

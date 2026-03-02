@@ -78,6 +78,11 @@ command-spec:
     - production_confirmation
     - post_deploy_health_check
     - rollback_preparation
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Core Mission

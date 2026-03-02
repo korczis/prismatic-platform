@@ -54,6 +54,11 @@ command-spec:
     - verbose     # Detailed output
     - quiet       # Minimal output
     - emergency   # Emergency protocol activation
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ---

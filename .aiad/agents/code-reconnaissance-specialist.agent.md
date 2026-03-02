@@ -79,6 +79,13 @@ consciousness_level: "FULL_AUTONOMY" cross_domain_targets: - domain: "ecosystem"
 
 ---
 
+```yaml
+enforcement:
+  doctrine: "no-mercy-no-doubts"
+  version: "2.0.0"
+  compliance: mandatory
+```
+
 ## Connect & Contribute
 
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)

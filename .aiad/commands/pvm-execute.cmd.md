@@ -74,6 +74,11 @@ command-spec:
     - "pvm-tracer"                    # Real-time tracing
     - "ir-pvm-profiler"              # Performance monitoring
     - "mycelium-orchestrator"         # Multi-agent coordination
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Usage Examples

@@ -34,6 +34,11 @@ BLOCKS operations that don't meet compression standards.
 
 # Enable with force (override existing settings)
 /enforce-compression enable universal --force
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 **Actions Performed**: - ✅ Updates AIAD manifest with compression requirements - ✅ Modifies

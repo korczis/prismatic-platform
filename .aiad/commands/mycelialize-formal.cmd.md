@@ -45,6 +45,11 @@ Scope of formal analysis
 
 # Constraint-optimized healing
 /mycelialize-formal heal --prolog=inference --reasoning=deductive
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Lean4 Capabilities

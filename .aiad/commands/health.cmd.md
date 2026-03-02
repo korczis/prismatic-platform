@@ -27,6 +27,11 @@ Comprehensive health check command validating all system components.
 
 ```bash
 /health
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 Execute quick system health check

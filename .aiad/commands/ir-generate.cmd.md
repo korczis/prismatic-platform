@@ -68,6 +68,11 @@ command-spec:
     - "ir-validator"                  # Automatic validation
     - "ir-linter"                     # Code quality analysis
     - "pvm-compiler"                  # Optional compilation
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Usage Examples

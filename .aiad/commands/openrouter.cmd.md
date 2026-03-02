@@ -39,6 +39,11 @@ examples:
   - "/openrouter test anthropic/claude-3.5-sonnet"
   - "/openrouter benchmark token-estimation"
   - "/openrouter config"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ---

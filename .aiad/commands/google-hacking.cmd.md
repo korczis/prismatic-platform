@@ -25,6 +25,11 @@ deliverables
 
 ```bash
 /google-hacking "acme-corp.com" corporate-intelligence standard
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ```bash

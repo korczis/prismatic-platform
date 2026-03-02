@@ -74,6 +74,11 @@ command-spec:
     - "Population dynamics assessment"
     - "Symbiotic relationship map"
     - "Selection pressure recommendations"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ---

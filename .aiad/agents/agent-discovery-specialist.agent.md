@@ -19,6 +19,11 @@ Specialized agent for discovering, cataloging, and managing the AIAD agent ecosy
 
 ```bash
 find .aiad/agents -name "*.agent.md" | wc -l
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### Capability Extraction Parse agent-spec blocks for capabilities and responsibilities.

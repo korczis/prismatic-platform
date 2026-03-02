@@ -12,6 +12,11 @@ Analyze backlog items and generate time/cost estimates with confidence intervals
 
 ```bash
 /estimate backlog/
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 Analyzes all files in `backlog/` directory and generates estimate report.

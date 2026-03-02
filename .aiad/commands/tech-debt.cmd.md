@@ -56,6 +56,11 @@ critical, high, medium, low - `--category=TYPE`: architectural, code_quality, se
 
 # Metrics dashboard
 /tech-debt metrics --format html
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Output Format

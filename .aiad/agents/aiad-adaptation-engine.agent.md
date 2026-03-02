@@ -69,6 +69,11 @@ Agent References:
   - "192 agents"
   - "Prismatic-specific agents"
   replacement: Generic agent count or omit
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 **Detection Algorithm**:

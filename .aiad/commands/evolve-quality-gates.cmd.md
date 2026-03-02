@@ -32,6 +32,11 @@ command-spec:
   agents:
     primary: "quality-gate-evolutionary-specialist"
     support: ["static-analysis-enhancer", "warning-elimination-coordinator"]
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Purpose

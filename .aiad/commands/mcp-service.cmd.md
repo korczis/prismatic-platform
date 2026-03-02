@@ -39,6 +39,11 @@ examples:
   - /mcp-service start
   - /mcp-service health
   - /mcp-service logs 50
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Overview

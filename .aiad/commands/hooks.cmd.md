@@ -35,6 +35,11 @@ installed by default in .git/hooks/
 
 # Uninstall all hooks
 /hooks uninstall
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Implementation Details

@@ -18,6 +18,11 @@ the Prismatic Platform.
 
 ```bash
 /gitlab-mr create --title="Feature: Add GraphQL API" --template=feature
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 Creates a new merge request with comprehensive description using specified template.

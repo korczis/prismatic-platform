@@ -25,6 +25,11 @@ Performance profiling command for identifying system bottlenecks and optimizatio
 
 ```bash
 /performance-profile
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 5-minute performance profile

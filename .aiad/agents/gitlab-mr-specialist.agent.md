@@ -51,6 +51,11 @@ merging strategies. Ensures all MRs meet platform quality standards before mergi
 
 ```bash
 /gitlab-mr-specialist create --title="Feature: Add GraphQL API" --template=feature
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### Review MR Quality

@@ -40,6 +40,11 @@ examples:
     description: List available local models
   - command: /local-llm switch local_only
     description: Switch to local-only profile
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Usage

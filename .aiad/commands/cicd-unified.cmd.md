@@ -67,6 +67,11 @@ command-spec:
     - .githooks/pre-push
     - .gitlab-ci.yml
     - .github/workflows/ci.yml
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Canonical Workflow Architecture

@@ -66,6 +66,11 @@ quality_gates:
   - "compilation_success"
   - "test_pass"
   - "zero_regression"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ---

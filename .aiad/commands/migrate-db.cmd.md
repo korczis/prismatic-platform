@@ -27,6 +27,11 @@ Safe database migration command with validation and rollback capabilities.
 
 ```bash
 /migrate-db
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 Run pending migrations

@@ -29,6 +29,11 @@ The /integrate command provides integration strategy development and implementat
 
 ```bash
 /integrate legacy-system new-api
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 Legacy to modern API integration

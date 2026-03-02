@@ -9,6 +9,11 @@
 ```bash
 # Perform registry synchronization
 /registry-sync
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### Check Status Only

@@ -93,6 +93,11 @@ Based on Miller's Law:
 
 ## Output Files
 
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 benchmarks/osint/
 ├── *_benchmark.html          # Interactive HTML

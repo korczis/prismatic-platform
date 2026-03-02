@@ -27,6 +27,11 @@ Production deployment command with enhanced safety checks and monitoring.
 
 ```bash
 /deploy-production v2.1.0
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 Deploy version to production with auto-rollback

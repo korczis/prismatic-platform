@@ -59,6 +59,11 @@ Generate a STRIPS-style plan from initial state to goal state.
     "max_steps": "integer (optional, default: 100)"
   }
 }
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 **Output Schema**:

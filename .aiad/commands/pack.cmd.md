@@ -132,6 +132,11 @@ command-spec:
       - "pack.full"
       - "pack.status"
       - "pack.estimate"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Usage Examples

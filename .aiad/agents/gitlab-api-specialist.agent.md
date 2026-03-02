@@ -58,6 +58,11 @@ management. Enables deep integration between platform and GitLab services.
 
 ```bash
 /gitlab-api-specialist query --resource=project --fields=name,description,stats
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### Create Issue Programmatically

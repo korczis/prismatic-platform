@@ -30,6 +30,11 @@ prevent cascading failures - Extract learned patterns for cross-platform intelli
 # - mutation_strategies: Current parameter evolution state
 # - crossover_results: Optimal parameter combinations
 # - selection_pressure: Performance-driven config updates
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### 2. RouterV2 Genetic Data Access

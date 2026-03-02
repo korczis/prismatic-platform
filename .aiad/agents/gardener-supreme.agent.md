@@ -23,6 +23,11 @@ added.
 
 The garden automatically discovers and indexes all submodule repositories:
 
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 garden/
 ├── TIER 1: PRODUCTION READY

@@ -18,6 +18,11 @@ Agent: cicd-coordinator
 Mission: "Validate code against CI requirements before push"
 Scope: "compilation, credo, format, static-analysis"
 Output: "pass/fail with actionable guidance"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### Diagnostic Usage - Tooling Health

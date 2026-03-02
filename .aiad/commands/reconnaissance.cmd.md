@@ -34,6 +34,11 @@ workflow integration
 
 # Generate AI-enhanced TODOs for critical issues
 /reconnaissance --inject-todos --priority critical
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Original Documentation

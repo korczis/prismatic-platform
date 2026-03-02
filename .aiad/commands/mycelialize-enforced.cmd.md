@@ -46,6 +46,11 @@ command-spec:
       - calculate_qdp_delta
       - enforce_reduction_requirement
       - record_pattern_success
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Enforcement Protocol

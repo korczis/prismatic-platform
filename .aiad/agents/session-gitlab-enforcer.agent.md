@@ -78,6 +78,11 @@ def add_progress_comment(issue_id, action, progress) do
 
   add_gitlab_comment(issue_id, comment)
 end
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### 🎯 **Session Detection Integration**

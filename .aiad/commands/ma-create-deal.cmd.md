@@ -12,6 +12,11 @@ Create new M&A deal with all required parameters:
 
 ```bash
 /ma-create-deal --target "TechCorp Inc" --value 150000000 --rationale "Technology acquisition for AI capabilities + market expansion into APAC" --timeline 120
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 Create deal with minimal parameters (value TBD):

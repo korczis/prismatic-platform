@@ -117,6 +117,11 @@ agent-spec:
         type: "boolean"
         default: false
         description: "Enable innovative pattern cultivation"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Algorithm Framework

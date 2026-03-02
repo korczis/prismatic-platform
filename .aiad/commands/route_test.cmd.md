@@ -13,6 +13,11 @@ command-spec:
   last_updated: "2025-11-27"
   status: "ACTIVE"
   mycelial_propagation: true
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Purpose

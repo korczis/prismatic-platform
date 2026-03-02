@@ -192,6 +192,11 @@ command-spec:
         tests: 20
       - name: "Performance Regression"
         tests: 2
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Usage Examples

@@ -24,6 +24,11 @@ git submodule status garden/
 git submodule foreach 'git fetch origin && git log HEAD..origin/main --oneline'
 
 # Report health status
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### 2. Automated Sync

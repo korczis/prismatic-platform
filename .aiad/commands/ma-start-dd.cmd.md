@@ -12,6 +12,11 @@ Start comprehensive due diligence with all workstreams:
 
 ```bash
 /ma-start-dd --deal-id deal_ma_2025_001
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 Start due diligence with specific workstreams:

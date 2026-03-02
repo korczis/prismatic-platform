@@ -41,6 +41,11 @@ strategies
 
 # Find best implementation
 /pattern-scout best "state_machine"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Search Patterns

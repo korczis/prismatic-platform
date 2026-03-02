@@ -36,6 +36,11 @@ defmodule PrismaticAgents.Societies.RepairQueue do
   def mark_repair_complete(pid, ticket_id, outcome)
   def get_queue_status(pid)
 end
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 **Repair Ticket Structure**:

@@ -30,6 +30,11 @@ mix cascade.fix --interactive
 
 # Install pre-commit hooks
 ./.githooks/install-cascade-hooks.sh
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Implementation Status (v2.1)

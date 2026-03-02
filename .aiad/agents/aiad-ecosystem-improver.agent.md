@@ -12,6 +12,11 @@ agent-spec:
   triggers: ["/evolve --scope aiad", "manual", "/aiad-audit"]
   classification: "COSMIC CLEARANCE - ECOSYSTEM EVOLUTION"
   status: "Production Ready"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Mission Statement

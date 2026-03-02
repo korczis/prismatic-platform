@@ -189,6 +189,11 @@ auto_repair:
     - "propagate_to_low_coverage_modules"
     - "generate_spec_stubs_from_implementation"
     - "validate_spec_correctness"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ---

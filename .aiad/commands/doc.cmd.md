@@ -37,6 +37,11 @@ command-spec:
     migrated_at: "2025-11-13T20:33:02.086090Z"
     migration_tool: "strategic-command-migrator"
     aiad_version: "1.0.0"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Agent Association

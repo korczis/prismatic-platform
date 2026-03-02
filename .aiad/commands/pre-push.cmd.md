@@ -32,6 +32,11 @@ CI failures on push
 
 # Install hooks and run check
 /pre-push --install-hooks
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Implementation Details

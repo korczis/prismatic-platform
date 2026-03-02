@@ -25,6 +25,11 @@ deliverables
 
 ```bash
 /fix "ETS adapter timeout on large queries with 10K+ records"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Original Documentation

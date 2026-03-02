@@ -31,6 +31,11 @@ command-spec:
       type: "string"
       required: false
       description: "Additional options for the operation"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Purpose

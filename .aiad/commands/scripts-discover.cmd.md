@@ -62,6 +62,11 @@ command-spec:
     success_rate: 98%        # up from 85%
     parameter_accuracy: 95%  # intelligent completion
     safety_validation: 100%  # pre-execution checks
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Core Mission

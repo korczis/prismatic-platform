@@ -94,6 +94,11 @@ command-spec:
     routing_precision: 0.98     # 98% routing precision
     quality_compliance: 0.85    # 85+ average quality score
     setup_time: 300             # <5 minutes setup (seconds)
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ---

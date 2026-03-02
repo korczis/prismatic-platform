@@ -25,6 +25,11 @@ deliverables
 
 ```bash
 /explain "How does the trait system work?"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Original Documentation

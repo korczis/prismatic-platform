@@ -30,6 +30,11 @@ metadata:
   author: "Prismatic Platform AIAD Team"
   tags: ["generation", "adaptation", "customization"]
   authority_level: "specialist"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Purpose

@@ -25,6 +25,11 @@ deliverables
 
 ```bash
 /brainstorm "How should we architect multi-tenant data isolation in Prismatic Storage?"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Original Documentation

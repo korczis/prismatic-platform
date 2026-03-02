@@ -37,6 +37,11 @@ Rust: Cargo.toml, src/main.rs, src/lib.rs
 Go: go.mod, main.go, cmd/, pkg/
 Ruby: Gemfile, lib/, app/
 Java: pom.xml, build.gradle, src/main/java/
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 **Framework Detection**:

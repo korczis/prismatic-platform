@@ -68,6 +68,11 @@ command-spec:
     - "Mutation log with biological metaphors"
     - "Survival/elimination decisions"
     - "Ecosystem health assessment"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ---

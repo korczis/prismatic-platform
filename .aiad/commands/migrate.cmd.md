@@ -31,6 +31,11 @@ The /migrate command provides data and system migration planning and execution o
 
 ```bash
 /migrate mysql-legacy postgresql
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 Database migration planning

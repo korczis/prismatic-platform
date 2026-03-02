@@ -97,6 +97,11 @@ command-spec:
     aiad_version: "2.0.0"
     evolution_framework: "prismatic.evolution"
     evolution_mechanism: "Prismatic.Evolution.Mechanisms.Mendelian"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Overview

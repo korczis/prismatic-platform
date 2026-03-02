@@ -39,6 +39,11 @@ mix credo --strict --format=json | jq '.issues | length'
 
 # Calculate total QDP
 total_todos × 2 + violations × 1.5 = Total QDP
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### Phase 2: Adaptive Scaling Application

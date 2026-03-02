@@ -65,6 +65,11 @@ distribution to execution teams
 
 ### Operation Order Format
 
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 ═══ OPERATION ORDER ═══
 CLASSIFICATION: SECRET

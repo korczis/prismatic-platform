@@ -33,6 +33,11 @@ command-spec:
       default: "warning"
       values: ["error", "warning", "info"]
       description: "Minimum severity level to report"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Usage Examples

@@ -25,6 +25,11 @@ deliverables
 
 ```bash
 /osint-engines "target-domain.com" comprehensive intelligence-gathering
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ```bash

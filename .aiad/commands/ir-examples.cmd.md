@@ -38,6 +38,11 @@ command-spec:
       type: "string"
       required: false
       description: "Output path for generated example"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Usage Examples

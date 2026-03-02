@@ -26,6 +26,11 @@ Execute logical queries to find solutions:
 
 # Complex query
 /prolog query "grandparent(?X, ?Y)"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### Knowledge Management

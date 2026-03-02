@@ -50,6 +50,11 @@ Execute a logical query against a knowledge base.
     "timeout": "integer (ms, optional, default: 5000)"
   }
 }
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 **Output Schema**:

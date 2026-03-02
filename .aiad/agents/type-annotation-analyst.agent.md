@@ -121,6 +121,11 @@ auto_repair:
     - "generate_spec_stubs"
     - "detect_missing_types"
     - "suggest_type_definitions"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ---

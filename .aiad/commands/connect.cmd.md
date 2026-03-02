@@ -47,6 +47,11 @@ coordination via MCP protocol - Blackboard-based shared state management - Role-
 
 # Sync state with all instances
 /connect sync
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Coordination Architecture

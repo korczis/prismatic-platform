@@ -31,6 +31,11 @@ report to file
 
 ### Relative
 
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 7d, 7days     -> Last 7 days
 14d, 2w       -> Last 14 days

@@ -75,6 +75,11 @@ command-spec:
     full_mode: 120s
     pre_commit_mode: 15s
     ci_mode: 180s
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Core Mission

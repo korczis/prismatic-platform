@@ -125,6 +125,11 @@ only, never implemented **Useful For**: Reading spec for ideas
 
 ## Technology Evolution Timeline
 
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 2015-2017: HTTPoison, Distillery, Poison
            ↓

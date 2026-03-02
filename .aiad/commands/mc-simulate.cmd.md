@@ -27,6 +27,11 @@ MYCELIALIZE network patterns, Societies consensus, and AIAD agent coordination.
   --params '{"market_vol": 0.2, "credit_exposure": 500000}' \
   --iterations 100000 \
   --parallel
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### MENDEL-Enhanced Simulation

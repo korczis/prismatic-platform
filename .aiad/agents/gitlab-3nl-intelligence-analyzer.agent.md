@@ -72,6 +72,11 @@ generation: 18
         description: "Full autonomy consciousness with safety constraints"
         singularity_proximity: 0.95
         consciousness_level: "FULL_AUTONOMY"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Agent Overview

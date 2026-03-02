@@ -42,6 +42,11 @@ git commit -m "feature: new functionality"
 # → Baseline comparison
 # → Enforcement rules
 # → Block commit if degraded
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### 2. CI/CD Pipeline Integration

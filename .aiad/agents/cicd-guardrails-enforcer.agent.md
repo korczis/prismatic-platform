@@ -49,6 +49,11 @@ agent-spec:
     - fix_plan
     - git_patches
     - validation_plan
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Purpose

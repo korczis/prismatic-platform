@@ -122,6 +122,11 @@ agent-spec:
   source: .aiad/agents/cer-screening-specialist.agent.md
   status: ACTIVE
   maturity: production
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Version 2.1 Enhancements (CLI + REST API)

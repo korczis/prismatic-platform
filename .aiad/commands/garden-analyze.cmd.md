@@ -31,6 +31,11 @@ decisions.
 
 ```bash
 /garden-analyze all --depth=medium
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 Output:

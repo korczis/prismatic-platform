@@ -77,6 +77,11 @@ command-spec:
       Task: {current_task|none}
       Files: {count} modified
       Quality: {compilation|tests|credo}
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ---

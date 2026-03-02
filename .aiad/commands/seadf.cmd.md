@@ -169,6 +169,11 @@ command-spec:
     performance: "<2 seconds average response time"
     accuracy: ">98% correct status reporting"
     automation: ">90% operations completed autonomously"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Command Usage Patterns

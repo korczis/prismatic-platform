@@ -40,6 +40,11 @@ detection_flow:
     - alert on harmful patterns
     - crystallize into templates
     - propagate to network
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Amplification Protocol

@@ -28,6 +28,11 @@ deliverables
 
 ```bash
 /orchestrate "Implement complete OSINT investigation platform with unified storage, real-time analytics dashboard, and multi-engine intelligence gathering"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Original Documentation

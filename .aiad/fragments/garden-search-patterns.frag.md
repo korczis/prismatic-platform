@@ -16,6 +16,11 @@ Common search patterns for exploring garden repositories efficiently.
 /garden-search "def handle_cast" --type=ex
 /garden-search "def handle_info" --type=ex
 /garden-search "GenServer.call" --type=ex
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### Phoenix

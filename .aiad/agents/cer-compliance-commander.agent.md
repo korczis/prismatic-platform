@@ -49,6 +49,11 @@ agent-spec:
     - cer_annual_report
     - nis2_incident_report
     - legal_economic_risk_profile
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Purpose

@@ -214,3 +214,9 @@ sd 'prismatic-prod\.fly\.dev' 'System.get_env("FLY_APP_NAME", "localhost") <> ".
 ---
 
 *This policy ensures platform flexibility, security, and maintainability by eliminating hardcoded production dependencies.*
+```yaml
+enforcement:
+  doctrine: "no-mercy-no-doubts"
+  version: "2.0.0"
+  compliance: mandatory
+```

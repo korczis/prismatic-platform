@@ -45,6 +45,11 @@ livebook
 
 # Create new livebook from template
 /livebook create my-investigation --template osint
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Tactical Livebook Library

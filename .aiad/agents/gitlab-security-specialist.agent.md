@@ -50,6 +50,11 @@ and security policy enforcement. Ensures platform security throughout the develo
 
 ```bash
 /gitlab-security-specialist scan --type=dependency,secret,container
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### Analyze Vulnerabilities

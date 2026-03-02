@@ -89,6 +89,11 @@ command-spec:
     benchmark_files: 34
     categories: 8
     naming_convention: "app_name/ModuleName.function/variant"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Usage Examples

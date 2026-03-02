@@ -17,6 +17,11 @@ Agent: context-preservation-specialist
 Trigger: "auto" (every 30 minutes + phase completion)
 Format: "forensic" (complete audit trail)
 Coordination: "enabled" (cross-agent synchronization)
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### Integration Usage - Agent Handoff

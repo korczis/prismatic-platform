@@ -34,6 +34,11 @@ Medium |
 
 ```bash
 /garden-extract --list
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 Output:

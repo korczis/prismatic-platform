@@ -190,3 +190,9 @@ If executive transformation fails after 30 days:
 
 **ENFORCEMENT AUTHORITY**: ARCHER SUPREME COSMIC CLEARANCE
 **NO MERCY. NO DOUBTS. NO EXCEPTIONS.**
+```yaml
+enforcement:
+  doctrine: "no-mercy-no-doubts"
+  version: "2.0.0"
+  compliance: mandatory
+```

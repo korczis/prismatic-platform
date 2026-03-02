@@ -97,6 +97,11 @@ command-spec:
     mcp: "chatgpt:consultation:start"
     agent: "chatgpt-consultation-coordinator"
     gitlab: "Prismatic.Issues.ChatGPTGitLabBridge"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Usage Patterns

@@ -22,6 +22,11 @@ Quality-first sequencing, phase dependency enforcement, real-time progress track
 
 # Parallel deployment for simple tasks
 /orchestrate "documentation update" --sequence parallel --gates false
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Wave 3 Success Pattern Integration

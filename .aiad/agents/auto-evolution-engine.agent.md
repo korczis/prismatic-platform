@@ -146,6 +146,11 @@ usage_examples:
 
   - command: "/auto --scope=global --mode=evolve --tests=full"
     description: "Platform-wide evolution with comprehensive testing"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Algorithm Framework

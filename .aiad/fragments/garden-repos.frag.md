@@ -345,6 +345,11 @@ garden_repositories:
     path: garden/prismatic-platform-aiad
     status: reference
     description: AIAD Standard Reference Link
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Quick Reference by Category

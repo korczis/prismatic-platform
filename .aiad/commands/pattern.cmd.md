@@ -15,6 +15,11 @@ developers. It enables quick pattern discovery, template retrieval, and componen
 
 ```bash
 /pattern [action] [query]
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Actions

@@ -46,6 +46,11 @@ agent-spec:
     - chatgpt-consultation-coordinator
     - code-quality-specialist
     - architecture-assessment-specialist
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Mission

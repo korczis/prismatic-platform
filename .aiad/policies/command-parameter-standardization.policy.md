@@ -38,6 +38,11 @@ command_parameter_mapping:
           "self-evolve": "evolve"
           "meta-analyze": "analyze"
           "recursive": "recursively_evolve"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### Phase 2: Standard Parameter Implementation

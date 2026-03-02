@@ -17,6 +17,11 @@ Manage GitLab CI/CD pipelines, quality gates, and deployment workflows for the P
 
 ```bash
 /gitlab-ci analyze
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 Analyzes current `.gitlab-ci.yml` configuration, identifies bottlenecks, suggests optimizations.

@@ -36,6 +36,11 @@ command-spec:
     source: "Operation Type Inference Fix learnings (Bravo Squad)"
     aiad_version: "1.0.0"
     created_at: "2025-11-24"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Agent Association

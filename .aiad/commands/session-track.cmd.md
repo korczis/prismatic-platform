@@ -56,6 +56,11 @@ command-spec:
       description: "Emergency recovery for tracking failures"
     - command: "/session-track validate"
       description: "Validate tracking integrity"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Usage Examples

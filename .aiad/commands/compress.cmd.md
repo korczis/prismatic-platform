@@ -39,6 +39,11 @@ balanced | | **heavy** | 10:1 | ~85% | Aggressive reduction, key concepts | | **
 
 ```bash
 /compress apps/prismatic/README.md
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### Example 2: Aggressive compression of session context

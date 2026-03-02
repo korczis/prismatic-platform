@@ -78,6 +78,11 @@ evaluate_technology_choices(%{
     :automated_ci_cd
   ]
 })
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### Architecture Assessment

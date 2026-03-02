@@ -32,6 +32,11 @@ Mode**: Preview changes before applying - **Interactive Mode**: Guided setup wit
 
 ```bash
 /inject /Users/korczis/dev/verzuz-be
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 Automatically detects language (Node.js), framework (Express), and injects appropriate components.

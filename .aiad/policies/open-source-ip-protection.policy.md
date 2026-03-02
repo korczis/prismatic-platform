@@ -52,6 +52,11 @@ AK[A-Z0-9]{18}                         # AWS Access Key ID
 
 # Private Keys
 -----BEGIN\s+(RSA\s+)?PRIVATE\s+KEY-----
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ### 2. Internal Infrastructure Patterns

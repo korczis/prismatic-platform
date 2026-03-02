@@ -58,6 +58,11 @@ command-spec:
       description: "Force sync even with warnings"
 
   agent: "gitlab-auto-sync-orchestrator"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Command Actions

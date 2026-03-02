@@ -26,6 +26,11 @@ command-spec:
       - session-context-coordinator
       - git-integration-specialist
       - quality-enforcement-commander
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Enhanced Capabilities (v2.0.0)

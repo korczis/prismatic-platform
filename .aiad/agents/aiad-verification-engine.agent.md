@@ -23,6 +23,11 @@ quality_gates:
   - all_8_checks_pass
   - health_score_100
   - sub_1s_verification
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Overview

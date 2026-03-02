@@ -25,6 +25,11 @@ health_calculation:
     healthy: ">0.9"
     warning: "0.7-0.9"
     critical: "<0.7"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Optimization Strategies

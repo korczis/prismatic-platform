@@ -133,6 +133,11 @@ mycelial_intelligence:
   collective_participation: true
   emergence_sensitivity: 0.85
 
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Purpose

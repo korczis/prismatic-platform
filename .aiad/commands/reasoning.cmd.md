@@ -20,6 +20,11 @@ This command invokes the **reasoning-coordinator** agent (L2), which orchestrate
 
 ## Command Workflow
 
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 USER INPUT (Problem/Claim)
     |

@@ -29,6 +29,11 @@ agent-spec:
     - documentation-validation-commander
     - knowledge-propagation-specialist
     - mission-debrief-coordinator
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
 ```
 
 ## Mission Profile
