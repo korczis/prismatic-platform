@@ -2,7 +2,7 @@
 
 **Version**: 8.0.0 (GENERATION 19 ECOSYSTEM EXPANSION)
 **Last Updated**: 2026-02-21
-**Platform Statistics**: 530 AIAD agents | 219 AIAD commands | 115 apps | ~2.8M LOC | Quality 100/100 (PERFECT) | Gen 19 Ecosystem Expansion (0.9995 fitness) | 4 OSS packages | 13-layer Trinity Gate | 127 OSINT tools (Self-Registering)
+**Platform Statistics**: 535 AIAD agents | 219 AIAD commands | 135 apps | ~2.8M LOC | Quality 100/100 (PERFECT) | Gen 19 Ecosystem Expansion (0.9995 fitness) | 4 OSS packages | 13-layer Trinity Gate | 127 OSINT tools (Self-Registering)
 **Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
 **Archive**: Previous versions in `.claude/archive/`
 
@@ -20,7 +20,7 @@
 ## Platform Achievements (February 2026)
 
 **Ecosystem**: Gen 19 deployed - 4 OSS packages (SDK, Plugin Kit, Security, UI), developer portal, dual-track positioning
-**Evolution**: Gen 1→19, 0.9995 apex fitness, 532 agents, 13-layer Trinity Gate, 127 OSINT tools via Self-Registering UI
+**Evolution**: Gen 1→19, 0.9995 apex fitness, 535 agents, 13-layer Trinity Gate, 127 OSINT tools via Self-Registering UI
 **Quality**: 100/100 score (PERFECT), 905 QDP eliminated, CASCADE patterns, Memory Safety Fixed, IP Leakage Prevention (4-phase)
 **Performance**: O(1) pattern detection (90-250x speedup), Git tree optimization (~100x faster), AST-indexed semantic search
 **Infrastructure**: NO MERCY MODE (100% coverage, 11-phase pre-commit), API gateway (OpenApiSpex, port 4004), PrismaticSupervisor
@@ -587,12 +587,12 @@ export GITLAB_PROJECT_ID="korczis/prismatic-platform"
 ### 2. Agent Usage
 
 **Supreme**: `/orchestrate` (10x efficiency), `/archer-supreme`, `/supreme-coordinator`
-**Specialists**: 531 AIAD agents across 16 domains ([AGENT_REGISTRY.md](.claude/AGENT_REGISTRY.md))
+**Specialists**: 535 AIAD agents across 16 domains ([AGENT_REGISTRY.md](.claude/AGENT_REGISTRY.md))
 
 ### 2.5 AIAD Standard Integration
 
 **Components**: Agents, Commands, Pipelines, Policies, Adapters
-**Coverage**: 531 agents (100%), 214 commands (100%), 101 workflows
+**Coverage**: 535 agents (100%), 219 commands (100%), 101 workflows
 **Auto-indexing**: `./.aiad/bin/aiad index`
 
 ### 2.6 MCP Auto-Loading
@@ -648,14 +648,40 @@ mix git_trees --format=json # JSON output
 **Enforcement**: All agents MUST use `mix git_trees` or `./scripts/git-trees.sh`
 **Docs**: `mix git_trees --help` | `./scripts/git-trees.sh help`
 
-### 4. Zero-Warning + Credo + Static Analysis
+### 4. Unified Credo+NMND Enforcement + Static Analysis
+
+**Status**: Production Ready | **Authority**: COSMIC CLEARANCE | **Integration**: Phase 12 Git Hooks + CI/CD
+
+The platform uses a unified Credo+NMND enforcement system that integrates NO MERCY, NO DOUBTS quality checks directly into the standard Credo workflow for seamless development experience.
 
 ```bash
 mix compile --warnings-as-errors --force  # ZERO warnings
-mix credo --strict                         # ALL checks
-mix quality.gates                          # Static analysis
+mix credo --strict                         # Unified Credo+NMND checks
+mix quality.gates                          # Additional static analysis
 mix test --cover                           # 100% coverage
 ```
+
+**NMND-Specific Checks** (Integrated into Credo):
+```bash
+# Quick NMND enforcement (git hooks)
+mix credo --strict --only EnumRandomInProduction,RandInProduction,IoPutsInProduction,ModuleNaming
+
+# Full analysis with JSON output (CI/CD)
+NO_COLOR=1 mix credo --strict --format json
+
+# CI/CD enforcement script
+.gitlab-ci/scripts/credo-nmnd-enforcement.sh enforce
+```
+
+**NMND Violation Types**:
+- **EnumRandomInProduction**: Detects `Enum.random/1` → Use hash-based deterministic selection
+- **RandInProduction**: Detects `:rand.uniform/1` → Use seeded generator or deterministic logic
+- **IoPutsInProduction**: Detects `IO.puts/1` → Remove debug prints from production code
+- **ModuleNaming**: Enforces domain-specific naming → Rename using business terminology
+
+**Architecture**: 4 custom Credo checks integrated into `.credo.exs` with optimized AST caching, telemetry integration, and performance-optimized execution (~30s for NMND-only, ~98s for full analysis).
+
+**Documentation**: [Migration Guide](.claude/docs/CREDO-NMND-MIGRATION-GUIDE.md) | [Architecture](.claude/docs/CREDO-NMND-ARCHITECTURE.md) | [Operations](.claude/docs/CREDO-NMND-OPERATIONS.md) | [Integration Summary](.claude/docs/CREDO-NMND-INTEGRATION-SUMMARY.md)
 
 ### 4.5 Page Load Performance Standard (P0 - ABSOLUTE)
 
@@ -990,7 +1016,7 @@ mix seadf heal quality_guardian
 ## Current Platform State
 
 **Quality**: 100/100 | 13/13 domains | 0 warnings | 0 debt | Trinity COMPLIANT
-**Codebase**: 115 umbrella apps | 530 agents | 214 commands | ~2.8M LOC | 48,124 total files
+**Codebase**: 135 umbrella apps | 535 agents | 219 commands | ~2.8M LOC | 43,998 total files
 **Evolution**: Gen 19 Ecosystem Expansion | 0.9995 fitness | 13-layer Trinity Gate | 4 OSS packages
 
 ---

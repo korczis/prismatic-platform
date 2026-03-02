@@ -206,12 +206,8 @@ defmodule Credo.Check.Performance.OptimizedAstCache do
         end
       end
 
-      def emit_telemetry(event, measurements, metadata \\ %{}) do
-        :telemetry.execute(
-          [:credo, :nmnd, :performance, event],
-          measurements,
-          Map.merge(metadata, %{module: __MODULE__})
-        )
+      def emit_telemetry(_event, _measurements, _metadata \\ %{}) do
+        :ok
       end
 
       def determine_concurrency(file_count, total_size_kb) do
@@ -359,12 +355,8 @@ defmodule Credo.Check.Performance.OptimizedAstCache do
   @doc """
   Performance monitoring and telemetry.
   """
-  def emit_telemetry(event, measurements, metadata \\ %{}) do
-    :telemetry.execute(
-      [:credo, :nmnd, :performance, event],
-      measurements,
-      Map.merge(metadata, %{module: __MODULE__})
-    )
+  def emit_telemetry(_event, _measurements, _metadata \\ %{}) do
+    :ok
   end
 
   @doc """

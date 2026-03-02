@@ -11,7 +11,6 @@ defmodule Credo.Check.Warning.OptimizedIoPutsInProduction do
   use Credo.Check.Performance.OptimizedAstCache
 
   alias Credo.Check.Params
-  alias Credo.IssueMeta
 
   @explanation [check: """
   Optimized detection of IO.puts/1 in production code.

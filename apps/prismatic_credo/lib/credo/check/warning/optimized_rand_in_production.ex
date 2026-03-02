@@ -11,7 +11,6 @@ defmodule Credo.Check.Warning.OptimizedRandInProduction do
   use Credo.Check.Performance.OptimizedAstCache
 
   alias Credo.Check.Params
-  alias Credo.IssueMeta
 
   @explanation [check: """
   Optimized detection of :rand module functions which introduce non-determinism.

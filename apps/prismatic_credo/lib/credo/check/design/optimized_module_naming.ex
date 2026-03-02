@@ -11,7 +11,6 @@ defmodule Credo.Check.Design.OptimizedModuleNaming do
   use Credo.Check.Performance.OptimizedAstCache
 
   alias Credo.Check.Params
-  alias Credo.IssueMeta
 
   @explanation [check: """
   Optimized detection of module names with anti-pattern suffixes.

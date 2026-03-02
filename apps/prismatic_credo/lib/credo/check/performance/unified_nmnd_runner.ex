@@ -62,37 +62,6 @@ defmodule Credo.Check.Performance.UnifiedNmndRunner do
     patterns: [:enum_random, :rand_functions, :io_puts, :module_naming]
   ]
 
-  # Pre-compiled patterns for maximum performance
-  @nmnd_patterns [
-    # Enum.random patterns
-    enum_random: %{
-      pattern: {{:., :meta, [{:__aliases__, :_, [:Enum]}, :random]}, :_, :_},
-      message: "Enum.random introduces non-determinism. Use hash-based selection or seeded generators.",
-      trigger: "Enum.random"
-    },
-
-    # :rand function patterns
-    rand_functions: %{
-      pattern: {{:., :meta, [:rand, :function]}, :_, :_},
-      message: ":rand functions introduce non-determinism. Use :crypto for security or seeded generators.",
-      trigger: ":rand"
-    },
-
-    # IO.puts patterns
-    io_puts: %{
-      pattern: {{:., :meta, [{:__aliases__, :_, [:IO]}, :puts]}, :_, :_},
-      message: "IO.puts is debugging output that should not remain in production. Use Logger or telemetry.",
-      trigger: "IO.puts"
-    },
-
-    # Module naming patterns
-    module_naming: %{
-      pattern: {:defmodule, :meta, [{:__aliases__, :_, :module_parts} | :_]},
-      message: "Module name ends with anti-pattern suffix. Use domain-specific names.",
-      trigger: "anti-pattern"
-    }
-  ]
-
   @doc false
   @impl true
   def run(source_file, params \\ []) do

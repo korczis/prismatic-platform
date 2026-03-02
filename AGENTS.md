@@ -2,10 +2,10 @@
 
 **Agent System Statistics** (Verified 2026-02-19):
 
-- **Total AIAD Agents**: 531 agent definitions across 16 specialized domains
+- **Total AIAD Agents**: 535 agent definitions across 16 specialized domains
 - **Runtime Agents**: 561 (includes dynamically registered agents)
 - **Color-Team Security Agents**: 20 agents across 6 color teams (Gray: 3, Red: 4, Blue: 4, Purple: 4, White: 3, Black: 2)
-- **AIAD Commands**: 214 command definitions (217 including runtime)
+- **AIAD Commands**: 219 command definitions (222 including runtime)
 - **Agent Storage**: Canonical location `.aiad/agents/*.agent.md` with symlinks in `.claude/agents/` for backward compatibility
 - **Generation**: 18 (Full Autonomy + Mathematical Safety Proofs)
 - **Apex Fitness**: 0.999 (highest evolutionary achievement)
@@ -374,7 +374,7 @@ All enforcement modules use OTP GenServer patterns with ETS persistence, telemet
 
 - **[← Platform Overview](CLAUDE.md)** - Complete platform documentation
 - **[← Repository Setup](README.md)** - Development environment and quick start
-- **[Complete Agent Registry](.claude/AGENT_REGISTRY.md)** - All 531 agents with detailed specifications
+- **[Complete Agent Registry](.claude/AGENT_REGISTRY.md)** - All 535 agents with detailed specifications
 - **[Command System](.claude/COMMAND_REGISTRY.md)** - 214 AIAD commands
 - **[Latest Operations](.claude/session-context/LATEST_SESSION.md)** - Current platform state
 

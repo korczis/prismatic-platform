@@ -22,7 +22,6 @@ defmodule Credo.Check.Warning.OptimizedEnumRandomInProduction do
   use Credo.Check.Performance.OptimizedAstCache
 
   alias Credo.Check.Params
-  alias Credo.IssueMeta
 
   @explanation [check: """
   Optimized detection of Enum.random/1 which introduces non-determinism.
