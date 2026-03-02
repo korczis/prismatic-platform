@@ -98,6 +98,7 @@ defmodule Prismatic.CLI.UI do
         color(:border) <> box(:d_vertical) <> color(:reset)
     )
 
+    IO.puts(
       color(:border) <> box(:d_bottom_left) <> line <> box(:d_bottom_right) <> color(:reset)
     )
 
@@ -172,6 +173,7 @@ defmodule Prismatic.CLI.UI do
     end)
 
     # Bottom border
+    IO.puts(
       color(:border) <>
         box(:bottom_left) <>
         String.duplicate(box(:horizontal), width) <>
@@ -218,11 +220,13 @@ defmodule Prismatic.CLI.UI do
         String.duplicate(box(:horizontal), width) <> box(:top_right) <> color(:reset)
     )
 
+    IO.puts(
       color <>
         box(:vertical) <>
         padding <> icon <> " " <> message <> padding <> box(:vertical) <> color(:reset)
     )
 
+    IO.puts(
       color <>
         box(:bottom_left) <>
         String.duplicate(box(:horizontal), width) <> box(:bottom_right) <> color(:reset)

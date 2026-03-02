@@ -390,9 +390,11 @@ defmodule Mix.Tasks.Cache.Smart do
       IO.puts("  Would free: #{format_size(cleaned_size)}")
     else
       if failed > 0 do
+        IO.puts(
           "  \e[33m#{successful} cleaned, #{failed} failed\e[0m - Freed #{format_size(cleaned_size)}"
         )
       else
+        IO.puts(
           "  \e[32m✅ #{successful} targets cleaned\e[0m - Freed #{format_size(cleaned_size)}"
         )
       end

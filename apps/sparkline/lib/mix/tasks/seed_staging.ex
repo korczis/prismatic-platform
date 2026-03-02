@@ -75,6 +75,7 @@ defmodule Mix.Tasks.SeedStaging do
 
     workspace =
       if existing_workspace do
+        IO.puts(
           "✓ Workspace already exists: #{existing_workspace.name} (#{existing_workspace.id})"
         )
 

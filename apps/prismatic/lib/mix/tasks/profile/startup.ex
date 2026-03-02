@@ -143,6 +143,7 @@ defmodule Mix.Tasks.Profile.Startup do
     IO.puts("FPROF SUMMARY (top #{top_n} by own time)")
     IO.puts(String.duplicate("-", 90))
 
+    IO.puts(
       String.pad_trailing("Function", 55) <>
         String.pad_leading("Own (ms)", 12) <>
         String.pad_leading("ACC (ms)", 12) <>
@@ -152,6 +153,7 @@ defmodule Mix.Tasks.Profile.Startup do
     IO.puts(String.duplicate("-", 90))
 
     Enum.each(summary, fn {func_name, own_ms, acc_ms, calls} ->
+      IO.puts(
         String.pad_trailing(truncate_string(func_name, 54), 55) <>
           String.pad_leading(format_ms(own_ms), 12) <>
           String.pad_leading(format_ms(acc_ms), 12) <>
@@ -303,6 +305,7 @@ defmodule Mix.Tasks.Profile.Startup do
     IO.puts("EPROF SUMMARY (top #{top_n} by time)")
     IO.puts(String.duplicate("-", 80))
 
+    IO.puts(
       String.pad_trailing("Function", 50) <>
         String.pad_leading("Time (ms)", 12) <>
         String.pad_leading("Calls", 10) <>
@@ -314,6 +317,7 @@ defmodule Mix.Tasks.Profile.Startup do
     Enum.each(summary, fn {func_name, time_us, calls} ->
       per_call = if calls > 0, do: Float.round(time_us / calls, 1), else: 0.0
 
+      IO.puts(
         String.pad_trailing(truncate_string(func_name, 49), 50) <>
           String.pad_leading(format_ms(time_us / 1000), 12) <>
           String.pad_leading(Integer.to_string(calls), 10) <>

@@ -482,8 +482,35 @@ defmodule PrismaticWeb.Components.UnifiedTable do
         {render_slot(@main)}
       </div>
       <%= if @sidebar != [] do %>
-        <div class="hidden lg:block space-y-4">
-          {render_slot(@sidebar)}
+        <!-- Mobile-First Collapsible Sidebar -->
+        <div class="space-y-4">
+          <!-- Mobile Toggle Button -->
+          <button
+            x-data="{ sidebarOpen: false }"
+            @click="sidebarOpen = !sidebarOpen"
+            class="lg:hidden w-full flex items-center justify-between px-4 py-3 bg-gray-800 hover:bg-gray-700 rounded-lg border border-gray-600 transition-colors"
+            type="button"
+          >
+            <span class="text-white font-medium">Filters & Navigation</span>
+            <svg class="w-5 h-5 text-gray-400 transition-transform" :class="{ 'transform rotate-180': sidebarOpen }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
+
+          <!-- Sidebar Content -->
+          <div
+            x-show="sidebarOpen || window.innerWidth >= 1024"
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0 transform -translate-y-2"
+            x-transition:enter-end="opacity-100 transform translate-y-0"
+            x-transition:leave="transition ease-in duration-150"
+            x-transition:leave-start="opacity-100 transform translate-y-0"
+            x-transition:leave-end="opacity-0 transform -translate-y-2"
+            class="space-y-4"
+            x-cloak
+          >
+            {render_slot(@sidebar)}
+          </div>
         </div>
       <% end %>
     </div>

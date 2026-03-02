@@ -480,6 +480,7 @@ defmodule AIAD.Bridge.ConflictResolver do
         else
           # Some conflicts remain unresolved
           if verbose do
+            IO.puts(
               "⚠️  Agent #{agent_id}: #{Enum.count(remaining_conflicts)} conflicts could not be auto-merged"
             )
           end

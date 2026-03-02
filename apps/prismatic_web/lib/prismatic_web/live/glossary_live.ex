@@ -90,6 +90,7 @@ defmodule PrismaticWeb.GlossaryLive do
       |> assign(:expanded_term, nil)
       |> assign(:db_empty, all_terms == [])
       |> assign(:per_page, @per_page)
+      |> assign(:mobile_sidebar_open, false)
 
     {:ok, socket}
   end
@@ -154,6 +155,23 @@ defmodule PrismaticWeb.GlossaryLive do
         clear_event="clear_filters"
       />
 
+      <%!-- Mobile Sidebar Toggle --%>
+      <div class="lg:hidden mb-4">
+        <button
+          phx-click="toggle_mobile_sidebar"
+          class="w-full px-4 py-2.5 flex items-center justify-between text-white bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/[0.05] transition-colors"
+        >
+          <div class="flex items-center gap-2">
+            <.icon name="hero-bars-3" class="w-4 h-4" />
+            <span class="text-sm font-medium">Filters &amp; Info</span>
+          </div>
+          <.icon
+            name={if @mobile_sidebar_open, do: "hero-chevron-up", else: "hero-chevron-down"}
+            class="w-4 h-4"
+          />
+        </button>
+      </div>
+
       <%!-- Main Content with Sidebar --%>
       <.unified_sidebar_layout>
         <:main>
@@ -198,8 +216,9 @@ defmodule PrismaticWeb.GlossaryLive do
         </:main>
 
         <:sidebar>
-          <%!-- Quick Links --%>
-          <.sidebar_card title="Quick Links" icon="hero-link">
+          <div class={["space-y-4", unless(@mobile_sidebar_open, do: "hidden lg:block")]}>
+            <%!-- Quick Links --%>
+            <.sidebar_card title="Quick Links" icon="hero-link">
             <div class="space-y-1">
               <UnifiedTable.sidebar_link navigate="/agents" icon="hero-user-group" label="Agent Registry" />
               <UnifiedTable.sidebar_link navigate="/labs" icon="hero-beaker" label="Labs" />
@@ -216,7 +235,6 @@ defmodule PrismaticWeb.GlossaryLive do
                   phx-click="filter_domain"
                   phx-value-domain={domain}
                   class={[
-                  IO.puts(
                     "w-full flex items-center justify-between px-2 py-1 text-xs rounded transition-colors",
                     if(@domain_filter == domain,
                       do: "bg-indigo-500/20 text-indigo-300",
@@ -244,7 +262,6 @@ defmodule PrismaticWeb.GlossaryLive do
                   phx-click="filter_complexity"
                   phx-value-complexity={level}
                   class={[
-                  IO.puts(
                     "w-full flex items-center justify-between px-2 py-1 text-xs rounded transition-colors",
                     if(@complexity_filter == level,
                       do: "bg-indigo-500/20 text-indigo-300",
@@ -297,6 +314,7 @@ defmodule PrismaticWeb.GlossaryLive do
               </a>
             </div>
           </.sidebar_card>
+          </div>
         </:sidebar>
       </.unified_sidebar_layout>
     </.unified_page_wrapper>
@@ -418,7 +436,7 @@ defmodule PrismaticWeb.GlossaryLive do
 
   defp grid_view(assigns) do
     ~H"""
-    <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
       <%= for term <- @terms do %>
         <div
           phx-click="toggle_expand"
@@ -517,11 +535,17 @@ defmodule PrismaticWeb.GlossaryLive do
     <div class="py-4 space-y-4">
       <%!-- Full Definition --%>
       <div>
-        <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Definition</h4>
-        <p class="text-sm text-gray-300 leading-relaxed">{@term.description}</p>
+        <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Definition</h4>
+        <div class="text-sm text-gray-300 leading-relaxed">
+          <%= if @term.rendered_content and @term.rendered_content != "" do %>
+            <%= @term.rendered_content %>
+          <% else %>
+            <p>{@term.description}</p>
+          <% end %>
+        </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <%!-- Domain --%>
         <div>
           <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Domain</h4>
@@ -858,6 +882,11 @@ defmodule PrismaticWeb.GlossaryLive do
     |> assign(:expanded_term, nil)
     |> recompute_terms()
     |> then(&{:noreply, &1})
+  end
+
+  def handle_event("toggle_mobile_sidebar", _params, socket) do
+    socket = update(socket, :mobile_sidebar_open, &(!&1))
+    {:noreply, socket}
   end
 
   # Catch-all for unhandled events

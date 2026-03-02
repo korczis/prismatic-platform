@@ -336,9 +336,7 @@ defmodule Mix.Tasks.Quality.Predict do
         IO.puts("    Target: #{DateTime.to_string(prediction.target_time)}")
 
         for interval <- prediction.confidence_intervals do
-          IO.puts(
-            "    #{Float.round(interval.confidence * 100, 0)}% CI: [#{interval.lower}, #{interval.upper}]"
-          )
+          IO.puts("    #{Float.round(interval.confidence * 100, 0)}% CI: [#{interval.lower}, #{interval.upper}]")
         end
 
         if length(prediction.recommendations) > 0 do

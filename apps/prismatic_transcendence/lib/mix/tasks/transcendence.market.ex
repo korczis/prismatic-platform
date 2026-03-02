@@ -318,6 +318,7 @@ defmodule Mix.Tasks.Transcendence.Market do
           IO.puts("\n💰 Customer Lifetime Value Predictions:")
 
           for {segment, ltv} <- models.lifetime_value_models do
+            IO.puts(
               "   • #{segment}: $#{:erlang.float_to_binary(ltv.lifetime_value, decimals: 0)}"
             )
 
@@ -662,26 +663,28 @@ defmodule Mix.Tasks.Transcendence.Market do
   ## Utility Functions
 
   defp output_result(result, opts) do
-    case Keyword.get(opts, :format) do
-      "json" ->
-        json_output = Jason.encode!(result, pretty: true)
+    try do
+      case Keyword.get(opts, :format) do
+        "json" ->
+          json_output = Jason.encode!(result, pretty: true)
 
-        case Keyword.get(opts, :output_file) do
-          nil ->
-            IO.puts("\n📄 JSON Output:")
-            IO.puts(json_output)
+          case Keyword.get(opts, :output_file) do
+            nil ->
+              IO.puts("\n📄 JSON Output:")
+              IO.puts(json_output)
 
-          file_path ->
-            File.write!(file_path, json_output)
-            IO.puts("✅ Output saved to: #{file_path}")
-        end
+            file_path ->
+              File.write!(file_path, json_output)
+              IO.puts("✅ Output saved to: #{file_path}")
+          end
 
-      _ ->
-        # Default output already handled in calling functions
-        :ok
+        _ ->
+          # Default output already handled in calling functions
+          :ok
+      end
+    rescue
+      e ->
+        IO.puts("❌ Output formatting failed: #{inspect(e)}")
     end
-  rescue
-    e ->
-      IO.puts("❌ Output formatting failed: #{inspect(e)}")
   end
 end

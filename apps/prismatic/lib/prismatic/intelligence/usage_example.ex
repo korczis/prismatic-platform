@@ -171,7 +171,7 @@ defmodule Prismatic.Intelligence.UsageExample do
     correlations
     |> Enum.take(5)
     |> Enum.each(fn corr ->
-        "  - Type: #{corr.correlation_type}, Score: #{Float.round(corr.correlation_score, 2)}"
+        IO.puts("  - Type: #{corr.correlation_type}, Score: #{Float.round(corr.correlation_score, 2)}"
       )
 
       if corr.temporal_proximity_hours do
@@ -224,7 +224,7 @@ defmodule Prismatic.Intelligence.UsageExample do
       |> Enum.take(3)
       |> Enum.with_index(1)
       |> Enum.each(fn {community, index} ->
-          "  #{index}. #{length(community.members)} entities, cohesion: #{Float.round(community.cohesion, 2)}"
+          IO.puts("  #{index}. #{length(community.members)} entities, cohesion: #{Float.round(community.cohesion, 2)}"
         )
       end)
     end

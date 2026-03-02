@@ -157,7 +157,7 @@ defmodule Mix.Tasks.Performance.Check do
         IO.puts("\n#{length(violations)} route(s) exceed budget:")
 
         Enum.each(violations, fn r ->
-            "  VIOLATION: #{r.path} - #{Float.round(r.server_render_ms, 1)}ms (budget: #{r.budget_ms}ms)"
+            IO.puts("  VIOLATION: #{r.path} - #{Float.round(r.server_render_ms, 1)}ms (budget: #{r.budget_ms}ms)"
           )
         end)
       end
@@ -166,7 +166,7 @@ defmodule Mix.Tasks.Performance.Check do
         IO.puts("\n#{length(regression_violations)} route(s) regressed:")
 
         Enum.each(regression_violations, fn {path, baseline_ms, current_ms, pct} ->
-            "  REGRESSION: #{path} - #{Float.round(current_ms, 1)}ms vs baseline #{Float.round(baseline_ms, 1)}ms (+#{Float.round(pct, 1)}%)"
+            IO.puts("  REGRESSION: #{path} - #{Float.round(current_ms, 1)}ms vs baseline #{Float.round(baseline_ms, 1)}ms (+#{Float.round(pct, 1)}%)"
           )
         end)
       end
