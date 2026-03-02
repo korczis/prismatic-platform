@@ -87,6 +87,12 @@ primary_region = 'fra'
   APM_ENABLED = 'true'
 
   # ==========================================================================
+  # Resource Limits (Match VM Configuration)
+  # ==========================================================================
+  MEMORY_LIMIT_MB = '8192'
+  MAX_MEMORY_MB = '8192'
+
+  # ==========================================================================
   # Performance Tuning (ARCHER SUPREME - Maximum Performance)
   # ==========================================================================
   # BEAM VM Scheduler Configuration

@@ -106,7 +106,14 @@
 
           # Security enforcement
           {Credo.Check.Security.NoVerifyProhibition, []},
-          {Credo.Check.Security.QualityBypassInCode, []}
+          {Credo.Check.Security.QualityBypassInCode, []},
+
+          # NMND-style production quality checks
+          {Credo.Check.Warning.EnumRandomInProduction, []},
+          {Credo.Check.Warning.RandInProduction, []},
+          {Credo.Check.Warning.IoPutsInProduction, []},
+          {Credo.Check.Warning.HardcodedLocalhost, []},
+          {Credo.Check.Design.ModuleNaming, []}
         ],
         disabled: []
       }
