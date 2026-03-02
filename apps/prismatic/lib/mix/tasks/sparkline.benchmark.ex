@@ -156,6 +156,7 @@ defmodule Mix.Tasks.Sparkline.Benchmark do
   end
 
   defp display_results(mode, stats, _iterations) do
+    IO.puts(
       "\n  " <>
         IO.ANSI.bright() <>
         "Results for #{String.upcase(to_string(mode))} mode:" <> IO.ANSI.reset()
@@ -176,6 +177,7 @@ defmodule Mix.Tasks.Sparkline.Benchmark do
     IO.puts("    P95:    #{format_time(stats.total.p95)}")
 
     if stats.error_rate > 0 do
+      IO.puts(
         "\n  " <>
           IO.ANSI.red() <> "Error Rate: #{Float.round(stats.error_rate, 2)}%" <> IO.ANSI.reset()
       )
@@ -190,12 +192,14 @@ defmodule Mix.Tasks.Sparkline.Benchmark do
     orchestration_ok = stats.orchestration.p95 < 10
 
     if orchestration_ok do
+      IO.puts(
         "  " <>
           IO.ANSI.green() <>
           "✅ Orchestration overhead: P95 = #{format_time(stats.orchestration.p95)} ms (< 10ms requirement)" <>
           IO.ANSI.reset()
       )
     else
+      IO.puts(
         "  " <>
           IO.ANSI.red() <>
           "❌ Orchestration overhead: P95 = #{format_time(stats.orchestration.p95)} ms (EXCEEDS 10ms requirement)" <>
@@ -210,12 +214,14 @@ defmodule Mix.Tasks.Sparkline.Benchmark do
         lite_ok = stats.total.p95 < 2000
 
         if lite_ok do
+          IO.puts(
             "  " <>
               IO.ANSI.green() <>
               "✅ LITE mode total: P95 = #{format_time(stats.total.p95)} ms (< 2000ms requirement)" <>
               IO.ANSI.reset()
           )
         else
+          IO.puts(
             "  " <>
               IO.ANSI.yellow() <>
               "⚠️  LITE mode total: P95 = #{format_time(stats.total.p95)} ms (target < 2000ms)" <>
@@ -225,6 +231,7 @@ defmodule Mix.Tasks.Sparkline.Benchmark do
 
       :core ->
         # CORE mode doesn't have strict time requirement, just report
+        IO.puts(
           "  " <>
             IO.ANSI.blue() <>
             "ℹ️  CORE mode total: P95 = #{format_time(stats.total.p95)} ms" <> IO.ANSI.reset()
@@ -235,6 +242,7 @@ defmodule Mix.Tasks.Sparkline.Benchmark do
     if stats.error_rate == 0 do
       IO.puts("  " <> IO.ANSI.green() <> "✅ No errors detected" <> IO.ANSI.reset())
     else
+      IO.puts(
         "  " <>
           IO.ANSI.yellow() <>
           "⚠️  Error rate: #{Float.round(stats.error_rate, 2)}%" <> IO.ANSI.reset()

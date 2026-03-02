@@ -479,7 +479,6 @@ defmodule Prismatic.LLM.Bridges.PromptTranslator do
       prompt,
       fn _, lang, code ->
         lang = if lang == "", do: "code", else: lang
-      IO.puts(
         "<artifact type=\"code\" language=\"#{lang}\">\n#{code}\n</artifact>"
       end
     )

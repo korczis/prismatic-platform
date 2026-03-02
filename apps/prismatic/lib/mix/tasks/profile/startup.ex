@@ -472,6 +472,7 @@ defmodule Mix.Tasks.Profile.Startup do
     IO.puts("CPROF SUMMARY (top #{top_n} functions by call count)")
     IO.puts(String.duplicate("-", 70))
 
+    IO.puts(
       String.pad_trailing("Function", 55) <>
         String.pad_leading("Calls", 15)
     )
@@ -479,6 +480,7 @@ defmodule Mix.Tasks.Profile.Startup do
     IO.puts(String.duplicate("-", 70))
 
     Enum.each(top_entries, fn {func_name, count} ->
+      IO.puts(
         String.pad_trailing(truncate_string(func_name, 54), 55) <>
           String.pad_leading(format_number(count), 15)
       )
@@ -491,6 +493,7 @@ defmodule Mix.Tasks.Profile.Startup do
     IO.puts("TOP MODULES BY CALL COUNT")
     IO.puts(String.duplicate("-", 70))
 
+    IO.puts(
       String.pad_trailing("Module", 55) <>
         String.pad_leading("Calls", 15)
     )
@@ -498,6 +501,7 @@ defmodule Mix.Tasks.Profile.Startup do
     IO.puts(String.duplicate("-", 70))
 
     Enum.each(module_summary, fn {mod_name, count} ->
+      IO.puts(
         String.pad_trailing(truncate_string(mod_name, 54), 55) <>
           String.pad_leading(format_number(count), 15)
       )
