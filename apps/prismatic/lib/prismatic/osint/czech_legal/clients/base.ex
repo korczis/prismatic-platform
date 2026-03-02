@@ -9,8 +9,6 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
   require Logger
 
   @default_timeout 30_000
-  @default_retry_attempts 3
-  @default_retry_delay 1_000
 
   @doc """
   Make HTTP GET request with retry logic and error handling.
@@ -23,7 +21,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
     headers = build_headers(Map.get(opts, :headers) || [])
     params = Map.get(opts, :params) || []
     timeout = Map.get(opts, :timeout) || @default_timeout
-    retry_attempts = Map.get(opts, :retry_attempts) || @default_retry_attempts
+
 
     request =
       Req.new(
@@ -31,12 +29,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
         headers: headers,
         params: params,
         receive_timeout: timeout,
-        retry: :transient,
-        retry_log_level: :debug,
-        max_retries: retry_attempts,
-        retry_delay: fn attempt ->
-          (@default_retry_delay * :math.pow(2, attempt - 1)) |> trunc()
-        end
+        retry: false
       )
 
     Logger.debug("Czech OSINT API request: #{url}")
@@ -72,7 +65,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
   def post(url, body, opts \\ []) do
     headers = build_headers(Map.get(opts, :headers) || [])
     timeout = Map.get(opts, :timeout) || @default_timeout
-    retry_attempts = Map.get(opts, :retry_attempts) || @default_retry_attempts
+
 
     request =
       Req.new(
@@ -80,12 +73,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
         headers: headers,
         json: body,
         receive_timeout: timeout,
-        retry: :transient,
-        retry_log_level: :debug,
-        max_retries: retry_attempts,
-        retry_delay: fn attempt ->
-          (@default_retry_delay * :math.pow(2, attempt - 1)) |> trunc()
-        end
+        retry: false
       )
 
     Logger.debug("Czech OSINT API POST request: #{url}")

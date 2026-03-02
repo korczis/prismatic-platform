@@ -69,7 +69,7 @@ defmodule PrismaticWeb.Billing.UsageMeteringWorker do
 
     case metering_result do
       {:ok, stats} ->
-        Logger.info("Usage metering completed",
+        Logger.debug("Usage metering completed",
           tenants_processed: stats.tenants_processed,
           usage_records: stats.usage_records
         )

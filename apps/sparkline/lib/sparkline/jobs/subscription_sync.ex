@@ -32,7 +32,7 @@ defmodule Sparkline.Jobs.SubscriptionSync do
 
   @impl true
   def handle_info(:sync, state) do
-    Logger.info("Starting subscription sync...")
+    Logger.debug("Starting subscription sync...")
 
     errors = perform_sync()
 
@@ -71,7 +71,7 @@ defmodule Sparkline.Jobs.SubscriptionSync do
         _ -> false
       end)
 
-    Logger.info(
+    Logger.debug(
       "Subscription sync completed. Synced #{Enum.count(workspaces)} workspaces, #{Enum.count(errors)} errors"
     )
 
@@ -93,7 +93,7 @@ defmodule Sparkline.Jobs.SubscriptionSync do
   rescue
     e in Postgrex.Error ->
       if Map.get(e.postgres || %{}, :code) == :undefined_table do
-        Logger.warning("[SubscriptionSync] workspaces table does not exist, skipping")
+        Logger.debug("[SubscriptionSync] workspaces table does not exist, skipping")
         []
       else
         reraise e, __STACKTRACE__
@@ -138,7 +138,7 @@ defmodule Sparkline.Jobs.SubscriptionSync do
   rescue
     e in Postgrex.Error ->
       if Map.get(e.postgres || %{}, :code) == :undefined_table do
-        Logger.warning("[SubscriptionSync] subscriptions table does not exist, skipping")
+        Logger.debug("[SubscriptionSync] subscriptions table does not exist, skipping")
         nil
       else
         reraise e, __STACKTRACE__

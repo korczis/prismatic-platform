@@ -348,9 +348,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
         {"User-Agent", "Prismatic OSINT Platform/1.0"}
       ],
       receive_timeout: 30_000,
-      retry: :transient,
-      retry_log_level: :debug,
-      max_retries: 3
+      retry: false
     ]
 
     case Req.get(options) do
@@ -367,15 +365,15 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
         {:error, :not_found}
 
       {:ok, %{status: status, body: body}} ->
-        Logger.error("ARES API error: status=#{status}, body=#{inspect(body)}")
+        Logger.debug("ARES API error: status=#{status}, body=#{inspect(body)}")
         {:error, {:api_error, status, inspect(body)}}
 
       {:error, %{reason: reason}} ->
-        Logger.error("ARES request failed: #{inspect(reason)}")
+        Logger.debug("ARES request failed: #{inspect(reason)}")
         {:error, {:request_failed, reason}}
 
       {:error, reason} ->
-        Logger.error("ARES unexpected error: #{inspect(reason)}")
+        Logger.debug("ARES unexpected error: #{inspect(reason)}")
         {:error, {:unexpected_error, reason}}
     end
   end
@@ -392,9 +390,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
         {"User-Agent", "Prismatic OSINT Platform/1.0"}
       ],
       receive_timeout: 30_000,
-      retry: :transient,
-      retry_log_level: :debug,
-      max_retries: 3
+      retry: false
     ]
 
     case Req.post(options) do
@@ -411,15 +407,15 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
         {:error, :not_found}
 
       {:ok, %{status: status, body: body}} ->
-        Logger.error("ARES API error: status=#{status}, body=#{inspect(body)}")
+        Logger.debug("ARES API error: status=#{status}, body=#{inspect(body)}")
         {:error, {:api_error, status, inspect(body)}}
 
       {:error, %{reason: reason}} ->
-        Logger.error("ARES POST request failed: #{inspect(reason)}")
+        Logger.debug("ARES POST request failed: #{inspect(reason)}")
         {:error, {:request_failed, reason}}
 
       {:error, reason} ->
-        Logger.error("ARES unexpected error: #{inspect(reason)}")
+        Logger.debug("ARES unexpected error: #{inspect(reason)}")
         {:error, {:unexpected_error, reason}}
     end
   end

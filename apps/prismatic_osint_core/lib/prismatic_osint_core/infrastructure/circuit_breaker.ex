@@ -491,7 +491,7 @@ defmodule PrismaticOsintCore.Infrastructure.CircuitBreaker do
   end
 
   defp handle_failure(state, error) do
-    Logger.warning("[CircuitBreaker:#{state.service_name}] Failure recorded: #{inspect(error)}")
+    Logger.debug("[CircuitBreaker:#{state.service_name}] Failure recorded: #{inspect(error)}")
 
     # Use microsecond precision internally to avoid timing edge cases
     # DateTime.truncate(:second) can lose up to 999ms which causes flaky recovery tests
@@ -513,7 +513,7 @@ defmodule PrismaticOsintCore.Infrastructure.CircuitBreaker do
           persist_and_cache(new_state)
           emit_state_change(state, new_state, :threshold_exceeded)
 
-          Logger.error(
+          Logger.debug(
             "[CircuitBreaker:#{state.service_name}] Circuit OPENED (#{new_failure_count} failures)"
           )
 

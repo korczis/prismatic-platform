@@ -632,7 +632,8 @@ defmodule Prismatic.Agents.Mendel do
 
   defp update_timeout_configurations(multiplier) do
     # Apply multiplier to timeout configurations
-    base_timeout = Application.get_env(:prismatic, [:orchestrator, :default_ttl_ms], 30_000)
+    orchestrator_config = Application.get_env(:prismatic, :orchestrator, [])
+    base_timeout = Keyword.get(orchestrator_config, :default_ttl_ms, 30_000)
     new_timeout = round(base_timeout * multiplier)
 
     Application.put_env(

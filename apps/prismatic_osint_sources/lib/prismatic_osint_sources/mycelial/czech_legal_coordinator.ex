@@ -483,7 +483,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinator do
               module.health_check()
             rescue
               e ->
-                Logger.warning(
+                Logger.debug(
                   "[CzechLegalCoordinator] Health check failed for #{adapter_id}: #{inspect(e)}"
                 )
 

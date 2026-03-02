@@ -175,7 +175,7 @@ defmodule PrismaticWeb.LLM.CircuitBreaker do
 
     new_state =
       if new_count >= @failure_threshold do
-        Logger.warning("Circuit breaker transitioning to :open",
+        Logger.debug("Circuit breaker transitioning to :open",
           provider: cb.provider_name,
           failure_count: new_count
         )
