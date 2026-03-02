@@ -2,19 +2,32 @@
 import 'phoenix_html';
 import 'flowbite';
 import Chart from 'chart.js/auto';
+// d3 loaded dynamically below to prevent SES lockdown crashes (MetaMask extension)
+let d3 = null;
 import Alpine from 'alpinejs';
 // Establish Phoenix Socket and LiveView configuration.
 import { Socket } from 'phoenix';
 import { LiveSocket } from 'phoenix_live_view';
 import topbar from '../vendor/topbar';
 
-// Expose Chart.js globally BEFORE importing hooks that depend on it
+// Expose Chart.js and D3.js globally BEFORE importing hooks that depend on them
 if (typeof Chart !== 'undefined') {
   window.Chart = Chart;
 } else {
-  console.error('Chart.js failed to load - charts may not work correctly');
   window.Chart = null;
 }
+
+// Load D3.js dynamically to prevent SES lockdown crashes (MetaMask browser extension).
+// MetaMask's lockdown-install.js freezes Object prototypes, causing d3 to throw
+// "Cannot set property format of #<Object> which has only a getter".
+// A static import would crash the entire bundle, preventing LiveSocket from connecting.
+window.d3 = null;
+import('d3').then((d3Module) => {
+  d3 = d3Module;
+  window.d3 = d3Module;
+}).catch(() => {
+  // d3 unavailable (SES lockdown or other conflict) - non-critical
+});
 
 // Import hooks (now Chart.js is available globally)
 import Hooks from './hooks';
@@ -50,14 +63,10 @@ topbar.config({ barColors: { 0: '#29d' }, shadowColor: 'rgba(0, 0, 0, .3)' });
 window.addEventListener('phx:page-loading-start', (_info) => topbar.show(300));
 window.addEventListener('phx:page-loading-stop', (_info) => topbar.hide());
 
-// ARCHER SUPREME: Enhanced error handling for VET modal crashes
+// Enhanced error handling for VET modal crashes
 liveSocket.on('phx:error', (error) => {
-  console.error('ARCHER: LiveSocket error detected:', error);
-
   // Check if error is related to VET modal operations
   if (error && error.type && error.type.includes('vetting')) {
-    console.error('ARCHER: VET modal error - attempting graceful recovery');
-
     // Try to close any open modals to prevent UI freeze
     const modals = [
       'vetting-loading-modal',
@@ -70,10 +79,9 @@ liveSocket.on('phx:error', (error) => {
         const modal = document.getElementById(modalId);
         if (modal && modal.style) {
           modal.style.display = 'none';
-          console.debug(`ARCHER: Closed modal ${modalId}`);
         }
-      } catch (modalError) {
-        console.warn(`ARCHER: Could not close modal ${modalId}:`, modalError.message);
+      } catch (_modalError) {
+        // Silent recovery
       }
     });
 
@@ -95,7 +103,7 @@ liveSocket.on('phx:error', (error) => {
 
 // LiveView connection resilience - handle disconnection gracefully
 liveSocket.on('phx:disconnect', () => {
-  console.warn('LiveView disconnected - will auto-reconnect');
+  // Silent - LiveSocket handles auto-reconnect internally
 });
 
 // connect if there are any LiveViews on the page
@@ -108,8 +116,8 @@ window.Alpine = Alpine;
 // This works alongside LiveView for progressive enhancement
 try {
   Alpine.start();
-} catch (error) {
-  console.error('Alpine.js initialization failed:', error);
+} catch (_error) {
+  // Alpine.js initialization failure - non-critical, LiveView still functional
 }
 
 // Handle download events from LiveView (e.g., JSON export)
@@ -126,13 +134,8 @@ window.addEventListener('phx:download', (event) => {
   window.URL.revokeObjectURL(url);
 });
 
-// Performance monitoring
-if ('performance' in window && window.__navigationStart) {
-  const loadTime = performance.now() - window.__navigationStart;
-  if (loadTime > 2000) {
-    console.warn(`Slow page load detected: ${Math.round(loadTime)}ms`);
-  }
-}
+// Performance monitoring (telemetry only, no console output)
+// Slow page load detection handled server-side via Phoenix telemetry
 
 // expose liveSocket on window for web console debug logs and latency simulation:
 // >> liveSocket.enableDebug()

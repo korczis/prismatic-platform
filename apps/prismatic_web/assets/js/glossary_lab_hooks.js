@@ -39,6 +39,13 @@ export const NetworkVisualization = {
   },
 
   initializeVisualization() {
+    // d3 loaded dynamically by app.js - resolve from window at call time
+    const d3 = window.d3;
+    if (!d3) {
+      this.el.innerHTML = '<div class="text-center p-4 text-gray-400">Network visualization loading...</div>';
+      return;
+    }
+
     const container = this.el;
     const width = container.clientWidth;
     const height = container.clientHeight || 400;

@@ -4385,8 +4385,9 @@ const D3Heatmap = {
   },
 
   renderHeatmap() {
-    if (typeof d3 === 'undefined') {
-      console.warn('D3.js not loaded - falling back to simple grid visualization');
+    // d3 loaded dynamically by app.js - resolve from window at call time
+    const d3 = window.d3;
+    if (!d3) {
       this.renderFallback();
       return;
     }
@@ -4394,8 +4395,6 @@ const D3Heatmap = {
     try {
       const data = JSON.parse(this.el.dataset.heatmapData || '[]');
       const config = JSON.parse(this.el.dataset.heatmapConfig || '{}');
-
-      console.debug('Rendering D3 heatmap:', { data, config });
 
       const margin = { top: 50, right: 50, bottom: 50, left: 50 };
       const width = (config.width || 600) - margin.left - margin.right;
@@ -4535,7 +4534,8 @@ const D3Heatmap = {
   },
 
   clearHeatmap() {
-    if (typeof d3 !== 'undefined') {
+    const d3 = window.d3;
+    if (d3) {
       d3.select(this.el).selectAll("*").remove();
     } else {
       this.el.innerHTML = '';

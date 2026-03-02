@@ -13,7 +13,7 @@
  */
 
 import Chart from 'chart.js/auto';
-import * as d3 from 'd3';
+// d3 loaded dynamically via app.js to prevent SES lockdown crashes (MetaMask extension).
 
 /**
  * TermAnalyticsChart Hook
@@ -23,32 +23,52 @@ import * as d3 from 'd3';
  */
 export const TermAnalyticsChart = {
   mounted() {
-    const chartType = this.el.dataset.chartType;
-    const chartData = JSON.parse(this.el.dataset.chartData || '{}');
+    if (!Chart) {
+      this.el.innerHTML = '<div class="text-center p-4 text-gray-400">Charts unavailable</div>';
+      return;
+    }
 
-    // Configure chart based on type
-    const config = this.getChartConfig(chartType, chartData);
+    try {
+      const chartType = this.el.dataset.chartType;
+      const chartData = this.el.dataset.chartData;
 
-    // Initialize Chart.js
-    this.chart = new Chart(this.el.getContext('2d'), config);
-
-    // Handle responsive behavior
-    this.handleResize = () => {
-      if (this.chart) {
-        this.chart.resize();
+      if (!chartData || chartData === '{}') {
+        this.el.innerHTML = '<div class="text-center p-4 text-gray-400">No data available</div>';
+        return;
       }
-    };
 
-    window.addEventListener('resize', this.handleResize);
+      const parsedData = JSON.parse(chartData);
+
+      if (!parsedData.labels && !parsedData.datasets) {
+        this.el.innerHTML = '<div class="text-center p-4 text-gray-400">Invalid chart data</div>';
+        return;
+      }
+
+      const config = this.getChartConfig(chartType, parsedData);
+      this.chart = new Chart(this.el.getContext('2d'), config);
+
+      this.handleResize = () => {
+        if (this.chart) {
+          this.chart.resize();
+        }
+      };
+
+      window.addEventListener('resize', this.handleResize);
+    } catch (_error) {
+      this.el.innerHTML = '<div class="text-center p-4 text-gray-400">Chart unavailable</div>';
+    }
   },
 
   updated() {
-    const chartData = JSON.parse(this.el.dataset.chartData || '{}');
+    try {
+      const chartData = JSON.parse(this.el.dataset.chartData || '{}');
 
-    if (this.chart && chartData.labels) {
-      // Update chart data
-      this.chart.data = chartData;
-      this.chart.update('active');
+      if (this.chart && chartData.labels) {
+        this.chart.data = chartData;
+        this.chart.update('active');
+      }
+    } catch (_error) {
+      // Silently handle update errors
     }
   },
 
@@ -94,7 +114,6 @@ export const TermAnalyticsChart = {
       }
     };
 
-    // Type-specific configurations
     switch (type) {
       case 'line':
         return {
@@ -103,27 +122,17 @@ export const TermAnalyticsChart = {
             ...baseConfig.options,
             scales: {
               x: {
-                grid: {
-                  color: 'rgba(255, 255, 255, 0.1)'
-                },
-                ticks: {
-                  color: 'rgba(255, 255, 255, 0.7)'
-                }
+                grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                ticks: { color: 'rgba(255, 255, 255, 0.7)' }
               },
               y: {
-                grid: {
-                  color: 'rgba(255, 255, 255, 0.1)'
-                },
-                ticks: {
-                  color: 'rgba(255, 255, 255, 0.7)'
-                },
+                grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                ticks: { color: 'rgba(255, 255, 255, 0.7)' },
                 beginAtZero: true
               }
             },
             elements: {
-              line: {
-                borderWidth: 3
-              },
+              line: { borderWidth: 3 },
               point: {
                 radius: 5,
                 hoverRadius: 8,
@@ -162,28 +171,17 @@ export const TermAnalyticsChart = {
             ...baseConfig.options,
             scales: {
               x: {
-                grid: {
-                  color: 'rgba(255, 255, 255, 0.1)'
-                },
-                ticks: {
-                  color: 'rgba(255, 255, 255, 0.7)'
-                }
+                grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                ticks: { color: 'rgba(255, 255, 255, 0.7)' }
               },
               y: {
-                grid: {
-                  color: 'rgba(255, 255, 255, 0.1)'
-                },
-                ticks: {
-                  color: 'rgba(255, 255, 255, 0.7)'
-                },
+                grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                ticks: { color: 'rgba(255, 255, 255, 0.7)' },
                 beginAtZero: true
               }
             },
             elements: {
-              bar: {
-                borderRadius: 4,
-                borderSkipped: false
-              }
+              bar: { borderRadius: 4, borderSkipped: false }
             }
           }
         };
@@ -220,156 +218,182 @@ export const InterconnectionsNetwork = {
   },
 
   initializeNetwork() {
-    const interconnections = JSON.parse(this.el.dataset.interconnections || '[]');
-    const currentTerm = this.el.dataset.currentTerm;
+    // d3 loaded dynamically by app.js - resolve from window at call time
+    const d3 = window.d3;
+    if (!d3) {
+      this.el.innerHTML = '<div class="text-center p-4 text-gray-400">Network visualization unavailable</div>';
+      return;
+    }
 
-    // Clear any existing content
-    d3.select(this.el).selectAll("*").remove();
+    try {
+      const interconnectionsData = this.el.dataset.interconnections;
+      const currentTerm = this.el.dataset.currentTerm;
 
-    // Set up dimensions
-    const rect = this.el.getBoundingClientRect();
-    const width = rect.width;
-    const height = rect.height || 400;
-
-    // Create SVG
-    const svg = d3.select(this.el)
-      .append('svg')
-      .attr('width', width)
-      .attr('height', height)
-      .style('background', 'transparent');
-
-    // Create container for zoom/pan
-    const container = svg.append('g');
-
-    // Process data for D3
-    const { nodes, links } = this.processNetworkData(interconnections, currentTerm);
-
-    // Create force simulation
-    this.simulation = d3.forceSimulation(nodes)
-      .force('link', d3.forceLink(links).id(d => d.id).distance(80))
-      .force('charge', d3.forceManyBody().strength(-200))
-      .force('center', d3.forceCenter(width / 2, height / 2))
-      .force('collision', d3.forceCollide().radius(25));
-
-    // Create links
-    const link = container.append('g')
-      .attr('class', 'links')
-      .selectAll('line')
-      .data(links)
-      .enter().append('line')
-      .attr('stroke', 'rgba(99, 102, 241, 0.6)')
-      .attr('stroke-width', d => Math.sqrt(d.strength || 1) * 2);
-
-    // Create nodes
-    const node = container.append('g')
-      .attr('class', 'nodes')
-      .selectAll('g')
-      .data(nodes)
-      .enter().append('g')
-      .attr('class', 'node');
-
-    // Add circles to nodes
-    node.append('circle')
-      .attr('r', d => d.id === currentTerm ? 12 : 8)
-      .attr('fill', d => d.id === currentTerm ? '#6366f1' : this.getNodeColor(d))
-      .attr('stroke', '#fff')
-      .attr('stroke-width', 2)
-      .style('cursor', 'pointer');
-
-    // Add labels to nodes
-    node.append('text')
-      .text(d => d.label)
-      .attr('dx', 15)
-      .attr('dy', 4)
-      .style('font-size', '12px')
-      .style('fill', 'rgba(255, 255, 255, 0.9)')
-      .style('font-family', 'Inter, sans-serif')
-      .style('cursor', 'pointer');
-
-    // Add drag behavior
-    node.call(d3.drag()
-      .on('start', (event, d) => {
-        if (!event.active) this.simulation.alphaTarget(0.3).restart();
-        d.fx = d.x;
-        d.fy = d.y;
-      })
-      .on('drag', (event, d) => {
-        d.fx = event.x;
-        d.fy = event.y;
-      })
-      .on('end', (event, d) => {
-        if (!event.active) this.simulation.alphaTarget(0);
-        d.fx = null;
-        d.fy = null;
-      }));
-
-    // Add click behavior for navigation
-    node.on('click', (event, d) => {
-      if (d.id !== currentTerm) {
-        window.location.href = `/glossary/${d.id}`;
+      if (!interconnectionsData || interconnectionsData === '[]') {
+        this.el.innerHTML = '<div class="text-center p-4 text-gray-400">No connections to display</div>';
+        return;
       }
-    });
 
-    // Add hover effects
-    node.on('mouseenter', function(event, d) {
-      d3.select(this).select('circle')
-        .transition()
-        .duration(200)
-        .attr('r', d.id === currentTerm ? 15 : 12);
-    });
+      const interconnections = JSON.parse(interconnectionsData);
 
-    node.on('mouseleave', function(event, d) {
-      d3.select(this).select('circle')
-        .transition()
-        .duration(200)
-        .attr('r', d.id === currentTerm ? 12 : 8);
-    });
+      if (!Array.isArray(interconnections) || interconnections.length === 0) {
+        this.el.innerHTML = '<div class="text-center p-4 text-gray-400">No connections to display</div>';
+        return;
+      }
 
-    // Update positions on simulation tick
-    this.simulation.on('tick', () => {
-      link
-        .attr('x1', d => d.source.x)
-        .attr('y1', d => d.source.y)
-        .attr('x2', d => d.target.x)
-        .attr('y2', d => d.target.y);
+      // Clear any existing content
+      d3.select(this.el).selectAll('*').remove();
 
-      node
-        .attr('transform', d => `translate(${d.x},${d.y})`);
-    });
+      // Set up dimensions
+      const rect = this.el.getBoundingClientRect();
+      const width = rect.width;
+      const height = rect.height || 400;
 
-    // Add zoom behavior
-    const zoom = d3.zoom()
-      .scaleExtent([0.5, 3])
-      .on('zoom', (event) => {
-        container.attr('transform', event.transform);
+      // Create SVG
+      const svg = d3.select(this.el)
+        .append('svg')
+        .attr('width', width)
+        .attr('height', height)
+        .style('background', 'transparent');
+
+      // Create container for zoom/pan
+      const container = svg.append('g');
+
+      // Process data for D3
+      const { nodes, links } = this.processNetworkData(interconnections, currentTerm);
+
+      // Create force simulation
+      this.simulation = d3.forceSimulation(nodes)
+        .force('link', d3.forceLink(links).id(d => d.id).distance(80))
+        .force('charge', d3.forceManyBody().strength(-200))
+        .force('center', d3.forceCenter(width / 2, height / 2))
+        .force('collision', d3.forceCollide().radius(25));
+
+      // Create links
+      const link = container.append('g')
+        .attr('class', 'links')
+        .selectAll('line')
+        .data(links)
+        .enter().append('line')
+        .attr('stroke', 'rgba(99, 102, 241, 0.6)')
+        .attr('stroke-width', d => Math.sqrt(d.strength || 1) * 2);
+
+      // Create nodes
+      const node = container.append('g')
+        .attr('class', 'nodes')
+        .selectAll('g')
+        .data(nodes)
+        .enter().append('g')
+        .attr('class', 'node');
+
+      // Add circles to nodes
+      node.append('circle')
+        .attr('r', d => d.id === currentTerm ? 12 : 8)
+        .attr('fill', d => d.id === currentTerm ? '#6366f1' : this.getNodeColor(d))
+        .attr('stroke', '#fff')
+        .attr('stroke-width', 2)
+        .style('cursor', 'pointer');
+
+      // Add labels to nodes
+      node.append('text')
+        .text(d => d.label)
+        .attr('dx', 15)
+        .attr('dy', 4)
+        .style('font-size', '12px')
+        .style('fill', 'rgba(255, 255, 255, 0.9)')
+        .style('font-family', 'Inter, sans-serif')
+        .style('cursor', 'pointer');
+
+      // Add drag behavior
+      node.call(d3.drag()
+        .on('start', (event, d) => {
+          if (!event.active) this.simulation.alphaTarget(0.3).restart();
+          d.fx = d.x;
+          d.fy = d.y;
+        })
+        .on('drag', (event, d) => {
+          d.fx = event.x;
+          d.fy = event.y;
+        })
+        .on('end', (event, d) => {
+          if (!event.active) this.simulation.alphaTarget(0);
+          d.fx = null;
+          d.fy = null;
+        }));
+
+      // Add click behavior for navigation
+      node.on('click', (event, d) => {
+        if (d.id !== currentTerm) {
+          window.location.href = `/glossary/${d.id}`;
+        }
       });
 
-    svg.call(zoom);
+      // Add hover effects
+      node.on('mouseenter', function(event, d) {
+        d3.select(this).select('circle')
+          .transition()
+          .duration(200)
+          .attr('r', d.id === currentTerm ? 15 : 12);
+      });
 
-    // Handle window resize
-    this.handleResize = () => {
-      this.initializeNetwork();
-    };
+      node.on('mouseleave', function(event, d) {
+        d3.select(this).select('circle')
+          .transition()
+          .duration(200)
+          .attr('r', d.id === currentTerm ? 12 : 8);
+      });
 
-    window.addEventListener('resize', this.handleResize);
+      // Update positions on simulation tick
+      this.simulation.on('tick', () => {
+        link
+          .attr('x1', d => d.source.x)
+          .attr('y1', d => d.source.y)
+          .attr('x2', d => d.target.x)
+          .attr('y2', d => d.target.y);
 
-    // Store references
-    this.svg = svg;
-    this.nodes = nodes;
-    this.links = links;
+        node
+          .attr('transform', d => `translate(${d.x},${d.y})`);
+      });
+
+      // Add zoom behavior
+      const zoom = d3.zoom()
+        .scaleExtent([0.5, 3])
+        .on('zoom', (event) => {
+          container.attr('transform', event.transform);
+        });
+
+      svg.call(zoom);
+
+      // Handle window resize
+      this.handleResize = () => {
+        this.initializeNetwork();
+      };
+
+      window.addEventListener('resize', this.handleResize);
+
+      // Store references
+      this.svg = svg;
+      this.nodes = nodes;
+      this.links = links;
+    } catch (_error) {
+      this.el.innerHTML = '<div class="text-center p-4 text-gray-400">Network visualization unavailable</div>';
+    }
   },
 
   updateNetwork() {
-    const interconnections = JSON.parse(this.el.dataset.interconnections || '[]');
-    const currentTerm = this.el.dataset.currentTerm;
+    try {
+      const interconnections = JSON.parse(this.el.dataset.interconnections || '[]');
+      const currentTerm = this.el.dataset.currentTerm;
 
-    if (this.simulation && interconnections.length > 0) {
-      const { nodes, links } = this.processNetworkData(interconnections, currentTerm);
+      if (this.simulation && interconnections.length > 0) {
+        const { nodes, links } = this.processNetworkData(interconnections, currentTerm);
 
-      // Update simulation with new data
-      this.simulation.nodes(nodes);
-      this.simulation.force('link').links(links);
-      this.simulation.alpha(1).restart();
+        this.simulation.nodes(nodes);
+        this.simulation.force('link').links(links);
+        this.simulation.alpha(1).restart();
+      }
+    } catch (_error) {
+      // Silently handle update errors
     }
   },
 
@@ -377,19 +401,16 @@ export const InterconnectionsNetwork = {
     const nodes = new Map();
     const links = [];
 
-    // Add current term as central node
     nodes.set(currentTerm, {
       id: currentTerm,
       label: currentTerm.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
       type: 'current'
     });
 
-    // Process interconnections
     interconnections.forEach(connection => {
       const sourceId = connection.from || currentTerm;
       const targetId = connection.to;
 
-      // Add nodes if they don't exist
       if (!nodes.has(sourceId)) {
         nodes.set(sourceId, {
           id: sourceId,
@@ -408,7 +429,6 @@ export const InterconnectionsNetwork = {
         });
       }
 
-      // Add link (only if both source and target exist)
       if (sourceId && targetId) {
         links.push({
           source: sourceId,
@@ -441,7 +461,11 @@ export const InterconnectionsNetwork = {
   }
 };
 
-// Social sharing and utility functions
+/**
+ * SocialSharing Hook
+ *
+ * Handles social sharing and clipboard operations for glossary terms.
+ */
 export const SocialSharing = {
   mounted() {
     this.el.addEventListener('share-term', this.handleShareTerm.bind(this));
@@ -479,10 +503,8 @@ export const SocialSharing = {
     const { url } = event.detail;
 
     navigator.clipboard.writeText(url).then(() => {
-      // Show success message
       this.showToast('Link copied to clipboard!');
     }).catch(() => {
-      // Fallback for older browsers
       this.fallbackCopyToClipboard(url);
     });
   },
@@ -501,8 +523,7 @@ export const SocialSharing = {
     try {
       document.execCommand('copy');
       this.showToast('Link copied to clipboard!');
-    } catch (err) {
-      console.error('Could not copy text: ', err);
+    } catch (_err) {
       this.showToast('Failed to copy link', 'error');
     }
 
@@ -510,7 +531,6 @@ export const SocialSharing = {
   },
 
   showToast(message, type = 'success') {
-    // Simple toast notification
     const toast = document.createElement('div');
     toast.className = `fixed bottom-4 right-4 px-6 py-3 rounded-lg text-white font-medium z-50 ${
       type === 'error' ? 'bg-red-500' : 'bg-green-500'
@@ -519,7 +539,6 @@ export const SocialSharing = {
 
     document.body.appendChild(toast);
 
-    // Fade in
     toast.style.opacity = '0';
     toast.style.transform = 'translateY(20px)';
     requestAnimationFrame(() => {
@@ -528,12 +547,13 @@ export const SocialSharing = {
       toast.style.transform = 'translateY(0)';
     });
 
-    // Remove after delay
     setTimeout(() => {
       toast.style.opacity = '0';
       toast.style.transform = 'translateY(-20px)';
       setTimeout(() => {
-        document.body.removeChild(toast);
+        if (toast.parentNode) {
+          document.body.removeChild(toast);
+        }
       }, 300);
     }, 3000);
   }

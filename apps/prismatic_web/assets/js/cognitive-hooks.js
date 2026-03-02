@@ -21,6 +21,13 @@ const AgentNetworkVisualization = {
   },
 
   initializeNetwork() {
+    // d3 loaded dynamically by app.js - resolve from window at call time
+    const d3 = window.d3;
+    if (!d3) {
+      this.el.innerHTML = '<div class="text-center p-4 text-gray-400">Network visualization loading...</div>';
+      return;
+    }
+
     // Initialize D3.js or similar network visualization
     this.networkData = {
       nodes: [],
