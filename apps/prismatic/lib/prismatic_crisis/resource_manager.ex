@@ -19,10 +19,10 @@ defmodule PrismaticCrisis.ResourceManager do
         location: location,
         deployed_at: DateTime.utc_now(),
         impact: %{
-          response_time: Enum.random(5..30),
-          effectiveness: Enum.random(60..95)
+          response_time: List.first(5..30),
+          effectiveness: List.first(60..95)
         },
-        confidence_impact: Enum.random(1..8)
+        confidence_impact: List.first(1..8)
       }
 
       {:ok, deployment}

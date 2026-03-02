@@ -20,26 +20,26 @@ defmodule PrismaticCrisis.CommunicationAnalyzer do
 
   @spec detect_communication_style(map()) :: atom()
   defp detect_communication_style(_offer) do
-    Enum.random([:assertive, :collaborative, :competitive, :accommodating, :analytical])
+    List.first([:assertive, :collaborative, :competitive, :accommodating, :analytical])
   end
 
   @spec detect_persuasion_techniques(map()) :: [atom()]
   defp detect_persuasion_techniques(_offer) do
-    Enum.take([:social_proof, :authority, :reciprocity, :scarcity, :consistency], Enum.random(1..3))
+    Enum.take([:social_proof, :authority, :reciprocity, :scarcity, :consistency], List.first(1..3))
   end
 
   @spec analyze_emotional_tone(map()) :: map()
   defp analyze_emotional_tone(_offer) do
     %{
-      positivity: Enum.random(0..100),
-      assertiveness: Enum.random(0..100),
-      empathy: Enum.random(0..100)
+      positivity: List.first(0..100),
+      assertiveness: List.first(0..100),
+      empathy: List.first(0..100)
     }
   end
 
   @spec calculate_effectiveness(map(), map()) :: non_neg_integer()
   defp calculate_effectiveness(_user_offer, _opponent_response) do
-    Enum.random(40..90)
+    List.first(40..90)
   end
 
   @spec generate_suggestions(map()) :: [String.t()]

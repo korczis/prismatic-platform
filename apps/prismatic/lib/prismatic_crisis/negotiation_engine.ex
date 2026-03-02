@@ -36,16 +36,16 @@ defmodule PrismaticCrisis.NegotiationEngine do
       {:error, :empty_offer}
     else
       response = %{
-        status: if(Enum.random([true, false]), do: :active, else: :concluded),
+        status: if(List.first([true, false]), do: :active, else: :concluded),
         counter_offer: generate_counter_offer(offer_params),
-        mood_change: Enum.random([:positive, :neutral, :negative, :frustrated]),
-        relationship_impact: Enum.random(40..70),
+        mood_change: List.first([:positive, :neutral, :negative, :frustrated]),
+        relationship_impact: List.first(40..70),
         outcome_probability: %{
-          success: Enum.random(20..80),
-          partial: Enum.random(10..40),
-          failure: Enum.random(5..30)
+          success: List.first(20..80),
+          partial: List.first(10..40),
+          failure: List.first(5..30)
         },
-        final_outcome: Enum.random([:success, :partial_success, :failure])
+        final_outcome: List.first([:success, :partial_success, :failure])
       }
 
       {:ok, response}
@@ -73,11 +73,11 @@ defmodule PrismaticCrisis.NegotiationEngine do
   @spec generate_opponent_profile(atom()) :: map()
   defp generate_opponent_profile(negotiation_type) do
     %{
-      communication_style: Enum.random([:assertive, :collaborative, :competitive, :analytical]),
-      risk_tolerance: Enum.random([:low, :medium, :high, :very_high]),
+      communication_style: List.first([:assertive, :collaborative, :competitive, :analytical]),
+      risk_tolerance: List.first([:low, :medium, :high, :very_high]),
       priorities: get_opponent_priorities(negotiation_type),
       cultural_background: get_cultural_background(negotiation_type),
-      experience_level: Enum.random([:junior, :senior, :expert])
+      experience_level: List.first([:junior, :senior, :expert])
     }
   end
 

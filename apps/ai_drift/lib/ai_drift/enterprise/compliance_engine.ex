@@ -273,7 +273,7 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
         }
       })
   """
-  @spec register_custom_framework(map()) :: {:ok, String.t()} | {:error, term()}
+  @spec register_custom_framework(map()) :: {:ok, atom()} | {:error, term()}
   def register_custom_framework(framework_config) do
     with {:ok, validated_config} <- validate_custom_framework(framework_config),
          {:ok, framework_id} <- generate_framework_id(validated_config.name),
@@ -939,7 +939,7 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
                 |> String.downcase()
                 |> String.replace(~r/[^a-z0-9_]/, "_")
 
-    {:ok, "custom_#{sanitized}"}
+    {:ok, String.to_atom("custom_#{sanitized}")}
   end
 
   defp store_custom_framework(framework_id, config) do

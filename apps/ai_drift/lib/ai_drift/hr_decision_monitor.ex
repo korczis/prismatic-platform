@@ -183,6 +183,7 @@ defmodule AiDrift.HrDecisionMonitor do
 
     state = %{
       hr_policy: hr_policy,
+      hr_specific: hr_specific_config(),
       active_alerts: [],
       decision_cache: %{},
       analytics: initialize_analytics(),
@@ -200,7 +201,7 @@ defmodule AiDrift.HrDecisionMonitor do
       analysis = perform_hr_decision_analysis(decision_type, decision_data, state)
 
       # Record in audit trail
-      :ok = AuditTrail.record_decision(decision_type, decision_data, analysis)
+      {:ok, _audit_id} = AuditTrail.record_decision(decision_type, decision_data, analysis)
 
       # Check for violations and generate alerts
       alerts = check_for_violations(analysis, state)
@@ -237,8 +238,10 @@ defmodule AiDrift.HrDecisionMonitor do
 
   @impl true
   def handle_call({:generate_compliance_report, start_date, end_date, frameworks}, _from, state) do
-    report = AuditTrail.generate_compliance_report(start_date, end_date, frameworks)
-    {:reply, {:ok, report}, state}
+    case AuditTrail.generate_compliance_report(start_date, end_date, frameworks) do
+      {:ok, report} -> {:reply, {:ok, report}, state}
+      {:error, _} = error -> {:reply, error, state}
+    end
   end
 
   @impl true
@@ -257,14 +260,17 @@ defmodule AiDrift.HrDecisionMonitor do
       cost_fn: 10.0,   # False negative: miss actual bias (much more costly)
       profile: :conservative,  # Err on side of caution for HR decisions
       tests: [:ks, :psi],
-      calibration_method: :isotonic,  # Better for bounded HR metrics
-      hr_specific: %{
-        bias_threshold: 0.05,      # Stricter threshold for bias detection
-        fairness_threshold: 0.95,  # High bar for fairness score
-        protected_attributes: @protected_attributes,
-        compliance_frameworks: @compliance_frameworks
-      }
+      calibration_method: :isotonic  # Better for bounded HR metrics
     })
+  end
+
+  defp hr_specific_config do
+    %{
+      bias_threshold: 0.05,      # Stricter threshold for bias detection
+      fairness_threshold: 0.95,  # High bar for fairness score
+      protected_attributes: @protected_attributes,
+      compliance_frameworks: @compliance_frameworks
+    }
   end
 
   defp perform_hr_decision_analysis(decision_type, decision_data, state) do
@@ -393,14 +399,14 @@ defmodule AiDrift.HrDecisionMonitor do
     violations = []
 
     # Check bias score threshold
-    violations = if analysis.bias_score > state.hr_policy.hr_specific.bias_threshold do
+    violations = if analysis.bias_score > state.hr_specific.bias_threshold do
       [create_alert(:bias_violation, analysis) | violations]
     else
       violations
     end
 
     # Check fairness score threshold
-    violations = if analysis.fairness_score < state.hr_policy.hr_specific.fairness_threshold do
+    violations = if analysis.fairness_score < state.hr_specific.fairness_threshold do
       [create_alert(:fairness_violation, analysis) | violations]
     else
       violations
@@ -538,19 +544,22 @@ defmodule AiDrift.HrDecisionMonitor do
   end
 
   defp update_analytics(decision_type, analysis, current_analytics) do
+    new_count = current_analytics.total_decisions + 1
+
     %{current_analytics |
-      total_decisions: current_analytics.total_decisions + 1,
+      total_decisions: new_count,
       decisions_by_type: Map.update(current_analytics.decisions_by_type, decision_type, 1, &(&1 + 1)),
       bias_violations: current_analytics.bias_violations + if(analysis.bias_score > 0.05, do: 1, else: 0),
       fairness_violations: current_analytics.fairness_violations + if(analysis.fairness_score < 0.95, do: 1, else: 0),
       compliance_violations: current_analytics.compliance_violations + if(analysis.compliance_status != :compliant, do: 1, else: 0),
       drift_detections: current_analytics.drift_detections + if(analysis.drift_detected, do: 1, else: 0),
-      average_bias_score: update_average(current_analytics.average_bias_score, analysis.bias_score, current_analytics.total_decisions),
-      average_fairness_score: update_average(current_analytics.average_fairness_score, analysis.fairness_score, current_analytics.total_decisions),
+      average_bias_score: update_average(current_analytics.average_bias_score, analysis.bias_score, new_count),
+      average_fairness_score: update_average(current_analytics.average_fairness_score, analysis.fairness_score, new_count),
       last_updated: DateTime.utc_now()
     }
   end
 
+  defp update_average(_current_avg, new_value, 1), do: new_value / 1.0
   defp update_average(current_avg, new_value, count) do
     (current_avg * (count - 1) + new_value) / count
   end

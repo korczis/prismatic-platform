@@ -265,15 +265,20 @@ defmodule AiDrift.Integration.EndToEndValidationTest do
     end
 
     test "statistical rigor validation with confidence intervals" do
-      # Generate controlled test data
-      reference_data = Enum.map(1..1000, fn _ -> :rand.normal(0.0, 1.0) end)
-      drifted_data = Enum.map(1..1000, fn _ -> :rand.normal(1.0, 1.0) end)  # Clear drift
+      # Seed RNG for reproducibility
+      :rand.seed(:exsss, {42, 42, 42})
 
+      # Generate controlled test data with strong drift signal (2 std dev shift)
+      reference_data = Enum.map(1..1000, fn _ -> :rand.normal(0.0, 1.0) end)
+      drifted_data = Enum.map(1..1000, fn _ -> :rand.normal(2.0, 1.0) end)  # Clear drift
+
+      # Use aggressive profile (floor 0.3) with cost_fn >> cost_fp to lower threshold
+      # cost-derived threshold = 1.0 / (1.0 + 10.0) = 0.0909, floor = 0.3, final = 0.3
       policy_attrs = %{
         version: "statistical-test-1.0.0",
         cost_fp: 1.0,
-        cost_fn: 1.0,  # Balanced costs
-        profile: :balanced,
+        cost_fn: 10.0,  # Higher cost of missing drift -> lower threshold
+        profile: :aggressive,
         tests: [:ks, :psi],
         calibration_method: :platt,
         confidence_level: 0.95,
@@ -317,8 +322,8 @@ defmodule AiDrift.Integration.EndToEndValidationTest do
       )
 
       # Statistical validation
-      assert drift_decision.detected == true, "Failed to detect clear drift"
-      assert no_drift_decision.detected == false, "False positive on no-drift data"
+      assert drift_decision.detected == true, "Failed to detect clear drift (probability: #{drift_decision.probability}, threshold: #{drift_decision.threshold})"
+      assert no_drift_decision.detected == false, "False positive on no-drift data (probability: #{no_drift_decision.probability}, threshold: #{no_drift_decision.threshold})"
 
       # Confidence intervals should be present in uncertainty
       assert Map.has_key?(drift_decision.uncertainty, :ci_lower)

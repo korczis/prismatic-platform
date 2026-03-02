@@ -20,26 +20,26 @@ defmodule PrismaticCrisis.PsychProfiler do
 
   @spec detect_stress_level(map()) :: atom()
   defp detect_stress_level(_response) do
-    Enum.random([:low, :moderate, :high, :very_high])
+    List.first([:low, :moderate, :high, :very_high])
   end
 
   @spec analyze_decision_style(map()) :: atom()
   defp analyze_decision_style(_response) do
-    Enum.random([:analytical, :intuitive, :consensus_seeking, :decisive])
+    List.first([:analytical, :intuitive, :consensus_seeking, :decisive])
   end
 
   @spec assess_experience(map()) :: atom()
   defp assess_experience(_response) do
-    Enum.random([:novice, :intermediate, :experienced, :expert])
+    List.first([:novice, :intermediate, :experienced, :expert])
   end
 
   @spec identify_triggers(map()) :: [String.t()]
   defp identify_triggers(_response) do
-    Enum.take(["time pressure", "fairness concerns", "status threats", "financial loss"], Enum.random(1..2))
+    Enum.take(["time pressure", "fairness concerns", "status threats", "financial loss"], List.first(1..2))
   end
 
   @spec analyze_motivations(map()) :: [String.t()]
   defp analyze_motivations(_response) do
-    Enum.take(["financial gain", "relationship preservation", "reputation", "efficiency"], Enum.random(2..3))
+    Enum.take(["financial gain", "relationship preservation", "reputation", "efficiency"], List.first(2..3))
   end
 end
