@@ -196,12 +196,12 @@ defmodule Prismatic.Audit.CommandExecutionRouter do
   @spec execute_api_call(String.t(), map(), keyword()) :: execution_result()
   def execute_api_call(endpoint, request_data, opts \\ []) do
     context = ExecutionContext.new(:rest_api, endpoint, %{
-      user_id: request_data[:user_id],
-      session_id: request_data[:session_id],
-      params: request_data[:params] || %{},
+      user_id: Map.get(request_data, :user_id),
+      session_id: Map.get(request_data, :session_id),
+      params: Map.get(request_data, :params, %{}),
       metadata: %{
-        method: request_data[:method] || "GET",
-        ip_address: request_data[:ip_address]
+        method: Map.get(request_data, :method, "GET"),
+        ip_address: Map.get(request_data, :ip_address)
       }
     })
 
@@ -217,13 +217,13 @@ defmodule Prismatic.Audit.CommandExecutionRouter do
   @spec execute_aiad_command(String.t(), map(), keyword()) :: execution_result()
   def execute_aiad_command(command_name, command_data, opts \\ []) do
     context = ExecutionContext.new(:aiad, command_name, %{
-      user_id: command_data[:user_id],
-      session_id: command_data[:session_id],
-      params: command_data[:params] || %{},
+      user_id: Map.get(command_data, :user_id),
+      session_id: Map.get(command_data, :session_id),
+      params: Map.get(command_data, :params, %{}),
       metadata: %{
-        gitlab_issue_id: command_data[:gitlab_issue_id],
-        complexity: command_data[:complexity],
-        estimated_duration: command_data[:estimated_duration]
+        gitlab_issue_id: Map.get(command_data, :gitlab_issue_id),
+        complexity: Map.get(command_data, :complexity),
+        estimated_duration: Map.get(command_data, :estimated_duration)
       }
     })
 
@@ -241,12 +241,12 @@ defmodule Prismatic.Audit.CommandExecutionRouter do
   @spec execute_liveview_action(String.t(), map(), keyword()) :: execution_result()
   def execute_liveview_action(action_name, action_data, opts \\ []) do
     context = ExecutionContext.new(:liveview, action_name, %{
-      user_id: action_data[:user_id],
-      session_id: action_data[:session_id],
-      params: action_data[:params] || %{},
+      user_id: Map.get(action_data, :user_id),
+      session_id: Map.get(action_data, :session_id),
+      params: Map.get(action_data, :params, %{}),
       metadata: %{
-        live_view_module: action_data[:live_view_module],
-        socket_id: action_data[:socket_id]
+        live_view_module: Map.get(action_data, :live_view_module),
+        socket_id: Map.get(action_data, :socket_id)
       }
     })
 

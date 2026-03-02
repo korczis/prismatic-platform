@@ -64,14 +64,14 @@ defmodule Prismatic.Audit.ExecutionContext do
   def new(initiator, command, opts \\ %{}) do
     %__MODULE__{
       execution_id: Ecto.UUID.generate(),
-      session_id: opts[:session_id],
-      user_id: opts[:user_id],
+      session_id: Map.get(opts, :session_id),
+      user_id: Map.get(opts, :user_id),
       initiator: initiator,
       command: command,
-      params: opts[:params] || %{},
-      parent_execution_id: opts[:parent_execution_id],
+      params: Map.get(opts, :params, %{}),
+      parent_execution_id: Map.get(opts, :parent_execution_id),
       timestamp: DateTime.utc_now(),
-      metadata: opts[:metadata] || %{}
+      metadata: Map.get(opts, :metadata, %{})
     }
   end
 
@@ -202,52 +202,58 @@ defmodule Prismatic.Audit.ExecutionContext do
     case system do
       :command_broker ->
         %__MODULE__{
-          execution_id: legacy_data[:id] || Ecto.UUID.generate(),
+          execution_id: Map.get(legacy_data, :id) || Ecto.UUID.generate(),
           session_id: nil,
           user_id: nil,
           initiator: :internal,
-          command: legacy_data[:name] || "unknown",
-          params: legacy_data[:params] || %{},
+          command: Map.get(legacy_data, :name, "unknown"),
+          params: Map.get(legacy_data, :params, %{}),
           parent_execution_id: nil,
-          timestamp: legacy_data[:created_at] || DateTime.utc_now(),
+          timestamp: Map.get(legacy_data, :created_at) || DateTime.utc_now(),
           metadata: %{legacy_system: system, original_data: legacy_data}
         }
 
       :aiad_interceptor ->
         %__MODULE__{
-          execution_id: legacy_data[:command_id] || Ecto.UUID.generate(),
-          session_id: legacy_data[:session_id],
-          user_id: legacy_data[:user_id],
+          execution_id: Map.get(legacy_data, :command_id) || Ecto.UUID.generate(),
+          session_id: Map.get(legacy_data, :session_id),
+          user_id: Map.get(legacy_data, :user_id),
           initiator: :aiad,
-          command: legacy_data[:command_name] || "unknown",
-          params: legacy_data[:args] || %{},
+          command: Map.get(legacy_data, :command_name, "unknown"),
+          params: Map.get(legacy_data, :args, %{}),
           parent_execution_id: nil,
-          timestamp: legacy_data[:timestamp] || DateTime.utc_now(),
+          timestamp: Map.get(legacy_data, :timestamp) || DateTime.utc_now(),
           metadata: %{
             legacy_system: system,
-            gitlab_issue_id: legacy_data[:gitlab_issue_id],
+            gitlab_issue_id: Map.get(legacy_data, :gitlab_issue_id),
             original_data: legacy_data
           }
         }
 
       :safety_audit ->
+        # Handle the interpolation safely by checking if id exists first
+        safety_id = case Map.get(legacy_data, :id) do
+          nil -> Ecto.UUID.generate()
+          id -> "safety_#{id}"
+        end
+
         %__MODULE__{
-          execution_id: "safety_#{legacy_data[:id]}" || Ecto.UUID.generate(),
+          execution_id: safety_id,
           session_id: nil,
           user_id: nil,
           initiator: :internal,
           command: "safety_incident",
           params: %{
-            severity: legacy_data[:severity],
-            category: legacy_data[:category],
-            message: legacy_data[:message]
+            severity: Map.get(legacy_data, :severity),
+            category: Map.get(legacy_data, :category),
+            message: Map.get(legacy_data, :message)
           },
           parent_execution_id: nil,
-          timestamp: legacy_data[:timestamp] || DateTime.utc_now(),
+          timestamp: Map.get(legacy_data, :timestamp) || DateTime.utc_now(),
           metadata: %{
             legacy_system: system,
-            original_severity: legacy_data[:severity],
-            original_category: legacy_data[:category],
+            original_severity: Map.get(legacy_data, :severity),
+            original_category: Map.get(legacy_data, :category),
             original_data: legacy_data
           }
         }
@@ -255,14 +261,14 @@ defmodule Prismatic.Audit.ExecutionContext do
       _ ->
         # Generic legacy conversion
         %__MODULE__{
-          execution_id: legacy_data[:id] || Ecto.UUID.generate(),
-          session_id: legacy_data[:session_id],
-          user_id: legacy_data[:user_id],
+          execution_id: Map.get(legacy_data, :id) || Ecto.UUID.generate(),
+          session_id: Map.get(legacy_data, :session_id),
+          user_id: Map.get(legacy_data, :user_id),
           initiator: :internal,
-          command: legacy_data[:command] || legacy_data[:action] || "unknown",
-          params: legacy_data[:params] || legacy_data[:data] || %{},
+          command: Map.get(legacy_data, :command) || Map.get(legacy_data, :action) || "unknown",
+          params: Map.get(legacy_data, :params) || Map.get(legacy_data, :data, %{}),
           parent_execution_id: nil,
-          timestamp: legacy_data[:timestamp] || legacy_data[:created_at] || DateTime.utc_now(),
+          timestamp: Map.get(legacy_data, :timestamp) || Map.get(legacy_data, :created_at) || DateTime.utc_now(),
           metadata: %{legacy_system: system, original_data: legacy_data}
         }
     end

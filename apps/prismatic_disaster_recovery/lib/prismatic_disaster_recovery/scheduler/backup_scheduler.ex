@@ -145,17 +145,17 @@ defmodule PrismaticDisasterRecovery.Scheduler.BackupScheduler do
 
     schedule = %{
       id: schedule_id,
-      name: params[:name] || "Schedule #{schedule_id}",
-      source: params[:source],
-      backup_type: params[:backup_type] || :incremental,
-      schedule_type: params[:schedule_type] || :daily,
-      cron_expression: params[:cron_expression],
-      priority: params[:priority] || :medium,
+      name: Map.get(params, :name, "Schedule #{schedule_id}"),
+      source: Map.get(params, :source),
+      backup_type: Map.get(params, :backup_type, :incremental),
+      schedule_type: Map.get(params, :schedule_type, :daily),
+      cron_expression: Map.get(params, :cron_expression),
+      priority: Map.get(params, :priority, :medium),
       status: :active,
       last_run: nil,
-      next_run: calculate_next_run(params[:schedule_type] || :daily, params[:cron_expression]),
-      retention_days: params[:retention_days] || 30,
-      metadata: params[:metadata] || %{}
+      next_run: calculate_next_run(Map.get(params, :schedule_type, :daily), Map.get(params, :cron_expression)),
+      retention_days: Map.get(params, :retention_days, 30),
+      metadata: Map.get(params, :metadata, %{})
     }
 
     new_schedules = Map.put(state.schedules, schedule_id, schedule)
@@ -392,17 +392,17 @@ defmodule PrismaticDisasterRecovery.Scheduler.BackupScheduler do
 
       schedule = %{
         id: schedule_id,
-        name: schedule_config[:name] || "Default Schedule",
-        source: schedule_config[:source],
-        backup_type: schedule_config[:backup_type] || :full,
-        schedule_type: schedule_config[:schedule_type] || :daily,
-        cron_expression: schedule_config[:cron_expression],
-        priority: schedule_config[:priority] || :medium,
+        name: Map.get(schedule_config, :name, "Default Schedule"),
+        source: Map.get(schedule_config, :source),
+        backup_type: Map.get(schedule_config, :backup_type, :full),
+        schedule_type: Map.get(schedule_config, :schedule_type, :daily),
+        cron_expression: Map.get(schedule_config, :cron_expression),
+        priority: Map.get(schedule_config, :priority, :medium),
         status: :active,
         last_run: nil,
-        next_run: calculate_next_run(schedule_config[:schedule_type] || :daily, schedule_config[:cron_expression]),
-        retention_days: schedule_config[:retention_days] || 30,
-        metadata: schedule_config[:metadata] || %{}
+        next_run: calculate_next_run(Map.get(schedule_config, :schedule_type, :daily), Map.get(schedule_config, :cron_expression)),
+        retention_days: Map.get(schedule_config, :retention_days, 30),
+        metadata: Map.get(schedule_config, :metadata, %{})
       }
 
       new_schedules = Map.put(acc_state.schedules, schedule_id, schedule)
@@ -424,8 +424,8 @@ defmodule PrismaticDisasterRecovery.Scheduler.BackupScheduler do
 
   defp maybe_update_schedule_timing(schedule, params) do
     if Map.has_key?(params, :schedule_type) or Map.has_key?(params, :cron_expression) do
-      schedule_type = params[:schedule_type] || schedule.schedule_type
-      cron = params[:cron_expression] || schedule.cron_expression
+      schedule_type = Map.get(params, :schedule_type) || schedule.schedule_type
+      cron = Map.get(params, :cron_expression) || schedule.cron_expression
 
       %{
         schedule
