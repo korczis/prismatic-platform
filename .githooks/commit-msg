@@ -179,7 +179,95 @@ case "$HOOK_NAME" in
         ;;
 
     "commit-msg")
-        trinity_log "COMMIT-MSG: ANSI stripping already applied above"
+        trinity_log "COMMIT-MSG: ANSI stripping + format validation"
+
+        # ================================================================
+        # CONVENTIONAL COMMITS FORMAT VALIDATION (BLOCKING)
+        # ================================================================
+        # Format: type(scope): subject
+        # Types: feat, fix, docs, style, refactor, perf, test, chore, ci, build, revert
+        # Scope: optional, in parentheses
+        # Subject: lowercase start, no period at end, max 72 chars first line
+        # ================================================================
+        if [[ -n "${1:-}" && -f "${1:-}" ]]; then
+            COMMIT_MSG_FILE="$1"
+            FIRST_LINE=$(head -1 "$COMMIT_MSG_FILE" | sed 's/^[[:space:]]*//')
+
+            # Skip merge commits and fixup commits
+            SKIP_PATTERN='^(Merge |fixup! |squash! |amend! |Revert )'
+            if [[ "$FIRST_LINE" =~ $SKIP_PATTERN ]]; then
+                trinity_log "COMMIT-MSG: Merge/fixup/revert commit - skipping format validation"
+            else
+                # Validate Conventional Commits format
+                VALID_PATTERN='^(feat|fix|docs|style|refactor|perf|test|chore|ci|build|revert)(\(.+\))?!?: .+'
+                if [[ ! "$FIRST_LINE" =~ $VALID_PATTERN ]]; then
+                    echo ""
+                    echo "❌ COMMIT MESSAGE FORMAT VIOLATION"
+                    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+                    echo "  Your message: $FIRST_LINE"
+                    echo ""
+                    echo "  Required format: type(scope): subject"
+                    echo ""
+                    echo "  Valid types: feat, fix, docs, style, refactor,"
+                    echo "               perf, test, chore, ci, build, revert"
+                    echo ""
+                    echo "  Examples:"
+                    echo "    feat(auth): add JWT token refresh"
+                    echo "    fix(web): resolve CSP header generation"
+                    echo "    test(osint): add ARES adapter tests"
+                    echo "    chore(deps): update Phoenix to 1.8"
+                    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+                    trinity_log "BLOCKED: Invalid commit message format: $FIRST_LINE"
+                    exit 1
+                fi
+
+                # Validate first line length (max 72 chars)
+                FIRST_LINE_LEN=${#FIRST_LINE}
+                if [ "$FIRST_LINE_LEN" -gt 72 ]; then
+                    echo ""
+                    echo "❌ COMMIT MESSAGE TOO LONG"
+                    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+                    echo "  First line: $FIRST_LINE_LEN chars (max: 72)"
+                    echo "  Move details to the commit body (blank line after subject)"
+                    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+                    trinity_log "BLOCKED: Commit message too long: ${FIRST_LINE_LEN} chars"
+                    exit 1
+                fi
+
+                trinity_log "COMMIT-MSG: Format validation passed"
+            fi
+        fi
+
+        # ================================================================
+        # REGRESSION TEST ENFORCEMENT (commit-msg phase)
+        # ================================================================
+        # During pre-commit, the commit message is unavailable.
+        # This phase catches fix: commits that lack test files.
+        # ================================================================
+        if [[ -n "${1:-}" && -f "${1:-}" ]]; then
+            COMMIT_MSG_LOWER=$(head -1 "$COMMIT_MSG_FILE" | tr '[:upper:]' '[:lower:]')
+            FIX_PATTERN='^(fix|bugfix|hotfix)(\(|:)'
+            if [[ "$COMMIT_MSG_LOWER" =~ $FIX_PATTERN ]]; then
+                # This is a bug fix commit - verify test files are staged
+                STAGED_TESTS=$(git diff --cached --name-only --diff-filter=ACM 2>/dev/null | grep -E '_test\.(exs|ex|ts|js)$|\.spec\.(ts|js)$' || true)
+                if [ -z "$STAGED_TESTS" ]; then
+                    echo ""
+                    echo "❌ REGRESSION TEST MISSING FOR BUG FIX"
+                    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+                    echo "  Commit message indicates a bug fix: $(head -1 "$COMMIT_MSG_FILE")"
+                    echo ""
+                    echo "  MANDATORY: Every bug fix MUST include regression tests."
+                    echo "  Stage test file(s) that reproduce the bug scenario."
+                    echo ""
+                    echo "  Authority: ABSOLUTE SUPREME (P0 - NON-BYPASSABLE)"
+                    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+                    trinity_log "BLOCKED: Bug fix commit without regression tests"
+                    exit 1
+                fi
+                trinity_log "COMMIT-MSG: Bug fix regression test check passed"
+            fi
+        fi
+
         # commit-msg should NOT run trinity_coordination as it creates
         # race conditions with auto-commits modifying HEAD during commit
         ;;

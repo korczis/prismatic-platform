@@ -6,19 +6,40 @@
 #
 # OPTIMIZED FOR SPEED - Full checks run in pre-push
 #
-# This hook enforces fast checks only:
-# 1. Compilation (--force --warnings-as-errors) - ZERO WARNINGS ENFORCED
-# 2. Credo (with timeout)
-# 3. Basic sanity checks (grep-based, instant)
+# PHASE MAP (13 phases):
+#   0   - Bypass Guard           [BLOCK]  Prevents --no-verify abuse
+#   0.5 - Quality Emergency      [BLOCK]  Quality Floor Guardian gate
+#   1   - Compilation            [BLOCK]  --force --warnings-as-errors
+#   2   - Credo                  [BLOCK]  --strict mode
+#   3   - ShellCheck             [BLOCK]  Shell script quality
+#   4   - Sanity Checks          [BLOCK]  Debug statements, large files
+#   4.5 - Page Load Performance  [BLOCK]  Critical routes budget
+#   5   - Regression Tests       [BLOCK]  Bug fix compliance
+#   6   - ANSI Contamination     [BLOCK]  Git history integrity
+#   6.5 - ARCHER SUPREME         [BLOCK]  Anti-shortcut enforcement
+#   7   - Security               [BLOCK]  Hardcoded secrets, API keys
+#   7.5 - IP Leakage Prevention  [BLOCK]  Proprietary content
+#   8   - Forbidden Patterns     [BLOCK]  Mocks, stubs, placeholders
+#   9   - Hardcoded URLs         [BLOCK]  Production URLs in code
+#   10  - Navigation Smoke       [WARN]   Requires running app
+#   11  - Navbar Routing         [BLOCK]  Route integrity
+#   12  - NMND Enforcement       [BLOCK]  Platform-specific Credo checks
+#   13  - Test File Integrity    [BLOCK]  Deleted test detection
 #
 # DEFERRED TO PRE-PUSH:
-# - Dialyzer (2+ minutes)
-# - Full quality.gates
-# - Trinity verification
-# - Full test suite
+#   - Dialyzer (2+ minutes)
+#   - Full quality.gates
+#   - Trinity verification
+#   - Full test suite
+#
+# TROUBLESHOOTING:
+#   Hook not running?  git config core.hooksPath .githooks
+#   Phase timeout?     Increase timeout or check mix compile speed
+#   False positive?    File issue, do NOT use --no-verify
 #
 # Authority: ARCHER SUPREME ABSOLUTE
-# Doctrine: NO MERCY, NO DOUBTS (but FAST)
+# Doctrine: NO MERCY, NO DOUBTS v2.0.0
+# Version: 2.0.0 (2026-03-02)
 # =============================================================================
 
 set -e
@@ -206,12 +227,22 @@ fi
 echo -e "\n${YELLOW}🔍 PHASE 4: FAST SANITY CHECKS${NC}"
 echo "────────────────────────────────────────────────"
 
-# Check for debug statements left in code
-DEBUG_COUNT=$(grep -rn "IO.inspect\|dbg(\|IEx.pry" apps/*/lib --include="*.ex" 2>/dev/null | grep -v "_test.exs" | wc -l | tr -d ' ')
-if [ "$DEBUG_COUNT" -lt 5 ]; then
-    check_result "Debug Statements" "PASS" "$DEBUG_COUNT found (threshold: 5)"
+# Check for debug statements left in STAGED code (not entire codebase)
+STAGED_DEBUG_COUNT=0
+STAGED_LIB_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep -E 'apps/.*/lib/.*\.ex$' || true)
+if [ -n "$STAGED_LIB_FILES" ]; then
+    for file in $STAGED_LIB_FILES; do
+        if [ -f "$file" ]; then
+            FILE_DEBUG=$(grep -cn "IO.inspect\|dbg(\|IEx.pry" "$file" 2>/dev/null || echo "0")
+            STAGED_DEBUG_COUNT=$((STAGED_DEBUG_COUNT + FILE_DEBUG))
+        fi
+    done
+fi
+if [ "$STAGED_DEBUG_COUNT" -eq 0 ]; then
+    check_result "Debug Statements" "PASS" "No debug statements in staged lib/ files"
 else
-    check_result "Debug Statements" "WARN" "$DEBUG_COUNT found - consider removing"
+    check_result "Debug Statements" "FAIL" "$STAGED_DEBUG_COUNT debug statement(s) in staged lib/ files - BLOCKED"
+    echo -e "${RED}    Remove IO.inspect/dbg()/IEx.pry from production code before committing${NC}"
 fi
 
 # Check for large files being committed
@@ -330,17 +361,22 @@ else
     STAGED_EX=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(ex|exs)$' || true)
     if [ -n "$STAGED_EX" ]; then
         SECRETS_FOUND=0
+        SECRET_FILES=""
         for file in $STAGED_EX; do
-            if grep -qE '(api_key|secret_key|password)\s*=\s*"[^"]{10,}"' "$file" 2>/dev/null; then
-                if ! grep -E '(api_key|secret_key|password)' "$file" | grep -qE 'System\.get_env'; then
+            if [ -f "$file" ] && grep -qE '(api_key|secret_key|password|auth_token|private_key)\s*=\s*"[^"]{10,}"' "$file" 2>/dev/null; then
+                if ! grep -E '(api_key|secret_key|password|auth_token|private_key)' "$file" | grep -qE 'System\.get_env|Application\.get_env|@moduledoc|@doc|#'; then
                     SECRETS_FOUND=$((SECRETS_FOUND + 1))
+                    SECRET_FILES="${SECRET_FILES}      - ${file}\n"
                 fi
             fi
         done
         if [ $SECRETS_FOUND -eq 0 ]; then
             check_result "Security" "PASS" "No secrets in staged files"
         else
-            check_result "Security" "WARN" "$SECRETS_FOUND potential secret(s) detected"
+            check_result "Security" "FAIL" "$SECRETS_FOUND potential hardcoded secret(s) detected - BLOCKED"
+            echo -e "${RED}    Files with potential secrets:${NC}"
+            echo -e "$SECRET_FILES"
+            echo -e "${RED}    Use System.get_env/2 or Application.get_env/3 instead of hardcoded values${NC}"
         fi
     else
         check_result "Security" "PASS" "No Elixir files staged"
@@ -503,6 +539,46 @@ if [ -n "$STAGED_FILES" ]; then
     fi
 else
     check_result "NMND Enforcement" "PASS" "No Elixir files staged"
+fi
+
+# =============================================================================
+# PHASE 13: TEST FILE INTEGRITY (Prevent test regression)
+# =============================================================================
+echo -e "\n${YELLOW}🧬 PHASE 13: TEST FILE INTEGRITY${NC}"
+echo "────────────────────────────────────────────────"
+
+# Detect if test files are being deleted without corresponding source removal
+DELETED_TESTS=$(git diff --cached --name-only --diff-filter=D | grep -E '_test\.exs$' || true)
+if [ -n "$DELETED_TESTS" ]; then
+    DELETED_SOURCES=$(git diff --cached --name-only --diff-filter=D | grep -E '\.ex$' | grep -v '_test\.exs$' || true)
+    ORPHAN_DELETIONS=0
+    ORPHAN_FILES=""
+    while IFS= read -r test_file; do
+        [ -z "$test_file" ] && continue
+        # Derive expected source file path from test file
+        # e.g., test/prismatic_web/live/foo_test.exs -> lib/prismatic_web/live/foo.ex
+        SOURCE_CANDIDATE=$(echo "$test_file" | sed 's|/test/|/lib/|' | sed 's|_test\.exs$|.ex|')
+        # Check if corresponding source file is also being deleted
+        if [ -n "$DELETED_SOURCES" ] && echo "$DELETED_SOURCES" | grep -qF "$SOURCE_CANDIDATE"; then
+            : # Source also deleted - legitimate removal
+        else
+            # Test deleted without source removal - suspicious
+            ORPHAN_DELETIONS=$((ORPHAN_DELETIONS + 1))
+            ORPHAN_FILES="${ORPHAN_FILES}      - ${test_file}\n"
+        fi
+    done <<< "$DELETED_TESTS"
+
+    if [ "$ORPHAN_DELETIONS" -gt 0 ]; then
+        check_result "Test File Integrity" "FAIL" "$ORPHAN_DELETIONS test file(s) deleted without source removal - BLOCKED"
+        echo -e "${RED}    Deleted test files without corresponding source deletion:${NC}"
+        echo -e "$ORPHAN_FILES"
+        echo -e "${RED}    Tests must NOT be removed unless the source code is also being removed${NC}"
+        echo -e "${RED}    Authority: NO MERCY, NO DOUBTS - Test regression prevention${NC}"
+    else
+        check_result "Test File Integrity" "PASS" "$(echo "$DELETED_TESTS" | wc -l | tr -d ' ') test file(s) deleted with sources - legitimate removal"
+    fi
+else
+    check_result "Test File Integrity" "PASS" "No test files deleted"
 fi
 
 # =============================================================================

@@ -139,6 +139,8 @@ case "$HOOK_NAME" in
         if command -v mix >/dev/null 2>&1; then
             cd "$PROJECT_ROOT"
 
+            PUSH_VIOLATIONS=0
+
             # ZERO WARNINGS ENFORCEMENT - Absolute compilation check before push
             # Handles known umbrella "redefining module" false positive by capturing
             # output and checking if it's the only warning present.
@@ -153,15 +155,16 @@ case "$HOOK_NAME" in
                    ! grep -v "redefining module" /tmp/pre-push-compile.log | grep -q "warning:"; then
                     trinity_log "Only 'redefining module' warnings detected (umbrella false positive) - allowing push"
                 else
-                    trinity_log "WARNING: Compilation issues detected (non-blocking for security push)."
+                    trinity_log "BLOCKED: Compilation warnings detected"
                     echo ""
-                    echo "[TRINITY-pre-push] WARNING: Compilation issues detected"
+                    echo "[TRINITY-pre-push] ❌ BLOCKED: Compilation warnings detected"
                     echo "  Run: mix compile --warnings-as-errors"
-                    echo "  Fix warnings before next push."
+                    echo "  Fix ALL warnings before pushing."
                     echo ""
+                    PUSH_VIOLATIONS=$((PUSH_VIOLATIONS + 1))
                 fi
             fi
-            trinity_log "Compilation passed: zero warnings"
+            trinity_log "Compilation check complete"
 
             # NOTE: Full test suite disabled in pre-push due to memory constraints.
             # Tests run in CI/CD pipeline instead. Pre-commit already validates compilation and Credo.
@@ -181,19 +184,41 @@ case "$HOOK_NAME" in
             elif echo "$PERF_OUTPUT" | grep -q "Could not start application\|Could not set lock\|shutdown: failed to start"; then
                 trinity_log "Page load performance: infrastructure error (not a code issue) - continuing"
             else
-                trinity_log "Page load performance: violations detected (non-blocking warning)"
+                trinity_log "BLOCKED: Page load performance violations detected"
                 echo ""
-                echo "[TRINITY-pre-push] WARNING: Page load performance violations detected"
+                echo "[TRINITY-pre-push] ❌ BLOCKED: Page load performance violations"
                 echo "  Run: mix performance.check --verbose"
                 echo "  Fix routes exceeding 250ms budget."
                 echo ""
+                PUSH_VIOLATIONS=$((PUSH_VIOLATIONS + 1))
             fi
 
             # Quality gates (fast check) - run in subshell with timeout to prevent OOM killing push
             trinity_log "Running quality gates (fast, 120s timeout)..."
-            timeout 120 mix quality.gates --fast 2>/dev/null || {
-                trinity_log "Quality gates check skipped or timed out - continuing"
-            }
+            set +e
+            timeout 120 mix quality.gates --fast 2>/dev/null
+            QG_EXIT=$?
+            set -e
+            if [ "$QG_EXIT" -ne 0 ] && [ "$QG_EXIT" -ne 124 ]; then
+                trinity_log "BLOCKED: Quality gates failed"
+                echo ""
+                echo "[TRINITY-pre-push] ❌ BLOCKED: Quality gates failed"
+                echo "  Run: mix quality.gates --fast"
+                echo "  Fix violations before pushing."
+                echo ""
+                PUSH_VIOLATIONS=$((PUSH_VIOLATIONS + 1))
+            fi
+
+            # Final decision
+            if [ "$PUSH_VIOLATIONS" -gt 0 ]; then
+                echo ""
+                echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+                echo "  ❌ PUSH BLOCKED: $PUSH_VIOLATIONS violation(s) detected"
+                echo "  Fix all issues before pushing to remote."
+                echo "  Authority: NO MERCY, NO DOUBTS"
+                echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+                exit 1
+            fi
         fi
         ;;
 
