@@ -268,7 +268,7 @@ defmodule PrismaticKernel.Health.Monitor do
         %{status: overall_status, checks_count: length(check_results)}
       )
 
-      Logger.info(
+      Logger.debug(
         "Health check completed: #{overall_status} (score: #{overall_score}) in #{duration_ms}ms"
       )
 

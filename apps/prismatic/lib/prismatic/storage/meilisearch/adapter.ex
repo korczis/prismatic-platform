@@ -702,6 +702,7 @@ defmodule Prismatic.Storage.Meilisearch.Adapter do
       url: url,
       headers: headers,
       receive_timeout: timeout(),
+      retry: false,
       # Use explicit Finch pool (checks both Req.Finch and PrismaticCrawler.Finch)
       finch: get_finch_pool()
     ]

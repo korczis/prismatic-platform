@@ -326,7 +326,7 @@ defmodule Prismatic.FormalVerification.Engine do
     |> Enum.find(&File.exists?/1)
     |> case do
       nil ->
-        Logger.warning("[FormalVerification.Engine] No Lean4 proofs directory found")
+        Logger.debug("[FormalVerification.Engine] No Lean4 proofs directory found")
         []
 
       path ->

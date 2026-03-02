@@ -75,7 +75,8 @@ defmodule Prismatic.OSINT.MeilisearchConfig do
 
     case Req.post(url,
            json: payload,
-           headers: [{"Authorization", "Bearer #{client.api_key}"}]
+           headers: [{"Authorization", "Bearer #{client.api_key}"}],
+           retry: false
          ) do
       {:ok, %{status: status}} when status in [200, 201, 202] ->
         Logger.info("Created Meilisearch index: #{@index_name}")
@@ -116,7 +117,8 @@ defmodule Prismatic.OSINT.MeilisearchConfig do
 
     case Req.patch(url,
            json: settings,
-           headers: [{"Authorization", "Bearer #{client.api_key}"}]
+           headers: [{"Authorization", "Bearer #{client.api_key}"}],
+           retry: false
          ) do
       {:ok, %{status: status}} when status in [200, 202] ->
         Logger.info("Updated Meilisearch index settings")
@@ -316,7 +318,7 @@ defmodule Prismatic.OSINT.MeilisearchConfig do
   defp check_server_health(client) do
     url = "#{client.url}/health"
 
-    case Req.get(url) do
+    case Req.get(url, retry: false) do
       {:ok, %{status: 200, body: body}} ->
         {:ok, body}
 
@@ -331,7 +333,7 @@ defmodule Prismatic.OSINT.MeilisearchConfig do
   defp get_index_stats(client) do
     url = "#{client.url}/indexes/#{@index_name}/stats"
 
-    case Req.get(url, headers: [{"Authorization", "Bearer #{client.api_key}"}]) do
+    case Req.get(url, headers: [{"Authorization", "Bearer #{client.api_key}"}], retry: false) do
       {:ok, %{status: 200, body: body}} ->
         {:ok, body}
 
@@ -379,7 +381,8 @@ defmodule Prismatic.OSINT.MeilisearchConfig do
 
     case Req.post(url,
            json: payload,
-           headers: [{"Authorization", "Bearer #{client.api_key}"}]
+           headers: [{"Authorization", "Bearer #{client.api_key}"}],
+           retry: false
          ) do
       {:ok, %{status: 200, body: body}} ->
         {:ok, body}
@@ -423,7 +426,7 @@ defmodule Prismatic.OSINT.MeilisearchConfig do
     client = get_client()
     url = "#{client.url}/indexes/#{@index_name}/documents"
 
-    case Req.delete(url, headers: [{"Authorization", "Bearer #{client.api_key}"}]) do
+    case Req.delete(url, headers: [{"Authorization", "Bearer #{client.api_key}"}], retry: false) do
       {:ok, %{status: status}} when status in [200, 202] ->
         Logger.warning("Cleared all documents from #{@index_name} index")
         {:ok, :cleared}
@@ -451,7 +454,7 @@ defmodule Prismatic.OSINT.MeilisearchConfig do
     client = get_client()
     url = "#{client.url}/indexes/#{@index_name}"
 
-    case Req.delete(url, headers: [{"Authorization", "Bearer #{client.api_key}"}]) do
+    case Req.delete(url, headers: [{"Authorization", "Bearer #{client.api_key}"}], retry: false) do
       {:ok, %{status: status}} when status in [200, 202, 204] ->
         Logger.warning("Deleted Meilisearch index: #{@index_name}")
         {:ok, :deleted}

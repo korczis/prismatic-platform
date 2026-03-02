@@ -440,7 +440,8 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
 
     case Req.post(url,
            json: [document],
-           headers: [{"Authorization", "Bearer #{api_key}"}]
+           headers: [{"Authorization", "Bearer #{api_key}"}],
+           retry: false
          ) do
       {:ok, %{status: status}} when status in [200, 201, 202] ->
         :ok
@@ -458,7 +459,8 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
 
     case Req.post(url,
            json: documents,
-           headers: [{"Authorization", "Bearer #{api_key}"}]
+           headers: [{"Authorization", "Bearer #{api_key}"}],
+           retry: false
          ) do
       {:ok, %{status: status}} when status in [200, 201, 202] ->
         :ok
@@ -474,7 +476,7 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
   defp delete_document(%{url: url, api_key: api_key, index: index}, id) do
     url = "#{url}/indexes/#{index}/documents/#{id}"
 
-    case Req.delete(url, headers: [{"Authorization", "Bearer #{api_key}"}]) do
+    case Req.delete(url, headers: [{"Authorization", "Bearer #{api_key}"}], retry: false) do
       {:ok, %{status: status}} when status in [200, 202, 204] ->
         :ok
 

@@ -244,7 +244,7 @@ defmodule PrismaticDisasterRecovery.Storage.Manager do
     end)
 
     if not Enum.empty?(unhealthy_backends) do
-      Logger.warning("Unhealthy storage backends: #{inspect(Enum.map(unhealthy_backends, fn {backend, _} -> backend end))}")
+      Logger.debug("Unhealthy storage backends: #{inspect(Enum.map(unhealthy_backends, fn {backend, _} -> backend end))}")
     end
 
     schedule_health_check()

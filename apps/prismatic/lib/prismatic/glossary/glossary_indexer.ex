@@ -341,7 +341,7 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
     spawn(fn ->
       case perform_health_check_internal(true) do
         {:ok, %{status: status}} when status in [:degraded, :unhealthy] ->
-          Logger.warning("[GlossaryIndexer] Health check failed: #{status}")
+          Logger.debug("[GlossaryIndexer] Health check failed: #{status}")
 
         _ ->
           :ok

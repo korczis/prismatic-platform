@@ -1296,7 +1296,9 @@ defmodule PrismaticClaude.Blackboard do
   end
 
   defp get_memory_usage do
-    status = get_memory_status()
+    # Use build_memory_status() directly to avoid GenServer self-call deadlock
+    # (this is called from handle_info(:breathe) → update_vitals())
+    status = build_memory_status()
     status.utilization.memory_usage_mb / 1000  # Convert to GB for 0-1 scale
   end
 end
