@@ -114,6 +114,19 @@ config :prismatic, Prismatic.Repo,
   # Disable prepared statements for better connection sharing
   prepare: :unnamed
 
+# Prismatic Customer Success test database configuration
+config :prismatic_customer_success, PrismaticCustomerSuccess.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: System.get_env("POSTGRES_HOST") || "localhost",
+  database: "prismatic_customer_success_test#{System.get_env("MIX_TEST_PARTITION")}",
+  pool: Sandbox,
+  pool_size: "POOL_SIZE" |> System.get_env("10") |> String.to_integer(),
+  ownership_timeout: "OWNERSHIP_TIMEOUT" |> System.get_env("60000") |> String.to_integer(),
+  queue_target: 5000,
+  queue_interval: 1000,
+  prepare: :unnamed
+
 config :prismatic, :chaos,
   # Enabled for automated testing
   enabled?: true,
