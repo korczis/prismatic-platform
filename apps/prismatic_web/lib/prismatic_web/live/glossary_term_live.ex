@@ -91,8 +91,8 @@ defmodule PrismaticWeb.GlossaryTermLive do
             "name": "Prismatic Platform Glossary",
             "description": "Comprehensive terminology and concepts for the Prismatic Platform"
           },
-          "url": "<%= url(PrismaticWebWeb.Endpoint, ~p"/glossary/#{@term.slug}") %>",
-          "dateModified": "<%= @term.updated_at %>",
+          "url": "<%= url(PrismaticWeb.Endpoint, ~p"/glossary/#{@term.id}") %>",
+          "dateModified": "<%= @term.date_updated %>",
           "publisher": {
             "@type": "Organization",
             "name": "Prismatic Platform"
@@ -150,7 +150,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
                 <!-- Last Updated -->
                 <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-gray-100 text-gray-800">
                   <.icon name="hero-clock" class="w-4 h-4 mr-2" />
-                  Updated <%= relative_time(@term.updated_at) %>
+                  Updated <%= format_date(@term.date_updated) %>
                 </span>
               </div>
 
@@ -158,7 +158,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
               <div class="mt-8 flex flex-wrap justify-center gap-4">
                 <button
                   class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 transition-colors"
-                  phx-click={JS.dispatch("share-term", detail: %{title: @term.title, url: url(PrismaticWebWeb.Endpoint, ~p"/glossary/#{@term.slug}")})}
+                  phx-click={JS.dispatch("share-term", detail: %{title: @term.title, url: url(PrismaticWeb.Endpoint, ~p"/glossary/#{@term.id}")})}
                 >
                   <.icon name="hero-share" class="w-5 h-5 mr-2" />
                   Share
@@ -198,8 +198,8 @@ defmodule PrismaticWeb.GlossaryTermLive do
                   Definition
                 </h2>
                 <div class="prose prose-invert prose-lg max-w-none">
-                  <%= if @term.rendered_content and @term.rendered_content != "" do %>
-                    <%= raw(@term.rendered_content) %>
+                  <%= if has_rendered_content?(@term.rendered_content) do %>
+                    <%= @term.rendered_content %>
                   <% else %>
                     <p class="text-gray-300 leading-relaxed"><%= @term.description %></p>
                   <% end %>
@@ -250,7 +250,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
                     id="interconnections-chart"
                     phx-hook="InterconnectionsNetwork"
                     data-interconnections={Jason.encode!(@interconnections)}
-                    data-current-term={@term.slug}
+                    data-current-term={@term.id}
                     class="w-full h-96"
                   ></canvas>
                   <p class="text-sm text-gray-400 mt-4 text-center">
@@ -281,7 +281,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
                             class="block p-3 bg-emerald-800/20 hover:bg-emerald-700/30 rounded-md transition-colors"
                           >
                             <div class="font-medium text-emerald-200"><%= course.title %></div>
-                            <div class="text-sm text-emerald-400"><%= course.category %> • <%= course.duration %></div>
+                            <div class="text-sm text-emerald-400"><%= Map.get(course, :category, "") %> • <%= Map.get(course, :duration, "") %></div>
                           </a>
                         <% end %>
                         <%= if length(@academy_courses) > 3 do %>
@@ -327,7 +327,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
                     </h3>
                     <div class="space-y-3">
                       <a
-                        href={"/api/swaggerui#/glossary/#{@term.slug}"}
+                        href={"/api/swaggerui#/glossary/#{@term.id}"}
                         class="block p-3 bg-amber-800/20 hover:bg-amber-700/30 rounded-md transition-colors"
                         target="_blank"
                       >
@@ -335,7 +335,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
                         <div class="text-sm text-amber-400">Interactive API documentation</div>
                       </a>
                       <a
-                        href={"/api/v1/glossary/#{@term.slug}"}
+                        href={"/api/v1/glossary/#{@term.id}"}
                         class="block p-3 bg-amber-800/20 hover:bg-amber-700/30 rounded-md transition-colors"
                         target="_blank"
                       >
@@ -397,10 +397,10 @@ defmodule PrismaticWeb.GlossaryTermLive do
                     <span class="text-gray-400">Related Terms</span>
                     <span class="text-white font-medium"><%= length(@related_terms) %></span>
                   </div>
-                  <%= if @term.tags do %>
+                  <%= if is_list(@term.tags) and length(@term.tags) > 0 do %>
                     <div class="flex justify-between items-center">
                       <span class="text-gray-400">Tags</span>
-                      <span class="text-white font-medium"><%= length(String.split(@term.tags, ",")) %></span>
+                      <span class="text-white font-medium"><%= length(@term.tags) %></span>
                     </div>
                   <% end %>
                 </div>
@@ -413,7 +413,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
                   <div class="space-y-3">
                     <%= for term <- Enum.take(@related_terms, 8) do %>
                       <a
-                        href={"/glossary/#{term.slug}"}
+                        href={"/glossary/#{term.id}"}
                         class="block p-3 bg-gray-700 hover:bg-gray-600 rounded-md transition-colors"
                       >
                         <div class="font-medium text-white"><%= term.title %></div>
@@ -430,16 +430,16 @@ defmodule PrismaticWeb.GlossaryTermLive do
               <% end %>
 
               <!-- Tags -->
-              <%= if @term.tags do %>
+              <%= if is_list(@term.tags) and length(@term.tags) > 0 do %>
                 <div class="bg-gray-800 rounded-lg p-6">
                   <h3 class="text-lg font-semibold text-white mb-4">Tags</h3>
                   <div class="flex flex-wrap gap-2">
-                    <%= for tag <- String.split(@term.tags, ",") do %>
+                    <%= for tag <- @term.tags do %>
                       <a
-                        href={"/glossary?search=#{String.trim(tag)}"}
+                        href={"/glossary?search=#{tag}"}
                         class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-700 text-gray-300 hover:bg-gray-600 hover:text-white transition-colors"
                       >
-                        #<%= String.trim(tag) %>
+                        #<%= tag %>
                       </a>
                     <% end %>
                   </div>
@@ -454,7 +454,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
                     class="w-full flex items-center justify-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors"
                     phx-click={JS.dispatch("share-twitter", detail: %{
                       text: "Check out this glossary term: #{@term.title}",
-                      url: url(PrismaticWebWeb.Endpoint, ~p"/glossary/#{@term.slug}")
+                      url: url(PrismaticWeb.Endpoint, ~p"/glossary/#{@term.id}")
                     })}
                   >
                     <.icon name="hero-share" class="w-4 h-4 mr-2" />
@@ -464,7 +464,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
                   <button
                     class="w-full flex items-center justify-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md transition-colors"
                     phx-click={JS.dispatch("copy-link", detail: %{
-                      url: url(PrismaticWebWeb.Endpoint, ~p"/glossary/#{@term.slug}")
+                      url: url(PrismaticWeb.Endpoint, ~p"/glossary/#{@term.id}")
                     })}
                   >
                     <.icon name="hero-link" class="w-4 h-4 mr-2" />
@@ -482,12 +482,11 @@ defmodule PrismaticWeb.GlossaryTermLive do
 
   # Private helper functions
 
-  defp load_term_analytics(socket, term) do
-    # Generate analytics data for Chart.js visualizations
+  defp load_term_analytics(socket, _term) do
     analytics_data = %{
-      usage_trends: generate_usage_trends(term),
-      complexity_distribution: generate_complexity_distribution(term),
-      domain_analytics: generate_domain_analytics(term)
+      usage_trends: generate_usage_trends(),
+      complexity_distribution: generate_complexity_distribution(),
+      domain_analytics: %{}
     }
 
     assign(socket, :analytics_data, analytics_data)
@@ -512,7 +511,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
 
     # Labs exercises - for now return empty list as this system is not fully implemented
     labs_exercises = []
-    references = extract_references(term)
+    references = extract_references(term.id)
 
     socket
     |> assign(:academy_courses, academy_courses)
@@ -520,9 +519,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
     |> assign(:references, references)
   end
 
-  defp generate_usage_trends(_term) do
-    # Generate mock trend data for Chart.js
-    # In production, this would query actual usage analytics
+  defp generate_usage_trends do
     %{
       labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
       datasets: [
@@ -537,7 +534,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
     }
   end
 
-  defp generate_complexity_distribution(_term) do
+  defp generate_complexity_distribution do
     %{
       labels: ["Beginner", "Intermediate", "Advanced", "Expert"],
       datasets: [
@@ -555,14 +552,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
     }
   end
 
-  defp generate_domain_analytics(_term) do
-    # Additional analytics as needed
-    %{}
-  end
-
-  defp extract_references(_term) do
-    # Extract references from term content or metadata
-    # This is a placeholder - in production would parse actual references
+  defp extract_references(_term_id) do
     [
       %{
         title: "Platform Documentation",
@@ -583,15 +573,29 @@ defmodule PrismaticWeb.GlossaryTermLive do
     end
   end
 
-  defp relative_time(datetime) do
-    # Simple relative time implementation
-    # You might want to use a more sophisticated library like Timex
-    case DateTime.diff(DateTime.utc_now(), datetime, :day) do
-      0 -> "today"
-      1 -> "yesterday"
-      days when days < 7 -> "#{days} days ago"
-      days when days < 30 -> "#{div(days, 7)} weeks ago"
-      days -> "#{div(days, 30)} months ago"
+  defp has_rendered_content?({:safe, content}) when is_list(content), do: content != []
+  defp has_rendered_content?({:safe, content}) when is_binary(content), do: content != ""
+  defp has_rendered_content?(content) when is_binary(content), do: content != ""
+  defp has_rendered_content?(_), do: false
+
+  defp format_date(date_string) when is_binary(date_string) and date_string != "" do
+    case Date.from_iso8601(date_string) do
+      {:ok, date} ->
+        days_ago = Date.diff(Date.utc_today(), date)
+
+        cond do
+          days_ago == 0 -> "today"
+          days_ago == 1 -> "yesterday"
+          days_ago < 7 -> "#{days_ago} days ago"
+          days_ago < 30 -> "#{div(days_ago, 7)} weeks ago"
+          days_ago < 365 -> "#{div(days_ago, 30)} months ago"
+          true -> date_string
+        end
+
+      {:error, _} ->
+        date_string
     end
   end
+
+  defp format_date(_), do: "recently"
 end
