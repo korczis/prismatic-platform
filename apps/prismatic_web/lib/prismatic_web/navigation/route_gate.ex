@@ -47,7 +47,7 @@ defmodule PrismaticWeb.Navigation.RouteGate do
 
   require Logger
 
-  alias PrismaticWeb.Plugs.RBAC
+  alias PrismaticWeb.Accounts.Policy
 
   @doc """
   Checks if a user can access a specific route.
@@ -77,9 +77,6 @@ defmodule PrismaticWeb.Navigation.RouteGate do
 
       {:rbac, rbac_config} ->
         user != nil and check_rbac_permissions(user, rbac_config, opts)
-
-      {:custom, permission_checker} when is_function(permission_checker) ->
-        permission_checker.(user, route_path, opts)
 
       {:error, reason} ->
         Logger.warning("[RouteGate] Failed to check permissions for #{route_path}: #{reason}")
@@ -139,14 +136,12 @@ defmodule PrismaticWeb.Navigation.RouteGate do
   - `{:public}` - No authentication required
   - `{:authenticated}` - Requires authentication but no specific permissions
   - `{:rbac, config}` - Requires specific RBAC permissions
-  - `{:custom, function}` - Custom permission checking function
   - `{:error, reason}` - Could not determine permissions
   """
   @spec get_route_permissions(String.t()) ::
     {:public} |
     {:authenticated} |
     {:rbac, map()} |
-    {:custom, function()} |
     {:error, term()}
   def get_route_permissions(route_path) do
     cond do
@@ -240,16 +235,13 @@ defmodule PrismaticWeb.Navigation.RouteGate do
     Map.get(route_rbac_configs, route_path)
   end
 
-  defp check_rbac_permissions(user, rbac_config, opts) do
+  defp check_rbac_permissions(user, rbac_config, _opts) do
     # Integrate with existing RBAC system
     # This would call your existing RBAC.authorize/3 function
     case rbac_config do
       %{action: action} ->
         # Use existing RBAC system to check permissions
-        case RBAC.authorize(user, action, opts) do
-          :ok -> true
-          {:error, _} -> false
-        end
+        Policy.can?(user, action)
 
       %{required_role: required_role} ->
         user_has_role?(user, required_role)

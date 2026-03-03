@@ -615,7 +615,7 @@ defmodule Mix.Tasks.Navigation.Validate do
 
   defp generate_detailed_report(results, opts) do
     output_file = opts[:output] || "navigation_validation_report.json"
-    format = opts[:format] || "json"
+    _format = opts[:format] || "json"
 
     report_data = %{
       timestamp: DateTime.utc_now(),
@@ -628,11 +628,7 @@ defmodule Mix.Tasks.Navigation.Validate do
       }
     }
 
-    report_content = case format do
-      "json" -> Jason.encode!(report_data, pretty: true)
-      "yaml" -> YamlElixir.write_to_string!(report_data)
-      _ -> Jason.encode!(report_data, pretty: true)
-    end
+    report_content = Jason.encode!(report_data, pretty: true)
 
     File.write!(output_file, report_content)
     Mix.shell().info("\n📊 Detailed report generated: #{output_file}")

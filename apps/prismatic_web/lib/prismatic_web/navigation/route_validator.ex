@@ -38,7 +38,6 @@ defmodule PrismaticWeb.Navigation.RouteValidator do
 
   require Logger
 
-  alias PrismaticWeb.Router
   alias Phoenix.Router, as: PhoenixRouter
 
   @doc """
