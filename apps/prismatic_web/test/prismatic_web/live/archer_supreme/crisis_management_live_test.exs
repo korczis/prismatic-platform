@@ -55,7 +55,7 @@ defmodule PrismaticWeb.ArcherSupreme.CrisisManagementLiveTest do
     test "renders crisis card with red border", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/hub/archer-supreme/crisis-management")
 
-      assert html =~ "border-red-300"
+      assert html =~ "border-red-700"
       assert html =~ "bg-red-600"
     end
   end
@@ -84,7 +84,7 @@ defmodule PrismaticWeb.ArcherSupreme.CrisisManagementLiveTest do
     test "uses 2-column grid for specialists", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/hub/archer-supreme/crisis-management")
 
-      assert html =~ "md:grid-cols-2"
+      assert html =~ "lg:grid-cols-2"
     end
   end
 
@@ -128,7 +128,7 @@ defmodule PrismaticWeb.ArcherSupreme.CrisisManagementLiveTest do
     test "uses green borders for specialist cards", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/hub/archer-supreme/crisis-management")
 
-      assert html =~ "border-green-300"
+      assert html =~ "border-green-700"
     end
   end
 

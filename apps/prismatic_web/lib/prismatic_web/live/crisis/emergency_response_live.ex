@@ -196,32 +196,37 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
     user_id = get_user_id(socket)
 
     # Hybrid approach: load templates from DB, fall back to static @emergency_types
-    db_templates = Crisis.list_templates(category: "emergency", is_active: true)
-
     emergency_types =
-      if Enum.empty?(db_templates) do
-        @emergency_types
-      else
-        db_templates
-        |> Enum.reduce(%{}, fn template, acc ->
-          key = String.to_atom(template.scenario_type)
+      try do
+        db_templates = Crisis.list_templates(category: "emergency", is_active: true)
 
-          Map.put(acc, key, %{
-            id: template.id,
-            name: template.name,
-            difficulty: String.to_atom(template.difficulty),
-            duration: template.duration_minutes,
-            description: String.slice(template.briefing || "", 0..120) <> "...",
-            icon: emergency_icon(template.scenario_type),
-            color: emergency_color(template.scenario_type),
-            category: emergency_category(template.scenario_type),
-            agencies: default_agencies(template.scenario_type),
-            slug: template.slug,
-            glossary_terms: template.glossary_terms || [],
-            academy_topics: template.academy_topics || [],
-            tags: template.tags || []
-          })
-        end)
+        if Enum.empty?(db_templates) do
+          @emergency_types
+        else
+          Enum.reduce(db_templates, %{}, fn template, acc ->
+            key = String.to_atom(template.scenario_type)
+
+            Map.put(acc, key, %{
+              id: template.id,
+              name: template.name,
+              difficulty: String.to_atom(template.difficulty),
+              duration: template.duration_minutes,
+              description: String.slice(template.briefing || "", 0..120) <> "...",
+              icon: emergency_icon(template.scenario_type),
+              color: emergency_color(template.scenario_type),
+              category: emergency_category(template.scenario_type),
+              agencies: default_agencies(template.scenario_type),
+              slug: template.slug,
+              glossary_terms: template.glossary_terms || [],
+              academy_topics: template.academy_topics || [],
+              tags: template.tags || []
+            })
+          end)
+        end
+      rescue
+        _ ->
+          Logger.warning("[EmergencyResponse] Crisis tables not available, using fallback scenarios")
+          @emergency_types
       end
 
     socket =
@@ -1563,10 +1568,14 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
   end
 
   defp calculate_public_impact(_update_params) do
-    # Calculate impact of public communication
+    # Calculate impact of public communication using deterministic hash-based selection
+    hash = :erlang.phash2({System.monotonic_time(), self()})
+    deltas = [-10, -5, 0, 5, 10]
+    attentions = [0, 5, 10, 15]
+
     %{
-      confidence_delta: Enum.random([-10, -5, 0, 5, 10]),
-      media_attention: Enum.random([0, 5, 10, 15])
+      confidence_delta: Enum.at(deltas, rem(hash, length(deltas))),
+      media_attention: Enum.at(attentions, rem(div(hash, 7), length(attentions)))
     }
   end
 

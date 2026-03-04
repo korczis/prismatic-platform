@@ -85,7 +85,7 @@ defmodule PrismaticWeb.ArcherSupreme.CrisisManagementLive do
     <!-- Active Crises -->
       <div class="space-y-4 mb-8">
         <%= for crisis <- @active_crises do %>
-          <div class="bg-red-50 bg-red-500/10/20 border-2 border-red-300 border-red-700 rounded-lg p-6">
+          <div class="bg-red-50 bg-red-500/20 border-2 border-red-700 rounded-lg p-6">
             <div class="flex items-start justify-between mb-4">
               <div>
                 <span class="px-3 py-1 bg-red-600 text-white text-sm font-bold rounded-full">
@@ -109,10 +109,10 @@ defmodule PrismaticWeb.ArcherSupreme.CrisisManagementLive do
         <h2 class="text-xl font-semibold mb-4 text-white">Specialists Deployed</h2>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <%= for specialist <- @specialists_deployed do %>
-            <div class="border-2 border-green-300 border-green-700 rounded-lg p-4">
+            <div class="border-2 border-green-700 rounded-lg p-4">
               <div class="flex items-center justify-between">
                 <p class="font-semibold text-white">{specialist.name}</p>
-                <span class="px-2 py-1 bg-green-500/10 text-green-800 text-green-300 text-xs rounded">
+                <span class="px-2 py-1 bg-green-500/10 text-green-300 text-xs rounded">
                   {specialist.tasks} tasks
                 </span>
               </div>

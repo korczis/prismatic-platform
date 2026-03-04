@@ -129,41 +129,52 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
     user_progress = ProgressTracker.get_user_progress(user_id)
     user_badges = BadgeSystem.get_user_badges(user_id)
 
-    # Load scenario templates from DB; fall back to hardcoded @scenario_types if empty
-    db_templates = Crisis.list_templates(is_active: true)
-
+    # Load scenario templates from DB; fall back to hardcoded @scenario_types if empty or on error
     scenario_types =
-      if Enum.empty?(db_templates) do
-        @scenario_types
-      else
-        db_templates
-        |> Enum.reduce(%{}, fn template, acc ->
-          key = String.to_atom(template.scenario_type)
+      try do
+        db_templates = Crisis.list_templates(is_active: true)
 
-          Map.put(acc, key, %{
-            id: template.id,
-            name: template.name,
-            difficulty: String.to_atom(template.difficulty || "intermediate"),
-            duration: template.duration_minutes || 30,
-            description:
-              (template.briefing || "")
-              |> String.slice(0..120)
-              |> Kernel.<>("..."),
-            icon: template_icon(template.category, template.scenario_type),
-            color: template_color(template.category),
-            slug: template.slug,
-            glossary_terms: template.glossary_terms || [],
-            academy_topics: template.academy_topics || [],
-            tags: template.tags || []
-          })
-        end)
+        if Enum.empty?(db_templates) do
+          @scenario_types
+        else
+          Enum.reduce(db_templates, %{}, fn template, acc ->
+            key = String.to_atom(template.scenario_type)
+
+            Map.put(acc, key, %{
+              id: template.id,
+              name: template.name,
+              difficulty: String.to_atom(template.difficulty || "intermediate"),
+              duration: template.duration_minutes || 30,
+              description:
+                (template.briefing || "")
+                |> String.slice(0..120)
+                |> Kernel.<>("..."),
+              icon: template_icon(template.category, template.scenario_type),
+              color: template_color(template.category),
+              slug: template.slug,
+              glossary_terms: template.glossary_terms || [],
+              academy_topics: template.academy_topics || [],
+              tags: template.tags || []
+            })
+          end)
+        end
+      rescue
+        _ ->
+          Logger.warning("[SimulationLab] Crisis tables not available, using fallback scenarios")
+          @scenario_types
       end
 
-    # Load persistent user progress from DB
+    # Load persistent user progress from DB (graceful fallback if tables missing)
     db_progress =
-      case Crisis.get_or_create_progress(user_id) do
-        {:ok, progress} -> progress
-        _ -> nil
+      try do
+        case Crisis.get_or_create_progress(user_id) do
+          {:ok, progress} -> progress
+          _ -> nil
+        end
+      rescue
+        _ ->
+          Logger.warning("[SimulationLab] User progress table not available")
+          nil
       end
 
     socket =
