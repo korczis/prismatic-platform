@@ -1,0 +1,561 @@
+<div class="min-h-screen bg-gray-900 text-white">
+  <%= if @view_mode == :dashboard do %>
+    <!-- Investigation Dashboard -->
+    <div class="p-6">
+      <!-- Header -->
+      <div class="mb-8 flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-white">Intelligence Investigations</h1>
+          <p class="mt-2 text-gray-400">Manage and monitor ongoing investigation cases</p>
+        </div>
+        <button
+          phx-click="show_create_modal"
+          class="rounded-lg bg-indigo-600 px-6 py-3 font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+        >
+          Create Investigation
+        </button>
+      </div>
+
+      <!-- Metrics Overview -->
+      <%= if @metrics do %>
+        <div class="mb-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <InvestigationComponents.metric_card
+            title="Total Cases"
+            value={@metrics.total_cases}
+            icon="folder"
+            color="blue"
+          />
+          <InvestigationComponents.metric_card
+            title="Active Cases"
+            value={@metrics.active_cases}
+            icon="play"
+            color="green"
+          />
+          <InvestigationComponents.metric_card
+            title="High Priority"
+            value={@metrics.high_priority}
+            icon="exclamation"
+            color="red"
+          />
+          <InvestigationComponents.metric_card
+            title="Avg Confidence"
+            value={"#{@metrics.average_confidence}%"}
+            icon="chart"
+            color="purple"
+          />
+        </div>
+      <% end %>
+
+      <!-- Filters and Search -->
+      <div class="mb-6 flex flex-wrap gap-4">
+        <div class="flex-1 min-w-64">
+          <input
+            type="text"
+            placeholder="Search investigations..."
+            value={@search_query}
+            phx-keyup="search"
+            phx-debounce="300"
+            class="w-full rounded-lg border border-gray-600 bg-gray-800 px-4 py-2 text-white placeholder-gray-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+        <select
+          phx-change="filter_status"
+          class="rounded-lg border border-gray-600 bg-gray-800 px-4 py-2 text-white focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        >
+          <option value="all" selected={@filter_status == "all"}>All Status</option>
+          <option value="active" selected={@filter_status == "active"}>Active</option>
+          <option value="completed" selected={@filter_status == "completed"}>Completed</option>
+          <option value="monitoring" selected={@filter_status == "monitoring"}>Monitoring</option>
+        </select>
+        <select
+          phx-change="filter_priority"
+          class="rounded-lg border border-gray-600 bg-gray-800 px-4 py-2 text-white focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        >
+          <option value="all" selected={@filter_priority == "all"}>All Priority</option>
+          <option value="high" selected={@filter_priority == "high"}>High</option>
+          <option value="medium" selected={@filter_priority == "medium"}>Medium</option>
+          <option value="low" selected={@filter_priority == "low"}>Low</option>
+        </select>
+      </div>
+
+      <!-- Investigation Cases Table -->
+      <div class="rounded-lg border border-gray-700 bg-gray-800">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="border-b border-gray-700 bg-gray-750">
+              <tr>
+                <th class="px-6 py-4 text-left font-medium text-gray-300">Case ID</th>
+                <th class="px-6 py-4 text-left font-medium text-gray-300">Title</th>
+                <th class="px-6 py-4 text-left font-medium text-gray-300">Status</th>
+                <th class="px-6 py-4 text-left font-medium text-gray-300">Priority</th>
+                <th class="px-6 py-4 text-left font-medium text-gray-300">Threat Level</th>
+                <th class="px-6 py-4 text-left font-medium text-gray-300">Confidence</th>
+                <th class="px-6 py-4 text-left font-medium text-gray-300">Evidence</th>
+                <th class="px-6 py-4 text-left font-medium text-gray-300">Last Updated</th>
+                <th class="px-6 py-4 text-right font-medium text-gray-300">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-700">
+              <%= for case <- @investigations do %>
+                <tr class="hover:bg-gray-750">
+                  <td class="px-6 py-4 font-mono text-sm text-gray-400">
+                    <%= String.slice(case.case_id, 0, 12) %><%= if String.length(case.case_id) > 12, do: "..." %>
+                  </td>
+                  <td class="px-6 py-4 font-medium text-white">
+                    <button
+                      phx-click="view_case"
+                      phx-value-case_id={case.case_id}
+                      class="hover:text-indigo-400"
+                    >
+                      <%= case.title %>
+                    </button>
+                  </td>
+                  <td class="px-6 py-4">
+                    <InvestigationComponents.status_badge status={case.status} />
+                  </td>
+                  <td class="px-6 py-4">
+                    <InvestigationComponents.priority_badge priority={case.priority} />
+                  </td>
+                  <td class="px-6 py-4">
+                    <InvestigationComponents.threat_level_badge threat_level={case.threat_level} />
+                  </td>
+                  <td class="px-6 py-4">
+                    <div class="flex items-center">
+                      <span class="text-sm text-gray-300"><%= case.attribution_confidence %>%</span>
+                      <div class="ml-2 w-16 bg-gray-700 rounded-full h-2">
+                        <div
+                          class="bg-indigo-600 h-2 rounded-full"
+                          style={"width: #{case.attribution_confidence}%"}
+                        ></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-6 py-4 text-sm text-gray-400">
+                    <%= case.evidence_count %> items
+                  </td>
+                  <td class="px-6 py-4 text-sm text-gray-400">
+                    <%= case.last_updated %>
+                  </td>
+                  <td class="px-6 py-4 text-right">
+                    <button
+                      phx-click="view_case"
+                      phx-value-case_id={case.case_id}
+                      class="text-indigo-400 hover:text-indigo-300 mr-3"
+                    >
+                      View
+                    </button>
+                    <button
+                      phx-click="delete_case"
+                      phx-value-case_id={case.case_id}
+                      onclick="return confirm('Are you sure you want to delete this investigation?')"
+                      class="text-red-400 hover:text-red-300"
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              <% end %>
+              <%= if @investigations == [] do %>
+                <tr>
+                  <td colspan="9" class="px-6 py-12 text-center text-gray-400">
+                    <div class="flex flex-col items-center">
+                      <svg class="w-16 h-16 mb-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                      </svg>
+                      <h3 class="text-lg font-medium mb-2">No investigations found</h3>
+                      <p class="text-sm">Create your first investigation case to get started.</p>
+                    </div>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  <% else %>
+    <!-- Case Detail View -->
+    <%= if @selected_case do %>
+      <div class="p-6">
+        <!-- Case Header -->
+        <div class="mb-8">
+          <div class="flex items-center mb-4">
+            <button
+              phx-click="back_to_dashboard"
+              class="mr-4 text-gray-400 hover:text-white"
+            >
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+              </svg>
+            </button>
+            <div>
+              <h1 class="text-3xl font-bold text-white"><%= @selected_case.metadata.title %></h1>
+              <p class="mt-2 text-gray-400">Case ID: <%= @selected_case.metadata.case_id %></p>
+            </div>
+          </div>
+
+          <!-- Case Status Overview -->
+          <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 mb-8">
+            <div class="rounded-lg border border-gray-700 bg-gray-800 p-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm text-gray-400">Status</p>
+                  <p class="text-lg font-semibold text-white"><%= @selected_case.metadata.status %></p>
+                </div>
+                <InvestigationComponents.status_badge status={@selected_case.metadata.status} />
+              </div>
+            </div>
+            <div class="rounded-lg border border-gray-700 bg-gray-800 p-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm text-gray-400">Priority</p>
+                  <p class="text-lg font-semibold text-white"><%= @selected_case.metadata.priority %></p>
+                </div>
+                <InvestigationComponents.priority_badge priority={@selected_case.metadata.priority} />
+              </div>
+            </div>
+            <div class="rounded-lg border border-gray-700 bg-gray-800 p-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm text-gray-400">Threat Level</p>
+                  <p class="text-lg font-semibold text-white"><%= @selected_case.metadata.threat_level %></p>
+                </div>
+                <InvestigationComponents.threat_level_badge threat_level={@selected_case.metadata.threat_level} />
+              </div>
+            </div>
+            <div class="rounded-lg border border-gray-700 bg-gray-800 p-4">
+              <div>
+                <p class="text-sm text-gray-400">Attribution Confidence</p>
+                <div class="flex items-center mt-2">
+                  <span class="text-lg font-semibold text-white mr-3"><%= @selected_case.metadata.attribution_confidence %>%</span>
+                  <div class="flex-1 bg-gray-700 rounded-full h-2">
+                    <div
+                      class="bg-indigo-600 h-2 rounded-full"
+                      style={"width: #{@selected_case.metadata.attribution_confidence}%"}
+                    ></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Case Content Tabs -->
+        <div x-data="{ activeTab: 'overview' }" class="border-b border-gray-700 mb-6">
+          <nav class="-mb-px flex space-x-8">
+            <button
+              @click="activeTab = 'overview'"
+              x-bind:class="activeTab === 'overview' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-gray-400 hover:text-gray-300'"
+              class="border-b-2 py-2 px-1 text-sm font-medium"
+            >
+              Overview
+            </button>
+            <button
+              @click="activeTab = 'attribution'"
+              x-bind:class="activeTab === 'attribution' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-gray-400 hover:text-gray-300'"
+              class="border-b-2 py-2 px-1 text-sm font-medium"
+            >
+              Attribution
+            </button>
+            <button
+              @click="activeTab = 'evidence'"
+              x-bind:class="activeTab === 'evidence' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-gray-400 hover:text-gray-300'"
+              class="border-b-2 py-2 px-1 text-sm font-medium"
+            >
+              Evidence Chain
+            </button>
+            <button
+              @click="activeTab = 'timeline'"
+              x-bind:class="activeTab === 'timeline' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-gray-400 hover:text-gray-300'"
+              class="border-b-2 py-2 px-1 text-sm font-medium"
+            >
+              Timeline
+            </button>
+            <button
+              @click="activeTab = 'threat'"
+              x-bind:class="activeTab === 'threat' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-gray-400 hover:text-gray-300'"
+              class="border-b-2 py-2 px-1 text-sm font-medium"
+            >
+              Threat Assessment
+            </button>
+          </nav>
+        </div>
+
+        <!-- Tab Content -->
+        <div>
+          <!-- Overview Tab -->
+          <div x-show="activeTab === 'overview'" class="space-y-6">
+            <%= if @selected_case.readme do %>
+              <div class="rounded-lg border border-gray-700 bg-gray-800 p-6">
+                <h3 class="text-lg font-semibold text-white mb-4">Case Overview</h3>
+                <div class="prose prose-invert prose-sm max-w-none">
+                  <%= Phoenix.HTML.raw(Earmark.as_html!(@selected_case.readme)) %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+
+          <!-- Attribution Tab -->
+          <div x-show="activeTab === 'attribution'" style="display: none;" class="space-y-6">
+            <%= if @selected_case.attribution_report do %>
+              <div class="rounded-lg border border-gray-700 bg-gray-800 p-6">
+                <h3 class="text-lg font-semibold text-white mb-4">Attribution Analysis</h3>
+                <div class="prose prose-invert prose-sm max-w-none">
+                  <%= Phoenix.HTML.raw(Earmark.as_html!(@selected_case.attribution_report)) %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+
+          <!-- Evidence Chain Tab -->
+          <div x-show="activeTab === 'evidence'" style="display: none;" class="space-y-6">
+            <%= if @selected_case.evidence_chain do %>
+              <div class="rounded-lg border border-gray-700 bg-gray-800 p-6">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="text-lg font-semibold text-white">Evidence Chain</h3>
+                  <button
+                    onclick="document.getElementById('add-evidence-modal').style.display = 'block'"
+                    class="rounded bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+                  >
+                    Add Evidence
+                  </button>
+                </div>
+                <div class="prose prose-invert prose-sm max-w-none">
+                  <%= Phoenix.HTML.raw(Earmark.as_html!(@selected_case.evidence_chain)) %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+
+          <!-- Timeline Tab -->
+          <div x-show="activeTab === 'timeline'" style="display: none;" class="space-y-6">
+            <%= if @selected_case.timeline do %>
+              <div class="rounded-lg border border-gray-700 bg-gray-800 p-6">
+                <h3 class="text-lg font-semibold text-white mb-4">Investigation Timeline</h3>
+                <div class="prose prose-invert prose-sm max-w-none">
+                  <%= Phoenix.HTML.raw(Earmark.as_html!(@selected_case.timeline)) %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+
+          <!-- Threat Assessment Tab -->
+          <div x-show="activeTab === 'threat'" style="display: none;" class="space-y-6">
+            <%= if @selected_case.threat_assessment do %>
+              <div class="rounded-lg border border-gray-700 bg-gray-800 p-6">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="text-lg font-semibold text-white">Threat Assessment</h3>
+                  <select
+                    phx-change="update_threat_level"
+                    phx-value-case_id={@selected_case.metadata.case_id}
+                    class="rounded border border-gray-600 bg-gray-700 px-3 py-1 text-sm text-white"
+                  >
+                    <option value="LOW" selected={@selected_case.metadata.threat_level == "LOW"}>LOW</option>
+                    <option value="MEDIUM" selected={@selected_case.metadata.threat_level == "MEDIUM"}>MEDIUM</option>
+                    <option value="HIGH" selected={@selected_case.metadata.threat_level == "HIGH"}>HIGH</option>
+                    <option value="CRITICAL" selected={@selected_case.metadata.threat_level == "CRITICAL"}>CRITICAL</option>
+                  </select>
+                </div>
+                <div class="prose prose-invert prose-sm max-w-none">
+                  <%= Phoenix.HTML.raw(Earmark.as_html!(@selected_case.threat_assessment)) %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+
+  <!-- Create Investigation Modal -->
+  <%= if @show_create_modal do %>
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+      <div class="w-full max-w-2xl rounded-lg border border-gray-600 bg-gray-800 p-6">
+        <div class="mb-4 flex items-center justify-between">
+          <h2 class="text-xl font-semibold text-white">Create Investigation Case</h2>
+          <button
+            phx-click="hide_create_modal"
+            class="text-gray-400 hover:text-white"
+          >
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <form phx-submit="create_case" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">Title</label>
+            <input
+              type="text"
+              name="title"
+              required
+              class="w-full rounded border border-gray-600 bg-gray-700 px-3 py-2 text-white focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              placeholder="Investigation case title"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">Description</label>
+            <textarea
+              name="description"
+              rows="3"
+              class="w-full rounded border border-gray-600 bg-gray-700 px-3 py-2 text-white focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              placeholder="Brief description of the investigation"
+            ></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-2">Priority</label>
+              <select
+                name="priority"
+                class="w-full rounded border border-gray-600 bg-gray-700 px-3 py-2 text-white focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              >
+                <option value="LOW">LOW</option>
+                <option value="MEDIUM" selected>MEDIUM</option>
+                <option value="HIGH">HIGH</option>
+                <option value="CRITICAL">CRITICAL</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-2">Classification</label>
+              <select
+                name="classification"
+                class="w-full rounded border border-gray-600 bg-gray-700 px-3 py-2 text-white focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              >
+                <option value="UNCLASSIFIED">UNCLASSIFIED</option>
+                <option value="CONFIDENTIAL" selected>CONFIDENTIAL</option>
+                <option value="SECRET">SECRET</option>
+                <option value="TOP_SECRET">TOP SECRET</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex justify-end space-x-4 pt-4">
+            <button
+              type="button"
+              phx-click="hide_create_modal"
+              class="rounded border border-gray-600 px-4 py-2 text-gray-300 hover:bg-gray-700"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="rounded bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700"
+            >
+              Create Case
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- Add Evidence Modal -->
+  <div id="add-evidence-modal" style="display: none;" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+    <div class="w-full max-w-2xl rounded-lg border border-gray-600 bg-gray-800 p-6">
+      <div class="mb-4 flex items-center justify-between">
+        <h2 class="text-xl font-semibold text-white">Add Evidence</h2>
+        <button
+          onclick="document.getElementById('add-evidence-modal').style.display = 'none'"
+          class="text-gray-400 hover:text-white"
+        >
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <form phx-submit="add_evidence" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2">Title</label>
+          <input
+            type="text"
+            name="title"
+            required
+            class="w-full rounded border border-gray-600 bg-gray-700 px-3 py-2 text-white focus:border-indigo-500"
+            placeholder="Evidence item title"
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">Type</label>
+            <select
+              name="type"
+              class="w-full rounded border border-gray-600 bg-gray-700 px-3 py-2 text-white focus:border-indigo-500"
+            >
+              <option value="Technical">Technical</option>
+              <option value="Academic">Academic</option>
+              <option value="Geographic">Geographic</option>
+              <option value="Temporal">Temporal</option>
+              <option value="Communications">Communications</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">Confidence (%)</label>
+            <input
+              type="number"
+              name="confidence"
+              min="0"
+              max="100"
+              value="75"
+              class="w-full rounded border border-gray-600 bg-gray-700 px-3 py-2 text-white focus:border-indigo-500"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2">Source</label>
+          <input
+            type="text"
+            name="source"
+            class="w-full rounded border border-gray-600 bg-gray-700 px-3 py-2 text-white focus:border-indigo-500"
+            placeholder="Evidence source"
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2">Description</label>
+          <textarea
+            name="description"
+            rows="3"
+            class="w-full rounded border border-gray-600 bg-gray-700 px-3 py-2 text-white focus:border-indigo-500"
+            placeholder="Detailed description of the evidence"
+          ></textarea>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2">Significance</label>
+          <textarea
+            name="significance"
+            rows="2"
+            class="w-full rounded border border-gray-600 bg-gray-700 px-3 py-2 text-white focus:border-indigo-500"
+            placeholder="Why this evidence is significant to the case"
+          ></textarea>
+        </div>
+
+        <div class="flex justify-end space-x-4 pt-4">
+          <button
+            type="button"
+            onclick="document.getElementById('add-evidence-modal').style.display = 'none'"
+            class="rounded border border-gray-600 px-4 py-2 text-gray-300 hover:bg-gray-700"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="rounded bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700"
+            onclick="document.getElementById('add-evidence-modal').style.display = 'none'"
+          >
+            Add Evidence
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
