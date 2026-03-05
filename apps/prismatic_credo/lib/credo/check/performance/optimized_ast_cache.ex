@@ -88,7 +88,10 @@ defmodule Credo.Check.Performance.OptimizedAstCache do
         |> Task.async_stream(
           fn batch ->
             Enum.flat_map(batch, &cached_check(&1, params, check_function))
-          end, max_concurrency: System.schedulers_online(), timeout: 30_000)
+          end,
+          max_concurrency: System.schedulers_online(),
+          timeout: 30_000
+        )
         |> Enum.flat_map(fn {:ok, results} -> results end)
       end
 

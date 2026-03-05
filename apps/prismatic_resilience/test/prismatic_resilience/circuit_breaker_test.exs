@@ -157,7 +157,9 @@ defmodule PrismaticResilience.CircuitBreakerTest do
           fn ->
             Process.sleep(200)
             {:ok, :late}
-          end, timeout: 50)
+          end,
+          timeout: 50
+        )
 
       assert {:error, :timeout} = result
 

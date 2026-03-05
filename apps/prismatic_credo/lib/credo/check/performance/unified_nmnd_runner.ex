@@ -120,7 +120,10 @@ defmodule Credo.Check.Performance.UnifiedNmndRunner do
       |> Task.async_stream(
         fn chunk ->
           Enum.flat_map(chunk, &unified_check(&1, patterns, max_violations, early_termination))
-        end, max_concurrency: concurrency, timeout: 60_000)
+        end,
+        max_concurrency: concurrency,
+        timeout: 60_000
+      )
       |> Enum.flat_map(fn {:ok, issues} -> issues end)
 
     end_time = System.monotonic_time(:microsecond)

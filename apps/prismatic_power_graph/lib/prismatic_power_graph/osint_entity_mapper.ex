@@ -204,7 +204,9 @@ defmodule PrismaticPowerGraph.OsintEntityMapper do
                "sidlo" => get_field(record, ["sidlo", "address", "adresa"]),
                "dic" => get_field(record, ["dic", "DIC"]),
                "stav" => get_field(record, ["stav", "status"])
-             }, evidence_ref: evidence_ref) do
+             },
+             evidence_ref: evidence_ref
+           ) do
         {:ok, entity} -> [entity]
         {:error, _} -> []
       end
@@ -236,7 +238,9 @@ defmodule PrismaticPowerGraph.OsintEntityMapper do
                "titul_za" => get_field(record, ["titul_za", "title_after"]),
                "politicka_strana" =>
                  get_field(record, ["politicka_strana", "party", "political_party"])
-             }, evidence_ref: evidence_ref) do
+             },
+             evidence_ref: evidence_ref
+           ) do
         {:ok, entity} -> [entity]
         {:error, _} -> []
       end
