@@ -130,7 +130,7 @@ defmodule PrismaticWeb.DevCodeLive do
             <div class="flex items-center gap-4">
               <!-- Local LLM Status - Transparent indicator -->
               <%= if @provider in [:ollama, :lm_studio] do %>
-                <div class="inline-flex items-center space-x-1.5 px-2.5 py-1 bg-green-500/10/50 text-green-800 text-green-300 rounded-full text-xs font-medium border border-green-200 border-green-700">
+                <div class="inline-flex items-center space-x-1.5 px-2.5 py-1 bg-green-500/50 text-green-800 text-green-300 rounded-full text-xs font-medium border border-green-200 border-green-700">
                   <div class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div>
                   <span>Local LLM</span>
                   <span class="text-green-400">
@@ -139,7 +139,7 @@ defmodule PrismaticWeb.DevCodeLive do
                   <span class="text-green-300 font-semibold">$0</span>
                 </div>
               <% else %>
-                <div class="inline-flex items-center space-x-1.5 px-2.5 py-1 bg-blue-500/10/50 text-blue-800 text-blue-300 rounded-full text-xs font-medium border border-blue-200 border-blue-700">
+                <div class="inline-flex items-center space-x-1.5 px-2.5 py-1 bg-blue-500/50 text-blue-800 text-blue-300 rounded-full text-xs font-medium border border-blue-200 border-blue-700">
                   <div class="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
                   <span>Cloud</span>
                   <span class="text-blue-400">

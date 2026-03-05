@@ -120,28 +120,28 @@
         </h3>
 
         <div class="grid grid-cols-2 gap-4">
-          <div class="bg-blue-50 bg-blue-500/10/20 p-3 rounded-lg">
+          <div class="bg-blue-50 bg-blue-500/20 p-3 rounded-lg">
             <div class="text-sm font-medium text-blue-400">Society Tasks</div>
             <div class="text-2xl font-bold text-blue-900 text-blue-300">
               {length(@society_tasks)}
             </div>
           </div>
 
-          <div class="bg-green-50 bg-green-500/10/20 p-3 rounded-lg">
+          <div class="bg-green-50 bg-green-500/20 p-3 rounded-lg">
             <div class="text-sm font-medium text-green-400">Completed</div>
             <div class="text-2xl font-bold text-green-900 text-green-300">
               {Enum.count(@society_tasks, &(&1.status == :completed))}
             </div>
           </div>
 
-          <div class="bg-purple-50 bg-purple-500/10/20 p-3 rounded-lg">
+          <div class="bg-purple-50 bg-purple-500/20 p-3 rounded-lg">
             <div class="text-sm font-medium text-purple-400">Blackboard</div>
             <div class="text-2xl font-bold text-purple-900 text-purple-300">
               {length(@blackboard_entries)}
             </div>
           </div>
 
-          <div class="bg-indigo-50 bg-indigo-500/10/20 p-3 rounded-lg">
+          <div class="bg-indigo-50 bg-indigo-500/20 p-3 rounded-lg">
             <div class="text-sm font-medium text-indigo-400">
               Stream Chunks
             </div>

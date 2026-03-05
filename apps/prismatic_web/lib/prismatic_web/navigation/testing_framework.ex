@@ -31,9 +31,9 @@ defmodule PrismaticWeb.Navigation.TestingFramework do
       TestingFramework.test_sidebar_component()
   """
 
-  require Logger
-
   alias PrismaticWeb.Navigation.RouteValidator
+
+  require Logger
 
   @doc """
   Generates comprehensive test files for all navigation routes.
@@ -105,12 +105,10 @@ defmodule PrismaticWeb.Navigation.TestingFramework do
   ## Test Generation Functions
 
   defp discover_routes do
-    try do
-      routes = RouteValidator.extract_sidebar_routes()
-      {:ok, routes}
-    rescue
-      error -> {:error, error}
-    end
+    routes = RouteValidator.extract_sidebar_routes()
+    {:ok, routes}
+  rescue
+    error -> {:error, error}
   end
 
   defp discover_navigation_components do
@@ -138,6 +136,7 @@ defmodule PrismaticWeb.Navigation.TestingFramework do
       :ok ->
         Logger.info("[TestingFramework] Generated route tests: #{test_file_path}")
         :ok
+
       error ->
         Logger.error("[TestingFramework] Failed to write route tests: #{inspect(error)}")
         error
@@ -152,6 +151,7 @@ defmodule PrismaticWeb.Navigation.TestingFramework do
       :ok ->
         Logger.info("[TestingFramework] Generated component tests: #{test_file_path}")
         :ok
+
       error ->
         Logger.error("[TestingFramework] Failed to write component tests: #{inspect(error)}")
         error
@@ -166,6 +166,7 @@ defmodule PrismaticWeb.Navigation.TestingFramework do
       :ok ->
         Logger.info("[TestingFramework] Generated integration tests: #{test_file_path}")
         :ok
+
       error ->
         Logger.error("[TestingFramework] Failed to write integration tests: #{inspect(error)}")
         error
@@ -335,7 +336,8 @@ defmodule PrismaticWeb.Navigation.TestingFramework do
       # This would run the generated route tests
       %{
         status: :passed,
-        tests_run: 100,  # Placeholder
+        # Placeholder
+        tests_run: 100,
         failures: 0,
         duration_ms: 1500
       }
@@ -356,7 +358,8 @@ defmodule PrismaticWeb.Navigation.TestingFramework do
     try do
       %{
         status: :passed,
-        tests_run: 25,  # Placeholder
+        # Placeholder
+        tests_run: 25,
         failures: 0,
         duration_ms: 800
       }
@@ -377,7 +380,8 @@ defmodule PrismaticWeb.Navigation.TestingFramework do
     try do
       %{
         status: :passed,
-        tests_run: 15,  # Placeholder
+        # Placeholder
+        tests_run: 15,
         failures: 0,
         duration_ms: 2200
       }
@@ -395,14 +399,16 @@ defmodule PrismaticWeb.Navigation.TestingFramework do
   defp run_performance_tests(_opts) do
     routes = RouteValidator.extract_sidebar_routes()
 
-    performance_results = Enum.map(routes, fn route ->
-      validation = RouteValidator.validate_route(route)
-      %{
-        route: route,
-        response_time: validation.performance.response_time_ms,
-        meets_requirement: validation.performance.meets_performance_requirement
-      }
-    end)
+    performance_results =
+      Enum.map(routes, fn route ->
+        validation = RouteValidator.validate_route(route)
+
+        %{
+          route: route,
+          response_time: validation.performance.response_time_ms,
+          meets_requirement: validation.performance.meets_performance_requirement
+        }
+      end)
 
     slow_routes = Enum.filter(performance_results, &(not &1.meets_requirement))
 
@@ -447,7 +453,11 @@ defmodule PrismaticWeb.Navigation.TestingFramework do
     %{
       test: "sidebar_links",
       passed: length(missing_routes) == 0,
-      details: if(length(missing_routes) == 0, do: "All sidebar links valid", else: "Missing routes: #{inspect(missing_routes)}")
+      details:
+        if(length(missing_routes) == 0,
+          do: "All sidebar links valid",
+          else: "Missing routes: #{inspect(missing_routes)}"
+        )
     }
   end
 
@@ -481,11 +491,11 @@ defmodule PrismaticWeb.Navigation.TestingFramework do
   ## Helper Functions
 
   defp determine_overall_status(results) do
-    statuses = Map.values(results) |> Enum.map(& &1.status)
+    statuses = results |> Map.values() |> Enum.map(& &1.status)
 
     cond do
-      Enum.all?(statuses, & &1 == :passed) -> :passed
-      Enum.any?(statuses, & &1 == :failed) -> :failed
+      Enum.all?(statuses, &(&1 == :passed)) -> :passed
+      Enum.any?(statuses, &(&1 == :failed)) -> :failed
       true -> :degraded
     end
   end

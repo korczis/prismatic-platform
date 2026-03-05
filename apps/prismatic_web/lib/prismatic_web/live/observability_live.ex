@@ -1124,7 +1124,7 @@ defmodule PrismaticWeb.ObservabilityLive do
           <div class="space-y-4">
             <div
               :for={alert <- @active_alerts}
-              class="flex items-start p-4 bg-red-50 bg-red-500/10/20 rounded-lg border border-red-500/20"
+              class="flex items-start p-4 bg-red-50 bg-red-500/20 rounded-lg border border-red-500/20"
             >
               <.icon
                 name={alert |> PrismaticWeb.Alerts.Alert.severity_icon()}

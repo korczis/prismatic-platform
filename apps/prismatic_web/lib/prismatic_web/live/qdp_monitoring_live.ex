@@ -305,7 +305,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
             </h3>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div class="text-center p-4 bg-red-50 bg-red-500/10/20 rounded-lg">
+              <div class="text-center p-4 bg-red-50 bg-red-500/20 rounded-lg">
                 <div class="text-2xl font-bold text-red-400">
                   {@current_qdp.process_sleep}
                 </div>
@@ -317,7 +317,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
                 </div>
               </div>
 
-              <div class="text-center p-4 bg-yellow-50 bg-yellow-500/10/20 rounded-lg">
+              <div class="text-center p-4 bg-yellow-50 bg-yellow-500/20 rounded-lg">
                 <div class="text-2xl font-bold text-yellow-400">
                   {@current_qdp.todo}
                 </div>
@@ -329,7 +329,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
                 </div>
               </div>
 
-              <div class="text-center p-4 bg-orange-50 bg-orange-500/10/20 rounded-lg">
+              <div class="text-center p-4 bg-orange-50 bg-orange-500/20 rounded-lg">
                 <div class="text-2xl font-bold text-orange-600 text-orange-400">
                   {@current_qdp.credo}
                 </div>

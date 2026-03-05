@@ -8,7 +8,8 @@ defmodule PrismaticCrisis.ResourceManager do
   """
 
   @spec deploy_resource(String.t(), map()) :: {:ok, map()} | {:error, String.t()}
-  def deploy_resource(exercise_id, resource_params) when is_binary(exercise_id) and is_map(resource_params) do
+  def deploy_resource(exercise_id, resource_params)
+      when is_binary(exercise_id) and is_map(resource_params) do
     with {:ok, resource_type} <- validate_param(resource_params, "resource_type"),
          {:ok, location} <- validate_param(resource_params, "location") do
       deployment = %{

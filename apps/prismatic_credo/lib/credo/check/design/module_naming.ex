@@ -117,8 +117,9 @@ defmodule Credo.Check.Design.ModuleNaming do
 
   defp should_check?(filename, exclude_test_files) do
     # Optionally skip test files (though anti-patterns are bad there too)
-    is_test_file = String.ends_with?(filename, "_test.exs") or
-                   String.contains?(filename, "/test/")
+    is_test_file =
+      String.ends_with?(filename, "_test.exs") or
+        String.contains?(filename, "/test/")
 
     case exclude_test_files do
       true -> not is_test_file
@@ -127,14 +128,19 @@ defmodule Credo.Check.Design.ModuleNaming do
   end
 
   # Match defmodule with module name
-  defp traverse({:defmodule, meta, [{:__aliases__, _, module_parts} | _]} = ast,
-                issues, issue_meta, forbidden_suffixes) do
+  defp traverse(
+         {:defmodule, meta, [{:__aliases__, _, module_parts} | _]} = ast,
+         issues,
+         issue_meta,
+         forbidden_suffixes
+       ) do
     case check_module_name(module_parts, forbidden_suffixes) do
       {:violation, suffix} ->
         line_no = extract_line_number(meta)
         module_name = Module.concat(module_parts)
         issue = issue_for(issue_meta, line_no, module_name, suffix)
         {ast, [issue | issues]}
+
       :ok ->
         {ast, issues}
     end
@@ -148,12 +154,15 @@ defmodule Credo.Check.Design.ModuleNaming do
     case List.last(module_parts) do
       nil ->
         :ok
+
       last_part when is_atom(last_part) ->
         module_name = Atom.to_string(last_part)
+
         case Enum.find(forbidden_suffixes, &String.ends_with?(module_name, &1)) do
           nil -> :ok
           suffix -> {:violation, suffix}
         end
+
       _ ->
         :ok
     end
@@ -170,7 +179,8 @@ defmodule Credo.Check.Design.ModuleNaming do
   defp issue_for(issue_meta, line_no, module_name, suffix) do
     format_issue(
       issue_meta,
-      message: "Module name `#{module_name}` ends with `#{suffix}` which is an anti-pattern. Use domain-specific names that express actual behavior.",
+      message:
+        "Module name `#{module_name}` ends with `#{suffix}` which is an anti-pattern. Use domain-specific names that express actual behavior.",
       trigger: "#{suffix}",
       line_no: line_no,
       severity: :high

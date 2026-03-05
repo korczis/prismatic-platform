@@ -205,7 +205,7 @@ defmodule PrismaticWeb.Investigations.CasesLive do
       
     <!-- Statistics -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
-        <div class="bg-blue-50 bg-blue-500/10/20 rounded-lg p-6">
+        <div class="bg-blue-50 bg-blue-500/20 rounded-lg p-6">
           <div class="text-sm font-medium text-blue-400">
             Total Cases
           </div>
@@ -214,7 +214,7 @@ defmodule PrismaticWeb.Investigations.CasesLive do
           </div>
         </div>
 
-        <div class="bg-green-50 bg-green-500/10/20 rounded-lg p-6">
+        <div class="bg-green-50 bg-green-500/20 rounded-lg p-6">
           <div class="text-sm font-medium text-green-400">
             Active
           </div>
@@ -223,7 +223,7 @@ defmodule PrismaticWeb.Investigations.CasesLive do
           </div>
         </div>
 
-        <div class="bg-yellow-50 bg-yellow-500/10/20 rounded-lg p-6">
+        <div class="bg-yellow-50 bg-yellow-500/20 rounded-lg p-6">
           <div class="text-sm font-medium text-yellow-400">
             Pending
           </div>

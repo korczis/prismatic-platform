@@ -116,7 +116,6 @@ defmodule AIAD.Adapters do
     |> Module.split()
     |> List.last()
   end
-
 end
 
 # ============================================================================

@@ -340,6 +340,7 @@ defmodule Mix.Tasks.Prompt.Run do
 
       "google" ->
         :google
+
       "bedrock" ->
         :bedrock
 

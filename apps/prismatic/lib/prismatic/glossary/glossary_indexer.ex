@@ -369,9 +369,7 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
           %{source: source}
         )
 
-        Logger.info(
-          "[GlossaryIndexer] Loaded #{length(terms)} terms into ETS from #{source}"
-        )
+        Logger.info("[GlossaryIndexer] Loaded #{length(terms)} terms into ETS from #{source}")
 
         # Seed Meilisearch if terms came from a non-Meilisearch source
         if source != :meilisearch do

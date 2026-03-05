@@ -1,1 +1,28 @@
-{"version":"5.0.0","counts":{"total":836,"commands":217,"agents":538,"pipelines":40,"workflows":28,"prompts":13},"quality_metrics":{"total":836,"with_version":515,"with_description":371},"by_domain":{"quality":42,"osint":86,"deployment":239,"architecture":42,"security":25,"storage":26,"ai":205,"development":29,"uncategorized":142},"generated_at":"2026-03-02T03:18:25.400666Z"}
+{
+  "version": "5.0.0",
+  "counts": {
+    "total": 836,
+    "commands": 217,
+    "agents": 538,
+    "pipelines": 40,
+    "workflows": 28,
+    "prompts": 13
+  },
+  "quality_metrics": {
+    "total": 836,
+    "with_version": 515,
+    "with_description": 371
+  },
+  "by_domain": {
+    "quality": 42,
+    "osint": 86,
+    "deployment": 239,
+    "architecture": 42,
+    "security": 25,
+    "storage": 26,
+    "ai": 205,
+    "development": 29,
+    "uncategorized": 142
+  },
+  "generated_at": "2026-03-02T03:18:25.400666Z"
+}

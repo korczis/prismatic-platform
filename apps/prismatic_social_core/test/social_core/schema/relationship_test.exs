@@ -55,7 +55,8 @@ defmodule PrismaticSocialCore.Schema.RelationshipTest do
       changeset = Relationship.changeset(%Relationship{}, attrs)
       refute changeset.valid?
 
-      assert {"must be one of: facebook, linkedin, twitter, instagram, tiktok, youtube, github", _} =
+      assert {"must be one of: facebook, linkedin, twitter, instagram, tiktok, youtube, github",
+              _} =
                changeset.errors[:platform]
     end
 

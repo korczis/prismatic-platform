@@ -251,7 +251,7 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
             <button
               phx-click="filter_level"
               phx-value-level="all"
-              class={"w-full text-left px-3 py-2 rounded-lg text-sm #{if @selected_level == nil, do: "bg-blue-50 bg-blue-500/10/20 text-blue-300", else: "hover:bg-white/5 text-gray-300"}"}
+              class={"w-full text-left px-3 py-2 rounded-lg text-sm #{if @selected_level == nil, do: "bg-blue-50 bg-blue-500/20 text-blue-300", else: "hover:bg-white/5 text-gray-300"}"}
             >
               All Levels
             </button>
@@ -259,7 +259,7 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
               <button
                 phx-click="filter_level"
                 phx-value-level={level.number}
-                class={"w-full text-left px-3 py-2 rounded-lg text-sm flex items-center justify-between #{if @selected_level == level.number, do: "bg-blue-50 bg-blue-500/10/20 text-blue-300", else: "hover:bg-white/5 text-gray-300"}"}
+                class={"w-full text-left px-3 py-2 rounded-lg text-sm flex items-center justify-between #{if @selected_level == level.number, do: "bg-blue-50 bg-blue-500/20 text-blue-300", else: "hover:bg-white/5 text-gray-300"}"}
                 aria-label={"Filter by level #{level.number}: #{level.name}"}
               >
                 <div>

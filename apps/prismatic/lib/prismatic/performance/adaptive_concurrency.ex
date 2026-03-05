@@ -42,40 +42,40 @@ defmodule Prismatic.Performance.AdaptiveConcurrency do
 
   @type concurrency_type :: :cpu_intensive | :io_bound | :memory_intensive | :network_bound
   @type load_metrics :: %{
-    cpu_utilization: float(),
-    memory_utilization: float(),
-    io_wait: float(),
-    gc_pressure: float(),
-    error_rate: float(),
-    average_latency_ms: non_neg_integer()
-  }
+          cpu_utilization: float(),
+          memory_utilization: float(),
+          io_wait: float(),
+          gc_pressure: float(),
+          error_rate: float(),
+          average_latency_ms: non_neg_integer()
+        }
 
   @type manager_state :: %{
-    type: concurrency_type(),
-    current_concurrency: pos_integer(),
-    target_concurrency: pos_integer(),
-    min_concurrency: pos_integer(),
-    max_concurrency: pos_integer(),
-    load_history: [load_metrics()],
-    adjustment_history: [adjustment_record()],
-    last_adjustment: DateTime.t(),
-    circuit_breaker: circuit_breaker_state()
-  }
+          type: concurrency_type(),
+          current_concurrency: pos_integer(),
+          target_concurrency: pos_integer(),
+          min_concurrency: pos_integer(),
+          max_concurrency: pos_integer(),
+          load_history: [load_metrics()],
+          adjustment_history: [adjustment_record()],
+          last_adjustment: DateTime.t(),
+          circuit_breaker: circuit_breaker_state()
+        }
 
   @type adjustment_record :: %{
-    timestamp: DateTime.t(),
-    from_concurrency: pos_integer(),
-    to_concurrency: pos_integer(),
-    reason: String.t(),
-    load_metrics: load_metrics()
-  }
+          timestamp: DateTime.t(),
+          from_concurrency: pos_integer(),
+          to_concurrency: pos_integer(),
+          reason: String.t(),
+          load_metrics: load_metrics()
+        }
 
   @type circuit_breaker_state :: %{
-    status: :closed | :open | :half_open,
-    failure_count: non_neg_integer(),
-    last_failure: DateTime.t() | nil,
-    reset_timeout_ms: pos_integer()
-  }
+          status: :closed | :open | :half_open,
+          failure_count: non_neg_integer(),
+          last_failure: DateTime.t() | nil,
+          reset_timeout_ms: pos_integer()
+        }
 
   # Configuration constants
   @default_min_concurrency 1
@@ -175,7 +175,9 @@ defmodule Prismatic.Performance.AdaptiveConcurrency do
       items
       |> Task.async_stream(fun, stream_opts)
       |> Enum.map(fn
-        {:ok, result} -> result
+        {:ok, result} ->
+          result
+
         {:exit, reason} ->
           Logger.warning("[AdaptiveConcurrency] Task exited: #{inspect(reason)}")
           {:error, :task_exit}
@@ -236,7 +238,7 @@ defmodule Prismatic.Performance.AdaptiveConcurrency do
           max(1, div(base_concurrency, 2))
 
         Map.has_key?(thresholds, :gc_pressure_high) and
-        load_metrics.gc_pressure > thresholds.gc_pressure_high ->
+            load_metrics.gc_pressure > thresholds.gc_pressure_high ->
           max(1, div(base_concurrency, 2))
 
         load_metrics.cpu_utilization < thresholds.cpu_low ->
@@ -277,7 +279,8 @@ defmodule Prismatic.Performance.AdaptiveConcurrency do
       :ok
   """
   @spec set_concurrency(atom(), pos_integer()) :: :ok | {:error, term()}
-  def set_concurrency(manager_name, new_concurrency) when is_integer(new_concurrency) and new_concurrency > 0 do
+  def set_concurrency(manager_name, new_concurrency)
+      when is_integer(new_concurrency) and new_concurrency > 0 do
     case GenServer.whereis(via_tuple(manager_name)) do
       nil -> {:error, :manager_not_found}
       pid -> GenServer.call(pid, {:set_concurrency, new_concurrency})
@@ -304,7 +307,9 @@ defmodule Prismatic.Performance.AdaptiveConcurrency do
     avg_file_size = estimate_average_file_size(file_paths)
     files_per_chunk = max(1, min(chunk_size, div(max_memory_mb * 1024 * 1024, avg_file_size)))
 
-    Logger.debug("[AdaptiveConcurrency] Processing #{length(file_paths)} files in chunks of #{files_per_chunk}")
+    Logger.debug(
+      "[AdaptiveConcurrency] Processing #{length(file_paths)} files in chunks of #{files_per_chunk}"
+    )
 
     file_paths
     |> Enum.chunk_every(files_per_chunk)
@@ -319,7 +324,9 @@ defmodule Prismatic.Performance.AdaptiveConcurrency do
         on_timeout: :kill_task
       )
       |> Enum.map(fn
-        {:ok, result} -> result
+        {:ok, result} ->
+          result
+
         {:exit, reason} ->
           Logger.warning("[AdaptiveConcurrency] File processing failed: #{inspect(reason)}")
           {:error, :processing_failed}
@@ -359,7 +366,9 @@ defmodule Prismatic.Performance.AdaptiveConcurrency do
       performance_samples: []
     }
 
-    Logger.info("[AdaptiveConcurrency] Started manager '#{manager_name}' (type: #{type}, concurrency: #{initial_concurrency})")
+    Logger.info(
+      "[AdaptiveConcurrency] Started manager '#{manager_name}' (type: #{type}, concurrency: #{initial_concurrency})"
+    )
 
     # Schedule periodic adjustments
     schedule_adjustment()
@@ -386,14 +395,18 @@ defmodule Prismatic.Performance.AdaptiveConcurrency do
 
     new_history = [adjustment | Enum.take(state.adjustment_history, @adjustment_history_size - 1)]
 
-    Logger.info("[AdaptiveConcurrency] Manual adjustment: #{state.current_concurrency} -> #{bounded_concurrency}")
+    Logger.info(
+      "[AdaptiveConcurrency] Manual adjustment: #{state.current_concurrency} -> #{bounded_concurrency}"
+    )
 
-    {:reply, :ok, %{state |
-      current_concurrency: bounded_concurrency,
-      target_concurrency: bounded_concurrency,
-      adjustment_history: new_history,
-      last_adjustment: adjustment.timestamp
-    }}
+    {:reply, :ok,
+     %{
+       state
+       | current_concurrency: bounded_concurrency,
+         target_concurrency: bounded_concurrency,
+         adjustment_history: new_history,
+         last_adjustment: adjustment.timestamp
+     }}
   end
 
   @impl GenServer
@@ -429,8 +442,7 @@ defmodule Prismatic.Performance.AdaptiveConcurrency do
     # Apply adjustment if needed
     new_state =
       if new_target != state.current_concurrency and
-         should_adjust_concurrency?(state, new_target, current_metrics) do
-
+           should_adjust_concurrency?(state, new_target, current_metrics) do
         adjustment = %{
           timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
           from_concurrency: state.current_concurrency,
@@ -439,19 +451,24 @@ defmodule Prismatic.Performance.AdaptiveConcurrency do
           load_metrics: current_metrics
         }
 
-        new_adjustment_history = [adjustment | Enum.take(state.adjustment_history, @adjustment_history_size - 1)]
+        new_adjustment_history = [
+          adjustment | Enum.take(state.adjustment_history, @adjustment_history_size - 1)
+        ]
 
-        Logger.debug("[AdaptiveConcurrency] Adjusted concurrency: #{state.current_concurrency} -> #{new_target} (#{adjustment_reason})")
+        Logger.debug(
+          "[AdaptiveConcurrency] Adjusted concurrency: #{state.current_concurrency} -> #{new_target} (#{adjustment_reason})"
+        )
 
         # Emit telemetry
         emit_adjustment_telemetry(state.name, adjustment)
 
-        %{state |
-          current_concurrency: new_target,
-          target_concurrency: new_target,
-          load_history: new_load_history,
-          adjustment_history: new_adjustment_history,
-          last_adjustment: adjustment.timestamp
+        %{
+          state
+          | current_concurrency: new_target,
+            target_concurrency: new_target,
+            load_history: new_load_history,
+            adjustment_history: new_adjustment_history,
+            last_adjustment: adjustment.timestamp
         }
       else
         %{state | load_history: new_load_history}
@@ -471,7 +488,8 @@ defmodule Prismatic.Performance.AdaptiveConcurrency do
       items_count: items_count,
       duration_ms: duration_ms,
       success_count: success_count,
-      throughput_items_per_sec: if(duration_ms > 0, do: items_count * 1000 / duration_ms, else: 0),
+      throughput_items_per_sec:
+        if(duration_ms > 0, do: items_count * 1000 / duration_ms, else: 0),
       success_rate: if(items_count > 0, do: success_count / items_count, else: 1.0)
     }
 
@@ -499,8 +517,10 @@ defmodule Prismatic.Performance.AdaptiveConcurrency do
       memory_utilization: get_memory_utilization(),
       io_wait: get_io_wait(),
       gc_pressure: get_gc_pressure(),
-      error_rate: 0.0,  # Would be calculated from error tracking
-      average_latency_ms: 0  # Would be calculated from performance tracking
+      # Would be calculated from error tracking
+      error_rate: 0.0,
+      # Would be calculated from performance tracking
+      average_latency_ms: 0
     }
   end
 
@@ -508,7 +528,8 @@ defmodule Prismatic.Performance.AdaptiveConcurrency do
     # Simplified CPU utilization - in production, use more sophisticated monitoring
     case :cpu_sup.avg1() do
       load when is_integer(load) -> min(load / 256.0, 1.0)
-      _ -> 0.5  # Default moderate load
+      # Default moderate load
+      _ -> 0.5
     end
   rescue
     _ -> 0.5
@@ -530,10 +551,12 @@ defmodule Prismatic.Performance.AdaptiveConcurrency do
   defp get_gc_pressure do
     # Simplified GC pressure calculation
     gc_count_before = :erlang.statistics(:garbage_collection)
+
     receive do
     after
       100 -> :ok
     end
+
     gc_count_after = :erlang.statistics(:garbage_collection)
 
     {_num, reclaimed_after, _count} = gc_count_after
@@ -543,11 +566,14 @@ defmodule Prismatic.Performance.AdaptiveConcurrency do
     # Normalize to 0.0 - 1.0 range based on memory reclaimed
     min(reclaimed_diff / 10_000_000, 1.0)
   rescue
-    _ -> 0.3  # Default moderate GC pressure
+    # Default moderate GC pressure
+    _ -> 0.3
   end
 
   defp calculate_target_concurrency(state, metrics) do
-    thresholds = Map.get(@concurrency_thresholds, state.type, @concurrency_thresholds.cpu_intensive)
+    thresholds =
+      Map.get(@concurrency_thresholds, state.type, @concurrency_thresholds.cpu_intensive)
+
     current = state.current_concurrency
 
     cond do
@@ -559,12 +585,12 @@ defmodule Prismatic.Performance.AdaptiveConcurrency do
         {max(state.min_concurrency, div(current * 3, 4)), "high_memory_usage"}
 
       Map.has_key?(thresholds, :gc_pressure_high) and
-      metrics.gc_pressure > thresholds.gc_pressure_high ->
+          metrics.gc_pressure > thresholds.gc_pressure_high ->
         {max(state.min_concurrency, div(current * 3, 4)), "high_gc_pressure"}
 
       # Increase concurrency under low load
       metrics.cpu_utilization < thresholds.cpu_low and
-      metrics.memory_utilization < 0.7 ->
+          metrics.memory_utilization < 0.7 ->
         {min(state.max_concurrency, current + 1), "low_system_load"}
 
       # Maintain current concurrency
@@ -578,7 +604,7 @@ defmodule Prismatic.Performance.AdaptiveConcurrency do
     time_since_last = DateTime.diff(DateTime.utc_now(), state.last_adjustment, :millisecond)
 
     time_since_last >= @adjustment_interval_ms and
-    abs(new_target - state.current_concurrency) >= 1
+      abs(new_target - state.current_concurrency) >= 1
   end
 
   defp estimate_average_file_size(file_paths) do
@@ -601,7 +627,8 @@ defmodule Prismatic.Performance.AdaptiveConcurrency do
     if sample_size > 0 do
       div(total_size, sample_size)
     else
-      1024  # Default 1KB per file
+      # Default 1KB per file
+      1024
     end
   end
 
@@ -618,7 +645,8 @@ defmodule Prismatic.Performance.AdaptiveConcurrency do
       %{
         from_concurrency: adjustment.from_concurrency,
         to_concurrency: adjustment.to_concurrency,
-        duration_ms: 0  # Adjustment is instantaneous
+        # Adjustment is instantaneous
+        duration_ms: 0
       },
       %{
         manager: manager_name,

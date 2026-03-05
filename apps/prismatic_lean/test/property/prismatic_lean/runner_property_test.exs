@@ -13,7 +13,6 @@ defmodule PrismaticLean.RunnerPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-
   # Generator helpers (unused but kept for consistency with 3NL pattern)
 
   @tag :property

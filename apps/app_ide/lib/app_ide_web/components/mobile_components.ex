@@ -249,14 +249,14 @@ defmodule AppIdeWeb.MobileComponents do
         phx-click="mobile_set_tab"
         phx-value-tab={tab.id}
         class={[
-            "flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-colors shrink-0",
-            "min-h-[36px]",
-            "active:scale-95",
-            if(tab.id == @active,
-              do: "bg-indigo-500/15 text-indigo-300 border border-indigo-500/30",
-              else: "text-ide-text-muted hover:text-ide-text-secondary hover:bg-ide-surface"
-            )
-          ]}
+          "flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-colors shrink-0",
+          "min-h-[36px]",
+          "active:scale-95",
+          if(tab.id == @active,
+            do: "bg-indigo-500/15 text-indigo-300 border border-indigo-500/30",
+            else: "text-ide-text-muted hover:text-ide-text-secondary hover:bg-ide-surface"
+          )
+        ]}
         role="tab"
         aria-selected={tab.id == @active}
       >
@@ -354,12 +354,12 @@ defmodule AppIdeWeb.MobileComponents do
           phx-click="select_file"
           phx-value-path={entry.name}
           class={[
-              "flex items-center gap-3 w-full px-4 py-3 text-left text-sm transition-colors min-h-[44px] active:bg-ide-active",
-              if(@selected_file == entry.name,
-                do: "bg-indigo-500/10 text-indigo-200 border-l-2 border-indigo-400",
-                else: "text-ide-text-secondary hover:bg-ide-surface border-l-2 border-transparent"
-              )
-            ]}
+            "flex items-center gap-3 w-full px-4 py-3 text-left text-sm transition-colors min-h-[44px] active:bg-ide-active",
+            if(@selected_file == entry.name,
+              do: "bg-indigo-500/10 text-indigo-200 border-l-2 border-indigo-400",
+              else: "text-ide-text-secondary hover:bg-ide-surface border-l-2 border-transparent"
+            )
+          ]}
           role="treeitem"
           aria-selected={@selected_file == entry.name}
         >
@@ -538,13 +538,13 @@ defmodule AppIdeWeb.MobileComponents do
         <button
           phx-click="toggle_claude_panel"
           class={[
-              "flex items-center gap-1 px-2 py-1.5 rounded-md text-xs font-medium transition-colors min-h-[36px]",
-              "active:scale-95",
-              if(@claude_panel_open,
-                do: "bg-violet-600/20 text-violet-300 border border-violet-500/30",
-                else: "text-ide-text-muted hover:text-ide-text-secondary hover:bg-ide-surface"
-              )
-            ]}
+            "flex items-center gap-1 px-2 py-1.5 rounded-md text-xs font-medium transition-colors min-h-[36px]",
+            "active:scale-95",
+            if(@claude_panel_open,
+              do: "bg-violet-600/20 text-violet-300 border border-violet-500/30",
+              else: "text-ide-text-muted hover:text-ide-text-secondary hover:bg-ide-surface"
+            )
+          ]}
           aria-label="Toggle Claude panel"
         >
           <span class="font-semibold">Claude</span>

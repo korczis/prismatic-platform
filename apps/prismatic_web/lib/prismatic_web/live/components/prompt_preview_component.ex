@@ -61,7 +61,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
         
     <!-- Error display -->
         <div :if={@errors != []} class="p-4">
-          <div class="bg-red-50 border border-red-200 rounded-md p-3 bg-red-500/10/20 border-red-500/20">
+          <div class="bg-red-50 border border-red-200 rounded-md p-3 bg-red-500/20 border-red-500/20">
             <div class="flex">
               <div class="flex-shrink-0">
                 <.icon name="hero-exclamation-triangle" class="h-4 w-4 text-red-400" />

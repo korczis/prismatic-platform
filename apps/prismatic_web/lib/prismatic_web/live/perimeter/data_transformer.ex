@@ -302,8 +302,22 @@ defmodule PrismaticWeb.Perimeter.DataTransformer do
 
   def default_for(:compliance) do
     %{
-      nis2: %{compliant: false, score: 0, requirements_met: 0, requirements_total: 0, critical_gaps: 0, next_review: nil},
-      zkb_264_2025: %{compliant: false, score: 0, requirements_met: 0, requirements_total: 0, critical_gaps: 0, next_review: nil}
+      nis2: %{
+        compliant: false,
+        score: 0,
+        requirements_met: 0,
+        requirements_total: 0,
+        critical_gaps: 0,
+        next_review: nil
+      },
+      zkb_264_2025: %{
+        compliant: false,
+        score: 0,
+        requirements_met: 0,
+        requirements_total: 0,
+        critical_gaps: 0,
+        next_review: nil
+      }
     }
   end
 

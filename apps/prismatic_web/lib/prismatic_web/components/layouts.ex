@@ -10,8 +10,8 @@ defmodule PrismaticWeb.Layouts do
 
   # Embed all files in layouts/* within this module.
   # This creates functions like app/1 and root/1 from the template files.
-  alias PrismaticWeb.RoutingContext
   alias PrismaticWeb.Components.SidebarComponents, as: SC
+  alias PrismaticWeb.RoutingContext
 
   embed_templates "layouts/*"
 

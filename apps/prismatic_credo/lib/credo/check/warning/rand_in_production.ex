@@ -87,7 +87,12 @@ defmodule Credo.Check.Warning.RandInProduction do
     exclude_seed_files = Params.get(params, :exclude_seed_files, @default_params)
     exclude_config_files = Params.get(params, :exclude_config_files, @default_params)
 
-    if should_check?(source_file.filename, exclude_test_files, exclude_seed_files, exclude_config_files) do
+    if should_check?(
+         source_file.filename,
+         exclude_test_files,
+         exclude_seed_files,
+         exclude_config_files
+       ) do
       Credo.Code.prewalk(source_file, &traverse(&1, &2, issue_meta))
     else
       []
@@ -96,17 +101,20 @@ defmodule Credo.Check.Warning.RandInProduction do
 
   defp should_check?(filename, exclude_test_files, exclude_seed_files, exclude_config_files) do
     # Skip test files if configured
-    is_test_file = String.ends_with?(filename, "_test.exs") or
-                   String.contains?(filename, "/test/")
+    is_test_file =
+      String.ends_with?(filename, "_test.exs") or
+        String.contains?(filename, "/test/")
 
     # Skip seed files that may legitimately use random data
-    is_seed_file = String.contains?(filename, "seed") or
-                   String.contains?(filename, "factory") or
-                   String.contains?(filename, "fixture")
+    is_seed_file =
+      String.contains?(filename, "seed") or
+        String.contains?(filename, "factory") or
+        String.contains?(filename, "fixture")
 
     # Skip config files that might have randomness for development
-    is_config_file = String.contains?(filename, "/config/") or
-                     String.ends_with?(filename, ".exs") and String.contains?(filename, "config")
+    is_config_file =
+      String.contains?(filename, "/config/") or
+        (String.ends_with?(filename, ".exs") and String.contains?(filename, "config"))
 
     cond do
       exclude_test_files and is_test_file -> false
@@ -141,7 +149,8 @@ defmodule Credo.Check.Warning.RandInProduction do
   end
 
   # Match other :rand functions
-  defp traverse({{:., meta, [:rand, function]}, _, _args} = ast, issues, issue_meta) when is_atom(function) do
+  defp traverse({{:., meta, [:rand, function]}, _, _args} = ast, issues, issue_meta)
+       when is_atom(function) do
     line_no = extract_line_number(meta)
     {ast, [issue_for(issue_meta, line_no, ":rand.#{function}") | issues]}
   end
@@ -161,7 +170,8 @@ defmodule Credo.Check.Warning.RandInProduction do
   defp issue_for(issue_meta, line_no, trigger) do
     format_issue(
       issue_meta,
-      message: "#{trigger} introduces non-determinism. Use :crypto for security or seeded generators for testing.",
+      message:
+        "#{trigger} introduces non-determinism. Use :crypto for security or seeded generators for testing.",
       trigger: trigger,
       line_no: line_no,
       severity: :high

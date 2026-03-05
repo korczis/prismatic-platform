@@ -296,7 +296,7 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
           <h2 class="text-lg font-semibold text-white mb-4">
             Last Error
           </h2>
-          <div class="bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-md p-4">
+          <div class="bg-red-50 bg-red-500/20 border border-red-500/20 rounded-md p-4">
             <p class="text-sm text-red-300 font-mono">
               {@backend_info.last_error}
             </p>

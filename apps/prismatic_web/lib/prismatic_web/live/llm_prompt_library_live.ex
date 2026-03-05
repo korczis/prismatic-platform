@@ -442,7 +442,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                     class={[
                       "w-full text-left p-4 border-b border-white/5 hover:bg-white/5 transition-colors",
                       @selected_prompt && @selected_prompt["id"] == prompt["id"] &&
-                        "bg-blue-50 bg-blue-500/10/20"
+                        "bg-blue-50 bg-blue-500/20"
                     ]}
                   >
                     <div class="font-medium text-white text-sm">

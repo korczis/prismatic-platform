@@ -346,9 +346,9 @@ defmodule PrismaticWeb.Admin.ObservabilityLive do
   defp alert_border_class(:warning), do: "border-yellow-500"
   defp alert_border_class(:info), do: "border-blue-500"
 
-  defp alert_bg_class(:critical), do: "bg-red-50 bg-red-500/10/20"
-  defp alert_bg_class(:warning), do: "bg-yellow-50 bg-yellow-500/10/20"
-  defp alert_bg_class(:info), do: "bg-blue-50 bg-blue-500/10/20"
+  defp alert_bg_class(:critical), do: "bg-red-50 bg-red-500/20"
+  defp alert_bg_class(:warning), do: "bg-yellow-50 bg-yellow-500/20"
+  defp alert_bg_class(:info), do: "bg-blue-50 bg-blue-500/20"
 
   defp severity_badge_class(:critical), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
   defp severity_badge_class(:warning), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"

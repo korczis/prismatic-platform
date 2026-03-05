@@ -15,7 +15,10 @@ defmodule PrismaticWeb.Components.SidebarComponents do
   """
 
   use Phoenix.Component
+
   import PrismaticWeb.CoreComponents, only: [icon: 1]
+
+  alias Phoenix.LiveView.Rendered
   alias PrismaticWeb.RoutingContext
 
   # ---------------------------------------------------------------------------
@@ -41,7 +44,7 @@ defmodule PrismaticWeb.Components.SidebarComponents do
   attr :title, :string, required: true
   slot :inner_block, required: true
 
-  @spec sidebar_section(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec sidebar_section(map()) :: Rendered.t()
   def sidebar_section(assigns) do
     assigns = assign(assigns, :header_classes, @sidebar_section_header)
 
@@ -67,7 +70,7 @@ defmodule PrismaticWeb.Components.SidebarComponents do
   attr :page_atoms, :list, required: true
   slot :inner_block, required: true
 
-  @spec sidebar_link(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec sidebar_link(map()) :: Rendered.t()
   def sidebar_link(assigns) do
     prefix = assigns[:href_prefix] || assigns.href
 
@@ -101,7 +104,7 @@ defmodule PrismaticWeb.Components.SidebarComponents do
   attr :page_atoms, :list, required: true
   slot :inner_block, required: true
 
-  @spec sidebar_dropdown(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec sidebar_dropdown(map()) :: Rendered.t()
   def sidebar_dropdown(assigns) do
     section_active? = RoutingContext.section_active?(assigns, assigns.href_prefixes, assigns.page_atoms)
 
@@ -161,7 +164,7 @@ defmodule PrismaticWeb.Components.SidebarComponents do
   attr :icon, :string, default: nil
   slot :inner_block, required: true
 
-  @spec sidebar_sublink(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec sidebar_sublink(map()) :: Rendered.t()
   def sidebar_sublink(assigns) do
     prefix = assigns[:href_prefix] || assigns.href
 

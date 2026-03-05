@@ -488,7 +488,7 @@ defmodule PrismaticWeb.AnalyticsLive do
                   <%= for {adapter, index} <- Enum.with_index(Map.get(@metrics, :top_adapters, [])) do %>
                     <div class="flex items-center justify-between">
                       <div class="flex items-center space-x-3">
-                        <div class={"flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium #{if index == 0, do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10/50 text-yellow-400", else: "bg-gray-100 text-gray-200 bg-white/[0.03] text-gray-400"}"}>
+                        <div class={"flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium #{if index == 0, do: "bg-yellow-100 text-yellow-800 bg-yellow-500/50 text-yellow-400", else: "bg-gray-100 text-gray-200 bg-white/[0.03] text-gray-400"}"}>
                           {index + 1}
                         </div>
                         <div>

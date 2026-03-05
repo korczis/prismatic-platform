@@ -411,7 +411,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
     <!-- Error Banner with Dismiss -->
         <%= if @error do %>
           <div class="mb-8 animate-fade-in-up">
-            <div class="bg-red-50 bg-red-500/10/30 border border-red-500/20 rounded-xl p-4">
+            <div class="bg-red-50 bg-red-500/30 border border-red-500/20 rounded-xl p-4">
               <div class="flex items-start">
                 <div class="flex-shrink-0">
                   <svg class="h-5 w-5 text-red-500" viewBox="0 0 20 20" fill="currentColor">
@@ -468,8 +468,8 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                     placeholder="Enter email, domain, or company ID (ICO)..."
                     class={"w-full px-5 py-4 text-lg border-2 rounded-xl transition-all duration-200 bg-white/5 text-white placeholder-gray-500 focus:outline-none focus:ring-0 " <>
                       cond do
-                        @input_valid -> "border-green-500 focus:border-green-600 bg-green-50 bg-green-500/10/20"
-                        @investigation_input != "" and not @input_valid -> "border-amber-500 focus:border-amber-600 bg-amber-50 bg-amber-500/10/20"
+                        @input_valid -> "border-green-500 focus:border-green-600 bg-green-50 bg-green-500/20"
+                        @investigation_input != "" and not @input_valid -> "border-amber-500 focus:border-amber-600 bg-amber-50 bg-amber-500/20"
                         true -> "border-white/10 focus:border-indigo-500"
                       end}
                     required
@@ -527,7 +527,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                       phx-value-type={type}
                       class={"relative flex flex-col items-center p-6 rounded-xl border-2 transition-all duration-200 " <>
                         if (@investigation_type == type) or (@investigation_type == "" and @detected_type == type) do
-                          "border-indigo-500 bg-indigo-50 bg-indigo-500/10/30 shadow-lg shadow-indigo-500/20"
+                          "border-indigo-500 bg-indigo-50 bg-indigo-500/30 shadow-lg shadow-indigo-500/20"
                         else
                           "border-white/5 hover:border-indigo-300 hover:border-indigo-700 hover:bg-white/5/50"
                         end}
@@ -682,8 +682,8 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                 <%= for i <- 1..@total_agents do %>
                   <div class={"flex flex-col items-center p-3 rounded-lg transition-all duration-300 " <>
                     cond do
-                      i <= @agents_completed -> "bg-green-500/10/30"
-                      i == @agents_completed + 1 -> "bg-indigo-500/10/30 animate-pulse"
+                      i <= @agents_completed -> "bg-green-500/30"
+                      i == @agents_completed + 1 -> "bg-indigo-500/30 animate-pulse"
                       true -> "bg-white/5/30"
                     end}>
                     <div class={"w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold " <>
@@ -859,7 +859,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                     <%= for source <- @result.data_sources do %>
                       <div class="bg-gradient-to-br from-gray-50 to-gray-100 from-gray-700/50 to-gray-700/30 rounded-xl p-4 border border-white/5">
                         <div class="flex items-center mb-2">
-                          <div class="w-8 h-8 bg-indigo-500/10/50 rounded-lg flex items-center justify-center mr-3">
+                          <div class="w-8 h-8 bg-indigo-500/50 rounded-lg flex items-center justify-center mr-3">
                             <svg
                               class="w-4 h-4 text-indigo-400"
                               fill="currentColor"
@@ -951,10 +951,10 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
       (assigns.investigation_type != "" or assigns.detected_type != nil)
   end
 
-  defp risk_level_classes("low"), do: "bg-green-100 text-green-800 bg-green-500/10/50 text-green-300"
-  defp risk_level_classes("medium"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10/50 text-yellow-300"
-  defp risk_level_classes("high"), do: "bg-orange-100 text-orange-800 bg-orange-500/10/50 text-orange-300"
-  defp risk_level_classes("critical"), do: "bg-red-100 text-red-800 bg-red-500/10/50 text-red-300"
+  defp risk_level_classes("low"), do: "bg-green-100 text-green-800 bg-green-500/50 text-green-300"
+  defp risk_level_classes("medium"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/50 text-yellow-300"
+  defp risk_level_classes("high"), do: "bg-orange-100 text-orange-800 bg-orange-500/50 text-orange-300"
+  defp risk_level_classes("critical"), do: "bg-red-100 text-red-800 bg-red-500/50 text-red-300"
   defp risk_level_classes(_), do: "bg-gray-100 text-gray-200 bg-gray-950/50 text-gray-300"
 
   defp risk_dot_class("low"), do: "bg-green-500"

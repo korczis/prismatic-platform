@@ -315,7 +315,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
       </svg>
       <span>{@label}</span>
       <%= if Map.get(assigns, :badge) do %>
-        <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/10/30 text-red-300">
+        <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/30 text-red-300">
           {@badge}
         </span>
       <% end %>
@@ -586,7 +586,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
     ~H"""
     <div class="flex items-start space-x-4 p-4 border border-white/5 rounded-lg hover:bg-white/5/50 transition-colors duration-200">
       <div class="flex-shrink-0">
-        <div class="h-10 w-10 rounded-full bg-indigo-500/10/30 flex items-center justify-center">
+        <div class="h-10 w-10 rounded-full bg-indigo-500/30 flex items-center justify-center">
           <span class="text-lg font-medium text-indigo-400">
             {String.first(@discovery.name)}
           </span>
@@ -634,13 +634,13 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
       "p-4 rounded-lg border-l-4",
       case @alert.severity do
         "high" ->
-          "bg-red-50 bg-red-500/10/20 border-red-500"
+          "bg-red-50 bg-red-500/20 border-red-500"
 
         "medium" ->
-          "bg-yellow-50 bg-yellow-500/10/20 border-yellow-500"
+          "bg-yellow-50 bg-yellow-500/20 border-yellow-500"
 
         _ ->
-          "bg-blue-50 bg-blue-500/10/20 border-blue-500"
+          "bg-blue-50 bg-blue-500/20 border-blue-500"
       end
     ]}>
       <div class="flex items-start">

@@ -141,14 +141,15 @@ defmodule PrismaticPowerGraph.DdCrossReference do
          {:ok, dd_matches} <- search_dd(query) do
       correlations = cross_correlate(pg_matches, dd_matches)
 
-      {:ok, %{
-        query: query,
-        power_graph_matches: pg_matches,
-        dd_matches: dd_matches,
-        correlations: correlations,
-        total_entities: length(pg_matches) + length(dd_matches),
-        generated_at: DateTime.utc_now()
-      }}
+      {:ok,
+       %{
+         query: query,
+         power_graph_matches: pg_matches,
+         dd_matches: dd_matches,
+         correlations: correlations,
+         total_entities: length(pg_matches) + length(dd_matches),
+         generated_at: DateTime.utc_now()
+       }}
     end
   end
 
@@ -224,9 +225,7 @@ defmodule PrismaticPowerGraph.DdCrossReference do
       "stav" => Map.get(entity, "status")
     }
 
-    case Entity.new_czech_company(ico, entity_data,
-      evidence_ref: dd_evidence_ref(entity)
-    ) do
+    case Entity.new_czech_company(ico, entity_data, evidence_ref: dd_evidence_ref(entity)) do
       {:ok, power_entity} ->
         case PrismaticPowerGraph.put_entity(power_entity.id, power_entity) do
           {:ok, _} -> {:ok, :created}
@@ -245,9 +244,7 @@ defmodule PrismaticPowerGraph.DdCrossReference do
       "politicka_strana" => Map.get(entity, "party")
     }
 
-    case Entity.new_czech_person(name, person_data,
-      evidence_ref: dd_evidence_ref(entity)
-    ) do
+    case Entity.new_czech_person(name, person_data, evidence_ref: dd_evidence_ref(entity)) do
       {:ok, power_entity} ->
         case PrismaticPowerGraph.put_entity(power_entity.id, power_entity) do
           {:ok, _} -> {:ok, :created}

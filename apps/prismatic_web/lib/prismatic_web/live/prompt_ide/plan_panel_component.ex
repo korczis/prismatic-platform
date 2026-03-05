@@ -56,7 +56,7 @@ defmodule PrismaticWeb.PromptIde.PlanPanelComponent do
       <%= if @plan do %>
         <div class="plan-content flex-1 overflow-y-auto p-4 space-y-3">
           <%!-- Plan Summary --%>
-          <div class="plan-summary bg-blue-50 bg-blue-500/10/20 border border-blue-500/20 rounded-lg p-3">
+          <div class="plan-summary bg-blue-50 bg-blue-500/20 border border-blue-500/20 rounded-lg p-3">
             <div class="flex items-center justify-between text-sm">
               <span class="text-gray-300">Total Steps:</span>
               <span class="font-semibold text-blue-400">
@@ -140,7 +140,7 @@ defmodule PrismaticWeb.PromptIde.PlanPanelComponent do
                         </span>
                         <div class="flex flex-wrap gap-1 mt-1">
                           <%= for tool <- step.tools do %>
-                            <span class="px-2 py-0.5 text-xs bg-purple-500/10/30 text-purple-300 rounded">
+                            <span class="px-2 py-0.5 text-xs bg-purple-500/30 text-purple-300 rounded">
                               {tool}
                             </span>
                           <% end %>

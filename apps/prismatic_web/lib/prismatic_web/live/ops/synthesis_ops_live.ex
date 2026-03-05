@@ -146,7 +146,7 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
       
     <!-- Synthesis Metrics Overview -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
-        <div class="bg-purple-50 bg-purple-500/10/20 rounded-lg p-6">
+        <div class="bg-purple-50 bg-purple-500/20 rounded-lg p-6">
           <div class="text-sm font-medium text-purple-400">
             Active Synthesis
           </div>
@@ -155,7 +155,7 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
           </div>
         </div>
 
-        <div class="bg-indigo-50 bg-indigo-500/10/20 rounded-lg p-6">
+        <div class="bg-indigo-50 bg-indigo-500/20 rounded-lg p-6">
           <div class="text-sm font-medium text-indigo-400">
             Completed Today
           </div>
@@ -164,7 +164,7 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
           </div>
         </div>
 
-        <div class="bg-green-50 bg-green-500/10/20 rounded-lg p-6">
+        <div class="bg-green-50 bg-green-500/20 rounded-lg p-6">
           <div class="text-sm font-medium text-green-400">
             Data Sources
           </div>
@@ -173,7 +173,7 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
           </div>
         </div>
 
-        <div class="bg-blue-50 bg-blue-500/10/20 rounded-lg p-6">
+        <div class="bg-blue-50 bg-blue-500/20 rounded-lg p-6">
           <div class="text-sm font-medium text-blue-400">
             Pattern Matches
           </div>
@@ -259,10 +259,10 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
                   <span class={[
                     "px-2 py-1 rounded-full text-xs font-medium",
                     case job.priority do
-                      "critical" -> "bg-red-100 text-red-800 bg-red-500/10/30 text-red-300"
-                      "high" -> "bg-orange-100 text-orange-800 bg-orange-500/10/30 text-orange-300"
-                      "medium" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10/30 text-yellow-300"
-                      "low" -> "bg-green-100 text-green-800 bg-green-500/10/30 text-green-300"
+                      "critical" -> "bg-red-100 text-red-800 bg-red-500/30 text-red-300"
+                      "high" -> "bg-orange-100 text-orange-800 bg-orange-500/30 text-orange-300"
+                      "medium" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/30 text-yellow-300"
+                      "low" -> "bg-green-100 text-green-800 bg-green-500/30 text-green-300"
                       _ -> "bg-gray-100 text-gray-200 bg-gray-950/30 text-gray-300"
                     end
                   ]}>
@@ -381,10 +381,10 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
                   <span class={[
                     "px-2 py-1 rounded-full text-xs font-medium",
                     case ref.strength do
-                      s when s >= 0.8 -> "bg-green-100 text-green-800 bg-green-500/10/30 text-green-300"
-                      s when s >= 0.6 -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10/30 text-yellow-300"
-                      s when s >= 0.4 -> "bg-orange-100 text-orange-800 bg-orange-500/10/30 text-orange-300"
-                      _ -> "bg-red-100 text-red-800 bg-red-500/10/30 text-red-300"
+                      s when s >= 0.8 -> "bg-green-100 text-green-800 bg-green-500/30 text-green-300"
+                      s when s >= 0.6 -> "bg-yellow-100 text-yellow-800 bg-yellow-500/30 text-yellow-300"
+                      s when s >= 0.4 -> "bg-orange-100 text-orange-800 bg-orange-500/30 text-orange-300"
+                      _ -> "bg-red-100 text-red-800 bg-red-500/30 text-red-300"
                     end
                   ]}>
                     {Float.round(ref.strength * 100, 0)}%

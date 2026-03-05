@@ -201,7 +201,7 @@ defmodule PrismaticWeb.KnowledgePerformanceLive do
     <!-- Alerts -->
         <%= if @alerts != [] do %>
           <div class="mb-6">
-            <div class="bg-red-50 bg-red-500/10/20 border-l-4 border-red-500 p-4 rounded-lg">
+            <div class="bg-red-50 bg-red-500/20 border-l-4 border-red-500 p-4 rounded-lg">
               <div class="flex items-start justify-between">
                 <div class="flex items-start">
                   <svg
@@ -563,7 +563,7 @@ defmodule PrismaticWeb.KnowledgePerformanceLive do
         </p>
       </div>
       <div class="ml-4 flex-shrink-0">
-        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10/30 text-green-800 text-green-300">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/30 text-green-800 text-green-300">
           {Float.round(Map.get(@query, :duration_ms, 0), 2)}ms
         </span>
       </div>

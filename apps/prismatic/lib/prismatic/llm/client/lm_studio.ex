@@ -35,7 +35,11 @@ defmodule Prismatic.LLM.Client.LMStudio do
       "max_tokens" => max_tokens
     }
 
-    case Req.post("#{base_url()}/v1/chat/completions", json: body, receive_timeout: 120_000, retry: false) do
+    case Req.post("#{base_url()}/v1/chat/completions",
+           json: body,
+           receive_timeout: 120_000,
+           retry: false
+         ) do
       {:ok, %{status: 200, body: resp}} ->
         content = get_in(resp, ["choices", Access.at(0), "message", "content"]) || ""
         usage = Map.get(resp, "usage", %{})

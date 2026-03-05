@@ -15,9 +15,10 @@ defmodule PrismaticWeb.Security.ContentSecurityPolicy do
   """
 
   use GenServer
-  require Logger
 
   alias PrismaticWeb.Security.DomainDetector
+
+  require Logger
 
   @default_config %{
     environment: :development,
@@ -97,8 +98,6 @@ defmodule PrismaticWeb.Security.ContentSecurityPolicy do
          :ok <- validate_domain_format(config.allowed_domains),
          :ok <- validate_source_safety(config) do
       {:ok, config}
-    else
-      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -107,6 +106,7 @@ defmodule PrismaticWeb.Security.ContentSecurityPolicy do
   """
   def validate_current_config do
     config = get_current_config()
+
     case validate_config(config) do
       {:ok, _} -> true
       {:error, _} -> false
@@ -117,21 +117,19 @@ defmodule PrismaticWeb.Security.ContentSecurityPolicy do
   Health check for CSP manager.
   """
   def health_check do
-    try do
-      config = get_current_config()
-      header = generate_csp_header()
+    config = get_current_config()
+    header = generate_csp_header()
 
-      %{
-        status: :healthy,
-        config_valid: validate_current_config(),
-        header_length: String.length(header),
-        domain_count: length(config.allowed_domains),
-        last_update: config.updated_at
-      }
-    catch
-      _type, _reason ->
-        %{status: :unhealthy, error: "Failed to generate CSP"}
-    end
+    %{
+      status: :healthy,
+      config_valid: validate_current_config(),
+      header_length: String.length(header),
+      domain_count: length(config.allowed_domains),
+      last_update: config.updated_at
+    }
+  catch
+    _type, _reason ->
+      %{status: :unhealthy, error: "Failed to generate CSP"}
   end
 
   @doc """
@@ -226,12 +224,13 @@ defmodule PrismaticWeb.Security.ContentSecurityPolicy do
     environment = detect_environment()
     domains = detect_initial_domains(environment)
 
-    %{@default_config |
-      environment: environment,
-      primary_domain: List.first(domains),
-      allowed_domains: domains,
-      script_sources: @default_config.script_sources ++ @cdn_sources,
-      style_sources: @default_config.style_sources ++ @cdn_sources
+    %{
+      @default_config
+      | environment: environment,
+        primary_domain: List.first(domains),
+        allowed_domains: domains,
+        script_sources: @default_config.script_sources ++ @cdn_sources,
+        style_sources: @default_config.style_sources ++ @cdn_sources
     }
   end
 
@@ -247,42 +246,46 @@ defmodule PrismaticWeb.Security.ContentSecurityPolicy do
   end
 
   defp detect_initial_domains(environment) do
-    base_domains = case environment do
-      :production ->
-        fly_domain = fly_app_domain()
-        custom_domain = System.get_env("PHX_HOST", "prismatic-reality.com")
+    base_domains =
+      case environment do
+        :production ->
+          fly_domain = fly_app_domain()
+          custom_domain = System.get_env("PHX_HOST", "prismatic-reality.com")
 
-        [custom_domain, fly_domain]
-        |> Enum.filter(&(&1 != nil))
+          Enum.filter([custom_domain, fly_domain], &(&1 != nil))
 
-      :test ->
-        ["localhost:4002", "127.0.0.1:4002"]
+        :test ->
+          ["localhost:4002", "127.0.0.1:4002"]
 
-      _ ->
-        ["localhost:4000", "127.0.0.1:4000"]
-    end
+        _ ->
+          ["localhost:4000", "127.0.0.1:4000"]
+      end
 
     # Add current host if different
     current_host = System.get_env("PHX_HOST")
-    if current_host && current_host not in base_domains do
-      [current_host | base_domains]
-    else
-      base_domains
-    end
-    |> Enum.uniq()
+
+    if_result =
+      if current_host && current_host not in base_domains do
+        [current_host | base_domains]
+      else
+        base_domains
+      end
+
+    Enum.uniq(if_result)
   end
 
   defp build_config_for_environment(detected_env) do
     domains = detected_env.domains ++ detected_env.detected_hosts
 
-    %{@default_config |
-      environment: detected_env.environment,
-      primary_domain: List.first(domains),
-      allowed_domains: Enum.uniq(domains),
-      script_sources: @default_config.script_sources ++ @cdn_sources ++ build_domain_sources(domains),
-      style_sources: @default_config.style_sources ++ @cdn_sources ++ build_domain_sources(domains),
-      connect_sources: @default_config.connect_sources ++ build_websocket_sources(domains),
-      updated_at: DateTime.utc_now()
+    %{
+      @default_config
+      | environment: detected_env.environment,
+        primary_domain: List.first(domains),
+        allowed_domains: Enum.uniq(domains),
+        script_sources: @default_config.script_sources ++ @cdn_sources ++ build_domain_sources(domains),
+        style_sources: @default_config.style_sources ++ @cdn_sources ++ build_domain_sources(domains),
+        connect_sources: @default_config.connect_sources ++ build_websocket_sources(domains),
+        updated_at: DateTime.utc_now()
     }
   end
 
@@ -322,9 +325,11 @@ defmodule PrismaticWeb.Security.ContentSecurityPolicy do
   end
 
   defp validate_and_merge_config(current, new) do
-    merged = Map.merge(current, new)
-    |> Map.put(:updated_at, DateTime.utc_now())
-    |> Map.update(:version, 1, &(&1 + 1))
+    merged =
+      current
+      |> Map.merge(new)
+      |> Map.put(:updated_at, DateTime.utc_now())
+      |> Map.update(:version, 1, &(&1 + 1))
 
     validate_config(merged)
   end

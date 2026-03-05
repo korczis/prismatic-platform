@@ -72,28 +72,29 @@ defmodule Mix.Tasks.Epistemic.EnforceContracts do
 
   @impl Mix.Task
   def run(args) do
-    {options, _, invalid} = OptionParser.parse(args,
-      switches: [
-        all: :boolean,
-        recent: :boolean,
-        level: :string,
-        format: :string,
-        max_concurrency: :integer,
-        timeout: :integer,
-        output_file: :string,
-        help: :boolean
-      ],
-      aliases: [
-        h: :help,
-        a: :all,
-        r: :recent,
-        l: :level,
-        f: :format,
-        c: :max_concurrency,
-        t: :timeout,
-        o: :output_file
-      ]
-    )
+    {options, _, invalid} =
+      OptionParser.parse(args,
+        switches: [
+          all: :boolean,
+          recent: :boolean,
+          level: :string,
+          format: :string,
+          max_concurrency: :integer,
+          timeout: :integer,
+          output_file: :string,
+          help: :boolean
+        ],
+        aliases: [
+          h: :help,
+          a: :all,
+          r: :recent,
+          l: :level,
+          f: :format,
+          c: :max_concurrency,
+          t: :timeout,
+          o: :output_file
+        ]
+      )
 
     cond do
       options[:help] ->
@@ -146,8 +147,12 @@ defmodule Mix.Tasks.Epistemic.EnforceContracts do
   defp parse_enforcement_level(level_str) do
     try do
       case String.to_existing_atom(level_str) do
-        level when level in @enforcement_levels -> {:ok, level}
-        _ -> {:error, "Invalid enforcement level: #{level_str}. Must be one of: #{inspect(@enforcement_levels)}"}
+        level when level in @enforcement_levels ->
+          {:ok, level}
+
+        _ ->
+          {:error,
+           "Invalid enforcement level: #{level_str}. Must be one of: #{inspect(@enforcement_levels)}"}
       end
     rescue
       ArgumentError -> {:error, "Unknown enforcement level: #{level_str}"}
@@ -159,8 +164,12 @@ defmodule Mix.Tasks.Epistemic.EnforceContracts do
   defp parse_output_format(format_str) do
     try do
       case String.to_existing_atom(format_str) do
-        format when format in @output_formats -> {:ok, format}
-        _ -> {:error, "Invalid output format: #{format_str}. Must be one of: #{inspect(@output_formats)}"}
+        format when format in @output_formats ->
+          {:ok, format}
+
+        _ ->
+          {:error,
+           "Invalid output format: #{format_str}. Must be one of: #{inspect(@output_formats)}"}
       end
     rescue
       ArgumentError -> {:error, "Unknown output format: #{format_str}"}
@@ -179,7 +188,8 @@ defmodule Mix.Tasks.Epistemic.EnforceContracts do
         {:ok, :recent}
 
       true ->
-        {:ok, :recent}  # Default to recent
+        # Default to recent
+        {:ok, :recent}
     end
   end
 
@@ -268,7 +278,8 @@ defmodule Mix.Tasks.Epistemic.EnforceContracts do
 
     progress_bar = start_progress_bar(length(verdicts))
 
-    results = verdicts
+    results =
+      verdicts
       |> Task.async_stream(
         fn verdict ->
           result = enforce_single_verdict(verdict, config.level)
@@ -346,19 +357,22 @@ defmodule Mix.Tasks.Epistemic.EnforceContracts do
   defp analyze_results(results, duration_ms) do
     total = length(results)
 
-    {passed, failed} = Enum.split_with(results, fn
-      {_id, {:ok, %{status: status}}} when status in [:passed, :warned] -> true
-      _ -> false
-    end)
+    {passed, failed} =
+      Enum.split_with(results, fn
+        {_id, {:ok, %{status: status}}} when status in [:passed, :warned] -> true
+        _ -> false
+      end)
 
-    violations = results
+    violations =
+      results
       |> Enum.flat_map(fn
         {_id, {:ok, %{violations: violations}}} -> violations
         {_id, {:error, %{violations: violations}}} -> violations
         _ -> []
       end)
 
-    violation_summary = violations
+    violation_summary =
+      violations
       |> Enum.group_by(& &1.check)
       |> Enum.map(fn {check, group} -> {check, length(group)} end)
       |> Enum.sort_by(&elem(&1, 1), :desc)
@@ -408,10 +422,11 @@ defmodule Mix.Tasks.Epistemic.EnforceContracts do
     end
 
     # Show detailed results for failures
-    failures = Enum.filter(results, fn
-      {_id, {:ok, %{status: status}}} when status in [:passed, :warned] -> false
-      _ -> true
-    end)
+    failures =
+      Enum.filter(results, fn
+        {_id, {:ok, %{status: status}}} when status in [:passed, :warned] -> false
+        _ -> true
+      end)
 
     if not Enum.empty?(failures) do
       Mix.shell().info("❌ FAILED ENFORCEMENTS:")
@@ -442,12 +457,13 @@ defmodule Mix.Tasks.Epistemic.EnforceContracts do
   defp output_json_format(results, config, analysis) do
     json_output = %{
       summary: analysis || %{},
-      results: Enum.map(results, fn {verdict_id, result} ->
-        %{
-          verdict_id: verdict_id,
-          result: serialize_result(result)
-        }
-      end),
+      results:
+        Enum.map(results, fn {verdict_id, result} ->
+          %{
+            verdict_id: verdict_id,
+            result: serialize_result(result)
+          }
+        end),
       timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
       config: %{
         level: config.level,
@@ -499,11 +515,13 @@ defmodule Mix.Tasks.Epistemic.EnforceContracts do
 
   defp format_junit_testcase({verdict_id, {:ok, %{status: status}}}) do
     status_result = if status == :passed, do: "", else: ~s(<skipped message="Warnings present"/>)
+
     ~s(  <testcase classname="EpistemicEnforcement" name="#{verdict_id}">#{status_result}</testcase>)
   end
 
   defp format_junit_testcase({verdict_id, {:error, %{violations: violations}}}) do
-    failure_message = violations
+    failure_message =
+      violations
       |> Enum.map(&"#{&1.check}: #{&1.message}")
       |> Enum.join("; ")
 
@@ -542,9 +560,7 @@ defmodule Mix.Tasks.Epistemic.EnforceContracts do
     end}
 
     Detailed Results:
-    #{Enum.map(results, fn {id, result} ->
-      "#{id}: #{format_result_summary(result)}"
-    end) |> Enum.join("\n")}
+    #{Enum.map(results, fn {id, result} -> "#{id}: #{format_result_summary(result)}" end) |> Enum.join("\n")}
     """
 
     File.write!(config.output_file, content)

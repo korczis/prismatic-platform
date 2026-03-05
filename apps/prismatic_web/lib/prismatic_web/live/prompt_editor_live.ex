@@ -377,7 +377,7 @@ defmodule PrismaticWeb.PromptEditorLive do
           
     <!-- Security errors -->
           <div :if={@security_errors != []} class="mb-6">
-            <div class="bg-red-50 border border-red-200 rounded-md p-4 bg-red-500/10/20 border-red-500/20">
+            <div class="bg-red-50 border border-red-200 rounded-md p-4 bg-red-500/20 border-red-500/20">
               <div class="flex">
                 <div class="flex-shrink-0">
                   <.icon name="hero-exclamation-triangle" class="h-5 w-5 text-red-400" />

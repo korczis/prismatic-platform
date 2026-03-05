@@ -159,7 +159,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
   end
 
   defp analyze_coverage(routes, test_files) do
-    test_content = test_files |> Enum.map(&to_string/1) |> Enum.join("\n")
+    test_content = Enum.map_join(test_files, "\n", &to_string/1)
 
     routes_with_coverage =
       Enum.map(routes, fn route ->
@@ -348,21 +348,21 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
             </div>
           </div>
 
-          <div class="bg-green-50 bg-green-500/10/20 rounded-lg shadow p-6">
+          <div class="bg-green-50 bg-green-500/20 rounded-lg shadow p-6">
             <div class="text-sm font-medium text-green-400">Covered</div>
             <div class="mt-2 text-3xl font-bold text-green-300">
               {(@coverage_data && @coverage_data.covered_routes) || 0}
             </div>
           </div>
 
-          <div class="bg-red-50 bg-red-500/10/20 rounded-lg shadow p-6">
+          <div class="bg-red-50 bg-red-500/20 rounded-lg shadow p-6">
             <div class="text-sm font-medium text-red-400">Uncovered</div>
             <div class="mt-2 text-3xl font-bold text-red-300">
               {(@coverage_data && @coverage_data.uncovered_routes) || 0}
             </div>
           </div>
 
-          <div class="bg-blue-50 bg-blue-500/10/20 rounded-lg shadow p-6">
+          <div class="bg-blue-50 bg-blue-500/20 rounded-lg shadow p-6">
             <div class="text-sm font-medium text-blue-400">Coverage %</div>
             <div class="mt-2 text-3xl font-bold text-blue-300">
               {(@coverage_data && @coverage_data.coverage_percentage) || 0}%
@@ -446,7 +446,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
             </div>
           </div>
         <% else %>
-          <div class="bg-green-50 bg-green-500/10/20 rounded-lg shadow p-6 text-center">
+          <div class="bg-green-50 bg-green-500/20 rounded-lg shadow p-6 text-center">
             <div class="text-green-400 text-lg font-semibold">
               ✅ All routes have tests!
             </div>

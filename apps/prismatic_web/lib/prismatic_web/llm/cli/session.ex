@@ -178,7 +178,8 @@ defmodule PrismaticWeb.LLM.CLI.Session do
   end
 
   defp display_backend_status(%{name: name, status: :healthy, host: host, models: models}) do
-      IO.puts("  #{IO.ANSI.green()}#{IO.ANSI.bright()}✓ #{IO.ANSI.reset()}Connected to #{format_backend_name(name)} at #{host}"
+    IO.puts(
+      "  #{IO.ANSI.green()}#{IO.ANSI.bright()}✓ #{IO.ANSI.reset()}Connected to #{format_backend_name(name)} at #{host}"
     )
 
     if not Enum.empty?(models) do

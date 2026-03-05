@@ -309,7 +309,7 @@ defmodule PrismaticWeb.AdapterLive do
           <div class="flex items-center justify-end space-x-4">
             <.link
               navigate="/adapters/status"
-              class="inline-flex items-center bg-green-500/10/50 text-green-400 text-xs font-medium px-3 py-1.5 rounded-full hover:bg-green-200 hover:bg-green-900/70 transition-colors duration-200"
+              class="inline-flex items-center bg-green-500/50 text-green-400 text-xs font-medium px-3 py-1.5 rounded-full hover:bg-green-200 hover:bg-green-900/70 transition-colors duration-200"
             >
               <span class="w-2 h-2 mr-2 bg-green-500 rounded-full animate-pulse"></span>
               {length(@adapters)} Active
@@ -425,19 +425,19 @@ defmodule PrismaticWeb.AdapterLive do
                               "h-12 w-12 rounded-lg flex items-center justify-center shadow-sm",
                               case adapter.type do
                                 "ets" ->
-                                  "bg-blue-500/10/50 border border-blue-200 border-blue-700"
+                                  "bg-blue-500/50 border border-blue-200 border-blue-700"
 
                                 "ecto" ->
-                                  "bg-indigo-100 bg-purple-500/10/50 border border-purple-200 border-purple-700"
+                                  "bg-indigo-100 bg-purple-500/50 border border-purple-200 border-purple-700"
 
                                 "meilisearch" ->
-                                  "bg-yellow-500/10/50 border border-yellow-200 border-yellow-700"
+                                  "bg-yellow-500/50 border border-yellow-200 border-yellow-700"
 
                                 "kuzudb" ->
-                                  "bg-green-500/10/50 border border-green-200 border-green-700"
+                                  "bg-green-500/50 border border-green-200 border-green-700"
 
                                 "redis" ->
-                                  "bg-red-500/10/50 border border-red-200 border-red-700"
+                                  "bg-red-500/50 border border-red-200 border-red-700"
 
                                 _ ->
                                   "bg-white/[0.03] border border-white/5"
@@ -665,7 +665,7 @@ defmodule PrismaticWeb.AdapterLive do
                           </.link>
                           <.link
                             navigate={~p"/dashboard"}
-                            class="inline-flex items-center px-2.5 py-1.5 border border-transparent text-xs font-medium rounded text-indigo-300 bg-indigo-500/10/50 hover:bg-indigo-200 hover:bg-indigo-900/70 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-indigo-400 transition-all duration-200"
+                            class="inline-flex items-center px-2.5 py-1.5 border border-transparent text-xs font-medium rounded text-indigo-300 bg-indigo-500/50 hover:bg-indigo-200 hover:bg-indigo-900/70 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-indigo-400 transition-all duration-200"
                             onclick="event.stopPropagation()"
                           >
                             <svg
@@ -1901,8 +1901,8 @@ defmodule PrismaticWeb.AdapterLive do
             <span class={[
               "inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium",
               if(@adapter.healthy,
-                do: "bg-green-500/10/50 text-green-400",
-                else: "bg-red-500/10/50 text-red-400"
+                do: "bg-green-500/50 text-green-400",
+                else: "bg-red-500/50 text-red-400"
               )
             ]}>
               <span class={[
@@ -1953,7 +1953,7 @@ defmodule PrismaticWeb.AdapterLive do
           <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
               <div class="flex-shrink-0">
-                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-500/10/50">
+                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-500/50">
                   <svg
                     class="w-6 h-6 text-green-400"
                     fill="none"
@@ -1990,7 +1990,7 @@ defmodule PrismaticWeb.AdapterLive do
           <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
               <div class="flex-shrink-0">
-                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-yellow-500/10/50">
+                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-yellow-500/50">
                   <svg
                     class="w-6 h-6 text-yellow-400"
                     fill="none"
@@ -2027,7 +2027,7 @@ defmodule PrismaticWeb.AdapterLive do
           <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
               <div class="flex-shrink-0">
-                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-500/10/50">
+                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-500/50">
                   <svg
                     class="w-6 h-6 text-blue-400"
                     fill="none"
@@ -2064,7 +2064,7 @@ defmodule PrismaticWeb.AdapterLive do
           <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
               <div class="flex-shrink-0">
-                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-indigo-100 bg-purple-500/10/50">
+                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-indigo-100 bg-purple-500/50">
                   <svg
                     class="w-6 h-6 text-indigo-600 text-purple-400"
                     fill="none"
@@ -2117,8 +2117,8 @@ defmodule PrismaticWeb.AdapterLive do
                   <span class={[
                     "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                     if(@connection_status.connected,
-                      do: "bg-green-500/10/50 text-green-400",
-                      else: "bg-red-500/10/50 text-red-400"
+                      do: "bg-green-500/50 text-green-400",
+                      else: "bg-red-500/50 text-red-400"
                     )
                   ]}>
                     {if @connection_status.connected, do: "Connected", else: "Disconnected"}
@@ -2147,8 +2147,8 @@ defmodule PrismaticWeb.AdapterLive do
                       <span class={[
                         "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                         if(@connection_status.table_accessible,
-                          do: "bg-green-500/10/50 text-green-400",
-                          else: "bg-red-500/10/50 text-red-400"
+                          do: "bg-green-500/50 text-green-400",
+                          else: "bg-red-500/50 text-red-400"
                         )
                       ]}>
                         {if @connection_status.table_accessible, do: "Yes", else: "No"}
@@ -2178,8 +2178,8 @@ defmodule PrismaticWeb.AdapterLive do
                       <span class={[
                         "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                         if(@connection_status.database_accessible,
-                          do: "bg-green-500/10/50 text-green-400",
-                          else: "bg-red-500/10/50 text-red-400"
+                          do: "bg-green-500/50 text-green-400",
+                          else: "bg-red-500/50 text-red-400"
                         )
                       ]}>
                         {if @connection_status.database_accessible, do: "Yes", else: "No"}
@@ -2209,8 +2209,8 @@ defmodule PrismaticWeb.AdapterLive do
                       <span class={[
                         "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                         if(@connection_status.search_api_accessible,
-                          do: "bg-green-500/10/50 text-green-400",
-                          else: "bg-red-500/10/50 text-red-400"
+                          do: "bg-green-500/50 text-green-400",
+                          else: "bg-red-500/50 text-red-400"
                         )
                       ]}>
                         {if @connection_status.search_api_accessible, do: "Yes", else: "No"}
@@ -2238,8 +2238,8 @@ defmodule PrismaticWeb.AdapterLive do
                       <span class={[
                         "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                         if(@connection_status.database_accessible,
-                          do: "bg-green-500/10/50 text-green-400",
-                          else: "bg-red-500/10/50 text-red-400"
+                          do: "bg-green-500/50 text-green-400",
+                          else: "bg-red-500/50 text-red-400"
                         )
                       ]}>
                         {if @connection_status.database_accessible, do: "Yes", else: "No"}
@@ -2267,8 +2267,8 @@ defmodule PrismaticWeb.AdapterLive do
                       <span class={[
                         "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                         if(@connection_status.redis_accessible,
-                          do: "bg-green-500/10/50 text-green-400",
-                          else: "bg-red-500/10/50 text-red-400"
+                          do: "bg-green-500/50 text-green-400",
+                          else: "bg-red-500/50 text-red-400"
                         )
                       ]}>
                         {if @connection_status.redis_accessible, do: "Yes", else: "No"}
@@ -2350,8 +2350,8 @@ defmodule PrismaticWeb.AdapterLive do
                     <span class={[
                       "inline-flex items-center px-2 py-0.5 rounded text-xs font-medium",
                       if(operation.success,
-                        do: "bg-green-500/10/50 text-green-400",
-                        else: "bg-red-500/10/50 text-red-400"
+                        do: "bg-green-500/50 text-green-400",
+                        else: "bg-red-500/50 text-red-400"
                       )
                     ]}>
                       {if operation.success, do: "Success", else: "Error"}
@@ -2491,7 +2491,7 @@ defmodule PrismaticWeb.AdapterLive do
           subtitle="Monitor the health and performance of all storage adapters"
         />
         <div class="flex items-center mt-4">
-          <span class="inline-flex items-center bg-green-500/10/50 text-green-400 text-sm font-medium px-3 py-1.5 rounded-full">
+          <span class="inline-flex items-center bg-green-500/50 text-green-400 text-sm font-medium px-3 py-1.5 rounded-full">
             <span class="w-2 h-2 mr-2 bg-green-500 rounded-full animate-pulse"></span>
             {length(@adapters)} Active Adapters
           </span>
@@ -2505,7 +2505,7 @@ defmodule PrismaticWeb.AdapterLive do
           <div class="bg-gray-950 border border-white/5 rounded-lg shadow-sm p-6">
             <div class="flex items-center">
               <div class="flex-shrink-0">
-                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-500/10/50">
+                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-500/50">
                   <svg
                     class="w-6 h-6 text-green-400"
                     fill="currentColor"
@@ -2531,7 +2531,7 @@ defmodule PrismaticWeb.AdapterLive do
           <div class="bg-gray-950 border border-white/5 rounded-lg shadow-sm p-6">
             <div class="flex items-center">
               <div class="flex-shrink-0">
-                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-red-500/10/50">
+                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-red-500/50">
                   <svg
                     class="w-6 h-6 text-red-400"
                     fill="currentColor"
@@ -2557,7 +2557,7 @@ defmodule PrismaticWeb.AdapterLive do
           <div class="bg-gray-950 border border-white/5 rounded-lg shadow-sm p-6">
             <div class="flex items-center">
               <div class="flex-shrink-0">
-                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-500/10/50">
+                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-500/50">
                   <svg
                     class="w-6 h-6 text-blue-400"
                     fill="currentColor"
@@ -2579,7 +2579,7 @@ defmodule PrismaticWeb.AdapterLive do
           <div class="bg-gray-950 border border-white/5 rounded-lg shadow-sm p-6">
             <div class="flex items-center">
               <div class="flex-shrink-0">
-                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-yellow-500/10/50">
+                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-yellow-500/50">
                   <svg
                     class="w-6 h-6 text-yellow-400"
                     fill="currentColor"

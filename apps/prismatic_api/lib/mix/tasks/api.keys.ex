@@ -108,17 +108,18 @@ defmodule Mix.Tasks.Api.Keys do
   end
 
   defp generate_key(args) do
-    {opts, _} = OptionParser.parse!(args,
-      strict: [
-        user_id: :string,
-        scopes: :string,
-        tier: :string,
-        description: :string,
-        domain_restrictions: :string,
-        expires_in: :string,
-        format: :string
-      ]
-    )
+    {opts, _} =
+      OptionParser.parse!(args,
+        strict: [
+          user_id: :string,
+          scopes: :string,
+          tier: :string,
+          description: :string,
+          domain_restrictions: :string,
+          expires_in: :string,
+          format: :string
+        ]
+      )
 
     user_id = Keyword.get(opts, :user_id) || prompt_for("User ID")
     scopes = parse_scopes(Keyword.get(opts, :scopes, "read"))
@@ -153,6 +154,7 @@ defmodule Mix.Tasks.Api.Keys do
               description: description,
               expires_at: expires_at
             }
+
             Mix.shell().info(Jason.encode!(result, pretty: true))
 
           _ ->
@@ -174,13 +176,14 @@ defmodule Mix.Tasks.Api.Keys do
   end
 
   defp list_keys(args) do
-    {opts, _} = OptionParser.parse!(args,
-      strict: [
-        user_id: :string,
-        format: :string,
-        include_revoked: :boolean
-      ]
-    )
+    {opts, _} =
+      OptionParser.parse!(args,
+        strict: [
+          user_id: :string,
+          format: :string,
+          include_revoked: :boolean
+        ]
+      )
 
     user_id = Keyword.get(opts, :user_id) || prompt_for("User ID")
     format = Keyword.get(opts, :format, "table")
@@ -202,12 +205,13 @@ defmodule Mix.Tasks.Api.Keys do
   end
 
   defp rotate_key(args) do
-    {opts, _} = OptionParser.parse!(args,
-      strict: [
-        key: :string,
-        grace_period: :string
-      ]
-    )
+    {opts, _} =
+      OptionParser.parse!(args,
+        strict: [
+          key: :string,
+          grace_period: :string
+        ]
+      )
 
     api_key = Keyword.get(opts, :key) || prompt_for("API Key")
     grace_period = parse_duration(Keyword.get(opts, :grace_period, "24h"))
@@ -230,12 +234,13 @@ defmodule Mix.Tasks.Api.Keys do
   end
 
   defp revoke_key(args) do
-    {opts, _} = OptionParser.parse!(args,
-      strict: [
-        key: :string,
-        confirm: :boolean
-      ]
-    )
+    {opts, _} =
+      OptionParser.parse!(args,
+        strict: [
+          key: :string,
+          confirm: :boolean
+        ]
+      )
 
     api_key = Keyword.get(opts, :key) || prompt_for("API Key")
     confirmed = Keyword.get(opts, :confirm, false)
@@ -244,7 +249,9 @@ defmodule Mix.Tasks.Api.Keys do
       if confirmed do
         true
       else
-        response = prompt_for("Are you sure you want to revoke this key? This cannot be undone. (y/N)")
+        response =
+          prompt_for("Are you sure you want to revoke this key? This cannot be undone. (y/N)")
+
         String.downcase(response) == "y"
       end
 
@@ -263,13 +270,14 @@ defmodule Mix.Tasks.Api.Keys do
   end
 
   defp show_stats(args) do
-    {opts, _} = OptionParser.parse!(args,
-      strict: [
-        key: :string,
-        period: :string,
-        format: :string
-      ]
-    )
+    {opts, _} =
+      OptionParser.parse!(args,
+        strict: [
+          key: :string,
+          period: :string,
+          format: :string
+        ]
+      )
 
     api_key = Keyword.get(opts, :key) || prompt_for("API Key")
     format = Keyword.get(opts, :format, "table")
@@ -290,14 +298,15 @@ defmodule Mix.Tasks.Api.Keys do
   end
 
   defp cleanup_keys(args) do
-    {opts, _} = OptionParser.parse!(args,
-      strict: [
-        expired: :boolean,
-        revoked: :boolean,
-        unused: :boolean,
-        dry_run: :boolean
-      ]
-    )
+    {opts, _} =
+      OptionParser.parse!(args,
+        strict: [
+          expired: :boolean,
+          revoked: :boolean,
+          unused: :boolean,
+          dry_run: :boolean
+        ]
+      )
 
     dry_run = Keyword.get(opts, :dry_run, false)
 
@@ -312,13 +321,14 @@ defmodule Mix.Tasks.Api.Keys do
   end
 
   defp export_keys(args) do
-    {opts, _} = OptionParser.parse!(args,
-      strict: [
-        user_id: :string,
-        format: :string,
-        output: :string
-      ]
-    )
+    {opts, _} =
+      OptionParser.parse!(args,
+        strict: [
+          user_id: :string,
+          format: :string,
+          output: :string
+        ]
+      )
 
     _format = Keyword.get(opts, :format, "csv")
     _output_file = Keyword.get(opts, :output)
@@ -329,6 +339,7 @@ defmodule Mix.Tasks.Api.Keys do
   # Helper Functions
 
   defp parse_scopes(nil), do: [:read]
+
   defp parse_scopes(scopes_str) do
     scopes_str
     |> String.split(",")
@@ -339,6 +350,7 @@ defmodule Mix.Tasks.Api.Keys do
   end
 
   defp parse_tier(nil), do: :free
+
   defp parse_tier(tier_str) do
     case String.downcase(tier_str) do
       "free" -> :free
@@ -349,6 +361,7 @@ defmodule Mix.Tasks.Api.Keys do
   end
 
   defp parse_domains(nil), do: []
+
   defp parse_domains(domains_str) do
     domains_str
     |> String.split(",")
@@ -358,6 +371,7 @@ defmodule Mix.Tasks.Api.Keys do
 
   defp parse_expiration(nil), do: nil
   defp parse_expiration("never"), do: nil
+
   defp parse_expiration(duration_str) do
     case parse_duration(duration_str) do
       nil -> nil
@@ -377,11 +391,11 @@ defmodule Mix.Tasks.Api.Keys do
 
       String.ends_with?(duration_str, "w") ->
         {weeks, _} = Integer.parse(String.trim_trailing(duration_str, "w"))
-        weeks * 604800
+        weeks * 604_800
 
       String.ends_with?(duration_str, "y") ->
         {years, _} = Integer.parse(String.trim_trailing(duration_str, "y"))
-        years * 31536000
+        years * 31_536_000
 
       true ->
         case Integer.parse(duration_str) do
@@ -422,24 +436,26 @@ defmodule Mix.Tasks.Api.Keys do
 
     # CSV rows
     Enum.each(keys, fn key ->
-      row = [
-        key.id,
-        key.key_preview,
-        Enum.join(key.scopes, "|"),
-        key.tier,
-        format_datetime(key.created_at),
-        format_datetime(key.last_used_at),
-        key.usage_count,
-        format_datetime(key.expires_at)
-      ]
-      |> Enum.map(&csv_escape/1)
-      |> Enum.join(",")
+      row =
+        [
+          key.id,
+          key.key_preview,
+          Enum.join(key.scopes, "|"),
+          key.tier,
+          format_datetime(key.created_at),
+          format_datetime(key.last_used_at),
+          key.usage_count,
+          format_datetime(key.expires_at)
+        ]
+        |> Enum.map(&csv_escape/1)
+        |> Enum.join(",")
 
       Mix.shell().info(row)
     end)
   end
 
   defp csv_escape(nil), do: ""
+
   defp csv_escape(value) when is_binary(value) do
     if String.contains?(value, [",", "\"", "\n"]) do
       "\"#{String.replace(value, "\"", "\"\"")}\""
@@ -447,9 +463,11 @@ defmodule Mix.Tasks.Api.Keys do
       value
     end
   end
+
   defp csv_escape(value), do: to_string(value)
 
   defp format_datetime(nil), do: "never"
+
   defp format_datetime(datetime) do
     DateTime.to_iso8601(datetime)
   end

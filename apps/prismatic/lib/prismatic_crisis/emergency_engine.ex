@@ -8,7 +8,8 @@ defmodule PrismaticCrisis.EmergencyEngine do
   """
 
   @spec start_exercise(atom(), String.t()) :: {:ok, map()} | {:error, String.t()}
-  def start_exercise(emergency_type, user_id) when is_atom(emergency_type) and is_binary(user_id) do
+  def start_exercise(emergency_type, user_id)
+      when is_atom(emergency_type) and is_binary(user_id) do
     exercise = %{
       id: generate_exercise_id(),
       emergency_type: emergency_type,
@@ -69,8 +70,12 @@ defmodule PrismaticCrisis.EmergencyEngine do
   end
 
   @spec get_responding_agencies(atom()) :: [atom()]
-  defp get_responding_agencies(:natural_earthquake), do: [:fire, :police, :ems, :emergency_mgmt, :public_works, :usar]
-  defp get_responding_agencies(:chemical_incident), do: [:fire, :hazmat, :police, :ems, :epa, :emergency_mgmt]
+  defp get_responding_agencies(:natural_earthquake),
+    do: [:fire, :police, :ems, :emergency_mgmt, :public_works, :usar]
+
+  defp get_responding_agencies(:chemical_incident),
+    do: [:fire, :hazmat, :police, :ems, :epa, :emergency_mgmt]
+
   defp get_responding_agencies(_), do: [:fire, :police, :ems, :emergency_mgmt]
 
   @spec generate_initial_resources(atom()) :: map()

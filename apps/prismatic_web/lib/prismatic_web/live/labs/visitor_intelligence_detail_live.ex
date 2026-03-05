@@ -191,14 +191,14 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
                 />
               </a>
 
-              <div class="p-3 bg-cyan-500/10/30 rounded-xl">
+              <div class="p-3 bg-cyan-500/30 rounded-xl">
                 <.icon name="hero-user-circle" class="w-8 h-8 text-cyan-600 text-cyan-400" />
               </div>
 
               <div>
                 <h1 class="text-xl font-bold text-white flex items-center gap-2">
                   Visitor Intelligence
-                  <span class="px-2 py-0.5 text-xs font-medium bg-green-500/10/30 text-green-700 text-green-400 rounded-full border border-green-500/20">
+                  <span class="px-2 py-0.5 text-xs font-medium bg-green-500/30 text-green-700 text-green-400 rounded-full border border-green-500/20">
                     LIVE
                   </span>
                 </h1>
@@ -244,7 +244,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
               
     <!-- Live status indicator -->
               <div
-                class="flex items-center gap-2 px-4 py-2 bg-green-500/10/30 border border-green-500/20 rounded-lg"
+                class="flex items-center gap-2 px-4 py-2 bg-green-500/30 border border-green-500/20 rounded-lg"
                 role="status"
                 aria-live="polite"
               >
@@ -371,7 +371,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
               role="tab"
               aria-selected={@active_tab == tab_id}
               aria-controls={"tabpanel-#{tab_id}"}
-              class={"flex items-center gap-2 px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300 whitespace-nowrap focus:ring-2 focus:ring-cyan-500 focus:outline-none #{if @active_tab == tab_id, do: "bg-cyan-500/10/30 text-cyan-700 text-cyan-300 shadow-sm", else: "text-gray-400 hover:text-gray-300 hover:bg-white/5"}"}
+              class={"flex items-center gap-2 px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300 whitespace-nowrap focus:ring-2 focus:ring-cyan-500 focus:outline-none #{if @active_tab == tab_id, do: "bg-cyan-500/30 text-cyan-700 text-cyan-300 shadow-sm", else: "text-gray-400 hover:text-gray-300 hover:bg-white/5"}"}
             >
               <.icon name={tab_icon} class="w-4 h-4" />
               {tab_label}
@@ -576,7 +576,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
             <.icon name="hero-bolt" class="w-5 h-5 text-green-400" /> Live Events
           </h2>
           <%= if @live_events != [] do %>
-            <span class="px-2.5 py-1 text-xs font-medium bg-green-500/10/30 text-green-700 text-green-400 rounded-full border border-green-500/20">
+            <span class="px-2.5 py-1 text-xs font-medium bg-green-500/30 text-green-700 text-green-400 rounded-full border border-green-500/20">
               {length(@live_events)} new
             </span>
           <% end %>

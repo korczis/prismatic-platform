@@ -70,15 +70,17 @@ defmodule PrismaticOsintCore.Infrastructure.CircuitBreaker do
   use GenServer
   use PrismaticCore.InvariantAnnotation
 
-  invariant :circuit_breaker_state_bounded,
+  invariant(:circuit_breaker_state_bounded,
     level: :L1,
     description: "Circuit breaker state transitions are bounded to :closed, :open, :half_open",
     verification: :test
+  )
 
-  invariant :failure_count_non_negative,
+  invariant(:failure_count_non_negative,
     level: :L1,
     description: "Failure count is always non-negative",
     verification: :test
+  )
 
   require Logger
 

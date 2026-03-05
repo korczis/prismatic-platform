@@ -73,7 +73,9 @@ defmodule PrismaticPowerGraph.OsintEntityMapper do
       confidence: confidence
     }
 
-    Logger.debug("OsintEntityMapper: #{slug} -> #{length(entities)} entities, #{length(relationships)} relationships in #{duration_us}us")
+    Logger.debug(
+      "OsintEntityMapper: #{slug} -> #{length(entities)} entities, #{length(relationships)} relationships in #{duration_us}us"
+    )
 
     {:ok, %{entities: entities, relationships: relationships, stats: stats}}
   end
@@ -83,6 +85,7 @@ defmodule PrismaticPowerGraph.OsintEntityMapper do
   # --- Private Implementation ---
 
   defp normalize_data(data) when is_list(data), do: data
+
   defp normalize_data(data) when is_map(data) do
     # Flatten common result wrapper patterns
     cond do
@@ -96,7 +99,14 @@ defmodule PrismaticPowerGraph.OsintEntityMapper do
 
   defp normalize_data(_), do: []
 
-  defp extract_entities_and_relationships(records, slug, category, query, confidence, retrieved_at) do
+  defp extract_entities_and_relationships(
+         records,
+         slug,
+         category,
+         query,
+         confidence,
+         retrieved_at
+       ) do
     evidence_ref = build_evidence_ref(slug, query, confidence, retrieved_at)
 
     {entities, relationships} =
@@ -121,18 +131,20 @@ defmodule PrismaticPowerGraph.OsintEntityMapper do
 
   defp extract_entities_from_record(_, _, _), do: []
 
-  defp extract_relationships_from_record(record, entities, evidence_ref) when is_map(record) and length(entities) > 1 do
+  defp extract_relationships_from_record(record, entities, evidence_ref)
+       when is_map(record) and length(entities) > 1 do
     # Cross-reference entities found in same record
     entity_pairs = for e1 <- entities, e2 <- entities, e1.id < e2.id, do: {e1, e2}
 
     Enum.flat_map(entity_pairs, fn {e1, e2} ->
       rel_type = infer_relationship_type(e1.type, e2.type, record)
+
       case Relationship.new(rel_type, e1.id, e2.id,
-        confidence: evidence_ref.confidence,
-        strength: 0.6,
-        evidence_ref: evidence_ref,
-        metadata: %{"source_record" => true}
-      ) do
+             confidence: evidence_ref.confidence,
+             strength: 0.6,
+             evidence_ref: evidence_ref,
+             metadata: %{"source_record" => true}
+           ) do
         {:ok, rel} -> [rel]
         {:error, _} -> []
       end
@@ -183,14 +195,16 @@ defmodule PrismaticPowerGraph.OsintEntityMapper do
     nazev = get_field(record, ["nazev", "obchodni_firma", "name", "company_name", "nazevFirmy"])
 
     if ico && nazev do
-      case Entity.new_czech_company(ico, %{
-        "ico" => ico,
-        "nazev" => nazev,
-        "pravni_forma" => get_field(record, ["pravni_forma", "legal_form"]),
-        "sidlo" => get_field(record, ["sidlo", "address", "adresa"]),
-        "dic" => get_field(record, ["dic", "DIC"]),
-        "stav" => get_field(record, ["stav", "status"])
-      }, evidence_ref: evidence_ref) do
+      case Entity.new_czech_company(
+             ico,
+             %{
+               "ico" => ico,
+               "nazev" => nazev,
+               "pravni_forma" => get_field(record, ["pravni_forma", "legal_form"]),
+               "sidlo" => get_field(record, ["sidlo", "address", "adresa"]),
+               "dic" => get_field(record, ["dic", "DIC"]),
+               "stav" => get_field(record, ["stav", "status"])
+             }, evidence_ref: evidence_ref) do
         {:ok, entity} -> [entity]
         {:error, _} -> []
       end
@@ -213,13 +227,16 @@ defmodule PrismaticPowerGraph.OsintEntityMapper do
       end
 
     if name do
-      case Entity.new_czech_person(name, %{
-        "jmeno" => jmeno || name,
-        "prijmeni" => prijmeni,
-        "titul_pred" => get_field(record, ["titul_pred", "title_before"]),
-        "titul_za" => get_field(record, ["titul_za", "title_after"]),
-        "politicka_strana" => get_field(record, ["politicka_strana", "party", "political_party"])
-      }, evidence_ref: evidence_ref) do
+      case Entity.new_czech_person(
+             name,
+             %{
+               "jmeno" => jmeno || name,
+               "prijmeni" => prijmeni,
+               "titul_pred" => get_field(record, ["titul_pred", "title_before"]),
+               "titul_za" => get_field(record, ["titul_za", "title_after"]),
+               "politicka_strana" =>
+                 get_field(record, ["politicka_strana", "party", "political_party"])
+             }, evidence_ref: evidence_ref) do
         {:ok, entity} -> [entity]
         {:error, _} -> []
       end
@@ -235,15 +252,15 @@ defmodule PrismaticPowerGraph.OsintEntityMapper do
 
     if org_name && byte_size(org_name) > 2 do
       case Entity.new(
-        :organization,
-        org_name,
-        id: "org-#{slug(org_name)}",
-        evidence_ref: evidence_ref,
-        metadata: %{
-          "country" => country,
-          "source_type" => "global_osint"
-        }
-      ) do
+             :organization,
+             org_name,
+             id: "org-#{slug(org_name)}",
+             evidence_ref: evidence_ref,
+             metadata: %{
+               "country" => country,
+               "source_type" => "global_osint"
+             }
+           ) do
         {:ok, entity} -> [entity]
         {:error, _} -> []
       end
@@ -259,13 +276,13 @@ defmodule PrismaticPowerGraph.OsintEntityMapper do
 
     if name && byte_size(name) > 3 && String.contains?(name, " ") do
       case Entity.new(
-        :person,
-        name,
-        id: "person-#{slug(name)}",
-        identifiers: %{"email" => email},
-        evidence_ref: evidence_ref,
-        metadata: %{"source_type" => "global_osint"}
-      ) do
+             :person,
+             name,
+             id: "person-#{slug(name)}",
+             identifiers: %{"email" => email},
+             evidence_ref: evidence_ref,
+             metadata: %{"source_type" => "global_osint"}
+           ) do
         {:ok, entity} -> [entity]
         {:error, _} -> []
       end
@@ -280,18 +297,18 @@ defmodule PrismaticPowerGraph.OsintEntityMapper do
 
     if domain && valid_domain?(domain) do
       case Entity.new(
-        :organization,
-        domain,
-        id: "domain-#{slug(domain)}",
-        identifiers: %{"domain" => domain},
-        evidence_ref: evidence_ref,
-        metadata: %{
-          "entity_subtype" => "domain",
-          "ip" => get_field(record, ["ip", "ip_str", "ip_address"]),
-          "registrar" => get_field(record, ["registrar"]),
-          "created_at" => get_field(record, ["creation_date", "created"])
-        }
-      ) do
+             :organization,
+             domain,
+             id: "domain-#{slug(domain)}",
+             identifiers: %{"domain" => domain},
+             evidence_ref: evidence_ref,
+             metadata: %{
+               "entity_subtype" => "domain",
+               "ip" => get_field(record, ["ip", "ip_str", "ip_address"]),
+               "registrar" => get_field(record, ["registrar"]),
+               "created_at" => get_field(record, ["creation_date", "created"])
+             }
+           ) do
         {:ok, entity} -> [entity]
         {:error, _} -> []
       end
@@ -306,18 +323,18 @@ defmodule PrismaticPowerGraph.OsintEntityMapper do
 
     if ip && valid_ip?(ip) do
       case Entity.new(
-        :organization,
-        ip,
-        id: "ip-#{slug(ip)}",
-        identifiers: %{"ip" => ip},
-        evidence_ref: evidence_ref,
-        metadata: %{
-          "entity_subtype" => "ip_address",
-          "asn" => get_field(record, ["asn", "as_number"]),
-          "isp" => get_field(record, ["isp", "org"]),
-          "country" => get_field(record, ["country", "country_code"])
-        }
-      ) do
+             :organization,
+             ip,
+             id: "ip-#{slug(ip)}",
+             identifiers: %{"ip" => ip},
+             evidence_ref: evidence_ref,
+             metadata: %{
+               "entity_subtype" => "ip_address",
+               "asn" => get_field(record, ["asn", "as_number"]),
+               "isp" => get_field(record, ["isp", "org"]),
+               "country" => get_field(record, ["country", "country_code"])
+             }
+           ) do
         {:ok, entity} -> [entity]
         {:error, _} -> []
       end
@@ -332,17 +349,17 @@ defmodule PrismaticPowerGraph.OsintEntityMapper do
 
     if email && valid_email?(email) do
       case Entity.new(
-        :person,
-        email,
-        id: "email-#{slug(email)}",
-        identifiers: %{"email" => email},
-        evidence_ref: evidence_ref,
-        metadata: %{
-          "entity_subtype" => "email_address",
-          "deliverable" => get_field(record, ["deliverable", "is_valid"]),
-          "domain" => email |> String.split("@") |> List.last()
-        }
-      ) do
+             :person,
+             email,
+             id: "email-#{slug(email)}",
+             identifiers: %{"email" => email},
+             evidence_ref: evidence_ref,
+             metadata: %{
+               "entity_subtype" => "email_address",
+               "deliverable" => get_field(record, ["deliverable", "is_valid"]),
+               "domain" => email |> String.split("@") |> List.last()
+             }
+           ) do
         {:ok, entity} -> [entity]
         {:error, _} -> []
       end
@@ -359,8 +376,12 @@ defmodule PrismaticPowerGraph.OsintEntityMapper do
     if name do
       entity_type =
         case get_field(record, ["entity_type", "type"]) do
-          "individual" -> :person
-          "entity" -> :organization
+          "individual" ->
+            :person
+
+          "entity" ->
+            :organization
+
           _ ->
             if String.contains?(name, " ") do
               :person
@@ -370,17 +391,17 @@ defmodule PrismaticPowerGraph.OsintEntityMapper do
         end
 
       case Entity.new(
-        entity_type,
-        name,
-        id: "sanctions-#{slug(name)}",
-        evidence_ref: evidence_ref,
-        metadata: %{
-          "entity_subtype" => "sanctions",
-          "sanctions_program" => program,
-          "nationality" => get_field(record, ["nationality", "country"]),
-          "listed_on" => get_field(record, ["listed_on", "listing_date"])
-        }
-      ) do
+             entity_type,
+             name,
+             id: "sanctions-#{slug(name)}",
+             evidence_ref: evidence_ref,
+             metadata: %{
+               "entity_subtype" => "sanctions",
+               "sanctions_program" => program,
+               "nationality" => get_field(record, ["nationality", "country"]),
+               "listed_on" => get_field(record, ["listed_on", "listing_date"])
+             }
+           ) do
         {:ok, entity} -> [entity]
         {:error, _} -> []
       end
@@ -402,12 +423,12 @@ defmodule PrismaticPowerGraph.OsintEntityMapper do
         end
 
       case Entity.new(
-        type,
-        name,
-        id: "generic-#{slug(name)}",
-        evidence_ref: evidence_ref,
-        metadata: %{"source_type" => "generic"}
-      ) do
+             type,
+             name,
+             id: "generic-#{slug(name)}",
+             evidence_ref: evidence_ref,
+             metadata: %{"source_type" => "generic"}
+           ) do
         {:ok, entity} -> [entity]
         {:error, _} -> []
       end
@@ -442,7 +463,9 @@ defmodule PrismaticPowerGraph.OsintEntityMapper do
           else
             nil
           end
-        value -> value
+
+        value ->
+          value
       end
     end)
   end

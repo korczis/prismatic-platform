@@ -158,7 +158,8 @@ defmodule PrismaticOsintCore.ToolRunStore do
         case :ets.lookup(@runs_table, run_id) do
           [{^run_id, run}] ->
             # Filter out immutable fields that should not be changed after creation
-            mutable_updates = Map.drop(updates, [:id, :tool_slug, :tool_module, :query, :started_at])
+            mutable_updates =
+              Map.drop(updates, [:id, :tool_slug, :tool_module, :query, :started_at])
 
             updated =
               run

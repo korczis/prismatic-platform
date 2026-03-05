@@ -181,7 +181,10 @@ defmodule PrismaticPowerGraph.OsintIngestion do
         {:noreply, %{state | subscribed: true}}
 
       {:error, reason} ->
-        Logger.warning("OsintIngestion: failed to subscribe to OSINT PubSub: #{inspect(reason)}, retrying in 5s")
+        Logger.warning(
+          "OsintIngestion: failed to subscribe to OSINT PubSub: #{inspect(reason)}, retrying in 5s"
+        )
+
         Process.send_after(self(), :subscribe_to_osint, 5_000)
         {:noreply, state}
     end
@@ -232,7 +235,10 @@ defmodule PrismaticPowerGraph.OsintIngestion do
         {:ok, ingested}
       else
         {:error, reason} = err ->
-          Logger.warning("OsintIngestion: failed to ingest result from #{Map.get(osint_result, :tool_slug)}: #{inspect(reason)}")
+          Logger.warning(
+            "OsintIngestion: failed to ingest result from #{Map.get(osint_result, :tool_slug)}: #{inspect(reason)}"
+          )
+
           err
       end
 
@@ -284,6 +290,7 @@ defmodule PrismaticPowerGraph.OsintIngestion do
         |> Enum.reduce(0, fn rel, count ->
           # Relationships are stored as KuzuDB edges via cypher
           rel_cypher = relationship_to_cypher(rel)
+
           case PrismaticStorageKuzudb.query(KuzuSync.get_adapter(), rel_cypher) do
             {:ok, _} -> count + 1
             {:error, _} -> count
@@ -294,14 +301,17 @@ defmodule PrismaticPowerGraph.OsintIngestion do
       end
 
     if length(entity_errors) > 0 do
-      Logger.debug("OsintIngestion: #{length(entity_errors)} entity errors: #{inspect(entity_errors)}")
+      Logger.debug(
+        "OsintIngestion: #{length(entity_errors)} entity errors: #{inspect(entity_errors)}"
+      )
     end
 
-    {:ok, %{
-      entities_ingested: length(successful_entity_ids),
-      relationships_ingested: rel_results,
-      entity_ids: successful_entity_ids
-    }}
+    {:ok,
+     %{
+       entities_ingested: length(successful_entity_ids),
+       relationships_ingested: rel_results,
+       entity_ids: successful_entity_ids
+     }}
   end
 
   defp relationship_to_cypher(rel) do
@@ -345,13 +355,21 @@ defmodule PrismaticPowerGraph.OsintIngestion do
 
     # Broadcast on both PubSub systems for maximum compatibility
     try do
-      Phoenix.PubSub.broadcast(@osint_pubsub, @power_graph_pubsub_topic, {:graph_updated, message})
+      Phoenix.PubSub.broadcast(
+        @osint_pubsub,
+        @power_graph_pubsub_topic,
+        {:graph_updated, message}
+      )
     rescue
       _ -> :ok
     end
 
     try do
-      Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, @power_graph_pubsub_topic, {:graph_updated, message})
+      Phoenix.PubSub.broadcast(
+        PrismaticWeb.PubSub,
+        @power_graph_pubsub_topic,
+        {:graph_updated, message}
+      )
     rescue
       _ -> :ok
     end

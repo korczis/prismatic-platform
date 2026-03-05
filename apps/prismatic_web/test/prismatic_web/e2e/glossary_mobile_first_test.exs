@@ -71,25 +71,23 @@ defmodule PrismaticWeb.E2E.GlossaryMobileFirstTest do
       # Should have either mobile sidebar toggle, accordion, or inline filters
       has_mobile_navigation =
         page =~ "sidebar-toggle" or
-        page =~ "mobile-menu" or
-        page =~ "accordion" or
-        page =~ "collapsible"
+          page =~ "mobile-menu" or
+          page =~ "accordion" or
+          page =~ "collapsible"
 
       assert has_mobile_navigation, "Mobile sidebar navigation should be available"
     end
 
     feature "domain filters accessible on mobile", %{session: session} do
-      session =
-        session
-        |> visit("/glossary")
+      session = visit(session, "/glossary")
 
       page = page_source(session)
 
       # Domain filters should be accessible via dropdown, sidebar toggle, or inline
       has_domain_filter =
         page =~ "filter_domain" or
-        page =~ "domain" or
-        page =~ "Domain"
+          page =~ "domain" or
+          page =~ "Domain"
 
       assert has_domain_filter, "Domain filters should be accessible on mobile"
     end
@@ -112,9 +110,7 @@ defmodule PrismaticWeb.E2E.GlossaryMobileFirstTest do
     end
 
     feature "filter dropdowns have touch-friendly sizes", %{session: session} do
-      session =
-        session
-        |> visit("/glossary")
+      session = visit(session, "/glossary")
 
       # Look for filter controls with adequate touch target size
       page = page_source(session)
@@ -127,9 +123,7 @@ defmodule PrismaticWeb.E2E.GlossaryMobileFirstTest do
     end
 
     feature "pagination controls are touch-friendly", %{session: session} do
-      session =
-        session
-        |> visit("/glossary")
+      session = visit(session, "/glossary")
 
       page = page_source(session)
 
@@ -246,9 +240,7 @@ defmodule PrismaticWeb.E2E.GlossaryMobileFirstTest do
 
   describe "Mobile Search & Filtering" do
     feature "search input is accessible and usable on mobile", %{session: session} do
-      session =
-        session
-        |> visit("/glossary")
+      session = visit(session, "/glossary")
 
       search_query = css("input[type='search'], input[name='search'], input[phx-keyup]")
 
@@ -268,16 +260,14 @@ defmodule PrismaticWeb.E2E.GlossaryMobileFirstTest do
       # Filters should be accessible either stacked or in accessible dropdowns
       has_accessible_filters =
         page =~ "select" or
-        page =~ "dropdown" or
-        page =~ "filter"
+          page =~ "dropdown" or
+          page =~ "filter"
 
       assert has_accessible_filters, "Filters should be accessible on mobile"
     end
 
     feature "clear filters works on mobile", %{session: session} do
-      session =
-        session
-        |> visit("/glossary")
+      session = visit(session, "/glossary")
 
       # Try to apply and clear filters
       search_query = css("input[type='search'], input[name='search'], input[phx-keyup]")
@@ -404,9 +394,9 @@ defmodule PrismaticWeb.E2E.GlossaryMobileFirstTest do
       # Should have links or references to Academy
       has_academy_integration =
         page =~ "academy" or
-        page =~ "Academy" or
-        page =~ "/academy" or
-        page =~ "course"
+          page =~ "Academy" or
+          page =~ "/academy" or
+          page =~ "course"
 
       assert has_academy_integration, "Academy integration should be accessible on mobile"
     end
@@ -422,9 +412,9 @@ defmodule PrismaticWeb.E2E.GlossaryMobileFirstTest do
       # Should have links or references to Labs
       has_labs_integration =
         page =~ "lab" or
-        page =~ "Lab" or
-        page =~ "/labs" or
-        page =~ "testing"
+          page =~ "Lab" or
+          page =~ "/labs" or
+          page =~ "testing"
 
       assert has_labs_integration, "Labs integration should be discoverable on mobile"
     end
@@ -440,9 +430,9 @@ defmodule PrismaticWeb.E2E.GlossaryMobileFirstTest do
       # Should have API documentation or discovery links
       has_api_discovery =
         page =~ "api" or
-        page =~ "API" or
-        page =~ "swagger" or
-        page =~ "documentation"
+          page =~ "API" or
+          page =~ "swagger" or
+          page =~ "documentation"
 
       assert has_api_discovery, "API discovery should be available on mobile"
     end

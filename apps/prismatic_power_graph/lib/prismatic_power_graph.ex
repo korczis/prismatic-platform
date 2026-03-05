@@ -261,14 +261,15 @@ defmodule PrismaticPowerGraph do
     with {:ok, stats} <- PrismaticPowerGraph.GraphAnalytics.graph_statistics(),
          {:ok, communities} <- PrismaticPowerGraph.GraphAnalytics.detect_communities(),
          {:ok, pagerank} <- PrismaticPowerGraph.GraphAnalytics.compute_pagerank() do
-      {:ok, %{
-        statistics: stats,
-        communities: communities,
-        pagerank: %{
-          top_10: Enum.take(pagerank.rankings, 10),
-          total_nodes: map_size(pagerank.scores)
-        }
-      }}
+      {:ok,
+       %{
+         statistics: stats,
+         communities: communities,
+         pagerank: %{
+           top_10: Enum.take(pagerank.rankings, 10),
+           total_nodes: map_size(pagerank.scores)
+         }
+       }}
     end
   end
 

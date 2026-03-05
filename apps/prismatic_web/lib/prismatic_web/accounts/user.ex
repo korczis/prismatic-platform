@@ -24,11 +24,38 @@ defmodule PrismaticWeb.Accounts.User do
   - MFA support with backup codes
   """
 
+  @behaviour Access
+
   use Ecto.Schema
 
   import Ecto.Changeset
 
-  @behaviour Access
+  # Implement Access behavior for get_in/2 compatibility
+  @impl Access
+  def fetch(struct, key) do
+    case Map.fetch(struct, key) do
+      {:ok, value} -> {:ok, value}
+      :error -> :error
+    end
+  end
+
+  @impl Access
+  def get_and_update(struct, key, fun) do
+    current = Map.get(struct, key)
+
+    case fun.(current) do
+      {get, update} -> {get, Map.put(struct, key, update)}
+      :pop -> {current, Map.delete(struct, key)}
+    end
+  end
+
+  @impl Access
+  def pop(struct, key, default \\ nil) do
+    case Map.fetch(struct, key) do
+      {:ok, value} -> {value, Map.delete(struct, key)}
+      :error -> {default, struct}
+    end
+  end
 
   @type t :: %__MODULE__{
           id: binary(),

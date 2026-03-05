@@ -22,6 +22,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias Prismatic.Investigations
   alias Prismatic.OSINT.Finding
   alias Prismatic.OSINT.Summary
@@ -163,7 +164,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
   # ============================================================================
 
   @impl true
-  @spec handle_info(term(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_info(term(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_info({:dd_finding, _investigation_id, finding}, socket) do
     # New finding arrived - add to list
     {:noreply, assign(socket, :findings, [finding | socket.assigns.findings])}

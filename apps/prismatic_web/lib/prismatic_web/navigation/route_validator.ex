@@ -36,9 +36,9 @@ defmodule PrismaticWeb.Navigation.RouteValidator do
         test_coverage_threshold: 100
   """
 
-  require Logger
-
   alias Phoenix.Router, as: PhoenixRouter
+
+  require Logger
 
   @doc """
   Validates all sidebar navigation routes.
@@ -47,12 +47,12 @@ defmodule PrismaticWeb.Navigation.RouteValidator do
   missing routes, performance metrics, and NMND compliance status.
   """
   @spec validate_all(keyword()) :: %{
-    total_routes: non_neg_integer(),
-    working_routes: non_neg_integer(),
-    missing_routes: non_neg_integer(),
-    validation_results: [map()],
-    health_status: :healthy | :degraded | :critical
-  }
+          total_routes: non_neg_integer(),
+          working_routes: non_neg_integer(),
+          missing_routes: non_neg_integer(),
+          validation_results: [map()],
+          health_status: :healthy | :degraded | :critical
+        }
   def validate_all(opts \\ []) do
     Logger.info("[RouteValidator] Starting comprehensive route validation...")
 
@@ -71,7 +71,9 @@ defmodule PrismaticWeb.Navigation.RouteValidator do
       timestamp: DateTime.utc_now()
     }
 
-    Logger.info("[RouteValidator] Validation complete: #{results.working_routes}/#{results.total_routes} routes working")
+    Logger.info(
+      "[RouteValidator] Validation complete: #{results.working_routes}/#{results.total_routes} routes working"
+    )
 
     results
   end
@@ -131,36 +133,36 @@ defmodule PrismaticWeb.Navigation.RouteValidator do
   end
 
   defp parse_sidebar_file(file_path) do
-    try do
-      content = File.read!(file_path)
-      extract_href_links(content)
-    rescue
-      File.Error ->
-        Logger.warning("[RouteValidator] Could not read sidebar file: #{file_path}")
-        []
-    end
+    content = File.read!(file_path)
+    extract_href_links(content)
+  rescue
+    File.Error ->
+      Logger.warning("[RouteValidator] Could not read sidebar file: #{file_path}")
+      []
   end
 
   defp extract_href_links(content) do
     # Extract href attributes from HTML
     href_regex = ~r/href="([^"]+)"/
 
-    Regex.scan(href_regex, content)
+    href_regex
+    |> Regex.scan(content)
     |> Enum.map(&List.last/1)
     |> Enum.filter(&is_route_path?/1)
   end
 
   defp is_route_path?(path) do
     String.starts_with?(path, "/") and
-    not String.contains?(path, "mailto:") and
-    not String.contains?(path, "http://") and
-    not String.contains?(path, "https://")
+      not String.contains?(path, "mailto:") and
+      not String.contains?(path, "http://") and
+      not String.contains?(path, "https://")
   end
 
   defp live_route?(%{plug: plug}) when is_atom(plug) do
     # Check if it's a LiveView route
     String.contains?(to_string(plug), "Live")
   end
+
   defp live_route?(_), do: false
 
   defp build_route_path(%{path: path}), do: path
@@ -177,7 +179,7 @@ defmodule PrismaticWeb.Navigation.RouteValidator do
   end
 
   defp count_working_routes(validation_results) do
-    Enum.count(validation_results, & &1.exists and &1.accessible)
+    Enum.count(validation_results, &(&1.exists and &1.accessible))
   end
 
   defp count_missing_routes(validation_results) do
@@ -198,13 +200,11 @@ defmodule PrismaticWeb.Navigation.RouteValidator do
   # Route validation functions
 
   defp route_exists?(route_path) do
-    try do
-      # Use Phoenix.Router to check if route exists
-      router_routes = extract_router_routes()
-      route_path in router_routes
-    rescue
-      _ -> false
-    end
+    # Use Phoenix.Router to check if route exists
+    router_routes = extract_router_routes()
+    route_path in router_routes
+  rescue
+    _ -> false
   end
 
   defp route_accessible?(route_path, opts) do
@@ -227,7 +227,8 @@ defmodule PrismaticWeb.Navigation.RouteValidator do
 
       # Simulate performance check (would need actual HTTP request in real impl)
       # For now, return a simulated measurement
-      :timer.sleep(1)  # Simulate network delay
+      # Simulate network delay
+      :timer.sleep(1)
 
       end_time = System.monotonic_time(:millisecond)
       response_time = end_time - start_time
@@ -254,7 +255,8 @@ defmodule PrismaticWeb.Navigation.RouteValidator do
     %{
       requires_authentication: requires_authentication?(route_path),
       rbac_configured: rbac_configured?(route_path),
-      permissions_valid: true  # Placeholder
+      # Placeholder
+      permissions_valid: true
     }
   end
 
@@ -296,8 +298,8 @@ defmodule PrismaticWeb.Navigation.RouteValidator do
   defp requires_authentication?(route_path) do
     # Check if route is in authenticated scope
     String.starts_with?(route_path, "/hub/") or
-    String.starts_with?(route_path, "/admin/") or
-    String.starts_with?(route_path, "/dev/")
+      String.starts_with?(route_path, "/admin/") or
+      String.starts_with?(route_path, "/dev/")
   end
 
   defp rbac_configured?(route_path) do
@@ -308,10 +310,11 @@ defmodule PrismaticWeb.Navigation.RouteValidator do
 
   defp find_test_files_for_route(route_path) do
     # Find test files that might be testing this route
-    route_name = route_path
-                 |> String.replace("/", "_")
-                 |> String.replace("-", "_")
-                 |> String.trim_leading("_")
+    route_name =
+      route_path
+      |> String.replace("/", "_")
+      |> String.replace("-", "_")
+      |> String.trim_leading("_")
 
     test_patterns = [
       "test/**/*#{route_name}*test.exs",
@@ -330,7 +333,8 @@ defmodule PrismaticWeb.Navigation.RouteValidator do
     # Simple heuristic: if we have test files, assume some coverage
     case length(test_files) do
       0 -> 0
-      n when n > 0 -> min(n * 25, 100)  # Estimate coverage
+      # Estimate coverage
+      n when n > 0 -> min(n * 25, 100)
     end
   end
 

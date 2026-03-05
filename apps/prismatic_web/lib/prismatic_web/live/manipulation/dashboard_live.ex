@@ -378,7 +378,7 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
               class={[
                 "w-full px-6 py-4 text-left hover:bg-white/5",
                 if(@selected_technique && @selected_technique.id == technique.id,
-                  do: "bg-blue-50 bg-blue-500/10/20",
+                  do: "bg-blue-50 bg-blue-500/20",
                   else: ""
                 )
               ]}

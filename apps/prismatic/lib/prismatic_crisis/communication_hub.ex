@@ -7,7 +7,8 @@ defmodule PrismaticCrisis.CommunicationHub do
   """
 
   @spec send_message(String.t(), map()) :: {:ok, map()} | {:error, String.t()}
-  def send_message(exercise_id, message_params) when is_binary(exercise_id) and is_map(message_params) do
+  def send_message(exercise_id, message_params)
+      when is_binary(exercise_id) and is_map(message_params) do
     case Map.get(message_params, "content") do
       nil ->
         {:error, "message content is required"}

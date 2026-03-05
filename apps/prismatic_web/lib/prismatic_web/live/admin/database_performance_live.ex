@@ -242,7 +242,14 @@ defmodule PrismaticWeb.Admin.DatabasePerformanceLive do
     }
   end
 
-  defp normalize_performance_metrics(_), do: %{query_count: 0, avg_duration: 0.0, slow_query_count: 0, error_rate: 0.0, percentiles: %{p50: 0, p95: 0, p99: 0}}
+  defp normalize_performance_metrics(_),
+    do: %{
+      query_count: 0,
+      avg_duration: 0.0,
+      slow_query_count: 0,
+      error_rate: 0.0,
+      percentiles: %{p50: 0, p95: 0, p99: 0}
+    }
 
   defp prepare_chart_data(metrics) do
     %{
@@ -252,7 +259,8 @@ defmodule PrismaticWeb.Admin.DatabasePerformanceLive do
           %{
             data: [
               Map.get(metrics.connection_pool, :available_connections, 0),
-              Map.get(metrics.connection_pool, :pool_size, 0) - Map.get(metrics.connection_pool, :available_connections, 0)
+              Map.get(metrics.connection_pool, :pool_size, 0) -
+                Map.get(metrics.connection_pool, :available_connections, 0)
             ],
             backgroundColor: ["#10B981", "#EF4444"]
           }

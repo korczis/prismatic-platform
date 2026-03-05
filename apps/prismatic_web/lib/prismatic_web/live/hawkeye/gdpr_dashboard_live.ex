@@ -465,9 +465,9 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
 
   # Helper Functions
 
-  defp compliance_status_class(:compliant), do: "bg-green-50 bg-green-500/10/20 text-green-800 text-green-300"
-  defp compliance_status_class(:warning), do: "bg-yellow-50 bg-yellow-500/10/20 text-yellow-300"
-  defp compliance_status_class(:critical), do: "bg-red-50 bg-red-500/10/20 text-red-800 text-red-300"
+  defp compliance_status_class(:compliant), do: "bg-green-50 bg-green-500/20 text-green-800 text-green-300"
+  defp compliance_status_class(:warning), do: "bg-yellow-50 bg-yellow-500/20 text-yellow-300"
+  defp compliance_status_class(:critical), do: "bg-red-50 bg-red-500/20 text-red-800 text-red-300"
   defp compliance_status_class(_), do: "bg-white/[0.03] text-gray-200"
 
   defp compliance_status_icon(:compliant) do

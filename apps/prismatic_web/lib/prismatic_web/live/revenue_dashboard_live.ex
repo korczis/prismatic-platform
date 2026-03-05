@@ -249,7 +249,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
           <h3 class="text-lg font-medium text-white mb-4">Top Recommendations</h3>
           <div class="space-y-4">
             <%= for {recommendation, index} <- Enum.with_index(@optimization_recommendations |> Enum.take(3)) do %>
-              <div class="border-l-4 border-blue-400 bg-blue-50 bg-blue-500/10/20 p-4">
+              <div class="border-l-4 border-blue-400 bg-blue-50 bg-blue-500/20 p-4">
                 <div class="flex">
                   <div class="ml-3">
                     <p class="text-sm font-medium text-blue-300">
@@ -331,7 +331,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
         <div class="bg-white/[0.03] shadow rounded-lg p-6">
           <h3 class="text-lg font-medium text-white mb-4">Conversion Bottlenecks</h3>
           <div class="space-y-4">
-            <div class="border-l-4 border-red-400 bg-red-50 bg-red-500/10/20 p-4">
+            <div class="border-l-4 border-red-400 bg-red-50 bg-red-500/20 p-4">
               <p class="text-sm font-medium text-red-300">
                 Trial to Paid Conversion
               </p>
@@ -339,7 +339,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
                 Current: 18.7% | Benchmark: 25.0% | Impact: €15K/month
               </p>
             </div>
-            <div class="border-l-4 border-yellow-400 bg-yellow-50 bg-yellow-500/10/20 p-4">
+            <div class="border-l-4 border-yellow-400 bg-yellow-50 bg-yellow-500/20 p-4">
               <p class="text-sm font-medium text-yellow-300">
                 Pricing Page Engagement
               </p>
@@ -576,7 +576,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
         <div class="bg-white/[0.03] shadow rounded-lg p-6">
           <h3 class="text-lg font-medium text-white mb-4">Strategic Insights</h3>
           <div class="space-y-4">
-            <div class="border-l-4 border-blue-400 bg-blue-50 bg-blue-500/10/20 p-4">
+            <div class="border-l-4 border-blue-400 bg-blue-50 bg-blue-500/20 p-4">
               <p class="text-sm font-medium text-blue-300">
                 Market Opportunity
               </p>
@@ -584,7 +584,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
                 Market demand accelerating faster than supply, creating expansion opportunity
               </p>
             </div>
-            <div class="border-l-4 border-green-400 bg-green-50 bg-green-500/10/20 p-4">
+            <div class="border-l-4 border-green-400 bg-green-50 bg-green-500/20 p-4">
               <p class="text-sm font-medium text-green-300">
                 Enterprise Segment
               </p>
@@ -592,7 +592,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
                 Enterprise customers show 3x CLV but require dedicated sales investment
               </p>
             </div>
-            <div class="border-l-4 border-purple-400 bg-purple-50 bg-purple-500/10/20 p-4">
+            <div class="border-l-4 border-purple-400 bg-purple-50 bg-purple-500/20 p-4">
               <p class="text-sm font-medium text-purple-300">
                 Competitive Moat
               </p>

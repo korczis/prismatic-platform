@@ -280,13 +280,13 @@ defmodule AppIdeWeb.CoreComponents do
     ~H"""
     <button
       class={[
-          "group flex items-center gap-1.5 px-3 py-1.5 text-xs border-b-2 transition-colors shrink-0",
-          if(@active,
-            do: "bg-ide-bg border-indigo-400 text-ide-text",
-            else:
-              "bg-transparent border-transparent text-ide-text-muted hover:text-ide-text-secondary hover:bg-ide-surface/50"
-          )
-        ]}
+        "group flex items-center gap-1.5 px-3 py-1.5 text-xs border-b-2 transition-colors shrink-0",
+        if(@active,
+          do: "bg-ide-bg border-indigo-400 text-ide-text",
+          else:
+            "bg-transparent border-transparent text-ide-text-muted hover:text-ide-text-secondary hover:bg-ide-surface/50"
+        )
+      ]}
       role="tab"
       aria-selected={@active}
       {@rest}

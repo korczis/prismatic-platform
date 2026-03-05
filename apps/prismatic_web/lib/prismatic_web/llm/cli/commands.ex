@@ -140,7 +140,8 @@ defmodule PrismaticWeb.LLM.CLI.Commands do
           IO.puts("\n  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} Backend switched to: #{format_backend(backend)}\n")
 
         _ ->
-            IO.puts("\n  #{IO.ANSI.yellow()}!#{IO.ANSI.reset()} Backend set to #{format_backend(backend)} (#{Map.get(backend_info, :error) || "not available"})\n"
+          IO.puts(
+            "\n  #{IO.ANSI.yellow()}!#{IO.ANSI.reset()} Backend set to #{format_backend(backend)} (#{Map.get(backend_info, :error) || "not available"})\n"
           )
       end
 
@@ -158,7 +159,8 @@ defmodule PrismaticWeb.LLM.CLI.Commands do
     if Enum.empty?(models) do
       IO.puts("\n  #{IO.ANSI.faint()}No models available or backend not connected#{IO.ANSI.reset()}\n")
     else
-        IO.puts("\n  #{IO.ANSI.yellow()}Available models for #{format_backend(state.backend_info.name)}:#{IO.ANSI.reset()}"
+      IO.puts(
+        "\n  #{IO.ANSI.yellow()}Available models for #{format_backend(state.backend_info.name)}:#{IO.ANSI.reset()}"
       )
 
       Enum.each(models, fn model ->

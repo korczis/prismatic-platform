@@ -330,7 +330,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
                     class={[
                       "w-full text-left p-4 border-b border-white/5 hover:bg-white/5 transition-colors",
                       @selected_dork && @selected_dork.id == dork.id &&
-                        "bg-blue-50 bg-blue-500/10/20"
+                        "bg-blue-50 bg-blue-500/20"
                     ]}
                   >
                     <div class="font-medium text-white text-sm">
@@ -358,7 +358,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
               
     <!-- Selected Dork Info -->
               <%= if @selected_dork do %>
-                <div class="mb-4 p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg">
+                <div class="mb-4 p-4 bg-blue-50 bg-blue-500/20 rounded-lg">
                   <h3 class="font-medium text-blue-900 text-blue-300">
                     {String.capitalize(@selected_dork.category)}: {@selected_dork.name}
                   </h3>

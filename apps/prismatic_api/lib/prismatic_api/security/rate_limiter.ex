@@ -51,15 +51,17 @@ defmodule PrismaticApi.Security.RateLimiter do
   use GenServer
   use PrismaticCore.InvariantAnnotation
 
-  invariant :rate_limit_non_negative,
+  invariant(:rate_limit_non_negative,
     level: :L1,
     description: "Rate limit counters are always non-negative",
     verification: :test
+  )
 
-  invariant :token_replenishment_bounded,
+  invariant(:token_replenishment_bounded,
     level: :L1,
     description: "Token replenishment does not exceed maximum capacity",
     verification: :test
+  )
 
   import Plug.Conn
 
@@ -154,8 +156,14 @@ defmodule PrismaticApi.Security.RateLimiter do
       :allowed ->
         conn
         |> put_resp_header("x-ratelimit-limit", to_string(limit_config.limit))
-        |> put_resp_header("x-ratelimit-remaining", to_string(get_remaining(identifier, limit_config)))
-        |> put_resp_header("x-ratelimit-reset", to_string(get_reset_time(identifier, limit_config)))
+        |> put_resp_header(
+          "x-ratelimit-remaining",
+          to_string(get_remaining(identifier, limit_config))
+        )
+        |> put_resp_header(
+          "x-ratelimit-reset",
+          to_string(get_reset_time(identifier, limit_config))
+        )
 
       {:blocked, info} ->
         conn
@@ -222,9 +230,11 @@ defmodule PrismaticApi.Security.RateLimiter do
       nil ->
         # Initialize bucket
         bucket = %{
-          tokens: config.limit - 1,  # Consume one token for this request
+          # Consume one token for this request
+          tokens: config.limit - 1,
           last_refill: now
         }
+
         RateLimitBackend.set(config.backend, bucket_key, bucket)
         :allowed
 
@@ -241,6 +251,7 @@ defmodule PrismaticApi.Security.RateLimiter do
             tokens: new_tokens - 1,
             last_refill: now
           }
+
           RateLimitBackend.set(config.backend, bucket_key, updated_bucket)
           :allowed
         else
@@ -252,7 +263,9 @@ defmodule PrismaticApi.Security.RateLimiter do
 
   # Fixed Window Implementation
   defp check_fixed_window(identifier, config) do
-    window_start = div(System.monotonic_time(:millisecond), config.window_size) * config.window_size
+    window_start =
+      div(System.monotonic_time(:millisecond), config.window_size) * config.window_size
+
     window_key = "window:#{identifier}:#{window_start}"
 
     case RateLimitBackend.increment(config.backend, window_key) do
@@ -262,7 +275,12 @@ defmodule PrismaticApi.Security.RateLimiter do
         :allowed
 
       _count ->
-        retry_after = div(config.window_size - rem(System.monotonic_time(:millisecond), config.window_size), 1000)
+        retry_after =
+          div(
+            config.window_size - rem(System.monotonic_time(:millisecond), config.window_size),
+            1000
+          )
+
         {:blocked, %{reset_time: window_start + config.window_size, retry_after: retry_after}}
     end
   end
@@ -295,7 +313,8 @@ defmodule PrismaticApi.Security.RateLimiter do
   defp check_sliding_window_counter(identifier, config) do
     now = System.monotonic_time(:millisecond)
     window_size = config.window_size
-    sub_window_size = div(window_size, 10)  # 10 sub-windows
+    # 10 sub-windows
+    sub_window_size = div(window_size, 10)
 
     current_window = div(now, sub_window_size)
     previous_window = current_window - 1
@@ -308,8 +327,8 @@ defmodule PrismaticApi.Security.RateLimiter do
     previous_count = RateLimitBackend.get(config.backend, previous_key) || 0
 
     # Calculate overlap weight for previous window
-    overlap_weight = (rem(now, sub_window_size)) / sub_window_size
-    estimated_count = current_count + (previous_count * (1 - overlap_weight))
+    overlap_weight = rem(now, sub_window_size) / sub_window_size
+    estimated_count = current_count + previous_count * (1 - overlap_weight)
 
     if estimated_count < config.limit do
       # Increment current window counter
@@ -336,9 +355,10 @@ defmodule PrismaticApi.Security.RateLimiter do
           {:ok, key_info} ->
             tier_config = Map.get(@tier_configs, key_info.tier, @tier_configs.free)
 
-            %{base_config |
-              limit: tier_config.requests_per_minute,
-              burst_limit: tier_config.burst_limit
+            %{
+              base_config
+              | limit: tier_config.requests_per_minute,
+                burst_limit: tier_config.burst_limit
             }
 
           {:error, _reason} ->
@@ -357,7 +377,9 @@ defmodule PrismaticApi.Security.RateLimiter do
 
   defp get_api_key_from_conn(conn) do
     case get_req_header(conn, "authorization") do
-      ["Bearer " <> token] -> token
+      ["Bearer " <> token] ->
+        token
+
       _ ->
         case conn.query_params do
           %{"api_key" => key} -> key
@@ -389,7 +411,8 @@ defmodule PrismaticApi.Security.RateLimiter do
   end
 
   defp schedule_cleanup do
-    Process.send_after(self(), :cleanup, 60_000)  # Cleanup every minute
+    # Cleanup every minute
+    Process.send_after(self(), :cleanup, 60_000)
   end
 
   @doc """

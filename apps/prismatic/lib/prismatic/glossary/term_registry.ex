@@ -285,8 +285,11 @@ defmodule Prismatic.Glossary.TermRegistry do
       |> Enum.map(fn {comp, terms} -> {comp, length(terms)} end)
       |> Enum.into(%{})
 
-    beam_count = Enum.count(all_terms, fn {_mod, config} -> get_field(config, :beam_related, false) end)
-    security_count = Enum.count(all_terms, fn {_mod, config} -> get_field(config, :security_relevant, false) end)
+    beam_count =
+      Enum.count(all_terms, fn {_mod, config} -> get_field(config, :beam_related, false) end)
+
+    security_count =
+      Enum.count(all_terms, fn {_mod, config} -> get_field(config, :security_relevant, false) end)
 
     stats = %{
       total_terms: length(all_terms),

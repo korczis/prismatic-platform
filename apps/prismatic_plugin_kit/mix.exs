@@ -119,12 +119,12 @@ defmodule PrismaticPluginKit.MixProject do
           PrismaticPluginKit.Behaviours.Plugin,
           PrismaticPluginKit.Behaviours.Source
         ],
-        "Infrastructure": [
+        Infrastructure: [
           PrismaticPluginKit.Infrastructure.PluginManager,
           PrismaticPluginKit.Infrastructure.ConfigValidator,
           PrismaticPluginKit.Infrastructure.RateLimiter
         ],
-        "Schemas": [
+        Schemas: [
           PrismaticPluginKit.Schemas.PluginResult
         ],
         "Development Tools": [

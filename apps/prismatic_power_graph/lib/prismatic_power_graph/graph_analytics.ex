@@ -176,15 +176,16 @@ defmodule PrismaticPowerGraph.GraphAnalytics do
         |> Enum.map(fn {_id, neighbors} -> length(neighbors) end)
         |> compute_distribution()
 
-      {:ok, %{
-        node_count: node_count,
-        edge_count: edge_count,
-        avg_degree: if(node_count > 0, do: edge_count * 2 / node_count, else: 0.0),
-        density: graph_density(node_count, edge_count),
-        degree_distribution: degree_distribution,
-        entity_type_distribution: count_by_type(nodes),
-        isolated_nodes: count_isolated(adjacency)
-      }}
+      {:ok,
+       %{
+         node_count: node_count,
+         edge_count: edge_count,
+         avg_degree: if(node_count > 0, do: edge_count * 2 / node_count, else: 0.0),
+         density: graph_density(node_count, edge_count),
+         degree_distribution: degree_distribution,
+         entity_type_distribution: count_by_type(nodes),
+         isolated_nodes: count_isolated(adjacency)
+       }}
     end
   end
 
@@ -321,12 +322,13 @@ defmodule PrismaticPowerGraph.GraphAnalytics do
 
       modularity = compute_modularity(nodes, edges, final_labels)
 
-      {:ok, %{
-        communities: communities,
-        node_community: final_labels,
-        modularity: modularity,
-        community_count: map_size(communities)
-      }}
+      {:ok,
+       %{
+         communities: communities,
+         node_community: final_labels,
+         modularity: modularity,
+         community_count: map_size(communities)
+       }}
     end
   end
 
@@ -473,13 +475,12 @@ defmodule PrismaticPowerGraph.GraphAnalytics do
     type_score = type_compatibility_score(entity_1.type, entity_2.type)
 
     # Weighted composite
-    composite = (
+    composite =
       direct_weight * 0.30 +
-      avg_confidence * 0.25 +
-      source_diversity * 0.20 +
-      temporal_score * 0.15 +
-      type_score * 0.10
-    )
+        avg_confidence * 0.25 +
+        source_diversity * 0.20 +
+        temporal_score * 0.15 +
+        type_score * 0.10
 
     interpretation =
       cond do
@@ -697,6 +698,7 @@ defmodule PrismaticPowerGraph.GraphAnalytics do
     |> Enum.reject(&(&1 == []))
     |> Enum.map(fn cluster ->
       timestamps = Enum.map(cluster, &elem(&1, 1))
+
       %{
         entity_ids: Enum.map(cluster, &elem(&1, 0)),
         start_time: Enum.min(timestamps, DateTime),

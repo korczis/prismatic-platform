@@ -19,9 +19,9 @@ defmodule PrismaticWeb.GlossaryLive do
   use PrismaticWeb, :live_view
 
   import PrismaticWeb.Components.UnifiedTable, except: [sidebar_link: 1]
-  alias PrismaticWeb.Components.UnifiedTable
 
   alias Phoenix.LiveView.Socket
+  alias PrismaticWeb.Components.UnifiedTable
   alias PrismaticWeb.Contexts.GlossaryContext
 
   @per_page 20
@@ -219,101 +219,101 @@ defmodule PrismaticWeb.GlossaryLive do
           <div class={["space-y-4", unless(@mobile_sidebar_open, do: "hidden lg:block")]}>
             <%!-- Quick Links --%>
             <.sidebar_card title="Quick Links" icon="hero-link">
-            <div class="space-y-1">
-              <UnifiedTable.sidebar_link navigate="/agents" icon="hero-user-group" label="Agent Registry" />
-              <UnifiedTable.sidebar_link navigate="/labs" icon="hero-beaker" label="Labs" />
-              <UnifiedTable.sidebar_link navigate="/academy" icon="hero-academic-cap" label="Academy" />
-              <UnifiedTable.sidebar_link navigate="/osint/toolbox" icon="hero-wrench-screwdriver" label="OSINT Toolbox" />
-            </div>
-          </.sidebar_card>
+              <div class="space-y-1">
+                <UnifiedTable.sidebar_link navigate="/agents" icon="hero-user-group" label="Agent Registry" />
+                <UnifiedTable.sidebar_link navigate="/labs" icon="hero-beaker" label="Labs" />
+                <UnifiedTable.sidebar_link navigate="/academy" icon="hero-academic-cap" label="Academy" />
+                <UnifiedTable.sidebar_link navigate="/osint/toolbox" icon="hero-wrench-screwdriver" label="OSINT Toolbox" />
+              </div>
+            </.sidebar_card>
 
-          <%!-- Domain Distribution --%>
-          <.sidebar_card title="Domains" icon="hero-rectangle-group">
-            <div class="space-y-2">
-              <%= for domain <- Enum.take(@domains, 10) do %>
-                <button
-                  phx-click="filter_domain"
-                  phx-value-domain={domain}
-                  class={[
-                    "w-full flex items-center justify-between px-2 py-1 text-xs rounded transition-colors",
-                    if(@domain_filter == domain,
-                      do: "bg-indigo-500/20 text-indigo-300",
-                      else: "text-gray-400 hover:text-white hover:bg-white/[0.03]"
-                    )
-                  ]}
+            <%!-- Domain Distribution --%>
+            <.sidebar_card title="Domains" icon="hero-rectangle-group">
+              <div class="space-y-2">
+                <%= for domain <- Enum.take(@domains, 10) do %>
+                  <button
+                    phx-click="filter_domain"
+                    phx-value-domain={domain}
+                    class={[
+                      "w-full flex items-center justify-between px-2 py-1 text-xs rounded transition-colors",
+                      if(@domain_filter == domain,
+                        do: "bg-indigo-500/20 text-indigo-300",
+                        else: "text-gray-400 hover:text-white hover:bg-white/[0.03]"
+                      )
+                    ]}
+                  >
+                    <span class="truncate">{humanize_domain(domain)}</span>
+                    <span class="px-1.5 py-0.5 text-[10px] font-medium bg-white/[0.05] rounded-full">
+                      {Enum.count(@all_terms, &(&1.domain == domain))}
+                    </span>
+                  </button>
+                <% end %>
+                <%= if length(@domains) > 10 do %>
+                  <p class="text-xs text-gray-600 text-center">+{length(@domains) - 10} more domains</p>
+                <% end %>
+              </div>
+            </.sidebar_card>
+
+            <%!-- Complexity Overview --%>
+            <.sidebar_card title="Complexity" icon="hero-chart-bar">
+              <div class="space-y-2">
+                <%= for {level, count} <- @complexity_stats do %>
+                  <button
+                    phx-click="filter_complexity"
+                    phx-value-complexity={level}
+                    class={[
+                      "w-full flex items-center justify-between px-2 py-1 text-xs rounded transition-colors",
+                      if(@complexity_filter == level,
+                        do: "bg-indigo-500/20 text-indigo-300",
+                        else: "text-gray-400 hover:text-white hover:bg-white/[0.03]"
+                      )
+                    ]}
+                  >
+                    <div class="flex items-center gap-2">
+                      <span class={["w-2 h-2 rounded-full", complexity_dot_class(level)]}></span>
+                      <span class="capitalize">{level}</span>
+                    </div>
+                    <span class="px-1.5 py-0.5 text-[10px] font-medium bg-white/[0.05] rounded-full">{count}</span>
+                  </button>
+                <% end %>
+              </div>
+            </.sidebar_card>
+
+            <%!-- Related Resources --%>
+            <.sidebar_card title="Related" icon="hero-squares-2x2">
+              <div class="flex flex-wrap gap-1.5">
+                <a
+                  href="/glossary"
+                  class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
                 >
-                  <span class="truncate">{humanize_domain(domain)}</span>
-                  <span class="px-1.5 py-0.5 text-[10px] font-medium bg-white/[0.05] rounded-full">
-                    {Enum.count(@all_terms, &(&1.domain == domain))}
-                  </span>
-                </button>
-              <% end %>
-              <%= if length(@domains) > 10 do %>
-                <p class="text-xs text-gray-600 text-center">+{length(@domains) - 10} more domains</p>
-              <% end %>
-            </div>
-          </.sidebar_card>
-
-          <%!-- Complexity Overview --%>
-          <.sidebar_card title="Complexity" icon="hero-chart-bar">
-            <div class="space-y-2">
-              <%= for {level, count} <- @complexity_stats do %>
-                <button
-                  phx-click="filter_complexity"
-                  phx-value-complexity={level}
-                  class={[
-                    "w-full flex items-center justify-between px-2 py-1 text-xs rounded transition-colors",
-                    if(@complexity_filter == level,
-                      do: "bg-indigo-500/20 text-indigo-300",
-                      else: "text-gray-400 hover:text-white hover:bg-white/[0.03]"
-                    )
-                  ]}
+                  AIAD
+                </a>
+                <a
+                  href="/glossary"
+                  class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
                 >
-                  <div class="flex items-center gap-2">
-                    <span class={["w-2 h-2 rounded-full", complexity_dot_class(level)]}></span>
-                    <span class="capitalize">{level}</span>
-                  </div>
-                  <span class="px-1.5 py-0.5 text-[10px] font-medium bg-white/[0.05] rounded-full">{count}</span>
-                </button>
-              <% end %>
-            </div>
-          </.sidebar_card>
-
-          <%!-- Related Resources --%>
-          <.sidebar_card title="Related" icon="hero-squares-2x2">
-            <div class="flex flex-wrap gap-1.5">
-              <a
-                href="/glossary"
-                class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
-              >
-                AIAD
-              </a>
-              <a
-                href="/glossary"
-                class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
-              >
-                OSINT
-              </a>
-              <a
-                href="/glossary"
-                class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
-              >
-                NM/ND
-              </a>
-              <a
-                href="/glossary"
-                class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
-              >
-                Trinity Gate
-              </a>
-              <a
-                href="/glossary"
-                class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
-              >
-                Elixir
-              </a>
-            </div>
-          </.sidebar_card>
+                  OSINT
+                </a>
+                <a
+                  href="/glossary"
+                  class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
+                >
+                  NM/ND
+                </a>
+                <a
+                  href="/glossary"
+                  class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
+                >
+                  Trinity Gate
+                </a>
+                <a
+                  href="/glossary"
+                  class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
+                >
+                  Elixir
+                </a>
+              </div>
+            </.sidebar_card>
           </div>
         </:sidebar>
       </.unified_sidebar_layout>
@@ -388,7 +388,9 @@ defmodule PrismaticWeb.GlossaryLive do
                   class="font-medium text-white hover:text-indigo-300 transition-colors"
                   phx-click="navigate_away"
                   phx-value-slug={term.id}
-                >{term.title}</a>
+                >
+                  {term.title}
+                </a>
               </td>
               <td class="px-4 py-3 hidden lg:table-cell max-w-xs">
                 <p class="text-gray-400 line-clamp-2">{term.description}</p>
@@ -455,7 +457,12 @@ defmodule PrismaticWeb.GlossaryLive do
           ]}
         >
           <div class="flex items-start justify-between mb-2">
-            <a href={~p"/glossary/#{term.id}"} class="text-lg font-semibold text-white hover:text-indigo-300 transition-colors">{term.title}</a>
+            <a
+              href={~p"/glossary/#{term.id}"}
+              class="text-lg font-semibold text-white hover:text-indigo-300 transition-colors"
+            >
+              {term.title}
+            </a>
             <span class={[
               "px-2 py-0.5 text-xs font-medium rounded-full whitespace-nowrap ml-2 shrink-0",
               complexity_badge_class(term.complexity)
@@ -503,7 +510,12 @@ defmodule PrismaticWeb.GlossaryLive do
         >
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-3">
-              <a href={~p"/glossary/#{term.id}"} class="font-medium text-white hover:text-indigo-300 transition-colors truncate">{term.title}</a>
+              <a
+                href={~p"/glossary/#{term.id}"}
+                class="font-medium text-white hover:text-indigo-300 transition-colors truncate"
+              >
+                {term.title}
+              </a>
               <%= if term.domain do %>
                 <span class="px-2 py-0.5 text-xs font-medium bg-indigo-500/20 text-indigo-300 rounded-full whitespace-nowrap shrink-0">
                   {humanize_domain(term.domain)}
@@ -542,7 +554,7 @@ defmodule PrismaticWeb.GlossaryLive do
         <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Definition</h4>
         <div class="text-sm text-gray-300 leading-relaxed">
           <%= if @term.rendered_content and @term.rendered_content != "" do %>
-            <%= @term.rendered_content %>
+            {@term.rendered_content}
           <% else %>
             <p>{@term.description}</p>
           <% end %>
@@ -651,8 +663,7 @@ defmodule PrismaticWeb.GlossaryLive do
           href={~p"/glossary/#{@term.id}"}
           class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 rounded-lg hover:bg-indigo-500/20 hover:text-indigo-200 transition-colors"
         >
-          <.icon name="hero-arrow-top-right-on-square" class="w-4 h-4" />
-          View Full Details
+          <.icon name="hero-arrow-top-right-on-square" class="w-4 h-4" /> View Full Details
         </a>
       </div>
     </div>

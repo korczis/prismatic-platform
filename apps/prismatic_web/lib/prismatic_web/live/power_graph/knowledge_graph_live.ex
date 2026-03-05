@@ -25,9 +25,9 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
 
   use PrismaticWeb, :live_view
 
-  require Logger
-
   alias PrismaticPowerGraph.GraphAnalytics
+
+  require Logger
 
   @pubsub_topic "power_graph:updated"
   @max_display_nodes 500
@@ -328,8 +328,12 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
             <div class="flex items-center space-x-3">
               <div class="w-10 h-10 rounded-lg bg-violet-500/10 flex items-center justify-center">
                 <svg class="w-6 h-6 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"
+                  />
                 </svg>
               </div>
               <div>
@@ -342,7 +346,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
             <div class="flex items-center space-x-3">
               <%= if @last_update do %>
                 <span class="text-xs text-gray-500">
-                  Updated <%= Calendar.strftime(@last_update, "%H:%M:%S") %>
+                  Updated {Calendar.strftime(@last_update, "%H:%M:%S")}
                 </span>
               <% end %>
               <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-violet-500/10 text-violet-300">
@@ -359,8 +363,8 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
             </div>
           </div>
         </div>
-
-        <!-- Tab Navigation -->
+        
+    <!-- Tab Navigation -->
         <div class="px-6 border-b border-white/5">
           <nav class="flex space-x-6">
             <.link
@@ -393,8 +397,8 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
           </nav>
         </div>
       </div>
-
-      <!-- Graph View -->
+      
+    <!-- Graph View -->
       <%= if @view == "graph" do %>
         <!-- Controls -->
         <div class="bg-gray-950 rounded-lg border border-white/5 px-6 py-3">
@@ -409,26 +413,32 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
                   placeholder="Search entities..."
                   class="w-full px-3 py-2 text-sm bg-white/[0.03] border border-white/10 rounded-lg text-white placeholder-gray-500 focus:ring-1 focus:ring-violet-500 focus:border-violet-500"
                 />
-                <button type="submit"
-                  class="px-3 py-2 bg-violet-600 hover:bg-violet-700 text-white text-sm rounded-lg transition-colors">
+                <button
+                  type="submit"
+                  class="px-3 py-2 bg-violet-600 hover:bg-violet-700 text-white text-sm rounded-lg transition-colors"
+                >
                   Search
                 </button>
                 <%= if @search_query != "" do %>
-                  <button type="button" phx-click="clear_search"
-                    class="px-3 py-2 bg-white/10 hover:bg-white/20 text-white text-sm rounded-lg transition-colors">
+                  <button
+                    type="button"
+                    phx-click="clear_search"
+                    class="px-3 py-2 bg-white/10 hover:bg-white/20 text-white text-sm rounded-lg transition-colors"
+                  >
                     Clear
                   </button>
                 <% end %>
               </form>
             </div>
-
-            <!-- Filter -->
+            
+    <!-- Filter -->
             <div class="flex items-center gap-2">
               <label class="text-xs font-medium text-gray-400">Filter:</label>
               <select
                 phx-change="filter_changed"
                 name="type"
-                class="px-2 py-1.5 text-sm bg-white/[0.03] border border-white/10 rounded-lg text-white">
+                class="px-2 py-1.5 text-sm bg-white/[0.03] border border-white/10 rounded-lg text-white"
+              >
                 <option value="all" selected={@filter_type == "all"}>All Types</option>
                 <option value="person" selected={@filter_type == "person"}>Persons</option>
                 <option value="company" selected={@filter_type == "company"}>Companies</option>
@@ -438,14 +448,15 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
                 <option value="email" selected={@filter_type == "email"}>Emails</option>
               </select>
             </div>
-
-            <!-- Layout -->
+            
+    <!-- Layout -->
             <div class="flex items-center gap-2">
               <label class="text-xs font-medium text-gray-400">Layout:</label>
               <select
                 phx-change="layout_changed"
                 name="layout"
-                class="px-2 py-1.5 text-sm bg-white/[0.03] border border-white/10 rounded-lg text-white">
+                class="px-2 py-1.5 text-sm bg-white/[0.03] border border-white/10 rounded-lg text-white"
+              >
                 <option value="cose" selected={@layout_type == "cose"}>Force-Directed</option>
                 <option value="breadthfirst" selected={@layout_type == "breadthfirst"}>Hierarchical</option>
                 <option value="circle" selected={@layout_type == "circle"}>Circular</option>
@@ -453,22 +464,26 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
                 <option value="grid" selected={@layout_type == "grid"}>Grid</option>
               </select>
             </div>
-
-            <!-- Actions -->
+            
+    <!-- Actions -->
             <div class="flex items-center gap-2">
-              <button phx-click="reset_graph"
-                class="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-gray-300 text-sm rounded-lg transition-colors">
+              <button
+                phx-click="reset_graph"
+                class="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-gray-300 text-sm rounded-lg transition-colors"
+              >
                 Reset
               </button>
-              <button phx-click="ingest_demo"
-                class="px-3 py-1.5 bg-violet-600/30 hover:bg-violet-600/50 text-violet-300 text-sm rounded-lg transition-colors">
+              <button
+                phx-click="ingest_demo"
+                class="px-3 py-1.5 bg-violet-600/30 hover:bg-violet-600/50 text-violet-300 text-sm rounded-lg transition-colors"
+              >
                 Ingest Demo
               </button>
             </div>
           </div>
         </div>
-
-        <!-- Graph Canvas + Details -->
+        
+    <!-- Graph Canvas + Details -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <!-- Graph Canvas -->
           <div class={"lg:col-span-#{if @selected_node, do: 3, else: 4}"}>
@@ -492,13 +507,17 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
                 </div>
               <% end %>
             </div>
-
-            <!-- Empty State -->
+            
+    <!-- Empty State -->
             <%= if not @loading and @node_count == 0 do %>
               <div class="mt-4 bg-gray-950 rounded-lg border border-white/5 p-8 text-center">
                 <svg class="w-12 h-12 text-gray-600 mx-auto mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1"
-                    d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1"
+                    d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"
+                  />
                 </svg>
                 <p class="text-gray-400 text-sm mb-3">No graph data yet.</p>
                 <p class="text-gray-500 text-xs mb-4">
@@ -506,22 +525,26 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
                   <.link href="/hub/osint/toolbox" class="text-violet-400 hover:underline">OSINT Toolbox</.link>
                   to auto-ingest entities into the graph.
                 </p>
-                <button phx-click="ingest_demo"
-                  class="px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white text-sm rounded-lg transition-colors">
+                <button
+                  phx-click="ingest_demo"
+                  class="px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white text-sm rounded-lg transition-colors"
+                >
                   Load Demo Data
                 </button>
               </div>
             <% end %>
           </div>
-
-          <!-- Node Details Panel -->
+          
+    <!-- Node Details Panel -->
           <%= if @selected_node do %>
             <div class="lg:col-span-1">
               <div class="bg-gray-950 rounded-lg border border-white/5 p-4">
                 <div class="flex items-center justify-between mb-4">
                   <h3 class="text-sm font-semibold text-white">Entity Details</h3>
-                  <button phx-click="node_deselected"
-                    class="text-gray-500 hover:text-gray-300 transition-colors">
+                  <button
+                    phx-click="node_deselected"
+                    class="text-gray-500 hover:text-gray-300 transition-colors"
+                  >
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -572,7 +595,8 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
                     <button
                       phx-click="expand_node"
                       phx-value-id={@selected_node.id}
-                      class="w-full px-3 py-2 bg-violet-600/20 hover:bg-violet-600/40 text-violet-400 text-xs rounded-lg transition-colors">
+                      class="w-full px-3 py-2 bg-violet-600/20 hover:bg-violet-600/40 text-violet-400 text-xs rounded-lg transition-colors"
+                    >
                       Expand Neighborhood
                     </button>
                   </div>
@@ -581,8 +605,8 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
             </div>
           <% end %>
         </div>
-
-        <!-- Ingestion Stats Row -->
+        
+    <!-- Ingestion Stats Row -->
         <%= if @ingestion_stats do %>
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <.kg_stat_card
@@ -607,16 +631,17 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
             />
           </div>
         <% end %>
-
       <% end %>
-
-      <!-- Analytics View -->
+      
+    <!-- Analytics View -->
       <%= if @view == "analytics" do %>
         <div class="bg-gray-950 rounded-lg border border-white/5 p-6">
           <div class="flex items-center justify-between mb-6">
             <h2 class="text-lg font-semibold text-white">Graph Analytics</h2>
-            <button phx-click="run_analytics"
-              class="px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white text-sm rounded-lg transition-colors">
+            <button
+              phx-click="run_analytics"
+              class="px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white text-sm rounded-lg transition-colors"
+            >
               <%= if @analytics_loading do %>
                 <span class="flex items-center gap-2">
                   <div class="animate-spin rounded-full h-3 w-3 border-b-2 border-white"></div>
@@ -641,8 +666,8 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
                 </p>
               </div>
             </div>
-
-            <!-- Communities -->
+            
+    <!-- Communities -->
             <div class="mb-6">
               <h3 class="text-sm font-semibold text-gray-300 mb-3">
                 Detected Communities
@@ -661,8 +686,8 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
                 <% end %>
               </div>
             </div>
-
-            <!-- PageRank Top Entities -->
+            
+    <!-- PageRank Top Entities -->
             <div class="mb-6">
               <h3 class="text-sm font-semibold text-gray-300 mb-3">Top Entities by PageRank</h3>
               <div class="space-y-2">
@@ -674,7 +699,8 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
                         <div
                           class="bg-violet-500 h-1.5 rounded-full"
                           style={"width: #{min(100, score * 10000)}%"}
-                        ></div>
+                        >
+                        </div>
                       </div>
                       <span class="text-xs text-gray-300 min-w-12 text-right">
                         {Float.round(score, 5)}
@@ -684,8 +710,8 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
                 <% end %>
               </div>
             </div>
-
-            <!-- Entity Type Distribution -->
+            
+    <!-- Entity Type Distribution -->
             <div>
               <h3 class="text-sm font-semibold text-gray-300 mb-3">Entity Type Distribution</h3>
               <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -704,8 +730,8 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
           <% end %>
         </div>
       <% end %>
-
-      <!-- Query Interface View -->
+      
+    <!-- Query Interface View -->
       <%= if @view == "query" do %>
         <div class="bg-gray-950 rounded-lg border border-white/5 p-6">
           <h2 class="text-lg font-semibold text-white mb-4">Graph Query Interface</h2>
@@ -722,8 +748,10 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
                 >{@cypher_query}</textarea>
               </div>
               <div class="flex items-center gap-3">
-                <button type="submit"
-                  class="px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white text-sm rounded-lg transition-colors">
+                <button
+                  type="submit"
+                  class="px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white text-sm rounded-lg transition-colors"
+                >
                   Execute Query
                 </button>
                 <div class="text-xs text-gray-500">
@@ -732,8 +760,8 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
               </div>
             </form>
           </div>
-
-          <!-- Query Results -->
+          
+    <!-- Query Results -->
           <%= if @query_error do %>
             <div class="bg-red-500/10 border border-red-500/20 rounded-lg p-4">
               <p class="text-xs text-red-400 font-mono">{@query_error}</p>
@@ -750,8 +778,8 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
               </div>
             </div>
           <% end %>
-
-          <!-- Sample Queries -->
+          
+    <!-- Sample Queries -->
           <div class="mt-6">
             <h3 class="text-xs font-semibold text-gray-400 mb-3">Sample Queries</h3>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
@@ -787,7 +815,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
 
   defp kg_stat_card(assigns) do
     ~H"""
-    <div class={"bg-white/[0.03] rounded-lg border border-white/5 p-4"}>
+    <div class="bg-white/[0.03] rounded-lg border border-white/5 p-4">
       <p class="text-xs text-gray-400 mb-1">{@label}</p>
       <p class={"text-2xl font-bold " <> stat_color(@color)}>{@value}</p>
     </div>
@@ -828,40 +856,38 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
   # --- Private Data Functions ---
 
   defp build_graph_data(filter_type, search_query) do
-    try do
-      {:ok, discovery} = PrismaticPowerGraph.discover_entities()
-      entity_ids = collect_entity_ids(discovery)
+    {:ok, discovery} = PrismaticPowerGraph.discover_entities()
+    entity_ids = collect_entity_ids(discovery)
 
-      entities =
-        entity_ids
-        |> Enum.take(@max_display_nodes)
-        |> Task.async_stream(
-          fn id ->
-            case PrismaticPowerGraph.get_entity(id) do
-              {:ok, entity} -> entity
-              {:error, _} -> nil
-            end
-          end,
-          max_concurrency: 20,
-          timeout: 5_000
-        )
-        |> Enum.flat_map(fn
-          {:ok, nil} -> []
-          {:ok, entity} -> [entity]
-          _ -> []
-        end)
-        |> apply_entity_filter(filter_type)
-        |> apply_entity_search(search_query)
+    entities =
+      entity_ids
+      |> Enum.take(@max_display_nodes)
+      |> Task.async_stream(
+        fn id ->
+          case PrismaticPowerGraph.get_entity(id) do
+            {:ok, entity} -> entity
+            {:error, _} -> nil
+          end
+        end,
+        max_concurrency: 20,
+        timeout: 5_000
+      )
+      |> Enum.flat_map(fn
+        {:ok, nil} -> []
+        {:ok, entity} -> [entity]
+        _ -> []
+      end)
+      |> apply_entity_filter(filter_type)
+      |> apply_entity_search(search_query)
 
-      nodes = Enum.map(entities, &entity_to_node/1)
-      edges = build_edges_from_entities(entities)
+    nodes = Enum.map(entities, &entity_to_node/1)
+    edges = build_edges_from_entities(entities)
 
-      %{nodes: nodes, edges: Enum.take(edges, @max_display_edges)}
-    rescue
-      e ->
-        Logger.error("Failed to build graph data: #{inspect(e)}")
-        %{nodes: [], edges: []}
-    end
+    %{nodes: nodes, edges: Enum.take(edges, @max_display_edges)}
+  rescue
+    e ->
+      Logger.error("Failed to build graph data: #{inspect(e)}")
+      %{nodes: [], edges: []}
   end
 
   defp collect_entity_ids(%{by_type: by_type}) do
@@ -934,8 +960,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
     country_edges = groups_to_edges(country_groups, "co-country", 0.3)
     registry_edges = groups_to_edges(registry_groups, "co-registry", 0.5)
 
-    (domain_edges ++ country_edges ++ registry_edges)
-    |> Enum.uniq_by(fn e -> "#{e.from}|#{e.to}" end)
+    Enum.uniq_by(domain_edges ++ country_edges ++ registry_edges, fn e -> "#{e.from}|#{e.to}" end)
   end
 
   defp groups_to_edges(groups, label, weight) do
@@ -979,7 +1004,9 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
 
   defp load_graph_analytics do
     case PrismaticPowerGraph.run_graph_analytics() do
-      {:ok, analytics} -> analytics
+      {:ok, analytics} ->
+        analytics
+
       {:error, reason} ->
         Logger.warning("Failed to load graph analytics: #{inspect(reason)}")
         nil
@@ -987,20 +1014,18 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
   end
 
   defp execute_kuzu_query(cypher) do
-    try do
-      adapter = PrismaticPowerGraph.KuzuSync.get_adapter()
+    adapter = PrismaticPowerGraph.KuzuSync.get_adapter()
 
-      case PrismaticStorageKuzudb.query(adapter, cypher) do
-        {:ok, result} ->
-          rows = parse_kuzu_result(result)
-          {:ok, rows}
+    case PrismaticStorageKuzudb.query(adapter, cypher) do
+      {:ok, result} ->
+        rows = parse_kuzu_result(result)
+        {:ok, rows}
 
-        {:error, reason} ->
-          {:error, reason}
-      end
-    rescue
-      e -> {:error, {:query_exception, inspect(e)}}
+      {:error, reason} ->
+        {:error, reason}
     end
+  rescue
+    e -> {:error, {:query_exception, inspect(e)}}
   end
 
   defp parse_kuzu_result(result) when is_list(result), do: result

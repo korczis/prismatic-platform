@@ -249,7 +249,8 @@ defmodule Prismatic.Performance.PerformanceSupervisor do
 
   defp get_telemetry_status do
     # Check if telemetry collector is running
-    %{status: :running, events_processed: 0}  # Placeholder
+    # Placeholder
+    %{status: :running, events_processed: 0}
   end
 
   defp check_pattern_cache_health do
@@ -394,7 +395,8 @@ defmodule Prismatic.Performance.HealthMonitor do
 
   require Logger
 
-  @health_check_interval 30_000  # 30 seconds
+  # 30 seconds
+  @health_check_interval 30_000
 
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
@@ -429,7 +431,10 @@ defmodule Prismatic.Performance.HealthMonitor do
     # Check for issues and potentially send alerts
     new_alerts_count =
       if health_result.overall_status != :healthy do
-        Logger.warning("[HealthMonitor] Performance components unhealthy: #{inspect(health_result)}")
+        Logger.warning(
+          "[HealthMonitor] Performance components unhealthy: #{inspect(health_result)}"
+        )
+
         state.alerts_sent + 1
       else
         state.alerts_sent
@@ -438,11 +443,13 @@ defmodule Prismatic.Performance.HealthMonitor do
     # Schedule next check
     schedule_health_check()
 
-    {:noreply, %{state |
-      last_check: current_time,
-      health_history: new_history,
-      alerts_sent: new_alerts_count
-    }}
+    {:noreply,
+     %{
+       state
+       | last_check: current_time,
+         health_history: new_history,
+         alerts_sent: new_alerts_count
+     }}
   end
 
   defp schedule_health_check do

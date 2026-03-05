@@ -138,7 +138,9 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
           @scenario_types
         else
           Enum.reduce(db_templates, %{}, fn template, acc ->
-            key = String.to_atom(template.scenario_type)
+            # Normalize slug/type by replacing hyphens with underscores
+            normalized_type = String.replace(template.scenario_type || "", "-", "_")
+            key = String.to_atom(normalized_type)
 
             Map.put(acc, key, %{
               id: template.id,
@@ -1848,6 +1850,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
       :intermediate -> "px-2 py-1 text-xs font-medium bg-yellow-500/20 text-yellow-300 rounded-full"
       :advanced -> "px-2 py-1 text-xs font-medium bg-orange-500/20 text-orange-300 rounded-full"
       :expert -> "px-2 py-1 text-xs font-medium bg-red-500/20 text-red-300 rounded-full"
+      _ -> "px-2 py-1 text-xs font-medium bg-gray-500/20 text-gray-300 rounded-full"
     end
   end
 
@@ -1856,6 +1859,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
       :low -> "px-2 py-1 text-xs font-bold bg-green-500/20 text-green-300 rounded"
       :medium -> "px-2 py-1 text-xs font-bold bg-yellow-500/20 text-yellow-300 rounded"
       :high -> "px-2 py-1 text-xs font-bold bg-red-500/20 text-red-300 rounded"
+      _ -> "px-2 py-1 text-xs font-bold bg-gray-500/20 text-gray-300 rounded"
     end
   end
 

@@ -535,7 +535,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
     <!-- Validation Errors -->
           <div
             :if={@validation_errors != []}
-            class="mt-4 p-4 bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg"
+            class="mt-4 p-4 bg-red-50 bg-red-500/20 border border-red-500/20 rounded-lg"
           >
             <h3 class="text-sm font-medium text-red-800 text-red-300 mb-2">
               Validation Errors:
@@ -548,7 +548,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
     <!-- Test Results -->
           <div
             :if={@test_results != nil}
-            class="mt-4 p-4 bg-green-50 bg-green-500/10/20 border border-green-500/20 rounded-lg"
+            class="mt-4 p-4 bg-green-50 bg-green-500/20 border border-green-500/20 rounded-lg"
           >
             <h3 class="text-sm font-medium text-green-800 text-green-300 mb-2">
               Test Results: {get_in(@test_results, [:tests_passed])}/{get_in(@test_results, [

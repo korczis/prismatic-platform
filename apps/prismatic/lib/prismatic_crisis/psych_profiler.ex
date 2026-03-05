@@ -35,11 +35,17 @@ defmodule PrismaticCrisis.PsychProfiler do
 
   @spec identify_triggers(map()) :: [String.t()]
   defp identify_triggers(_response) do
-    Enum.take(["time pressure", "fairness concerns", "status threats", "financial loss"], List.first(1..2))
+    Enum.take(
+      ["time pressure", "fairness concerns", "status threats", "financial loss"],
+      List.first(1..2)
+    )
   end
 
   @spec analyze_motivations(map()) :: [String.t()]
   defp analyze_motivations(_response) do
-    Enum.take(["financial gain", "relationship preservation", "reputation", "efficiency"], List.first(2..3))
+    Enum.take(
+      ["financial gain", "relationship preservation", "reputation", "efficiency"],
+      List.first(2..3)
+    )
   end
 end

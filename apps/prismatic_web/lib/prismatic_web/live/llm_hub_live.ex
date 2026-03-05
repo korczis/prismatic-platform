@@ -1243,7 +1243,7 @@ defmodule PrismaticWeb.LlmHubLive do
                       class={[
                         "w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-colors",
                         if(@current_society && @current_society.id == society.id,
-                          do: "bg-blue-50 text-blue-700 bg-blue-500/10/50 text-blue-300",
+                          do: "bg-blue-50 text-blue-700 bg-blue-500/50 text-blue-300",
                           else: "text-gray-300 hover:bg-white/5 text-gray-300 hover:bg-white/5"
                         )
                       ]}
@@ -1280,7 +1280,7 @@ defmodule PrismaticWeb.LlmHubLive do
                         class={[
                           "w-full text-left px-3 py-2 rounded-lg text-sm transition-colors",
                           if(@current_agent && @current_agent.id == agent.id,
-                            do: "bg-green-50 text-green-700 bg-green-500/10/50 text-green-300",
+                            do: "bg-green-50 text-green-700 bg-green-500/50 text-green-300",
                             else: "text-gray-300 hover:bg-white/5 text-gray-300 hover:bg-white/5"
                           )
                         ]}
@@ -1316,7 +1316,7 @@ defmodule PrismaticWeb.LlmHubLive do
                         class={[
                           "w-full text-left px-3 py-2 rounded-lg text-sm transition-colors",
                           if(@current_conversation && @current_conversation.id == conversation.id,
-                            do: "bg-purple-50 text-purple-700 bg-purple-500/10/50 text-purple-300",
+                            do: "bg-purple-50 text-purple-700 bg-purple-500/50 text-purple-300",
                             else: "text-gray-300 hover:bg-white/5 text-gray-300 hover:bg-white/5"
                           )
                         ]}

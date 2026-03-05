@@ -935,7 +935,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
       <%= if @agent.mission_statement do %>
         <section
           aria-labelledby="mission-heading"
-          class="bg-blue-50 bg-blue-500/10/20 p-4 rounded-lg border-l-4 border-blue-500"
+          class="bg-blue-50 bg-blue-500/20 p-4 rounded-lg border-l-4 border-blue-500"
         >
           <h2
             id="mission-heading"

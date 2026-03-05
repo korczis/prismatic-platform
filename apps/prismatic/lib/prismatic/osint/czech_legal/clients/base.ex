@@ -22,7 +22,6 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
     params = Map.get(opts, :params) || []
     timeout = Map.get(opts, :timeout) || @default_timeout
 
-
     request =
       Req.new(
         url: url,
@@ -65,7 +64,6 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
   def post(url, body, opts \\ []) do
     headers = build_headers(Map.get(opts, :headers) || [])
     timeout = Map.get(opts, :timeout) || @default_timeout
-
 
     request =
       Req.new(

@@ -195,7 +195,7 @@ defmodule PrismaticWeb.Labs.SessionsLive do
         class={[
           "ml-2 text-xs font-medium px-2 py-0.5 rounded-full",
           if(@tab == @active_tab,
-            do: "bg-blue-100 text-blue-600 bg-blue-500/10/50 text-blue-400",
+            do: "bg-blue-100 text-blue-600 bg-blue-500/50 text-blue-400",
             else: "bg-gray-100 text-gray-600 bg-white/5 text-gray-400"
           )
         ]}
@@ -340,10 +340,10 @@ defmodule PrismaticWeb.Labs.SessionsLive do
 
   defp session_metric_card(assigns) do
     color_classes = %{
-      "blue" => "text-blue-400 bg-blue-500/10/30",
-      "green" => "text-green-400 bg-green-500/10/30",
-      "purple" => "text-purple-400 bg-purple-500/10/30",
-      "amber" => "text-amber-600 text-amber-400 bg-amber-500/10/30"
+      "blue" => "text-blue-400 bg-blue-500/30",
+      "green" => "text-green-400 bg-green-500/30",
+      "purple" => "text-purple-400 bg-purple-500/30",
+      "amber" => "text-amber-600 text-amber-400 bg-amber-500/30"
     }
 
     assigns = assign(assigns, :color_class, Map.get(color_classes, assigns.color, color_classes["blue"]))
@@ -447,12 +447,12 @@ defmodule PrismaticWeb.Labs.SessionsLive do
     """
   end
 
-  defp session_status_classes(:running), do: {"bg-blue-500/10/30", "text-blue-300"}
+  defp session_status_classes(:running), do: {"bg-blue-500/30", "text-blue-300"}
   defp session_status_classes(:stopped), do: {"bg-white/5", "text-gray-300"}
 
-  defp session_status_classes(:completed), do: {"bg-green-500/10/30", "text-green-300"}
+  defp session_status_classes(:completed), do: {"bg-green-500/30", "text-green-300"}
 
-  defp session_status_classes(:failed), do: {"bg-red-500/10/30", "text-red-300"}
+  defp session_status_classes(:failed), do: {"bg-red-500/30", "text-red-300"}
   defp session_status_classes(_), do: {"bg-white/5", "text-gray-300"}
 
   defp loading_skeleton(assigns) do

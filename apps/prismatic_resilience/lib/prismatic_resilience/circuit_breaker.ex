@@ -33,15 +33,17 @@ defmodule PrismaticResilience.CircuitBreaker do
   use GenServer
   use PrismaticCore.InvariantAnnotation
 
-  invariant :circuit_breaker_state_bounded,
+  invariant(:circuit_breaker_state_bounded,
     level: :L1,
     description: "Circuit breaker state transitions are bounded to :closed, :open, :half_open",
     verification: :test
+  )
 
-  invariant :failure_count_non_negative,
+  invariant(:failure_count_non_negative,
     level: :L1,
     description: "Failure count is always non-negative",
     verification: :test
+  )
 
   require Logger
 
@@ -204,11 +206,23 @@ defmodule PrismaticResilience.CircuitBreaker do
 
   defp record_failure(state, reason) do
     new_count = state.failure_count + 1
-    new_state = %{state | failure_count: new_count, last_failure_time: System.monotonic_time(), last_failure_reason: reason}
+
+    new_state = %{
+      state
+      | failure_count: new_count,
+        last_failure_time: System.monotonic_time(),
+        last_failure_reason: reason
+    }
 
     if new_count >= state.threshold do
       final = transition_to_open(new_state, reason)
-      emit_telemetry(:open, %{name: state.name, failure_count: new_count, threshold: state.threshold})
+
+      emit_telemetry(:open, %{
+        name: state.name,
+        failure_count: new_count,
+        threshold: state.threshold
+      })
+
       final
     else
       new_state

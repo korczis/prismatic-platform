@@ -215,7 +215,7 @@ defmodule PrismaticWeb.OsintPersonProfileLive do
   defp format_date(date) when is_binary(date), do: date
 
   defp tab_active_class(tab, active_tab) when tab == active_tab do
-    "inline-flex items-center px-4 py-3 text-blue-600 bg-blue-50 bg-blue-500/10/50 text-blue-400 border-b-2 border-blue-600"
+    "inline-flex items-center px-4 py-3 text-blue-600 bg-blue-50 bg-blue-500/50 text-blue-400 border-b-2 border-blue-600"
   end
 
   defp tab_active_class(_tab, _active_tab) do

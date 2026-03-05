@@ -46,22 +46,22 @@ defmodule Prismatic.Performance.NmndOptimizer do
 
   @type severity_level :: :blocking | :warning | :all
   @type scanning_options :: [
-    severity: severity_level(),
-    max_concurrency: pos_integer(),
-    memory_limit_mb: pos_integer(),
-    enable_caching: boolean(),
-    enable_telemetry: boolean(),
-    chunk_size: pos_integer()
-  ]
+          severity: severity_level(),
+          max_concurrency: pos_integer(),
+          memory_limit_mb: pos_integer(),
+          enable_caching: boolean(),
+          enable_telemetry: boolean(),
+          chunk_size: pos_integer()
+        ]
 
   @type violation :: %{
-    file: String.t(),
-    line: non_neg_integer(),
-    content: String.t(),
-    pattern: String.t(),
-    severity: atom(),
-    fix: String.t()
-  }
+          file: String.t(),
+          line: non_neg_integer(),
+          content: String.t(),
+          pattern: String.t(),
+          severity: atom(),
+          fix: String.t()
+        }
 
   # Default configuration
   @default_concurrency System.schedulers_online()
@@ -132,8 +132,10 @@ defmodule Prismatic.Performance.NmndOptimizer do
 
     start_time = System.monotonic_time(:millisecond)
 
-    Logger.info("[NmndOptimizer] Starting optimized scan of #{length(files)} files " <>
-                "(severity: #{severity}, concurrency: #{max_concurrency}, memory: #{memory_limit_mb}MB)")
+    Logger.info(
+      "[NmndOptimizer] Starting optimized scan of #{length(files)} files " <>
+        "(severity: #{severity}, concurrency: #{max_concurrency}, memory: #{memory_limit_mb}MB)"
+    )
 
     # Warm pattern cache if caching enabled
     if enable_caching do
@@ -141,19 +143,28 @@ defmodule Prismatic.Performance.NmndOptimizer do
     end
 
     # Calculate memory-safe concurrency
-    safe_concurrency = MemoryBoundedProcessing.calculate_memory_safe_concurrency(
-      files: files,
-      memory_limit_mb: memory_limit_mb,
-      base_concurrency: max_concurrency
-    )
+    safe_concurrency =
+      MemoryBoundedProcessing.calculate_memory_safe_concurrency(
+        files: files,
+        memory_limit_mb: memory_limit_mb,
+        base_concurrency: max_concurrency
+      )
 
     # Process files with memory bounds and adaptive concurrency
-    violations = process_files_with_optimizations(files, severity, safe_concurrency,
-                                                 memory_limit_mb, enable_caching)
+    violations =
+      process_files_with_optimizations(
+        files,
+        severity,
+        safe_concurrency,
+        memory_limit_mb,
+        enable_caching
+      )
 
     duration_ms = System.monotonic_time(:millisecond) - start_time
 
-    Logger.info("[NmndOptimizer] Completed scan in #{duration_ms}ms, found #{length(violations)} violations")
+    Logger.info(
+      "[NmndOptimizer] Completed scan in #{duration_ms}ms, found #{length(violations)} violations"
+    )
 
     # Emit performance telemetry
     if enable_telemetry do
@@ -252,14 +263,16 @@ defmodule Prismatic.Performance.NmndOptimizer do
     Logger.info("[NmndOptimizer] Benchmarking scan performance with #{length(files)} files")
 
     # Benchmark unoptimized scanning (fallback method)
-    {unoptimized_duration, unoptimized_violations} = :timer.tc(fn ->
-      scan_files_unoptimized(files, :all, System.schedulers_online())
-    end)
+    {unoptimized_duration, unoptimized_violations} =
+      :timer.tc(fn ->
+        scan_files_unoptimized(files, :all, System.schedulers_online())
+      end)
 
     # Benchmark optimized scanning
-    {optimized_duration, optimized_violations} = :timer.tc(fn ->
-      scan_files_optimized(files, :all, System.schedulers_online())
-    end)
+    {optimized_duration, optimized_violations} =
+      :timer.tc(fn ->
+        scan_files_optimized(files, :all, System.schedulers_online())
+      end)
 
     unoptimized_ms = div(unoptimized_duration, 1000)
     optimized_ms = div(optimized_duration, 1000)
@@ -276,8 +289,10 @@ defmodule Prismatic.Performance.NmndOptimizer do
       memory_savings_mb: calculate_memory_savings()
     }
 
-    Logger.info("[NmndOptimizer] Benchmark complete: #{speedup}x speedup " <>
-                "(#{unoptimized_ms}ms -> #{optimized_ms}ms)")
+    Logger.info(
+      "[NmndOptimizer] Benchmark complete: #{speedup}x speedup " <>
+        "(#{unoptimized_ms}ms -> #{optimized_ms}ms)"
+    )
 
     results
   end
@@ -328,11 +343,12 @@ defmodule Prismatic.Performance.NmndOptimizer do
     if cache_stats.cache_size == 0 do
       Logger.debug("[NmndOptimizer] Warming pattern cache for severity: #{severity}")
 
-      categories = case severity do
-        :blocking -> [:blocking_patterns]
-        :warning -> [:blocking_patterns, :warning_patterns]
-        :all -> [:blocking_patterns, :warning_patterns, :architecture_patterns]
-      end
+      categories =
+        case severity do
+          :blocking -> [:blocking_patterns]
+          :warning -> [:blocking_patterns, :warning_patterns]
+          :all -> [:blocking_patterns, :warning_patterns, :architecture_patterns]
+        end
 
       PatternCache.warm_patterns(categories)
     end
@@ -340,7 +356,13 @@ defmodule Prismatic.Performance.NmndOptimizer do
     :ok
   end
 
-  defp process_files_with_optimizations(files, severity, concurrency, memory_limit_mb, enable_caching) do
+  defp process_files_with_optimizations(
+         files,
+         severity,
+         concurrency,
+         memory_limit_mb,
+         enable_caching
+       ) do
     # Use memory-bounded processing for large file sets
     if length(files) > 1000 or memory_limit_mb < 512 do
       MemoryBoundedProcessing.process_large_files(files,
@@ -359,7 +381,9 @@ defmodule Prismatic.Performance.NmndOptimizer do
         on_timeout: :kill_task
       )
       |> Enum.flat_map(fn
-        {:ok, violations} -> violations
+        {:ok, violations} ->
+          violations
+
         {:exit, reason} ->
           Logger.warning("[NmndOptimizer] File scan failed: #{inspect(reason)}")
           []
@@ -434,21 +458,23 @@ defmodule Prismatic.Performance.NmndOptimizer do
 
   defp should_skip_line?(trimmed) do
     trimmed == "" or
-    String.starts_with?(trimmed, "@moduledoc") or
-    String.starts_with?(trimmed, "@doc")
+      String.starts_with?(trimmed, "@moduledoc") or
+      String.starts_with?(trimmed, "@doc")
   end
 
   defp severity_to_categories(:blocking), do: [:blocking_patterns]
   defp severity_to_categories(:warning), do: [:blocking_patterns, :warning_patterns]
-  defp severity_to_categories(:all), do: [:blocking_patterns, :warning_patterns, :architecture_patterns]
+
+  defp severity_to_categories(:all),
+    do: [:blocking_patterns, :warning_patterns, :architecture_patterns]
 
   defp get_patterns_for_severity(severity) do
     # Fallback patterns for non-cached scanning
     blocking = [
       {"TODO comments", ~r/#\s*TODO\b/i, :blocking, "Replace TODO with actual implementation"},
       {"FIXME comments", ~r/#\s*FIXME\b/i, :blocking, "Fix the issue immediately"},
-      {"Not implemented raises", ~r/raise\s+"not implemented"|raise\s+:not_implemented/, :blocking,
-       "Implement the function with real business logic"}
+      {"Not implemented raises", ~r/raise\s+"not implemented"|raise\s+:not_implemented/,
+       :blocking, "Implement the function with real business logic"}
     ]
 
     warning = [
@@ -470,14 +496,16 @@ defmodule Prismatic.Performance.NmndOptimizer do
 
     Enum.flat_map(patterns, fn {name, regex, severity, fix_suggestion} ->
       if Regex.match?(regex, line) do
-        [%{
-          file: file_path,
-          line: line_number,
-          content: String.slice(trimmed, 0, 120),
-          pattern: name,
-          severity: severity,
-          fix: fix_suggestion
-        }]
+        [
+          %{
+            file: file_path,
+            line: line_number,
+            content: String.slice(trimmed, 0, 120),
+            pattern: name,
+            severity: severity,
+            fix: fix_suggestion
+          }
+        ]
       else
         []
       end
@@ -528,7 +556,8 @@ defmodule Prismatic.Performance.NmndOptimizer do
         files_count: length(files),
         violations_count: length(violations),
         duration_ms: duration_ms,
-        throughput_files_per_second: if(duration_ms > 0, do: length(files) * 1000 / duration_ms, else: 0)
+        throughput_files_per_second:
+          if(duration_ms > 0, do: length(files) * 1000 / duration_ms, else: 0)
       },
       %{
         concurrency: concurrency,

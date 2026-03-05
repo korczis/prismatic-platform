@@ -367,19 +367,19 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
         
     <!-- Health Breakdown -->
         <div class="grid grid-cols-3 gap-4">
-          <div class="text-center p-4 bg-emerald-50 bg-emerald-500/10/20 rounded-lg">
+          <div class="text-center p-4 bg-emerald-50 bg-emerald-500/20 rounded-lg">
             <div class="text-2xl font-bold text-emerald-600 text-emerald-400">
               {@health.healthy}
             </div>
             <div class="text-xs text-gray-400 mt-1">Healthy</div>
           </div>
-          <div class="text-center p-4 bg-amber-50 bg-amber-500/10/20 rounded-lg">
+          <div class="text-center p-4 bg-amber-50 bg-amber-500/20 rounded-lg">
             <div class="text-2xl font-bold text-amber-600 text-amber-400">
               {@health.degraded}
             </div>
             <div class="text-xs text-gray-400 mt-1">Degraded</div>
           </div>
-          <div class="text-center p-4 bg-red-50 bg-red-500/10/20 rounded-lg">
+          <div class="text-center p-4 bg-red-50 bg-red-500/20 rounded-lg">
             <div class="text-2xl font-bold text-red-400">
               {@health.unhealthy}
             </div>

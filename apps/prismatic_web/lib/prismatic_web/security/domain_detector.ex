@@ -19,8 +19,9 @@ defmodule PrismaticWeb.Security.DomainDetector do
   - Testing (localhost:4002)
   """
 
-  require Logger
   alias PrismaticWeb.Security.ContentSecurityPolicy
+
+  require Logger
 
   @doc """
   Detect current environment and return domain configuration.
@@ -80,25 +81,23 @@ defmodule PrismaticWeb.Security.DomainDetector do
   Health check for domain detector.
   """
   def health_check do
-    try do
-      {:ok, result} = detect_current_environment()
+    {:ok, result} = detect_current_environment()
 
+    %{
+      status: :healthy,
+      environment: result.environment,
+      platform: result.platform,
+      domain_count: length(result.domains),
+      detection_methods: available_detection_methods(),
+      last_detection: result.timestamp
+    }
+  catch
+    _type, reason ->
       %{
-        status: :healthy,
-        environment: result.environment,
-        platform: result.platform,
-        domain_count: length(result.domains),
-        detection_methods: available_detection_methods(),
-        last_detection: result.timestamp
+        status: :unhealthy,
+        error: inspect(reason),
+        available_methods: available_detection_methods()
       }
-    catch
-      _type, reason ->
-        %{
-          status: :unhealthy,
-          error: inspect(reason),
-          available_methods: available_detection_methods()
-        }
-    end
   end
 
   ## Private Detection Functions
@@ -144,18 +143,10 @@ defmodule PrismaticWeb.Security.DomainDetector do
         ]
 
       :render_production ->
-        [
-          detect_render_domain(),
-          System.get_env("PHX_HOST", "prismatic-reality.com")
-        ]
-        |> Enum.filter(&(&1 != nil))
+        Enum.filter([detect_render_domain(), System.get_env("PHX_HOST", "prismatic-reality.com")], &(&1 != nil))
 
       :heroku_production ->
-        [
-          detect_heroku_domain(),
-          System.get_env("PHX_HOST", "prismatic-reality.com")
-        ]
-        |> Enum.filter(&(&1 != nil))
+        Enum.filter([detect_heroku_domain(), System.get_env("PHX_HOST", "prismatic-reality.com")], &(&1 != nil))
 
       :test ->
         ["localhost:4002", "127.0.0.1:4002"]
@@ -184,17 +175,17 @@ defmodule PrismaticWeb.Security.DomainDetector do
 
   defp detect_fly_domain do
     app_name = System.get_env("FLY_APP_NAME")
-    if app_name, do: "#{app_name}.fly.dev", else: nil
+    if app_name, do: "#{app_name}.fly.dev"
   end
 
   defp detect_render_domain do
     service_name = System.get_env("RENDER_SERVICE_NAME")
-    if service_name, do: "#{service_name}.onrender.com", else: nil
+    if service_name, do: "#{service_name}.onrender.com"
   end
 
   defp detect_heroku_domain do
     app_name = System.get_env("HEROKU_APP_NAME")
-    if app_name, do: "#{app_name}.herokuapp.com", else: nil
+    if app_name, do: "#{app_name}.herokuapp.com"
   end
 
   defp detect_from_requests do
@@ -213,10 +204,12 @@ defmodule PrismaticWeb.Security.DomainDetector do
       "CANONICAL_HOST"
     ]
 
-    for env_var <- env_vars, url <- [System.get_env(env_var)], url != nil do
-      extract_host_from_url(url)
-    end
-    |> Enum.filter(&(&1 != nil))
+    for_result =
+      for env_var <- env_vars, url <- [System.get_env(env_var)], url != nil do
+        extract_host_from_url(url)
+      end
+
+    Enum.filter(for_result, &(&1 != nil))
   end
 
   defp detect_from_dns do

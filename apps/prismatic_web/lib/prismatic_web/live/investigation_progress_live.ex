@@ -248,7 +248,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
       </div>
 
       <%= if @error do %>
-        <div class="mb-6 bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg p-4">
+        <div class="mb-6 bg-red-50 bg-red-500/20 border border-red-500/20 rounded-lg p-4">
           <div class="flex">
             <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
               <path
@@ -358,7 +358,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
         
     <!-- Error Display (if run failed) -->
         <%= if @run.status == :failed && @run.error_message do %>
-          <div class="mt-6 bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg p-6">
+          <div class="mt-6 bg-red-50 bg-red-500/20 border border-red-500/20 rounded-lg p-6">
             <h3 class="text-lg font-semibold text-red-800 text-red-300 mb-2">
               Investigation Failed
             </h3>
@@ -536,7 +536,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
           <div class="border-t border-white/5 pt-3 mt-3">
             <h4 class="text-xs font-medium text-gray-400 uppercase mb-2">Completed</h4>
             <%= for agent <- completed_agents do %>
-              <div class="flex items-center justify-between p-2 bg-green-50 bg-green-500/10/20 rounded-lg mb-2">
+              <div class="flex items-center justify-between p-2 bg-green-50 bg-green-500/20 rounded-lg mb-2">
                 <div class="flex items-center">
                   <svg class="w-4 h-4 text-green-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
                     <path
@@ -559,7 +559,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
   defp render_artifacts_counter(assigns) do
     ~H"""
     <div class="text-center">
-      <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-purple-500/10/30 mb-4">
+      <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-purple-500/30 mb-4">
         <span class="text-4xl font-bold text-purple-400">
           {get_artifacts_count(@run)}
         </span>
@@ -606,7 +606,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
             <div class="p-3 hover:bg-white/5/50 transition-colors">
               <div class="flex items-start">
                 <div class="flex-shrink-0">
-                  <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-blue-500/10/30">
+                  <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-blue-500/30">
                     <svg
                       class="h-4 w-4 text-blue-400"
                       fill="none"

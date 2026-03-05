@@ -845,7 +845,7 @@ defmodule PrismaticWeb.CatchLive do
                   </div>
                 <% else %>
                   <%= if @provider_error do %>
-                    <div class="p-4 bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg">
+                    <div class="p-4 bg-red-50 bg-red-500/20 border border-red-500/20 rounded-lg">
                       <div class="flex items-center">
                         <.icon name="hero-exclamation-triangle" class="w-5 h-5 text-red-500 mr-2" />
                         <span class="text-red-300 text-sm">{@provider_error}</span>
@@ -860,7 +860,7 @@ defmodule PrismaticWeb.CatchLive do
                           class={[
                             "p-3 rounded-lg border-2 transition-all text-left relative",
                             if @current_llm_provider == provider_key do
-                              "border-blue-500 bg-blue-50 bg-blue-500/10/20 text-blue-300"
+                              "border-blue-500 bg-blue-50 bg-blue-500/20 text-blue-300"
                             else
                               "border-white/5 bg-white/[0.03] text-gray-300 hover:border-blue-300 hover:border-blue-400"
                             end

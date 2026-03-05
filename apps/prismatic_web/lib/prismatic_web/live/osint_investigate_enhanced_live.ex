@@ -380,7 +380,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
                   class={[
                     "p-4 rounded-lg border-2 transition-all duration-200",
                     if(@operation_profile == profile.id,
-                      do: "border-indigo-600 bg-indigo-50 bg-indigo-500/10/20",
+                      do: "border-indigo-600 bg-indigo-50 bg-indigo-500/20",
                       else: "border-white/5 hover:border-indigo-400"
                     )
                   ]}
@@ -654,7 +654,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
         
     <!-- Overall Confidence Score -->
         <%= if Map.has_key?(@results, :overall_confidence) do %>
-          <div class="bg-indigo-50 bg-indigo-500/10/20 rounded-lg p-4 border border-indigo-500/20">
+          <div class="bg-indigo-50 bg-indigo-500/20 rounded-lg p-4 border border-indigo-500/20">
             <div class="flex items-center justify-between">
               <span class="text-sm font-medium text-white">
                 Overall Confidence Score

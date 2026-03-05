@@ -49,10 +49,8 @@ defmodule Mix.Tasks.Nmnd.Optimized do
      "Replace TODO with actual implementation or create GitLab issue"},
     {"FIXME comments", ~r/#\s*FIXME\b/i, :blocking,
      "Fix the issue immediately - no deferred fixes"},
-    {"HACK comments", ~r/#\s*HACK\b/i, :blocking,
-     "Replace hack with proper implementation"},
-    {"XXX comments", ~r/#\s*XXX\b/i, :blocking,
-     "Resolve XXX marker with proper solution"},
+    {"HACK comments", ~r/#\s*HACK\b/i, :blocking, "Replace hack with proper implementation"},
+    {"XXX comments", ~r/#\s*XXX\b/i, :blocking, "Resolve XXX marker with proper solution"},
     {"Placeholder comments", ~r/#\s*(PLACEHOLDER|STUB|MOCK)\b/i, :blocking,
      "Replace with real implementation"},
     {"Not implemented raises", ~r/raise\s+"not implemented"|raise\s+:not_implemented/, :blocking,
@@ -474,8 +472,14 @@ defmodule Mix.Tasks.Nmnd.Optimized do
       },
       violations:
         Enum.map(violations, fn v ->
-          %{file: v.file, line: v.line, content: v.content,
-            pattern: v.pattern, severity: v.severity, fix: v.fix}
+          %{
+            file: v.file,
+            line: v.line,
+            content: v.content,
+            pattern: v.pattern,
+            severity: v.severity,
+            fix: v.fix
+          }
         end),
       compliance: %{
         files_with_violations: violations |> Enum.map(& &1.file) |> Enum.uniq() |> length(),

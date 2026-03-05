@@ -39,13 +39,13 @@ defmodule Prismatic.Performance.PatternCache do
   @type pattern_category :: :blocking_patterns | :warning_patterns | :architecture_patterns
   @type pattern_key :: {String.t(), pattern_category()}
   @type compiled_pattern :: %{
-    name: String.t(),
-    regex: Regex.t(),
-    severity: atom(),
-    fix_suggestion: String.t(),
-    compile_time: DateTime.t(),
-    hit_count: non_neg_integer()
-  }
+          name: String.t(),
+          regex: Regex.t(),
+          severity: atom(),
+          fix_suggestion: String.t(),
+          compile_time: DateTime.t(),
+          hit_count: non_neg_integer()
+        }
 
   # ETS table names
   @pattern_table :nmnd_pattern_cache
@@ -63,14 +63,12 @@ defmodule Prismatic.Performance.PatternCache do
        "Replace TODO with actual implementation or create GitLab issue"},
       {"FIXME comments", ~r/#\s*FIXME\b/i, :blocking,
        "Fix the issue immediately - no deferred fixes"},
-      {"HACK comments", ~r/#\s*HACK\b/i, :blocking,
-       "Replace hack with proper implementation"},
-      {"XXX comments", ~r/#\s*XXX\b/i, :blocking,
-       "Resolve XXX marker with proper solution"},
+      {"HACK comments", ~r/#\s*HACK\b/i, :blocking, "Replace hack with proper implementation"},
+      {"XXX comments", ~r/#\s*XXX\b/i, :blocking, "Resolve XXX marker with proper solution"},
       {"Placeholder comments", ~r/#\s*(PLACEHOLDER|STUB|MOCK)\b/i, :blocking,
        "Replace with real implementation"},
-      {"Not implemented raises", ~r/raise\s+"not implemented"|raise\s+:not_implemented/, :blocking,
-       "Implement the function with real business logic"},
+      {"Not implemented raises", ~r/raise\s+"not implemented"|raise\s+:not_implemented/,
+       :blocking, "Implement the function with real business logic"},
       {"Naive/temporary markers", ~r/#\s*(naive|temporary|quick and dirty)\b/i, :blocking,
        "Replace with production-grade implementation"}
     ],
@@ -120,7 +118,7 @@ defmodule Prismatic.Performance.PatternCache do
       "TODO"
   """
   @spec compile_pattern(String.t(), Regex.t(), atom(), String.t()) ::
-    {:ok, compiled_pattern()} | {:error, term()}
+          {:ok, compiled_pattern()} | {:error, term()}
   def compile_pattern(name, regex, severity \\ :blocking, fix_suggestion \\ "") do
     GenServer.call(__MODULE__, {:compile_pattern, name, regex, severity, fix_suggestion})
   end
@@ -140,6 +138,7 @@ defmodule Prismatic.Performance.PatternCache do
       [{_name, pattern}] ->
         increment_hit_count(name)
         {:ok, pattern}
+
       [] ->
         {:error, :not_found}
     end
@@ -162,12 +161,14 @@ defmodule Prismatic.Performance.PatternCache do
 
     Enum.flat_map(patterns, fn {_name, pattern} ->
       if Regex.match?(pattern.regex, line) do
-        [%{
-          pattern: pattern.name,
-          severity: pattern.severity,
-          fix: pattern.fix_suggestion,
-          regex: pattern.regex
-        }]
+        [
+          %{
+            pattern: pattern.name,
+            severity: pattern.severity,
+            fix: pattern.fix_suggestion,
+            regex: pattern.regex
+          }
+        ]
       else
         []
       end
@@ -272,10 +273,21 @@ defmodule Prismatic.Performance.PatternCache do
   @impl GenServer
   def init(_opts) do
     # Create ETS tables
-    :ets.new(@pattern_table, [:set, :public, :named_table,
-                              read_concurrency: true, write_concurrency: true])
-    :ets.new(@stats_table, [:set, :public, :named_table,
-                           read_concurrency: true, write_concurrency: true])
+    :ets.new(@pattern_table, [
+      :set,
+      :public,
+      :named_table,
+      read_concurrency: true,
+      write_concurrency: true
+    ])
+
+    :ets.new(@stats_table, [
+      :set,
+      :public,
+      :named_table,
+      read_concurrency: true,
+      write_concurrency: true
+    ])
 
     # Initialize stats
     :ets.insert(@stats_table, {:cache_hits, 0})
@@ -337,6 +349,7 @@ defmodule Prismatic.Performance.PatternCache do
       uptime_ms: DateTime.diff(DateTime.utc_now(), get_stat(:started_at), :millisecond),
       last_cleanup: state.last_cleanup
     }
+
     {:reply, stats, state}
   end
 
@@ -350,8 +363,12 @@ defmodule Prismatic.Performance.PatternCache do
 
     Logger.info("[PatternCache] Cache cleared and rewarmed with #{compiled_count} patterns")
 
-    {:reply, :ok, %{state | cache_size: compiled_count,
-                    last_cleanup: DateTime.utc_now() |> DateTime.truncate(:second)}}
+    {:reply, :ok,
+     %{
+       state
+       | cache_size: compiled_count,
+         last_cleanup: DateTime.utc_now() |> DateTime.truncate(:second)
+     }}
   end
 
   @impl GenServer
@@ -359,6 +376,7 @@ defmodule Prismatic.Performance.PatternCache do
     compiled_count =
       Enum.reduce(categories, 0, fn category, acc ->
         patterns = Map.get(@precompile_patterns, category, [])
+
         Enum.reduce(patterns, acc, fn {name, regex, severity, fix}, count ->
           case compile_and_store_pattern(name, regex, severity, fix) do
             :ok -> count + 1
@@ -367,7 +385,9 @@ defmodule Prismatic.Performance.PatternCache do
         end)
       end)
 
-    Logger.debug("[PatternCache] Warmed #{compiled_count} patterns for categories: #{inspect(categories)}")
+    Logger.debug(
+      "[PatternCache] Warmed #{compiled_count} patterns for categories: #{inspect(categories)}"
+    )
 
     {:noreply, %{state | cache_size: state.cache_size + compiled_count}}
   end
@@ -380,7 +400,9 @@ defmodule Prismatic.Performance.PatternCache do
 
     # Evict oldest entries if over max cache size
     if new_size > @max_cache_size do
-      Logger.debug("[PatternCache] Cache size #{new_size} exceeds max #{@max_cache_size}, evicting")
+      Logger.debug(
+        "[PatternCache] Cache size #{new_size} exceeds max #{@max_cache_size}, evicting"
+      )
     end
 
     # Schedule next cleanup
@@ -390,8 +412,12 @@ defmodule Prismatic.Performance.PatternCache do
       Logger.debug("[PatternCache] Cleaned #{cleaned_count} expired patterns, size: #{new_size}")
     end
 
-    {:noreply, %{state | cache_size: new_size,
-                 last_cleanup: DateTime.utc_now() |> DateTime.truncate(:second)}}
+    {:noreply,
+     %{
+       state
+       | cache_size: new_size,
+         last_cleanup: DateTime.utc_now() |> DateTime.truncate(:second)
+     }}
   end
 
   # ============================================================================
@@ -459,12 +485,14 @@ defmodule Prismatic.Performance.PatternCache do
   defp match_line_against_patterns(line, patterns) do
     Enum.flat_map(patterns, fn {_name, pattern} ->
       if Regex.match?(pattern.regex, line) do
-        [%{
-          pattern: pattern.name,
-          severity: pattern.severity,
-          fix: pattern.fix_suggestion,
-          regex: pattern.regex
-        }]
+        [
+          %{
+            pattern: pattern.name,
+            severity: pattern.severity,
+            fix: pattern.fix_suggestion,
+            regex: pattern.regex
+          }
+        ]
       else
         []
       end
@@ -493,6 +521,7 @@ defmodule Prismatic.Performance.PatternCache do
     misses = get_stat(:cache_misses)
 
     total = hits + misses
+
     if total > 0 do
       Float.round(hits / total * 100, 2)
     else
@@ -506,8 +535,9 @@ defmodule Prismatic.Performance.PatternCache do
     expired_patterns =
       :ets.tab2list(@pattern_table)
       |> Enum.filter(fn {_name, pattern} ->
+        # Only remove unused patterns
         DateTime.compare(pattern.compile_time, cutoff_time) == :lt and
-        pattern.hit_count == 0  # Only remove unused patterns
+          pattern.hit_count == 0
       end)
 
     Enum.each(expired_patterns, fn {name, _pattern} ->

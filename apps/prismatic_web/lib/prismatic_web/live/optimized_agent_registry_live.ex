@@ -11,7 +11,9 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
   """
 
   use PrismaticWeb, :live_view
-  alias PrismaticWeb.Contexts.{AgentSearchIndex, AgentRegistryCache}
+
+  alias PrismaticWeb.Contexts.AgentRegistryCache
+  alias PrismaticWeb.Contexts.AgentSearchIndex
 
   require Logger
 
@@ -73,9 +75,10 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
 
   @impl true
   def handle_info(:load_initial_data, socket) do
-    {time_us, agents} = :timer.tc(fn ->
-      load_agents(socket)
-    end)
+    {time_us, agents} =
+      :timer.tc(fn ->
+        load_agents(socket)
+      end)
 
     search_time_ms = time_us / 1000
 
@@ -97,9 +100,10 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
 
   @impl true
   def handle_info(:load_filtered_data, socket) do
-    {time_us, agents} = :timer.tc(fn ->
-      load_agents(socket)
-    end)
+    {time_us, agents} =
+      :timer.tc(fn ->
+        load_agents(socket)
+      end)
 
     search_time_ms = time_us / 1000
 
@@ -199,13 +203,15 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
     offset = (page - 1) * limit
 
     # Use optimized search index for fast results
-    all_results = if query == "" do
-      # For empty query, use registry cache for consistency
-      AgentRegistryCache.list_agents()
-    else
-      # Use ETS search index for queries
-      AgentSearchIndex.search(query, limit: 1000) # Get more than needed for filtering
-    end
+    all_results =
+      if query == "" do
+        # For empty query, use registry cache for consistency
+        AgentRegistryCache.list_agents()
+      else
+        # Use ETS search index for queries
+        # Get more than needed for filtering
+        AgentSearchIndex.search(query, limit: 1000)
+      end
 
     # Apply filters
     filtered_results = apply_filters(all_results, socket)
@@ -229,6 +235,7 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
   end
 
   defp filter_by_category(agents, "all"), do: agents
+
   defp filter_by_category(agents, category) do
     Enum.filter(agents, fn agent ->
       agent.classification == category or agent.specialization == category
@@ -236,6 +243,7 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
   end
 
   defp filter_by_status(agents, "all"), do: agents
+
   defp filter_by_status(agents, status) do
     Enum.filter(agents, &(&1.status == status))
   end
@@ -244,9 +252,7 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
     sort_by = String.to_atom(socket.assigns.sort_by)
     direction = socket.assigns.sort_direction
 
-    agents
-    |> Enum.sort_by(&Map.get(&1, sort_by, ""),
-       if(direction == "asc", do: :asc, else: :desc))
+    Enum.sort_by(agents, &Map.get(&1, sort_by, ""), if(direction == "asc", do: :asc, else: :desc))
   end
 
   defp get_unique_categories(agents) do
@@ -323,7 +329,7 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
                 Agent Registry
               </h1>
               <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
-                <%= @total_count %> agents • Search: <%= format_duration(@search_time_ms) %>
+                {@total_count} agents • Search: {format_duration(@search_time_ms)}
               </p>
             </div>
 
@@ -339,8 +345,8 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
           </div>
         </div>
       </div>
-
-      <!-- Search and Filters -->
+      
+    <!-- Search and Filters -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-white dark:bg-gray-900 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <form phx-change="search" class="space-y-4">
@@ -361,8 +367,8 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
                 />
               </div>
             </div>
-
-            <!-- Filter Row -->
+            
+    <!-- Filter Row -->
             <div class="flex flex-wrap gap-4">
               <form phx-change="filter" class="contents">
                 <div class="flex items-center space-x-2">
@@ -377,7 +383,7 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
                     <option value="all">All Categories</option>
                     <%= for category <- get_unique_categories(AgentRegistryCache.list_agents()) do %>
                       <option value={category} selected={@category_filter == category}>
-                        <%= category %>
+                        {category}
                       </option>
                     <% end %>
                   </select>
@@ -395,7 +401,7 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
                     <option value="all">All Statuses</option>
                     <%= for status <- get_unique_statuses(AgentRegistryCache.list_agents()) do %>
                       <option value={status} selected={@status_filter == status}>
-                        <%= status %>
+                        {status}
                       </option>
                     <% end %>
                   </select>
@@ -404,14 +410,14 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
             </div>
           </form>
         </div>
-
-        <!-- Loading State -->
+        
+    <!-- Loading State -->
         <div :if={@loading} class="mt-6 text-center py-12">
           <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
           <p class="mt-2 text-gray-600 dark:text-gray-400">Loading agents...</p>
         </div>
-
-        <!-- Results -->
+        
+    <!-- Results -->
         <div :if={!@loading} class="mt-6">
           <!-- Results Table -->
           <div class="bg-white dark:bg-gray-900 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
@@ -460,35 +466,35 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
                         <div class="flex items-center">
                           <div>
                             <div class="text-sm font-medium text-gray-900 dark:text-white">
-                              <%= agent.name %>
+                              {agent.name}
                             </div>
                             <div class="text-sm text-gray-500 dark:text-gray-400">
-                              ID: <%= agent.id %>
+                              ID: {agent.id}
                             </div>
                           </div>
                         </div>
                       </td>
                       <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
-                        <%= agent.classification || "—" %>
+                        {agent.classification || "—"}
                       </td>
                       <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
-                        <%= agent.specialization || "—" %>
+                        {agent.specialization || "—"}
                       </td>
                       <td class="px-6 py-4 whitespace-nowrap">
                         <span class={"inline-flex px-2 py-1 text-xs font-semibold rounded-full #{agent_status_badge_class(agent.status)}"}>
-                          <%= agent.status || "unknown" %>
+                          {agent.status || "unknown"}
                         </span>
                       </td>
                       <td class="px-6 py-4">
                         <div class="flex flex-wrap gap-1">
                           <%= for capability <- Enum.take(agent.capabilities || [], 3) do %>
                             <span class="inline-flex px-2 py-1 text-xs bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300 rounded-md">
-                              <%= capability %>
+                              {capability}
                             </span>
                           <% end %>
                           <%= if length(agent.capabilities || []) > 3 do %>
                             <span class="inline-flex px-2 py-1 text-xs bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300 rounded-md">
-                              +<%= length(agent.capabilities) - 3 %> more
+                              +{length(agent.capabilities) - 3} more
                             </span>
                           <% end %>
                         </div>
@@ -508,8 +514,8 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
               </table>
             </div>
           </div>
-
-          <!-- Pagination -->
+          
+    <!-- Pagination -->
           <%= if @total_count > @limit do %>
             <div class="bg-white dark:bg-gray-900 px-4 py-3 border-t border-gray-200 dark:border-gray-700 sm:px-6">
               <div class="flex items-center justify-between">
@@ -536,12 +542,9 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
                 <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
                   <div>
                     <p class="text-sm text-gray-700 dark:text-gray-300">
-                      Showing
-                      <span class="font-medium"><%= (@page - 1) * @limit + 1 %></span>
-                      to
-                      <span class="font-medium"><%= min(@page * @limit, @total_count) %></span>
-                      of
-                      <span class="font-medium"><%= @total_count %></span>
+                      Showing <span class="font-medium">{(@page - 1) * @limit + 1}</span>
+                      to <span class="font-medium">{min(@page * @limit, @total_count)}</span>
+                      of <span class="font-medium">{@total_count}</span>
                       results
                     </p>
                   </div>
@@ -554,12 +557,14 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
                           class={[
                             "relative inline-flex items-center px-4 py-2 border text-sm font-medium",
                             if(page_num == @page,
-                              do: "z-10 bg-blue-50 dark:bg-blue-900 border-blue-500 dark:border-blue-400 text-blue-600 dark:text-blue-200",
-                              else: "bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+                              do:
+                                "z-10 bg-blue-50 dark:bg-blue-900 border-blue-500 dark:border-blue-400 text-blue-600 dark:text-blue-200",
+                              else:
+                                "bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
                             )
                           ]}
                         >
-                          <%= page_num %>
+                          {page_num}
                         </button>
                       <% end %>
                     </nav>
@@ -570,8 +575,8 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Agent Details Modal -->
+      
+    <!-- Agent Details Modal -->
       <%= if @show_details_for do %>
         <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50" id="modal">
           <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white dark:bg-gray-900">
@@ -590,7 +595,7 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
                 <div>
                   <div class="flex items-center justify-between mb-4">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-white">
-                      <%= agent.name %>
+                      {agent.name}
                     </h3>
                     <button
                       phx-click="hide_details"
@@ -604,7 +609,7 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
                     <div>
                       <h4 class="text-sm font-medium text-gray-900 dark:text-white">Mission Statement</h4>
                       <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                        <%= agent.mission_statement || "No mission statement available." %>
+                        {agent.mission_statement || "No mission statement available."}
                       </p>
                     </div>
 
@@ -614,7 +619,7 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
                         <div class="mt-1 flex flex-wrap gap-2">
                           <%= for capability <- agent.capabilities do %>
                             <span class="inline-flex px-2 py-1 text-xs bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300 rounded-md">
-                              <%= capability %>
+                              {capability}
                             </span>
                           <% end %>
                         </div>
@@ -625,13 +630,13 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
                       <div>
                         <h4 class="text-sm font-medium text-gray-900 dark:text-white">Classification</h4>
                         <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                          <%= agent.classification || "—" %>
+                          {agent.classification || "—"}
                         </p>
                       </div>
                       <div>
                         <h4 class="text-sm font-medium text-gray-900 dark:text-white">Specialization</h4>
                         <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                          <%= agent.specialization || "—" %>
+                          {agent.specialization || "—"}
                         </p>
                       </div>
                     </div>

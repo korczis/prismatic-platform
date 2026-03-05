@@ -314,7 +314,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
                   <button
                     phx-click="select_prompt"
                     phx-value-name={prompt.name}
-                    class={"w-full text-left p-4 hover:bg-white/5 transition-colors #{if @selected_prompt && @selected_prompt.name == prompt.name, do: "bg-blue-50 bg-blue-500/10/20"}"}
+                    class={"w-full text-left p-4 hover:bg-white/5 transition-colors #{if @selected_prompt && @selected_prompt.name == prompt.name, do: "bg-blue-50 bg-blue-500/20"}"}
                   >
                     <div class="flex items-start justify-between">
                       <div class="flex-1">

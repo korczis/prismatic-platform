@@ -1,9 +1,24 @@
 # Prismatic Platform Documentation
 
-**Version**: 2.0.0 | **Last Updated**: 2026-02-24
+**Version**: 2.0.0 | **Last Updated**: 2026-03-02
 **Platform Documentation Ecosystem** | 15,911+ Documents | Complete Coverage
 
 Welcome to the comprehensive documentation ecosystem for the Prismatic Platform - the world's most advanced AI-driven intelligence and automation platform.
+
+## 🚨 **MANDATORY DOCTRINE COMPLIANCE**
+
+**⚠️ ALL DEVELOPMENT MUST FOLLOW PLATFORM DOCTRINES**
+
+### **NO MERCY, NO DOUBTS (NMND) + NO WAY BACK (NWB)**
+
+Before contributing to this platform, you **MUST** understand and comply with our core doctrines:
+
+- **📖 [NO MERCY, NO DOUBTS](.aiad/doctrine/no-mercy-no-doubts.doctrine.md)**: Zero tolerance for incomplete implementations
+- **📖 [NO WAY BACK](../DOCTRINE_NWB.md)**: All solutions must be designed for permanence
+- **🔧 Enforcement**: Automatic validation via git hooks and quality gates
+- **⚡ Commands**: `just validate-doctrine`, `just enforce-quality`, `just setup-hooks`
+
+**These doctrines are NOT optional. Code violating NMND+NWB principles will be automatically rejected.**
 
 ## 🎯 Current Implementation Status
 

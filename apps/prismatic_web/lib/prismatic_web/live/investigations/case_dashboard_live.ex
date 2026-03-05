@@ -167,7 +167,7 @@ defmodule PrismaticWeb.InvestigationCaseDashboardLive do
       </div>
       <!-- Statistics Cards -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-        <div class="bg-blue-50 bg-blue-500/10/20 rounded-lg p-6">
+        <div class="bg-blue-50 bg-blue-500/20 rounded-lg p-6">
           <div class="text-sm font-medium text-blue-400">
             Total Cases
           </div>
@@ -176,7 +176,7 @@ defmodule PrismaticWeb.InvestigationCaseDashboardLive do
           </div>
         </div>
 
-        <div class="bg-green-50 bg-green-500/10/20 rounded-lg p-6">
+        <div class="bg-green-50 bg-green-500/20 rounded-lg p-6">
           <div class="text-sm font-medium text-green-400">
             Active Cases
           </div>

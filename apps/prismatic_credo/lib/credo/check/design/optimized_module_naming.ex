@@ -12,10 +12,12 @@ defmodule Credo.Check.Design.OptimizedModuleNaming do
 
   alias Credo.Check.Params
 
-  @explanation [check: """
-  Optimized detection of module names with anti-pattern suffixes.
-  See original ModuleNaming for full documentation.
-  """]
+  @explanation [
+    check: """
+    Optimized detection of module names with anti-pattern suffixes.
+    See original ModuleNaming for full documentation.
+    """
+  ]
 
   @default_params [
     forbidden_suffixes: ["Manager", "Handler", "Utils", "Helper"],
@@ -34,9 +36,11 @@ defmodule Credo.Check.Design.OptimizedModuleNaming do
 
       Enum.map(violations, fn violation ->
         {module_name, suffix} = violation.type
+
         format_issue(
           issue_meta,
-          message: "Module name `#{module_name}` ends with `#{suffix}` which is an anti-pattern. Use domain-specific names that express actual behavior.",
+          message:
+            "Module name `#{module_name}` ends with `#{suffix}` which is an anti-pattern. Use domain-specific names that express actual behavior.",
           trigger: suffix,
           line_no: violation.line,
           severity: :high

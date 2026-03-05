@@ -127,7 +127,10 @@ defmodule PrismaticCrisis.Schemas.Negotiation do
     |> validate_inclusion(:outcome, @valid_outcomes)
     |> validate_number(:total_rounds, greater_than: 0)
     |> validate_number(:current_round, greater_than_or_equal_to: 0)
-    |> validate_number(:relationship_score, greater_than_or_equal_to: 0, less_than_or_equal_to: 100)
+    |> validate_number(:relationship_score,
+      greater_than_or_equal_to: 0,
+      less_than_or_equal_to: 100
+    )
     |> foreign_key_constraint(:exercise_id)
   end
 
@@ -149,6 +152,9 @@ defmodule PrismaticCrisis.Schemas.Negotiation do
     |> validate_inclusion(:status, @valid_statuses)
     |> validate_inclusion(:outcome, @valid_outcomes)
     |> validate_number(:current_round, greater_than_or_equal_to: 0)
-    |> validate_number(:relationship_score, greater_than_or_equal_to: 0, less_than_or_equal_to: 100)
+    |> validate_number(:relationship_score,
+      greater_than_or_equal_to: 0,
+      less_than_or_equal_to: 100
+    )
   end
 end

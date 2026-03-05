@@ -487,13 +487,13 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
           ~s(<span class="text-gray-400 font-bold">#{escaped}</span>\n)
 
         String.starts_with?(line, "@@") ->
-          ~s(<span class="text-blue-400 bg-blue-50 bg-blue-500/10/30">#{escaped}</span>\n)
+          ~s(<span class="text-blue-400 bg-blue-50 bg-blue-500/30">#{escaped}</span>\n)
 
         String.starts_with?(line, "+") ->
-          ~s(<span class="text-green-700 text-green-400 bg-green-50 bg-green-500/10/20">#{escaped}</span>\n)
+          ~s(<span class="text-green-700 text-green-400 bg-green-50 bg-green-500/20">#{escaped}</span>\n)
 
         String.starts_with?(line, "-") ->
-          ~s(<span class="text-red-700 text-red-400 bg-red-50 bg-red-500/10/20">#{escaped}</span>\n)
+          ~s(<span class="text-red-700 text-red-400 bg-red-50 bg-red-500/20">#{escaped}</span>\n)
 
         String.starts_with?(line, "diff ") ->
           ~s(<span class="text-white font-bold border-t border-white/5 pt-2 mt-2 block">#{escaped}</span>\n)

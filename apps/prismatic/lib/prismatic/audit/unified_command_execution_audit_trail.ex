@@ -128,13 +128,14 @@ defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrail do
   @impl true
   def init(_opts) do
     # Create ETS table for fast in-memory access
-    table = :ets.new(@table_name, [
-      :ordered_set,
-      :public,
-      :named_table,
-      {:read_concurrency, true},
-      {:write_concurrency, true}
-    ])
+    table =
+      :ets.new(@table_name, [
+        :ordered_set,
+        :public,
+        :named_table,
+        {:read_concurrency, true},
+        {:write_concurrency, true}
+      ])
 
     # Schedule periodic cleanup
     schedule_cleanup()
@@ -306,10 +307,11 @@ defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrail do
 
       ordered_query = apply_db_ordering(query, order_by, order)
 
-      paginated_query = Ecto.Query.from(r in ordered_query,
-        limit: ^query_limit,
-        offset: ^query_offset
-      )
+      paginated_query =
+        Ecto.Query.from(r in ordered_query,
+          limit: ^query_limit,
+          offset: ^query_offset
+        )
 
       records = Repo.all(paginated_query)
       {:ok, records}
@@ -340,11 +342,12 @@ defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrail do
 
   defp query_from_ets(filters, limit, offset, order_by, order, table) do
     # Implementation would use ETS queries with filtering
-    records = :ets.tab2list(table)
-              |> Enum.map(fn {_timestamp, record} -> record end)
-              |> apply_filters(filters)
-              |> apply_ordering(order_by, order)
-              |> apply_pagination(limit, offset)
+    records =
+      :ets.tab2list(table)
+      |> Enum.map(fn {_timestamp, record} -> record end)
+      |> apply_filters(filters)
+      |> apply_ordering(order_by, order)
+      |> apply_pagination(limit, offset)
 
     total_count = length(records)
 
@@ -357,13 +360,17 @@ defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrail do
   defp get_trail_from_database(execution_id) do
     try do
       # Use CommandExecutionRecord's execution trail query
-      records = CommandExecutionRecord.execution_trail_query(execution_id)
+      records =
+        CommandExecutionRecord.execution_trail_query(execution_id)
         |> Repo.all()
 
       {:ok, records}
     rescue
       error ->
-        Logger.error("[UCEAT] Database trail query failed for execution_id #{execution_id}: #{inspect(error)}")
+        Logger.error(
+          "[UCEAT] Database trail query failed for execution_id #{execution_id}: #{inspect(error)}"
+        )
+
         {:error, :database_error}
     end
   end
@@ -378,7 +385,8 @@ defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrail do
   defp get_active_from_database do
     try do
       # Use CommandExecutionRecord's active executions query
-      records = CommandExecutionRecord.active_executions_query()
+      records =
+        CommandExecutionRecord.active_executions_query()
         |> Repo.all()
 
       {:ok, records}
@@ -391,18 +399,21 @@ defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrail do
 
   defp get_active_from_ets(table) do
     # Get all start events without corresponding complete/error events
-    all_records = :ets.tab2list(table)
-                  |> Enum.map(fn {_timestamp, record} -> record end)
-                  |> Enum.group_by(& &1.execution_id)
+    all_records =
+      :ets.tab2list(table)
+      |> Enum.map(fn {_timestamp, record} -> record end)
+      |> Enum.group_by(& &1.execution_id)
 
-    active = Enum.filter(all_records, fn {_execution_id, records} ->
-      phases = MapSet.new(records, & &1.phase)
-      MapSet.member?(phases, :start) and
-        not (MapSet.member?(phases, :complete) or MapSet.member?(phases, :error))
-    end)
+    active =
+      Enum.filter(all_records, fn {_execution_id, records} ->
+        phases = MapSet.new(records, & &1.phase)
+
+        MapSet.member?(phases, :start) and
+          not (MapSet.member?(phases, :complete) or MapSet.member?(phases, :error))
+      end)
 
     Enum.map(active, fn {_execution_id, records} ->
-      Enum.find(records, & &1.phase == :start)
+      Enum.find(records, &(&1.phase == :start))
     end)
   end
 
@@ -425,8 +436,11 @@ defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrail do
   end
 
   defp apply_ordering(records, order_by, order) do
-    Enum.sort_by(records, &Map.get(&1, order_by),
-      if(order == :desc, do: {:desc, DateTime}, else: DateTime))
+    Enum.sort_by(
+      records,
+      &Map.get(&1, order_by),
+      if(order == :desc, do: {:desc, DateTime}, else: DateTime)
+    )
   end
 
   defp apply_pagination(records, limit, offset) do
@@ -474,20 +488,17 @@ defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrail do
   defp update_metrics(metrics, phase) do
     new_total = metrics.total_events + 1
 
-    new_active = case phase do
-      :start -> metrics.active_executions + 1
-      :complete -> max(0, metrics.active_executions - 1)
-      :error -> max(0, metrics.active_executions - 1)
-      _ -> metrics.active_executions
-    end
+    new_active =
+      case phase do
+        :start -> metrics.active_executions + 1
+        :complete -> max(0, metrics.active_executions - 1)
+        :error -> max(0, metrics.active_executions - 1)
+        _ -> metrics.active_executions
+      end
 
     new_errors = if phase == :error, do: metrics.errors + 1, else: metrics.errors
 
-    %{metrics |
-      total_events: new_total,
-      active_executions: new_active,
-      errors: new_errors
-    }
+    %{metrics | total_events: new_total, active_executions: new_active, errors: new_errors}
   end
 
   defp calculate_stats(time_range, state) do
@@ -516,10 +527,11 @@ defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrail do
       # Remove oldest entries beyond limit
       entries_to_remove = total_entries - @max_ets_entries
 
-      oldest_keys = :ets.tab2list(table)
-                    |> Enum.map(fn {timestamp, _record} -> timestamp end)
-                    |> Enum.sort(DateTime)
-                    |> Enum.take(entries_to_remove)
+      oldest_keys =
+        :ets.tab2list(table)
+        |> Enum.map(fn {timestamp, _record} -> timestamp end)
+        |> Enum.sort(DateTime)
+        |> Enum.take(entries_to_remove)
 
       Enum.each(oldest_keys, &:ets.delete(table, &1))
 

@@ -17,51 +17,75 @@ import Config
 # Telemetry Events Configuration
 # =============================================================================
 
-config :prismatic, :nmnd_telemetry,
-  # Core performance events
-  events: [
-    # NMND scanning events
-    [:prismatic, :nmnd, :scan, :start],
-    [:prismatic, :nmnd, :scan, :stop],
-    [:prismatic, :nmnd, :scan, :exception],
+alias Prismatic.Telemetry.NmndHandler
 
-    # Pattern cache events
-    [:prismatic, :nmnd, :pattern_cache, :hit],
-    [:prismatic, :nmnd, :pattern_cache, :miss],
-    [:prismatic, :nmnd, :pattern_cache, :warm],
-    [:prismatic, :nmnd, :pattern_cache, :eviction],
+config :prismatic, :nmnd_alerts,
+  # Performance degradation alerts
+  performance: [
+    # Alert if speedup < 15x
+    speedup_factor_below: 15.0,
+    throughput_below_files_per_sec: 100.0,
+    scan_duration_above_ms: 30_000,
+    memory_usage_above_mb: 2048
+  ],
 
-    # Memory management events
-    [:prismatic, :nmnd, :memory, :allocated],
-    [:prismatic, :nmnd, :memory, :released],
-    [:prismatic, :nmnd, :memory, :gc_pressure],
-    [:prismatic, :nmnd, :memory, :oom_prevention],
+  # Cache efficiency alerts
+  cache: [
+    hit_rate_below_pct: 85.0,
+    cache_size_above: 8000,
+    eviction_rate_above_per_min: 100
+  ],
 
-    # Concurrency events
-    [:prismatic, :nmnd, :concurrency, :adaptive_change],
-    [:prismatic, :nmnd, :concurrency, :backpressure],
-    [:prismatic, :nmnd, :concurrency, :task_timeout],
-
-    # Quality enforcement events
-    [:prismatic, :nmnd, :violations, :detected],
-    [:prismatic, :nmnd, :violations, :resolved],
-    [:prismatic, :nmnd, :enforcement, :blocked],
-
-    # Performance benchmark events
-    [:prismatic, :nmnd, :benchmark, :speedup],
-    [:prismatic, :nmnd, :benchmark, :regression],
-    [:prismatic, :nmnd, :benchmark, :comparison]
+  # Quality enforcement alerts
+  quality: [
+    violation_detection_rate_above_pct: 5.0,
+    blocking_violations_above: 10,
+    enforcement_failure_rate_above_pct: 1.0
   ]
 
-# =============================================================================
-# Performance Monitoring Configuration
-# =============================================================================
+config :prismatic, :nmnd_metrics,
+  # Collection intervals
+  collection: [
+    real_time_interval_ms: 1000,
+    aggregate_interval_ms: 60_000,
+    # 1 week
+    retention_hours: 168
+  ],
+
+  # Metric categories
+  categories: [
+    # Scan duration, throughput, speedup
+    :performance,
+    # Hit rates, memory usage, evictions
+    :cache,
+    # Memory usage, GC pressure, OOM prevention
+    :memory,
+    # Worker count, task distribution, backpressure
+    :concurrency,
+    # =============================================================================
+    # Violations, enforcement actions, compliance
+    :quality,
+    # Performance Monitoring Configuration
+    # CPU usage, system load, scheduler stats
+    :system
+  ],
+  # =============================================================================
+
+  # Export configuration
+  export: [
+    prometheus_enabled: true,
+    prometheus_port: 9568,
+    influxdb_enabled: false,
+    json_logs_enabled: true
+  ]
 
 config :prismatic, :nmnd_performance,
   # Cache configuration
   pattern_cache: [
-    max_size: 10_000,  # Maximum cached patterns
-    ttl_seconds: 3600, # Cache TTL (1 hour)
+    # Maximum cached patterns
+    max_size: 10_000,
+    # Cache TTL (1 hour)
+    ttl_seconds: 3600,
     eviction_policy: :lru,
     memory_pressure_threshold: 0.85
   ],
@@ -85,6 +109,10 @@ config :prismatic, :nmnd_performance,
   ],
 
   # Performance baselines
+  # =============================================================================
+  # Alerting Configuration
+  # =============================================================================
+
   baselines: [
     standard_scan_ms_per_file: 2.5,
     optimized_scan_ms_per_file: 0.1,
@@ -92,61 +120,44 @@ config :prismatic, :nmnd_performance,
     memory_savings_factor: 0.60
   ]
 
-# =============================================================================
-# Alerting Configuration
-# =============================================================================
+config :prismatic, :nmnd_telemetry,
+  # Core performance events
+  events: [
+    # NMND scanning events
+    [:prismatic, :nmnd, :scan, :start],
+    [:prismatic, :nmnd, :scan, :stop],
+    [:prismatic, :nmnd, :scan, :exception],
 
-config :prismatic, :nmnd_alerts,
-  # Performance degradation alerts
-  performance: [
-    speedup_factor_below: 15.0,  # Alert if speedup < 15x
-    throughput_below_files_per_sec: 100.0,
-    scan_duration_above_ms: 30_000,
-    memory_usage_above_mb: 2048
-  ],
+    # Pattern cache events
+    [:prismatic, :nmnd, :pattern_cache, :hit],
+    [:prismatic, :nmnd, :pattern_cache, :miss],
+    [:prismatic, :nmnd, :pattern_cache, :warm],
+    [:prismatic, :nmnd, :pattern_cache, :eviction],
 
-  # Cache efficiency alerts
-  cache: [
-    hit_rate_below_pct: 85.0,
-    cache_size_above: 8000,
-    eviction_rate_above_per_min: 100
-  ],
+    # Memory management events
+    [:prismatic, :nmnd, :memory, :allocated],
+    [:prismatic, :nmnd, :memory, :released],
+    [:prismatic, :nmnd, :memory, :gc_pressure],
+    [:prismatic, :nmnd, :memory, :oom_prevention],
 
-  # Quality enforcement alerts
-  quality: [
-    violation_detection_rate_above_pct: 5.0,
-    blocking_violations_above: 10,
-    enforcement_failure_rate_above_pct: 1.0
-  ]
+    # Concurrency events
+    # =============================================================================
+    # Metrics Collection Configuration
+    # =============================================================================
 
-# =============================================================================
-# Metrics Collection Configuration
-# =============================================================================
+    [:prismatic, :nmnd, :concurrency, :adaptive_change],
+    [:prismatic, :nmnd, :concurrency, :backpressure],
+    [:prismatic, :nmnd, :concurrency, :task_timeout],
 
-config :prismatic, :nmnd_metrics,
-  # Collection intervals
-  collection: [
-    real_time_interval_ms: 1000,
-    aggregate_interval_ms: 60_000,
-    retention_hours: 168  # 1 week
-  ],
+    # Quality enforcement events
+    [:prismatic, :nmnd, :violations, :detected],
+    [:prismatic, :nmnd, :violations, :resolved],
+    [:prismatic, :nmnd, :enforcement, :blocked],
 
-  # Metric categories
-  categories: [
-    :performance,     # Scan duration, throughput, speedup
-    :cache,          # Hit rates, memory usage, evictions
-    :memory,         # Memory usage, GC pressure, OOM prevention
-    :concurrency,    # Worker count, task distribution, backpressure
-    :quality,        # Violations, enforcement actions, compliance
-    :system          # CPU usage, system load, scheduler stats
-  ],
-
-  # Export configuration
-  export: [
-    prometheus_enabled: true,
-    prometheus_port: 9568,
-    influxdb_enabled: false,
-    json_logs_enabled: true
+    # Performance benchmark events
+    [:prismatic, :nmnd, :benchmark, :speedup],
+    [:prismatic, :nmnd, :benchmark, :regression],
+    [:prismatic, :nmnd, :benchmark, :comparison]
   ]
 
 # =============================================================================
@@ -154,11 +165,6 @@ config :prismatic, :nmnd_metrics,
 # =============================================================================
 
 if Mix.env() == :dev do
-  config :prismatic, :nmnd_telemetry,
-    verbose_logging: true,
-    debug_events: true,
-    console_reporter: true
-
   config :prismatic, :nmnd_performance,
     pattern_cache: [
       max_size: 1000,
@@ -167,13 +173,14 @@ if Mix.env() == :dev do
     memory_bounded: [
       default_limit_mb: 512
     ]
+
+  config :prismatic, :nmnd_telemetry,
+    verbose_logging: true,
+    debug_events: true,
+    console_reporter: true
 end
 
 if Mix.env() == :test do
-  config :prismatic, :nmnd_telemetry,
-    events: [],  # Disable telemetry in tests
-    test_mode: true
-
   config :prismatic, :nmnd_performance,
     pattern_cache: [
       max_size: 100,
@@ -182,6 +189,11 @@ if Mix.env() == :test do
     memory_bounded: [
       default_limit_mb: 256
     ]
+
+  config :prismatic, :nmnd_telemetry,
+    # Disable telemetry in tests
+    events: [],
+    test_mode: true
 end
 
 # =============================================================================
@@ -189,24 +201,27 @@ end
 # =============================================================================
 
 if Mix.env() == :prod do
+  config :prismatic, :nmnd_performance,
+    pattern_cache: [
+      max_size: 50_000,
+      # 2 hours in production
+      ttl_seconds: 7200
+    ],
+    memory_bounded: [
+      # Higher limits in production
+      default_limit_mb: 4096,
+      monitor_interval_ms: 2000
+    ],
+    concurrency: [
+      # Scale up in production
+      max_workers: 128
+    ]
+
   config :prismatic, :nmnd_telemetry,
     verbose_logging: false,
     debug_events: false,
     console_reporter: false,
     structured_logging: true
-
-  config :prismatic, :nmnd_performance,
-    pattern_cache: [
-      max_size: 50_000,
-      ttl_seconds: 7200  # 2 hours in production
-    ],
-    memory_bounded: [
-      default_limit_mb: 4096,  # Higher limits in production
-      monitor_interval_ms: 2000
-    ],
-    concurrency: [
-      max_workers: 128  # Scale up in production
-    ]
 end
 
 # =============================================================================
@@ -217,7 +232,7 @@ end
 config :telemetry, :handlers,
   nmnd_performance: [
     event: [:prismatic, :nmnd, :scan, :stop],
-    handler: {Prismatic.Telemetry.NmndHandler, :handle_scan_completed, []},
+    handler: {NmndHandler, :handle_scan_completed, []},
     config: %{
       alert_thresholds: %{
         duration_ms: 30_000,
@@ -227,14 +242,15 @@ config :telemetry, :handlers,
   ],
   nmnd_cache: [
     event: [:prismatic, :nmnd, :pattern_cache, :miss],
-    handler: {Prismatic.Telemetry.NmndHandler, :handle_cache_miss, []},
+    handler: {NmndHandler, :handle_cache_miss, []},
     config: %{
-      alert_threshold_pct: 15.0  # Alert if miss rate > 15%
+      # Alert if miss rate > 15%
+      alert_threshold_pct: 15.0
     }
   ],
   nmnd_memory: [
     event: [:prismatic, :nmnd, :memory, :oom_prevention],
-    handler: {Prismatic.Telemetry.NmndHandler, :handle_oom_prevention, []},
+    handler: {NmndHandler, :handle_oom_prevention, []},
     config: %{
       alert_priority: :critical
     }

@@ -186,7 +186,7 @@ defmodule PrismaticWeb.PrologLive do
       
     <!-- Error Display -->
       <div :if={@error} class="mb-6">
-        <div class="p-4 bg-red-50 border border-red-200 rounded-lg bg-red-500/10/20 border-red-500/20">
+        <div class="p-4 bg-red-50 border border-red-200 rounded-lg bg-red-500/20 border-red-500/20">
           <div class="flex items-center">
             <svg
               class="w-5 h-5 text-red-400 mr-2"

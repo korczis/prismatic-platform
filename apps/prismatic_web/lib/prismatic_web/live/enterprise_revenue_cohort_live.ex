@@ -100,25 +100,25 @@ defmodule PrismaticWeb.EnterpriseRevenueCohortLive do
           
     <!-- Cohort Metrics Grid -->
           <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            <div class="bg-blue-50 bg-blue-500/10/20 rounded-lg p-6">
+            <div class="bg-blue-50 bg-blue-500/20 rounded-lg p-6">
               <h3 class="text-sm font-medium text-blue-400">Total Revenue</h3>
               <p class="text-2xl font-bold text-blue-900 text-blue-300">
                 ${@cohort_data.total_revenue |> :erlang.float_to_binary(decimals: 0)}
               </p>
             </div>
-            <div class="bg-green-50 bg-green-500/10/20 rounded-lg p-6">
+            <div class="bg-green-50 bg-green-500/20 rounded-lg p-6">
               <h3 class="text-sm font-medium text-green-400">Avg LTV</h3>
               <p class="text-2xl font-bold text-green-900 text-green-300">
                 ${@lifetime_value.average_ltv |> :erlang.float_to_binary(decimals: 0)}
               </p>
             </div>
-            <div class="bg-yellow-50 bg-yellow-500/10/20 rounded-lg p-6">
+            <div class="bg-yellow-50 bg-yellow-500/20 rounded-lg p-6">
               <h3 class="text-sm font-medium text-yellow-400">Retention Rate</h3>
               <p class="text-2xl font-bold text-yellow-900 text-yellow-300">
                 {@retention_analysis.retention_rate}%
               </p>
             </div>
-            <div class="bg-purple-50 bg-purple-500/10/20 rounded-lg p-6">
+            <div class="bg-purple-50 bg-purple-500/20 rounded-lg p-6">
               <h3 class="text-sm font-medium text-purple-400">Cohort Size</h3>
               <p class="text-2xl font-bold text-purple-900 text-purple-300">
                 {@cohort_data.size}

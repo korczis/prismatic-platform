@@ -38,9 +38,6 @@ config :chromic_pdf,
   on_demand: true,
   discard: true
 
-# Configure PdfGenerator to not raise on missing wkhtmltopdf binary
-config :pdf_generator, raise_on_missing_wkhtmltopdf_binary: false
-
 # ============================================================================
 # JOKEN JWT CONFIGURATION FOR PRISMATIC PERIMETER
 # ============================================================================
@@ -48,6 +45,9 @@ config :pdf_generator, raise_on_missing_wkhtmltopdf_binary: false
 config :joken, default_signer: "test-jwt-secret-key-for-deterministic-testing-results"
 
 config :logger, :console, level: :warning
+
+# Configure PdfGenerator to not raise on missing wkhtmltopdf binary
+config :pdf_generator, raise_on_missing_wkhtmltopdf_binary: false
 
 # Initialize plugs at runtime for faster test compilation
 config :phoenix, :plug_init_mode, :runtime
@@ -112,19 +112,6 @@ config :prismatic, Prismatic.Repo,
   queue_target: 5000,
   queue_interval: 1000,
   # Disable prepared statements for better connection sharing
-  prepare: :unnamed
-
-# Prismatic Customer Success test database configuration
-config :prismatic_customer_success, PrismaticCustomerSuccess.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: System.get_env("POSTGRES_HOST") || "localhost",
-  database: "prismatic_customer_success_test#{System.get_env("MIX_TEST_PARTITION")}",
-  pool: Sandbox,
-  pool_size: "POOL_SIZE" |> System.get_env("10") |> String.to_integer(),
-  ownership_timeout: "OWNERSHIP_TIMEOUT" |> System.get_env("60000") |> String.to_integer(),
-  queue_target: 5000,
-  queue_interval: 1000,
   prepare: :unnamed
 
 config :prismatic, :chaos,
@@ -241,6 +228,19 @@ config :prismatic_core, :rate_limiter,
   cleanup_interval_ms: 5_000,
   # Enable for testing functionality
   enabled: true
+
+# Prismatic Customer Success test database configuration
+config :prismatic_customer_success, PrismaticCustomerSuccess.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: System.get_env("POSTGRES_HOST") || "localhost",
+  database: "prismatic_customer_success_test#{System.get_env("MIX_TEST_PARTITION")}",
+  pool: Sandbox,
+  pool_size: "POOL_SIZE" |> System.get_env("10") |> String.to_integer(),
+  ownership_timeout: "OWNERSHIP_TIMEOUT" |> System.get_env("60000") |> String.to_integer(),
+  queue_target: 5000,
+  queue_interval: 1000,
+  prepare: :unnamed
 
 # Disable PrismaticDark endpoint server in test environment
 config :prismatic_dark, PrismaticDarkWeb.Endpoint,

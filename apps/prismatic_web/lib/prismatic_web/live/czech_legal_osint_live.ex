@@ -119,6 +119,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
               )
 
               result
+
             "person" ->
               send(
                 pid,
@@ -131,6 +132,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
                 last_name: params["last_name"],
                 dob: params["dob"]
               )
+
             "property" ->
               send(
                 pid,
@@ -139,6 +141,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
               )
 
               CzechLegalIntelligence.investigate_property(ico: params["ico"])
+
             "comprehensive" ->
               send(
                 pid,
@@ -586,7 +589,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
       
     <!-- Error Message -->
       <%= if @error_message do %>
-        <div class="mb-6 p-4 bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg">
+        <div class="mb-6 p-4 bg-red-50 bg-red-500/20 border border-red-500/20 rounded-lg">
           <div class="flex items-start">
             <svg
               class="w-5 h-5 text-red-400 mt-0.5 mr-3"
@@ -670,7 +673,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
           
     <!-- Data Completeness -->
           <%= if Map.has_key?(@investigation_result, :data_completeness) do %>
-            <div class="mb-4 p-3 bg-blue-50 bg-blue-500/10/20 rounded-lg">
+            <div class="mb-4 p-3 bg-blue-50 bg-blue-500/20 rounded-lg">
               <div class="flex items-center justify-between">
                 <span class="text-sm font-medium text-blue-900 text-blue-300">
                   Data Completeness

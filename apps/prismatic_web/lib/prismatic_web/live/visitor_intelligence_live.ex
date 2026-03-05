@@ -613,10 +613,10 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
   defp visitor_stat_card(assigns) do
     color_classes =
       case assigns.color do
-        "blue" -> "bg-blue-50 bg-blue-500/10/20 text-blue-400"
-        "green" -> "bg-green-50 bg-green-500/10/20 text-green-400"
-        "orange" -> "bg-orange-50 bg-orange-500/10/20 text-orange-600 text-orange-400"
-        "purple" -> "bg-purple-50 bg-purple-500/10/20 text-purple-400"
+        "blue" -> "bg-blue-50 bg-blue-500/20 text-blue-400"
+        "green" -> "bg-green-50 bg-green-500/20 text-green-400"
+        "orange" -> "bg-orange-50 bg-orange-500/20 text-orange-600 text-orange-400"
+        "purple" -> "bg-purple-50 bg-purple-500/20 text-purple-400"
         _ -> "bg-gray-950/20 text-gray-400"
       end
 
@@ -629,7 +629,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
           <.stat_icon icon={@icon} />
         </div>
         <%= if @trend do %>
-          <span class="text-xs font-medium text-green-400 bg-green-50 bg-green-500/10/20 px-2 py-1 rounded-full">
+          <span class="text-xs font-medium text-green-400 bg-green-50 bg-green-500/20 px-2 py-1 rounded-full">
             {@trend}
           </span>
         <% end %>
@@ -776,7 +776,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
     <div
       class={[
         "p-4 hover:bg-white/5/50 cursor-pointer transition-colors",
-        if(@selected, do: "bg-blue-50 bg-blue-500/10/20 border-l-4 border-blue-500", else: "")
+        if(@selected, do: "bg-blue-50 bg-blue-500/20 border-l-4 border-blue-500", else: "")
       ]}
       phx-click="select_session"
       phx-value-session-id={@session.session_id}
@@ -795,7 +795,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                 {truncate_fingerprint(@fingerprint)}
               </p>
               <%= if @is_bot do %>
-                <span class="px-2 py-0.5 text-xs font-medium bg-yellow-500/10/20 text-yellow-700 text-yellow-400 rounded-full">
+                <span class="px-2 py-0.5 text-xs font-medium bg-yellow-500/20 text-yellow-700 text-yellow-400 rounded-full">
                   Bot
                 </span>
               <% end %>
@@ -844,7 +844,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
     assigns = assign(assigns, :fingerprint, fingerprint)
 
     ~H"""
-    <div class="p-3 bg-orange-50 bg-orange-500/10/20 rounded-lg border border-orange-200 border-orange-800">
+    <div class="p-3 bg-orange-50 bg-orange-500/20 rounded-lg border border-orange-200 border-orange-800">
       <div class="flex items-center justify-between">
         <div class="flex items-center space-x-2">
           <div class="w-8 h-8 bg-gradient-to-br from-orange-500 to-red-500 rounded-full flex items-center justify-center text-white text-xs font-bold">
@@ -1049,7 +1049,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
               
     <!-- Scores -->
               <div class="grid grid-cols-2 gap-4">
-                <div class="p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg">
+                <div class="p-4 bg-blue-50 bg-blue-500/20 rounded-lg">
                   <p class="text-sm text-blue-400">Intent Score</p>
                   <p class="text-2xl font-bold text-blue-300">
                     {format_score(@session.intent_score)}
@@ -1058,7 +1058,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                     {@session.intent_classification}
                   </p>
                 </div>
-                <div class="p-4 bg-green-50 bg-green-500/10/20 rounded-lg">
+                <div class="p-4 bg-green-50 bg-green-500/20 rounded-lg">
                   <p class="text-sm text-green-400">Engagement Score</p>
                   <p class="text-2xl font-bold text-green-300">
                     {format_score(@session.engagement_score)}
@@ -1075,7 +1075,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                 company_confidence = Map.get(@session.company, :confidence, 0.5)
                 formatted_company = EpistemicGuard.format_company_safe(@session.company.name, company_confidence) %>
                 <%= if formatted_company do %>
-                  <div class="p-4 bg-purple-50 bg-purple-500/10/20 rounded-lg border-l-4 border-purple-600">
+                  <div class="p-4 bg-purple-50 bg-purple-500/20 rounded-lg border-l-4 border-purple-600">
                     <div class="flex items-center justify-between mb-2">
                       <div class="flex items-center space-x-3">
                         <div class="w-12 h-12 bg-purple-600 rounded-lg flex items-center justify-center text-white font-bold text-lg">
@@ -1097,7 +1097,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                       </div>
                     </div>
                     <%= if formatted_company.warning do %>
-                      <div class="mt-2 p-2 bg-yellow-50 bg-yellow-500/10/20 rounded text-xs text-yellow-300">
+                      <div class="mt-2 p-2 bg-yellow-50 bg-yellow-500/20 rounded text-xs text-yellow-300">
                         ⚠️ {formatted_company.warning}
                       </div>
                     <% end %>

@@ -1419,7 +1419,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           </div>
           
     <!-- CSV Format Help -->
-          <div class="bg-blue-50 bg-blue-500/10/20 rounded-lg p-6">
+          <div class="bg-blue-50 bg-blue-500/20 rounded-lg p-6">
             <h3 class="text-lg font-semibold text-blue-900 text-blue-300 mb-3">
               CSV Format Requirements
             </h3>
@@ -1909,7 +1909,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               🤖 Agent Activity Stream
             </h3>
             <div class="space-y-3 max-h-96 overflow-y-auto">
-              <div class="flex items-start p-3 bg-blue-50 bg-blue-500/10/20 rounded-lg">
+              <div class="flex items-start p-3 bg-blue-50 bg-blue-500/20 rounded-lg">
                 <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center mr-3">
                   <span class="text-white text-xs">🕷️</span>
                 </div>
@@ -1925,7 +1925,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                 <span class="text-xs text-gray-500">2s ago</span>
               </div>
 
-              <div class="flex items-start p-3 bg-green-50 bg-green-500/10/20 rounded-lg">
+              <div class="flex items-start p-3 bg-green-50 bg-green-500/20 rounded-lg">
                 <div class="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center mr-3">
                   <span class="text-white text-xs">🔍</span>
                 </div>
@@ -1939,7 +1939,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                 <span class="text-xs text-gray-500">5s ago</span>
               </div>
 
-              <div class="flex items-start p-3 bg-purple-50 bg-purple-500/10/20 rounded-lg">
+              <div class="flex items-start p-3 bg-purple-50 bg-purple-500/20 rounded-lg">
                 <div class="w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center mr-3">
                   <span class="text-white text-xs">🏹</span>
                 </div>
@@ -3041,7 +3041,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
             </h3>
             <div class="space-y-3 max-h-96 overflow-y-auto">
               <%= if @progress >= 10 do %>
-                <div class="flex items-start p-3 bg-blue-50 bg-blue-500/10/20 rounded-lg">
+                <div class="flex items-start p-3 bg-blue-50 bg-blue-500/20 rounded-lg">
                   <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center mr-3">
                     <span class="text-white text-xs">🌐</span>
                   </div>
@@ -3059,7 +3059,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               <% end %>
 
               <%= if @progress >= 30 do %>
-                <div class="flex items-start p-3 bg-green-50 bg-green-500/10/20 rounded-lg">
+                <div class="flex items-start p-3 bg-green-50 bg-green-500/20 rounded-lg">
                   <div class="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center mr-3">
                     <span class="text-white text-xs">📋</span>
                   </div>
@@ -3079,7 +3079,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               <% end %>
 
               <%= if @progress >= 50 do %>
-                <div class="flex items-start p-3 bg-purple-50 bg-purple-500/10/20 rounded-lg">
+                <div class="flex items-start p-3 bg-purple-50 bg-purple-500/20 rounded-lg">
                   <div class="w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center mr-3">
                     <span class="text-white text-xs">🔒</span>
                   </div>
@@ -3097,7 +3097,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               <% end %>
 
               <%= if @progress >= 75 do %>
-                <div class="flex items-start p-3 bg-yellow-50 bg-yellow-500/10/20 rounded-lg">
+                <div class="flex items-start p-3 bg-yellow-50 bg-yellow-500/20 rounded-lg">
                   <div class="w-8 h-8 bg-yellow-600 rounded-full flex items-center justify-center mr-3">
                     <span class="text-white text-xs">⚠️</span>
                   </div>
@@ -3334,7 +3334,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
 
   defp domain_analysis_tips(assigns) do
     ~H"""
-    <div class="bg-blue-50 bg-blue-500/10/20 rounded-lg p-6">
+    <div class="bg-blue-50 bg-blue-500/20 rounded-lg p-6">
       <h3 class="text-lg font-semibold text-blue-900 text-blue-300 mb-4">
         💡 Analysis Tips
       </h3>

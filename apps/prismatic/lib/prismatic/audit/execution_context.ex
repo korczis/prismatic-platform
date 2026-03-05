@@ -9,16 +9,16 @@ defmodule Prismatic.Audit.ExecutionContext do
   @type initiator :: :mix_task | :rest_api | :aiad | :liveview | :mcp | :internal
 
   @type t :: %__MODULE__{
-    execution_id: String.t(),
-    session_id: String.t() | nil,
-    user_id: String.t() | nil,
-    initiator: initiator(),
-    command: String.t(),
-    params: map(),
-    parent_execution_id: String.t() | nil,
-    timestamp: DateTime.t(),
-    metadata: map()
-  }
+          execution_id: String.t(),
+          session_id: String.t() | nil,
+          user_id: String.t() | nil,
+          initiator: initiator(),
+          command: String.t(),
+          params: map(),
+          parent_execution_id: String.t() | nil,
+          timestamp: DateTime.t(),
+          metadata: map()
+        }
 
   @enforce_keys [:execution_id, :initiator, :command]
 
@@ -91,10 +91,11 @@ defmodule Prismatic.Audit.ExecutionContext do
   """
   @spec child(t(), String.t(), map()) :: t()
   def child(parent_context, command, opts \\ %{}) do
-    opts = opts
-           |> Map.put(:session_id, parent_context.session_id)
-           |> Map.put(:user_id, parent_context.user_id)
-           |> Map.put(:parent_execution_id, parent_context.execution_id)
+    opts =
+      opts
+      |> Map.put(:session_id, parent_context.session_id)
+      |> Map.put(:user_id, parent_context.user_id)
+      |> Map.put(:parent_execution_id, parent_context.execution_id)
 
     new(parent_context.initiator, command, opts)
   end
@@ -232,10 +233,11 @@ defmodule Prismatic.Audit.ExecutionContext do
 
       :safety_audit ->
         # Handle the interpolation safely by checking if id exists first
-        safety_id = case Map.get(legacy_data, :id) do
-          nil -> Ecto.UUID.generate()
-          id -> "safety_#{id}"
-        end
+        safety_id =
+          case Map.get(legacy_data, :id) do
+            nil -> Ecto.UUID.generate()
+            id -> "safety_#{id}"
+          end
 
         %__MODULE__{
           execution_id: safety_id,
@@ -268,7 +270,9 @@ defmodule Prismatic.Audit.ExecutionContext do
           command: Map.get(legacy_data, :command) || Map.get(legacy_data, :action) || "unknown",
           params: Map.get(legacy_data, :params) || Map.get(legacy_data, :data, %{}),
           parent_execution_id: nil,
-          timestamp: Map.get(legacy_data, :timestamp) || Map.get(legacy_data, :created_at) || DateTime.utc_now(),
+          timestamp:
+            Map.get(legacy_data, :timestamp) || Map.get(legacy_data, :created_at) ||
+              DateTime.utc_now(),
           metadata: %{legacy_system: system, original_data: legacy_data}
         }
     end

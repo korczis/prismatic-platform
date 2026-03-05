@@ -341,11 +341,11 @@ defmodule PrismaticApi.Security.RateLimitBackend.Postgres do
 
     @primary_key false
     schema "rate_limit_entries" do
-      field :key, :string, primary_key: true
-      field :value, :binary
-      field :expires_at, :utc_datetime
-      field :created_at, :utc_datetime
-      field :updated_at, :utc_datetime
+      field(:key, :string, primary_key: true)
+      field(:value, :binary)
+      field(:expires_at, :utc_datetime)
+      field(:created_at, :utc_datetime)
+      field(:updated_at, :utc_datetime)
     end
 
     def changeset(entry, attrs) do
@@ -367,10 +367,11 @@ defmodule PrismaticApi.Security.RateLimitBackend.Postgres do
   @impl true
   def get(key) do
     query =
-      from r in RateLimitEntry,
-      where: r.key == ^key,
-      where: is_nil(r.expires_at) or r.expires_at > ^DateTime.utc_now(),
-      select: r.value
+      from(r in RateLimitEntry,
+        where: r.key == ^key,
+        where: is_nil(r.expires_at) or r.expires_at > ^DateTime.utc_now(),
+        select: r.value
+      )
 
     case Repo.one(query) do
       nil -> nil
@@ -438,8 +439,9 @@ defmodule PrismaticApi.Security.RateLimitBackend.Postgres do
     expires_at = DateTime.add(DateTime.utc_now(), ttl_ms, :millisecond)
 
     query =
-      from r in RateLimitEntry,
-      where: r.key == ^key
+      from(r in RateLimitEntry,
+        where: r.key == ^key
+      )
 
     case Repo.update_all(query, set: [expires_at: expires_at, updated_at: DateTime.utc_now()]) do
       {_count, _} -> :ok
@@ -451,8 +453,9 @@ defmodule PrismaticApi.Security.RateLimitBackend.Postgres do
   @impl true
   def cleanup_expired do
     query =
-      from r in RateLimitEntry,
-      where: not is_nil(r.expires_at) and r.expires_at < ^DateTime.utc_now()
+      from(r in RateLimitEntry,
+        where: not is_nil(r.expires_at) and r.expires_at < ^DateTime.utc_now()
+      )
 
     case Repo.delete_all(query) do
       {_count, _} -> :ok

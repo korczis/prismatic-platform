@@ -143,9 +143,22 @@ defmodule PrismaticResilience.CircuitBreakerTest do
 
   describe "timeout handling" do
     test "treats timeout as failure", %{name: name} do
-      {:ok, _} = CircuitBreaker.start_link(name: name, threshold: 1, call_timeout: 50, reset_timeout: 60_000)
+      {:ok, _} =
+        CircuitBreaker.start_link(
+          name: name,
+          threshold: 1,
+          call_timeout: 50,
+          reset_timeout: 60_000
+        )
 
-      result = CircuitBreaker.call(name, fn -> Process.sleep(200); {:ok, :late} end, timeout: 50)
+      result =
+        CircuitBreaker.call(
+          name,
+          fn ->
+            Process.sleep(200)
+            {:ok, :late}
+          end, timeout: 50)
+
       assert {:error, :timeout} = result
 
       # Should have tripped

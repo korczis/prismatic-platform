@@ -42,9 +42,7 @@ defmodule PrismaticWeb.E2E.GlossaryTest do
     end
 
     feature "glossary page displays term count", %{session: session} do
-      session =
-        session
-        |> visit("/glossary")
+      session = visit(session, "/glossary")
 
       page_source = page_source(session)
       assert page_source =~ "Glossary" or page_source =~ "glossary"
@@ -70,13 +68,15 @@ defmodule PrismaticWeb.E2E.GlossaryTest do
     feature "search input is present and functional", %{session: session} do
       session
       |> visit("/glossary")
-      |> assert_has(css("input[type='search'], input[name='search'], input[phx-keyup='search'], input[placeholder*='Search'], input[placeholder*='search']"))
+      |> assert_has(
+        css(
+          "input[type='search'], input[name='search'], input[phx-keyup='search'], input[placeholder*='Search'], input[placeholder*='search']"
+        )
+      )
     end
 
     feature "typing in search filters results", %{session: session} do
-      session =
-        session
-        |> visit("/glossary")
+      session = visit(session, "/glossary")
 
       # Find and interact with search input
       search_query =
@@ -111,20 +111,14 @@ defmodule PrismaticWeb.E2E.GlossaryTest do
     feature "domain filter dropdown is present", %{session: session} do
       session
       |> visit("/glossary")
-      |> assert_has(
-        css(
-          "select[phx-change], button[phx-click='filter_domain'], [data-filter='domain'], select"
-        )
-      )
+      |> assert_has(css("select[phx-change], button[phx-click='filter_domain'], [data-filter='domain'], select"))
     end
 
     feature "complexity filter is present", %{session: session} do
       session
       |> visit("/glossary")
       |> assert_has(
-        css(
-          "select[phx-change], button[phx-click='filter_complexity'], [data-filter='complexity'], select"
-        )
+        css("select[phx-change], button[phx-click='filter_complexity'], [data-filter='complexity'], select")
       )
     end
   end
@@ -141,16 +135,14 @@ defmodule PrismaticWeb.E2E.GlossaryTest do
     end
 
     feature "clicking sort changes order", %{session: session} do
-      session =
-        session
-        |> visit("/glossary")
+      session = visit(session, "/glossary")
 
       sort_button = css("button[phx-click='sort'], [phx-click='sort']", count: :any)
 
       session
       |> find(sort_button, fn elements ->
         if length(elements) > 0 do
-          hd(elements) |> Wallaby.Element.click()
+          elements |> hd() |> Wallaby.Element.click()
         end
       end)
       |> assert_has(css("[data-phx-main]"))
@@ -163,15 +155,11 @@ defmodule PrismaticWeb.E2E.GlossaryTest do
 
   describe "Glossary Term Expansion" do
     feature "clicking a term expands its details", %{session: session} do
-      session =
-        session
-        |> visit("/glossary")
+      session = visit(session, "/glossary")
 
       # Find expandable term elements
       term_selector =
-        css(
-          "[phx-click='toggle_expand'], tr[phx-click='toggle_expand'], .cursor-pointer[phx-click]"
-        )
+        css("[phx-click='toggle_expand'], tr[phx-click='toggle_expand'], .cursor-pointer[phx-click]")
 
       page = page_source(session)
 
@@ -179,7 +167,7 @@ defmodule PrismaticWeb.E2E.GlossaryTest do
         session
         |> find(term_selector, fn elements ->
           if length(elements) > 0 do
-            hd(elements) |> Wallaby.Element.click()
+            elements |> hd() |> Wallaby.Element.click()
           end
         end)
         |> assert_has(css("[data-phx-main]"))
@@ -193,9 +181,7 @@ defmodule PrismaticWeb.E2E.GlossaryTest do
 
   describe "Glossary Pagination" do
     feature "pagination controls are present when terms exceed page size", %{session: session} do
-      session =
-        session
-        |> visit("/glossary")
+      session = visit(session, "/glossary")
 
       page = page_source(session)
 
@@ -212,9 +198,7 @@ defmodule PrismaticWeb.E2E.GlossaryTest do
 
   describe "Glossary View Modes" do
     feature "view mode switcher is present", %{session: session} do
-      session =
-        session
-        |> visit("/glossary")
+      session = visit(session, "/glossary")
 
       page = page_source(session)
 
@@ -240,9 +224,7 @@ defmodule PrismaticWeb.E2E.GlossaryTest do
     end
 
     feature "direct URL access to glossary term works", %{session: session} do
-      session =
-        session
-        |> visit("/glossary/osint")
+      session = visit(session, "/glossary/osint")
 
       # Should not crash - either shows the term or stays on glossary
       assert_has(session, css("body"))
@@ -255,9 +237,7 @@ defmodule PrismaticWeb.E2E.GlossaryTest do
 
   describe "Glossary Responsive Design" do
     feature "page renders without JavaScript errors", %{session: session} do
-      session =
-        session
-        |> visit("/glossary")
+      session = visit(session, "/glossary")
 
       # Verify no crash indicators
       page = page_source(session)

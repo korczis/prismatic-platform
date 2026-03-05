@@ -7,7 +7,7 @@ defmodule Prismatic.Umbrella.MixProject do
   def project do
     [
       apps_path: "apps",
-      version: "0.3.0",
+      version: "0.6.0",
       elixir: ">= 1.17.0",
       start_permanent: Mix.env() == :prod,
       deps: deps(),
@@ -551,7 +551,7 @@ defmodule Prismatic.Umbrella.MixProject do
           # that require libexla.so NIF not available in production.
           # Nx falls back to BinaryBackend automatically.
         ],
-        version: "0.3.0",
+        version: "0.6.0",
         steps: [:assemble, :tar],
 
         # Runtime configuration
@@ -578,7 +578,7 @@ defmodule Prismatic.Umbrella.MixProject do
           prismatic_perimeter_core: :permanent,
           prismatic_perimeter: :permanent
         ],
-        version: "0.3.0",
+        version: "0.6.0",
         steps: [:assemble, :tar],
 
         # Runtime configuration
@@ -598,7 +598,7 @@ defmodule Prismatic.Umbrella.MixProject do
         applications: [
           prismatic_api: :permanent
         ],
-        version: "0.3.0",
+        version: "0.6.0",
         steps: [:assemble, :tar],
 
         # Runtime configuration

@@ -323,7 +323,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
       class={[
         "w-full text-left p-4 rounded-lg border transition-all duration-200",
         if(@selected,
-          do: "bg-indigo-50 bg-indigo-500/10/20 border-indigo-500 shadow-md",
+          do: "bg-indigo-50 bg-indigo-500/20 border-indigo-500 shadow-md",
           else: "bg-white/[0.03] border-white/5 hover:border-indigo-300 hover:border-indigo-600 hover:shadow-sm"
         )
       ]}
@@ -342,7 +342,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
             {@profile.username}
           </p>
           <div class="mt-2 flex items-center space-x-2">
-            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-500/10/30 text-green-300">
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-500/30 text-green-300">
               Active
             </span>
             <span class="text-xs text-gray-400">

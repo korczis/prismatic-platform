@@ -14,15 +14,17 @@ defmodule AppIde.Security.RateLimiter do
 
   use PrismaticCore.InvariantAnnotation
 
-  invariant :rate_limit_non_negative,
+  invariant(:rate_limit_non_negative,
     level: :L1,
     description: "Rate limit counters are always non-negative",
     verification: :test
+  )
 
-  invariant :token_replenishment_bounded,
+  invariant(:token_replenishment_bounded,
     level: :L1,
     description: "Token replenishment does not exceed maximum capacity",
     verification: :test
+  )
 
   @type check_result :: :ok | {:error, :rate_limited}
 

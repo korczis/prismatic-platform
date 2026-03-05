@@ -45,9 +45,9 @@ defmodule PrismaticWeb.Navigation.RouteGate do
   navigation-level access control without duplicating permission logic.
   """
 
-  require Logger
-
   alias PrismaticWeb.Accounts.Policy
+
+  require Logger
 
   @doc """
   Checks if a user can access a specific route.
@@ -119,8 +119,10 @@ defmodule PrismaticWeb.Navigation.RouteGate do
   def filter_navigation(user, navigation_config, opts \\ []) do
     case navigation_config do
       %{sections: sections} = config ->
-        filtered_sections = Enum.map(sections, &filter_navigation_section(user, &1, opts))
-        |> Enum.reject(&empty_section?/1)
+        filtered_sections =
+          sections
+          |> Enum.map(&filter_navigation_section(user, &1, opts))
+          |> Enum.reject(&empty_section?/1)
 
         Map.put(config, :sections, filtered_sections)
 
@@ -139,10 +141,10 @@ defmodule PrismaticWeb.Navigation.RouteGate do
   - `{:error, reason}` - Could not determine permissions
   """
   @spec get_route_permissions(String.t()) ::
-    {:public} |
-    {:authenticated} |
-    {:rbac, map()} |
-    {:error, term()}
+          {:public}
+          | {:authenticated}
+          | {:rbac, map()}
+          | {:error, term()}
   def get_route_permissions(route_path) do
     cond do
       is_public_route?(route_path) ->
@@ -191,11 +193,11 @@ defmodule PrismaticWeb.Navigation.RouteGate do
   ## Private Functions
 
   defp is_public_route?(route_path) do
-    public_route_prefixes() |> Enum.any?(&String.starts_with?(route_path, &1))
+    Enum.any?(public_route_prefixes(), &String.starts_with?(route_path, &1))
   end
 
   defp is_authenticated_route?(route_path) do
-    authenticated_route_prefixes() |> Enum.any?(&String.starts_with?(route_path, &1))
+    Enum.any?(authenticated_route_prefixes(), &String.starts_with?(route_path, &1))
   end
 
   defp public_route_prefixes do
@@ -271,6 +273,7 @@ defmodule PrismaticWeb.Navigation.RouteGate do
     case user do
       %{permissions: user_permissions} when is_list(user_permissions) ->
         Enum.all?(required_permissions, &(&1 in user_permissions))
+
       _ ->
         false
     end
@@ -283,8 +286,11 @@ defmodule PrismaticWeb.Navigation.RouteGate do
         Map.put(section_config, :links, filtered_links)
 
       %{dropdowns: dropdowns} = section_config ->
-        filtered_dropdowns = Enum.map(dropdowns, &filter_navigation_dropdown(user, &1, opts))
-        |> Enum.reject(&empty_dropdown?/1)
+        filtered_dropdowns =
+          dropdowns
+          |> Enum.map(&filter_navigation_dropdown(user, &1, opts))
+          |> Enum.reject(&empty_dropdown?/1)
+
         Map.put(section_config, :dropdowns, filtered_dropdowns)
 
       other ->
@@ -307,7 +313,8 @@ defmodule PrismaticWeb.Navigation.RouteGate do
     case link do
       %{href: href} -> can_access?(user, href, opts)
       %{"href" => href} -> can_access?(user, href, opts)
-      _ -> true  # If no href, assume it's accessible
+      # If no href, assume it's accessible
+      _ -> true
     end
   end
 

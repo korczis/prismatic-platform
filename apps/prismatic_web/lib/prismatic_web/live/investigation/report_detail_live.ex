@@ -281,11 +281,11 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
             Executive Summary
           </h2>
 
-          <div class="prose prose-invert max-w-none">
+          <.prose_content>
             <p class="text-gray-300">
               {Map.get(@report, :summary, "No summary available")}
             </p>
-          </div>
+          </.prose_content>
 
           <% confidence = get_confidence_score(@report) %>
           <%= if confidence do %>
@@ -502,7 +502,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
 
             <div class="space-y-3">
               <%= for rec <- recommendations do %>
-                <div class="bg-blue-50 bg-blue-500/10/20 border-l-4 border-blue-400 p-4">
+                <div class="bg-blue-50 bg-blue-500/20 border-l-4 border-blue-400 p-4">
                   <div class="flex items-start">
                     <div class="flex-shrink-0">
                       <svg class="h-5 w-5 text-blue-400" fill="currentColor" viewBox="0 0 20 20">

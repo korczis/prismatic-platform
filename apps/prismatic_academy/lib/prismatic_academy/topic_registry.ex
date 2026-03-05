@@ -116,7 +116,8 @@ defmodule PrismaticAcademy.TopicRegistry do
   @doc """
   Get related topics based on interconnections.
   """
-  @spec get_related_topics(String.t(), pos_integer()) :: {:ok, [{module(), map()}]} | {:error, :not_found}
+  @spec get_related_topics(String.t(), pos_integer()) ::
+          {:ok, [{module(), map()}]} | {:error, :not_found}
   def get_related_topics(slug, limit \\ 5) when is_binary(slug) do
     GenServer.call(__MODULE__, {:get_related_topics, slug, limit})
   end

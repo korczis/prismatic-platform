@@ -14,6 +14,8 @@ defmodule PrismaticWeb.GlossaryChartRegressionTest do
 
   use PrismaticWeb.ConnCase
 
+  alias PrismaticWeb.Security.ContentSecurityPolicy
+
   describe "glossary chart data structures" do
     test "generates valid Chart.js usage trends JSON" do
       analytics_data = %{
@@ -90,7 +92,7 @@ defmodule PrismaticWeb.GlossaryChartRegressionTest do
     test "CSP header contains required directives for Chart.js and D3.js" do
       conn = get(build_conn(), "/")
 
-      csp_header = get_resp_header(conn, "content-security-policy") |> List.first()
+      csp_header = conn |> get_resp_header("content-security-policy") |> List.first()
 
       # Verify CSP contains required directives
       assert csp_header =~ "default-src"
@@ -117,7 +119,7 @@ defmodule PrismaticWeb.GlossaryChartRegressionTest do
     test "CSP header is single-line format" do
       conn = get(build_conn(), "/")
 
-      csp_header = get_resp_header(conn, "content-security-policy") |> List.first()
+      csp_header = conn |> get_resp_header("content-security-policy") |> List.first()
 
       assert is_binary(csp_header)
       refute String.contains?(csp_header, "\n")
@@ -130,7 +132,7 @@ defmodule PrismaticWeb.GlossaryChartRegressionTest do
 
   describe "CSP manager dynamic configuration" do
     test "CSP manager returns valid configuration" do
-      config = PrismaticWeb.Security.ContentSecurityPolicy.get_current_config()
+      config = ContentSecurityPolicy.get_current_config()
 
       assert is_map(config)
       assert is_list(config.allowed_domains)
@@ -141,7 +143,7 @@ defmodule PrismaticWeb.GlossaryChartRegressionTest do
     end
 
     test "CSP manager generates valid header string" do
-      header = PrismaticWeb.Security.ContentSecurityPolicy.generate_csp_header()
+      header = ContentSecurityPolicy.generate_csp_header()
 
       assert is_binary(header)
       assert header =~ "default-src"
@@ -160,7 +162,7 @@ defmodule PrismaticWeb.GlossaryChartRegressionTest do
     end
 
     test "CSP manager health check returns healthy status" do
-      health = PrismaticWeb.Security.ContentSecurityPolicy.health_check()
+      health = ContentSecurityPolicy.health_check()
 
       assert health.status == :healthy
       assert health.domain_count > 0

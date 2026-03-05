@@ -411,9 +411,9 @@ defmodule PrismaticWeb.AutohealDashboardLive do
             <div class={[
               "p-3 rounded-lg text-sm",
               case event.level do
-                :success -> "bg-green-50 bg-green-500/10/20 text-green-300"
-                :error -> "bg-red-50 bg-red-500/10/20 text-red-300"
-                :warning -> "bg-yellow-50 bg-yellow-500/10/20 text-yellow-300"
+                :success -> "bg-green-50 bg-green-500/20 text-green-300"
+                :error -> "bg-red-50 bg-red-500/20 text-red-300"
+                :warning -> "bg-yellow-50 bg-yellow-500/20 text-yellow-300"
                 _ -> "bg-white/[0.03] text-gray-300"
               end
             ]}>
@@ -446,7 +446,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
             phx-click="run_scan"
             phx-value-scope="all"
             disabled={@healing_running}
-            class="p-4 bg-indigo-50 bg-indigo-500/10/20 rounded-lg text-center hover:bg-indigo-100 hover:bg-indigo-900/30 disabled:opacity-50"
+            class="p-4 bg-indigo-50 bg-indigo-500/20 rounded-lg text-center hover:bg-indigo-100 hover:bg-indigo-900/30 disabled:opacity-50"
           >
             <span class="text-2xl">🔄</span>
             <p class="mt-2 text-sm font-medium text-indigo-300">All</p>
@@ -456,7 +456,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
             phx-click="run_scan"
             phx-value-scope="compilation"
             disabled={@healing_running}
-            class="p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg text-center hover:bg-blue-100 hover:bg-blue-900/30 disabled:opacity-50"
+            class="p-4 bg-blue-50 bg-blue-500/20 rounded-lg text-center hover:bg-blue-100 hover:bg-blue-900/30 disabled:opacity-50"
           >
             <span class="text-2xl">🔨</span>
             <p class="mt-2 text-sm font-medium text-blue-300">Compilation</p>
@@ -466,7 +466,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
             phx-click="run_scan"
             phx-value-scope="tests"
             disabled={@healing_running}
-            class="p-4 bg-green-50 bg-green-500/10/20 rounded-lg text-center hover:bg-green-100 hover:bg-green-900/30 disabled:opacity-50"
+            class="p-4 bg-green-50 bg-green-500/20 rounded-lg text-center hover:bg-green-100 hover:bg-green-900/30 disabled:opacity-50"
           >
             <span class="text-2xl">🧪</span>
             <p class="mt-2 text-sm font-medium text-green-300">Tests</p>
@@ -476,7 +476,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
             phx-click="run_scan"
             phx-value-scope="quality"
             disabled={@healing_running}
-            class="p-4 bg-yellow-50 bg-yellow-500/10/20 rounded-lg text-center hover:bg-yellow-100 hover:bg-yellow-900/30 disabled:opacity-50"
+            class="p-4 bg-yellow-50 bg-yellow-500/20 rounded-lg text-center hover:bg-yellow-100 hover:bg-yellow-900/30 disabled:opacity-50"
           >
             <span class="text-2xl">✅</span>
             <p class="mt-2 text-sm font-medium text-yellow-300">Quality</p>
@@ -486,7 +486,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
             phx-click="run_scan"
             phx-value-scope="network"
             disabled={@healing_running}
-            class="p-4 bg-purple-50 bg-purple-500/10/20 rounded-lg text-center hover:bg-purple-100 hover:bg-purple-900/30 disabled:opacity-50"
+            class="p-4 bg-purple-50 bg-purple-500/20 rounded-lg text-center hover:bg-purple-100 hover:bg-purple-900/30 disabled:opacity-50"
           >
             <span class="text-2xl">🍄</span>
             <p class="mt-2 text-sm font-medium text-purple-300">Network</p>
@@ -530,7 +530,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
               phx-value-level="reactive"
               phx-value-scope="all"
               disabled={@healing_running}
-              class="p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg text-center hover:bg-blue-100 hover:bg-blue-900/30 disabled:opacity-50 border-2 border-transparent hover:border-blue-500"
+              class="p-4 bg-blue-50 bg-blue-500/20 rounded-lg text-center hover:bg-blue-100 hover:bg-blue-900/30 disabled:opacity-50 border-2 border-transparent hover:border-blue-500"
             >
               <span class="text-2xl">⚡</span>
               <p class="mt-2 text-sm font-bold text-blue-300">L1: Reactive</p>
@@ -542,7 +542,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
               phx-value-level="predictive"
               phx-value-scope="all"
               disabled={@healing_running}
-              class="p-4 bg-green-50 bg-green-500/10/20 rounded-lg text-center hover:bg-green-100 hover:bg-green-900/30 disabled:opacity-50 border-2 border-transparent hover:border-green-500"
+              class="p-4 bg-green-50 bg-green-500/20 rounded-lg text-center hover:bg-green-100 hover:bg-green-900/30 disabled:opacity-50 border-2 border-transparent hover:border-green-500"
             >
               <span class="text-2xl">🔮</span>
               <p class="mt-2 text-sm font-bold text-green-300">L2: Predictive</p>
@@ -554,7 +554,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
               phx-value-level="preventive"
               phx-value-scope="all"
               disabled={@healing_running}
-              class="p-4 bg-yellow-50 bg-yellow-500/10/20 rounded-lg text-center hover:bg-yellow-100 hover:bg-yellow-900/30 disabled:opacity-50 border-2 border-transparent hover:border-yellow-500"
+              class="p-4 bg-yellow-50 bg-yellow-500/20 rounded-lg text-center hover:bg-yellow-100 hover:bg-yellow-900/30 disabled:opacity-50 border-2 border-transparent hover:border-yellow-500"
             >
               <span class="text-2xl">🛡️</span>
               <p class="mt-2 text-sm font-bold text-yellow-300">L3: Preventive</p>
@@ -566,7 +566,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
               phx-value-level="evolutionary"
               phx-value-scope="all"
               disabled={@healing_running}
-              class="p-4 bg-purple-50 bg-purple-500/10/20 rounded-lg text-center hover:bg-purple-100 hover:bg-purple-900/30 disabled:opacity-50 border-2 border-transparent hover:border-purple-500"
+              class="p-4 bg-purple-50 bg-purple-500/20 rounded-lg text-center hover:bg-purple-100 hover:bg-purple-900/30 disabled:opacity-50 border-2 border-transparent hover:border-purple-500"
             >
               <span class="text-2xl">🧬</span>
               <p class="mt-2 text-sm font-bold text-purple-300">L4: Evolutionary</p>
@@ -578,7 +578,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
               phx-value-level="autonomous"
               phx-value-scope="all"
               disabled={@healing_running}
-              class="p-4 bg-indigo-50 bg-indigo-500/10/20 rounded-lg text-center hover:bg-indigo-100 hover:bg-indigo-900/30 disabled:opacity-50 border-2 border-transparent hover:border-indigo-500"
+              class="p-4 bg-indigo-50 bg-indigo-500/20 rounded-lg text-center hover:bg-indigo-100 hover:bg-indigo-900/30 disabled:opacity-50 border-2 border-transparent hover:border-indigo-500"
             >
               <span class="text-2xl">🤖</span>
               <p class="mt-2 text-sm font-bold text-indigo-300">L5: Autonomous</p>
@@ -632,7 +632,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
         </p>
 
         <div class="space-y-4">
-          <div class="flex items-center justify-between p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg">
+          <div class="flex items-center justify-between p-4 bg-blue-50 bg-blue-500/20 rounded-lg">
             <div class="flex items-center">
               <span class="text-2xl mr-4">⚡</span>
               <div>
@@ -643,7 +643,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
             <span class="text-blue-300 font-bold">Basic</span>
           </div>
 
-          <div class="flex items-center justify-between p-4 bg-green-50 bg-green-500/10/20 rounded-lg">
+          <div class="flex items-center justify-between p-4 bg-green-50 bg-green-500/20 rounded-lg">
             <div class="flex items-center">
               <span class="text-2xl mr-4">🔮</span>
               <div>
@@ -654,7 +654,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
             <span class="text-green-300 font-bold">Advanced</span>
           </div>
 
-          <div class="flex items-center justify-between p-4 bg-yellow-50 bg-yellow-500/10/20 rounded-lg">
+          <div class="flex items-center justify-between p-4 bg-yellow-50 bg-yellow-500/20 rounded-lg">
             <div class="flex items-center">
               <span class="text-2xl mr-4">🛡️</span>
               <div>
@@ -665,7 +665,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
             <span class="text-yellow-300 font-bold">Proactive</span>
           </div>
 
-          <div class="flex items-center justify-between p-4 bg-purple-50 bg-purple-500/10/20 rounded-lg">
+          <div class="flex items-center justify-between p-4 bg-purple-50 bg-purple-500/20 rounded-lg">
             <div class="flex items-center">
               <span class="text-2xl mr-4">🧬</span>
               <div>
@@ -676,7 +676,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
             <span class="text-purple-300 font-bold">Adaptive</span>
           </div>
 
-          <div class="flex items-center justify-between p-4 bg-indigo-50 bg-indigo-500/10/20 rounded-lg">
+          <div class="flex items-center justify-between p-4 bg-indigo-50 bg-indigo-500/20 rounded-lg">
             <div class="flex items-center">
               <span class="text-2xl mr-4">🤖</span>
               <div>

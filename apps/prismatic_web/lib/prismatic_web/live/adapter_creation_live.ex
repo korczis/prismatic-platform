@@ -205,7 +205,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
           </p>
         </div>
         <div class="flex items-center space-x-2">
-          <span class="inline-flex items-center bg-indigo-500/10/50 text-indigo-300 text-xs font-medium px-3 py-1.5 rounded-full">
+          <span class="inline-flex items-center bg-indigo-500/50 text-indigo-300 text-xs font-medium px-3 py-1.5 rounded-full">
             Step {@current_step} of {@total_steps}
           </span>
         </div>
@@ -650,7 +650,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
                   "bg-indigo-600 border-indigo-600 text-white"
 
                 step == @current_step ->
-                  "bg-indigo-100 border-indigo-600 text-indigo-600 bg-indigo-500/10/50 text-indigo-300"
+                  "bg-indigo-100 border-indigo-600 text-indigo-600 bg-indigo-500/50 text-indigo-300"
 
                 true ->
                   "bg-white/5 border-white/10 text-gray-400 bg-white/5 border-white/5"
@@ -714,7 +714,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
     ~H"""
     <div class="space-y-6">
       <div class="text-center mb-8">
-        <div class="mx-auto w-16 h-16 bg-indigo-500/10/50 rounded-full flex items-center justify-center mb-4">
+        <div class="mx-auto w-16 h-16 bg-indigo-500/50 rounded-full flex items-center justify-center mb-4">
           <svg
             class="w-8 h-8 text-indigo-400"
             fill="none"
@@ -737,7 +737,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
       
     <!-- General Error Display -->
       <%= if error = Map.get(@form_errors, :general) do %>
-        <div class="bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg p-4">
+        <div class="bg-red-50 bg-red-500/20 border border-red-500/20 rounded-lg p-4">
           <div class="flex items-center">
             <svg class="w-5 h-5 text-red-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
               <path
@@ -819,7 +819,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
       </div>
       
     <!-- Best Practices Info Box -->
-      <div class="bg-blue-50 bg-blue-500/10/20 border border-blue-500/20 rounded-lg p-4">
+      <div class="bg-blue-50 bg-blue-500/20 border border-blue-500/20 rounded-lg p-4">
         <div class="flex items-start">
           <svg
             class="w-5 h-5 text-blue-400 mt-0.5 mr-3 flex-shrink-0"
@@ -855,7 +855,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
     ~H"""
     <div class="space-y-6">
       <div class="text-center mb-8">
-        <div class="mx-auto w-16 h-16 bg-indigo-500/10/50 rounded-full flex items-center justify-center mb-4">
+        <div class="mx-auto w-16 h-16 bg-indigo-500/50 rounded-full flex items-center justify-center mb-4">
           <svg
             class="w-8 h-8 text-indigo-400"
             fill="none"
@@ -883,7 +883,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             class={[
               "relative p-4 border-2 rounded-lg cursor-pointer transition-all duration-200 hover:border-indigo-300 hover:border-indigo-600",
               if(@form_data.type == type,
-                do: "border-indigo-500 border-indigo-400 bg-indigo-50 bg-indigo-500/10/20",
+                do: "border-indigo-500 border-indigo-400 bg-indigo-50 bg-indigo-500/20",
                 else: "border-white/5 hover:bg-white/5"
               )
             ]}
@@ -964,7 +964,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
       </div>
 
       <%= if error = Map.get(@form_errors, :type) do %>
-        <div class="bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg p-4">
+        <div class="bg-red-50 bg-red-500/20 border border-red-500/20 rounded-lg p-4">
           <div class="flex items-center">
             <svg class="w-5 h-5 text-red-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
               <path
@@ -1047,7 +1047,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
     ~H"""
     <div class="space-y-6">
       <div class="text-center mb-8">
-        <div class="mx-auto w-16 h-16 bg-indigo-500/10/50 rounded-full flex items-center justify-center mb-4">
+        <div class="mx-auto w-16 h-16 bg-indigo-500/50 rounded-full flex items-center justify-center mb-4">
           <svg
             class="w-8 h-8 text-indigo-400"
             fill="none"
@@ -1144,8 +1144,8 @@ defmodule PrismaticWeb.AdapterCreationLive do
             <div class={[
               "p-4 rounded-lg border-l-4",
               case @connection_test_result do
-                {:success, _} -> "bg-green-50 bg-green-500/10/20 border-green-400"
-                {:error, _} -> "bg-red-50 bg-red-500/10/20 border-red-400"
+                {:success, _} -> "bg-green-50 bg-green-500/20 border-green-400"
+                {:error, _} -> "bg-red-50 bg-red-500/20 border-red-400"
               end
             ]}>
               <div class="flex items-center">
@@ -1896,7 +1896,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
       </div>
       
     <!-- Warning Box -->
-      <div class="bg-yellow-50 bg-yellow-500/10/20 border border-yellow-500/20 rounded-lg p-4">
+      <div class="bg-yellow-50 bg-yellow-500/20 border border-yellow-500/20 rounded-lg p-4">
         <div class="flex items-start">
           <svg
             class="w-5 h-5 text-yellow-400 mt-0.5 mr-3 flex-shrink-0"
@@ -1930,7 +1930,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
     ~H"""
     <div class="space-y-6">
       <div class="text-center mb-8">
-        <div class="mx-auto w-16 h-16 bg-indigo-500/10/50 rounded-full flex items-center justify-center mb-4">
+        <div class="mx-auto w-16 h-16 bg-indigo-500/50 rounded-full flex items-center justify-center mb-4">
           <svg
             class="w-8 h-8 text-indigo-400"
             fill="none"
@@ -1976,7 +1976,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             <div>
               <dt class="text-sm font-medium text-gray-400">Type</dt>
               <dd class="text-sm text-white">
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 bg-indigo-500/10/50 text-indigo-300">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 bg-indigo-500/50 text-indigo-300">
                   {String.capitalize(@form_data.type)}
                 </span>
               </dd>
@@ -2032,7 +2032,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
       
     <!-- General Error Display -->
       <%= if error = Map.get(@form_errors, :general) do %>
-        <div class="bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg p-4">
+        <div class="bg-red-50 bg-red-500/20 border border-red-500/20 rounded-lg p-4">
           <div class="flex items-center">
             <svg class="w-5 h-5 text-red-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
               <path
@@ -2047,7 +2047,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
       <% end %>
       
     <!-- Final Warning/Info -->
-      <div class="bg-blue-50 bg-blue-500/10/20 border border-blue-500/20 rounded-lg p-4">
+      <div class="bg-blue-50 bg-blue-500/20 border border-blue-500/20 rounded-lg p-4">
         <div class="flex items-start">
           <svg
             class="w-5 h-5 text-blue-400 mt-0.5 mr-3 flex-shrink-0"
@@ -2080,7 +2080,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
   defp confirmation_view(assigns) do
     ~H"""
     <div class="text-center py-12">
-      <div class="mx-auto w-20 h-20 bg-green-500/10/50 rounded-full flex items-center justify-center mb-6">
+      <div class="mx-auto w-20 h-20 bg-green-500/50 rounded-full flex items-center justify-center mb-6">
         <svg
           class="w-10 h-10 text-green-400"
           fill="none"
@@ -2102,7 +2102,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         Your new storage adapter has been configured and is ready to use.
       </p>
 
-      <div class="inline-flex items-center px-4 py-2 bg-green-500/10/50 text-green-800 text-green-300 text-sm font-medium rounded-lg">
+      <div class="inline-flex items-center px-4 py-2 bg-green-500/50 text-green-800 text-green-300 text-sm font-medium rounded-lg">
         <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
           <path
             fill-rule="evenodd"

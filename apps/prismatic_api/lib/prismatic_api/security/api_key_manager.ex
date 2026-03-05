@@ -46,7 +46,8 @@ defmodule PrismaticApi.Security.ApiKeyManager do
         }
 
   @ets_table :api_key_cache
-  @cache_ttl 300_000  # 5 minutes
+  # 5 minutes
+  @cache_ttl 300_000
 
   # Client API
 
@@ -128,7 +129,8 @@ defmodule PrismaticApi.Security.ApiKeyManager do
   @doc """
   Rotates an API key, generating a new key while keeping the old one valid for a grace period.
   """
-  @spec rotate_key(String.t(), pos_integer()) :: {:ok, %{key: String.t(), id: String.t()}} | {:error, term()}
+  @spec rotate_key(String.t(), pos_integer()) ::
+          {:ok, %{key: String.t(), id: String.t()}} | {:error, term()}
   def rotate_key(current_key, grace_period_seconds \\ 86400) do
     GenServer.call(__MODULE__, {:rotate_key, current_key, grace_period_seconds})
   end
@@ -282,20 +284,21 @@ defmodule PrismaticApi.Security.ApiKeyManager do
     api_key = "#{key_prefix}_#{random_part}"
 
     # Prepare database record
-    changeset = ApiKey.changeset(%ApiKey{}, %{
-      id: Ecto.UUID.generate(),
-      key_hash: hash_key(api_key),
-      user_id: params[:user_id],
-      scopes: params[:scopes] || [:read],
-      tier: Atom.to_string(params[:tier] || :free),
-      expires_at: params[:expires_at],
-      domain_restrictions: params[:domain_restrictions],
-      description: params[:description],
-      rate_limits: params[:rate_limits] || default_rate_limits(params[:tier] || :free),
-      created_at: DateTime.utc_now(),
-      last_used_at: nil,
-      usage_count: 0
-    })
+    changeset =
+      ApiKey.changeset(%ApiKey{}, %{
+        id: Ecto.UUID.generate(),
+        key_hash: hash_key(api_key),
+        user_id: params[:user_id],
+        scopes: params[:scopes] || [:read],
+        tier: Atom.to_string(params[:tier] || :free),
+        expires_at: params[:expires_at],
+        domain_restrictions: params[:domain_restrictions],
+        description: params[:description],
+        rate_limits: params[:rate_limits] || default_rate_limits(params[:tier] || :free),
+        created_at: DateTime.utc_now(),
+        last_used_at: nil,
+        usage_count: 0
+      })
 
     case Repo.insert(changeset) do
       {:ok, record} ->
@@ -318,7 +321,6 @@ defmodule PrismaticApi.Security.ApiKeyManager do
   defp do_rotate_key(current_key, grace_period) do
     with {:ok, _current_info} <- get_key_info(current_key),
          {:ok, current_record} <- get_key_record_by_hash(hash_key(current_key)) do
-
       # Generate new key with same permissions
       new_key_params = %{
         user_id: current_record.user_id,
@@ -334,9 +336,7 @@ defmodule PrismaticApi.Security.ApiKeyManager do
           # Mark old key as expiring after grace period
           expires_at = DateTime.add(DateTime.utc_now(), grace_period, :second)
 
-          Repo.update!(
-            Ecto.Changeset.change(current_record, %{expires_at: expires_at})
-          )
+          Repo.update!(Ecto.Changeset.change(current_record, %{expires_at: expires_at}))
 
           # Clear cache for old key
           :ets.delete(@ets_table, current_key)
@@ -356,9 +356,7 @@ defmodule PrismaticApi.Security.ApiKeyManager do
 
     case get_key_record_by_hash(key_hash) do
       {:ok, record} ->
-        Repo.update!(
-          Ecto.Changeset.change(record, %{revoked_at: DateTime.utc_now()})
-        )
+        Repo.update!(Ecto.Changeset.change(record, %{revoked_at: DateTime.utc_now()}))
 
         # Remove from cache
         :ets.delete(@ets_table, key)
@@ -376,13 +374,15 @@ defmodule PrismaticApi.Security.ApiKeyManager do
     import Ecto.Query
 
     query =
-      from k in ApiKey,
-      where: k.user_id == ^user_id and is_nil(k.revoked_at),
-      order_by: [desc: k.created_at]
+      from(k in ApiKey,
+        where: k.user_id == ^user_id and is_nil(k.revoked_at),
+        order_by: [desc: k.created_at]
+      )
 
     query =
       if opts[:include_revoked] do
-        from k in query, where: true  # Remove revoked filter
+        # Remove revoked filter
+        from(k in query, where: true)
       else
         query
       end
@@ -441,7 +441,8 @@ defmodule PrismaticApi.Security.ApiKeyManager do
         )
 
       {:error, :not_found} ->
-        :ok  # Key might have been revoked
+        # Key might have been revoked
+        :ok
     end
   end
 
@@ -459,7 +460,8 @@ defmodule PrismaticApi.Security.ApiKeyManager do
 
   defp check_domain_restrictions(%{domain_restrictions: []}, _domain), do: :ok
 
-  defp check_domain_restrictions(%{domain_restrictions: restrictions}, nil) when restrictions != [] do
+  defp check_domain_restrictions(%{domain_restrictions: restrictions}, nil)
+       when restrictions != [] do
     {:error, :domain_required}
   end
 
@@ -490,7 +492,9 @@ defmodule PrismaticApi.Security.ApiKeyManager do
 
   defp default_rate_limits(:free), do: %{requests_per_minute: 60, requests_per_hour: 1000}
   defp default_rate_limits(:pro), do: %{requests_per_minute: 600, requests_per_hour: 10_000}
-  defp default_rate_limits(:enterprise), do: %{requests_per_minute: 6000, requests_per_hour: 100_000}
+
+  defp default_rate_limits(:enterprise),
+    do: %{requests_per_minute: 6000, requests_per_hour: 100_000}
 
   defp get_key_record_by_hash(key_hash) do
     case Repo.get_by(ApiKey, key_hash: key_hash) do
@@ -531,6 +535,7 @@ defmodule PrismaticApi.Security.ApiKeyManager do
         if now - cached_at > @cache_ttl do
           :ets.delete(@ets_table, key)
         end
+
         nil
       end,
       nil,

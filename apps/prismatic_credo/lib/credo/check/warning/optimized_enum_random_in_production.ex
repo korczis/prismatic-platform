@@ -23,10 +23,12 @@ defmodule Credo.Check.Warning.OptimizedEnumRandomInProduction do
 
   alias Credo.Check.Params
 
-  @explanation [check: """
-  Optimized detection of Enum.random/1 which introduces non-determinism.
-  See original EnumRandomInProduction for full documentation.
-  """]
+  @explanation [
+    check: """
+    Optimized detection of Enum.random/1 which introduces non-determinism.
+    See original EnumRandomInProduction for full documentation.
+    """
+  ]
 
   @default_params [
     exclude_test_files: true,
@@ -82,7 +84,8 @@ defmodule Credo.Check.Warning.OptimizedEnumRandomInProduction do
       Enum.map(violations, fn violation ->
         format_issue(
           issue_meta,
-          message: "Enum.random introduces non-determinism. Use hash-based selection or seeded generators.",
+          message:
+            "Enum.random introduces non-determinism. Use hash-based selection or seeded generators.",
           trigger: "Enum.random",
           line_no: violation.line,
           severity: :high

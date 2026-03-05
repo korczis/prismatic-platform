@@ -63,7 +63,8 @@ defmodule Prismatic.Audit.CommandExecutionRouter do
       })
       CommandExecutionRouter.execute(context, fn -> AIAD.orchestrate(params) end)
   """
-  @spec execute(ExecutionContext.t(), function() | {module(), atom(), list()}, keyword()) :: execution_result()
+  @spec execute(ExecutionContext.t(), function() | {module(), atom(), list()}, keyword()) ::
+          execution_result()
   def execute(context, handler, opts \\ []) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -88,7 +89,8 @@ defmodule Prismatic.Audit.CommandExecutionRouter do
 
   Returns immediately with execution_id, execution continues in background.
   """
-  @spec execute_async(ExecutionContext.t(), function() | {module(), atom(), list()}, keyword()) :: {:ok, String.t()}
+  @spec execute_async(ExecutionContext.t(), function() | {module(), atom(), list()}, keyword()) ::
+          {:ok, String.t()}
   def execute_async(context, handler, opts \\ []) do
     execution_id = context.execution_id
 
@@ -99,7 +101,10 @@ defmodule Prismatic.Audit.CommandExecutionRouter do
           {:ok, result}
 
         {:error, reason} ->
-          Logger.error("[CER] Async execution failed: #{execution_id}, reason: #{inspect(reason)}")
+          Logger.error(
+            "[CER] Async execution failed: #{execution_id}, reason: #{inspect(reason)}"
+          )
+
           {:error, reason}
       end
     end)
@@ -178,10 +183,11 @@ defmodule Prismatic.Audit.CommandExecutionRouter do
   """
   @spec execute_mix_task(String.t(), list(), keyword()) :: execution_result()
   def execute_mix_task(task_name, args \\ [], opts \\ []) do
-    context = ExecutionContext.new(:mix_task, "mix #{task_name}", %{
-      params: %{args: args},
-      metadata: %{task_module: "Mix.Tasks.#{Macro.camelize(task_name)}"}
-    })
+    context =
+      ExecutionContext.new(:mix_task, "mix #{task_name}", %{
+        params: %{args: args},
+        metadata: %{task_module: "Mix.Tasks.#{Macro.camelize(task_name)}"}
+      })
 
     handler = fn ->
       Mix.Task.run(task_name, args)
@@ -195,15 +201,16 @@ defmodule Prismatic.Audit.CommandExecutionRouter do
   """
   @spec execute_api_call(String.t(), map(), keyword()) :: execution_result()
   def execute_api_call(endpoint, request_data, opts \\ []) do
-    context = ExecutionContext.new(:rest_api, endpoint, %{
-      user_id: Map.get(request_data, :user_id),
-      session_id: Map.get(request_data, :session_id),
-      params: Map.get(request_data, :params, %{}),
-      metadata: %{
-        method: Map.get(request_data, :method, "GET"),
-        ip_address: Map.get(request_data, :ip_address)
-      }
-    })
+    context =
+      ExecutionContext.new(:rest_api, endpoint, %{
+        user_id: Map.get(request_data, :user_id),
+        session_id: Map.get(request_data, :session_id),
+        params: Map.get(request_data, :params, %{}),
+        metadata: %{
+          method: Map.get(request_data, :method, "GET"),
+          ip_address: Map.get(request_data, :ip_address)
+        }
+      })
 
     # Extract handler from opts or default
     handler = Keyword.get(opts, :handler) || fn -> {:ok, "api_call_executed"} end
@@ -216,16 +223,17 @@ defmodule Prismatic.Audit.CommandExecutionRouter do
   """
   @spec execute_aiad_command(String.t(), map(), keyword()) :: execution_result()
   def execute_aiad_command(command_name, command_data, opts \\ []) do
-    context = ExecutionContext.new(:aiad, command_name, %{
-      user_id: Map.get(command_data, :user_id),
-      session_id: Map.get(command_data, :session_id),
-      params: Map.get(command_data, :params, %{}),
-      metadata: %{
-        gitlab_issue_id: Map.get(command_data, :gitlab_issue_id),
-        complexity: Map.get(command_data, :complexity),
-        estimated_duration: Map.get(command_data, :estimated_duration)
-      }
-    })
+    context =
+      ExecutionContext.new(:aiad, command_name, %{
+        user_id: Map.get(command_data, :user_id),
+        session_id: Map.get(command_data, :session_id),
+        params: Map.get(command_data, :params, %{}),
+        metadata: %{
+          gitlab_issue_id: Map.get(command_data, :gitlab_issue_id),
+          complexity: Map.get(command_data, :complexity),
+          estimated_duration: Map.get(command_data, :estimated_duration)
+        }
+      })
 
     # AIAD commands need special handling for GitLab integration
     opts = Keyword.put(opts, :compliance_frameworks, [:gitlab_integration])
@@ -240,15 +248,16 @@ defmodule Prismatic.Audit.CommandExecutionRouter do
   """
   @spec execute_liveview_action(String.t(), map(), keyword()) :: execution_result()
   def execute_liveview_action(action_name, action_data, opts \\ []) do
-    context = ExecutionContext.new(:liveview, action_name, %{
-      user_id: Map.get(action_data, :user_id),
-      session_id: Map.get(action_data, :session_id),
-      params: Map.get(action_data, :params, %{}),
-      metadata: %{
-        live_view_module: Map.get(action_data, :live_view_module),
-        socket_id: Map.get(action_data, :socket_id)
-      }
-    })
+    context =
+      ExecutionContext.new(:liveview, action_name, %{
+        user_id: Map.get(action_data, :user_id),
+        session_id: Map.get(action_data, :session_id),
+        params: Map.get(action_data, :params, %{}),
+        metadata: %{
+          live_view_module: Map.get(action_data, :live_view_module),
+          socket_id: Map.get(action_data, :socket_id)
+        }
+      })
 
     handler = Keyword.get(opts, :handler) || fn -> {:ok, "liveview_action_executed"} end
 
@@ -341,7 +350,6 @@ defmodule Prismatic.Audit.CommandExecutionRouter do
   end
 
   defp execute_with_monitoring(context, handler, _opts) do
-
     try do
       case handler do
         {module, function, args} ->
@@ -392,30 +400,33 @@ defmodule Prismatic.Audit.CommandExecutionRouter do
   end
 
   defp build_status_summary(records, status) do
-    start_record = Enum.find(records, & &1.phase == :start)
+    start_record = Enum.find(records, &(&1.phase == :start))
     latest_record = Enum.max_by(records, & &1.timestamp, DateTime)
 
-    duration = if start_record do
-      case status do
-        :completed ->
-          complete_record = Enum.find(records, & &1.phase == :complete)
-          if complete_record and complete_record.event_data do
-            complete_record.event_data["duration_ms"]
-          end
+    duration =
+      if start_record do
+        case status do
+          :completed ->
+            complete_record = Enum.find(records, &(&1.phase == :complete))
 
-        :failed ->
-          error_record = Enum.find(records, & &1.phase == :error)
-          if error_record and error_record.event_data do
-            error_record.event_data["duration_ms"]
-          end
+            if complete_record and complete_record.event_data do
+              complete_record.event_data["duration_ms"]
+            end
 
-        :running ->
-          DateTime.diff(DateTime.utc_now(), start_record.timestamp, :millisecond)
+          :failed ->
+            error_record = Enum.find(records, &(&1.phase == :error))
 
-        _ ->
-          nil
+            if error_record and error_record.event_data do
+              error_record.event_data["duration_ms"]
+            end
+
+          :running ->
+            DateTime.diff(DateTime.utc_now(), start_record.timestamp, :millisecond)
+
+          _ ->
+            nil
+        end
       end
-    end
 
     %{
       execution_id: start_record.execution_id,
@@ -432,24 +443,31 @@ defmodule Prismatic.Audit.CommandExecutionRouter do
 
   defp estimate_duration(%ExecutionContext{command: command, initiator: initiator}) do
     # Simple heuristic-based duration estimation
-    base_estimate = case initiator do
-      :mix_task -> 5_000      # Mix tasks typically 5s
-      :rest_api -> 1_000      # API calls typically 1s
-      :aiad -> 30_000         # AIAD commands typically 30s
-      :liveview -> 100        # LiveView actions typically 100ms
-      :mcp -> 2_000           # MCP operations typically 2s
-      _ -> 1_000
-    end
+    base_estimate =
+      case initiator do
+        # Mix tasks typically 5s
+        :mix_task -> 5_000
+        # API calls typically 1s
+        :rest_api -> 1_000
+        # AIAD commands typically 30s
+        :aiad -> 30_000
+        # LiveView actions typically 100ms
+        :liveview -> 100
+        # MCP operations typically 2s
+        :mcp -> 2_000
+        _ -> 1_000
+      end
 
     # Adjust based on command patterns
-    multiplier = cond do
-      String.contains?(command, "orchestrate") -> 5.0
-      String.contains?(command, "test") -> 3.0
-      String.contains?(command, "deploy") -> 4.0
-      String.contains?(command, "search") -> 0.5
-      String.contains?(command, "health") -> 0.1
-      true -> 1.0
-    end
+    multiplier =
+      cond do
+        String.contains?(command, "orchestrate") -> 5.0
+        String.contains?(command, "test") -> 3.0
+        String.contains?(command, "deploy") -> 4.0
+        String.contains?(command, "search") -> 0.5
+        String.contains?(command, "health") -> 0.1
+        true -> 1.0
+      end
 
     trunc(base_estimate * multiplier)
   end
@@ -457,12 +475,13 @@ defmodule Prismatic.Audit.CommandExecutionRouter do
   defp determine_complexity(%ExecutionContext{command: command, params: params}) do
     param_complexity = if map_size(params) > 10, do: 1, else: 0
 
-    command_complexity = cond do
-      String.contains?(command, ["orchestrate", "architect", "analyze"]) -> 3
-      String.contains?(command, ["deploy", "migrate", "refactor"]) -> 2
-      String.contains?(command, ["test", "search", "validate"]) -> 1
-      true -> 0
-    end
+    command_complexity =
+      cond do
+        String.contains?(command, ["orchestrate", "architect", "analyze"]) -> 3
+        String.contains?(command, ["deploy", "migrate", "refactor"]) -> 2
+        String.contains?(command, ["test", "search", "validate"]) -> 1
+        true -> 0
+      end
 
     total = param_complexity + command_complexity
 
@@ -487,7 +506,8 @@ defmodule Prismatic.Audit.CommandExecutionRouter do
   defp get_memory_usage do
     try do
       memory = :erlang.memory(:total)
-      memory / 1_048_576  # Convert to MB
+      # Convert to MB
+      memory / 1_048_576
     rescue
       _ -> nil
     end
@@ -495,7 +515,8 @@ defmodule Prismatic.Audit.CommandExecutionRouter do
 
   defp get_cpu_usage do
     try do
-      :cpu_sup.avg1() / 256 * 100  # Convert to percentage
+      # Convert to percentage
+      :cpu_sup.avg1() / 256 * 100
     rescue
       _ -> nil
     end

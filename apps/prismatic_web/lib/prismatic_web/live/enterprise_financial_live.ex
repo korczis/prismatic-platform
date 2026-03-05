@@ -412,7 +412,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
         <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
-              <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-500/10/20">
+              <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-500/20">
                 <.icon name="banknotes" class="w-6 h-6 text-green-400" />
               </div>
             </div>
@@ -431,7 +431,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
         <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
-              <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-500/10/20">
+              <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-500/20">
                 <.icon name="chart-bar" class="w-6 h-6 text-blue-400" />
               </div>
             </div>
@@ -450,7 +450,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
         <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
-              <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-indigo-500/10/20">
+              <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-indigo-500/20">
                 <.icon name="currency-dollar" class="w-6 h-6 text-indigo-400" />
               </div>
             </div>
@@ -469,7 +469,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
         <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
-              <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-yellow-500/10/20">
+              <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-yellow-500/20">
                 <.icon name="chart-pie" class="w-6 h-6 text-yellow-400" />
               </div>
             </div>
@@ -582,7 +582,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
                 class={[
                   "px-3 py-1 text-xs font-medium rounded-md",
                   if(@selected_timeframe == "monthly",
-                    do: "bg-blue-100 text-blue-800 bg-blue-500/10/20 text-blue-400",
+                    do: "bg-blue-100 text-blue-800 bg-blue-500/20 text-blue-400",
                     else: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
                   )
                 ]}
@@ -595,7 +595,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
                 class={[
                   "px-3 py-1 text-xs font-medium rounded-md",
                   if(@selected_timeframe == "quarterly",
-                    do: "bg-blue-100 text-blue-800 bg-blue-500/10/20 text-blue-400",
+                    do: "bg-blue-100 text-blue-800 bg-blue-500/20 text-blue-400",
                     else: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
                   )
                 ]}

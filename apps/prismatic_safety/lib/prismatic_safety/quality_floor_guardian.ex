@@ -75,22 +75,25 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
   use PrismaticCore.InvariantAnnotation
   require Logger
 
-  invariant :quality_floor_enforced,
+  invariant(:quality_floor_enforced,
     level: :L0,
     description:
       "Quality score must never drop below @quality_floor (95) without emergency block activation",
     verification: :test
+  )
 
-  invariant :emergency_block_file_sync,
+  invariant(:emergency_block_file_sync,
     level: :L1,
     description:
       "Emergency block state in GenServer must be synchronized with .quality_emergency_block file",
     verification: :test
+  )
 
-  invariant :quality_dna_persistence,
+  invariant(:quality_dna_persistence,
     level: :L2,
     description: "Quality DNA state persisted to disk on every score change",
     verification: :test
+  )
 
   # Quality thresholds
   # Never allow below this

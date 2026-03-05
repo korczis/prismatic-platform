@@ -14,7 +14,8 @@ defmodule PrismaticWeb.API.SecurityController do
 
   use PrismaticWeb, :controller
 
-  alias PrismaticWeb.Security.{ContentSecurityPolicy, DomainDetector}
+  alias PrismaticWeb.Security.ContentSecurityPolicy
+  alias PrismaticWeb.Security.DomainDetector
 
   @doc """
   GET /api/security/csp-config
@@ -43,8 +44,7 @@ defmodule PrismaticWeb.API.SecurityController do
   def update_csp_config(conn, %{"config" => config_params}) do
     # Convert string keys to atoms for ContentSecurityPolicy
     atomized_config =
-      config_params
-      |> Enum.reduce(%{}, fn
+      Enum.reduce(config_params, %{}, fn
         {"allowed_domains", v}, acc -> Map.put(acc, :allowed_domains, v)
         {"script_sources", v}, acc -> Map.put(acc, :script_sources, v)
         {"style_sources", v}, acc -> Map.put(acc, :style_sources, v)

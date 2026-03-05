@@ -325,7 +325,9 @@ defmodule Mix.Tasks.Benchmark do
     IO.puts("\e[1mBy Category:\e[0m")
 
     Enum.each(output.summary.by_category, fn {cat, stats} ->
-      IO.puts("  #{String.pad_trailing(to_string(cat), 15)} #{stats.count} tests, avg #{format_ops(stats.avg_ops_per_second)}")
+      IO.puts(
+        "  #{String.pad_trailing(to_string(cat), 15)} #{stats.count} tests, avg #{format_ops(stats.avg_ops_per_second)}"
+      )
     end)
 
     IO.puts("")

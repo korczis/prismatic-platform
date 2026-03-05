@@ -66,7 +66,7 @@ defmodule PrismaticWeb.Osint.PublicDemoLive do
                 </div>
               </div>
             </div>
-            <div class="bg-blue-50 bg-blue-500/10/20 px-8 py-4">
+            <div class="bg-blue-50 bg-blue-500/20 px-8 py-4">
               <div class="flex items-center justify-between">
                 <span class="text-sm font-semibold text-blue-400">Try Now →</span>
                 <span class="text-xs text-gray-400">Public Access</span>

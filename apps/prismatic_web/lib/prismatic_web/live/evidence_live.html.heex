@@ -79,9 +79,9 @@
       <div class={[
         "flex items-center p-4 rounded-lg border",
         case @chain_status.status do
-          :valid -> "bg-green-50 bg-green-500/10/20 border-green-500/20"
-          :invalid -> "bg-red-50 bg-red-500/10/20 border-red-500/20"
-          _ -> "bg-yellow-50 bg-yellow-500/10/20 border-yellow-500/20"
+          :valid -> "bg-green-50 bg-green-500/20 border-green-500/20"
+          :invalid -> "bg-red-50 bg-red-500/20 border-red-500/20"
+          _ -> "bg-yellow-50 bg-yellow-500/20 border-yellow-500/20"
         end
       ]}>
         <div class={[
@@ -439,7 +439,7 @@
                     <% end %>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800 bg-blue-500/10/20 text-blue-400">
+                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800 bg-blue-500/20 text-blue-400">
                       {entry.type}
                     </span>
                   </td>

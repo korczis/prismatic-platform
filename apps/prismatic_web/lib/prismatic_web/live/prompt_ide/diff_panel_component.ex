@@ -103,15 +103,15 @@ defmodule PrismaticWeb.PromptIde.DiffPanelComponent do
                   <div class="flex items-center space-x-3">
                     <%= case change.type do %>
                       <% :created -> %>
-                        <span class="px-2 py-0.5 text-xs font-semibold text-green-700 bg-green-500/10/30 text-green-300 rounded">
+                        <span class="px-2 py-0.5 text-xs font-semibold text-green-700 bg-green-500/30 text-green-300 rounded">
                           Created
                         </span>
                       <% :modified -> %>
-                        <span class="px-2 py-0.5 text-xs font-semibold text-yellow-700 bg-yellow-500/10/30 text-yellow-300 rounded">
+                        <span class="px-2 py-0.5 text-xs font-semibold text-yellow-700 bg-yellow-500/30 text-yellow-300 rounded">
                           Modified
                         </span>
                       <% :deleted -> %>
-                        <span class="px-2 py-0.5 text-xs font-semibold text-red-700 bg-red-500/10/30 text-red-300 rounded">
+                        <span class="px-2 py-0.5 text-xs font-semibold text-red-700 bg-red-500/30 text-red-300 rounded">
                           Deleted
                         </span>
                     <% end %>
@@ -162,7 +162,7 @@ defmodule PrismaticWeb.PromptIde.DiffPanelComponent do
                       <div class="grid grid-cols-2 divide-x divide-white/5">
                         <%!-- Before --%>
                         <div class="before-content">
-                          <div class="px-3 py-1 bg-red-50 bg-red-500/10/20 text-xs font-semibold text-red-300">
+                          <div class="px-3 py-1 bg-red-50 bg-red-500/20 text-xs font-semibold text-red-300">
                             Before
                           </div>
                           <pre class="p-3 text-xs font-mono text-gray-200 overflow-x-auto"><%= change.before || "" %></pre>
@@ -170,7 +170,7 @@ defmodule PrismaticWeb.PromptIde.DiffPanelComponent do
 
                         <%!-- After --%>
                         <div class="after-content">
-                          <div class="px-3 py-1 bg-green-50 bg-green-500/10/20 text-xs font-semibold text-green-300">
+                          <div class="px-3 py-1 bg-green-50 bg-green-500/20 text-xs font-semibold text-green-300">
                             After
                           </div>
                           <pre class="p-3 text-xs font-mono text-gray-200 overflow-x-auto"><%= change.after || "" %></pre>

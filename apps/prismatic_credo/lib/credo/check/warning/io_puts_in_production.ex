@@ -102,18 +102,21 @@ defmodule Credo.Check.Warning.IoPutsInProduction do
 
   defp should_check?(filename, exclude_test_files, exclude_mix_tasks, exclude_scripts) do
     # Skip test files if configured
-    is_test_file = String.ends_with?(filename, "_test.exs") or
-                   String.contains?(filename, "/test/")
+    is_test_file =
+      String.ends_with?(filename, "_test.exs") or
+        String.contains?(filename, "/test/")
 
     # Skip Mix tasks that legitimately use IO.puts for CLI output
-    is_mix_task = String.contains?(filename, "/mix/tasks/") or
-                  String.contains?(filename, "mix_tasks") or
-                  (String.contains?(filename, "/lib/mix/") and String.ends_with?(filename, ".ex"))
+    is_mix_task =
+      String.contains?(filename, "/mix/tasks/") or
+        String.contains?(filename, "mix_tasks") or
+        (String.contains?(filename, "/lib/mix/") and String.ends_with?(filename, ".ex"))
 
     # Skip scripts that are CLI applications
-    is_script = String.contains?(filename, "/scripts/") or
-                String.contains?(filename, "/script/") or
-                String.ends_with?(filename, ".exs") and not String.contains?(filename, "/test/")
+    is_script =
+      String.contains?(filename, "/scripts/") or
+        String.contains?(filename, "/script/") or
+        (String.ends_with?(filename, ".exs") and not String.contains?(filename, "/test/"))
 
     cond do
       exclude_test_files and is_test_file -> false
@@ -124,15 +127,21 @@ defmodule Credo.Check.Warning.IoPutsInProduction do
   end
 
   # Match IO.puts(message)
-  defp traverse({{:., meta, [{:__aliases__, _, [:IO]}, :puts]}, _, [_message]} = ast,
-                issues, issue_meta) do
+  defp traverse(
+         {{:., meta, [{:__aliases__, _, [:IO]}, :puts]}, _, [_message]} = ast,
+         issues,
+         issue_meta
+       ) do
     line_no = extract_line_number(meta)
     {ast, [issue_for(issue_meta, line_no, "IO.puts") | issues]}
   end
 
   # Match IO.puts(device, message)
-  defp traverse({{:., meta, [{:__aliases__, _, [:IO]}, :puts]}, _, [_device, _message]} = ast,
-                issues, issue_meta) do
+  defp traverse(
+         {{:., meta, [{:__aliases__, _, [:IO]}, :puts]}, _, [_device, _message]} = ast,
+         issues,
+         issue_meta
+       ) do
     line_no = extract_line_number(meta)
     {ast, [issue_for(issue_meta, line_no, "IO.puts") | issues]}
   end
@@ -152,7 +161,8 @@ defmodule Credo.Check.Warning.IoPutsInProduction do
   defp issue_for(issue_meta, line_no, trigger) do
     format_issue(
       issue_meta,
-      message: "#{trigger} is debugging output that should not remain in production. Use Logger or telemetry instead.",
+      message:
+        "#{trigger} is debugging output that should not remain in production. Use Logger or telemetry instead.",
       trigger: trigger,
       line_no: line_no,
       severity: :high

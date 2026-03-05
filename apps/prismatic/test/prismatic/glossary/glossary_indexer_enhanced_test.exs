@@ -375,6 +375,7 @@ defmodule Prismatic.Glossary.GlossaryIndexerEnhancedTest do
 
       # GenServer must still respond to synchronous calls after the message
       stats_after = GlossaryIndexer.get_stats()
+
       assert is_map(stats_after),
              "GenServer must respond to get_stats after :periodic_health_check handling"
 

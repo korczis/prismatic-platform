@@ -19,8 +19,8 @@ defmodule PrismaticWeb.GlossaryTermLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticWeb.Contexts.GlossaryContext
   alias Phoenix.LiveView.Socket
+  alias PrismaticWeb.Contexts.GlossaryContext
 
   @impl true
   @spec mount(map(), map(), Socket.t()) :: {:ok, Socket.t()}
@@ -76,10 +76,10 @@ defmodule PrismaticWeb.GlossaryTermLive do
     <% else %>
       <!-- SEO Head Tags -->
       <.live_title suffix=" - Prismatic Platform">
-        <%= @term.title %>
+        {@term.title}
       </.live_title>
-
-      <!-- Structured Data for SEO -->
+      
+    <!-- Structured Data for SEO -->
       <script type="application/ld+json">
         {
           "@context": "https://schema.org",
@@ -99,8 +99,8 @@ defmodule PrismaticWeb.GlossaryTermLive do
           }
         }
       </script>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="min-h-screen bg-gray-900 text-white" id="glossary-term-page" phx-hook="SocialSharing">
         <!-- Breadcrumb Navigation -->
         <nav class="bg-gray-800 border-b border-gray-700">
@@ -116,101 +116,99 @@ defmodule PrismaticWeb.GlossaryTermLive do
               <li>
                 <div class="flex items-center">
                   <.icon name="hero-chevron-right" class="w-5 h-5 text-gray-400" />
-                  <span class="ml-4 text-sm font-medium text-white"><%= @term.title %></span>
+                  <span class="ml-4 text-sm font-medium text-white">{@term.title}</span>
                 </div>
               </li>
             </ol>
           </div>
         </nav>
-
-        <!-- Hero Section -->
+        
+    <!-- Hero Section -->
         <div class="bg-gradient-to-br from-gray-900 via-gray-800 to-indigo-900">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
             <div class="text-center">
               <h1 class="text-4xl font-bold text-white sm:text-5xl md:text-6xl">
-                <%= @term.title %>
+                {@term.title}
               </h1>
 
               <div class="mt-6 flex flex-wrap justify-center gap-4">
                 <!-- Domain Badge -->
                 <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-indigo-100 text-indigo-800">
                   <.icon name="hero-tag" class="w-4 h-4 mr-2" />
-                  <%= @term.domain %>
+                  {@term.domain}
                 </span>
-
-                <!-- Complexity Badge -->
+                
+    <!-- Complexity Badge -->
                 <span class={[
                   "inline-flex items-center px-4 py-2 rounded-full text-sm font-medium",
                   complexity_badge_classes(@term.complexity)
                 ]}>
                   <.icon name="hero-academic-cap" class="w-4 h-4 mr-2" />
-                  <%= String.capitalize(@term.complexity) %>
+                  {String.capitalize(@term.complexity)}
                 </span>
-
-                <!-- Last Updated -->
+                
+    <!-- Last Updated -->
                 <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-gray-100 text-gray-800">
-                  <.icon name="hero-clock" class="w-4 h-4 mr-2" />
-                  Updated <%= format_date(@term.date_updated) %>
+                  <.icon name="hero-clock" class="w-4 h-4 mr-2" /> Updated {format_date(@term.date_updated)}
                 </span>
               </div>
-
-              <!-- Quick Actions -->
+              
+    <!-- Quick Actions -->
               <div class="mt-8 flex flex-wrap justify-center gap-4">
                 <button
                   class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 transition-colors"
-                  phx-click={JS.dispatch("share-term", detail: %{title: @term.title, url: url(PrismaticWeb.Endpoint, ~p"/glossary/#{@term.id}")})}
+                  phx-click={
+                    JS.dispatch("share-term",
+                      detail: %{title: @term.title, url: url(PrismaticWeb.Endpoint, ~p"/glossary/#{@term.id}")}
+                    )
+                  }
                 >
-                  <.icon name="hero-share" class="w-5 h-5 mr-2" />
-                  Share
+                  <.icon name="hero-share" class="w-5 h-5 mr-2" /> Share
                 </button>
 
                 <button
                   class="inline-flex items-center px-6 py-3 border border-gray-300 text-base font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 transition-colors"
                   onclick="window.print()"
                 >
-                  <.icon name="hero-printer" class="w-5 h-5 mr-2" />
-                  Print
+                  <.icon name="hero-printer" class="w-5 h-5 mr-2" /> Print
                 </button>
 
                 <a
                   href="/glossary"
                   class="inline-flex items-center px-6 py-3 border border-gray-300 text-base font-medium rounded-md text-gray-300 hover:text-white border-gray-600 hover:border-gray-500 transition-colors"
                 >
-                  <.icon name="hero-arrow-left" class="w-5 h-5 mr-2" />
-                  Back to Glossary
+                  <.icon name="hero-arrow-left" class="w-5 h-5 mr-2" /> Back to Glossary
                 </a>
               </div>
             </div>
           </div>
         </div>
-
-        <!-- Main Content Grid -->
+        
+    <!-- Main Content Grid -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
-
-            <!-- Main Content Column -->
+            
+    <!-- Main Content Column -->
             <div class="lg:col-span-2 space-y-12">
-
-              <!-- Definition Section -->
+              
+    <!-- Definition Section -->
               <section>
                 <h2 class="text-2xl font-bold text-white mb-6 flex items-center">
-                  <.icon name="hero-document-text" class="w-6 h-6 mr-3" />
-                  Definition
+                  <.icon name="hero-document-text" class="w-6 h-6 mr-3" /> Definition
                 </h2>
-                <div class="prose prose-invert prose-lg max-w-none">
+                <.prose_content size={:lg}>
                   <%= if has_rendered_content?(@term.rendered_content) do %>
-                    <%= @term.rendered_content %>
+                    {@term.rendered_content}
                   <% else %>
-                    <p class="text-gray-300 leading-relaxed"><%= @term.description %></p>
+                    <p class="text-gray-300 leading-relaxed">{@term.description}</p>
                   <% end %>
-                </div>
+                </.prose_content>
               </section>
-
-              <!-- Analytics Visualization -->
+              
+    <!-- Analytics Visualization -->
               <section>
                 <h2 class="text-2xl font-bold text-white mb-6 flex items-center">
-                  <.icon name="hero-chart-bar" class="w-6 h-6 mr-3" />
-                  Term Analytics
+                  <.icon name="hero-chart-bar" class="w-6 h-6 mr-3" /> Term Analytics
                 </h2>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <!-- Usage Trends Chart -->
@@ -222,10 +220,11 @@ defmodule PrismaticWeb.GlossaryTermLive do
                       data-chart-type="line"
                       data-chart-data={Jason.encode!(@analytics_data.usage_trends || %{})}
                       class="w-full h-64"
-                    ></canvas>
+                    >
+                    </canvas>
                   </div>
-
-                  <!-- Complexity Distribution -->
+                  
+    <!-- Complexity Distribution -->
                   <div class="bg-gray-800 rounded-lg p-6">
                     <h3 class="text-lg font-semibold text-white mb-4">Complexity Distribution</h3>
                     <canvas
@@ -234,16 +233,16 @@ defmodule PrismaticWeb.GlossaryTermLive do
                       data-chart-type="doughnut"
                       data-chart-data={Jason.encode!(@analytics_data.complexity_distribution || %{})}
                       class="w-full h-64"
-                    ></canvas>
+                    >
+                    </canvas>
                   </div>
                 </div>
               </section>
-
-              <!-- Interconnections Network -->
+              
+    <!-- Interconnections Network -->
               <section>
                 <h2 class="text-2xl font-bold text-white mb-6 flex items-center">
-                  <.icon name="hero-share" class="w-6 h-6 mr-3" />
-                  Interconnections Network
+                  <.icon name="hero-share" class="w-6 h-6 mr-3" /> Interconnections Network
                 </h2>
                 <div class="bg-gray-800 rounded-lg p-6">
                   <div
@@ -252,27 +251,26 @@ defmodule PrismaticWeb.GlossaryTermLive do
                     data-interconnections={Jason.encode!(@interconnections)}
                     data-current-term={@term.id}
                     class="w-full h-96"
-                  ></div>
+                  >
+                  </div>
                   <p class="text-sm text-gray-400 mt-4 text-center">
                     Interactive network showing relationships between terms. Click nodes to explore connected concepts.
                   </p>
                 </div>
               </section>
-
-              <!-- Cross-System Integration -->
+              
+    <!-- Cross-System Integration -->
               <section>
                 <h2 class="text-2xl font-bold text-white mb-6 flex items-center">
-                  <.icon name="hero-squares-plus" class="w-6 h-6 mr-3" />
-                  Platform Integration
+                  <.icon name="hero-squares-plus" class="w-6 h-6 mr-3" /> Platform Integration
                 </h2>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-
-                  <!-- Academy Integration -->
+                  
+    <!-- Academy Integration -->
                   <%= if length(@academy_courses) > 0 do %>
                     <div class="bg-emerald-900/20 border border-emerald-500/30 rounded-lg p-6">
                       <h3 class="text-lg font-semibold text-emerald-300 mb-4 flex items-center">
-                        <.icon name="hero-academic-cap" class="w-5 h-5 mr-2" />
-                        Academy Courses
+                        <.icon name="hero-academic-cap" class="w-5 h-5 mr-2" /> Academy Courses
                       </h3>
                       <div class="space-y-3">
                         <%= for course <- Enum.take(@academy_courses, 3) do %>
@@ -280,25 +278,26 @@ defmodule PrismaticWeb.GlossaryTermLive do
                             href={"/academy/courses/#{course.slug}"}
                             class="block p-3 bg-emerald-800/20 hover:bg-emerald-700/30 rounded-md transition-colors"
                           >
-                            <div class="font-medium text-emerald-200"><%= course.title %></div>
-                            <div class="text-sm text-emerald-400"><%= Map.get(course, :category, "") %> • <%= Map.get(course, :duration, "") %></div>
+                            <div class="font-medium text-emerald-200">{course.title}</div>
+                            <div class="text-sm text-emerald-400">
+                              {Map.get(course, :category, "")} • {Map.get(course, :duration, "")}
+                            </div>
                           </a>
                         <% end %>
                         <%= if length(@academy_courses) > 3 do %>
                           <a href={"/academy?search=#{@term.title}"} class="text-emerald-400 hover:text-emerald-300 text-sm">
-                            View all <%= length(@academy_courses) %> related courses →
+                            View all {length(@academy_courses)} related courses →
                           </a>
                         <% end %>
                       </div>
                     </div>
                   <% end %>
-
-                  <!-- Labs Integration -->
+                  
+    <!-- Labs Integration -->
                   <%= if length(@labs_exercises) > 0 do %>
                     <div class="bg-cyan-900/20 border border-cyan-500/30 rounded-lg p-6">
                       <h3 class="text-lg font-semibold text-cyan-300 mb-4 flex items-center">
-                        <.icon name="hero-beaker" class="w-5 h-5 mr-2" />
-                        Labs Exercises
+                        <.icon name="hero-beaker" class="w-5 h-5 mr-2" /> Labs Exercises
                       </h3>
                       <div class="space-y-3">
                         <%= for exercise <- Enum.take(@labs_exercises, 3) do %>
@@ -306,24 +305,23 @@ defmodule PrismaticWeb.GlossaryTermLive do
                             href={"/labs/#{exercise.id}"}
                             class="block p-3 bg-cyan-800/20 hover:bg-cyan-700/30 rounded-md transition-colors"
                           >
-                            <div class="font-medium text-cyan-200"><%= exercise.title %></div>
-                            <div class="text-sm text-cyan-400"><%= exercise.type %> • <%= exercise.duration %></div>
+                            <div class="font-medium text-cyan-200">{exercise.title}</div>
+                            <div class="text-sm text-cyan-400">{exercise.type} • {exercise.duration}</div>
                           </a>
                         <% end %>
                         <%= if length(@labs_exercises) > 3 do %>
                           <a href={"/labs?search=#{@term.title}"} class="text-cyan-400 hover:text-cyan-300 text-sm">
-                            View all <%= length(@labs_exercises) %> exercises →
+                            View all {length(@labs_exercises)} exercises →
                           </a>
                         <% end %>
                       </div>
                     </div>
                   <% end %>
-
-                  <!-- API Reference -->
+                  
+    <!-- API Reference -->
                   <div class="bg-amber-900/20 border border-amber-500/30 rounded-lg p-6">
                     <h3 class="text-lg font-semibold text-amber-300 mb-4 flex items-center">
-                      <.icon name="hero-code-bracket" class="w-5 h-5 mr-2" />
-                      API Reference
+                      <.icon name="hero-code-bracket" class="w-5 h-5 mr-2" /> API Reference
                     </h3>
                     <div class="space-y-3">
                       <a
@@ -346,28 +344,31 @@ defmodule PrismaticWeb.GlossaryTermLive do
                   </div>
                 </div>
               </section>
-
-              <!-- References -->
+              
+    <!-- References -->
               <%= if length(@references) > 0 do %>
                 <section>
                   <h2 class="text-2xl font-bold text-white mb-6 flex items-center">
-                    <.icon name="hero-book-open" class="w-6 h-6 mr-3" />
-                    References & Citations
+                    <.icon name="hero-book-open" class="w-6 h-6 mr-3" /> References & Citations
                   </h2>
                   <div class="bg-gray-800 rounded-lg p-6">
                     <ol class="space-y-4">
                       <%= for {reference, index} <- Enum.with_index(@references, 1) do %>
                         <li class="flex">
-                          <span class="font-medium text-indigo-400 mr-3">[<%= index %>]</span>
+                          <span class="font-medium text-indigo-400 mr-3">[{index}]</span>
                           <div>
-                            <a href={reference.url} target="_blank" class="text-indigo-300 hover:text-indigo-200 font-medium">
-                              <%= reference.title %>
+                            <a
+                              href={reference.url}
+                              target="_blank"
+                              class="text-indigo-300 hover:text-indigo-200 font-medium"
+                            >
+                              {reference.title}
                             </a>
                             <%= if reference.author do %>
-                              <span class="text-gray-400 ml-2">by <%= reference.author %></span>
+                              <span class="text-gray-400 ml-2">by {reference.author}</span>
                             <% end %>
                             <%= if reference.description do %>
-                              <p class="text-gray-300 text-sm mt-1"><%= reference.description %></p>
+                              <p class="text-gray-300 text-sm mt-1">{reference.description}</p>
                             <% end %>
                           </div>
                         </li>
@@ -377,36 +378,36 @@ defmodule PrismaticWeb.GlossaryTermLive do
                 </section>
               <% end %>
             </div>
-
-            <!-- Sidebar -->
+            
+    <!-- Sidebar -->
             <div class="lg:col-span-1 space-y-8">
-
-              <!-- Quick Stats -->
+              
+    <!-- Quick Stats -->
               <div class="bg-gray-800 rounded-lg p-6">
                 <h3 class="text-lg font-semibold text-white mb-4">Quick Stats</h3>
                 <div class="space-y-4">
                   <div class="flex justify-between items-center">
                     <span class="text-gray-400">Domain</span>
-                    <span class="text-white font-medium"><%= @term.domain %></span>
+                    <span class="text-white font-medium">{@term.domain}</span>
                   </div>
                   <div class="flex justify-between items-center">
                     <span class="text-gray-400">Complexity</span>
-                    <span class="text-white font-medium"><%= String.capitalize(@term.complexity) %></span>
+                    <span class="text-white font-medium">{String.capitalize(@term.complexity)}</span>
                   </div>
                   <div class="flex justify-between items-center">
                     <span class="text-gray-400">Related Terms</span>
-                    <span class="text-white font-medium"><%= length(@related_terms) %></span>
+                    <span class="text-white font-medium">{length(@related_terms)}</span>
                   </div>
                   <%= if is_list(@term.tags) and length(@term.tags) > 0 do %>
                     <div class="flex justify-between items-center">
                       <span class="text-gray-400">Tags</span>
-                      <span class="text-white font-medium"><%= length(@term.tags) %></span>
+                      <span class="text-white font-medium">{length(@term.tags)}</span>
                     </div>
                   <% end %>
                 </div>
               </div>
-
-              <!-- Related Terms -->
+              
+    <!-- Related Terms -->
               <%= if length(@related_terms) > 0 do %>
                 <div class="bg-gray-800 rounded-lg p-6">
                   <h3 class="text-lg font-semibold text-white mb-4">Related Terms</h3>
@@ -416,8 +417,8 @@ defmodule PrismaticWeb.GlossaryTermLive do
                         href={"/glossary/#{term.id}"}
                         class="block p-3 bg-gray-700 hover:bg-gray-600 rounded-md transition-colors"
                       >
-                        <div class="font-medium text-white"><%= term.title %></div>
-                        <div class="text-sm text-gray-400"><%= term.domain %></div>
+                        <div class="font-medium text-white">{term.title}</div>
+                        <div class="text-sm text-gray-400">{term.domain}</div>
                       </a>
                     <% end %>
                     <%= if length(@related_terms) > 8 do %>
@@ -428,8 +429,8 @@ defmodule PrismaticWeb.GlossaryTermLive do
                   </div>
                 </div>
               <% end %>
-
-              <!-- Tags -->
+              
+    <!-- Tags -->
               <%= if is_list(@term.tags) and length(@term.tags) > 0 do %>
                 <div class="bg-gray-800 rounded-lg p-6">
                   <h3 class="text-lg font-semibold text-white mb-4">Tags</h3>
@@ -439,36 +440,42 @@ defmodule PrismaticWeb.GlossaryTermLive do
                         href={"/glossary?search=#{tag}"}
                         class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-700 text-gray-300 hover:bg-gray-600 hover:text-white transition-colors"
                       >
-                        #<%= tag %>
+                        #{tag}
                       </a>
                     <% end %>
                   </div>
                 </div>
               <% end %>
-
-              <!-- Social Sharing -->
+              
+    <!-- Social Sharing -->
               <div class="bg-gray-800 rounded-lg p-6">
                 <h3 class="text-lg font-semibold text-white mb-4">Share This Term</h3>
                 <div class="space-y-3">
                   <button
                     class="w-full flex items-center justify-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors"
-                    phx-click={JS.dispatch("share-twitter", detail: %{
-                      text: "Check out this glossary term: #{@term.title}",
-                      url: url(PrismaticWeb.Endpoint, ~p"/glossary/#{@term.id}")
-                    })}
+                    phx-click={
+                      JS.dispatch("share-twitter",
+                        detail: %{
+                          text: "Check out this glossary term: #{@term.title}",
+                          url: url(PrismaticWeb.Endpoint, ~p"/glossary/#{@term.id}")
+                        }
+                      )
+                    }
                   >
-                    <.icon name="hero-share" class="w-4 h-4 mr-2" />
-                    Share on Twitter
+                    <.icon name="hero-share" class="w-4 h-4 mr-2" /> Share on Twitter
                   </button>
 
                   <button
                     class="w-full flex items-center justify-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md transition-colors"
-                    phx-click={JS.dispatch("copy-link", detail: %{
-                      url: url(PrismaticWeb.Endpoint, ~p"/glossary/#{@term.id}")
-                    })}
+                    phx-click={
+                      JS.dispatch("copy-link",
+                        detail: %{
+                          url: url(PrismaticWeb.Endpoint, ~p"/glossary/#{@term.id}")
+                        }
+                      )
+                    }
                   >
-                    <.icon name="hero-link" class="w-4 h-4 mr-2" />
-                    Copy Link
+                    <.icon name="hero-link" class="w-4 h-4 mr-2" /> Copy Link
                   </button>
                 </div>
               </div>
@@ -497,8 +504,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
 
     # Build edge data for D3.js force-directed graph (from/to format)
     interconnections =
-      related_terms
-      |> Enum.map(fn related ->
+      Enum.map(related_terms, fn related ->
         %{
           from: term.id,
           to: related.id,
@@ -518,8 +524,10 @@ defmodule PrismaticWeb.GlossaryTermLive do
     cross_system = GlossaryContext.get_cross_system_resources(term.id)
 
     # Extract topics from academy_courses structure
-    academy_courses = Map.get(cross_system, :academy_courses, %{})
-                     |> Map.get(:topics, [])
+    academy_courses =
+      cross_system
+      |> Map.get(:academy_courses, %{})
+      |> Map.get(:topics, [])
 
     # Build labs exercises from term context (domain-based lab suggestions)
     labs_exercises = build_labs_suggestions(term)
@@ -598,12 +606,14 @@ defmodule PrismaticWeb.GlossaryTermLive do
 
     academy_ref =
       if term.domain do
-        [%{
-          title: "Academy: #{String.capitalize(term.domain || "General")} Courses",
-          url: "/academy?category=#{term.domain}",
-          author: nil,
-          description: "Interactive courses related to #{term.title}"
-        }]
+        [
+          %{
+            title: "Academy: #{String.capitalize(term.domain || "General")} Courses",
+            url: "/academy?category=#{term.domain}",
+            author: nil,
+            description: "Interactive courses related to #{term.title}"
+          }
+        ]
       else
         []
       end

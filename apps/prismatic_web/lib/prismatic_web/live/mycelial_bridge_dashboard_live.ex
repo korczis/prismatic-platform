@@ -455,7 +455,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
     <div
       phx-click={@on_click}
       phx-value-editor={@editor}
-      class={"p-4 rounded-lg border-2 cursor-pointer transition-all #{if @selected, do: "border-blue-500 bg-blue-50 bg-blue-500/10/20", else: "border-white/5 hover:border-white/10 bg-white/[0.03]"}"}
+      class={"p-4 rounded-lg border-2 cursor-pointer transition-all #{if @selected, do: "border-blue-500 bg-blue-50 bg-blue-500/20", else: "border-white/5 hover:border-white/10 bg-white/[0.03]"}"}
     >
       <div class="flex items-center justify-between mb-2">
         <span class="font-semibold text-white capitalize">
@@ -491,7 +491,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
   # Component: Pattern Card
   defp pattern_card(assigns) do
     ~H"""
-    <div class="p-3 rounded-lg bg-purple-50 bg-purple-500/10/20 border border-purple-500/20">
+    <div class="p-3 rounded-lg bg-purple-50 bg-purple-500/20 border border-purple-500/20">
       <div class="flex items-center justify-between">
         <span class="font-medium text-purple-800 text-purple-300 capitalize">
           {Map.get(@pattern, :type) |> to_string() |> String.replace("_", " ")}

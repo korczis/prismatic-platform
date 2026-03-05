@@ -249,28 +249,28 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
           
     <!-- Progress Metrics -->
           <div class="grid grid-cols-2 gap-4 mb-6">
-            <div class="text-center p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg">
+            <div class="text-center p-4 bg-blue-50 bg-blue-500/20 rounded-lg">
               <div class="text-2xl font-bold text-blue-400">
                 {length(@investigation_state.entities)}
               </div>
               <div class="text-sm text-gray-400">Entities Discovered</div>
             </div>
 
-            <div class="text-center p-4 bg-green-50 bg-green-500/10/20 rounded-lg">
+            <div class="text-center p-4 bg-green-50 bg-green-500/20 rounded-lg">
               <div class="text-2xl font-bold text-green-400">
                 {map_size(@investigation_state.unified_entities)}
               </div>
               <div class="text-sm text-gray-400">Unified Entities</div>
             </div>
 
-            <div class="text-center p-4 bg-purple-50 bg-purple-500/10/20 rounded-lg">
+            <div class="text-center p-4 bg-purple-50 bg-purple-500/20 rounded-lg">
               <div class="text-2xl font-bold text-purple-400">
                 {length(@investigation_state.relationships)}
               </div>
               <div class="text-sm text-gray-400">Relationships Found</div>
             </div>
 
-            <div class="text-center p-4 bg-orange-50 bg-orange-500/10/20 rounded-lg">
+            <div class="text-center p-4 bg-orange-50 bg-orange-500/20 rounded-lg">
               <div class="text-2xl font-bold text-orange-600 text-orange-400">
                 {length(@investigation_state.artifacts)}
               </div>
@@ -308,7 +308,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
           <div :if={@investigation_state.recommendations != []} class="space-y-3">
             <div
               :for={rec <- Enum.take(@investigation_state.recommendations, 3)}
-              class="p-3 bg-yellow-50 bg-yellow-500/10/20 rounded-lg border border-yellow-500/20"
+              class="p-3 bg-yellow-50 bg-yellow-500/20 rounded-lg border border-yellow-500/20"
             >
               <div class="flex items-start">
                 <div class="flex-shrink-0 mr-3">
@@ -388,16 +388,16 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
               <button class="px-3 py-1 bg-white/5 text-gray-300 rounded-full text-xs hover:bg-white/10">
                 All ({length(@investigation_state.entities)})
               </button>
-              <button class="px-3 py-1 bg-blue-500/10/30 text-blue-300 rounded-full text-xs hover:bg-blue-200 hover:bg-blue-900/50">
+              <button class="px-3 py-1 bg-blue-500/30 text-blue-300 rounded-full text-xs hover:bg-blue-200 hover:bg-blue-900/50">
                 Persons
               </button>
-              <button class="px-3 py-1 bg-green-500/10/30 text-green-300 rounded-full text-xs hover:bg-green-200 hover:bg-green-900/50">
+              <button class="px-3 py-1 bg-green-500/30 text-green-300 rounded-full text-xs hover:bg-green-200 hover:bg-green-900/50">
                 Companies
               </button>
-              <button class="px-3 py-1 bg-purple-500/10/30 text-purple-300 rounded-full text-xs hover:bg-purple-200 hover:bg-purple-900/50">
+              <button class="px-3 py-1 bg-purple-500/30 text-purple-300 rounded-full text-xs hover:bg-purple-200 hover:bg-purple-900/50">
                 Emails
               </button>
-              <button class="px-3 py-1 bg-orange-500/10/30 text-orange-300 rounded-full text-xs hover:bg-orange-200 hover:bg-orange-900/50">
+              <button class="px-3 py-1 bg-orange-500/30 text-orange-300 rounded-full text-xs hover:bg-orange-200 hover:bg-orange-900/50">
                 Locations
               </button>
             </div>
@@ -541,7 +541,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
               <div class="flex flex-wrap gap-1">
                 <span
                   :for={member <- Enum.take(members, 5)}
-                  class="px-2 py-0.5 bg-blue-500/10/30 text-blue-300 rounded-full text-xs"
+                  class="px-2 py-0.5 bg-blue-500/30 text-blue-300 rounded-full text-xs"
                 >
                   {member}
                 </span>
@@ -618,8 +618,8 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
                   class={[
                     "ml-2 px-2 py-0.5 rounded-full text-xs",
                     if(artifact.status == :success,
-                      do: "bg-green-500/10/30 text-green-300",
-                      else: "bg-red-500/10/30 text-red-300"
+                      do: "bg-green-500/30 text-green-300",
+                      else: "bg-red-500/30 text-red-300"
                     )
                   ]}
                 >
@@ -682,9 +682,9 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
           class={[
             "mb-2 p-2 rounded",
             case log.level do
-              :info -> "bg-blue-50 bg-blue-500/10/20 text-blue-800 text-blue-300"
-              :warn -> "bg-yellow-50 bg-yellow-500/10/20 text-yellow-300"
-              :error -> "bg-red-50 bg-red-500/10/20 text-red-800 text-red-300"
+              :info -> "bg-blue-50 bg-blue-500/20 text-blue-800 text-blue-300"
+              :warn -> "bg-yellow-50 bg-yellow-500/20 text-yellow-300"
+              :error -> "bg-red-50 bg-red-500/20 text-red-800 text-red-300"
               _ -> "bg-white/[0.03] text-gray-200"
             end
           ]}

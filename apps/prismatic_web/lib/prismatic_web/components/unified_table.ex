@@ -492,12 +492,18 @@ defmodule PrismaticWeb.Components.UnifiedTable do
             type="button"
           >
             <span class="text-white font-medium">Filters & Navigation</span>
-            <svg class="w-5 h-5 text-gray-400 transition-transform" x-bind:class="{ 'transform rotate-180': sidebarOpen }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg
+              class="w-5 h-5 text-gray-400 transition-transform"
+              x-bind:class="{ 'transform rotate-180': sidebarOpen }"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
             </svg>
           </button>
-
-          <!-- Sidebar Content -->
+          
+    <!-- Sidebar Content -->
           <div
             x-show="sidebarOpen || window.innerWidth >= 1024"
             x-transition:enter="transition ease-out duration-200"

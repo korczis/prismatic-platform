@@ -292,7 +292,7 @@
             </h3>
             <div class="space-y-4">
               <%= for threat <- @threat_analysis.external_threats do %>
-                <div class="border-l-4 border-red-500 bg-red-50 bg-red-500/10/20 p-4 rounded-r-lg">
+                <div class="border-l-4 border-red-500 bg-red-50 bg-red-500/20 p-4 rounded-r-lg">
                   <div class="flex justify-between items-start mb-2">
                     <h4 class="font-semibold text-white">
                       {threat.name}
@@ -326,7 +326,7 @@
             </h3>
             <div class="space-y-4">
               <%= for threat <- @threat_analysis.internal_threats do %>
-                <div class="border-l-4 border-amber-500 bg-amber-50 bg-amber-500/10/20 p-4 rounded-r-lg">
+                <div class="border-l-4 border-amber-500 bg-amber-50 bg-amber-500/20 p-4 rounded-r-lg">
                   <div class="flex justify-between items-start mb-2">
                     <h4 class="font-semibold text-white">
                       {threat.name}

@@ -43,21 +43,21 @@ defmodule PrismaticApi.Security.ApiKey do
 
   @primary_key {:id, Ecto.UUID, autogenerate: false}
   schema "api_keys" do
-    field :key_hash, :string
-    field :user_id, :string
-    field :scopes, {:array, :string}, default: ["read"]
-    field :tier, :string, default: "free"
-    field :description, :string
-    field :domain_restrictions, {:array, :string}
-    field :rate_limits, :map
-    field :created_at, :utc_datetime
-    field :expires_at, :utc_datetime
-    field :last_used_at, :utc_datetime
-    field :revoked_at, :utc_datetime
-    field :usage_count, :integer, default: 0
+    field(:key_hash, :string)
+    field(:user_id, :string)
+    field(:scopes, {:array, :string}, default: ["read"])
+    field(:tier, :string, default: "free")
+    field(:description, :string)
+    field(:domain_restrictions, {:array, :string})
+    field(:rate_limits, :map)
+    field(:created_at, :utc_datetime)
+    field(:expires_at, :utc_datetime)
+    field(:last_used_at, :utc_datetime)
+    field(:revoked_at, :utc_datetime)
+    field(:usage_count, :integer, default: 0)
 
     # Virtual field for the actual API key (never persisted)
-    field :key, :string, virtual: true
+    field(:key, :string, virtual: true)
   end
 
   @doc """
@@ -163,7 +163,11 @@ defmodule PrismaticApi.Security.ApiKey do
       if Enum.all?(required_keys, &Map.has_key?(rate_limits, &1)) do
         changeset
       else
-        add_error(changeset, :rate_limits, "must contain requests_per_minute and requests_per_hour")
+        add_error(
+          changeset,
+          :rate_limits,
+          "must contain requests_per_minute and requests_per_hour"
+        )
       end
     else
       changeset

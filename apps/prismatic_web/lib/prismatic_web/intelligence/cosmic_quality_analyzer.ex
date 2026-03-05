@@ -15,10 +15,10 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
   Each category scored 0-30, total possible score: 150
   """
 
+  require Logger
+
   @category_max_score 30
   @total_max_score 150
-
-  require Logger
 
   @doc "Perform comprehensive cosmic quality analysis"
   def perform_analysis(options \\ %{}) do

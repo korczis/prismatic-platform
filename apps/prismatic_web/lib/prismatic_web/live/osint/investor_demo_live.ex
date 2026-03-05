@@ -471,25 +471,25 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
       
     <!-- Verification Statistics -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        <div class="bg-blue-50 bg-blue-500/10/20 rounded-lg p-6 border border-blue-500/20">
+        <div class="bg-blue-50 bg-blue-500/20 rounded-lg p-6 border border-blue-500/20">
           <div class="text-3xl font-bold text-blue-400">
             {@verification_stats.total}
           </div>
           <div class="text-sm text-gray-400 mt-1">Total Contacts</div>
         </div>
-        <div class="bg-green-50 bg-green-500/10/20 rounded-lg p-6 border border-green-500/20">
+        <div class="bg-green-50 bg-green-500/20 rounded-lg p-6 border border-green-500/20">
           <div class="text-3xl font-bold text-green-400">
             {@verification_stats.verification_rate}%
           </div>
           <div class="text-sm text-gray-400 mt-1">Verified</div>
         </div>
-        <div class="bg-purple-50 bg-purple-500/10/20 rounded-lg p-6 border border-purple-500/20">
+        <div class="bg-purple-50 bg-purple-500/20 rounded-lg p-6 border border-purple-500/20">
           <div class="text-3xl font-bold text-purple-400">
             {@verification_stats.avg_confidence}%
           </div>
           <div class="text-sm text-gray-400 mt-1">Avg Confidence</div>
         </div>
-        <div class="bg-indigo-50 bg-indigo-500/10/20 rounded-lg p-6 border border-indigo-500/20">
+        <div class="bg-indigo-50 bg-indigo-500/20 rounded-lg p-6 border border-indigo-500/20">
           <div class="text-3xl font-bold text-indigo-400">
             {length(@verification_stats.jurisdictions)}
           </div>
@@ -555,11 +555,11 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
                     {contact.value}
                   </span>
                   <%= if contact.verified do %>
-                    <span class="px-2 py-1 bg-green-500/10/30 text-green-700 text-green-400 text-xs font-medium rounded">
+                    <span class="px-2 py-1 bg-green-500/30 text-green-700 text-green-400 text-xs font-medium rounded">
                       ✓ Verified
                     </span>
                   <% end %>
-                  <span class="px-2 py-1 bg-blue-500/10/30 text-blue-700 text-blue-400 text-xs font-medium rounded">
+                  <span class="px-2 py-1 bg-blue-500/30 text-blue-700 text-blue-400 text-xs font-medium rounded">
                     {contact.jurisdiction}
                   </span>
                 </div>
@@ -615,15 +615,15 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
         <%= for relationship <- @entity_relationships do %>
           <div class="p-4 bg-white/[0.03]/50 rounded-lg border border-white/5">
             <div class="flex items-center gap-3 mb-3">
-              <span class="px-3 py-1 bg-blue-500/10/30 text-blue-700 text-blue-400 text-sm font-medium rounded">
+              <span class="px-3 py-1 bg-blue-500/30 text-blue-700 text-blue-400 text-sm font-medium rounded">
                 {relationship.from}
               </span>
               <span class="text-gray-500">→</span>
-              <span class="px-3 py-1 bg-purple-500/10/30 text-purple-700 text-purple-400 text-sm font-medium rounded">
+              <span class="px-3 py-1 bg-purple-500/30 text-purple-700 text-purple-400 text-sm font-medium rounded">
                 {relationship.relationship_type}
               </span>
               <span class="text-gray-500">→</span>
-              <span class="px-3 py-1 bg-green-500/10/30 text-green-700 text-green-400 text-sm font-medium rounded">
+              <span class="px-3 py-1 bg-green-500/30 text-green-700 text-green-400 text-sm font-medium rounded">
                 {relationship.to}
               </span>
             </div>
@@ -733,7 +733,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
           </div>
         </div>
 
-        <div class="p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg border border-blue-500/20">
+        <div class="p-4 bg-blue-50 bg-blue-500/20 rounded-lg border border-blue-500/20">
           <div class="text-sm font-medium text-blue-900 text-blue-300 mb-2">
             Legal Compliance
           </div>
@@ -764,7 +764,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
         Evidence Package Export
       </h2>
       <div class="space-y-6">
-        <div class="p-4 bg-green-50 bg-green-500/10/20 rounded-lg border border-green-500/20">
+        <div class="p-4 bg-green-50 bg-green-500/20 rounded-lg border border-green-500/20">
           <div class="flex items-center gap-3">
             <span class="text-2xl">✅</span>
             <div>
@@ -798,7 +798,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 not-prose">
             <button
               phx-click="export_evidence"
-              class="p-4 bg-blue-50 bg-blue-500/10/20 hover:bg-blue-100 hover:bg-blue-900/30 rounded-lg border border-blue-500/20 transition-colors"
+              class="p-4 bg-blue-50 bg-blue-500/20 hover:bg-blue-100 hover:bg-blue-900/30 rounded-lg border border-blue-500/20 transition-colors"
             >
               <div class="text-2xl mb-2">📄</div>
               <div class="text-sm font-medium text-blue-900 text-blue-300">JSON Export</div>
@@ -808,7 +808,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
             </button>
             <button
               phx-click="export_evidence"
-              class="p-4 bg-green-50 bg-green-500/10/20 hover:bg-green-100 hover:bg-green-900/30 rounded-lg border border-green-500/20 transition-colors"
+              class="p-4 bg-green-50 bg-green-500/20 hover:bg-green-100 hover:bg-green-900/30 rounded-lg border border-green-500/20 transition-colors"
             >
               <div class="text-2xl mb-2">📊</div>
               <div class="text-sm font-medium text-green-900 text-green-300">PDF Report</div>
@@ -818,7 +818,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
             </button>
             <button
               phx-click="export_evidence"
-              class="p-4 bg-purple-50 bg-purple-500/10/20 hover:bg-purple-100 hover:bg-purple-900/30 rounded-lg border border-purple-500/20 transition-colors"
+              class="p-4 bg-purple-50 bg-purple-500/20 hover:bg-purple-100 hover:bg-purple-900/30 rounded-lg border border-purple-500/20 transition-colors"
             >
               <div class="text-2xl mb-2">🗃️</div>
               <div class="text-sm font-medium text-purple-900 text-purple-300">

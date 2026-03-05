@@ -4,12 +4,14 @@ defmodule PrismaticWeb.Contexts.AgentSearchIndexTest do
   """
 
   use PrismaticWeb.ConnCase, async: false
-  alias PrismaticWeb.Contexts.{AgentSearchIndex, AgentRegistryCache}
+
+  alias PrismaticWeb.Contexts.AgentRegistryCache
+  alias PrismaticWeb.Contexts.AgentSearchIndex
 
   describe "AgentSearchIndex" do
     setup do
       # Ensure the GenServer is started
-      unless GenServer.whereis(AgentSearchIndex) do
+      if !GenServer.whereis(AgentSearchIndex) do
         start_supervised!(AgentSearchIndex)
       end
 
@@ -71,9 +73,10 @@ defmodule PrismaticWeb.Contexts.AgentSearchIndexTest do
     end
 
     test "search performance is under 50ms for typical queries" do
-      {time_us, _results} = :timer.tc(fn ->
-        AgentSearchIndex.search("security", limit: 20)
-      end)
+      {time_us, _results} =
+        :timer.tc(fn ->
+          AgentSearchIndex.search("security", limit: 20)
+        end)
 
       time_ms = time_us / 1000
       assert time_ms < 50, "Search took #{time_ms}ms, should be under 50ms"
@@ -101,16 +104,18 @@ defmodule PrismaticWeb.Contexts.AgentSearchIndexTest do
     end
 
     test "concurrent searches work correctly" do
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          AgentSearchIndex.search("test#{i}", limit: 5)
-        end)
-      end
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            AgentSearchIndex.search("test#{i}", limit: 5)
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
 
       # All searches should complete without error
       assert length(results) == 10
+
       Enum.each(results, fn result ->
         assert is_list(result)
       end)

@@ -1204,7 +1204,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
         <!-- Short-term Memory -->
         <div>
           <h4 class="text-sm font-medium text-gray-300 mb-2">Short-term</h4>
-          <div class="bg-blue-50 bg-blue-500/10/20 rounded-lg p-4">
+          <div class="bg-blue-50 bg-blue-500/20 rounded-lg p-4">
             <p class="text-sm text-gray-400">
               {length(@entity_data.memory.short_term)} items
             </p>
@@ -1214,7 +1214,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
     <!-- Long-term Memory -->
         <div>
           <h4 class="text-sm font-medium text-gray-300 mb-2">Long-term</h4>
-          <div class="bg-green-50 bg-green-500/10/20 rounded-lg p-4">
+          <div class="bg-green-50 bg-green-500/20 rounded-lg p-4">
             <p class="text-sm text-gray-400">
               {length(@entity_data.memory.long_term)} items
             </p>
@@ -1224,7 +1224,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
     <!-- Episodic Memory -->
         <div>
           <h4 class="text-sm font-medium text-gray-300 mb-2">Episodic</h4>
-          <div class="bg-purple-50 bg-purple-500/10/20 rounded-lg p-4">
+          <div class="bg-purple-50 bg-purple-500/20 rounded-lg p-4">
             <p class="text-sm text-gray-400">
               {length(@entity_data.memory.episodic)} episodes
             </p>

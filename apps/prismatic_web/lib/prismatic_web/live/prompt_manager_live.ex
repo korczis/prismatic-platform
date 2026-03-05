@@ -524,7 +524,7 @@ defmodule PrismaticWeb.PromptManagerLive do
                     class={[
                       "w-full text-left p-4 border-b border-white/5 hover:bg-white/5 transition-colors",
                       @selected_prompt && @selected_prompt.id == prompt.id &&
-                        "bg-blue-50 bg-blue-500/10/20"
+                        "bg-blue-50 bg-blue-500/20"
                     ]}
                   >
                     <div class="font-medium text-white">{prompt.title}</div>
@@ -1015,7 +1015,7 @@ defmodule PrismaticWeb.PromptManagerLive do
       
     <!-- Test Result -->
       <%= if @test_result do %>
-        <div class="p-4 bg-green-50 bg-green-500/10/20 rounded-lg">
+        <div class="p-4 bg-green-50 bg-green-500/20 rounded-lg">
           <div class="flex items-center text-green-800 text-green-300 mb-2">
             <svg class="h-5 w-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
               <path
@@ -1125,9 +1125,9 @@ defmodule PrismaticWeb.PromptManagerLive do
     "border-b-2 border-transparent py-4 px-1 text-sm font-medium text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
   end
 
-  defp status_badge_class("draft"), do: "px-2 py-1 bg-yellow-500/10/30 text-yellow-300 rounded"
+  defp status_badge_class("draft"), do: "px-2 py-1 bg-yellow-500/30 text-yellow-300 rounded"
 
-  defp status_badge_class("stable"), do: "px-2 py-1 bg-green-500/10/30 text-green-800 text-green-300 rounded"
+  defp status_badge_class("stable"), do: "px-2 py-1 bg-green-500/30 text-green-800 text-green-300 rounded"
 
   defp status_badge_class("archived"), do: "px-2 py-1 bg-white/5 text-gray-300 rounded"
 

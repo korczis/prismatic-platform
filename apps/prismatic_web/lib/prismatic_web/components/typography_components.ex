@@ -398,6 +398,145 @@ defmodule PrismaticWeb.Components.TypographyComponents do
   end
 
   @doc """
+  Unified prose content wrapper for rich HTML/markdown content.
+
+  Provides the canonical Flowbite-aligned prose styling for all content sections
+  (academy, glossary, blog, labs, developers). This is the SINGLE source of truth
+  for prose content styling across the platform.
+
+  ## Examples
+
+      <.prose_content>
+        <%= raw(@html_content) %>
+      </.prose_content>
+
+      <.prose_content size={:lg} class="mt-6">
+        <%= raw(@markdown_rendered) %>
+      </.prose_content>
+
+  ## Attributes
+
+    * `size` (atom) - Prose size: :sm, :base, :lg
+    * `class` (string) - Additional CSS classes
+  """
+  attr :size, :atom, default: :base, values: [:sm, :base, :lg]
+  attr :class, :string, default: ""
+  attr :rest, :global
+
+  slot :inner_block, required: true
+
+  @spec prose_content(term()) :: term()
+  def prose_content(assigns) do
+    size_class =
+      case assigns.size do
+        :sm -> "prose-sm"
+        :base -> ""
+        :lg -> "prose-lg"
+      end
+
+    final_classes =
+      [
+        "prose prose-invert max-w-none",
+        size_class,
+        # Headings
+        "prose-headings:text-white prose-headings:font-semibold",
+        "prose-h1:text-3xl prose-h1:font-bold prose-h1:tracking-tight prose-h1:mb-6",
+        "prose-h2:text-2xl prose-h2:font-bold prose-h2:mt-10 prose-h2:mb-4",
+        "prose-h3:text-xl prose-h3:font-semibold prose-h3:mt-8 prose-h3:mb-3",
+        "prose-h4:text-lg prose-h4:font-semibold prose-h4:mt-6 prose-h4:mb-2",
+        # Body text
+        "prose-p:text-gray-300 prose-p:leading-relaxed",
+        # Links
+        "prose-a:text-blue-400 prose-a:no-underline hover:prose-a:underline hover:prose-a:text-blue-300",
+        # Strong/emphasis
+        "prose-strong:text-white",
+        # Code
+        "prose-code:text-pink-400 prose-code:bg-white/10 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm",
+        "prose-pre:bg-gray-900 prose-pre:border prose-pre:border-white/10 prose-pre:rounded-lg",
+        # Lists
+        "prose-li:text-gray-300",
+        "prose-ul:text-gray-300 prose-ol:text-gray-300",
+        # Blockquotes
+        "prose-blockquote:border-blue-500 prose-blockquote:text-gray-400 prose-blockquote:bg-blue-500/5 prose-blockquote:rounded-r-lg prose-blockquote:py-1",
+        # Tables
+        "prose-table:border-collapse",
+        "prose-th:bg-white/5 prose-th:px-4 prose-th:py-2 prose-th:text-left prose-th:text-gray-300 prose-th:border prose-th:border-white/10",
+        "prose-td:px-4 prose-td:py-2 prose-td:text-gray-400 prose-td:border prose-td:border-white/5",
+        # Horizontal rules
+        "prose-hr:border-white/10",
+        # Images
+        "prose-img:rounded-lg",
+        assigns.class
+      ]
+      |> Enum.reject(&(&1 == ""))
+      |> Enum.join(" ")
+      |> String.trim()
+
+    assigns = assign(assigns, :computed_class, final_classes)
+
+    ~H"""
+    <div class={@computed_class} {@rest}>
+      {render_slot(@inner_block)}
+    </div>
+    """
+  end
+
+  @doc """
+  Standardized page section container with consistent spacing and background.
+
+  Provides the canonical section wrapper used across all content pages
+  for consistent vertical rhythm and container sizing.
+
+  ## Examples
+
+      <.page_section>
+        <.heading level={2}>Section Title</.heading>
+        <.body_text>Content here</.body_text>
+      </.page_section>
+
+      <.page_section variant={:card} padding={:compact}>
+        Card content
+      </.page_section>
+  """
+  attr :variant, :atom, default: :default, values: [:default, :card, :highlight]
+  attr :padding, :atom, default: :regular, values: [:compact, :regular, :spacious]
+  attr :class, :string, default: ""
+  attr :rest, :global
+
+  slot :inner_block, required: true
+
+  @spec page_section(term()) :: term()
+  def page_section(assigns) do
+    variant_classes =
+      case assigns.variant do
+        :default -> ""
+        :card -> "bg-white/[0.03] border border-white/5 rounded-lg"
+        :highlight -> "bg-blue-500/5 border border-blue-500/10 rounded-lg"
+      end
+
+    padding_classes =
+      case assigns.padding do
+        :compact -> "p-4"
+        :regular -> "p-6"
+        :spacious -> "p-8"
+      end
+
+    final_classes =
+      [variant_classes, padding_classes, assigns.class]
+      |> Enum.reject(&(&1 == ""))
+      |> Enum.join(" ")
+      |> String.trim()
+
+    assigns = assign(assigns, :computed_class, final_classes)
+
+    ~H"""
+    <div class={@computed_class} {@rest}>
+      {render_slot(@inner_block)}
+    </div>
+    """
+  end
+
+  @doc """
   Status badge component with consistent typography and colors.
 
   ## Examples
@@ -447,5 +586,81 @@ defmodule PrismaticWeb.Components.TypographyComponents do
       {render_slot(@inner_block)}
     </span>
     """
+  end
+
+  @doc """
+  Table of Contents component for content-heavy pages.
+
+  Renders a clickable navigation list from extracted headings with anchor links.
+  Use with `PrismaticWeb.SEO.AnchorHelpers.extract_headings/1` to generate the headings list.
+
+  ## Examples
+
+      <.table_of_contents headings={@toc_headings} />
+      <.table_of_contents headings={@toc_headings} title="On this page" sticky={true} />
+
+  ## Attributes
+
+    * `headings` - List of `%{level: integer, text: string, id: string}` maps
+    * `title` - TOC heading text (default: "Table of Contents")
+    * `sticky` - Whether the TOC should stick to viewport on scroll
+    * `min_level` - Minimum heading level to show (default: 2)
+    * `max_level` - Maximum heading level to show (default: 4)
+  """
+  attr :headings, :list, required: true
+  attr :title, :string, default: "Table of Contents"
+  attr :sticky, :boolean, default: false
+  attr :min_level, :integer, default: 2
+  attr :max_level, :integer, default: 4
+  attr :class, :string, default: ""
+  attr :rest, :global
+
+  @spec table_of_contents(term()) :: term()
+  def table_of_contents(assigns) do
+    filtered =
+      Enum.filter(assigns.headings, fn h -> h.level >= assigns.min_level and h.level <= assigns.max_level end)
+
+    assigns = assign(assigns, :filtered_headings, filtered)
+
+    ~H"""
+    <nav
+      :if={length(@filtered_headings) > 1}
+      class={[
+        "bg-white/[0.03] border border-white/5 rounded-lg p-5",
+        if(@sticky, do: "sticky top-20", else: ""),
+        @class
+      ]}
+      aria-label="Table of Contents"
+      {@rest}
+    >
+      <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3">
+        {@title}
+      </h3>
+      <ul class="space-y-1 text-sm">
+        <li :for={heading <- @filtered_headings}>
+          <a
+            href={"##{heading.id}"}
+            class={[
+              "block py-1 text-gray-400 hover:text-blue-400 transition-colors",
+              toc_indent_class(heading.level, @min_level)
+            ]}
+          >
+            {heading.text}
+          </a>
+        </li>
+      </ul>
+    </nav>
+    """
+  end
+
+  defp toc_indent_class(level, min_level) do
+    indent = level - min_level
+
+    case indent do
+      0 -> "font-medium text-gray-300"
+      1 -> "pl-4"
+      2 -> "pl-8"
+      _ -> "pl-12"
+    end
   end
 end

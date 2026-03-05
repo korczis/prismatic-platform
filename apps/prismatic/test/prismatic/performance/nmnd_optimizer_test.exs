@@ -14,15 +14,19 @@ defmodule Prismatic.Performance.NmndOptimizerTest do
     test_files = %{
       "blocking_violations.ex" =>
         "defmodule BlockingViolations do\n" <>
-        "  # TODO: implement this function\n" <>
-        "  def todo_function do\n" <>
-        "    # " <> "FIXME" <> ": broken logic here\n" <>
-        "    raise \"not implemented\"\n" <>
-        "  end\n" <>
-        "\n" <>
-        "  # " <> "XXX" <> ": this is a hack\n" <>
-        "  def hack_function, do: :ok\n" <>
-        "end\n",
+          "  # TODO: implement this function\n" <>
+          "  def todo_function do\n" <>
+          "    # " <>
+          "FIXME" <>
+          ": broken logic here\n" <>
+          "    raise \"not implemented\"\n" <>
+          "  end\n" <>
+          "\n" <>
+          "  # " <>
+          "XXX" <>
+          ": this is a hack\n" <>
+          "  def hack_function, do: :ok\n" <>
+          "end\n",
       "warning_violations.ex" => """
       defmodule WarningViolations do
         def random_function do
@@ -93,7 +97,8 @@ defmodule Prismatic.Performance.NmndOptimizerTest do
 
       # Should find violations in test files
       file_names = Enum.map(violations, & &1.file) |> Enum.uniq()
-      assert length(file_names) >= 2  # At least violations and mixed files
+      # At least violations and mixed files
+      assert length(file_names) >= 2
 
       # Check violation structure
       violation = List.first(violations)
@@ -132,26 +137,29 @@ defmodule Prismatic.Performance.NmndOptimizerTest do
 
   describe "enhanced file scanning" do
     test "uses all optimization features", %{test_files: files} do
-      violations = NmndOptimizer.scan_files_enhanced(files,
-        severity: :all,
-        max_concurrency: 8,
-        memory_limit_mb: 512,
-        enable_caching: true,
-        enable_telemetry: true
-      )
+      violations =
+        NmndOptimizer.scan_files_enhanced(files,
+          severity: :all,
+          max_concurrency: 8,
+          memory_limit_mb: 512,
+          enable_caching: true,
+          enable_telemetry: true
+        )
 
       assert is_list(violations)
       assert length(violations) > 0
     end
 
     test "can disable caching", %{test_files: files} do
-      violations_cached = NmndOptimizer.scan_files_enhanced(files,
-        enable_caching: true
-      )
+      violations_cached =
+        NmndOptimizer.scan_files_enhanced(files,
+          enable_caching: true
+        )
 
-      violations_uncached = NmndOptimizer.scan_files_enhanced(files,
-        enable_caching: false
-      )
+      violations_uncached =
+        NmndOptimizer.scan_files_enhanced(files,
+          enable_caching: false
+        )
 
       # Results should be the same regardless of caching
       assert length(violations_cached) == length(violations_uncached)
@@ -169,10 +177,12 @@ defmodule Prismatic.Performance.NmndOptimizerTest do
 
     test "adjusts concurrency based on memory limits", %{test_files: files} do
       # Test with low memory limit - should still work
-      violations = NmndOptimizer.scan_files_enhanced(files,
-        max_concurrency: 16,
-        memory_limit_mb: 64  # Very low limit
-      )
+      violations =
+        NmndOptimizer.scan_files_enhanced(files,
+          max_concurrency: 16,
+          # Very low limit
+          memory_limit_mb: 64
+        )
 
       assert is_list(violations)
       assert length(violations) > 0
@@ -212,17 +222,19 @@ defmodule Prismatic.Performance.NmndOptimizerTest do
 
     test "scanning performance improves after cache warming", %{test_files: files} do
       # First scan (cold cache)
-      {cold_time, cold_violations} = :timer.tc(fn ->
-        NmndOptimizer.scan_files_optimized(files, :all, 4)
-      end)
+      {cold_time, cold_violations} =
+        :timer.tc(fn ->
+          NmndOptimizer.scan_files_optimized(files, :all, 4)
+        end)
 
       # Warm cache
       NmndOptimizer.warm_pattern_cache()
 
       # Second scan (warm cache)
-      {warm_time, warm_violations} = :timer.tc(fn ->
-        NmndOptimizer.scan_files_optimized(files, :all, 4)
-      end)
+      {warm_time, warm_violations} =
+        :timer.tc(fn ->
+          NmndOptimizer.scan_files_optimized(files, :all, 4)
+        end)
 
       # Results should be the same
       assert length(cold_violations) == length(warm_violations)
@@ -278,9 +290,11 @@ defmodule Prismatic.Performance.NmndOptimizerTest do
       # Violations should match between optimized and unoptimized
       assert results.violations_match == true
 
-      IO.puts("Benchmark results - Speedup: #{results.speedup_factor}x, " <>
-              "Unoptimized: #{results.unoptimized_duration_ms}ms, " <>
-              "Optimized: #{results.optimized_duration_ms}ms")
+      IO.puts(
+        "Benchmark results - Speedup: #{results.speedup_factor}x, " <>
+          "Unoptimized: #{results.unoptimized_duration_ms}ms, " <>
+          "Optimized: #{results.optimized_duration_ms}ms"
+      )
     end
 
     test "handles empty file list in benchmark" do
@@ -294,10 +308,11 @@ defmodule Prismatic.Performance.NmndOptimizerTest do
 
   describe "configuration and tuning" do
     test "configures optimization parameters" do
-      assert :ok = NmndOptimizer.configure_optimization(
-        default_concurrency: 8,
-        memory_limit_mb: 1024
-      )
+      assert :ok =
+               NmndOptimizer.configure_optimization(
+                 default_concurrency: 8,
+                 memory_limit_mb: 1024
+               )
 
       # Configuration should be updated (this tests the Config integration)
       # The actual values would be checked through Config module
@@ -305,10 +320,11 @@ defmodule Prismatic.Performance.NmndOptimizerTest do
 
     test "ignores unknown configuration keys" do
       # Should not crash with unknown keys
-      assert :ok = NmndOptimizer.configure_optimization(
-        unknown_key: "unknown_value",
-        default_concurrency: 4
-      )
+      assert :ok =
+               NmndOptimizer.configure_optimization(
+                 unknown_key: "unknown_value",
+                 default_concurrency: 4
+               )
     end
   end
 
@@ -329,19 +345,21 @@ defmodule Prismatic.Performance.NmndOptimizerTest do
 
     test "handles very large concurrency values", %{test_files: files} do
       # Should not crash with very high concurrency
-      violations = NmndOptimizer.scan_files_enhanced(files,
-        max_concurrency: 1000,
-        memory_limit_mb: 2048
-      )
+      violations =
+        NmndOptimizer.scan_files_enhanced(files,
+          max_concurrency: 1000,
+          memory_limit_mb: 2048
+        )
 
       assert is_list(violations)
     end
 
     test "handles zero concurrency gracefully", %{test_files: files} do
       # Should default to safe minimum
-      violations = NmndOptimizer.scan_files_enhanced(files,
-        max_concurrency: 0
-      )
+      violations =
+        NmndOptimizer.scan_files_enhanced(files,
+          max_concurrency: 0
+        )
 
       assert is_list(violations)
     end
@@ -350,24 +368,30 @@ defmodule Prismatic.Performance.NmndOptimizerTest do
   describe "integration with memory bounded processing" do
     test "processes large file sets without memory issues", %{test_dir: dir} do
       # Create many small test files to simulate large file set
-      large_file_set = Enum.map(1..50, fn i ->
-        file_path = Path.join(dir, "test_file_#{i}.ex")
-        File.write!(file_path, """
-        defmodule TestFile#{i} do
-          # TODO: implement module #{i}
-          def function_#{i}, do: :ok
-        end
-        """)
-        file_path
-      end)
+      large_file_set =
+        Enum.map(1..50, fn i ->
+          file_path = Path.join(dir, "test_file_#{i}.ex")
 
-      violations = NmndOptimizer.scan_files_enhanced(large_file_set,
-        memory_limit_mb: 128,  # Relatively low memory limit
-        max_concurrency: 8
-      )
+          File.write!(file_path, """
+          defmodule TestFile#{i} do
+            # TODO: implement module #{i}
+            def function_#{i}, do: :ok
+          end
+          """)
+
+          file_path
+        end)
+
+      violations =
+        NmndOptimizer.scan_files_enhanced(large_file_set,
+          # Relatively low memory limit
+          memory_limit_mb: 128,
+          max_concurrency: 8
+        )
 
       assert is_list(violations)
-      assert length(violations) >= 50  # Should find at least one TODO per file
+      # Should find at least one TODO per file
+      assert length(violations) >= 50
 
       # Clean up
       Enum.each(large_file_set, &File.rm!/1)

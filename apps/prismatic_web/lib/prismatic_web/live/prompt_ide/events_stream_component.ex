@@ -313,17 +313,17 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
 
   defp event_bg_class(event) do
     case event_severity(event) do
-      :error -> "bg-red-50 bg-red-500/10/20 border-l-2 border-red-500"
-      :warning -> "bg-yellow-50 bg-yellow-500/10/20 border-l-2 border-yellow-500"
-      :info -> "bg-blue-50 bg-blue-500/10/20 border-l-2 border-blue-500"
+      :error -> "bg-red-50 bg-red-500/20 border-l-2 border-red-500"
+      :warning -> "bg-yellow-50 bg-yellow-500/20 border-l-2 border-yellow-500"
+      :info -> "bg-blue-50 bg-blue-500/20 border-l-2 border-blue-500"
     end
   end
 
   defp event_badge_class(event) do
     case event_severity(event) do
-      :error -> "bg-red-500/10/30 text-red-300"
-      :warning -> "bg-yellow-500/10/30 text-yellow-300"
-      :info -> "bg-blue-500/10/30 text-blue-300"
+      :error -> "bg-red-500/30 text-red-300"
+      :warning -> "bg-yellow-500/30 text-yellow-300"
+      :info -> "bg-blue-500/30 text-blue-300"
     end
   end
 

@@ -126,7 +126,7 @@ defmodule PrismaticWeb.PromptIde.TimelineComponent do
                   class={[
                     "timeline-item relative pl-10 pr-4 py-3 w-full text-left rounded-lg border transition-all",
                     if(@selected == execution.id,
-                      do: "bg-blue-50 bg-blue-500/10/20 border-blue-500 shadow-md",
+                      do: "bg-blue-50 bg-blue-500/20 border-blue-500 shadow-md",
                       else: "bg-white/[0.03] border-white/5 hover:border-white/10"
                     )
                   ]}
@@ -306,10 +306,10 @@ defmodule PrismaticWeb.PromptIde.TimelineComponent do
 
   defp status_badge_class(status) do
     case status do
-      :completed -> "bg-green-500/10/30 text-green-300"
-      :failed -> "bg-red-500/10/30 text-red-300"
-      :running -> "bg-blue-500/10/30 text-blue-300"
-      :cancelled -> "bg-yellow-500/10/30 text-yellow-300"
+      :completed -> "bg-green-500/30 text-green-300"
+      :failed -> "bg-red-500/30 text-red-300"
+      :running -> "bg-blue-500/30 text-blue-300"
+      :cancelled -> "bg-yellow-500/30 text-yellow-300"
       _ -> "bg-gray-100 bg-gray-950/30 text-gray-300"
     end
   end

@@ -122,7 +122,7 @@ defmodule PrismaticWeb.VoiceTestLive do
       </div>
 
       <%= if @error do %>
-        <div class="mb-6 p-4 bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg">
+        <div class="mb-6 p-4 bg-red-50 bg-red-500/20 border border-red-500/20 rounded-lg">
           <div class="flex items-center">
             <svg
               class="w-5 h-5 text-red-400 mr-2"

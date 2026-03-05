@@ -214,7 +214,7 @@ defmodule PrismaticWeb.SystemMirrorLive do
         Cognitive State
       </h2>
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg text-center">
+        <div class="p-4 bg-blue-50 bg-blue-500/20 rounded-lg text-center">
           <div class="text-2xl mb-2">🧠</div>
           <div class="text-sm font-medium text-blue-900 text-blue-300">
             Epistemic Layers
@@ -223,7 +223,7 @@ defmodule PrismaticWeb.SystemMirrorLive do
             12/12 Active
           </div>
         </div>
-        <div class="p-4 bg-green-50 bg-green-500/10/20 rounded-lg text-center">
+        <div class="p-4 bg-green-50 bg-green-500/20 rounded-lg text-center">
           <div class="text-2xl mb-2">⚡</div>
           <div class="text-sm font-medium text-green-900 text-green-300">
             Cognitive Alignment
@@ -232,7 +232,7 @@ defmodule PrismaticWeb.SystemMirrorLive do
             Synchronized
           </div>
         </div>
-        <div class="p-4 bg-purple-50 bg-purple-500/10/20 rounded-lg text-center">
+        <div class="p-4 bg-purple-50 bg-purple-500/20 rounded-lg text-center">
           <div class="text-2xl mb-2">🌌</div>
           <div class="text-sm font-medium text-purple-900 text-purple-300">
             Singularity Status

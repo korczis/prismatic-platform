@@ -139,6 +139,7 @@ defmodule PrismaticWeb.Admin.DeployController do
                   updated_deployment.deployment_id,
                   updated_deployment.duration_seconds || 0
                 )
+
               "failed" ->
                 Deployment.emit_deployment_failed(
                   updated_deployment.version,

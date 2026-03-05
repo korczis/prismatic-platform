@@ -3511,11 +3511,16 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
     rendered =
       case Earmark.as_html(assigns.content || "", earmark_opts) do
-        {:ok, html, _warnings} -> html
+        {:ok, html, _warnings} ->
+          html
+
         {:error, _html, _errors} ->
-          escaped_content = assigns.content || ""
-          |> Phoenix.HTML.html_escape()
-          |> Phoenix.HTML.safe_to_string()
+          escaped_content =
+            assigns.content ||
+              ""
+              |> Phoenix.HTML.html_escape()
+              |> Phoenix.HTML.safe_to_string()
+
           "<pre>#{escaped_content}</pre>"
       end
 
@@ -4051,11 +4056,15 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     }
 
     case Earmark.as_html(content, opts) do
-      {:ok, html, _warnings} -> html
+      {:ok, html, _warnings} ->
+        html
+
       {:error, _html, _errors} ->
-        escaped_content = content
-        |> Phoenix.HTML.html_escape()
-        |> Phoenix.HTML.safe_to_string()
+        escaped_content =
+          content
+          |> Phoenix.HTML.html_escape()
+          |> Phoenix.HTML.safe_to_string()
+
         "<pre>#{escaped_content}</pre>"
     end
   end

@@ -12,6 +12,7 @@ defmodule PrismaticPowerGraph.GraphAnalyticsTest do
         pravni_forma: "s.r.o.",
         sidlo: "Praha"
       })
+
     entity
   end
 
@@ -21,6 +22,7 @@ defmodule PrismaticPowerGraph.GraphAnalyticsTest do
         jmeno: List.first(String.split(name)),
         prijmeni: List.last(String.split(name))
       })
+
     entity
   end
 
@@ -203,7 +205,9 @@ defmodule PrismaticPowerGraph.GraphAnalyticsTest do
 
   describe "relationship_strength/2" do
     test "returns error for unknown entity IDs" do
-      result = GraphAnalytics.relationship_strength("nonexistent-entity-1", "nonexistent-entity-2")
+      result =
+        GraphAnalytics.relationship_strength("nonexistent-entity-1", "nonexistent-entity-2")
+
       assert {:error, _} = result
     end
 
@@ -550,7 +554,9 @@ defmodule PrismaticPowerGraph.GraphAnalyticsTest do
     test "detect_communities does not include :ok atom in node_community" do
       assert {:ok, %{node_community: node_community}} = GraphAnalytics.detect_communities()
       assert is_map(node_community)
-      refute Map.has_key?(node_community, :ok), "collect_all_entity_ids returned :ok atom as entity ID"
+
+      refute Map.has_key?(node_community, :ok),
+             "collect_all_entity_ids returned :ok atom as entity ID"
     end
   end
 

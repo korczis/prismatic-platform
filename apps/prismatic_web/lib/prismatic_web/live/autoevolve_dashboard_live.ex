@@ -413,8 +413,8 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
             <div class={[
               "p-3 rounded-lg text-sm",
               case event.level do
-                :success -> "bg-green-50 bg-green-500/10/20 text-green-300"
-                :error -> "bg-red-50 bg-red-500/10/20 text-red-300"
+                :success -> "bg-green-50 bg-green-500/20 text-green-300"
+                :error -> "bg-red-50 bg-red-500/20 text-red-300"
                 _ -> "bg-white/[0.03] text-gray-300"
               end
             ]}>
@@ -477,21 +477,21 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
       <div class="bg-white/[0.03] shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Agent Population Tiers</h3>
         <div class="space-y-4">
-          <div class="flex items-center justify-between p-4 bg-yellow-50 bg-yellow-500/10/20 rounded-lg">
+          <div class="flex items-center justify-between p-4 bg-yellow-50 bg-yellow-500/20 rounded-lg">
             <div>
               <span class="font-medium text-yellow-300">🏆 Elite (Top 5%)</span>
               <p class="text-sm text-yellow-400">Supreme commanders, preserved unchanged</p>
             </div>
             <span class="text-2xl font-bold text-yellow-300">{@agent_stats.elite}</span>
           </div>
-          <div class="flex items-center justify-between p-4 bg-purple-50 bg-purple-500/10/20 rounded-lg">
+          <div class="flex items-center justify-between p-4 bg-purple-50 bg-purple-500/20 rounded-lg">
             <div>
               <span class="font-medium text-purple-300">🎯 Strategic (Top 20%)</span>
               <p class="text-sm text-purple-400">Domain coordinators, high selection pressure</p>
             </div>
             <span class="text-2xl font-bold text-purple-300">{@agent_stats.strategic}</span>
           </div>
-          <div class="flex items-center justify-between p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg">
+          <div class="flex items-center justify-between p-4 bg-blue-50 bg-blue-500/20 rounded-lg">
             <div>
               <span class="font-medium text-blue-300">⚔️ Tactical (Top 50%)</span>
               <p class="text-sm text-blue-400">Operational specialists, crossover enabled</p>
@@ -586,27 +586,27 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
         
     <!-- Phases -->
         <div class="grid grid-cols-2 lg:grid-cols-6 gap-4 mb-6">
-          <div class="p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg text-center">
+          <div class="p-4 bg-blue-50 bg-blue-500/20 rounded-lg text-center">
             <span class="text-2xl">📊</span>
             <p class="mt-2 text-sm font-medium text-blue-300">1. GATHER</p>
           </div>
-          <div class="p-4 bg-indigo-50 bg-indigo-500/10/20 rounded-lg text-center">
+          <div class="p-4 bg-indigo-50 bg-indigo-500/20 rounded-lg text-center">
             <span class="text-2xl">🔱</span>
             <p class="mt-2 text-sm font-medium text-indigo-300">2. ANALYZE</p>
           </div>
-          <div class="p-4 bg-green-50 bg-green-500/10/20 rounded-lg text-center">
+          <div class="p-4 bg-green-50 bg-green-500/20 rounded-lg text-center">
             <span class="text-2xl">🧬</span>
             <p class="mt-2 text-sm font-medium text-green-300">3. MENDELIZE</p>
           </div>
-          <div class="p-4 bg-purple-50 bg-purple-500/10/20 rounded-lg text-center">
+          <div class="p-4 bg-purple-50 bg-purple-500/20 rounded-lg text-center">
             <span class="text-2xl">🍄</span>
             <p class="mt-2 text-sm font-medium text-purple-300">4. MYCELIALIZE</p>
           </div>
-          <div class="p-4 bg-yellow-50 bg-yellow-500/10/20 rounded-lg text-center">
+          <div class="p-4 bg-yellow-50 bg-yellow-500/20 rounded-lg text-center">
             <span class="text-2xl">✨</span>
             <p class="mt-2 text-sm font-medium text-yellow-300">5. META-EVOLVE</p>
           </div>
-          <div class="p-4 bg-red-50 bg-red-500/10/20 rounded-lg text-center">
+          <div class="p-4 bg-red-50 bg-red-500/20 rounded-lg text-center">
             <span class="text-2xl">⚡</span>
             <p class="mt-2 text-sm font-medium text-red-300">6. EXECUTE</p>
           </div>

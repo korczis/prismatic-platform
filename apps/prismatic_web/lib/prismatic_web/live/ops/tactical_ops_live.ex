@@ -535,7 +535,7 @@ defmodule PrismaticWeb.Ops.TacticalOpsLive do
                 
     <!-- Execution Progress Bar -->
                 <%= if @execution_progress do %>
-                  <div class="px-6 py-3 border-b border-white/5 bg-blue-50 bg-blue-500/10/20">
+                  <div class="px-6 py-3 border-b border-white/5 bg-blue-50 bg-blue-500/20">
                     <div class="flex items-center justify-between mb-2">
                       <span class="text-sm font-medium text-blue-900 text-blue-300">
                         Executing: {@execution_progress.stage || "Processing"}
@@ -813,7 +813,7 @@ defmodule PrismaticWeb.Ops.TacticalOpsLive do
     assigns = %{result: result}
 
     ~H"""
-    <div class="bg-green-50 bg-green-500/10/20 border-2 border-green-500 border-green-700 rounded-lg p-4">
+    <div class="bg-green-50 bg-green-500/20 border-2 border-green-500 border-green-700 rounded-lg p-4">
       <div class="flex items-start space-x-3">
         <.icon name="hero-check-circle" class="h-6 w-6 text-green-400 mt-0.5" />
         <div class="flex-1">
@@ -831,7 +831,7 @@ defmodule PrismaticWeb.Ops.TacticalOpsLive do
     assigns = %{reason: reason}
 
     ~H"""
-    <div class="bg-red-50 bg-red-500/10/20 border-2 border-red-500 border-red-700 rounded-lg p-4">
+    <div class="bg-red-50 bg-red-500/20 border-2 border-red-500 border-red-700 rounded-lg p-4">
       <div class="flex items-start space-x-3">
         <.icon name="hero-x-circle" class="h-6 w-6 text-red-400 mt-0.5" />
         <div>

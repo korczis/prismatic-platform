@@ -102,17 +102,6 @@ config :prismatic, Prismatic.OSINT.SourcesInitializer,
   # Wait 2 seconds after app start before loading
   startup_delay: 2000
 
-# Prismatic Customer Success database configuration
-config :prismatic_customer_success, PrismaticCustomerSuccess.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: "localhost",
-  database: "prismatic_customer_success_dev",
-  stacktrace: true,
-  show_sensitive_data_on_connection_error: true,
-  log: false,
-  pool_size: 5
-
 # Enterprise-optimized database configuration
 config :prismatic, Prismatic.Repo,
   username: "postgres",
@@ -238,6 +227,17 @@ config :prismatic_core, :rate_limiter,
   # Clean up every minute (faster in dev)
   cleanup_interval_ms: 60_000,
   enabled: true
+
+# Prismatic Customer Success database configuration
+config :prismatic_customer_success, PrismaticCustomerSuccess.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: "localhost",
+  database: "prismatic_customer_success_dev",
+  stacktrace: true,
+  show_sensitive_data_on_connection_error: true,
+  log: false,
+  pool_size: 5
 
 # ============================================================================
 # HAWKEYE DATABASE CONFIGURATION (DEVELOPMENT)
@@ -458,6 +458,14 @@ config :sparkline, Sparkline.Repo,
     # ============================================================================
     # Configure LLM RoomLive to use Gateway client (production mode with Ollama/LMStudio)
     tcp_keepalives_interval: "30",
+    # AI Drift Web configuration - DISABLED until apps implemented
+    # config :app_ai_drift_web, AppAiDriftWeb.Endpoint,
+    #   http: [ip: {127, 0, 0, 1}, port: 4003],
+    #   server: true,
+    #   debug_errors: true,
+    #   code_reloader: false,
+    #   check_origin: false,
+    #   watchers: []
     tcp_keepalives_count: "3"
   ]
 
@@ -468,15 +476,6 @@ if System.get_env("STANDALONE") == "true" do
 
   config :sparkline, SparklineWeb.Endpoint, server: false
 end
-
-# AI Drift Web configuration - DISABLED until apps implemented
-# config :app_ai_drift_web, AppAiDriftWeb.Endpoint,
-#   http: [ip: {127, 0, 0, 1}, port: 4003],
-#   server: true,
-#   debug_errors: true,
-#   code_reloader: false,
-#   check_origin: false,
-#   watchers: []
 
 # Disable dev plugs for AI Drift standalone mode (performance optimization)
 # config :app_ai_drift_web,

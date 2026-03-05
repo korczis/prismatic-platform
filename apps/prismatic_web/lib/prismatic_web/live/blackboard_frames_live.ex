@@ -488,7 +488,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
 
   defp selection_bar(assigns) do
     ~H"""
-    <div class="mt-4 bg-blue-50 bg-blue-500/10/20 border border-blue-500/20 rounded-lg p-3">
+    <div class="mt-4 bg-blue-50 bg-blue-500/20 border border-blue-500/20 rounded-lg p-3">
       <div class="flex items-center justify-between">
         <span class="text-sm text-blue-300">
           {@selected_count} frame(s) selected
@@ -576,7 +576,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
     <div class={[
       "bg-white/[0.03] rounded-lg shadow-sm border-2 transition-all duration-200 hover:shadow-md",
       if(@selected,
-        do: "border-blue-500 bg-blue-50 bg-blue-500/10/20",
+        do: "border-blue-500 bg-blue-50 bg-blue-500/20",
         else: "border-white/5"
       )
     ]}>
@@ -647,7 +647,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
           <%= for frame <- @frames do %>
             <tr class={
               if MapSet.member?(@selected, frame.id),
-                do: "bg-blue-50 bg-blue-500/10/20",
+                do: "bg-blue-50 bg-blue-500/20",
                 else: "hover:bg-white/5"
             }>
               <td class="px-6 py-4 whitespace-nowrap">

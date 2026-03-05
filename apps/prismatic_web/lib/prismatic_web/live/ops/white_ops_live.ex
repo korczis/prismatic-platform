@@ -609,7 +609,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
     assigns = %{reason: reason}
 
     ~H"""
-    <div class="bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg p-4">
+    <div class="bg-red-50 bg-red-500/20 border border-red-500/20 rounded-lg p-4">
       <div class="flex items-start space-x-3">
         <.icon name="hero-exclamation-circle" class="h-5 w-5 text-red-400 mt-0.5" />
         <div>

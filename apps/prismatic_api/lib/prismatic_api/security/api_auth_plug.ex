@@ -73,7 +73,6 @@ defmodule PrismaticApi.Security.ApiAuthPlug do
          {:ok, conn} <- authorize(conn, identity, config),
          {:ok, conn} <- maybe_apply_rate_limiting(conn, identity, config),
          {:ok, conn} <- maybe_apply_domain_check(conn, identity, config) do
-
       conn
       |> assign(:authenticated, true)
       |> assign(:auth_method, method)
@@ -145,7 +144,8 @@ defmodule PrismaticApi.Security.ApiAuthPlug do
               claims: claims,
               user_id: claims["sub"],
               scopes: parse_scopes(claims["scope"]),
-              tier: :free  # Default tier for JWT users
+              # Default tier for JWT users
+              tier: :free
             }
 
             {:ok, identity}
@@ -179,7 +179,8 @@ defmodule PrismaticApi.Security.ApiAuthPlug do
         identity = %{
           type: :cookie,
           user_id: user_id,
-          scopes: [:read, :write],  # Default scopes for logged-in users
+          # Default scopes for logged-in users
+          scopes: [:read, :write],
           tier: :free
         }
 
@@ -211,6 +212,7 @@ defmodule PrismaticApi.Security.ApiAuthPlug do
   # ============================================================================
 
   defp maybe_apply_shield(conn, %{shield_protection: false}), do: {:ok, conn}
+
   defp maybe_apply_shield(conn, %{shield_protection: true}) do
     case APIShield.analyze_request(conn) do
       :safe ->
@@ -223,6 +225,7 @@ defmodule PrismaticApi.Security.ApiAuthPlug do
   end
 
   defp maybe_apply_rate_limiting(conn, _identity, %{rate_limit: false}), do: {:ok, conn}
+
   defp maybe_apply_rate_limiting(conn, identity, %{rate_limit: true}) do
     # Configure rate limiter based on identity
     rate_config = get_rate_limit_config(identity)
@@ -239,6 +242,7 @@ defmodule PrismaticApi.Security.ApiAuthPlug do
   end
 
   defp maybe_apply_domain_check(conn, _identity, %{domain_check: false}), do: {:ok, conn}
+
   defp maybe_apply_domain_check(conn, %{type: :api_key} = identity, %{domain_check: true}) do
     domain = get_domain_from_conn(conn)
     restrictions = identity.key_info.domain_restrictions || []
@@ -249,6 +253,7 @@ defmodule PrismaticApi.Security.ApiAuthPlug do
       {:error, {:domain_not_allowed, domain}}
     end
   end
+
   defp maybe_apply_domain_check(conn, _identity, _config), do: {:ok, conn}
 
   # ============================================================================
@@ -256,6 +261,7 @@ defmodule PrismaticApi.Security.ApiAuthPlug do
   # ============================================================================
 
   defp maybe_audit_request(conn, _identity, %{audit_logging: false}), do: conn
+
   defp maybe_audit_request(conn, identity, %{audit_logging: true}) do
     audit_data = %{
       timestamp: DateTime.utc_now(),
@@ -290,7 +296,9 @@ defmodule PrismaticApi.Security.ApiAuthPlug do
     {status, error_code, message} = format_auth_error(reason)
 
     # Log authentication failure
-    Logger.warning("API authentication failed: #{inspect(reason)} for #{conn.method} #{conn.request_path}")
+    Logger.warning(
+      "API authentication failed: #{inspect(reason)} for #{conn.method} #{conn.request_path}"
+    )
 
     # Emit telemetry
     :telemetry.execute(
@@ -309,17 +317,31 @@ defmodule PrismaticApi.Security.ApiAuthPlug do
     |> halt()
   end
 
-  defp format_auth_error(:no_valid_auth), do: {401, "AUTHENTICATION_REQUIRED", "Valid authentication required"}
+  defp format_auth_error(:no_valid_auth),
+    do: {401, "AUTHENTICATION_REQUIRED", "Valid authentication required"}
+
   defp format_auth_error(:invalid_key), do: {401, "INVALID_API_KEY", "Invalid API key"}
   defp format_auth_error(:key_expired), do: {401, "API_KEY_EXPIRED", "API key has expired"}
   defp format_auth_error(:key_revoked), do: {401, "API_KEY_REVOKED", "API key has been revoked"}
   defp format_auth_error(:token_expired), do: {401, "JWT_TOKEN_EXPIRED", "JWT token has expired"}
-  defp format_auth_error(:invalid_signature), do: {401, "INVALID_JWT_SIGNATURE", "Invalid JWT signature"}
-  defp format_auth_error({:insufficient_scope, scope}), do: {403, "INSUFFICIENT_SCOPE", "Requires #{scope} scope"}
-  defp format_auth_error({:domain_not_allowed, domain}), do: {403, "DOMAIN_NOT_ALLOWED", "Domain #{domain} not allowed"}
-  defp format_auth_error({:rate_limit_exceeded, _info}), do: {429, "RATE_LIMIT_EXCEEDED", "Rate limit exceeded"}
-  defp format_auth_error({:security_threat, type}), do: {403, "SECURITY_THREAT_DETECTED", "Security threat detected: #{type}"}
-  defp format_auth_error(reason), do: {401, "AUTHENTICATION_FAILED", "Authentication failed: #{inspect(reason)}"}
+
+  defp format_auth_error(:invalid_signature),
+    do: {401, "INVALID_JWT_SIGNATURE", "Invalid JWT signature"}
+
+  defp format_auth_error({:insufficient_scope, scope}),
+    do: {403, "INSUFFICIENT_SCOPE", "Requires #{scope} scope"}
+
+  defp format_auth_error({:domain_not_allowed, domain}),
+    do: {403, "DOMAIN_NOT_ALLOWED", "Domain #{domain} not allowed"}
+
+  defp format_auth_error({:rate_limit_exceeded, _info}),
+    do: {429, "RATE_LIMIT_EXCEEDED", "Rate limit exceeded"}
+
+  defp format_auth_error({:security_threat, type}),
+    do: {403, "SECURITY_THREAT_DETECTED", "Security threat detected: #{type}"}
+
+  defp format_auth_error(reason),
+    do: {401, "AUTHENTICATION_FAILED", "Authentication failed: #{inspect(reason)}"}
 
   # ============================================================================
   # Credential Extraction
@@ -411,6 +433,7 @@ defmodule PrismaticApi.Security.ApiAuthPlug do
   # ============================================================================
 
   defp parse_scopes(nil), do: []
+
   defp parse_scopes(scope_string) when is_binary(scope_string) do
     scope_string
     |> String.split(" ")

@@ -132,7 +132,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent do
         />
         
     <!-- Engine description -->
-        <div class="mt-2 p-3 bg-blue-50 bg-blue-500/10/20 rounded-md">
+        <div class="mt-2 p-3 bg-blue-50 bg-blue-500/20 rounded-md">
           <p class="text-xs text-blue-300">
             {get_engine_description(Ecto.Changeset.get_field(@changeset, :engine, "eex"))}
           </p>

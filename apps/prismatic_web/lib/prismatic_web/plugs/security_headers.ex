@@ -49,7 +49,7 @@ defmodule PrismaticWeb.Plugs.SecurityHeaders do
   @spec call(term(), term()) :: term()
   @impl true
   def call(conn, opts) do
-    csp = if opts[:csp_enabled], do: csp_header(), else: nil
+    csp = if opts[:csp_enabled], do: csp_header()
 
     conn
     |> maybe_put_header("content-security-policy", csp)
@@ -71,21 +71,17 @@ defmodule PrismaticWeb.Plugs.SecurityHeaders do
     if force_ssl do
       max_age = Keyword.get(config, :hsts_max_age, 31_536_000)
       "max-age=#{max_age}; includeSubDomains"
-    else
-      nil
     end
   end
 
+  # Use dynamic CSP manager if available, fallback to static configuration.
+  # Using catch instead of rescue because GenServer.call raises :exit (not an exception)
+  # when the process is not alive.
   defp csp_header do
-    # Use dynamic CSP manager if available, fallback to static configuration.
-    # Using catch instead of rescue because GenServer.call raises :exit (not an exception)
-    # when the process is not alive.
-    try do
-      PrismaticWeb.Security.ContentSecurityPolicy.generate_csp_header()
-    catch
-      _kind, _reason ->
-        fallback_csp_header()
-    end
+    PrismaticWeb.Security.ContentSecurityPolicy.generate_csp_header()
+  catch
+    _kind, _reason ->
+      fallback_csp_header()
   end
 
   # Fallback CSP for when dynamic ContentSecurityPolicy GenServer is not available
@@ -142,9 +138,7 @@ defmodule PrismaticWeb.Plugs.SecurityHeaders do
   # host when the result is not a valid hostname.
   @spec sanitize_csp_host(String.t()) :: String.t()
   defp sanitize_csp_host(host) do
-    sanitized =
-      host
-      |> String.replace(~r/[\s\n\r\t\0;'"<>\\]/, "")
+    sanitized = String.replace(host, ~r/[\s\n\r\t\0;'"<>\\]/, "")
 
     if valid_hostname?(sanitized) do
       sanitized

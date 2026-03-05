@@ -25,7 +25,10 @@ defmodule PrismaticCrisis.CommunicationAnalyzer do
 
   @spec detect_persuasion_techniques(map()) :: [atom()]
   defp detect_persuasion_techniques(_offer) do
-    Enum.take([:social_proof, :authority, :reciprocity, :scarcity, :consistency], List.first(1..3))
+    Enum.take(
+      [:social_proof, :authority, :reciprocity, :scarcity, :consistency],
+      List.first(1..3)
+    )
   end
 
   @spec analyze_emotional_tone(map()) :: map()

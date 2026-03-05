@@ -101,6 +101,7 @@ defmodule Mix.Tasks.GeoNames.Load do
 
         "geonames_org" ->
           :geonames_org
+
         "openstreetmap" ->
           :openstreetmap
 

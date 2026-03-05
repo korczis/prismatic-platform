@@ -762,9 +762,9 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
   defp provider_display_name(:openrouter), do: "OpenRouter"
   defp provider_display_name(provider), do: provider |> to_string() |> String.capitalize()
 
-  defp alert_class(:warning), do: "bg-yellow-50 bg-yellow-500/10/20"
-  defp alert_class(:error), do: "bg-red-50 bg-red-500/10/20"
-  defp alert_class(_), do: "bg-blue-50 bg-blue-500/10/20"
+  defp alert_class(:warning), do: "bg-yellow-50 bg-yellow-500/20"
+  defp alert_class(:error), do: "bg-red-50 bg-red-500/20"
+  defp alert_class(_), do: "bg-blue-50 bg-blue-500/20"
 
   defp alert_icon(:warning) do
     assigns = %{}

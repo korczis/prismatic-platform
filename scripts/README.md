@@ -10,23 +10,26 @@
 ## Quick Start
 
 ```bash
-# Full environment setup
-./scripts/setup.sh all
+# ENHANCED DX WORKFLOW (NEW - Recommended)
+just dx                      # Interactive developer menu
+just health                  # Environment health check
+just dx-fix                  # Auto-fix common issues
+just dx-code                 # Start optimized development session
 
-# Run quality checks
-./scripts/quality.sh quick
+# Developer Experience Scripts
+./scripts/dx/onboard.sh      # New developer onboarding
+./scripts/dx/workspace.sh    # Tmux workspace setup
+./scripts/dx/health-check.sh # Comprehensive health check
+./scripts/dx/quick-fix.sh    # Problem resolution
+./scripts/dx/performance.sh  # Performance optimization
 
-# Deploy to staging
-./scripts/deploy.sh staging
-
-# Run verifications
-./scripts/verify.sh all
-
-# Install enforcement hooks
-./scripts/enforce.sh install all
-
-# OSINT operations
-./scripts/osint.sh status
+# Traditional Workflows
+./scripts/setup.sh all       # Full environment setup
+./scripts/quality.sh quick   # Run quality checks
+./scripts/deploy.sh staging  # Deploy to staging
+./scripts/verify.sh all      # Run verifications
+./scripts/enforce.sh install # Install enforcement hooks
+./scripts/osint.sh status    # OSINT operations
 ```
 
 ---
@@ -126,6 +129,7 @@ Enhanced library providing:
 
 ```
 scripts/
+├── dx/             # Developer Experience (NEW - Enhanced workflows)
 ├── archived-*/     # Archived historical scripts
 ├── ci/             # CI/CD specific scripts
 ├── dev/            # Development workflow scripts
@@ -226,6 +230,24 @@ mix run scripts/utils/check_ets_tables.exs
 # Fix unused variable warnings
 mix run scripts/utils/fix_unused_vars.exs
 ```
+
+## 🚀 Developer Experience Scripts (NEW)
+
+**Location**: `scripts/dx/`
+**Purpose**: Enhanced developer workflows and automation
+**Created**: 2026-03-02
+
+| Script | Purpose | Usage |
+|--------|---------|-------|
+| `onboard.sh` | Complete new developer setup | `./scripts/dx/onboard.sh` |
+| `workspace.sh` | Tmux workspace management | `./scripts/dx/workspace.sh` |
+| `health-check.sh` | Environment health validation | `./scripts/dx/health-check.sh` |
+| `quick-fix.sh` | Common problem resolution | `./scripts/dx/quick-fix.sh` |
+| `performance.sh` | Performance optimization | `./scripts/dx/performance.sh` |
+
+**Integration**: These scripts are integrated with justfile DX commands (`just dx`, `just health`, `just dx-fix`, etc.)
+
+See `scripts/dx/README.md` for complete documentation.
 
 ## 🔧 Development Workflow Scripts (Existing)
 

@@ -159,7 +159,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
       
     <!-- Audit Metrics Overview -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
-        <div class="bg-blue-50 bg-blue-500/10/20 rounded-lg p-6">
+        <div class="bg-blue-50 bg-blue-500/20 rounded-lg p-6">
           <div class="text-sm font-medium text-blue-400">
             Total Audit Events
           </div>
@@ -168,7 +168,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
           </div>
         </div>
 
-        <div class="bg-green-50 bg-green-500/10/20 rounded-lg p-6">
+        <div class="bg-green-50 bg-green-500/20 rounded-lg p-6">
           <div class="text-sm font-medium text-green-400">
             Compliance Score
           </div>
@@ -177,7 +177,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
           </div>
         </div>
 
-        <div class="bg-red-50 bg-red-500/10/20 rounded-lg p-6">
+        <div class="bg-red-50 bg-red-500/20 rounded-lg p-6">
           <div class="text-sm font-medium text-red-400">
             Violations
           </div>
@@ -186,7 +186,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
           </div>
         </div>
 
-        <div class="bg-yellow-50 bg-yellow-500/10/20 rounded-lg p-6">
+        <div class="bg-yellow-50 bg-yellow-500/20 rounded-lg p-6">
           <div class="text-sm font-medium text-yellow-400">
             Pending Reviews
           </div>
@@ -198,13 +198,13 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
       
     <!-- Anomaly Alerts -->
       <%= if length(@anomaly_alerts) > 0 do %>
-        <div class="bg-orange-50 bg-orange-500/10/20 rounded-lg p-6 mb-6">
+        <div class="bg-orange-50 bg-orange-500/20 rounded-lg p-6 mb-6">
           <h2 class="text-lg font-semibold text-orange-900 text-orange-300 mb-4">
             🚨 Anomaly Alerts
           </h2>
           <div class="space-y-2">
             <%= for alert <- @anomaly_alerts do %>
-              <div class="flex items-center justify-between p-3 bg-orange-500/10/30 rounded">
+              <div class="flex items-center justify-between p-3 bg-orange-500/30 rounded">
                 <div class="flex items-center">
                   <span class="text-orange-600 text-orange-400 font-medium">
                     {alert.severity}:
@@ -356,11 +356,11 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
                     <span class={[
                       "ml-2 px-2 py-1 rounded-full text-xs font-medium",
                       case entry.severity do
-                        "CRITICAL" -> "bg-red-100 text-red-800 bg-red-500/10/30 text-red-300"
-                        "HIGH" -> "bg-orange-100 text-orange-800 bg-orange-500/10/30 text-orange-300"
-                        "MEDIUM" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10/30 text-yellow-300"
-                        "LOW" -> "bg-green-100 text-green-800 bg-green-500/10/30 text-green-300"
-                        _ -> "bg-blue-100 text-blue-800 bg-blue-500/10/30 text-blue-300"
+                        "CRITICAL" -> "bg-red-100 text-red-800 bg-red-500/30 text-red-300"
+                        "HIGH" -> "bg-orange-100 text-orange-800 bg-orange-500/30 text-orange-300"
+                        "MEDIUM" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/30 text-yellow-300"
+                        "LOW" -> "bg-green-100 text-green-800 bg-green-500/30 text-green-300"
+                        _ -> "bg-blue-100 text-blue-800 bg-blue-500/30 text-blue-300"
                       end
                     ]}>
                       {entry.severity}
@@ -467,9 +467,9 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
                 <span class={[
                   "px-3 py-1 rounded-full text-xs font-medium",
                   case regulation.status do
-                    "compliant" -> "bg-green-100 text-green-800 bg-green-500/10/30 text-green-300"
-                    "at_risk" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10/30 text-yellow-300"
-                    "violation" -> "bg-red-100 text-red-800 bg-red-500/10/30 text-red-300"
+                    "compliant" -> "bg-green-100 text-green-800 bg-green-500/30 text-green-300"
+                    "at_risk" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/30 text-yellow-300"
+                    "violation" -> "bg-red-100 text-red-800 bg-red-500/30 text-red-300"
                     _ -> "bg-gray-100 text-gray-200 bg-gray-950/30 text-gray-300"
                   end
                 ]}>

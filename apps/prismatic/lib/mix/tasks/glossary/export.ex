@@ -65,7 +65,9 @@ defmodule Mix.Tasks.Glossary.Export do
           end)
 
         if dry_run? do
-          Mix.shell().info("[DRY RUN] Would write #{length(compact_terms)} terms to #{output_path}")
+          Mix.shell().info(
+            "[DRY RUN] Would write #{length(compact_terms)} terms to #{output_path}"
+          )
         else
           json = Jason.encode!(compact_terms)
           output_dir = Path.dirname(output_path)

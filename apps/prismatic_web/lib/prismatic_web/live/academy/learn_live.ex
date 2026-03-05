@@ -262,9 +262,9 @@ defmodule PrismaticWeb.Academy.LearnLive do
                   <span :if={@content.metadata[:cache_hit]} class="text-green-500">cached</span>
                 </div>
               </div>
-              <div class="prose prose-invert prose-sm max-w-none">
+              <.prose_content size={:sm}>
                 <pre class="whitespace-pre-wrap text-gray-300 font-sans text-sm leading-relaxed bg-transparent border-0 p-0"><%= @content.content %></pre>
-              </div>
+              </.prose_content>
             </div>
             
     <!-- Examples section -->

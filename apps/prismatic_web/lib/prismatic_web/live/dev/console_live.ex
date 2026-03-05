@@ -590,7 +590,7 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
             <% end %>
           </span>
         </div>
-        <div class={"rounded-lg p-4 #{if @message.role == :user, do: "bg-white/[0.03]", else: "bg-blue-50 bg-blue-500/10/20"}"}>
+        <div class={"rounded-lg p-4 #{if @message.role == :user, do: "bg-white/[0.03]", else: "bg-blue-50 bg-blue-500/20"}"}>
           <div class="prose prose-sm prose-invert max-w-none whitespace-pre-wrap">
             {@message.content}
           </div>

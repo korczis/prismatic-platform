@@ -230,7 +230,7 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
 
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <%= if @error do %>
-          <div class="bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-xl p-6 text-center">
+          <div class="bg-red-50 bg-red-500/20 border border-red-500/20 rounded-xl p-6 text-center">
             <svg
               class="w-12 h-12 mx-auto text-red-400 mb-4"
               fill="none"
@@ -350,7 +350,7 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
     ~H"""
     <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-4">
       <div class="flex items-center space-x-3">
-        <div class="p-2 bg-indigo-500/10/30 rounded-lg">
+        <div class="p-2 bg-indigo-500/30 rounded-lg">
           <.card_icon icon={@icon} />
         </div>
         <div>
@@ -514,7 +514,7 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
             <div class={[
               "p-4 transition-colors",
               if(index == @playback_position,
-                do: "bg-purple-50 bg-purple-500/10/20 border-l-4 border-purple-500",
+                do: "bg-purple-50 bg-purple-500/20 border-l-4 border-purple-500",
                 else: if(index < @playback_position, do: "opacity-60", else: "")
               )
             ]}>
@@ -536,7 +536,7 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
                   </div>
                 </div>
                 <%= if event.score_impact do %>
-                  <span class="px-2 py-1 text-xs font-medium bg-green-500/10/30 text-green-300 rounded-full">
+                  <span class="px-2 py-1 text-xs font-medium bg-green-500/30 text-green-300 rounded-full">
                     +{Float.round(event.score_impact * 100, 1)}%
                   </span>
                 <% end %>
@@ -762,15 +762,15 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
   defp event_type_color("scroll"), do: "bg-indigo-500 text-white"
   defp event_type_color(_), do: "bg-gray-500 text-white"
 
-  defp intent_score_color(score) when score >= 0.7, do: "bg-red-500/10/30 text-red-300"
+  defp intent_score_color(score) when score >= 0.7, do: "bg-red-500/30 text-red-300"
 
-  defp intent_score_color(score) when score >= 0.4, do: "bg-orange-500/10/30 text-orange-300"
+  defp intent_score_color(score) when score >= 0.4, do: "bg-orange-500/30 text-orange-300"
 
   defp intent_score_color(_), do: "bg-white/5 text-gray-300"
 
-  defp engagement_score_color(score) when score >= 0.7, do: "bg-green-500/10/30 text-green-300"
+  defp engagement_score_color(score) when score >= 0.7, do: "bg-green-500/30 text-green-300"
 
-  defp engagement_score_color(score) when score >= 0.4, do: "bg-blue-500/10/30 text-blue-300"
+  defp engagement_score_color(score) when score >= 0.4, do: "bg-blue-500/30 text-blue-300"
 
   defp engagement_score_color(_), do: "bg-white/5 text-gray-300"
 

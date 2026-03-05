@@ -207,7 +207,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
               Knowledge Search
             </h1>
             <p class="text-sm sm:text-base text-gray-400 flex flex-wrap items-center gap-2">
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-500/10/30 text-indigo-800 text-indigo-300">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-500/30 text-indigo-800 text-indigo-300">
                 2,544 records
               </span>
               <span class="text-gray-500 text-gray-500">•</span>
@@ -285,7 +285,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
     <!-- Enhanced Performance Metrics -->
             <%= if @query_time_ms do %>
               <div class="flex flex-wrap items-center gap-3 sm:gap-4 pt-2">
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-indigo-50 bg-indigo-500/10/20 text-sm font-medium text-indigo-300 transition-all duration-200">
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-indigo-50 bg-indigo-500/20 text-sm font-medium text-indigo-300 transition-all duration-200">
                   <svg
                     class="w-4 h-4 animate-pulse"
                     fill="none"
@@ -301,7 +301,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
                   </svg>
                   <span>{@query_time_ms}ms</span>
                 </div>
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-green-50 bg-green-500/10/20 text-sm font-medium text-green-300 transition-all duration-200">
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-green-50 bg-green-500/20 text-sm font-medium text-green-300 transition-all duration-200">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -333,7 +333,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
         
     <!-- Enhanced Error State -->
         <%= if @error do %>
-          <div class="bg-red-50/80 bg-red-500/10/20 backdrop-blur-sm border-2 border-red-500/20 rounded-xl p-4 shadow-lg transition-all duration-300">
+          <div class="bg-red-50/80 bg-red-500/20 backdrop-blur-sm border-2 border-red-500/20 rounded-xl p-4 shadow-lg transition-all duration-300">
             <div class="flex items-start">
               <div class="flex-shrink-0">
                 <svg
@@ -510,7 +510,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
             "px-2 py-0.5 text-xs rounded-full font-semibold transition-all",
             if(@active,
               do: "bg-white/25 text-white",
-              else: "bg-indigo-500/10/30 text-indigo-300"
+              else: "bg-indigo-500/30 text-indigo-300"
             )
           ]}>
             {@count}
@@ -585,7 +585,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
 
   defp result_icon(%{type: :agent} = assigns) do
     ~H"""
-    <div class="w-12 h-12 bg-indigo-500/10/30 rounded-lg flex items-center justify-center">
+    <div class="w-12 h-12 bg-indigo-500/30 rounded-lg flex items-center justify-center">
       <svg class="w-6 h-6 text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
         <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" />
       </svg>
@@ -595,7 +595,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
 
   defp result_icon(%{type: :command} = assigns) do
     ~H"""
-    <div class="w-12 h-12 bg-green-500/10/30 rounded-lg flex items-center justify-center">
+    <div class="w-12 h-12 bg-green-500/30 rounded-lg flex items-center justify-center">
       <svg
         class="w-6 h-6 text-green-400"
         fill="none"
@@ -615,7 +615,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
 
   defp result_icon(%{type: :workflow} = assigns) do
     ~H"""
-    <div class="w-12 h-12 bg-purple-500/10/30 rounded-lg flex items-center justify-center">
+    <div class="w-12 h-12 bg-purple-500/30 rounded-lg flex items-center justify-center">
       <svg
         class="w-6 h-6 text-purple-400"
         fill="none"
@@ -635,7 +635,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
 
   defp result_icon(%{type: :doc} = assigns) do
     ~H"""
-    <div class="w-12 h-12 bg-blue-500/10/30 rounded-lg flex items-center justify-center">
+    <div class="w-12 h-12 bg-blue-500/30 rounded-lg flex items-center justify-center">
       <svg
         class="w-6 h-6 text-blue-400"
         fill="none"
@@ -675,7 +675,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
 
   defp result_badge(%{type: :agent} = assigns) do
     ~H"""
-    <span class="px-2 py-1 text-xs font-medium bg-indigo-500/10/30 text-indigo-800 text-indigo-300 rounded">
+    <span class="px-2 py-1 text-xs font-medium bg-indigo-500/30 text-indigo-800 text-indigo-300 rounded">
       Agent
     </span>
     """
@@ -683,7 +683,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
 
   defp result_badge(%{type: :command} = assigns) do
     ~H"""
-    <span class="px-2 py-1 text-xs font-medium bg-green-500/10/30 text-green-800 text-green-300 rounded">
+    <span class="px-2 py-1 text-xs font-medium bg-green-500/30 text-green-800 text-green-300 rounded">
       Command
     </span>
     """
@@ -691,7 +691,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
 
   defp result_badge(%{type: :workflow} = assigns) do
     ~H"""
-    <span class="px-2 py-1 text-xs font-medium bg-purple-500/10/30 text-purple-800 text-purple-300 rounded">
+    <span class="px-2 py-1 text-xs font-medium bg-purple-500/30 text-purple-800 text-purple-300 rounded">
       Workflow
     </span>
     """
@@ -699,7 +699,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
 
   defp result_badge(%{type: :doc} = assigns) do
     ~H"""
-    <span class="px-2 py-1 text-xs font-medium bg-blue-500/10/30 text-blue-800 text-blue-300 rounded">
+    <span class="px-2 py-1 text-xs font-medium bg-blue-500/30 text-blue-800 text-blue-300 rounded">
       Documentation
     </span>
     """

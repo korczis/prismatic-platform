@@ -96,15 +96,21 @@ defmodule Mix.Tasks.UniversalTesting do
 
       if opts[:verbose] do
         Mix.shell().info("DISCOVERED ROUTES:")
+
         Enum.each(routes, fn {method, path, plug, action} ->
-          Mix.shell().info("  #{String.pad_trailing(String.upcase(to_string(method)), 7)} #{String.pad_trailing(path, 40)} #{inspect(plug)}.#{action}")
+          Mix.shell().info(
+            "  #{String.pad_trailing(String.upcase(to_string(method)), 7)} #{String.pad_trailing(path, 40)} #{inspect(plug)}.#{action}"
+          )
         end)
+
         Mix.shell().info("")
 
         Mix.shell().info("DISCOVERED GENSERVERS:")
+
         Enum.each(genservers, fn mod ->
           Mix.shell().info("  #{inspect(mod)}")
         end)
+
         Mix.shell().info("")
       end
 
@@ -276,6 +282,7 @@ defmodule Mix.Tasks.UniversalTesting do
       routes
       |> Enum.count(fn {_method, path, _plug, _action} ->
         path_pattern = String.replace(path, ~r/:[^\/]+/, "")
+
         String.contains?(test_content, path_pattern) or
           String.contains?(test_content, path)
       end)
@@ -290,9 +297,11 @@ defmodule Mix.Tasks.UniversalTesting do
       modules
       |> Enum.count(fn mod ->
         test_module_name = to_string(mod) <> "Test"
+
         Enum.any?(test_files, fn f -> String.contains?(f, module_to_test_path(mod)) end) or
           Enum.any?(test_files, fn f ->
             content = File.read!(f)
+
             String.contains?(content, test_module_name) or
               String.contains?(content, inspect(mod))
           end)
@@ -308,6 +317,7 @@ defmodule Mix.Tasks.UniversalTesting do
       genservers
       |> Enum.count(fn mod ->
         mod_str = inspect(mod)
+
         Enum.any?(test_files, fn f ->
           content = File.read!(f)
           String.contains?(content, mod_str)

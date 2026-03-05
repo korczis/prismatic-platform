@@ -7,7 +7,9 @@ defmodule PrismaticWeb.API.SecurityControllerTest do
   """
 
   use PrismaticWeb.ConnCase
-  alias PrismaticWeb.Security.{ContentSecurityPolicy, DomainDetector}
+
+  alias PrismaticWeb.Security.ContentSecurityPolicy
+  alias PrismaticWeb.Security.DomainDetector
 
   describe "GET /api/security/csp-config" do
     test "returns current CSP configuration", %{conn: conn} do

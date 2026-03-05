@@ -270,7 +270,7 @@ defmodule PrismaticWeb.Osint.PublicEmailInvestigationLive do
           </form>
 
           <%= if @error do %>
-            <div class="mt-4 p-4 bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg">
+            <div class="mt-4 p-4 bg-red-50 bg-red-500/20 border border-red-500/20 rounded-lg">
               <p class="text-red-800 text-red-300 text-sm">{@error}</p>
             </div>
           <% end %>
@@ -319,19 +319,19 @@ defmodule PrismaticWeb.Osint.PublicEmailInvestigationLive do
               <div class="p-6 space-y-6">
                 <!-- Quick Stats -->
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                  <div class="bg-blue-50 bg-blue-500/10/20 rounded-lg p-4">
+                  <div class="bg-blue-50 bg-blue-500/20 rounded-lg p-4">
                     <div class="text-sm text-gray-400 mb-1">Breach Exposure</div>
                     <div class="text-2xl font-bold text-blue-400">
                       {@results["breach_count"] || 0}
                     </div>
                   </div>
-                  <div class="bg-green-50 bg-green-500/10/20 rounded-lg p-4">
+                  <div class="bg-green-50 bg-green-500/20 rounded-lg p-4">
                     <div class="text-sm text-gray-400 mb-1">Risk Score</div>
                     <div class="text-2xl font-bold text-green-400">
                       {Float.round((@results["risk_score"] || 0.0) * 100, 1)}%
                     </div>
                   </div>
-                  <div class="bg-purple-50 bg-purple-500/10/20 rounded-lg p-4">
+                  <div class="bg-purple-50 bg-purple-500/20 rounded-lg p-4">
                     <div class="text-sm text-gray-400 mb-1">Confidence</div>
                     <div class="text-2xl font-bold text-purple-400">
                       {Float.round((@results["confidence"] || 0.0) * 100, 1)}%

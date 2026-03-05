@@ -14,7 +14,8 @@ defmodule PrismaticWeb.Contexts.AgentSearchIndex do
 
   @table_name :agent_search_index
   @ngram_table :agent_ngrams
-  @refresh_interval 300_000  # 5 minutes
+  # 5 minutes
+  @refresh_interval 300_000
 
   # Public API
 
@@ -34,7 +35,7 @@ defmodule PrismaticWeb.Contexts.AgentSearchIndex do
     limit = Keyword.get(opts, :limit, 50)
 
     if String.length(query) < 2 do
-      AgentRegistryCache.list_agents() |> Enum.take(limit)
+      Enum.take(AgentRegistryCache.list_agents(), limit)
     else
       perform_optimized_search(query, limit)
     end
@@ -85,12 +86,13 @@ defmodule PrismaticWeb.Contexts.AgentSearchIndex do
   @impl true
   def handle_info(:periodic_refresh, state) do
     # Check if index needs refresh (data changed)
-    new_state = if index_outdated?(state.last_rebuild) do
-      build_search_index()
-      %{state | last_rebuild: System.monotonic_time(:second)}
-    else
-      state
-    end
+    new_state =
+      if index_outdated?(state.last_rebuild) do
+        build_search_index()
+        %{state | last_rebuild: System.monotonic_time(:second)}
+      else
+        state
+      end
 
     schedule_refresh()
     {:noreply, new_state}
@@ -99,7 +101,7 @@ defmodule PrismaticWeb.Contexts.AgentSearchIndex do
   # Private Implementation
 
   defp ensure_tables do
-    unless table_exists?(@table_name) do
+    if !table_exists?(@table_name) do
       :ets.new(@table_name, [
         :bag,
         :public,
@@ -109,7 +111,7 @@ defmodule PrismaticWeb.Contexts.AgentSearchIndex do
       ])
     end
 
-    unless table_exists?(@ngram_table) do
+    if !table_exists?(@ngram_table) do
       :ets.new(@ngram_table, [
         :bag,
         :public,
@@ -177,6 +179,7 @@ defmodule PrismaticWeb.Contexts.AgentSearchIndex do
   end
 
   defp index_field(_agent_id, _field, nil), do: :ok
+
   defp index_field(agent_id, field, value) when is_binary(value) do
     normalized = normalize_text(value)
 
@@ -185,6 +188,7 @@ defmodule PrismaticWeb.Contexts.AgentSearchIndex do
 
     # Word-level index
     words = String.split(normalized, ~r/\s+/, trim: true)
+
     Enum.each(words, fn word ->
       if String.length(word) >= 2 do
         :ets.insert(@table_name, {{field, word}, agent_id})
@@ -252,7 +256,9 @@ defmodule PrismaticWeb.Contexts.AgentSearchIndex do
 
     # Convert agent IDs back to agent structs
     agent_map = build_agent_map()
-    Enum.map(results, fn {agent_id, _score} -> Map.get(agent_map, agent_id) end)
+
+    results
+    |> Enum.map(fn {agent_id, _score} -> Map.get(agent_map, agent_id) end)
     |> Enum.filter(& &1)
   end
 
@@ -260,8 +266,7 @@ defmodule PrismaticWeb.Contexts.AgentSearchIndex do
     exact_matches =
       query_words
       |> Enum.flat_map(fn word ->
-        [:name, :classification, :specialization, :status]
-        |> Enum.flat_map(fn field ->
+        Enum.flat_map([:name, :classification, :specialization, :status], fn field ->
           :ets.lookup(@table_name, {field, word})
         end)
       end)
@@ -290,7 +295,8 @@ defmodule PrismaticWeb.Contexts.AgentSearchIndex do
     fuzzy_matches =
       query_words
       |> Enum.flat_map(fn word ->
-        generate_fuzzy_ngrams(word)
+        word
+        |> generate_fuzzy_ngrams()
         |> Enum.flat_map(fn ngram ->
           :ets.lookup(@ngram_table, ngram)
         end)
@@ -320,13 +326,11 @@ defmodule PrismaticWeb.Contexts.AgentSearchIndex do
   end
 
   defp score_and_sort_results(results, _query) do
-    results
-    |> Enum.sort_by(fn {_agent_id, score} -> -score end)
+    Enum.sort_by(results, fn {_agent_id, score} -> -score end)
   end
 
   defp build_agent_map do
-    AgentRegistryCache.list_agents()
-    |> Enum.into(%{}, fn agent -> {agent.id, agent} end)
+    Map.new(AgentRegistryCache.list_agents(), fn agent -> {agent.id, agent} end)
   end
 
   defp normalize_text(text) do
@@ -340,7 +344,7 @@ defmodule PrismaticWeb.Contexts.AgentSearchIndex do
   defp index_outdated?(last_rebuild) do
     # Check if more than 5 minutes since last rebuild
     now = System.monotonic_time(:second)
-    (now - last_rebuild) > 300
+    now - last_rebuild > 300
   end
 
   defp schedule_refresh do

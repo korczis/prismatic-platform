@@ -314,7 +314,7 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
 
         <%!-- Error Alert --%>
         <%= if @error do %>
-          <div class="mb-4 p-4 bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg flex items-center justify-between">
+          <div class="mb-4 p-4 bg-red-50 bg-red-500/20 border border-red-500/20 rounded-lg flex items-center justify-between">
             <div class="flex items-center">
               <svg class="w-5 h-5 text-red-400 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                 <path
@@ -365,7 +365,7 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
                     class={[
                       "w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors",
                       if(@selected_provider == provider,
-                        do: "bg-blue-500/10/40 text-blue-800 text-blue-300 ring-1 ring-blue-300 ring-blue-700",
+                        do: "bg-blue-500/40 text-blue-800 text-blue-300 ring-1 ring-blue-300 ring-blue-700",
                         else: "bg-white/[0.03]/50 text-gray-300 hover:bg-white/5"
                       ),
                       if(@recording, do: "opacity-60 cursor-not-allowed", else: "cursor-pointer")
@@ -451,7 +451,7 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
                   <%!-- Speaking Indicator --%>
                   <div class="flex items-center justify-center pt-1">
                     <%= if @is_speaking do %>
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10/40 text-green-300">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/40 text-green-300">
                         <span class="w-1.5 h-1.5 mr-1.5 bg-green-500 rounded-full animate-pulse"></span> Speaking
                       </span>
                     <% else %>
@@ -540,7 +540,7 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
                     </button>
                     <button
                       phx-click="clear_transcriptions"
-                      class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-red-300 bg-red-50 bg-red-500/10/30 rounded-md hover:bg-red-100 hover:bg-red-900/50 transition-colors"
+                      class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-red-300 bg-red-50 bg-red-500/30 rounded-md hover:bg-red-100 hover:bg-red-900/50 transition-colors"
                     >
                       <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path
@@ -587,7 +587,7 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
                 <% else %>
                   <%!-- Current partial transcription --%>
                   <%= if @current_partial do %>
-                    <div class="mb-3 p-3 bg-blue-50 bg-blue-500/10/20 border border-blue-500/20 rounded-lg animate-pulse">
+                    <div class="mb-3 p-3 bg-blue-50 bg-blue-500/20 border border-blue-500/20 rounded-lg animate-pulse">
                       <p class="text-sm text-blue-800 text-blue-300 italic">
                         {@current_partial}
                       </p>
@@ -619,9 +619,9 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
     <span class={[
       "inline-flex items-center px-3 py-1 rounded-full text-xs font-medium",
       case @state do
-        :connected -> "bg-green-100 text-green-800 bg-green-500/10/40 text-green-300"
-        :connecting -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10/40 text-yellow-300"
-        :error -> "bg-red-100 text-red-800 bg-red-500/10/40 text-red-300"
+        :connected -> "bg-green-100 text-green-800 bg-green-500/40 text-green-300"
+        :connecting -> "bg-yellow-100 text-yellow-800 bg-yellow-500/40 text-yellow-300"
+        :error -> "bg-red-100 text-red-800 bg-red-500/40 text-red-300"
         _ -> "bg-gray-100 text-gray-600 bg-white/5 text-gray-400"
       end
     ]}>
@@ -799,11 +799,11 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
   defp provider_display_name(p) when is_binary(p), do: p
   defp provider_display_name(p), do: to_string(p)
 
-  defp provider_badge_class(:deepgram), do: "bg-blue-100 text-blue-800 bg-blue-500/10/40 text-blue-300"
+  defp provider_badge_class(:deepgram), do: "bg-blue-100 text-blue-800 bg-blue-500/40 text-blue-300"
 
-  defp provider_badge_class(:assembly_ai), do: "bg-green-100 text-green-800 bg-green-500/10/40 text-green-300"
+  defp provider_badge_class(:assembly_ai), do: "bg-green-100 text-green-800 bg-green-500/40 text-green-300"
 
-  defp provider_badge_class(:whisper_local), do: "bg-purple-100 text-purple-800 bg-purple-500/10/40 text-purple-300"
+  defp provider_badge_class(:whisper_local), do: "bg-purple-100 text-purple-800 bg-purple-500/40 text-purple-300"
 
   defp provider_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
 

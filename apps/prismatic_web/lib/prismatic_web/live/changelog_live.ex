@@ -161,9 +161,7 @@ defmodule PrismaticWeb.ChangelogLive do
       type = lines |> List.first() |> String.trim()
       content = lines |> Enum.at(1, "") |> String.trim()
 
-      html =
-        content
-        |> markdown_to_html()
+      html = markdown_to_html(content)
 
       %{type: type, html: html}
     end)
@@ -172,8 +170,7 @@ defmodule PrismaticWeb.ChangelogLive do
   defp markdown_to_html(markdown) do
     markdown
     |> String.split("\n")
-    |> Enum.map(&convert_line/1)
-    |> Enum.join("\n")
+    |> Enum.map_join("\n", &convert_line/1)
   end
 
   defp convert_line("- **" <> rest) do
@@ -188,8 +185,7 @@ defmodule PrismaticWeb.ChangelogLive do
 
   defp convert_line("- " <> rest), do: "<li>#{escape(rest)}</li>"
 
-  defp convert_line("#### " <> rest),
-    do: "<h4 class=\"text-white font-medium mt-3 mb-1\">#{escape(rest)}</h4>"
+  defp convert_line("#### " <> rest), do: "<h4 class=\"text-white font-medium mt-3 mb-1\">#{escape(rest)}</h4>"
 
   defp convert_line(""), do: ""
   defp convert_line(line), do: "<p>#{escape(line)}</p>"

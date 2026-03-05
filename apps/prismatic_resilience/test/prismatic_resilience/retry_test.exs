@@ -26,7 +26,8 @@ defmodule PrismaticResilience.RetryTest do
         end
       end
 
-      assert {:ok, :recovered} = Retry.with_retry(fun, max_attempts: 5, base_delay: 1, jitter: false)
+      assert {:ok, :recovered} =
+               Retry.with_retry(fun, max_attempts: 5, base_delay: 1, jitter: false)
     end
 
     test "returns error after exhausting attempts" do
@@ -73,7 +74,8 @@ defmodule PrismaticResilience.RetryTest do
         end
       end
 
-      assert {:ok, :recovered} = Retry.with_retry(fun, max_attempts: 3, base_delay: 1, jitter: false)
+      assert {:ok, :recovered} =
+               Retry.with_retry(fun, max_attempts: 3, base_delay: 1, jitter: false)
     end
 
     test "handles :ok and :error atoms" do

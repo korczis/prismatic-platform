@@ -112,10 +112,14 @@ defmodule PrismaticWeb.Components.Navigation do
             GitHub
           </a>
 
-          <%!-- Version Badge --%>
-          <span class="hidden md:inline-flex items-center px-2.5 py-1 text-xs font-semibold text-emerald-400 bg-emerald-900/20 rounded-full border border-emerald-500/20">
-            v8.0.0
-          </span>
+          <%!-- Version Badge (links to changelog) --%>
+          <.link
+            navigate="/hub/changelog"
+            class="hidden md:inline-flex items-center px-2.5 py-1 text-xs font-semibold text-emerald-400 bg-emerald-900/20 hover:bg-emerald-900/30 rounded-full border border-emerald-500/20 transition-colors"
+            title="View changelog"
+          >
+            {Prismatic.Version.to_display()}
+          </.link>
 
           <%!-- User / Sign In --%>
           <%= if @current_user do %>

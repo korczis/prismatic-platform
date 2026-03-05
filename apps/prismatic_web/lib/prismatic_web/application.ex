@@ -151,7 +151,9 @@ defmodule PrismaticWeb.Application do
     [
       PrismaticWeb.Telemetry,
       # Dynamic CSP configuration manager for runtime domain management
-      PrismaticWeb.Security.ContentSecurityPolicy
+      PrismaticWeb.Security.ContentSecurityPolicy,
+      # High-performance content cache for SEO operations
+      PrismaticWeb.SEO.ContentCache
     ]
   end
 

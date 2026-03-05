@@ -33,13 +33,13 @@ defmodule AIAD.Bootstrap do
          :ok <- validate_configuration(base_path),
          modules_loaded <- load_modules(base_path),
          components <- initialize_components(base_path) do
-
-      {:ok, %{
-        base_path: base_path,
-        modules_loaded: modules_loaded,
-        components_initialized: components,
-        bootstrap_completed_at: DateTime.utc_now()
-      }}
+      {:ok,
+       %{
+         base_path: base_path,
+         modules_loaded: modules_loaded,
+         components_initialized: components,
+         bootstrap_completed_at: DateTime.utc_now()
+       }}
     else
       {:error, reason} -> {:error, reason}
       error -> {:error, {:bootstrap_failed, error}}
@@ -56,9 +56,10 @@ defmodule AIAD.Bootstrap do
     # Basic validation - check for required structure
     required_dirs = ["agents", "commands", "workflows"]
 
-    missing = Enum.filter(required_dirs, fn dir ->
-      not File.exists?(Path.join(base_path, dir))
-    end)
+    missing =
+      Enum.filter(required_dirs, fn dir ->
+        not File.exists?(Path.join(base_path, dir))
+      end)
 
     if Enum.empty?(missing), do: :ok, else: {:error, {:missing_dirs, missing}}
   end

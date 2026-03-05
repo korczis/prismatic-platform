@@ -38,7 +38,7 @@ defmodule PrismaticWeb.SourceTemplateLibraryLive do
         </p>
       </div>
 
-      <div class="bg-blue-50 bg-blue-500/10/20 rounded-lg p-6 mb-6">
+      <div class="bg-blue-50 bg-blue-500/20 rounded-lg p-6 mb-6">
         <div class="text-sm font-medium text-blue-400 mb-2">
           Total Templates
         </div>

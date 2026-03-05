@@ -21,6 +21,7 @@
       <meta name="twitter:description" content={@social_meta.description} />
       <meta name="twitter:image" content={@social_meta.image} />
       <meta name="description" content={@social_meta.description} />
+      <link rel="canonical" href={assigns[:current_url] || "https://prismatic-reality.com"} />
     <% else %>
       <meta
         name="description"
@@ -34,6 +35,7 @@
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content="Prismatic Platform" />
       <meta name="twitter:card" content="summary_large_image" />
+      <link rel="canonical" href={assigns[:current_url] || "https://prismatic-reality.com"} />
     <% end %>
     
 <!-- Performance optimizations -->

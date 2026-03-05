@@ -199,7 +199,7 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
             <div
               phx-click="select_model"
               phx-value-model={model.id}
-              class={"p-4 rounded-lg border-2 cursor-pointer transition-all #{if @selected_model == model.id, do: "border-blue-500 bg-blue-50 bg-blue-500/10/20", else: "border-white/5 hover:border-blue-300"}"}
+              class={"p-4 rounded-lg border-2 cursor-pointer transition-all #{if @selected_model == model.id, do: "border-blue-500 bg-blue-50 bg-blue-500/20", else: "border-white/5 hover:border-blue-300"}"}
             >
               <div class="flex justify-between items-start mb-2">
                 <h3 class="font-semibold text-white">
@@ -261,7 +261,7 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
           </button>
 
           <%= if @test_result do %>
-            <div class={"mt-4 p-4 rounded-lg #{if @test_result.success, do: "bg-green-50 bg-green-500/10/20 border border-green-500/20", else: "bg-red-50 bg-red-500/10/20 border border-red-500/20"}"}>
+            <div class={"mt-4 p-4 rounded-lg #{if @test_result.success, do: "bg-green-50 bg-green-500/20 border border-green-500/20", else: "bg-red-50 bg-red-500/20 border border-red-500/20"}"}>
               <%= if @test_result.success do %>
                 <div class="text-sm text-gray-400 mb-2">
                   <span class="font-medium">Model:</span> {@test_result.model}
@@ -286,7 +286,7 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
       
     <!-- Error Display -->
       <%= if @error do %>
-        <div class="p-4 bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg text-red-400">
+        <div class="p-4 bg-red-50 bg-red-500/20 border border-red-500/20 rounded-lg text-red-400">
           {@error}
         </div>
       <% end %>

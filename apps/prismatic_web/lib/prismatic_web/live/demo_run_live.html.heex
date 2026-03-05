@@ -26,7 +26,7 @@
           class={[
             "border-2 rounded-lg p-6 cursor-pointer transition-all duration-200 hover:shadow-md",
             if(@selected_scenario == key,
-              do: "border-blue-500 border-blue-400 bg-blue-50 bg-blue-500/10/20",
+              do: "border-blue-500 border-blue-400 bg-blue-50 bg-blue-500/20",
               else: "border-white/5 hover:border-blue-300 hover:border-blue-500"
             )
           ]}
@@ -137,19 +137,19 @@
       
 <!-- Live Metrics -->
       <div class="grid grid-cols-3 gap-4 mt-6">
-        <div class="text-center p-4 bg-green-50 bg-green-500/10/20 rounded-lg">
+        <div class="text-center p-4 bg-green-50 bg-green-500/20 rounded-lg">
           <div class="text-2xl font-bold text-green-400">
             {@live_metrics.enqueued}
           </div>
           <div class="text-xs text-green-400 mt-1">Enqueued</div>
         </div>
-        <div class="text-center p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg">
+        <div class="text-center p-4 bg-blue-50 bg-blue-500/20 rounded-lg">
           <div class="text-2xl font-bold text-blue-400">
             {@live_metrics.completed}
           </div>
           <div class="text-xs text-blue-400 mt-1">Completed</div>
         </div>
-        <div class="text-center p-4 bg-red-50 bg-red-500/10/20 rounded-lg">
+        <div class="text-center p-4 bg-red-50 bg-red-500/20 rounded-lg">
           <div class="text-2xl font-bold text-red-400">
             {@live_metrics.failed}
           </div>
@@ -212,25 +212,25 @@
       
 <!-- Correlation Statistics Summary -->
       <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
-        <div class="text-center p-3 bg-blue-50 bg-blue-500/10/20 rounded-lg">
+        <div class="text-center p-3 bg-blue-50 bg-blue-500/20 rounded-lg">
           <div class="text-lg font-bold text-blue-400">
             {Float.round(@correlation_stats.correlation, 3)}
           </div>
           <div class="text-xs text-blue-400 mt-1">Correlation (r)</div>
         </div>
-        <div class="text-center p-3 bg-green-50 bg-green-500/10/20 rounded-lg">
+        <div class="text-center p-3 bg-green-50 bg-green-500/20 rounded-lg">
           <div class="text-lg font-bold text-green-400">
             {Float.round(@correlation_stats.r_squared, 3)}
           </div>
           <div class="text-xs text-green-400 mt-1">R²</div>
         </div>
-        <div class="text-center p-3 bg-purple-50 bg-purple-500/10/20 rounded-lg">
+        <div class="text-center p-3 bg-purple-50 bg-purple-500/20 rounded-lg">
           <div class="text-lg font-bold text-purple-400">
             {if @correlation_stats.significance < 0.05, do: "Significant", else: "Not Significant"}
           </div>
           <div class="text-xs text-purple-400 mt-1">p-value</div>
         </div>
-        <div class="text-center p-3 bg-amber-50 bg-amber-500/10/20 rounded-lg">
+        <div class="text-center p-3 bg-amber-50 bg-amber-500/20 rounded-lg">
           <div class="text-lg font-bold text-amber-600 text-amber-400">
             {@correlation_stats.outlier_count}
           </div>
@@ -301,7 +301,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <%= for score <- @scores do %>
           <!-- Task Success -->
-          <div class="text-center p-6 bg-green-50 bg-green-500/10/20 rounded-lg border border-green-500/20">
+          <div class="text-center p-6 bg-green-50 bg-green-500/20 rounded-lg border border-green-500/20">
             <div class="text-sm font-medium text-green-400 mb-2">
               Task Success
             </div>
@@ -312,7 +312,7 @@
           </div>
           
 <!-- Response Coherence -->
-          <div class="text-center p-6 bg-blue-50 bg-blue-500/10/20 rounded-lg border border-blue-500/20">
+          <div class="text-center p-6 bg-blue-50 bg-blue-500/20 rounded-lg border border-blue-500/20">
             <div class="text-sm font-medium text-blue-400 mb-2">
               Response Coherence
             </div>
@@ -323,7 +323,7 @@
           </div>
           
 <!-- Latency -->
-          <div class="text-center p-6 bg-amber-50 bg-amber-500/10/20 rounded-lg border border-amber-200 border-amber-800">
+          <div class="text-center p-6 bg-amber-50 bg-amber-500/20 rounded-lg border border-amber-200 border-amber-800">
             <div class="text-sm font-medium text-amber-600 text-amber-400 mb-2">
               Latency (P95)
             </div>
@@ -356,7 +356,7 @@
             <div class="flex justify-between">
               <dt class="text-sm text-gray-400">Status:</dt>
               <dd class="text-sm">
-                <span class="px-2 py-1 bg-green-500/10/30 text-green-300 rounded-full text-xs font-medium">
+                <span class="px-2 py-1 bg-green-500/30 text-green-300 rounded-full text-xs font-medium">
                   {String.upcase(to_string(@timeline.status))}
                 </span>
               </dd>

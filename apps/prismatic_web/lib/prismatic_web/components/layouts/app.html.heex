@@ -22,18 +22,41 @@
         icon="hero-globe-alt"
         id="sidebar-osint-submenu"
         href_prefixes={["/hub/osint", "/hub/investigations", "/osint/public"]}
-        page_atoms={[:osint, :osint_analyze, :osint_cases, :osint_investigations, :osint_email, :osint_graph, :osint_reports, :osint_toolbox, :osint_eu_providers, :osint_google_dorks, :osint_breach, :osint_darkweb]}
+        page_atoms={[
+          :osint,
+          :osint_analyze,
+          :osint_cases,
+          :osint_investigations,
+          :osint_email,
+          :osint_graph,
+          :osint_reports,
+          :osint_toolbox,
+          :osint_eu_providers,
+          :osint_google_dorks,
+          :osint_breach,
+          :osint_darkweb
+        ]}
       >
         <SC.sidebar_sublink href="/hub/osint" page_atoms={[:osint]}>Hub</SC.sidebar_sublink>
         <SC.sidebar_sublink href="/hub/osint/analyze" page_atoms={[:osint_analyze]}>Analyze</SC.sidebar_sublink>
         <SC.sidebar_sublink href="/hub/osint/cases" page_atoms={[:osint_cases]}>Cases</SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/investigations" page_atoms={[:osint_investigations]}>Investigations</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/investigations" page_atoms={[:osint_investigations]}>
+          Investigations
+        </SC.sidebar_sublink>
         <SC.sidebar_sublink href="/osint/public/email" page_atoms={[:osint_email]}>Email</SC.sidebar_sublink>
         <SC.sidebar_sublink href="/hub/osint/reports" page_atoms={[:osint_reports]}>Reports</SC.sidebar_sublink>
         <SC.sidebar_sublink href="/hub/osint/graph" page_atoms={[:osint_graph]}>Graph</SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/osint/eu/providers" href_prefix="/hub/osint/eu" page_atoms={[:osint_eu_providers]}>EU Providers</SC.sidebar_sublink>
+        <SC.sidebar_sublink
+          href="/hub/osint/eu/providers"
+          href_prefix="/hub/osint/eu"
+          page_atoms={[:osint_eu_providers]}
+        >
+          EU Providers
+        </SC.sidebar_sublink>
         <SC.sidebar_sublink href="/hub/osint/toolbox" page_atoms={[:osint_toolbox]}>Toolbox</SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/osint/google-dorks" page_atoms={[:osint_google_dorks]}>Google Dorks</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/osint/google-dorks" page_atoms={[:osint_google_dorks]}>
+          Google Dorks
+        </SC.sidebar_sublink>
       </SC.sidebar_dropdown>
 
       <SC.sidebar_dropdown
@@ -77,10 +100,18 @@
         href_prefixes={["/crisis"]}
         page_atoms={[:crisis_simulation, :crisis_negotiation, :crisis_emergency]}
       >
-        <SC.sidebar_sublink href="/hub/crisis/simulation-lab" page_atoms={[:crisis_simulation]} icon="hero-shield-exclamation">
+        <SC.sidebar_sublink
+          href="/hub/crisis/simulation-lab"
+          page_atoms={[:crisis_simulation]}
+          icon="hero-shield-exclamation"
+        >
           Simulation Lab
         </SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/crisis/negotiation-trainer" page_atoms={[:crisis_negotiation]} icon="hero-chat-bubble-left-right">
+        <SC.sidebar_sublink
+          href="/hub/crisis/negotiation-trainer"
+          page_atoms={[:crisis_negotiation]}
+          icon="hero-chat-bubble-left-right"
+        >
           Negotiation Trainer
         </SC.sidebar_sublink>
         <SC.sidebar_sublink href="/hub/crisis/emergency-response" page_atoms={[:crisis_emergency]} icon="hero-truck">
@@ -110,8 +141,12 @@
       >
         <SC.sidebar_sublink href="/hub/perimeter" page_atoms={[:perimeter]}>Dashboard</SC.sidebar_sublink>
         <SC.sidebar_sublink href="/hub/perimeter/assets" page_atoms={[:perimeter_assets]}>Assets</SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/perimeter/compliance" page_atoms={[:perimeter_compliance]}>Compliance</SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/perimeter/easm" page_atoms={[:perimeter_easm]}>EASM Dashboard</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/perimeter/compliance" page_atoms={[:perimeter_compliance]}>
+          Compliance
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/perimeter/easm" page_atoms={[:perimeter_easm]}>
+          EASM Dashboard
+        </SC.sidebar_sublink>
       </SC.sidebar_dropdown>
     </SC.sidebar_section>
 
@@ -129,7 +164,12 @@
       <SC.sidebar_link href="/hub/blackboard" icon="hero-clipboard-document-list" page_atoms={[:blackboard]}>
         Blackboard
       </SC.sidebar_link>
-      <SC.sidebar_link href="/hub/analytics/dashboard" icon="hero-chart-pie" href_prefix="/hub/analytics" page_atoms={[:analytics]}>
+      <SC.sidebar_link
+        href="/hub/analytics/dashboard"
+        icon="hero-chart-pie"
+        href_prefix="/hub/analytics"
+        page_atoms={[:analytics]}
+      >
         Analytics
       </SC.sidebar_link>
       <SC.sidebar_link href="/hub/commits" icon="hero-code-bracket" page_atoms={[:commits]}>
@@ -148,7 +188,12 @@
       <SC.sidebar_link href="/hub/prompts" icon="hero-command-line" page_atoms={[:prompts]}>
         Prompts
       </SC.sidebar_link>
-      <SC.sidebar_link href="/hub/ide-revamped" icon="hero-code-bracket-square" href_prefix="/hub/ide" page_atoms={[:ide, :prompt_ide]}>
+      <SC.sidebar_link
+        href="/hub/ide-revamped"
+        icon="hero-code-bracket-square"
+        href_prefix="/hub/ide"
+        page_atoms={[:ide, :prompt_ide]}
+      >
         IDE
       </SC.sidebar_link>
     </SC.sidebar_section>
@@ -159,15 +204,30 @@
         title="Development"
         icon="hero-wrench-screwdriver"
         id="sidebar-dev-submenu"
-        href_prefixes={["/dev", "/sdk"]}
-        page_atoms={[:dev_tools, :dev_coverage, :dev_docs, :dev_tests, :dev_benchmarks, :sdk_playground]}
+        href_prefixes={["/dev", "/sdk", "/hub/changelog"]}
+        page_atoms={[:dev_tools, :dev_coverage, :dev_docs, :dev_tests, :dev_benchmarks, :sdk_playground, :changelog]}
       >
-        <SC.sidebar_sublink href="/dev/tools" page_atoms={[:dev_tools]} icon="hero-squares-2x2">Overview</SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/dev/coverage" page_atoms={[:dev_coverage]} icon="hero-shield-check">Coverage</SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/dev/docs" page_atoms={[:dev_docs]} icon="hero-book-open">Documentation</SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/dev/tests" page_atoms={[:dev_tests]} icon="hero-beaker">Test Dashboard</SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/dev/benchmarks" page_atoms={[:dev_benchmarks]} icon="hero-chart-bar">Performance</SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/sdk/playground" page_atoms={[:sdk_playground]} icon="hero-play">SDK Playground</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/dev/tools" page_atoms={[:dev_tools]} icon="hero-squares-2x2">
+          Overview
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/dev/coverage" page_atoms={[:dev_coverage]} icon="hero-shield-check">
+          Coverage
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/dev/docs" page_atoms={[:dev_docs]} icon="hero-book-open">
+          Documentation
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/dev/tests" page_atoms={[:dev_tests]} icon="hero-beaker">
+          Test Dashboard
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/dev/benchmarks" page_atoms={[:dev_benchmarks]} icon="hero-chart-bar">
+          Performance
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/sdk/playground" page_atoms={[:sdk_playground]} icon="hero-play">
+          SDK Playground
+        </SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/changelog" page_atoms={[:changelog]} icon="hero-document-text">
+          Changelog
+        </SC.sidebar_sublink>
       </SC.sidebar_dropdown>
     </SC.sidebar_section>
 
@@ -182,7 +242,12 @@
       <SC.sidebar_link href="/hub/observability/platform" icon="hero-chart-bar" page_atoms={[:platform_health]}>
         Platform Health
       </SC.sidebar_link>
-      <SC.sidebar_link href="/hub/telemetry/dashboard" icon="hero-signal" href_prefix="/hub/telemetry" page_atoms={[:telemetry]}>
+      <SC.sidebar_link
+        href="/hub/telemetry/dashboard"
+        icon="hero-signal"
+        href_prefix="/hub/telemetry"
+        page_atoms={[:telemetry]}
+      >
         Telemetry
       </SC.sidebar_link>
       <SC.sidebar_link href="/hub/system/command-center" icon="hero-tv" page_atoms={[:command_center]}>
@@ -192,7 +257,12 @@
 
     <%!-- OPERATIONS --%>
     <SC.sidebar_section title="Operations">
-      <SC.sidebar_link href="/hub/ops/center" icon="hero-cog-6-tooth" href_prefix="/hub/ops" page_atoms={[:ops, :ops_center]}>
+      <SC.sidebar_link
+        href="/hub/ops/center"
+        icon="hero-cog-6-tooth"
+        href_prefix="/hub/ops"
+        page_atoms={[:ops, :ops_center]}
+      >
         Ops Center
       </SC.sidebar_link>
 
@@ -203,9 +273,13 @@
         href_prefixes={["/hub/mycelial"]}
         page_atoms={[:mycelial, :mycelial_dashboard, :mycelial_network, :mycelial_living]}
       >
-        <SC.sidebar_sublink href="/hub/mycelial/dashboard" page_atoms={[:mycelial_dashboard]}>Dashboard</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/mycelial/dashboard" page_atoms={[:mycelial_dashboard]}>
+          Dashboard
+        </SC.sidebar_sublink>
         <SC.sidebar_sublink href="/hub/mycelial/network" page_atoms={[:mycelial_network]}>Network</SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/mycelial/living" page_atoms={[:mycelial_living]}>Living Intelligence</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/mycelial/living" page_atoms={[:mycelial_living]}>
+          Living Intelligence
+        </SC.sidebar_sublink>
       </SC.sidebar_dropdown>
 
       <SC.sidebar_link href="/hub/autoevolve" icon="hero-arrow-path-rounded-square" page_atoms={[:autoevolve]}>
@@ -221,7 +295,12 @@
       <SC.sidebar_link href="/hub/system/health" icon="hero-server" page_atoms={[:system_health]}>
         System
       </SC.sidebar_link>
-      <SC.sidebar_link href="/hub/database/performance" icon="hero-circle-stack" href_prefix="/hub/database" page_atoms={[:database]}>
+      <SC.sidebar_link
+        href="/hub/database/performance"
+        icon="hero-circle-stack"
+        href_prefix="/hub/database"
+        page_atoms={[:database]}
+      >
         Database
       </SC.sidebar_link>
       <SC.sidebar_link href="/hub/adapters" icon="hero-puzzle-piece" page_atoms={[:adapters]}>

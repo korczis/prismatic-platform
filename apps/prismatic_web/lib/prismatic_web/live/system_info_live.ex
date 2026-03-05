@@ -476,7 +476,7 @@ defmodule PrismaticWeb.SystemInfoLive do
         </div>
       </div>
 
-      <div class="rounded-lg bg-yellow-50 bg-yellow-500/10/20 p-4">
+      <div class="rounded-lg bg-yellow-50 bg-yellow-500/20 p-4">
         <div class="flex">
           <div class="flex-shrink-0">
             <svg
@@ -540,7 +540,7 @@ defmodule PrismaticWeb.SystemInfoLive do
         </div>
       </div>
 
-      <div class="rounded-lg bg-yellow-50 bg-yellow-500/10/20 p-4">
+      <div class="rounded-lg bg-yellow-50 bg-yellow-500/20 p-4">
         <div class="flex">
           <div class="flex-shrink-0">
             <svg

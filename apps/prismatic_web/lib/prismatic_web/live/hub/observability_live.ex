@@ -30,9 +30,9 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
 
   use PrismaticWeb, :live_view
 
-  require Logger
-
   alias PrismaticTelemetry.PlatformHealthAggregator
+
+  require Logger
 
   @refresh_interval 5_000
   @history_points 60
@@ -156,8 +156,7 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
     )
 
     updated_alerts =
-      socket.assigns.snapshot.active_alerts
-      |> Enum.map(fn alert ->
+      Enum.map(socket.assigns.snapshot.active_alerts, fn alert ->
         if alert.id == alert_id, do: Map.put(alert, :acknowledged, true), else: alert
       end)
 
@@ -186,15 +185,23 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
             <div>
               <h1 class="text-xl font-bold text-white tracking-tight">Platform Observability</h1>
               <p class="text-xs text-gray-400 mt-0.5">
-                {@snapshot.app_count} apps monitored · refreshed <span class="font-mono">{format_relative(@last_refresh)}</span>
+                {@snapshot.app_count} apps monitored · refreshed
+                <span class="font-mono">{format_relative(@last_refresh)}</span>
               </p>
             </div>
           </div>
 
           <div class="flex items-center gap-3">
             <%!-- Overall Health Badge --%>
-            <div class={["px-3 py-1.5 rounded-lg text-sm font-semibold border", level_badge_classes(@snapshot.overall_level)]}>
-              <span class={["inline-block w-2 h-2 rounded-full mr-1.5 animate-pulse", level_dot_color(@snapshot.overall_level)]}></span>
+            <div class={[
+              "px-3 py-1.5 rounded-lg text-sm font-semibold border",
+              level_badge_classes(@snapshot.overall_level)
+            ]}>
+              <span class={[
+                "inline-block w-2 h-2 rounded-full mr-1.5 animate-pulse",
+                level_dot_color(@snapshot.overall_level)
+              ]}>
+              </span>
               {format_level(@snapshot.overall_level)}
               <span class="ml-1 opacity-75 font-mono">{format_score(@snapshot.overall_score)}%</span>
             </div>
@@ -223,10 +230,13 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
             <button
               phx-click="switch_tab"
               phx-value-tab={tab}
-              class={["px-4 py-2 rounded-md text-sm font-medium transition-colors",
+              class={[
+                "px-4 py-2 rounded-md text-sm font-medium transition-colors",
                 if(@active_tab == tab,
                   do: "bg-indigo-600 text-white shadow-sm",
-                  else: "text-gray-400 hover:text-white")]}
+                  else: "text-gray-400 hover:text-white"
+                )
+              ]}
             >
               {label}
               <%= if tab == :alerts && length(active_alerts_unacknowledged(@snapshot.active_alerts)) > 0 do %>
@@ -243,7 +253,12 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
       <div class="max-w-screen-2xl mx-auto px-6 py-6">
         <%= case @active_tab do %>
           <% :overview -> %>
-            <.render_overview snapshot={@snapshot} history={@history} selected_domain={@selected_domain} domain_labels={@domain_labels} />
+            <.render_overview
+              snapshot={@snapshot}
+              history={@history}
+              selected_domain={@selected_domain}
+              domain_labels={@domain_labels}
+            />
           <% :domains -> %>
             <.render_domains snapshot={@snapshot} selected_domain={@selected_domain} domain_labels={@domain_labels} />
           <% :alerts -> %>
@@ -317,10 +332,13 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
           <%= for {domain, label} <- @domain_labels do %>
             <% domain_snapshot = Map.get(@snapshot.domains, domain, %{score: 0.0, level: :emergency}) %>
             <div
-              class={["bg-gray-900 rounded-xl border p-5 cursor-pointer transition-all hover:border-opacity-100",
+              class={[
+                "bg-gray-900 rounded-xl border p-5 cursor-pointer transition-all hover:border-opacity-100",
                 if(@selected_domain == domain,
                   do: "border-indigo-500 ring-1 ring-indigo-500",
-                  else: "border-white/10 hover:border-white/20")]}
+                  else: "border-white/10 hover:border-white/20"
+                )
+              ]}
               phx-click="select_domain"
               phx-value-domain={domain}
             >
@@ -527,14 +545,20 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
         <% else %>
           <div class="space-y-3">
             <%= for pred <- @snapshot.predictions do %>
-              <div class={["rounded-lg p-4 border",
+              <div class={[
+                "rounded-lg p-4 border",
                 if(pred.severity == :warning,
                   do: "bg-yellow-950/30 border-yellow-800/40",
-                  else: "bg-blue-950/30 border-blue-800/40")]}>
+                  else: "bg-blue-950/30 border-blue-800/40"
+                )
+              ]}>
                 <div class="flex items-start justify-between">
                   <div>
                     <p class="text-sm font-medium text-white">{Map.get(@domain_labels, pred.domain, "Unknown")}</p>
-                    <p class={["text-xs mt-1", if(pred.direction == "degrading", do: "text-red-400", else: "text-green-400")]}>
+                    <p class={[
+                      "text-xs mt-1",
+                      if(pred.direction == "degrading", do: "text-red-400", else: "text-green-400")
+                    ]}>
                       {pred.message}
                     </p>
                   </div>
@@ -546,7 +570,13 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
                 </div>
                 <div class="mt-3 flex gap-4 text-xs text-gray-500">
                   <span>
-                    Trend: <span class={["font-mono", if(pred.direction == "degrading", do: "text-red-400", else: "text-green-400")]}>{if pred.trend_per_interval > 0, do: "+", else: ""}{pred.trend_per_interval}%/5s</span>
+                    Trend:
+                    <span class={[
+                      "font-mono",
+                      if(pred.direction == "degrading", do: "text-red-400", else: "text-green-400")
+                    ]}>
+                      {if pred.trend_per_interval > 0, do: "+", else: ""}{pred.trend_per_interval}%/5s
+                    </span>
                   </span>
                   <span>Severity: <span class="capitalize text-gray-300">{pred.severity}</span></span>
                 </div>
@@ -605,7 +635,10 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <.dna_stat label="Enforcement Level" value={Map.get(@snapshot.quality_dna, "enforcement_level", "unknown")} />
-          <.dna_stat label="Emergency Blocks" value={if Map.get(@snapshot.quality_dna, "emergency_blocks_active", false), do: "ACTIVE", else: "None"} />
+          <.dna_stat
+            label="Emergency Blocks"
+            value={if Map.get(@snapshot.quality_dna, "emergency_blocks_active", false), do: "ACTIVE", else: "None"}
+          />
           <.dna_stat label="Check Count" value={"#{Map.get(@snapshot.quality_dna, "check_count", 0)}"} />
           <.dna_stat label="Auto Evolutions" value={"#{Map.get(@snapshot.quality_dna, "auto_evolution_count", 0)}"} />
         </div>
@@ -617,11 +650,15 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
           </div>
           <div>
             <span class="text-gray-400">Warning Threshold:</span>
-            <span class="ml-2 font-mono">{get_in(@snapshot.quality_dna, ["platform_state", "warning_threshold"]) || 98}%</span>
+            <span class="ml-2 font-mono">
+              {get_in(@snapshot.quality_dna, ["platform_state", "warning_threshold"]) || 98}%
+            </span>
           </div>
           <div>
             <span class="text-gray-400">Check Interval:</span>
-            <span class="ml-2 font-mono">{get_in(@snapshot.quality_dna, ["platform_state", "check_interval_minutes"]) || 5} min</span>
+            <span class="ml-2 font-mono">
+              {get_in(@snapshot.quality_dna, ["platform_state", "check_interval_minutes"]) || 5} min
+            </span>
           </div>
           <div>
             <span class="text-gray-400">Guardian Version:</span>
@@ -696,8 +733,7 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
 
   defp alert_row(assigns) do
     ~H"""
-    <div class={["flex items-center justify-between gap-4",
-      if(@compact, do: "py-2 px-1", else: "px-6 py-4")]}>
+    <div class={["flex items-center justify-between gap-4", if(@compact, do: "py-2 px-1", else: "px-6 py-4")]}>
       <div class="flex items-center gap-3 min-w-0">
         <div class={["w-2 h-2 rounded-full flex-shrink-0", severity_dot_color(@alert.severity)]}></div>
         <div class="min-w-0">
@@ -776,13 +812,18 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
         </div>
         <div class="flex justify-between text-gray-400">
           <span>Emergency Block</span>
-          <span class={["font-mono", if(Map.get(@snapshot.quality_dna, "emergency_blocks_active", false), do: "text-red-400", else: "text-green-400")]}>
+          <span class={[
+            "font-mono",
+            if(Map.get(@snapshot.quality_dna, "emergency_blocks_active", false), do: "text-red-400", else: "text-green-400")
+          ]}>
             {if Map.get(@snapshot.quality_dna, "emergency_blocks_active", false), do: "ACTIVE", else: "None"}
           </span>
         </div>
         <div class="flex justify-between text-gray-400">
           <span>Quality Floor</span>
-          <span class="font-mono text-white">{get_in(@snapshot.quality_dna, ["platform_state", "quality_floor"]) || 95}%</span>
+          <span class="font-mono text-white">
+            {get_in(@snapshot.quality_dna, ["platform_state", "quality_floor"]) || 95}%
+          </span>
         </div>
       </div>
       <div class="mt-3 pt-3 border-t border-white/5">
@@ -811,27 +852,23 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
   # ============================================================================
 
   defp safe_get_snapshot do
-    try do
-      PlatformHealthAggregator.get_snapshot()
-    rescue
-      _ -> build_empty_snapshot()
-    end
+    PlatformHealthAggregator.get_snapshot()
+  rescue
+    _ -> build_empty_snapshot()
   end
 
   defp safe_get_history do
-    try do
-      %{
-        overall: PlatformHealthAggregator.get_history(:overall, @history_points),
-        quality: PlatformHealthAggregator.get_history(:quality, @history_points),
-        performance: PlatformHealthAggregator.get_history(:performance, @history_points),
-        infra: PlatformHealthAggregator.get_history(:infra, @history_points),
-        security: PlatformHealthAggregator.get_history(:security, @history_points),
-        business: PlatformHealthAggregator.get_history(:business, @history_points)
-      }
-    rescue
-      _ ->
-        %{overall: [], quality: [], performance: [], infra: [], security: [], business: []}
-    end
+    %{
+      overall: PlatformHealthAggregator.get_history(:overall, @history_points),
+      quality: PlatformHealthAggregator.get_history(:quality, @history_points),
+      performance: PlatformHealthAggregator.get_history(:performance, @history_points),
+      infra: PlatformHealthAggregator.get_history(:infra, @history_points),
+      security: PlatformHealthAggregator.get_history(:security, @history_points),
+      business: PlatformHealthAggregator.get_history(:business, @history_points)
+    }
+  rescue
+    _ ->
+      %{overall: [], quality: [], performance: [], infra: [], security: [], business: []}
   end
 
   defp build_empty_snapshot do

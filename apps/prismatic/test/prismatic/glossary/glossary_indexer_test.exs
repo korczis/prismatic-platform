@@ -625,10 +625,8 @@ defmodule Prismatic.Glossary.GlossaryIndexerTest do
       if Process.whereis(Prismatic.Glossary.GlossaryIndexer) do
         send(Prismatic.Glossary.GlossaryIndexer, :load_terms_to_ets)
 
-        assert_receive {:telemetry, ^ref,
-                        [:prismatic, :glossary, :indexer, :source],
-                        %{term_count: _count},
-                        %{source: source}},
+        assert_receive {:telemetry, ^ref, [:prismatic, :glossary, :indexer, :source],
+                        %{term_count: _count}, %{source: source}},
                        5_000
 
         assert source in [:files, :meilisearch, :bundled_json, :none]

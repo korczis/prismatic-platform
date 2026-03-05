@@ -839,7 +839,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
           </div>
           
     <!-- Strategy Description -->
-          <div class="p-4 bg-blue-50 border-l-4 border-blue-400 bg-blue-500/10/20 border-blue-600">
+          <div class="p-4 bg-blue-50 border-l-4 border-blue-400 bg-blue-500/20 border-blue-600">
             <p class="text-sm text-blue-300">
               {routing_strategy_description(@routing_strategy)}
             </p>
@@ -1121,7 +1121,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
           <% end %>
         </div>
       <% else %>
-        <div class="p-4 text-sm text-red-800 bg-red-50 rounded-lg bg-red-500/10/20 text-red-400">
+        <div class="p-4 text-sm text-red-800 bg-red-50 rounded-lg bg-red-500/20 text-red-400">
           {@response.error}
         </div>
       <% end %>

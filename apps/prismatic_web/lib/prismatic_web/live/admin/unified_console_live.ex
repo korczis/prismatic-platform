@@ -1162,7 +1162,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
           
     <!-- Active Alerts -->
           <%= if @active_alerts != [] do %>
-            <div class="bg-red-50 bg-red-500/10/20 rounded-lg p-4">
+            <div class="bg-red-50 bg-red-500/20 rounded-lg p-4">
               <h3 class="text-sm font-medium text-red-900 text-red-300 mb-2">Active Alerts</h3>
               <div class="space-y-2">
                 <%= for alert <- @active_alerts do %>
@@ -1186,9 +1186,9 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
     <span class={[
       "inline-flex items-center px-2 py-1 rounded-full text-xs font-medium",
       case @status do
-        :healthy -> "bg-green-100 text-green-800 bg-green-500/10/20 text-green-400"
-        :degraded -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10/20 text-yellow-400"
-        :unhealthy -> "bg-red-100 text-red-800 bg-red-500/10/20 text-red-400"
+        :healthy -> "bg-green-100 text-green-800 bg-green-500/20 text-green-400"
+        :degraded -> "bg-yellow-100 text-yellow-800 bg-yellow-500/20 text-yellow-400"
+        :unhealthy -> "bg-red-100 text-red-800 bg-red-500/20 text-red-400"
         _ -> "bg-gray-100 text-gray-200 bg-gray-950/20 text-gray-400"
       end
     ]}>

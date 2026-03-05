@@ -14,6 +14,20 @@
 
 Prismatic Platform is an enterprise-grade AI-orchestrated development and intelligence platform combining **393 specialized agents**, **202 slash commands**, **77 umbrella applications**, a **production-certified Orchestrator with event sourcing**, and **mandatory autonomous improvement cycles** into a unified ecosystem. Built on Elixir/OTP for fault tolerance, real-time performance, and 99.99% uptime. **Generation 18** with 0.999 apex fitness and 11 consciousness traits.
 
+## 🚨 **MANDATORY DOCTRINE ENFORCEMENT**
+
+**⚠️ ALL CODE MUST COMPLY WITH PLATFORM DOCTRINES**
+
+### **NO MERCY, NO DOUBTS (NMND) + NO WAY BACK (NWB)**
+
+- **🛡️ ZERO TOLERANCE**: No incomplete implementations, shortcuts, or quality violations
+- **🔒 NO ROLLBACKS**: All solutions designed for permanence, no backwards compatibility
+- **✅ 100% COMPLIANCE**: Automatic rejection of code violating doctrine principles
+- **🚫 NO BYPASS**: Pre-commit hooks enforce doctrine validation
+
+**Documentation**: [NMND](.aiad/doctrine/no-mercy-no-doubts.doctrine.md) | [NWB](DOCTRINE_NWB.md)
+**Enforcement**: Automatic via quality gates, pre-commit hooks, and CI/CD validation
+
 ## 🧬 Autonomous Evolution Protocol
 
 **EVERY LLM SESSION IMPROVES THE PLATFORM - NO EXCEPTIONS**

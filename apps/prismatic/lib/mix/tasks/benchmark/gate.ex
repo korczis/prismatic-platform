@@ -166,6 +166,7 @@ defmodule Mix.Tasks.Benchmark.Gate do
           "Simple query" => fn -> :ok end,
           "Join query" => fn -> :ok end
         }
+
       "all" ->
         Map.merge(
           get_scenarios("critical"),

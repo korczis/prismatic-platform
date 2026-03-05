@@ -895,8 +895,8 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
           <span class={[
             "text-xs font-medium px-2 py-1 rounded-full",
             if(String.starts_with?(@change, "+"),
-              do: "bg-green-500/10/30 text-green-300",
-              else: "bg-red-500/10/30 text-red-300"
+              do: "bg-green-500/30 text-green-300",
+              else: "bg-red-500/30 text-red-300"
             )
           ]}>
             {@change}
@@ -995,11 +995,11 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
     """
   end
 
-  defp bg_color("blue"), do: "bg-blue-500/10/30 text-blue-400"
-  defp bg_color("red"), do: "bg-red-500/10/30 text-red-400"
-  defp bg_color("green"), do: "bg-green-500/10/30 text-green-400"
-  defp bg_color("purple"), do: "bg-purple-500/10/30 text-purple-400"
-  defp bg_color("orange"), do: "bg-orange-500/10/30 text-orange-600 text-orange-400"
+  defp bg_color("blue"), do: "bg-blue-500/30 text-blue-400"
+  defp bg_color("red"), do: "bg-red-500/30 text-red-400"
+  defp bg_color("green"), do: "bg-green-500/30 text-green-400"
+  defp bg_color("purple"), do: "bg-purple-500/30 text-purple-400"
+  defp bg_color("orange"), do: "bg-orange-500/30 text-orange-600 text-orange-400"
   defp bg_color(_), do: "bg-white/5 text-gray-400"
 
   defp bar_color("blue"), do: "bg-blue-500"
@@ -1016,9 +1016,9 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
   defp engagement_color("low"), do: "orange"
   defp engagement_color(_), do: "gray"
 
-  defp intent_quality_color(score) when score >= 0.7, do: "bg-green-500/10/30 text-green-300"
+  defp intent_quality_color(score) when score >= 0.7, do: "bg-green-500/30 text-green-300"
 
-  defp intent_quality_color(score) when score >= 0.4, do: "bg-yellow-500/10/30 text-yellow-300"
+  defp intent_quality_color(score) when score >= 0.4, do: "bg-yellow-500/30 text-yellow-300"
 
   defp intent_quality_color(_), do: "bg-white/5 text-gray-300"
 

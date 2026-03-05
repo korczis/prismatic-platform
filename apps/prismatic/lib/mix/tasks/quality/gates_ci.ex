@@ -60,6 +60,7 @@ defmodule Mix.Tasks.Quality.GatesCi do
 
         "json" ->
           :json
+
         "text" ->
           :text
 

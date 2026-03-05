@@ -53,15 +53,28 @@ defmodule Prismatic.Audit.Schemas.CommandExecutionRecord do
   def changeset(record, attrs \\ %{}) do
     record
     |> cast(attrs, [
-      :execution_id, :session_id, :user_id, :initiator, :command, :phase,
-      :event_data, :metadata, :parent_execution_id, :compliance_frameworks,
-      :retention_date, :sanitized, :duration_ms, :memory_usage_mb, :cpu_usage_percent
+      :execution_id,
+      :session_id,
+      :user_id,
+      :initiator,
+      :command,
+      :phase,
+      :event_data,
+      :metadata,
+      :parent_execution_id,
+      :compliance_frameworks,
+      :retention_date,
+      :sanitized,
+      :duration_ms,
+      :memory_usage_mb,
+      :cpu_usage_percent
     ])
     |> validate_required([:execution_id, :initiator, :command, :phase])
     |> validate_inclusion(:phase, [:start, :progress, :complete, :error])
     |> validate_inclusion(:initiator, [:mix_task, :rest_api, :aiad, :liveview, :mcp, :internal])
     |> validate_length(:command, min: 1, max: 500)
-    |> validate_length(:execution_id, is: 36) # UUID length
+    # UUID length
+    |> validate_length(:execution_id, is: 36)
     |> generate_record_hash()
     |> generate_signature()
     |> set_retention_date()
@@ -158,29 +171,34 @@ defmodule Prismatic.Audit.Schemas.CommandExecutionRecord do
   @spec active_executions_query() :: Ecto.Query.t()
   def active_executions_query do
     # Subquery to find executions with start phase
-    started = from(r in __MODULE__,
-      where: r.phase == :start,
-      select: r.execution_id,
-      distinct: true
-    )
+    started =
+      from(r in __MODULE__,
+        where: r.phase == :start,
+        select: r.execution_id,
+        distinct: true
+      )
 
     # Subquery to find executions with complete or error phase
-    finished = from(r in __MODULE__,
-      where: r.phase in [:complete, :error],
-      select: r.execution_id,
-      distinct: true
-    )
+    finished =
+      from(r in __MODULE__,
+        where: r.phase in [:complete, :error],
+        select: r.execution_id,
+        distinct: true
+      )
 
     # Find started executions that are not finished
-    active_execution_ids = from(s in subquery(started),
-      left_join: f in subquery(finished), on: s.execution_id == f.execution_id,
-      where: is_nil(f.execution_id),
-      select: s.execution_id
-    )
+    active_execution_ids =
+      from(s in subquery(started),
+        left_join: f in subquery(finished),
+        on: s.execution_id == f.execution_id,
+        where: is_nil(f.execution_id),
+        select: s.execution_id
+      )
 
     # Get the start records for active executions
     from(r in __MODULE__,
-      join: a in subquery(active_execution_ids), on: r.execution_id == a.execution_id,
+      join: a in subquery(active_execution_ids),
+      on: r.execution_id == a.execution_id,
       where: r.phase == :start,
       order_by: [desc: r.inserted_at]
     )
@@ -191,13 +209,14 @@ defmodule Prismatic.Audit.Schemas.CommandExecutionRecord do
   """
   @spec stats_query(atom()) :: Ecto.Query.t()
   def stats_query(time_range) do
-    cutoff = case time_range do
-      :last_hour -> DateTime.add(DateTime.utc_now(), -3600, :second)
-      :last_24_hours -> DateTime.add(DateTime.utc_now(), -24 * 3600, :second)
-      :last_week -> DateTime.add(DateTime.utc_now(), -7 * 24 * 3600, :second)
-      :last_month -> DateTime.add(DateTime.utc_now(), -30 * 24 * 3600, :second)
-      _ -> DateTime.add(DateTime.utc_now(), -24 * 3600, :second)
-    end
+    cutoff =
+      case time_range do
+        :last_hour -> DateTime.add(DateTime.utc_now(), -3600, :second)
+        :last_24_hours -> DateTime.add(DateTime.utc_now(), -24 * 3600, :second)
+        :last_week -> DateTime.add(DateTime.utc_now(), -7 * 24 * 3600, :second)
+        :last_month -> DateTime.add(DateTime.utc_now(), -30 * 24 * 3600, :second)
+        _ -> DateTime.add(DateTime.utc_now(), -24 * 3600, :second)
+      end
 
     from(r in __MODULE__,
       where: r.inserted_at >= ^cutoff,
@@ -261,10 +280,17 @@ defmodule Prismatic.Audit.Schemas.CommandExecutionRecord do
 
   defp generate_record_hash(changeset) do
     if changeset.valid? do
-      attrs = Map.take(changeset.changes, [
-        :execution_id, :session_id, :user_id, :initiator, :command,
-        :phase, :event_data, :parent_execution_id
-      ])
+      attrs =
+        Map.take(changeset.changes, [
+          :execution_id,
+          :session_id,
+          :user_id,
+          :initiator,
+          :command,
+          :phase,
+          :event_data,
+          :parent_execution_id
+        ])
 
       hash = calculate_record_hash(attrs)
       put_change(changeset, :record_hash, hash)
@@ -275,21 +301,23 @@ defmodule Prismatic.Audit.Schemas.CommandExecutionRecord do
 
   defp calculate_record_hash(record_or_attrs) do
     # Create deterministic hash of record fields
-    data = case record_or_attrs do
-      %__MODULE__{} = record ->
-        %{
-          execution_id: record.execution_id,
-          session_id: record.session_id,
-          user_id: record.user_id,
-          initiator: record.initiator,
-          command: record.command,
-          phase: record.phase,
-          event_data: record.event_data,
-          parent_execution_id: record.parent_execution_id
-        }
-      attrs when is_map(attrs) ->
-        attrs
-    end
+    data =
+      case record_or_attrs do
+        %__MODULE__{} = record ->
+          %{
+            execution_id: record.execution_id,
+            session_id: record.session_id,
+            user_id: record.user_id,
+            initiator: record.initiator,
+            command: record.command,
+            phase: record.phase,
+            event_data: record.event_data,
+            parent_execution_id: record.parent_execution_id
+          }
+
+        attrs when is_map(attrs) ->
+          attrs
+      end
 
     # Sort keys for deterministic hashing
     data
@@ -303,9 +331,12 @@ defmodule Prismatic.Audit.Schemas.CommandExecutionRecord do
   defp generate_signature(changeset) do
     if changeset.valid? and signing_key() do
       hash = get_change(changeset, :record_hash)
+
       if hash do
-        signature = :crypto.mac(:hmac, :sha256, signing_key(), hash)
-                   |> Base.encode64()
+        signature =
+          :crypto.mac(:hmac, :sha256, signing_key(), hash)
+          |> Base.encode64()
+
         put_change(changeset, :signature, signature)
       else
         changeset
@@ -317,8 +348,9 @@ defmodule Prismatic.Audit.Schemas.CommandExecutionRecord do
 
   defp verify_signature(record) do
     if signing_key() and record.signature do
-      expected_signature = :crypto.mac(:hmac, :sha256, signing_key(), record.record_hash)
-                          |> Base.encode64()
+      expected_signature =
+        :crypto.mac(:hmac, :sha256, signing_key(), record.record_hash)
+        |> Base.encode64()
 
       if record.signature == expected_signature do
         :valid
@@ -326,7 +358,8 @@ defmodule Prismatic.Audit.Schemas.CommandExecutionRecord do
         :invalid
       end
     else
-      :valid # No signature verification if no key
+      # No signature verification if no key
+      :valid
     end
   end
 

@@ -77,14 +77,18 @@ defmodule Credo.Check.Performance.UnifiedNmndRunner do
       end_time = System.monotonic_time(:microsecond)
       duration_ms = (end_time - start_time) / 1000
 
-      emit_telemetry(:unified_check_completed, %{
-        duration_ms: duration_ms,
-        violations_found: length(issues),
-        file_size_bytes: byte_size(source_file.source)
-      }, %{
-        file: source_file.filename,
-        patterns: patterns
-      })
+      emit_telemetry(
+        :unified_check_completed,
+        %{
+          duration_ms: duration_ms,
+          violations_found: length(issues),
+          file_size_bytes: byte_size(source_file.source)
+        },
+        %{
+          file: source_file.filename,
+          patterns: patterns
+        }
+      )
 
       issues
     else
@@ -109,13 +113,15 @@ defmodule Credo.Check.Performance.UnifiedNmndRunner do
     # Process files in parallel chunks
     chunk_size = max(1, div(length(source_files), concurrency))
 
-    results = source_files
-    |> Enum.filter(&should_process_file?(&1.filename))
-    |> Enum.chunk_every(chunk_size)
-    |> Task.async_stream(fn chunk ->
-      Enum.flat_map(chunk, &unified_check(&1, patterns, max_violations, early_termination))
-    end, max_concurrency: concurrency, timeout: 60_000)
-    |> Enum.flat_map(fn {:ok, issues} -> issues end)
+    results =
+      source_files
+      |> Enum.filter(&should_process_file?(&1.filename))
+      |> Enum.chunk_every(chunk_size)
+      |> Task.async_stream(
+        fn chunk ->
+          Enum.flat_map(chunk, &unified_check(&1, patterns, max_violations, early_termination))
+        end, max_concurrency: concurrency, timeout: 60_000)
+      |> Enum.flat_map(fn {:ok, issues} -> issues end)
 
     end_time = System.monotonic_time(:microsecond)
     duration_ms = (end_time - start_time) / 1000
@@ -135,19 +141,24 @@ defmodule Credo.Check.Performance.UnifiedNmndRunner do
     issues = []
 
     try do
-      Credo.Code.prewalk(source_file, fn ast, acc ->
-        if early_termination and length(acc) >= max_violations do
-          throw({:max_violations, acc})
-        end
+      Credo.Code.prewalk(
+        source_file,
+        fn ast, acc ->
+          if early_termination and length(acc) >= max_violations do
+            throw({:max_violations, acc})
+          end
 
-        case check_all_patterns(ast, patterns) do
-          nil ->
-            {ast, acc}
-          violation ->
-            issue = create_issue(issue_meta, ast, violation)
-            {ast, [issue | acc]}
-        end
-      end, issues)
+          case check_all_patterns(ast, patterns) do
+            nil ->
+              {ast, acc}
+
+            violation ->
+              issue = create_issue(issue_meta, ast, violation)
+              {ast, [issue | acc]}
+          end
+        end,
+        issues
+      )
     catch
       {:max_violations, final_issues} ->
         final_issues
@@ -159,29 +170,36 @@ defmodule Credo.Check.Performance.UnifiedNmndRunner do
       # Enum.random check
       {{:., meta, [{:__aliases__, _, [:Enum]}, :random]}, _, _args} ->
         if :enum_random in patterns do
-          {:enum_random, meta, "Enum.random introduces non-determinism. Use hash-based selection or seeded generators."}
+          {:enum_random, meta,
+           "Enum.random introduces non-determinism. Use hash-based selection or seeded generators."}
         end
 
       # :rand function check
       {{:., meta, [:rand, function]}, _, _args} when is_atom(function) ->
         if :rand_functions in patterns do
-          {:rand_functions, meta, ":rand.#{function} introduces non-determinism. Use :crypto for security or seeded generators."}
+          {:rand_functions, meta,
+           ":rand.#{function} introduces non-determinism. Use :crypto for security or seeded generators."}
         end
 
       # IO.puts check
       {{:., meta, [{:__aliases__, _, [:IO]}, :puts]}, _, _args} ->
         if :io_puts in patterns do
-          {:io_puts, meta, "IO.puts is debugging output that should not remain in production. Use Logger or telemetry."}
+          {:io_puts, meta,
+           "IO.puts is debugging output that should not remain in production. Use Logger or telemetry."}
         end
 
       # Module naming check
       {:defmodule, meta, [{:__aliases__, _, module_parts} | _]} ->
         if :module_naming in patterns do
           case check_module_anti_pattern(module_parts) do
-            nil -> nil
+            nil ->
+              nil
+
             suffix ->
               module_name = Module.concat(module_parts)
-              {:module_naming, meta, "Module name `#{module_name}` ends with `#{suffix}` which is an anti-pattern."}
+
+              {:module_naming, meta,
+               "Module name `#{module_name}` ends with `#{suffix}` which is an anti-pattern."}
           end
         end
 
@@ -194,22 +212,28 @@ defmodule Credo.Check.Performance.UnifiedNmndRunner do
     forbidden_suffixes = ["Manager", "Handler", "Utils", "Helper"]
 
     case List.last(module_parts) do
-      nil -> nil
+      nil ->
+        nil
+
       last_part when is_atom(last_part) ->
         module_name = Atom.to_string(last_part)
         Enum.find(forbidden_suffixes, &String.ends_with?(module_name, &1))
-      _ -> nil
+
+      _ ->
+        nil
     end
   end
 
   defp create_issue(issue_meta, _ast, {violation_type, meta, message}) do
     line_no = extract_line_number(meta)
-    trigger = case violation_type do
-      :enum_random -> "Enum.random"
-      :rand_functions -> ":rand"
-      :io_puts -> "IO.puts"
-      :module_naming -> "anti-pattern"
-    end
+
+    trigger =
+      case violation_type do
+        :enum_random -> "Enum.random"
+        :rand_functions -> ":rand"
+        :io_puts -> "IO.puts"
+        :module_naming -> "anti-pattern"
+      end
 
     format_issue(
       issue_meta,
@@ -249,17 +273,19 @@ defmodule Credo.Check.Performance.UnifiedNmndRunner do
   defp generate_recommendations(cache_stats) do
     recommendations = []
 
-    recommendations = if cache_stats.size > 1000 do
-      ["Consider increasing cache TTL for better hit rates" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if cache_stats.size > 1000 do
+        ["Consider increasing cache TTL for better hit rates" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if cache_stats.memory_bytes > 50 * 1024 * 1024 do
-      ["Cache memory usage is high - consider periodic cleanup" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if cache_stats.memory_bytes > 50 * 1024 * 1024 do
+        ["Cache memory usage is high - consider periodic cleanup" | recommendations]
+      else
+        recommendations
+      end
 
     if Enum.empty?(recommendations) do
       ["Performance is optimal"]

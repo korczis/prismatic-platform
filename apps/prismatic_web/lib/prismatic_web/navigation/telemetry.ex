@@ -171,7 +171,9 @@ defmodule PrismaticWeb.Navigation.Telemetry do
     emit_telemetry([:prismatic_web, :navigation, :performance], event_data, performance_data)
 
     if performance_data[:route_load_time] && performance_data[:route_load_time] > 250 do
-      Logger.warning("[NavigationTelemetry] Slow navigation detected: #{route} (#{performance_data[:route_load_time]}ms)")
+      Logger.warning(
+        "[NavigationTelemetry] Slow navigation detected: #{route} (#{performance_data[:route_load_time]}ms)"
+      )
     end
 
     :ok
@@ -240,7 +242,8 @@ defmodule PrismaticWeb.Navigation.Telemetry do
   """
   @spec get_analytics(keyword()) :: map()
   def get_analytics(opts \\ []) do
-    date_range = opts[:date_range] || -7  # Last 7 days
+    # Last 7 days
+    date_range = opts[:date_range] || -7
     end_date = DateTime.utc_now()
     start_date = DateTime.add(end_date, date_range * 24 * 60 * 60, :second)
 
@@ -458,7 +461,8 @@ defmodule PrismaticWeb.Navigation.Telemetry do
 
   defp get_user_behavior_analytics(_start_date, _end_date) do
     %{
-      avg_session_duration: 1200,  # seconds
+      # seconds
+      avg_session_duration: 1200,
       avg_pages_per_session: 5.2,
       common_navigation_paths: [
         ["/home", "/hub/dashboard", "/hub/osint"],

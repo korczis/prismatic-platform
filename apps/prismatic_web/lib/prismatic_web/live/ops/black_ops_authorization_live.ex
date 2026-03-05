@@ -157,7 +157,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
       
     <!-- Authorization Status Overview -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
-        <div class="bg-yellow-50 bg-yellow-500/10/20 rounded-lg p-6">
+        <div class="bg-yellow-50 bg-yellow-500/20 rounded-lg p-6">
           <div class="text-sm font-medium text-yellow-400">
             Pending Authorizations
           </div>
@@ -166,7 +166,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
           </div>
         </div>
 
-        <div class="bg-green-50 bg-green-500/10/20 rounded-lg p-6">
+        <div class="bg-green-50 bg-green-500/20 rounded-lg p-6">
           <div class="text-sm font-medium text-green-400">
             Approved Operations
           </div>
@@ -175,7 +175,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
           </div>
         </div>
 
-        <div class="bg-red-50 bg-red-500/10/20 rounded-lg p-6">
+        <div class="bg-red-50 bg-red-500/20 rounded-lg p-6">
           <div class="text-sm font-medium text-red-400">
             Rejected Operations
           </div>
@@ -184,7 +184,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
           </div>
         </div>
 
-        <div class="bg-orange-50 bg-orange-500/10/20 rounded-lg p-6">
+        <div class="bg-orange-50 bg-orange-500/20 rounded-lg p-6">
           <div class="text-sm font-medium text-orange-600 text-orange-400">
             Emergency Authorizations
           </div>
@@ -196,13 +196,13 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
       
     <!-- Security Alerts -->
       <%= if length(@security_alerts) > 0 do %>
-        <div class="bg-red-50 bg-red-500/10/20 rounded-lg p-6 mb-6">
+        <div class="bg-red-50 bg-red-500/20 rounded-lg p-6 mb-6">
           <h2 class="text-lg font-semibold text-red-900 text-red-300 mb-4">
             🚨 Security Alerts
           </h2>
           <div class="space-y-2">
             <%= for alert <- @security_alerts do %>
-              <div class="flex items-center justify-between p-3 bg-red-500/10/30 rounded">
+              <div class="flex items-center justify-between p-3 bg-red-500/30 rounded">
                 <div class="flex items-center">
                   <span class="text-red-400 font-medium">
                     {alert.severity}:
@@ -238,9 +238,9 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
                     <span class={[
                       "ml-2 px-2 py-1 rounded-full text-xs font-medium",
                       case auth.classification do
-                        "TOP_SECRET" -> "bg-red-100 text-red-800 bg-red-500/10/30 text-red-300"
-                        "SECRET" -> "bg-orange-100 text-orange-800 bg-orange-500/10/30 text-orange-300"
-                        "CONFIDENTIAL" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10/30 text-yellow-300"
+                        "TOP_SECRET" -> "bg-red-100 text-red-800 bg-red-500/30 text-red-300"
+                        "SECRET" -> "bg-orange-100 text-orange-800 bg-orange-500/30 text-orange-300"
+                        "CONFIDENTIAL" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/30 text-yellow-300"
                         _ -> "bg-gray-100 text-gray-200 bg-gray-950/30 text-gray-300"
                       end
                     ]}>
@@ -352,9 +352,9 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
                   <span class={[
                     "px-2 py-1 rounded-full font-medium",
                     case level.status do
-                      "active" -> "bg-green-100 text-green-800 bg-green-500/10/30 text-green-300"
-                      "suspended" -> "bg-red-100 text-red-800 bg-red-500/10/30 text-red-300"
-                      "pending" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10/30 text-yellow-300"
+                      "active" -> "bg-green-100 text-green-800 bg-green-500/30 text-green-300"
+                      "suspended" -> "bg-red-100 text-red-800 bg-red-500/30 text-red-300"
+                      "pending" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/30 text-yellow-300"
                       _ -> "bg-gray-100 text-gray-200 bg-gray-950/30 text-gray-300"
                     end
                   ]}>
@@ -453,10 +453,10 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
                   <div class={[
                     "flex items-center justify-center w-8 h-8 rounded-full text-xs font-medium",
                     case step.status do
-                      "completed" -> "bg-green-100 text-green-800 bg-green-500/10/30 text-green-300"
-                      "current" -> "bg-blue-100 text-blue-800 bg-blue-500/10/30 text-blue-300"
+                      "completed" -> "bg-green-100 text-green-800 bg-green-500/30 text-green-300"
+                      "current" -> "bg-blue-100 text-blue-800 bg-blue-500/30 text-blue-300"
                       "pending" -> "bg-gray-100 text-gray-200 bg-gray-950/30 text-gray-300"
-                      _ -> "bg-red-100 text-red-800 bg-red-500/10/30 text-red-300"
+                      _ -> "bg-red-100 text-red-800 bg-red-500/30 text-red-300"
                     end
                   ]}>
                     {step.order}

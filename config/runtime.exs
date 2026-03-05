@@ -428,6 +428,15 @@ if is_prod do
   sparkline_port = String.to_integer(System.get_env("SPARKLINE_PORT") || "4002")
   sparkline_host = System.get_env("SPARKLINE_HOST") || host
 
+  meilisearch_host =
+    System.get_env("MEILISEARCH_HOST") ||
+      System.get_env("MEILISEARCH_URL") ||
+      "http://localhost:7700"
+
+  meilisearch_api_key =
+    System.get_env("MEILISEARCH_API_KEY") ||
+      System.get_env("MEILISEARCH_MASTER_KEY")
+
   config :ai_drift, AiDrift.Repo, ai_drift_db_config
 
   # Configure AI Drift with ecto_repos for migrations
@@ -486,6 +495,11 @@ if is_prod do
       quality: "domain::quality"
     }
 
+  # GlossaryIndexer Meilisearch config (prismatic app)
+  config :prismatic, :meilisearch,
+    host: meilisearch_host,
+    api_key: meilisearch_api_key
+
   # ============================================================================
   # DUE DILIGENCE (DD) CONFIGURATION
   # ============================================================================
@@ -500,9 +514,17 @@ if is_prod do
   config :prismatic_hawkeye, PrismaticHawkeye.Repo, hawkeye_db_config
 
   # ============================================================================
-  # PRISMATIC IR/PVM REPO CONFIGURATION
+  # MEILISEARCH CONFIGURATION
+
   # ============================================================================
+  # ============================================================================
+  # PRISMATIC IR/PVM REPO CONFIGURATION
+  # Meilisearch for full-text search with instant results and typo tolerance
+  # ============================================================================
+  # Env var fallback chain: MEILISEARCH_HOST (Fly secret) > MEILISEARCH_URL (fly.toml) > localhost
   # PrismaticIrPvm shares the same database as the main repos
+  # API key: MEILISEARCH_API_KEY (Fly secret) > MEILISEARCH_MASTER_KEY (legacy)
+
   config :prismatic_ir_pvm, PrismaticIrPvm.Repo, db_config
 
   # ============================================================================
@@ -518,27 +540,6 @@ if is_prod do
   # Use in-memory database in production since knowledge base file is not deployed
   # This allows the app to start without the .claude/prismatic-knowledge.duckdb file
   config :prismatic_storage_duckdb, :use_memory_db, true
-
-  # ============================================================================
-  # MEILISEARCH CONFIGURATION
-  # ============================================================================
-  # Meilisearch for full-text search with instant results and typo tolerance
-  # Env var fallback chain: MEILISEARCH_HOST (Fly secret) > MEILISEARCH_URL (fly.toml) > localhost
-  # API key: MEILISEARCH_API_KEY (Fly secret) > MEILISEARCH_MASTER_KEY (legacy)
-
-  meilisearch_host =
-    System.get_env("MEILISEARCH_HOST") ||
-      System.get_env("MEILISEARCH_URL") ||
-      "http://localhost:7700"
-
-  meilisearch_api_key =
-    System.get_env("MEILISEARCH_API_KEY") ||
-      System.get_env("MEILISEARCH_MASTER_KEY")
-
-  # GlossaryIndexer Meilisearch config (prismatic app)
-  config :prismatic, :meilisearch,
-    host: meilisearch_host,
-    api_key: meilisearch_api_key
 
   # PrismaticStorageMeilisearch adapter config
   config :prismatic_storage_meilisearch,

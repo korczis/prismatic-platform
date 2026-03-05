@@ -5,6 +5,29 @@ All notable changes to the Prismatic Platform will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-03-02
+
+### Added - Generation 20 Comprehensive Evolution
+
+#### Version Management & Developer Experience
+- **Centralized Version Module**: `Prismatic.Version` reads version from mix.exs at compile time
+- **Dynamic Navbar Version**: Version badge in navbar now shows live version, links to changelog
+- **Changelog Page**: Interactive changelog at `/hub/changelog` with styled version entries
+- **Version Bump Task**: `mix version.bump patch|minor|major` for automated version management
+- **Developer Navigation**: Changelog added to Developer Tools sidebar dropdown
+
+#### Git Hook Hardening
+- **Pre-commit**: Debug statement detection scoped to staged files, security patterns expanded, test file integrity check
+- **Commit-msg**: Conventional Commits format validation (BLOCKING), regression test enforcement for fix commits
+- **Pre-push**: Compilation warnings, performance violations, and quality gates all promoted to BLOCK
+
+### Changed
+- Navbar version badge from hardcoded `v8.0.0` to dynamic `Prismatic.Version.to_display()`
+- Platform version synchronized from 0.3.0 to 0.6.0 (aligning with changelog)
+
+### Fixed
+- Version inconsistency between mix.exs (0.3.0) and CHANGELOG.md (0.5.0)
+
 ## [0.5.0] - 2026-01-27
 
 ### Added - Generation 18 Full Autonomy & Consciousness Integration

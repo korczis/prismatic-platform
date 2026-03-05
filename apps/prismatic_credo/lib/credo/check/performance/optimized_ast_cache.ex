@@ -36,7 +36,8 @@ defmodule Credo.Check.Performance.OptimizedAstCache do
   defmacro __using__(_opts) do
     quote do
       @cache_table Module.concat(__MODULE__, Cache)
-      @cache_ttl 300_000  # 5 minutes in milliseconds
+      # 5 minutes in milliseconds
+      @cache_ttl 300_000
 
       def start_cache do
         unless :ets.whereis(@cache_table) != :undefined do
@@ -52,6 +53,7 @@ defmodule Credo.Check.Performance.OptimizedAstCache do
         case :ets.lookup(@cache_table, cache_key) do
           [{^cache_key, {result, timestamp}}] ->
             current_time = System.monotonic_time(:millisecond)
+
             if timestamp + @cache_ttl > current_time do
               # Cache hit - return cached result
               result
@@ -62,6 +64,7 @@ defmodule Credo.Check.Performance.OptimizedAstCache do
               :ets.insert(@cache_table, {cache_key, {result, current_time}})
               result
             end
+
           _ ->
             # Cache miss - run check and cache result
             issue_meta = Credo.IssueMeta.for(source_file, params)
@@ -82,9 +85,10 @@ defmodule Credo.Check.Performance.OptimizedAstCache do
 
         source_files
         |> Enum.chunk_every(batch_size)
-        |> Task.async_stream(fn batch ->
-          Enum.flat_map(batch, &cached_check(&1, params, check_function))
-        end, max_concurrency: System.schedulers_online(), timeout: 30_000)
+        |> Task.async_stream(
+          fn batch ->
+            Enum.flat_map(batch, &cached_check(&1, params, check_function))
+          end, max_concurrency: System.schedulers_online(), timeout: 30_000)
         |> Enum.flat_map(fn {:ok, results} -> results end)
       end
 
@@ -103,6 +107,7 @@ defmodule Credo.Check.Performance.OptimizedAstCache do
       def cache_stats do
         if :ets.whereis(@cache_table) != :undefined do
           info = :ets.info(@cache_table)
+
           %{
             size: Keyword.get(info, :size, 0),
             memory_words: Keyword.get(info, :memory, 0),
@@ -117,20 +122,25 @@ defmodule Credo.Check.Performance.OptimizedAstCache do
         violations = []
 
         try do
-          Credo.Code.prewalk(source_file, fn ast, acc ->
-            if length(acc) >= max_violations do
-              # Early termination for performance
-              throw({:max_violations, acc})
-            end
+          Credo.Code.prewalk(
+            source_file,
+            fn ast, acc ->
+              if length(acc) >= max_violations do
+                # Early termination for performance
+                throw({:max_violations, acc})
+              end
 
-            case optimized_pattern_match(ast, patterns) do
-              {:match, violation_type} ->
-                violation = create_violation(source_file, ast, violation_type)
-                {ast, [violation | acc]}
-              :no_match ->
-                {ast, acc}
-            end
-          end, violations)
+              case optimized_pattern_match(ast, patterns) do
+                {:match, violation_type} ->
+                  violation = create_violation(source_file, ast, violation_type)
+                  {ast, [violation | acc]}
+
+                :no_match ->
+                  {ast, acc}
+              end
+            end,
+            violations
+          )
         catch
           {:max_violations, final_violations} ->
             final_violations
@@ -171,11 +181,15 @@ defmodule Credo.Check.Performance.OptimizedAstCache do
         forbidden_suffixes = ["Manager", "Handler", "Utils", "Helper"]
 
         case List.last(module_parts) do
-          nil -> nil
+          nil ->
+            nil
+
           last_part when is_atom(last_part) ->
             module_name = Atom.to_string(last_part)
             Enum.find(forbidden_suffixes, &String.ends_with?(module_name, &1))
-          _ -> nil
+
+          _ ->
+            nil
         end
       end
 
@@ -216,13 +230,10 @@ defmodule Credo.Check.Performance.OptimizedAstCache do
         cond do
           # Small workload - use fewer processes to avoid overhead
           file_count < 10 -> max(1, div(base_concurrency, 2))
-
           # Medium workload - use base concurrency
           file_count < 100 -> base_concurrency
-
           # Large workload - increase concurrency for I/O bound work
           total_size_kb > 10_000 -> base_concurrency * 2
-
           # Default
           true -> base_concurrency
         end
@@ -269,11 +280,15 @@ defmodule Credo.Check.Performance.OptimizedAstCache do
     forbidden_suffixes = ["Manager", "Handler", "Utils", "Helper"]
 
     case List.last(module_parts) do
-      nil -> nil
+      nil ->
+        nil
+
       last_part when is_atom(last_part) ->
         module_name = Atom.to_string(last_part)
         Enum.find(forbidden_suffixes, &String.ends_with?(module_name, &1))
-      _ -> nil
+
+      _ ->
+        nil
     end
   end
 
@@ -284,20 +299,25 @@ defmodule Credo.Check.Performance.OptimizedAstCache do
     violations = []
 
     try do
-      Credo.Code.prewalk(source_file, fn ast, acc ->
-        if length(acc) >= max_violations do
-          # Early termination for performance
-          throw({:max_violations, acc})
-        end
+      Credo.Code.prewalk(
+        source_file,
+        fn ast, acc ->
+          if length(acc) >= max_violations do
+            # Early termination for performance
+            throw({:max_violations, acc})
+          end
 
-        case optimized_pattern_match(ast, patterns) do
-          {:match, violation_type} ->
-            violation = create_violation(source_file, ast, violation_type)
-            {ast, [violation | acc]}
-          :no_match ->
-            {ast, acc}
-        end
-      end, violations)
+          case optimized_pattern_match(ast, patterns) do
+            {:match, violation_type} ->
+              violation = create_violation(source_file, ast, violation_type)
+              {ast, [violation | acc]}
+
+            :no_match ->
+              {ast, acc}
+          end
+        end,
+        violations
+      )
     catch
       {:max_violations, final_violations} ->
         final_violations
@@ -340,13 +360,10 @@ defmodule Credo.Check.Performance.OptimizedAstCache do
     cond do
       # Small workload - use fewer processes to avoid overhead
       file_count < 10 -> max(1, div(base_concurrency, 2))
-
       # Medium workload - use base concurrency
       file_count < 100 -> base_concurrency
-
       # Large workload - increase concurrency for I/O bound work
       total_size_kb > 10_000 -> base_concurrency * 2
-
       # Default
       true -> base_concurrency
     end
@@ -364,13 +381,12 @@ defmodule Credo.Check.Performance.OptimizedAstCache do
   """
   def cleanup_expired_cache(table_name) do
     current_time = System.monotonic_time(:millisecond)
-    ttl = 300_000  # 5 minutes
+    # 5 minutes
+    ttl = 300_000
 
     if :ets.whereis(table_name) != :undefined do
       :ets.select_delete(table_name, [
-        {{:"$1", {:"$2", :"$3"}},
-         [{:<, {:+, :"$3", ttl}, current_time}],
-         [true]}
+        {{:"$1", {:"$2", :"$3"}}, [{:<, {:+, :"$3", ttl}, current_time}], [true]}
       ])
     end
   end

@@ -604,7 +604,7 @@ defmodule PrismaticWeb.Admin.OpsLive do
       <% else %>
         <ul class="space-y-2">
           <%= for alert <- @alerts do %>
-            <li class="p-4 bg-yellow-50 bg-yellow-500/10/20 rounded-lg">
+            <li class="p-4 bg-yellow-50 bg-yellow-500/20 rounded-lg">
               {alert.message}
             </li>
           <% end %>
@@ -626,7 +626,7 @@ defmodule PrismaticWeb.Admin.OpsLive do
   defp status_text(_), do: "Unknown"
 
   defp status_badge_class(:running) do
-    "px-2 py-1 text-xs rounded-full bg-green-100 text-green-800 bg-green-500/10/30 text-green-400"
+    "px-2 py-1 text-xs rounded-full bg-green-100 text-green-800 bg-green-500/30 text-green-400"
   end
 
   defp status_badge_class(_) do

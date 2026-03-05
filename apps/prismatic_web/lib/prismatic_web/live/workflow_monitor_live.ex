@@ -318,7 +318,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
             <% else %>
               <%= for session <- @sessions do %>
                 <div
-                  class={"p-4 hover:bg-white/5 cursor-pointer transition #{if @selected_session && @selected_session.id == session.id, do: "bg-blue-50 bg-blue-500/10/20", else: ""}"}
+                  class={"p-4 hover:bg-white/5 cursor-pointer transition #{if @selected_session && @selected_session.id == session.id, do: "bg-blue-50 bg-blue-500/20", else: ""}"}
                   phx-click="select_session"
                   phx-value-session_id={session.id}
                 >
@@ -441,7 +441,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
                 <%= for event <- @activity_feed do %>
                   <div class="p-4 flex items-start gap-3">
                     <div class="flex-shrink-0">
-                      <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-500/10/30">
+                      <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-500/30">
                         <svg
                           class="w-4 h-4 text-blue-400"
                           fill="none"
@@ -493,7 +493,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
         <button
           phx-click="pause_workflow"
           phx-value-session_id={@selected_session.id}
-          class="inline-flex items-center px-3 py-1.5 border border-yellow-300 text-sm font-medium rounded-md text-yellow-700 bg-yellow-50 hover:bg-yellow-100 border-yellow-600 text-yellow-400 bg-yellow-500/10/20 hover:bg-yellow-900/30"
+          class="inline-flex items-center px-3 py-1.5 border border-yellow-300 text-sm font-medium rounded-md text-yellow-700 bg-yellow-50 hover:bg-yellow-100 border-yellow-600 text-yellow-400 bg-yellow-500/20 hover:bg-yellow-900/30"
         >
           Pause
         </button>
@@ -501,7 +501,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
           phx-click="cancel_workflow"
           phx-value-session_id={@selected_session.id}
           data-confirm="Are you sure you want to cancel this workflow?"
-          class="inline-flex items-center px-3 py-1.5 border border-red-300 text-sm font-medium rounded-md text-red-700 bg-red-50 hover:bg-red-100 border-red-600 text-red-400 bg-red-500/10/20 hover:bg-red-900/30"
+          class="inline-flex items-center px-3 py-1.5 border border-red-300 text-sm font-medium rounded-md text-red-700 bg-red-50 hover:bg-red-100 border-red-600 text-red-400 bg-red-500/20 hover:bg-red-900/30"
         >
           Cancel
         </button>
@@ -509,7 +509,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
         <button
           phx-click="resume_workflow"
           phx-value-session_id={@selected_session.id}
-          class="inline-flex items-center px-3 py-1.5 border border-green-300 text-sm font-medium rounded-md text-green-700 bg-green-50 hover:bg-green-100 border-green-600 text-green-400 bg-green-500/10/20 hover:bg-green-900/30"
+          class="inline-flex items-center px-3 py-1.5 border border-green-300 text-sm font-medium rounded-md text-green-700 bg-green-50 hover:bg-green-100 border-green-600 text-green-400 bg-green-500/20 hover:bg-green-900/30"
         >
           Resume
         </button>
@@ -517,7 +517,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
           phx-click="cancel_workflow"
           phx-value-session_id={@selected_session.id}
           data-confirm="Are you sure you want to cancel this workflow?"
-          class="inline-flex items-center px-3 py-1.5 border border-red-300 text-sm font-medium rounded-md text-red-700 bg-red-50 hover:bg-red-100 border-red-600 text-red-400 bg-red-500/10/20 hover:bg-red-900/30"
+          class="inline-flex items-center px-3 py-1.5 border border-red-300 text-sm font-medium rounded-md text-red-700 bg-red-50 hover:bg-red-100 border-red-600 text-red-400 bg-red-500/20 hover:bg-red-900/30"
         >
           Cancel
         </button>
@@ -525,7 +525,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
         <button
           phx-click="view_artifacts"
           phx-value-session_id={@selected_session.id}
-          class="inline-flex items-center px-3 py-1.5 border border-blue-300 text-sm font-medium rounded-md text-blue-700 bg-blue-50 hover:bg-blue-100 border-blue-600 text-blue-400 bg-blue-500/10/20 hover:bg-blue-900/30"
+          class="inline-flex items-center px-3 py-1.5 border border-blue-300 text-sm font-medium rounded-md text-blue-700 bg-blue-50 hover:bg-blue-100 border-blue-600 text-blue-400 bg-blue-500/20 hover:bg-blue-900/30"
         >
           View Artifacts
         </button>

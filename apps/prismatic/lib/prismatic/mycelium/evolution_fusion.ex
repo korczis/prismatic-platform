@@ -679,7 +679,9 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
     propagatable_count = max(1, div(improvements, 2))
 
     # Trigger propagation
-    case safe_commander_call(fn -> Commander.propagate(:platform, Keyword.merge(opts, bidirectional: true, async: true)) end) do
+    case safe_commander_call(fn ->
+           Commander.propagate(:platform, Keyword.merge(opts, bidirectional: true, async: true))
+         end) do
       {:ok, result} ->
         {:ok,
          Map.merge(result, %{
@@ -703,7 +705,9 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
   @spec do_detect_emergence(map()) :: {:ok, map()}
   defp do_detect_emergence(_propagation_result) do
     # Analyze for emergent patterns
-    case safe_commander_call(fn -> Commander.analyze(discover_emergence: true, detailed: true) end) do
+    case safe_commander_call(fn ->
+           Commander.analyze(discover_emergence: true, detailed: true)
+         end) do
       {:ok, analysis} ->
         emergent = analysis.emergent_patterns || []
 
@@ -976,7 +980,7 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
     false
   end
 
-  @spec safe_commander_call((() -> term())) :: {:ok, term()} | {:error, :commander_unavailable}
+  @spec safe_commander_call((-> term())) :: {:ok, term()} | {:error, :commander_unavailable}
   defp safe_commander_call(fun) do
     case Process.whereis(Prismatic.Mycelium.Commander) do
       nil ->

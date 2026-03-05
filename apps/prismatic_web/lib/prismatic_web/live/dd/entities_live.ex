@@ -784,7 +784,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
             <button
               phx-click="delete_entity_detail"
               data-confirm={"Delete entity '#{@entity.name}'? This cannot be undone."}
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium text-red-400 bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg hover:bg-red-100 hover:bg-red-900/40"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium text-red-400 bg-red-50 bg-red-500/20 border border-red-500/20 rounded-lg hover:bg-red-100 hover:bg-red-900/40"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -1176,7 +1176,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           <%= if @show_identifier_form do %>
             <form
               phx-submit="add_identifier"
-              class="p-4 bg-blue-50 bg-blue-500/10/20 border-b border-blue-500/20"
+              class="p-4 bg-blue-50 bg-blue-500/20 border-b border-blue-500/20"
             >
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
                 <div>
@@ -1296,7 +1296,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           <%= if @show_attr_form do %>
             <form
               phx-submit="add_attribute"
-              class="p-4 bg-blue-50 bg-blue-500/10/20 border-b border-blue-500/20"
+              class="p-4 bg-blue-50 bg-blue-500/20 border-b border-blue-500/20"
             >
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
                 <div>
@@ -1399,7 +1399,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           <%= if @show_analysis_form do %>
             <form
               phx-submit="add_analysis"
-              class="p-4 bg-blue-50 bg-blue-500/10/20 border-b border-blue-500/20"
+              class="p-4 bg-blue-50 bg-blue-500/20 border-b border-blue-500/20"
             >
               <div class="space-y-3">
                 <div>
@@ -1612,7 +1612,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
     <%= if @show_rel_form do %>
       <form
         phx-submit="create_relationship"
-        class="mb-6 p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg border border-blue-500/20"
+        class="mb-6 p-4 bg-blue-50 bg-blue-500/20 rounded-lg border border-blue-500/20"
       >
         <h4 class="text-sm font-medium text-white mb-3">New Relationship</h4>
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
@@ -1881,7 +1881,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
     <%= if @show_doc_form do %>
       <form
         phx-submit="add_document"
-        class="mb-6 p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg border border-blue-500/20"
+        class="mb-6 p-4 bg-blue-50 bg-blue-500/20 rounded-lg border border-blue-500/20"
       >
         <h4 class="text-sm font-medium text-white mb-3">Attach Document</h4>
         <div class="space-y-3">

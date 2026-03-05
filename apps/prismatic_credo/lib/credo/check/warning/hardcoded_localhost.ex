@@ -95,7 +95,12 @@ defmodule Credo.Check.Warning.HardcodedLocalhost do
     exclude_config_files = Params.get(params, :exclude_config_files, @default_params)
     exclude_dev_files = Params.get(params, :exclude_dev_files, @default_params)
 
-    if should_check?(source_file.filename, exclude_test_files, exclude_config_files, exclude_dev_files) do
+    if should_check?(
+         source_file.filename,
+         exclude_test_files,
+         exclude_config_files,
+         exclude_dev_files
+       ) do
       Credo.Code.prewalk(source_file, &traverse(&1, &2, issue_meta))
     else
       []
@@ -104,17 +109,20 @@ defmodule Credo.Check.Warning.HardcodedLocalhost do
 
   defp should_check?(filename, exclude_test_files, exclude_config_files, exclude_dev_files) do
     # Skip test files if configured
-    is_test_file = String.ends_with?(filename, "_test.exs") or
-                   String.contains?(filename, "/test/")
+    is_test_file =
+      String.ends_with?(filename, "_test.exs") or
+        String.contains?(filename, "/test/")
 
     # Skip config files that may have environment-specific localhost settings
-    is_config_file = String.contains?(filename, "/config/") or
-                     String.ends_with?(filename, ".exs") and String.contains?(filename, "config")
+    is_config_file =
+      String.contains?(filename, "/config/") or
+        (String.ends_with?(filename, ".exs") and String.contains?(filename, "config"))
 
     # Skip development-specific files
-    is_dev_file = String.contains?(filename, "/dev/") or
-                  String.contains?(filename, "dev.ex") or
-                  String.contains?(filename, "development")
+    is_dev_file =
+      String.contains?(filename, "/dev/") or
+        String.contains?(filename, "dev.ex") or
+        String.contains?(filename, "development")
 
     cond do
       exclude_test_files and is_test_file -> false
@@ -141,7 +149,8 @@ defmodule Credo.Check.Warning.HardcodedLocalhost do
 
   defp contains_localhost_url?(string) do
     String.contains?(string, "localhost") and
-    (String.contains?(string, "http://localhost") or String.contains?(string, "https://localhost"))
+      (String.contains?(string, "http://localhost") or
+         String.contains?(string, "https://localhost"))
   end
 
   defp extract_line_number(meta) do
@@ -155,7 +164,8 @@ defmodule Credo.Check.Warning.HardcodedLocalhost do
   defp issue_for(issue_meta, line_no, trigger) do
     format_issue(
       issue_meta,
-      message: "#{trigger} found. Use environment variables or application configuration instead.",
+      message:
+        "#{trigger} found. Use environment variables or application configuration instead.",
       trigger: trigger,
       line_no: line_no,
       severity: :high

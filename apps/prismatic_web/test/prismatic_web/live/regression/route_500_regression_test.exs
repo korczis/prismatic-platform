@@ -90,7 +90,7 @@ defmodule PrismaticWeb.Live.Regression.Route500RegressionTest do
       # Negative numbers
       assert :erlang.float_to_binary(-1 / 1.0, decimals: 1) == "-1.0"
       # Very large numbers
-      assert :erlang.float_to_binary(1_000_000 / 1.0, decimals: 0) |> is_binary()
+      assert (1_000_000 / 1.0) |> :erlang.float_to_binary(decimals: 0) |> is_binary()
       # Zero
       assert :erlang.float_to_binary(0 / 1.0, decimals: 2) == "0.00"
     end
@@ -244,7 +244,7 @@ defmodule PrismaticWeb.Live.Regression.Route500RegressionTest do
     test "Enum.join handles non-string list elements" do
       # Bug: Enum.join(test_files, "\n") crashes if elements are charlists or other types
       mixed = ["file1.exs", ~c"file2.exs", :file3]
-      result = mixed |> Enum.map(&to_string/1) |> Enum.join("\n")
+      result = Enum.map_join(mixed, "\n", &to_string/1)
       assert is_binary(result)
     end
 
@@ -333,7 +333,7 @@ defmodule PrismaticWeb.Live.Regression.Route500RegressionTest do
       assert handle_discover(response) == [%{"path" => "/health"}]
     end
 
-    test "handles {:ok, %{\"data\" => list, \"count\" => n}} format" do
+    test ~s(handles {:ok, %{"data" => list, "count" => n}} format) do
       response = {:ok, %{"data" => [%{"path" => "/health"}], "count" => 1}}
       assert handle_discover(response) == [%{"path" => "/health"}]
     end

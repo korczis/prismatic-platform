@@ -73,12 +73,16 @@ defmodule Prismatic.Glossary.TermLoader do
           source: glossary_dir
         }
 
-        :telemetry.execute([:glossary, :term_loader, :stop], %{
-          duration: System.monotonic_time() - start_time,
-          total_parsed: length(terms),
-          registered: registered,
-          failed: failed
-        }, %{glossary_dir: glossary_dir})
+        :telemetry.execute(
+          [:glossary, :term_loader, :stop],
+          %{
+            duration: System.monotonic_time() - start_time,
+            total_parsed: length(terms),
+            registered: registered,
+            failed: failed
+          },
+          %{glossary_dir: glossary_dir}
+        )
 
         Logger.info(
           "[TermLoader] Loaded #{registered}/#{length(terms)} terms in #{duration_ms}ms"

@@ -813,7 +813,7 @@ defmodule PrismaticWeb.InvestigationLive do
               <div class="space-y-3">
                 <%= for finding <- @anomalies do %>
                   <% anomaly = finding.content.anomaly %>
-                  <div class="border-l-4 border-red-500 bg-red-50 bg-red-500/10/20 p-4 rounded-r-lg">
+                  <div class="border-l-4 border-red-500 bg-red-50 bg-red-500/20 p-4 rounded-r-lg">
                     <div class="flex items-start justify-between">
                       <div class="flex-1">
                         <div class="flex items-center gap-2 mb-2">

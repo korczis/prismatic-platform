@@ -112,10 +112,12 @@ defmodule Mix.Tasks.Navigation.Validate do
 
     start_time = System.monotonic_time(:millisecond)
 
-    results = case opts[:nmnd_only] do
-      true -> run_nmnd_compliance_only(opts)
-      _ -> run_comprehensive_validation(opts)
-    end
+    results =
+      if opts[:nmnd_only] do
+        run_nmnd_compliance_only(opts)
+      else
+        run_comprehensive_validation(opts)
+      end
 
     end_time = System.monotonic_time(:millisecond)
     duration = end_time - start_time
@@ -179,39 +181,43 @@ defmodule Mix.Tasks.Navigation.Validate do
     |> Enum.reduce(%{steps: [], overall_status: :passed}, fn {{step_name, validator}, index}, acc ->
       Mix.shell().info("Step #{index}/#{total_steps}: #{step_name}")
 
-      step_result = try do
-        validator.(routes, opts)
-      rescue
-        error ->
-          %{
-            status: :error,
-            message: "Validation step failed: #{inspect(error)}",
-            error: error
-          }
-      end
+      step_result =
+        try do
+          validator.(routes, opts)
+        rescue
+          error ->
+            %{
+              status: :error,
+              message: "Validation step failed: #{inspect(error)}",
+              error: error
+            }
+        end
 
-      status_icon = case step_result.status do
-        :passed -> "✅"
-        :failed -> "❌"
-        :warning -> "⚠️"
-        :error -> "🚨"
-      end
+      status_icon =
+        case step_result.status do
+          :passed -> "✅"
+          :failed -> "❌"
+          :warning -> "⚠️"
+          :error -> "🚨"
+        end
 
       Mix.shell().info("#{status_icon} #{step_name}: #{step_result.message}")
 
-      overall_status = case {acc.overall_status, step_result.status} do
-        {:passed, :passed} -> :passed
-        {_, :error} -> :error
-        {_, :failed} -> :failed
-        {:passed, :warning} -> :warning
-        {status, _} -> status
-      end
+      overall_status =
+        case {acc.overall_status, step_result.status} do
+          {:passed, :passed} -> :passed
+          {_, :error} -> :error
+          {_, :failed} -> :failed
+          {:passed, :warning} -> :warning
+          {status, _} -> status
+        end
 
-      step_with_metadata = Map.merge(step_result, %{
-        step_name: step_name,
-        step_index: index,
-        timestamp: DateTime.utc_now()
-      })
+      step_with_metadata =
+        Map.merge(step_result, %{
+          step_name: step_name,
+          step_index: index,
+          timestamp: DateTime.utc_now()
+        })
 
       %{
         steps: [step_with_metadata | acc.steps],
@@ -263,14 +269,15 @@ defmodule Mix.Tasks.Navigation.Validate do
   defp validate_route_accessibility(routes, opts) do
     timeout = opts[:timeout] || 5000
 
-    results = if opts[:parallel] do
-      # Parallel validation for performance
-      routes
-      |> Task.async_stream(&RouteValidator.validate_route(&1, timeout: timeout), timeout: timeout + 1000)
-      |> Enum.map(fn {:ok, result} -> result end)
-    else
-      Enum.map(routes, &RouteValidator.validate_route(&1, timeout: timeout))
-    end
+    results =
+      if opts[:parallel] do
+        # Parallel validation for performance
+        routes
+        |> Task.async_stream(&RouteValidator.validate_route(&1, timeout: timeout), timeout: timeout + 1000)
+        |> Enum.map(fn {:ok, result} -> result end)
+      else
+        Enum.map(routes, &RouteValidator.validate_route(&1, timeout: timeout))
+      end
 
     accessible_routes = Enum.filter(results, & &1.accessible)
     inaccessible_routes = results -- accessible_routes
@@ -294,26 +301,30 @@ defmodule Mix.Tasks.Navigation.Validate do
   end
 
   defp validate_performance_compliance(routes, _opts) do
-    threshold_ms = 250  # NMND requirement
+    # NMND requirement
+    threshold_ms = 250
 
-    performance_results = Enum.map(routes, fn route ->
-      validation = RouteValidator.validate_route(route, performance_threshold_ms: threshold_ms)
+    performance_results =
+      Enum.map(routes, fn route ->
+        validation = RouteValidator.validate_route(route, performance_threshold_ms: threshold_ms)
 
-      %{
-        route: route,
-        response_time: validation.performance.response_time_ms,
-        meets_requirement: validation.performance.meets_performance_requirement
-      }
-    end)
+        %{
+          route: route,
+          response_time: validation.performance.response_time_ms,
+          meets_requirement: validation.performance.meets_performance_requirement
+        }
+      end)
 
     slow_routes = Enum.reject(performance_results, & &1.meets_requirement)
-    avg_response_time = performance_results
-                       |> Enum.map(& &1.response_time)
-                       |> Enum.filter(& &1 != nil)
-                       |> case do
-                         [] -> 0
-                         times -> Enum.sum(times) / length(times)
-                       end
+
+    avg_response_time =
+      performance_results
+      |> Enum.map(& &1.response_time)
+      |> Enum.filter(&(&1 != nil))
+      |> case do
+        [] -> 0
+        times -> Enum.sum(times) / length(times)
+      end
 
     if length(slow_routes) == 0 do
       %{
@@ -339,20 +350,22 @@ defmodule Mix.Tasks.Navigation.Validate do
   end
 
   defp validate_security_compliance(routes, _opts) do
-    security_results = Enum.map(routes, fn route ->
-      validation = RouteValidator.validate_route(route)
+    security_results =
+      Enum.map(routes, fn route ->
+        validation = RouteValidator.validate_route(route)
 
-      %{
-        route: route,
-        requires_auth: validation.permissions.requires_authentication,
-        rbac_configured: validation.permissions.rbac_configured,
-        permissions_valid: validation.permissions.permissions_valid
-      }
-    end)
+        %{
+          route: route,
+          requires_auth: validation.permissions.requires_authentication,
+          rbac_configured: validation.permissions.rbac_configured,
+          permissions_valid: validation.permissions.permissions_valid
+        }
+      end)
 
-    insecure_routes = Enum.filter(security_results, fn result ->
-      result.requires_auth and not result.rbac_configured
-    end)
+    insecure_routes =
+      Enum.filter(security_results, fn result ->
+        result.requires_auth and not result.rbac_configured
+      end)
 
     if length(insecure_routes) == 0 do
       %{
@@ -372,27 +385,30 @@ defmodule Mix.Tasks.Navigation.Validate do
   defp validate_test_coverage(routes, opts) do
     coverage_threshold = if opts[:strict], do: 100, else: 80
 
-    coverage_results = Enum.map(routes, fn route ->
-      validation = RouteValidator.validate_route(route)
+    coverage_results =
+      Enum.map(routes, fn route ->
+        validation = RouteValidator.validate_route(route)
 
-      %{
-        route: route,
-        test_coverage: validation.test_coverage.test_coverage_percent,
-        meets_requirement: validation.test_coverage.meets_coverage_requirement,
-        test_files: validation.test_coverage.test_files_found
-      }
-    end)
+        %{
+          route: route,
+          test_coverage: validation.test_coverage.test_coverage_percent,
+          meets_requirement: validation.test_coverage.meets_coverage_requirement,
+          test_files: validation.test_coverage.test_files_found
+        }
+      end)
 
-    insufficient_coverage = Enum.filter(coverage_results, fn result ->
-      result.test_coverage < coverage_threshold
-    end)
+    insufficient_coverage =
+      Enum.filter(coverage_results, fn result ->
+        result.test_coverage < coverage_threshold
+      end)
 
-    avg_coverage = coverage_results
-                   |> Enum.map(& &1.test_coverage)
-                   |> case do
-                     [] -> 0
-                     coverages -> Enum.sum(coverages) / length(coverages)
-                   end
+    avg_coverage =
+      coverage_results
+      |> Enum.map(& &1.test_coverage)
+      |> case do
+        [] -> 0
+        coverages -> Enum.sum(coverages) / length(coverages)
+      end
 
     if length(insufficient_coverage) == 0 do
       %{
@@ -439,15 +455,16 @@ defmodule Mix.Tasks.Navigation.Validate do
 
   defp validate_rbac_integration(routes, _opts) do
     # Validate RBAC integration for protected routes
-    rbac_results = Enum.map(routes, fn route ->
-      validation = RouteValidator.validate_route(route)
+    rbac_results =
+      Enum.map(routes, fn route ->
+        validation = RouteValidator.validate_route(route)
 
-      %{
-        route: route,
-        rbac_configured: validation.permissions.rbac_configured,
-        requires_auth: validation.permissions.requires_authentication
-      }
-    end)
+        %{
+          route: route,
+          rbac_configured: validation.permissions.rbac_configured,
+          requires_auth: validation.permissions.requires_authentication
+        }
+      end)
 
     protected_routes = Enum.filter(rbac_results, & &1.requires_auth)
     missing_rbac = Enum.filter(protected_routes, &(not &1.rbac_configured))
@@ -481,30 +498,33 @@ defmodule Mix.Tasks.Navigation.Validate do
     # Overall NMND compliance check
     strict = opts[:strict] || false
 
-    compliance_results = Enum.map(routes, fn route ->
-      validation = RouteValidator.validate_route(route)
-      nmnd_result = validation.nmnd_compliant
+    compliance_results =
+      Enum.map(routes, fn route ->
+        validation = RouteValidator.validate_route(route)
+        nmnd_result = validation.nmnd_compliant
 
-      %{
-        route: route,
-        fully_compliant: nmnd_result.fully_compliant,
-        compliance_score: nmnd_result.compliance_score,
-        compliance_checks: nmnd_result.compliance_checks
-      }
-    end)
+        %{
+          route: route,
+          fully_compliant: nmnd_result.fully_compliant,
+          compliance_score: nmnd_result.compliance_score,
+          compliance_checks: nmnd_result.compliance_checks
+        }
+      end)
 
-    non_compliant = if strict do
-      Enum.reject(compliance_results, & &1.fully_compliant)
-    else
-      Enum.filter(compliance_results, &(&1.compliance_score < 80))
-    end
+    non_compliant =
+      if strict do
+        Enum.reject(compliance_results, & &1.fully_compliant)
+      else
+        Enum.filter(compliance_results, &(&1.compliance_score < 80))
+      end
 
-    avg_compliance = compliance_results
-                     |> Enum.map(& &1.compliance_score)
-                     |> case do
-                       [] -> 0
-                       scores -> Enum.sum(scores) / length(scores)
-                     end
+    avg_compliance =
+      compliance_results
+      |> Enum.map(& &1.compliance_score)
+      |> case do
+        [] -> 0
+        scores -> Enum.sum(scores) / length(scores)
+      end
 
     if length(non_compliant) == 0 do
       compliance_level = if strict, do: "STRICT", else: "STANDARD"
@@ -554,8 +574,9 @@ defmodule Mix.Tasks.Navigation.Validate do
     case opts[:routes] do
       nil ->
         RouteValidator.extract_sidebar_routes()
+
       route_string ->
-        String.split(route_string, ",") |> Enum.map(&String.trim/1)
+        route_string |> String.split(",") |> Enum.map(&String.trim/1)
     end
   end
 
@@ -588,12 +609,13 @@ defmodule Mix.Tasks.Navigation.Validate do
   end
 
   defp output_summary(results, duration) do
-    status_icon = case results.overall_status do
-      :passed -> "✅"
-      :failed -> "❌"
-      :warning -> "⚠️"
-      :error -> "🚨"
-    end
+    status_icon =
+      case results.overall_status do
+        :passed -> "✅"
+        :failed -> "❌"
+        :warning -> "⚠️"
+        :error -> "🚨"
+      end
 
     Mix.shell().info("Overall Status: #{status_icon} #{String.upcase(to_string(results.overall_status))}")
     Mix.shell().info("Duration: #{duration}ms")
@@ -602,12 +624,13 @@ defmodule Mix.Tasks.Navigation.Validate do
 
     # Show step summary
     Enum.each(results.steps, fn step ->
-      step_icon = case step.status do
-        :passed -> "✅"
-        :failed -> "❌"
-        :warning -> "⚠️"
-        :error -> "🚨"
-      end
+      step_icon =
+        case step.status do
+          :passed -> "✅"
+          :failed -> "❌"
+          :warning -> "⚠️"
+          :error -> "🚨"
+        end
 
       Mix.shell().info("#{step_icon} #{step.step_name}: #{step.message}")
     end)
@@ -648,7 +671,8 @@ defmodule Mix.Tasks.Navigation.Validate do
   defp handle_exit_code(results) do
     case results.overall_status do
       :passed -> System.halt(0)
-      :warning -> System.halt(0)  # Warnings don't cause failure
+      # Warnings don't cause failure
+      :warning -> System.halt(0)
       :failed -> System.halt(1)
       :error -> System.halt(3)
     end

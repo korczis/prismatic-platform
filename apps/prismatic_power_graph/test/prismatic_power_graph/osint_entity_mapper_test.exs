@@ -64,25 +64,37 @@ defmodule PrismaticPowerGraph.OsintEntityMapperTest do
     end
 
     test "handles map data with :items key" do
-      result = Map.put(@base_result, :data, %{items: [%{"ico" => "12345678", "nazev" => "Test s.r.o."}]})
+      result =
+        Map.put(@base_result, :data, %{items: [%{"ico" => "12345678", "nazev" => "Test s.r.o."}]})
+
       assert {:ok, %{entities: entities}} = OsintEntityMapper.map(result)
       assert length(entities) >= 1
     end
 
     test "handles map data with :results key" do
-      result = Map.put(@base_result, :data, %{results: [%{"ico" => "12345678", "nazev" => "Test s.r.o."}]})
+      result =
+        Map.put(@base_result, :data, %{
+          results: [%{"ico" => "12345678", "nazev" => "Test s.r.o."}]
+        })
+
       assert {:ok, %{entities: entities}} = OsintEntityMapper.map(result)
       assert length(entities) >= 1
     end
 
     test "handles map data with :data key" do
-      result = Map.put(@base_result, :data, %{data: [%{"ico" => "12345678", "nazev" => "Test s.r.o."}]})
+      result =
+        Map.put(@base_result, :data, %{data: [%{"ico" => "12345678", "nazev" => "Test s.r.o."}]})
+
       assert {:ok, %{entities: entities}} = OsintEntityMapper.map(result)
       assert length(entities) >= 1
     end
 
     test "handles map data with :findings key" do
-      result = Map.put(@base_result, :data, %{findings: [%{"ico" => "12345678", "nazev" => "Test s.r.o."}]})
+      result =
+        Map.put(@base_result, :data, %{
+          findings: [%{"ico" => "12345678", "nazev" => "Test s.r.o."}]
+        })
+
       assert {:ok, %{entities: entities}} = OsintEntityMapper.map(result)
       assert length(entities) >= 1
     end
@@ -246,9 +258,12 @@ defmodule PrismaticPowerGraph.OsintEntityMapperTest do
       result = Map.put(result, :data, data)
 
       assert {:ok, %{entities: entities}} = OsintEntityMapper.map(result)
-      domain_entity = Enum.find(entities, fn e ->
-        e.identifiers["domain"] == "subdomain.example.com"
-      end)
+
+      domain_entity =
+        Enum.find(entities, fn e ->
+          e.identifiers["domain"] == "subdomain.example.com"
+        end)
+
       assert domain_entity != nil
     end
 
@@ -258,19 +273,24 @@ defmodule PrismaticPowerGraph.OsintEntityMapperTest do
       result = Map.put(result, :data, data)
 
       assert {:ok, %{entities: entities}} = OsintEntityMapper.map(result)
-      domain_entity = Enum.find(entities, fn e ->
-        get_in(e, [:metadata, "entity_subtype"]) == "domain"
-      end)
+
+      domain_entity =
+        Enum.find(entities, fn e ->
+          get_in(e, [:metadata, "entity_subtype"]) == "domain"
+        end)
+
       # "not-a-valid-domain" fails regex (no dot + TLD)
       assert domain_entity == nil
     end
 
     test "extracts domain with additional metadata" do
-      data = [%{
-        "domain" => "example.com",
-        "ip" => "1.2.3.4",
-        "registrar" => "GoDaddy"
-      }]
+      data = [
+        %{
+          "domain" => "example.com",
+          "ip" => "1.2.3.4",
+          "registrar" => "GoDaddy"
+        }
+      ]
 
       result = %{@base_result | tool_category: :global}
       result = Map.put(result, :data, data)
@@ -310,9 +330,12 @@ defmodule PrismaticPowerGraph.OsintEntityMapperTest do
       result = Map.put(result, :data, data)
 
       assert {:ok, %{entities: entities}} = OsintEntityMapper.map(result)
-      ip_entity = Enum.find(entities, fn e ->
-        get_in(e, [:metadata, "entity_subtype"]) == "ip_address"
-      end)
+
+      ip_entity =
+        Enum.find(entities, fn e ->
+          get_in(e, [:metadata, "entity_subtype"]) == "ip_address"
+        end)
+
       assert ip_entity == nil
     end
 
@@ -357,9 +380,12 @@ defmodule PrismaticPowerGraph.OsintEntityMapperTest do
       result = Map.put(result, :data, data)
 
       assert {:ok, %{entities: entities}} = OsintEntityMapper.map(result)
-      email_entity = Enum.find(entities, fn e ->
-        get_in(e, [:metadata, "entity_subtype"]) == "email_address"
-      end)
+
+      email_entity =
+        Enum.find(entities, fn e ->
+          get_in(e, [:metadata, "entity_subtype"]) == "email_address"
+        end)
+
       assert email_entity == nil
     end
 
@@ -369,7 +395,10 @@ defmodule PrismaticPowerGraph.OsintEntityMapperTest do
       result = Map.put(result, :data, data)
 
       assert {:ok, %{entities: entities}} = OsintEntityMapper.map(result)
-      email_entity = Enum.find(entities, fn e -> e.identifiers["email"] == "contact@company.cz" end)
+
+      email_entity =
+        Enum.find(entities, fn e -> e.identifiers["email"] == "contact@company.cz" end)
+
       assert email_entity != nil
     end
 
@@ -387,11 +416,13 @@ defmodule PrismaticPowerGraph.OsintEntityMapperTest do
 
   describe "sanctions entity extraction" do
     test "extracts individual from sanctions list" do
-      data = [%{
-        "name" => "Sanctioned Person",
-        "entity_type" => "individual",
-        "program" => "EU-SANCTIONS"
-      }]
+      data = [
+        %{
+          "name" => "Sanctioned Person",
+          "entity_type" => "individual",
+          "program" => "EU-SANCTIONS"
+        }
+      ]
 
       result = %{@base_result | tool_category: :sanctions, tool_slug: "sanctions-eu"}
       result = Map.put(result, :data, data)
@@ -403,11 +434,13 @@ defmodule PrismaticPowerGraph.OsintEntityMapperTest do
     end
 
     test "extracts organization from sanctions list" do
-      data = [%{
-        "name" => "SanctionedCorp",
-        "entity_type" => "entity",
-        "program" => "OFAC-SDN"
-      }]
+      data = [
+        %{
+          "name" => "SanctionedCorp",
+          "entity_type" => "entity",
+          "program" => "OFAC-SDN"
+        }
+      ]
 
       result = %{@base_result | tool_category: :sanctions, tool_slug: "sanctions-ofac"}
       result = Map.put(result, :data, data)
@@ -445,9 +478,12 @@ defmodule PrismaticPowerGraph.OsintEntityMapperTest do
       result = Map.put(result, :data, data)
 
       assert {:ok, %{entities: entities}} = OsintEntityMapper.map(result)
-      org = Enum.find(entities, fn e ->
-        e.type == :organization && String.contains?(e.canonical_name, "Google")
-      end)
+
+      org =
+        Enum.find(entities, fn e ->
+          e.type == :organization && String.contains?(e.canonical_name, "Google")
+        end)
+
       assert org != nil
     end
 
@@ -458,9 +494,11 @@ defmodule PrismaticPowerGraph.OsintEntityMapperTest do
 
       assert {:ok, %{entities: entities}} = OsintEntityMapper.map(result)
       # "AB" is <= 2 bytes so should be skipped
-      short_orgs = Enum.filter(entities, fn e ->
-        e.type == :organization && e.canonical_name == "AB"
-      end)
+      short_orgs =
+        Enum.filter(entities, fn e ->
+          e.type == :organization && e.canonical_name == "AB"
+        end)
+
       assert short_orgs == []
     end
 
@@ -470,9 +508,12 @@ defmodule PrismaticPowerGraph.OsintEntityMapperTest do
       result = Map.put(result, :data, data)
 
       assert {:ok, %{entities: entities}} = OsintEntityMapper.map(result)
-      person = Enum.find(entities, fn e ->
-        e.type == :person && String.contains?(e.canonical_name, "John Doe")
-      end)
+
+      person =
+        Enum.find(entities, fn e ->
+          e.type == :person && String.contains?(e.canonical_name, "John Doe")
+        end)
+
       assert person != nil
     end
 
@@ -489,7 +530,12 @@ defmodule PrismaticPowerGraph.OsintEntityMapperTest do
 
   describe "category inference from slug" do
     test "infers :czech from czech- prefix" do
-      result = %{tool_slug: "czech-ares", query: "test", data: [%{"ico" => "12345678", "nazev" => "Test"}]}
+      result = %{
+        tool_slug: "czech-ares",
+        query: "test",
+        data: [%{"ico" => "12345678", "nazev" => "Test"}]
+      }
+
       assert {:ok, %{entities: entities}} = OsintEntityMapper.map(result)
       company = Enum.find(entities, &(&1.type == :company))
       assert company != nil
@@ -501,6 +547,7 @@ defmodule PrismaticPowerGraph.OsintEntityMapperTest do
         query: "test",
         data: [%{"name" => "Sanctioned Person", "entity_type" => "individual"}]
       }
+
       assert {:ok, %{entities: entities}} = OsintEntityMapper.map(result)
       person = Enum.find(entities, &(&1.type == :person))
       assert person != nil
@@ -512,6 +559,7 @@ defmodule PrismaticPowerGraph.OsintEntityMapperTest do
         query: "test",
         data: [%{"ip" => "1.1.1.1"}]
       }
+
       assert {:ok, %{entities: entities}} = OsintEntityMapper.map(result)
       ip_entity = Enum.find(entities, fn e -> e.identifiers["ip"] == "1.1.1.1" end)
       assert ip_entity != nil
@@ -520,12 +568,14 @@ defmodule PrismaticPowerGraph.OsintEntityMapperTest do
 
   describe "relationship extraction" do
     test "infers relationship between person and company in same record" do
-      data = [%{
-        "ico" => "12345678",
-        "nazev" => "Company s.r.o.",
-        "jmeno" => "Jan",
-        "prijmeni" => "Novák"
-      }]
+      data = [
+        %{
+          "ico" => "12345678",
+          "nazev" => "Company s.r.o.",
+          "jmeno" => "Jan",
+          "prijmeni" => "Novák"
+        }
+      ]
 
       result = Map.put(@base_result, :data, data)
       assert {:ok, %{relationships: relationships}} = OsintEntityMapper.map(result)

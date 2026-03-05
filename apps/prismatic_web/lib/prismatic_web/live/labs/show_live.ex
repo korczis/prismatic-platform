@@ -286,20 +286,20 @@ defmodule PrismaticWeb.Labs.ShowLive do
     """
   end
 
-  defp status_classes(:active), do: {"bg-green-500/10/30", "text-green-300", "bg-green-500"}
+  defp status_classes(:active), do: {"bg-green-500/30", "text-green-300", "bg-green-500"}
 
-  defp status_classes(:draft), do: {"bg-yellow-500/10/30", "text-yellow-300", "bg-yellow-500"}
+  defp status_classes(:draft), do: {"bg-yellow-500/30", "text-yellow-300", "bg-yellow-500"}
 
-  defp status_classes(:deprecated), do: {"bg-red-500/10/30", "text-red-300", "bg-red-500"}
+  defp status_classes(:deprecated), do: {"bg-red-500/30", "text-red-300", "bg-red-500"}
 
   defp status_classes(_), do: {"bg-white/5", "text-gray-300", "bg-gray-500"}
 
   defp lab_metric_card(assigns) do
     color_classes = %{
-      "blue" => "text-blue-400 bg-blue-500/10/30",
-      "green" => "text-green-400 bg-green-500/10/30",
-      "purple" => "text-purple-400 bg-purple-500/10/30",
-      "amber" => "text-amber-600 text-amber-400 bg-amber-500/10/30"
+      "blue" => "text-blue-400 bg-blue-500/30",
+      "green" => "text-green-400 bg-green-500/30",
+      "purple" => "text-purple-400 bg-purple-500/30",
+      "amber" => "text-amber-600 text-amber-400 bg-amber-500/30"
     }
 
     assigns = assign(assigns, :color_class, Map.get(color_classes, assigns.color, color_classes["blue"]))

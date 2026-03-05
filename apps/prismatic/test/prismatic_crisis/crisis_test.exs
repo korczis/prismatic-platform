@@ -152,7 +152,8 @@ defmodule PrismaticCrisis.CrisisTest do
     end
 
     test "accepts all valid categories" do
-      valid_categories = ~w(negotiation emergency psychological training law_enforcement domestic community)
+      valid_categories =
+        ~w(negotiation emergency psychological training law_enforcement domestic community)
 
       for category <- valid_categories do
         attrs = template_attrs(%{category: category})
@@ -196,14 +197,21 @@ defmodule PrismaticCrisis.CrisisTest do
     end
 
     test "returns nil for a non-existent slug" do
-      assert is_nil(Crisis.get_template_by_slug("nonexistent-slug-#{System.unique_integer([:positive])}"))
+      assert is_nil(
+               Crisis.get_template_by_slug(
+                 "nonexistent-slug-#{System.unique_integer([:positive])}"
+               )
+             )
     end
   end
 
   describe "update_template/2" do
     test "updates template fields" do
       template = create_template!()
-      assert {:ok, updated} = Crisis.update_template(template, %{name: "Updated Name", difficulty: "expert"})
+
+      assert {:ok, updated} =
+               Crisis.update_template(template, %{name: "Updated Name", difficulty: "expert"})
+
       assert updated.name == "Updated Name"
       assert updated.difficulty == "expert"
       assert updated.id == template.id
@@ -474,9 +482,14 @@ defmodule PrismaticCrisis.CrisisTest do
       exercise = create_exercise!(user_id, template)
 
       # Record decisions out of order
-      {:ok, _} = Crisis.record_decision(exercise, decision_attrs(%{step_number: 3, option_id: "opt_3"}))
-      {:ok, _} = Crisis.record_decision(exercise, decision_attrs(%{step_number: 1, option_id: "opt_1"}))
-      {:ok, _} = Crisis.record_decision(exercise, decision_attrs(%{step_number: 2, option_id: "opt_2"}))
+      {:ok, _} =
+        Crisis.record_decision(exercise, decision_attrs(%{step_number: 3, option_id: "opt_3"}))
+
+      {:ok, _} =
+        Crisis.record_decision(exercise, decision_attrs(%{step_number: 1, option_id: "opt_1"}))
+
+      {:ok, _} =
+        Crisis.record_decision(exercise, decision_attrs(%{step_number: 2, option_id: "opt_2"}))
 
       fetched = Crisis.get_exercise_with_decisions(exercise.id)
       assert length(fetched.decisions) == 3
@@ -544,9 +557,14 @@ defmodule PrismaticCrisis.CrisisTest do
       template = create_template!()
       exercise = create_exercise!(unique_user_id(), template)
 
-      {:ok, _} = Crisis.record_decision(exercise, decision_attrs(%{step_number: 2, option_id: "opt_2"}))
-      {:ok, _} = Crisis.record_decision(exercise, decision_attrs(%{step_number: 1, option_id: "opt_1"}))
-      {:ok, _} = Crisis.record_decision(exercise, decision_attrs(%{step_number: 3, option_id: "opt_3"}))
+      {:ok, _} =
+        Crisis.record_decision(exercise, decision_attrs(%{step_number: 2, option_id: "opt_2"}))
+
+      {:ok, _} =
+        Crisis.record_decision(exercise, decision_attrs(%{step_number: 1, option_id: "opt_1"}))
+
+      {:ok, _} =
+        Crisis.record_decision(exercise, decision_attrs(%{step_number: 3, option_id: "opt_3"}))
 
       decisions = Crisis.list_decisions(exercise.id)
       assert length(decisions) == 3
@@ -923,7 +941,8 @@ defmodule PrismaticCrisis.CrisisTest do
     test "seeded templates have valid attributes" do
       {:ok, templates} = Crisis.seed_default_templates()
 
-      valid_categories = ~w(negotiation emergency psychological training law_enforcement domestic community)
+      valid_categories =
+        ~w(negotiation emergency psychological training law_enforcement domestic community)
 
       for template <- templates do
         assert template.slug != nil

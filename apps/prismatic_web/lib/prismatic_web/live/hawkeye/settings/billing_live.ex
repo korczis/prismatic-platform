@@ -237,7 +237,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
               <div class={[
                 "border rounded-lg p-4 transition-all duration-200",
                 if(@billing_summary.plan == :starter,
-                  do: "border-blue-500 bg-blue-50 bg-blue-500/10/20 ring-1 ring-blue-500",
+                  do: "border-blue-500 bg-blue-50 bg-blue-500/20 ring-1 ring-blue-500",
                   else: "border-white/5 hover:border-blue-300 hover:border-blue-600"
                 )
               ]}>
@@ -262,7 +262,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
                   </button>
                   <div
                     :if={@billing_summary.plan == :starter}
-                    class="w-full mt-4 px-4 py-2 text-sm font-medium rounded-md text-blue-300 bg-blue-500/10/30 text-center"
+                    class="w-full mt-4 px-4 py-2 text-sm font-medium rounded-md text-blue-300 bg-blue-500/30 text-center"
                   >
                     Current Plan
                   </div>
@@ -273,7 +273,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
               <div class={[
                 "border rounded-lg p-4 transition-all duration-200",
                 if(@billing_summary.plan == :pro,
-                  do: "border-blue-500 bg-blue-50 bg-blue-500/10/20 ring-1 ring-blue-500",
+                  do: "border-blue-500 bg-blue-50 bg-blue-500/20 ring-1 ring-blue-500",
                   else: "border-white/5 hover:border-blue-300 hover:border-blue-600"
                 )
               ]}>
@@ -298,7 +298,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
                   </button>
                   <div
                     :if={@billing_summary.plan == :pro}
-                    class="w-full mt-4 px-4 py-2 text-sm font-medium rounded-md text-blue-300 bg-blue-500/10/30 text-center"
+                    class="w-full mt-4 px-4 py-2 text-sm font-medium rounded-md text-blue-300 bg-blue-500/30 text-center"
                   >
                     Current Plan
                   </div>
@@ -309,7 +309,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
               <div class={[
                 "border rounded-lg p-4 transition-all duration-200",
                 if(@billing_summary.plan == :business,
-                  do: "border-blue-500 bg-blue-50 bg-blue-500/10/20 ring-1 ring-blue-500",
+                  do: "border-blue-500 bg-blue-50 bg-blue-500/20 ring-1 ring-blue-500",
                   else: "border-white/5 hover:border-blue-300 hover:border-blue-600"
                 )
               ]}>
@@ -334,7 +334,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
                   </button>
                   <div
                     :if={@billing_summary.plan == :business}
-                    class="w-full mt-4 px-4 py-2 text-sm font-medium rounded-md text-blue-300 bg-blue-500/10/30 text-center"
+                    class="w-full mt-4 px-4 py-2 text-sm font-medium rounded-md text-blue-300 bg-blue-500/30 text-center"
                   >
                     Current Plan
                   </div>
@@ -345,7 +345,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
               <div class={[
                 "border rounded-lg p-4 transition-all duration-200",
                 if(@billing_summary.plan == :enterprise,
-                  do: "border-blue-500 bg-blue-50 bg-blue-500/10/20 ring-1 ring-blue-500",
+                  do: "border-blue-500 bg-blue-50 bg-blue-500/20 ring-1 ring-blue-500",
                   else: "border-white/5 hover:border-blue-300 hover:border-blue-600"
                 )
               ]}>
@@ -370,7 +370,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
                   </button>
                   <div
                     :if={@billing_summary.plan == :enterprise}
-                    class="w-full mt-4 px-4 py-2 text-sm font-medium rounded-md text-blue-300 bg-blue-500/10/30 text-center"
+                    class="w-full mt-4 px-4 py-2 text-sm font-medium rounded-md text-blue-300 bg-blue-500/30 text-center"
                   >
                     Current Plan
                   </div>
@@ -461,7 +461,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
     <!-- Upgrade Call-to-Action (TASK E.3) -->
         <div
           :if={@billing_summary.status in [:limit_exceeded, :approaching_limit]}
-          class="bg-blue-50 bg-blue-500/10/20 rounded-lg p-6 border border-blue-500/20"
+          class="bg-blue-50 bg-blue-500/20 rounded-lg p-6 border border-blue-500/20"
         >
           <div class="flex items-start">
             <div class="flex-shrink-0">
@@ -509,7 +509,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
     <!-- Error State -->
       <div
         :if={not @loading and @error}
-        class="bg-red-50 bg-red-500/10/20 rounded-lg p-6 border border-red-500/20"
+        class="bg-red-50 bg-red-500/20 rounded-lg p-6 border border-red-500/20"
       >
         <div class="flex items-start">
           <div class="flex-shrink-0">
@@ -578,13 +578,13 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
   defp status_display_text(:error), do: "Error"
   defp status_display_text(_), do: "Unknown"
 
-  defp status_badge_classes(:within_limit), do: "bg-green-100 text-green-800 bg-green-500/10/20 text-green-400"
+  defp status_badge_classes(:within_limit), do: "bg-green-100 text-green-800 bg-green-500/20 text-green-400"
 
-  defp status_badge_classes(:approaching_limit), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10/20 text-yellow-400"
+  defp status_badge_classes(:approaching_limit), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/20 text-yellow-400"
 
-  defp status_badge_classes(:limit_exceeded), do: "bg-orange-100 text-orange-800 bg-orange-500/10/20 text-orange-400"
+  defp status_badge_classes(:limit_exceeded), do: "bg-orange-100 text-orange-800 bg-orange-500/20 text-orange-400"
 
-  defp status_badge_classes(:error), do: "bg-red-100 text-red-800 bg-red-500/10/20 text-red-400"
+  defp status_badge_classes(:error), do: "bg-red-100 text-red-800 bg-red-500/20 text-red-400"
   defp status_badge_classes(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-400"
 
   defp usage_bar_color(:within_limit, percentage) when percentage < 80, do: "bg-green-500"
@@ -593,9 +593,9 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
   defp usage_bar_color(_, percentage) when percentage >= 80, do: "bg-yellow-500"
   defp usage_bar_color(_, _), do: "bg-green-500"
 
-  defp warning_classes(:info), do: "bg-blue-50 border-blue-200 bg-blue-500/10/20 border-blue-500/20"
-  defp warning_classes(:warning), do: "bg-orange-50 border-orange-200 bg-orange-500/10/20 border-orange-800"
-  defp warning_classes(:error), do: "bg-red-50 border-red-200 bg-red-500/10/20 border-red-500/20"
+  defp warning_classes(:info), do: "bg-blue-50 border-blue-200 bg-blue-500/20 border-blue-500/20"
+  defp warning_classes(:warning), do: "bg-orange-50 border-orange-200 bg-orange-500/20 border-orange-800"
+  defp warning_classes(:error), do: "bg-red-50 border-red-200 bg-red-500/20 border-red-500/20"
 
   defp warning_icon_classes(:info), do: "text-blue-400"
   defp warning_icon_classes(:warning), do: "text-orange-600 text-orange-400"

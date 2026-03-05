@@ -272,9 +272,9 @@ defmodule PrismaticWeb.MirrorLive do
   # Template Helpers
   # ============================================================================
 
-  defp protocol_color("http"), do: "border-blue-500 bg-blue-50 bg-blue-500/10/20"
-  defp protocol_color("sse"), do: "border-green-500 bg-green-50 bg-green-500/10/20"
-  defp protocol_color("websocket"), do: "border-purple-500 bg-purple-50 bg-purple-500/10/20"
+  defp protocol_color("http"), do: "border-blue-500 bg-blue-50 bg-blue-500/20"
+  defp protocol_color("sse"), do: "border-green-500 bg-green-50 bg-green-500/20"
+  defp protocol_color("websocket"), do: "border-purple-500 bg-purple-50 bg-purple-500/20"
   defp protocol_color(_), do: "border-gray-500 bg-gray-950/20"
 
   defp protocol_badge("http"), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"

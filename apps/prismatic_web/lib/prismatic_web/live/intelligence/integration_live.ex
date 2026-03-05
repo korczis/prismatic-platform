@@ -312,7 +312,7 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
               <button
                 phx-click="select_app"
                 phx-value-app={conn.source}
-                class={"block w-full text-left p-4 rounded-lg border transition-all #{if @selected_app == conn.source, do: "border-blue-500 bg-blue-50 bg-blue-500/10/20", else: "border-white/5 hover:border-blue-300"}"}
+                class={"block w-full text-left p-4 rounded-lg border transition-all #{if @selected_app == conn.source, do: "border-blue-500 bg-blue-50 bg-blue-500/20", else: "border-white/5 hover:border-blue-300"}"}
                 aria-label={"View connection: #{conn.source} to #{conn.target}"}
               >
                 <div class="flex items-center justify-between mb-2">
@@ -575,8 +575,8 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
 
   defp severity_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
-  defp alert_border_color("critical"), do: "border-red-500 bg-red-50 bg-red-500/10/10"
-  defp alert_border_color("warning"), do: "border-yellow-500 bg-yellow-50 bg-yellow-500/10/10"
+  defp alert_border_color("critical"), do: "border-red-500 bg-red-50 bg-red-500/10"
+  defp alert_border_color("warning"), do: "border-yellow-500 bg-yellow-50 bg-yellow-500/10"
   defp alert_border_color(_), do: "border-white/10 bg-white/[0.03]"
 
   defp format_timestamp(%DateTime{} = dt) do

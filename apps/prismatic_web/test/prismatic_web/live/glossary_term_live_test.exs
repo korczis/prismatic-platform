@@ -92,9 +92,7 @@ defmodule PrismaticWeb.GlossaryTermLiveTest do
     ensure_ets_table()
     insert_terms([@sample_term, @related_term_1, @related_term_2])
 
-    conn =
-      build_conn()
-      |> assign(:current_user, nil)
+    conn = assign(build_conn(), :current_user, nil)
 
     on_exit(fn ->
       cleanup_test_terms(["actor-model", "supervision-tree", "genserver"])
@@ -698,9 +696,7 @@ defmodule PrismaticWeb.GlossaryTermLiveTest do
 
     test "get_glossary_term_by_slug returns error for nonexistent", %{conn: _conn} do
       assert {:error, :not_found} =
-               GlossaryContext.get_glossary_term_by_slug(
-                 "nonexistent-#{System.unique_integer([:positive])}"
-               )
+               GlossaryContext.get_glossary_term_by_slug("nonexistent-#{System.unique_integer([:positive])}")
     end
 
     test "get_related_terms returns related term data", %{conn: _conn} do

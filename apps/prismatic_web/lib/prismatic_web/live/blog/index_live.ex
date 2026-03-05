@@ -82,7 +82,7 @@ defmodule PrismaticWeb.Blog.IndexLive do
             phx-value-category=""
             class={"px-4 py-2 rounded-lg text-sm font-medium transition-all #{if @active_category == nil, do: "bg-indigo-600 text-white", else: "bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white"}"}
           >
-            All (<%= length(@articles) %>)
+            All ({length(@articles)})
           </button>
           <%= for {cat, count} <- @categories do %>
             <button
@@ -90,7 +90,7 @@ defmodule PrismaticWeb.Blog.IndexLive do
               phx-value-category={cat}
               class={"px-4 py-2 rounded-lg text-sm font-medium transition-all #{if @active_category == to_string(cat), do: "bg-indigo-600 text-white", else: "bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white"}"}
             >
-              <%= format_category(cat) %> (<%= count %>)
+              {format_category(cat)} ({count})
             </button>
           <% end %>
         </div>
@@ -105,36 +105,36 @@ defmodule PrismaticWeb.Blog.IndexLive do
               <%!-- Category Badge --%>
               <div class="px-6 pt-6">
                 <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{category_color(article.category)}"}>
-                  <%= format_category(article.category) %>
+                  {format_category(article.category)}
                 </span>
               </div>
 
               <%!-- Content --%>
               <div class="px-6 py-4">
                 <h2 class="text-xl font-semibold text-white group-hover:text-indigo-400 transition-colors mb-2">
-                  <%= article.title %>
+                  {article.title}
                 </h2>
                 <p class="text-gray-400 text-sm line-clamp-3 mb-4">
-                  <%= article.summary %>
+                  {article.summary}
                 </p>
               </div>
 
               <%!-- Footer --%>
               <div class="px-6 pb-6 flex items-center justify-between text-xs text-gray-500">
-                <span><%= Calendar.strftime(article.published_at, "%B %d, %Y") %></span>
-                <span><%= article.reading_time_min %> min read</span>
+                <span>{Calendar.strftime(article.published_at, "%B %d, %Y")}</span>
+                <span>{article.reading_time_min} min read</span>
               </div>
 
               <%!-- Tags --%>
               <div class="px-6 pb-6 flex flex-wrap gap-1.5">
                 <%= for tag <- Enum.take(article.tags, 3) do %>
                   <span class="px-2 py-0.5 bg-gray-800 text-gray-400 rounded text-xs">
-                    <%= tag %>
+                    {tag}
                   </span>
                 <% end %>
                 <%= if length(article.tags) > 3 do %>
                   <span class="px-2 py-0.5 bg-gray-800 text-gray-500 rounded text-xs">
-                    +<%= length(article.tags) - 3 %>
+                    +{length(article.tags) - 3}
                   </span>
                 <% end %>
               </div>
@@ -146,7 +146,12 @@ defmodule PrismaticWeb.Blog.IndexLive do
         <%= if @filtered_articles == [] do %>
           <div class="text-center py-16">
             <svg class="mx-auto h-12 w-12 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"
+              />
             </svg>
             <p class="mt-4 text-gray-400">No articles found in this category.</p>
           </div>

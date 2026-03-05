@@ -12,6 +12,7 @@ defmodule PrismaticPowerGraph.DdCrossReferenceTest do
         pravni_forma: "s.r.o.",
         sidlo: "Praha"
       })
+
     entity
   end
 
@@ -21,6 +22,7 @@ defmodule PrismaticPowerGraph.DdCrossReferenceTest do
         jmeno: List.first(String.split(full_name)),
         prijmeni: List.last(String.split(full_name))
       })
+
     entity
   end
 
@@ -349,7 +351,8 @@ defmodule PrismaticPowerGraph.DdCrossReferenceTest do
     end
 
     test "fuzzy match confidence is between 0.0 and 1.0" do
-      assert {:ok, result} = DdCrossReference.find_power_graph_match("Some Company Name", :company)
+      assert {:ok, result} =
+               DdCrossReference.find_power_graph_match("Some Company Name", :company)
 
       if result.match_type == :fuzzy do
         assert result.confidence > 0.0

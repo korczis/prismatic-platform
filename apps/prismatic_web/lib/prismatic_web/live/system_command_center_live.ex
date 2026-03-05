@@ -72,7 +72,7 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
-        <div class="bg-blue-50 bg-blue-500/10/20 rounded-lg p-6">
+        <div class="bg-blue-50 bg-blue-500/20 rounded-lg p-6">
           <div class="text-sm font-medium text-blue-400">
             CPU Usage
           </div>
@@ -81,7 +81,7 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
           </div>
         </div>
 
-        <div class="bg-green-50 bg-green-500/10/20 rounded-lg p-6">
+        <div class="bg-green-50 bg-green-500/20 rounded-lg p-6">
           <div class="text-sm font-medium text-green-400">
             Memory Usage
           </div>
@@ -90,7 +90,7 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
           </div>
         </div>
 
-        <div class="bg-yellow-50 bg-yellow-500/10/20 rounded-lg p-6">
+        <div class="bg-yellow-50 bg-yellow-500/20 rounded-lg p-6">
           <div class="text-sm font-medium text-yellow-400">
             Disk Usage
           </div>
@@ -99,7 +99,7 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
           </div>
         </div>
 
-        <div class="bg-purple-50 bg-purple-500/10/20 rounded-lg p-6">
+        <div class="bg-purple-50 bg-purple-500/20 rounded-lg p-6">
           <div class="text-sm font-medium text-purple-400">
             Active Processes
           </div>
@@ -111,13 +111,13 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
       
     <!-- System Alerts Section -->
       <%= if length(@active_alerts) > 0 do %>
-        <div class="bg-red-50 bg-red-500/10/20 rounded-lg p-6 mb-6">
+        <div class="bg-red-50 bg-red-500/20 rounded-lg p-6 mb-6">
           <h2 class="text-lg font-semibold text-red-900 text-red-300 mb-4">
             🚨 Active System Alerts
           </h2>
           <div class="space-y-2">
             <%= for alert <- @active_alerts do %>
-              <div class="flex items-center justify-between p-3 bg-red-500/10/30 rounded">
+              <div class="flex items-center justify-between p-3 bg-red-500/30 rounded">
                 <div class="flex items-center">
                   <span class="text-red-400 font-medium">
                     {alert.severity}:

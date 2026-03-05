@@ -31,10 +31,29 @@ defmodule PrismaticWeb.Blog.ShowLive do
   @impl true
   def render(assigns) do
     ~H"""
+    {PrismaticWeb.SEO.StructuredData.json_ld(
+      PrismaticWeb.SEO.StructuredData.article(%{
+        title: @article.title,
+        description: @article.subtitle,
+        slug: @article.slug,
+        date_published: Calendar.strftime(@article.published_at, "%Y-%m-%d"),
+        category: @article.category
+      })
+    )}
+    {PrismaticWeb.SEO.StructuredData.json_ld(
+      PrismaticWeb.SEO.StructuredData.breadcrumbs([
+        {"Home", "/"},
+        {"Blog", "/blog"},
+        {@article.title, "/blog/#{@article.slug}"}
+      ])
+    )}
     <div class="min-h-screen bg-gray-950">
       <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <%!-- Back Navigation --%>
-        <.link navigate={~p"/blog"} class="inline-flex items-center gap-2 text-gray-400 hover:text-white transition-colors mb-8">
+        <.link
+          navigate={~p"/blog"}
+          class="inline-flex items-center gap-2 text-gray-400 hover:text-white transition-colors mb-8"
+        >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
           </svg>
@@ -45,33 +64,38 @@ defmodule PrismaticWeb.Blog.ShowLive do
         <header class="mb-10">
           <div class="flex items-center gap-3 mb-4">
             <span class={"inline-flex items-center px-3 py-1 rounded-full text-xs font-medium #{category_color(@article.category)}"}>
-              <%= format_category(@article.category) %>
+              {format_category(@article.category)}
             </span>
             <span class="text-gray-500 text-sm">
-              <%= Calendar.strftime(@article.published_at, "%B %d, %Y") %>
+              {Calendar.strftime(@article.published_at, "%B %d, %Y")}
             </span>
             <span class="text-gray-600">|</span>
             <span class="text-gray-500 text-sm">
-              <%= @article.reading_time_min %> min read
+              {@article.reading_time_min} min read
             </span>
           </div>
 
           <h1 class="text-4xl font-bold text-white mb-3">
-            <%= @article.title %>
+            {@article.title}
           </h1>
 
           <p class="text-xl text-gray-400 mb-6">
-            <%= @article.subtitle %>
+            {@article.subtitle}
           </p>
 
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-full bg-indigo-600/30 flex items-center justify-center">
               <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                />
               </svg>
             </div>
             <div>
-              <p class="text-sm font-medium text-white"><%= @article.author %></p>
+              <p class="text-sm font-medium text-white">{@article.author}</p>
               <p class="text-xs text-gray-500">Prismatic Platform</p>
             </div>
           </div>
@@ -80,24 +104,9 @@ defmodule PrismaticWeb.Blog.ShowLive do
         <div class="border-t border-gray-800 mb-10"></div>
 
         <%!-- Article Content --%>
-        <article class="prose prose-invert prose-lg max-w-none
-          prose-headings:text-white prose-headings:font-semibold
-          prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-4
-          prose-h3:text-xl prose-h3:mt-8 prose-h3:mb-3
-          prose-p:text-gray-300 prose-p:leading-relaxed
-          prose-a:text-indigo-400 prose-a:no-underline hover:prose-a:underline
-          prose-strong:text-white
-          prose-code:text-indigo-300 prose-code:bg-gray-800/50 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded
-          prose-pre:bg-gray-900 prose-pre:border prose-pre:border-gray-800
-          prose-table:border-collapse
-          prose-th:bg-gray-800/50 prose-th:px-4 prose-th:py-2 prose-th:text-left prose-th:text-gray-300 prose-th:border prose-th:border-gray-700
-          prose-td:px-4 prose-td:py-2 prose-td:text-gray-400 prose-td:border prose-td:border-gray-800
-          prose-li:text-gray-300
-          prose-hr:border-gray-800
-          prose-blockquote:border-indigo-500 prose-blockquote:text-gray-400
-        ">
-          <%= raw(render_markdown(@article.content)) %>
-        </article>
+        <.prose_content size={:lg}>
+          {raw(render_markdown(@article.content))}
+        </.prose_content>
 
         <div class="border-t border-gray-800 mt-10 mb-8"></div>
 
@@ -107,7 +116,7 @@ defmodule PrismaticWeb.Blog.ShowLive do
           <div class="flex flex-wrap gap-2">
             <%= for tag <- @article.tags do %>
               <span class="px-3 py-1 bg-gray-800 text-gray-300 rounded-lg text-sm border border-gray-700">
-                <%= tag %>
+                {tag}
               </span>
             <% end %>
           </div>
@@ -122,8 +131,11 @@ defmodule PrismaticWeb.Blog.ShowLive do
                 <ul class="space-y-2">
                   <%= for term <- @article.related_glossary do %>
                     <li>
-                      <.link navigate={~p"/glossary/#{term}"} class="text-gray-300 hover:text-teal-400 transition-colors text-sm">
-                        <%= term |> String.replace("-", " ") |> String.capitalize() %>
+                      <.link
+                        navigate={~p"/glossary/#{term}"}
+                        class="text-gray-300 hover:text-teal-400 transition-colors text-sm"
+                      >
+                        {term |> String.replace("-", " ") |> String.capitalize()}
                       </.link>
                     </li>
                   <% end %>
@@ -138,7 +150,7 @@ defmodule PrismaticWeb.Blog.ShowLive do
                   <%= for course <- @article.related_academy do %>
                     <li>
                       <.link navigate={~p"/academy"} class="text-gray-300 hover:text-emerald-400 transition-colors text-sm">
-                        <%= course |> String.replace("-", " ") |> String.capitalize() %>
+                        {course |> String.replace("-", " ") |> String.capitalize()}
                       </.link>
                     </li>
                   <% end %>
@@ -150,7 +162,10 @@ defmodule PrismaticWeb.Blog.ShowLive do
 
         <%!-- Navigation --%>
         <div class="flex justify-center">
-          <.link navigate={~p"/blog"} class="px-6 py-3 bg-gray-800 text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all text-sm font-medium">
+          <.link
+            navigate={~p"/blog"}
+            class="px-6 py-3 bg-gray-800 text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all text-sm font-medium"
+          >
             View All Articles
           </.link>
         </div>
@@ -162,8 +177,7 @@ defmodule PrismaticWeb.Blog.ShowLive do
   defp render_markdown(content) do
     content
     |> String.split("\n")
-    |> Enum.map(&process_line/1)
-    |> Enum.join("\n")
+    |> Enum.map_join("\n", &process_line/1)
   end
 
   defp process_line("## " <> rest), do: "<h2>#{escape_html(rest)}</h2>"
@@ -192,9 +206,7 @@ defmodule PrismaticWeb.Blog.ShowLive do
       tag = if is_header, do: "th", else: "td"
 
       cells_html =
-        cells
-        |> Enum.map(fn cell -> "<#{tag}>#{process_inline(cell)}</#{tag}>" end)
-        |> Enum.join()
+        Enum.map_join(cells, fn cell -> "<#{tag}>#{process_inline(cell)}</#{tag}>" end)
 
       "<tr>#{cells_html}</tr>"
     end

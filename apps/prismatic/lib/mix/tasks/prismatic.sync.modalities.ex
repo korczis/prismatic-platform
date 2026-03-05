@@ -64,7 +64,8 @@ defmodule Mix.Tasks.Prismatic.Sync.Modalities do
         )
 
         if stats.orphaned > 0 do
-            IO.puts("\n⚠️  Warning: #{stats.orphaned} orphaned modalities found in DB (not in registry)"
+          IO.puts(
+            "\n⚠️  Warning: #{stats.orphaned} orphaned modalities found in DB (not in registry)"
           )
         end
 

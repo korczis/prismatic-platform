@@ -94,7 +94,8 @@ defmodule PrismaticWeb.Assets.D3SesLockdownRegressionTest do
 
     test "no JS files in assets/js/ have static d3 imports" do
       js_files =
-        Path.join(@js_assets_path, "**/*.js")
+        @js_assets_path
+        |> Path.join("**/*.js")
         |> Path.wildcard()
 
       static_d3_imports =

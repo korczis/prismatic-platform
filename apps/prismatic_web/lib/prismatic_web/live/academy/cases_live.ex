@@ -120,7 +120,7 @@ defmodule PrismaticWeb.Academy.CasesLive do
                 </div>
                 <div class="flex flex-wrap gap-1.5 mt-3">
                   <%= for tag <- academy_case.tags do %>
-                    <span class="px-2 py-0.5 text-xs rounded-full bg-blue-50 text-blue-700 bg-blue-500/10/30 text-blue-300">
+                    <span class="px-2 py-0.5 text-xs rounded-full bg-blue-50 text-blue-700 bg-blue-500/30 text-blue-300">
                       {tag}
                     </span>
                   <% end %>

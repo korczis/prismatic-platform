@@ -368,11 +368,11 @@ defmodule PrismaticWeb.DD.DashboardLive do
                   datasets: [
                     %{
                       data: [
-                        @entity_type_counts.person,
-                        @entity_type_counts.company,
-                        @entity_type_counts.domain,
-                        @entity_type_counts.asset,
-                        @entity_type_counts.document
+                        Map.get(@entity_type_counts, :person, 0),
+                        Map.get(@entity_type_counts, :company, 0),
+                        Map.get(@entity_type_counts, :domain, 0),
+                        Map.get(@entity_type_counts, :asset, 0),
+                        Map.get(@entity_type_counts, :document, 0)
                       ],
                       backgroundColor: [
                         "rgba(139, 92, 246, 0.8)",
@@ -427,11 +427,11 @@ defmodule PrismaticWeb.DD.DashboardLive do
                     %{
                       label: "Cases",
                       data: [
-                        @risk_counts.unknown,
-                        @risk_counts.low,
-                        @risk_counts.medium,
-                        @risk_counts.high,
-                        @risk_counts.critical
+                        Map.get(@risk_counts, :unknown, 0),
+                        Map.get(@risk_counts, :low, 0),
+                        Map.get(@risk_counts, :medium, 0),
+                        Map.get(@risk_counts, :high, 0),
+                        Map.get(@risk_counts, :critical, 0)
                       ],
                       backgroundColor: [
                         "rgba(107, 114, 128, 0.8)",
@@ -480,10 +480,10 @@ defmodule PrismaticWeb.DD.DashboardLive do
                   datasets: [
                     %{
                       data: [
-                        @status_counts.draft,
-                        @status_counts.active,
-                        @status_counts.review,
-                        @status_counts.closed
+                        Map.get(@status_counts, :draft, 0),
+                        Map.get(@status_counts, :active, 0),
+                        Map.get(@status_counts, :review, 0),
+                        Map.get(@status_counts, :closed, 0)
                       ],
                       backgroundColor: [
                         "rgba(107, 114, 128, 0.8)",
@@ -598,7 +598,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
           class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg hover:ring-2 hover:ring-blue-500/50 transition-all group block"
         >
           <div class="flex flex-col items-center text-center gap-2">
-            <div class="p-3 bg-blue-500/10/50 rounded-full group-hover:scale-110 transition-transform">
+            <div class="p-3 bg-blue-500/50 rounded-full group-hover:scale-110 transition-transform">
               <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
@@ -621,7 +621,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
           class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg hover:ring-2 hover:ring-green-500/50 transition-all group block"
         >
           <div class="flex flex-col items-center text-center gap-2">
-            <div class="p-3 bg-green-500/10/50 rounded-full group-hover:scale-110 transition-transform">
+            <div class="p-3 bg-green-500/50 rounded-full group-hover:scale-110 transition-transform">
               <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
@@ -644,7 +644,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
           class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg hover:ring-2 hover:ring-amber-500/50 transition-all group block"
         >
           <div class="flex flex-col items-center text-center gap-2">
-            <div class="p-3 bg-amber-500/10/50 rounded-full group-hover:scale-110 transition-transform">
+            <div class="p-3 bg-amber-500/50 rounded-full group-hover:scale-110 transition-transform">
               <svg class="w-6 h-6 text-amber-600 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
@@ -667,7 +667,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
           class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg hover:ring-2 hover:ring-red-500/50 transition-all group block"
         >
           <div class="flex flex-col items-center text-center gap-2">
-            <div class="p-3 bg-red-500/10/50 rounded-full group-hover:scale-110 transition-transform">
+            <div class="p-3 bg-red-500/50 rounded-full group-hover:scale-110 transition-transform">
               <svg class="w-6 h-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
@@ -700,7 +700,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
               <li class="hover:bg-white/5 transition-colors">
                 <%= if activity.type == :case do %>
                   <.link navigate={~p"/hub/dd/cases/#{activity.item.id}"} class="flex items-center gap-3 p-3">
-                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-blue-500/10/50 flex items-center justify-center">
+                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-blue-500/50 flex items-center justify-center">
                       <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path
                           stroke-linecap="round"
@@ -718,7 +718,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
                   </.link>
                 <% else %>
                   <.link navigate={~p"/hub/dd/entities/#{activity.item.id}"} class="flex items-center gap-3 p-3">
-                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-purple-500/10/50 flex items-center justify-center">
+                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-purple-500/50 flex items-center justify-center">
                       <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path
                           stroke-linecap="round"

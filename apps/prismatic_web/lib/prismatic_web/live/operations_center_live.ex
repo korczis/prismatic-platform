@@ -207,7 +207,7 @@ defmodule PrismaticWeb.OperationsCenterLive do
             class={[
               "flex items-center space-x-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
               if(@current_category == category.id,
-                do: "bg-indigo-50 bg-indigo-500/10/50 text-indigo-300",
+                do: "bg-indigo-50 bg-indigo-500/50 text-indigo-300",
                 else: "text-gray-300 hover:bg-white/5"
               )
             ]}
@@ -267,7 +267,7 @@ defmodule PrismaticWeb.OperationsCenterLive do
       
     <!-- Execution Result -->
       <%= if @execution_result do %>
-        <div class="mb-3 p-3 bg-green-50 bg-green-500/10/30 border border-green-200 border-green-700 rounded-lg">
+        <div class="mb-3 p-3 bg-green-50 bg-green-500/30 border border-green-200 border-green-700 rounded-lg">
           <div class="flex items-center space-x-2 mb-1">
             <.icon name="hero-check-circle" class="h-4 w-4 text-green-600" />
             <span class="text-xs font-medium text-green-800 text-green-300">

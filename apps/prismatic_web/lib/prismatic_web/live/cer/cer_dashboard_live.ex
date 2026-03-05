@@ -910,7 +910,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           <button
             phx-click="switch_tab"
             phx-value-tab="screening"
-            class="flex items-center p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg hover:bg-blue-100 hover:bg-blue-900/40 transition"
+            class="flex items-center p-4 bg-blue-50 bg-blue-500/20 rounded-lg hover:bg-blue-100 hover:bg-blue-900/40 transition"
           >
             <div class="p-2 bg-blue-500/10 rounded-lg">
               <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -931,7 +931,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           <button
             phx-click="switch_tab"
             phx-value-tab="vetting"
-            class="flex items-center p-4 bg-green-50 bg-green-500/10/20 rounded-lg hover:bg-green-100 hover:bg-green-900/40 transition"
+            class="flex items-center p-4 bg-green-50 bg-green-500/20 rounded-lg hover:bg-green-100 hover:bg-green-900/40 transition"
           >
             <div class="p-2 bg-green-500/10 rounded-lg">
               <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -952,7 +952,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           <button
             phx-click="switch_tab"
             phx-value-tab="monitoring"
-            class="flex items-center p-4 bg-purple-50 bg-purple-500/10/20 rounded-lg hover:bg-purple-100 hover:bg-purple-900/40 transition"
+            class="flex items-center p-4 bg-purple-50 bg-purple-500/20 rounded-lg hover:bg-purple-100 hover:bg-purple-900/40 transition"
           >
             <div class="p-2 bg-purple-500/10 rounded-lg">
               <svg
@@ -1729,7 +1729,7 @@ defmodule PrismaticWeb.CerDashboardLive do
 
   defp alert_item(assigns) do
     ~H"""
-    <div class="flex items-start p-3 bg-yellow-50 bg-yellow-500/10/20 rounded-lg">
+    <div class="flex items-start p-3 bg-yellow-50 bg-yellow-500/20 rounded-lg">
       <svg class="w-5 h-5 text-yellow-400 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path
           stroke-linecap="round"
@@ -2076,7 +2076,7 @@ defmodule PrismaticWeb.CerDashboardLive do
             
     <!-- v2.0 Epistemic Intelligence -->
             <%= if @screening.epistemic_score do %>
-              <div class="bg-blue-50 bg-blue-500/10/20 p-4 rounded-lg">
+              <div class="bg-blue-50 bg-blue-500/20 p-4 rounded-lg">
                 <h4 class="font-medium text-white mb-2">
                   {if @locale == "cs", do: "Epistemické hodnocení (v2.0)", else: "Epistemic Assessment (v2.0)"}
                 </h4>
@@ -2183,7 +2183,7 @@ defmodule PrismaticWeb.CerDashboardLive do
               </div>
             </div>
           <% else %>
-            <div class="bg-green-50 bg-green-500/10/20 p-4 rounded-lg">
+            <div class="bg-green-50 bg-green-500/20 p-4 rounded-lg">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
                   <svg class="h-5 w-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
@@ -2211,7 +2211,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           
     <!-- v2.0 Reasoning Path -->
           <%= if @screening.epistemic_assessment && @screening.epistemic_assessment.reasoning_path do %>
-            <div class="bg-blue-50 bg-blue-500/10/20 p-4 rounded-lg">
+            <div class="bg-blue-50 bg-blue-500/20 p-4 rounded-lg">
               <h4 class="font-medium text-white mb-3">
                 {if @locale == "cs", do: "Jak Prismatic přemýšlel", else: "How Prismatic Thinks"}
                 <span class="ml-2 text-xs text-blue-400">(v2.0)</span>
@@ -2230,7 +2230,7 @@ defmodule PrismaticWeb.CerDashboardLive do
         
     <!-- Nominee Risk Assessment (for comprehensive vetting only) -->
         <%= if get_vetting_field(@vetting, :nominee_risk_assessment) && get_vetting_field(@vetting, :nominee_risk_assessment) != %{} do %>
-          <div class="bg-amber-50 bg-amber-500/10/20 p-4 rounded-lg border border-amber-200 border-amber-700">
+          <div class="bg-amber-50 bg-amber-500/20 p-4 rounded-lg border border-amber-200 border-amber-700">
             <h4 class="font-medium text-amber-900 text-amber-100 mb-3 flex items-center">
               <svg class="w-5 h-5 mr-2 text-amber-600 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
                 <path
@@ -2253,19 +2253,19 @@ defmodule PrismaticWeb.CerDashboardLive do
                 {risk_color, risk_text_cs, risk_text_en} =
                   case risk_level do
                     :low ->
-                      {"text-green-300 bg-green-500/10/30", "Nízké", "Low"}
+                      {"text-green-300 bg-green-500/30", "Nízké", "Low"}
 
                     :low_medium ->
-                      {"text-yellow-300 bg-yellow-500/10/30", "Nízké až střední", "Low-Medium"}
+                      {"text-yellow-300 bg-yellow-500/30", "Nízké až střední", "Low-Medium"}
 
                     :medium ->
-                      {"text-orange-300 bg-orange-500/10/30", "Střední", "Medium"}
+                      {"text-orange-300 bg-orange-500/30", "Střední", "Medium"}
 
                     :high ->
-                      {"text-red-300 bg-red-500/10/30", "Vysoké", "High"}
+                      {"text-red-300 bg-red-500/30", "Vysoké", "High"}
 
                     :critical ->
-                      {"text-red-800 text-red-300 bg-red-200 bg-red-500/10/50", "Kritické", "Critical"}
+                      {"text-red-800 text-red-300 bg-red-200 bg-red-500/50", "Kritické", "Critical"}
 
                     _ ->
                       {"text-gray-300 bg-gray-100 bg-gray-950/30", "Neznámé", "Unknown"}
@@ -2702,7 +2702,7 @@ defmodule PrismaticWeb.CerDashboardLive do
               </div>
             </div>
           <% else %>
-            <div class="bg-green-50 bg-green-500/10/20 p-4 rounded-lg">
+            <div class="bg-green-50 bg-green-500/20 p-4 rounded-lg">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
                   <svg class="h-5 w-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
@@ -2751,7 +2751,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                   <div class={[
                     "p-2 rounded relative",
                     if(is_probable_ubo,
-                      do: "bg-blue-50 border-2 border-blue-200 bg-blue-500/10/20 border-blue-700",
+                      do: "bg-blue-50 border-2 border-blue-200 bg-blue-500/20 border-blue-700",
                       else: "bg-white/[0.03] border border-white/5 bg-white/[0.03] border-white/5"
                     )
                   ]}>
@@ -2802,7 +2802,7 @@ defmodule PrismaticWeb.CerDashboardLive do
         
     <!-- Nominee Risk Assessment (for comprehensive vetting only) -->
         <%= if get_vetting_field(@vetting, :nominee_risk_assessment) && get_vetting_field(@vetting, :nominee_risk_assessment) != %{} do %>
-          <div class="bg-amber-50 bg-amber-500/10/20 p-4 rounded-lg border border-amber-200 border-amber-700">
+          <div class="bg-amber-50 bg-amber-500/20 p-4 rounded-lg border border-amber-200 border-amber-700">
             <h4 class="font-medium text-amber-900 text-amber-100 mb-3 flex items-center">
               <svg class="w-5 h-5 mr-2 text-amber-600 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
                 <path
@@ -2825,19 +2825,19 @@ defmodule PrismaticWeb.CerDashboardLive do
                 {risk_color, risk_text_cs, risk_text_en} =
                   case risk_level do
                     :low ->
-                      {"text-green-300 bg-green-500/10/30", "Nízké", "Low"}
+                      {"text-green-300 bg-green-500/30", "Nízké", "Low"}
 
                     :low_medium ->
-                      {"text-yellow-300 bg-yellow-500/10/30", "Nízké až střední", "Low-Medium"}
+                      {"text-yellow-300 bg-yellow-500/30", "Nízké až střední", "Low-Medium"}
 
                     :medium ->
-                      {"text-orange-300 bg-orange-500/10/30", "Střední", "Medium"}
+                      {"text-orange-300 bg-orange-500/30", "Střední", "Medium"}
 
                     :high ->
-                      {"text-red-300 bg-red-500/10/30", "Vysoké", "High"}
+                      {"text-red-300 bg-red-500/30", "Vysoké", "High"}
 
                     :critical ->
-                      {"text-red-800 text-red-300 bg-red-200 bg-red-500/10/50", "Kritické", "Critical"}
+                      {"text-red-800 text-red-300 bg-red-200 bg-red-500/50", "Kritické", "Critical"}
 
                     _ ->
                       {"text-gray-300 bg-gray-100 bg-gray-950/30", "Neznámé", "Unknown"}

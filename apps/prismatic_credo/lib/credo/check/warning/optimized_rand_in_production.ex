@@ -12,10 +12,12 @@ defmodule Credo.Check.Warning.OptimizedRandInProduction do
 
   alias Credo.Check.Params
 
-  @explanation [check: """
-  Optimized detection of :rand module functions which introduce non-determinism.
-  See original RandInProduction for full documentation.
-  """]
+  @explanation [
+    check: """
+    Optimized detection of :rand module functions which introduce non-determinism.
+    See original RandInProduction for full documentation.
+    """
+  ]
 
   @default_params [
     exclude_test_files: true,
@@ -37,7 +39,8 @@ defmodule Credo.Check.Warning.OptimizedRandInProduction do
       Enum.map(violations, fn violation ->
         format_issue(
           issue_meta,
-          message: ":rand.#{violation.type} introduces non-determinism. Use :crypto for security or seeded generators for testing.",
+          message:
+            ":rand.#{violation.type} introduces non-determinism. Use :crypto for security or seeded generators for testing.",
           trigger: ":rand.#{violation.type}",
           line_no: violation.line,
           severity: :high
@@ -55,11 +58,9 @@ defmodule Credo.Check.Warning.OptimizedRandInProduction do
 
     filename = source_file.filename
 
-    not (
-      (exclude_test_files and is_test_file?(filename)) or
-      (exclude_seed_files and is_seed_file?(filename)) or
-      (exclude_config_files and is_config_file?(filename))
-    )
+    not ((exclude_test_files and is_test_file?(filename)) or
+           (exclude_seed_files and is_seed_file?(filename)) or
+           (exclude_config_files and is_config_file?(filename)))
   end
 
   @test_file_pattern ~r/_test\.exs$|\/test\//

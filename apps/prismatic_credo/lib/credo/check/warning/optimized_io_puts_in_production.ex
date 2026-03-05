@@ -12,10 +12,12 @@ defmodule Credo.Check.Warning.OptimizedIoPutsInProduction do
 
   alias Credo.Check.Params
 
-  @explanation [check: """
-  Optimized detection of IO.puts/1 in production code.
-  See original IoPutsInProduction for full documentation.
-  """]
+  @explanation [
+    check: """
+    Optimized detection of IO.puts/1 in production code.
+    See original IoPutsInProduction for full documentation.
+    """
+  ]
 
   @default_params [
     exclude_test_files: true,
@@ -37,7 +39,8 @@ defmodule Credo.Check.Warning.OptimizedIoPutsInProduction do
       Enum.map(violations, fn violation ->
         format_issue(
           issue_meta,
-          message: "IO.puts is debugging output that should not remain in production. Use Logger or telemetry instead.",
+          message:
+            "IO.puts is debugging output that should not remain in production. Use Logger or telemetry instead.",
           trigger: "IO.puts",
           line_no: violation.line,
           severity: :high
@@ -55,11 +58,9 @@ defmodule Credo.Check.Warning.OptimizedIoPutsInProduction do
 
     filename = source_file.filename
 
-    not (
-      (exclude_test_files and is_test_file?(filename)) or
-      (exclude_mix_tasks and is_mix_task?(filename)) or
-      (exclude_scripts and is_script?(filename))
-    )
+    not ((exclude_test_files and is_test_file?(filename)) or
+           (exclude_mix_tasks and is_mix_task?(filename)) or
+           (exclude_scripts and is_script?(filename)))
   end
 
   @test_file_pattern ~r/_test\.exs$|\/test\//

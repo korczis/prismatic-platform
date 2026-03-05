@@ -359,5 +359,4 @@ defmodule PrismaticOsintCore.ToolPerformanceTest do
              "Unicode update took #{:io_lib.format("~.2f", [time_ms])}ms (expected < 10ms)"
     end
   end
-
 end

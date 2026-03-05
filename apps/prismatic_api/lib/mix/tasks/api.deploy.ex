@@ -59,13 +59,14 @@ defmodule Mix.Tasks.Api.Deploy do
 
   @impl Mix.Task
   def run(args) do
-    {opts, _} = OptionParser.parse!(args,
-      strict: [
-        env: :string,
-        dry_run: :boolean,
-        verbose: :boolean
-      ]
-    )
+    {opts, _} =
+      OptionParser.parse!(args,
+        strict: [
+          env: :string,
+          dry_run: :boolean,
+          verbose: :boolean
+        ]
+      )
 
     env = Keyword.get(opts, :env, "prod")
     dry_run = Keyword.get(opts, :dry_run, false)
@@ -109,6 +110,7 @@ defmodule Mix.Tasks.Api.Deploy do
       if verbose do
         Mix.shell().info("   ✓ All required environment variables present")
       end
+
       :ok
     else
       Mix.shell().error("   ❌ Missing required environment variables:")
@@ -126,18 +128,20 @@ defmodule Mix.Tasks.Api.Deploy do
       {"DATABASE_URL", &validate_database_url/1}
     ]
 
-    results = Enum.map(secret_checks, fn {var, validator} ->
-      case System.get_env(var) do
-        nil -> {:error, "#{var} not set"}
-        value -> validator.(value)
-      end
-    end)
+    results =
+      Enum.map(secret_checks, fn {var, validator} ->
+        case System.get_env(var) do
+          nil -> {:error, "#{var} not set"}
+          value -> validator.(value)
+        end
+      end)
 
     case Enum.find(results, &match?({:error, _}, &1)) do
       nil ->
         if verbose do
           Mix.shell().info("   ✓ All secrets validated")
         end
+
         :ok
 
       {:error, reason} ->
@@ -155,6 +159,7 @@ defmodule Mix.Tasks.Api.Deploy do
           if verbose do
             Mix.shell().info("   ✓ Database connection successful")
           end
+
           :ok
 
         {:error, reason} ->
@@ -165,6 +170,7 @@ defmodule Mix.Tasks.Api.Deploy do
       if verbose do
         Mix.shell().info("   ⏭️  Skipping database validation for #{env} environment")
       end
+
       :ok
     end
   end
@@ -174,12 +180,14 @@ defmodule Mix.Tasks.Api.Deploy do
 
     if env == "prod" do
       host = System.get_env("API_HOST")
+
       if host do
         case validate_ssl_certificate(host) do
           :ok ->
             if verbose do
               Mix.shell().info("   ✓ SSL certificate valid for #{host}")
             end
+
             :ok
 
           {:error, reason} ->
@@ -190,12 +198,14 @@ defmodule Mix.Tasks.Api.Deploy do
         if verbose do
           Mix.shell().info("   ⏭️  No API_HOST set, skipping SSL validation")
         end
+
         :ok
       end
     else
       if verbose do
         Mix.shell().info("   ⏭️  Skipping SSL validation for #{env} environment")
       end
+
       :ok
     end
   end
@@ -204,6 +214,7 @@ defmodule Mix.Tasks.Api.Deploy do
     if verbose do
       Mix.shell().info("🔄 Would run database migrations (dry-run)")
     end
+
     :ok
   end
 
@@ -216,6 +227,7 @@ defmodule Mix.Tasks.Api.Deploy do
           if verbose do
             Mix.shell().info("   ✓ Database migrations completed")
           end
+
           :ok
 
         {:error, reason} ->
@@ -226,6 +238,7 @@ defmodule Mix.Tasks.Api.Deploy do
       if verbose do
         Mix.shell().info("   ⏭️  Skipping migrations for #{env} environment")
       end
+
       :ok
     end
   end
@@ -234,6 +247,7 @@ defmodule Mix.Tasks.Api.Deploy do
     if verbose do
       Mix.shell().info("🚀 Would deploy to Fly.io (dry-run)")
     end
+
     :ok
   end
 
@@ -249,6 +263,7 @@ defmodule Mix.Tasks.Api.Deploy do
             Mix.shell().info("   ✓ Deployment successful")
             Mix.shell().info(output)
           end
+
           :ok
 
         {output, _exit_code} ->
@@ -260,6 +275,7 @@ defmodule Mix.Tasks.Api.Deploy do
       if verbose do
         Mix.shell().info("   ⏭️  Skipping Fly.io deployment for #{env} environment")
       end
+
       :ok
     end
   end
@@ -268,6 +284,7 @@ defmodule Mix.Tasks.Api.Deploy do
     if verbose do
       Mix.shell().info("🏥 Would validate health endpoints (dry-run)")
     end
+
     :ok
   end
 
@@ -276,6 +293,7 @@ defmodule Mix.Tasks.Api.Deploy do
       Mix.shell().info("🏥 Validating health endpoints...")
 
       base_url = get_base_url(env)
+
       health_endpoints = [
         "#{base_url}/api/v1/health",
         "#{base_url}/api/v1/health/platform",
@@ -289,6 +307,7 @@ defmodule Mix.Tasks.Api.Deploy do
           if verbose do
             Mix.shell().info("   ✓ All health endpoints responding")
           end
+
           :ok
 
         {:error, url, reason} ->
@@ -299,6 +318,7 @@ defmodule Mix.Tasks.Api.Deploy do
       if verbose do
         Mix.shell().info("   ⏭️  Skipping health endpoint validation for #{env} environment")
       end
+
       :ok
     end
   end
@@ -379,7 +399,7 @@ defmodule Mix.Tasks.Api.Deploy do
   defp get_base_url(_env), do: "http://localhost:4004"
 
   defp test_endpoint(url) do
-    case HTTPoison.get(url, [], [timeout: 10_000, recv_timeout: 10_000]) do
+    case HTTPoison.get(url, [], timeout: 10_000, recv_timeout: 10_000) do
       {:ok, %{status_code: status}} when status in 200..299 ->
         :ok
 
@@ -406,6 +426,9 @@ defmodule Mix.Tasks.Api.Deploy do
     Mix.shell().info("4. Create API keys: mix api.keys.generate")
     Mix.shell().info("5. Set up monitoring and alerts")
     Mix.shell().info("")
-    Mix.shell().info("📚 Documentation: /Users/korczis/dev/prismatic-platform/apps/prismatic_api/CLAUDE.md")
+
+    Mix.shell().info(
+      "📚 Documentation: /Users/korczis/dev/prismatic-platform/apps/prismatic_api/CLAUDE.md"
+    )
   end
 end

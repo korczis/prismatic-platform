@@ -407,7 +407,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
                   <button
                     phx-click="agent:select"
                     phx-value-id={agent.id}
-                    class={"w-full p-3 rounded-lg border transition-all duration-200 text-left hover:shadow-md #{if @current_agent && @current_agent.id == agent.id, do: "bg-indigo-50 border-indigo-200 bg-indigo-500/10/20 border-indigo-500/20", else: "bg-white/[0.03] border-white/5 hover:bg-white/[0.03] border-white/5 hover:bg-white/5"}"}
+                    class={"w-full p-3 rounded-lg border transition-all duration-200 text-left hover:shadow-md #{if @current_agent && @current_agent.id == agent.id, do: "bg-indigo-50 border-indigo-200 bg-indigo-500/20 border-indigo-500/20", else: "bg-white/[0.03] border-white/5 hover:bg-white/[0.03] border-white/5 hover:bg-white/5"}"}
                   >
                     <div class="flex items-start space-x-3">
                       <div class="flex-shrink-0 relative">
@@ -425,7 +425,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
                         <p class="text-xs text-gray-400 mt-1 line-clamp-2">
                           {agent.description}
                         </p>
-                        <span class={"inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium mt-2 #{case agent.status do "online" -> "bg-green-100 text-green-800 bg-green-500/10/20 text-green-400"; "busy" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10/20 text-yellow-400"; "offline" -> "bg-gray-100 text-gray-200 bg-gray-950/20 text-gray-400" end}"}>
+                        <span class={"inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium mt-2 #{case agent.status do "online" -> "bg-green-100 text-green-800 bg-green-500/20 text-green-400"; "busy" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/20 text-yellow-400"; "offline" -> "bg-gray-100 text-gray-200 bg-gray-950/20 text-gray-400" end}"}>
                           {String.capitalize(agent.status)}
                         </span>
                       </div>
@@ -442,7 +442,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
                   <button
                     phx-click="conversation:select"
                     phx-value-id={conversation.id}
-                    class={"w-full p-3 rounded-lg border transition-all duration-200 text-left hover:shadow-md #{if @current_conversation && @current_conversation.id == conversation.id, do: "bg-indigo-50 border-indigo-200 bg-indigo-500/10/20 border-indigo-500/20", else: "bg-white/[0.03] border-white/5 hover:bg-white/[0.03] border-white/5 hover:bg-white/5"}"}
+                    class={"w-full p-3 rounded-lg border transition-all duration-200 text-left hover:shadow-md #{if @current_conversation && @current_conversation.id == conversation.id, do: "bg-indigo-50 border-indigo-200 bg-indigo-500/20 border-indigo-500/20", else: "bg-white/[0.03] border-white/5 hover:bg-white/[0.03] border-white/5 hover:bg-white/5"}"}
                   >
                     <div class="flex items-start justify-between">
                       <div class="flex-1 min-w-0">
@@ -456,7 +456,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
                           <span class="text-xs text-gray-500">
                             {Calendar.strftime(conversation.timestamp, "%b %d, %I:%M %p")}
                           </span>
-                          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 bg-indigo-500/10/20 text-indigo-400">
+                          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 bg-indigo-500/20 text-indigo-400">
                             {conversation.message_count} messages
                           </span>
                         </div>

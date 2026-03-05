@@ -20,10 +20,11 @@ defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrailTest do
     test "records start event successfully" do
       context = ExecutionContext.new(:mix_task, "mix test")
 
-      assert :ok = @uceat.record_event(context, :start, %{
-        estimated_duration_ms: 5000,
-        complexity: :medium
-      })
+      assert :ok =
+               @uceat.record_event(context, :start, %{
+                 estimated_duration_ms: 5000,
+                 complexity: :medium
+               })
 
       # Give some time for async processing
       Process.sleep(100)
@@ -43,10 +44,12 @@ defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrailTest do
 
       # Record start and complete events
       assert :ok = @uceat.record_event(context, :start)
-      assert :ok = @uceat.record_event(context, :complete, %{
-        duration_ms: 150,
-        success: true
-      })
+
+      assert :ok =
+               @uceat.record_event(context, :complete, %{
+                 duration_ms: 150,
+                 success: true
+               })
 
       Process.sleep(100)
 
@@ -64,10 +67,12 @@ defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrailTest do
 
       # Record start and error events
       assert :ok = @uceat.record_event(context, :start)
-      assert :ok = @uceat.record_event(context, :error, %{
-        error: "deployment_failed",
-        duration_ms: 2500
-      })
+
+      assert :ok =
+               @uceat.record_event(context, :error, %{
+                 error: "deployment_failed",
+                 duration_ms: 2500
+               })
 
       Process.sleep(100)
 
@@ -75,23 +80,25 @@ defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrailTest do
       {:ok, trail} = @uceat.get_execution_trail(context.execution_id)
       assert length(trail) == 2
 
-      error_record = Enum.find(trail, & &1.phase == :error)
+      error_record = Enum.find(trail, &(&1.phase == :error))
       assert error_record
       assert error_record.event_data[:error] == "deployment_failed"
     end
 
     test "handles multiple concurrent executions" do
-      contexts = Enum.map(1..10, fn i ->
-        ExecutionContext.new(:liveview, "action_#{i}")
-      end)
+      contexts =
+        Enum.map(1..10, fn i ->
+          ExecutionContext.new(:liveview, "action_#{i}")
+        end)
 
       # Record events for all contexts concurrently
-      tasks = Enum.map(contexts, fn context ->
-        Task.async(fn ->
-          @uceat.record_event(context, :start)
-          @uceat.record_event(context, :complete)
+      tasks =
+        Enum.map(contexts, fn context ->
+          Task.async(fn ->
+            @uceat.record_event(context, :start)
+            @uceat.record_event(context, :complete)
+          end)
         end)
-      end)
 
       Task.await_many(tasks, 5000)
       Process.sleep(200)
@@ -130,23 +137,30 @@ defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrailTest do
 
       assert is_list(result.records)
       assert result.total_count > 0
-      assert length(result.records) <= 50  # Default limit
+      # Default limit
+      assert length(result.records) <= 50
     end
 
     test "queries events with user_id filter", %{contexts: contexts} do
-      user1_context = Enum.find(contexts, & &1.user_id == "user1")
+      user1_context = Enum.find(contexts, &(&1.user_id == "user1"))
 
       {:ok, result} = @uceat.query_events(%{user_id: "user1"})
 
-      user1_records = Enum.filter(result.records, & &1.execution_id in [user1_context.execution_id])
+      user1_records =
+        Enum.filter(result.records, &(&1.execution_id in [user1_context.execution_id]))
+
       assert length(user1_records) > 0
     end
 
     test "queries events with command filter" do
       {:ok, result} = @uceat.query_events(%{command: "orchestrate"})
 
-      orchestrate_records = Enum.filter(result.records,
-        &String.contains?(&1.command || "", "orchestrate"))
+      orchestrate_records =
+        Enum.filter(
+          result.records,
+          &String.contains?(&1.command || "", "orchestrate")
+        )
+
       assert length(orchestrate_records) >= 0
     end
 
@@ -333,9 +347,11 @@ defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrailTest do
     test "handles invalid execution context gracefully" do
       # This would normally fail validation, but we test the system's resilience
       invalid_context = %ExecutionContext{
-        execution_id: nil,  # Invalid
+        # Invalid
+        execution_id: nil,
         initiator: :mix_task,
-        command: nil,  # Invalid
+        # Invalid
+        command: nil,
         timestamp: DateTime.utc_now()
       }
 
@@ -417,13 +433,14 @@ defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrailTest do
       start_time = System.monotonic_time(:millisecond)
 
       # Record many events concurrently
-      tasks = Enum.map(1..100, fn i ->
-        Task.async(fn ->
-          context = ExecutionContext.new(:internal, "perf_test_#{i}")
-          @uceat.record_event(context, :start)
-          @uceat.record_event(context, :complete)
+      tasks =
+        Enum.map(1..100, fn i ->
+          Task.async(fn ->
+            context = ExecutionContext.new(:internal, "perf_test_#{i}")
+            @uceat.record_event(context, :start)
+            @uceat.record_event(context, :complete)
+          end)
         end)
-      end)
 
       Task.await_many(tasks, 10_000)
 

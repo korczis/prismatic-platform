@@ -1,99 +1,121 @@
-# CLAUDE.md - Prismatic Platform
+# CLAUDE.md - Prismatic Platform Navigation Hub
 
-**Version**: 9.0.0 (MODULAR ARCHITECTURE)
+**Version**: 10.0.0 (NAVIGATION HUB ARCHITECTURE)
 **Last Updated**: 2026-03-02
 **Platform Statistics**: 535 AIAD agents | 219 AIAD commands | 135 apps | ~2.8M LOC | Quality 100/100 (PERFECT) | Gen 19 Ecosystem Expansion (0.9995 fitness) | 4 OSS packages | 13-layer Trinity Gate | 127 OSINT tools (Self-Registering)
-**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
-**Archive**: Previous versions in `.claude/archive/`
+**Doctrine**: **NO MERCY, NO DOUBTS + NO WAY BACK** - Execute without compromise, act with absolute confidence, permanent solutions only
 
 ---
 
-## 📋 Quick Navigation
+## 🎯 **INTELLIGENT TASK ROUTING**
 
-### Essential Documentation
-**Access Points**: [AGENTS.md](AGENTS.md) | [Agent Registry](.claude/AGENT_REGISTRY.md) | [Commands](.claude/COMMAND_REGISTRY.md) | [Latest Session](.claude/session-context/LATEST_SESSION.md)
-**Standards**: [AIAD](.aiad/README.md) | [NM/ND Doctrine](.aiad/doctrine/no-mercy-no-doubts.doctrine.md) | [Addiction Preservation](.aiad/doctrine/addiction-preservation.doctrine.md) | [Knowledge Index](.claude/KNOWLEDGE_INDEX.md) | [Workflows](.claude/workflows/) | [GARDEN Guide](.aiad/guides/GARDEN-MASTER-INTEGRATION-GUIDE.md)
-**Active**: [HAWKEYE](apps/prismatic_visitor_intelligence/) - Visitor Intelligence | [PERIMETER](apps/prismatic_perimeter/) - External Attack Surface Management | [API](apps/prismatic_api/) - Auto-Introspecting REST API
-**Core**: [App Guides](apps/*/CLAUDE.md) | [Protocols](.claude/protocols/) | [Architecture](docs/architecture/)
+**For any task, find the optimal module below:**
 
-### 🧩 Modular Documentation (NEW)
-
-**Purpose**: LLM-friendly modular architecture for efficient consumption
-**Location**: `.claude/modules/` | **Guide**: [Module README](.claude/modules/README.md)
-
-| Module | Focus | When to Load |
-|--------|-------|--------------|
-| **[Core Platform](.claude/modules/core-platform.md)** | Platform statistics, achievements, current state | Always (essential info) |
-| **[Features](.claude/modules/features.md)** | OSINT, Academy, API, Perimeter, DD, etc. | Feature development/usage |
-| **[Development](.claude/modules/development.md)** | Standards, best practices, tooling | Code development tasks |
-| **[Quality](.claude/modules/quality.md)** | Quality assurance, enforcement, monitoring | Quality-related work |
-| **[Protocols](.claude/modules/protocols.md)** | Mandatory enforcement (NO MERCY, ARCHER) | Understanding requirements |
-| **[Security](.claude/modules/security.md)** | Color-team ops, security features | Security-related tasks |
-| **[Infrastructure](.claude/modules/infrastructure.md)** | Architecture, deployment, CI/CD | Infrastructure work |
-| **[Agents](.claude/modules/agents.md)** | Agent system overview, coordination | Agent-related tasks |
-| **[Commands](.claude/modules/commands.md)** | Platform commands and usage | Command reference needs |
-| **[Evolution](.claude/modules/evolution.md)** | Platform improvement, auto-evolution | Evolution and quality work |
+| **Task Type** | **→ Load This Module** | **Purpose** |
+|---------------|----------------------|-------------|
+| **Platform Understanding** | [📊 Core Platform](.claude/modules/core/core-platform.md) | Statistics, achievements, current state |
+| **Agent Selection/Usage** | [🤖 Agent Hub](AGENTS.md) + [Coordination](.claude/modules/domains/agents/agent-coordination.md) | 535+ agents, command patterns, routing |
+| **Development Work** | [💻 Development](.claude/modules/domains/development/development.md) | Elixir/OTP standards, best practices, tools |
+| **Feature Usage** | [⚡ Features](.claude/modules/domains/features/features.md) | OSINT, Academy, API, Perimeter, DD systems |
+| **Security Tasks** | [🛡️ Security](.claude/modules/domains/security/security.md) | Color-teams, threat analysis, security ops |
+| **Quality Work** | [🎖️ Quality](.claude/modules/domains/quality.md) | Quality gates, enforcement, monitoring |
+| **Infrastructure/Deploy** | [🏗️ Infrastructure](.claude/modules/domains/infrastructure/infrastructure.md) | Architecture, deployment, CI/CD, production |
+| **Platform Evolution** | [🔄 Evolution](.claude/modules/domains/evolution/evolution.md) | Auto-evolution, SEADF framework, improvement |
+| **Command Reference** | [📋 Commands](.claude/modules/reference/commands/core-commands.md) | Platform commands, usage patterns |
+| **Protocol Compliance** | [⚠️ Protocols](.claude/modules/reference/protocols/core-enforcement-protocols.md) | NO MERCY/NO DOUBTS, ARCHER SUPREME |
 
 ---
 
-## ⚡ LLM INTERACTION ENFORCEMENT PROTOCOL (LIEP)
+## ⚡ **MANDATORY DOCTRINE ENFORCEMENT** (ABSOLUTE COMPLIANCE)
 
-**Protocol Version**: 1.0.0 | **Classification**: MANDATORY | **Authority**: COSMIC CLEARANCE
+### **🚨 CRITICAL: THESE DOCTRINES ARE MANDATORY**
+**⚠️ NO CODE VIOLATING THESE PRINCIPLES CAN BE COMMITTED**
+**⚠️ ALL COMMITS MUST PASS DOCTRINE VALIDATION**
+**⚠️ VIOLATIONS RESULT IN AUTOMATIC REJECTION**
 
-ALL LLM interactions with Prismatic Platform documentation MUST comply with LIEP requirements:
+### **NO MERCY, NO DOUBTS (NMND)** - ABSOLUTE COMPLIANCE REQUIRED
+- **Zero Tolerance**: No incomplete implementations, no quality violations, no untested code
+- **100% Test Coverage**: ALL code must have comprehensive tests + regression tests for bug fixes
+- **Zero Shortcuts**: NO stubs/mocks/placeholders/FIXME/TODO in lib/ code
+- **Session Discipline**: GitLab issues + continuous commits + push to remote + `--no-verify` FORBIDDEN
+- **Enforcement**: Pre-commit hooks MUST validate NMND compliance
 
-### Core Requirements
-- **🎯 Zero Ambiguity**: All instructions explicit and verifiable (no "should probably", "might want to")
-- **🔄 Role Separation**: Clear LLM/human/system role boundaries with explicit handoffs
-- **📋 Sequential Discipline**: Strict phase gates and completion criteria (no progression without completion)
-- **📊 Structured Output**: Machine-parseable formatted responses with compliance verification
-- **⚙️ Formal Efficiency**: Maximum efficiency through structure, NOT shortcuts
+### **NO WAY BACK (NWB)** - PERMANENT SOLUTION DOCTRINE
+- **Permanent Architecture**: All solutions must be built for permanence, no temporary hacks
+- **No Rollback Scenarios**: Design solutions that cannot be reverted without breaking the system
+- **Progressive Enhancement**: Each change must improve the system permanently
+- **No Backwards Compatibility**: Clean breaks preferred over compatibility shims
+- **Enforcement**: Architecture reviews MUST validate NWB compliance
 
-### Compliance Requirements
-**EVERY LLM RESPONSE** must include LIEP compliance verification section:
-```markdown
-## LIEP Compliance Verification
-- [ ] Zero ambiguity requirement: [VERIFICATION_METHOD]
-- [ ] Role separation maintained: [HANDOFF_DOCUMENTATION]
-- [ ] Sequential discipline followed: [PHASE_GATE_LOG]
-- [ ] Structured output provided: [SCHEMA_VALIDATION]
+### **ARCHER SUPREME Anti-Shortcut** (COSMIC CLEARANCE)
+- **NEVER** generate shortcuts in ANY form (placeholders, mocks, stubs, hardcoded values)
+- **15-minute task limit** - prefer 3-layer nesting, auto-split larger tasks
+- **Transitive fixing** - fix shortcuts in touched code BEFORE completing primary task
+- **NWB Enforcement**: All ARCHER SUPREME solutions must implement permanent fixes
 
-**LIEP Compliance**: ✅ VERIFIED | **Protocol Version**: 1.0.0
+### **Regression Test Protocol** (NON-BYPASSABLE)
+Every bug fix MUST include regression test + validation report:
+```
+🔧 REGRESSION TEST REPORT
+━━━━━━━━━━━━━━━━━━━━━━━━━
+Bug Fixed: [brief description]
+Test Added: [test file path and test name]
+Validation: ✅ Test fails before fix, passes after fix
+NMND Compliance: ✅ No shortcuts, full implementation
+NWB Compliance: ✅ Permanent fix, no backwards compatibility
 ```
 
-### Integration
-- **Full Protocol**: [LIEP Documentation](.aiad/protocols/llm-interaction-enforcement-protocol.md)
-- **Validation**: `mix liep.validate` (automated compliance checking)
-- **Quality Gates**: LIEP compliance enforced as Domain 14 (blocking)
-- **Violations**: Block progression until compliance achieved
+### **🛡️ COMMIT VALIDATION & ENFORCEMENT** (AUTOMATIC REJECTION)
+
+**Pre-Commit Hook Validation** (MANDATORY):
+```bash
+# All commits automatically validated against:
+✅ NMND Doctrine Compliance Check
+✅ NWB Architecture Validation
+✅ Test Coverage Verification (100% required)
+✅ Quality Gates Validation
+✅ No Shortcut Detection
+✅ Permanent Solution Verification
+```
+
+**Automatic Rejection Criteria**:
+- ❌ Any placeholder/stub/TODO/FIXME in lib/ code
+- ❌ Test coverage below 100% for new/changed code
+- ❌ Temporary solutions or backwards compatibility shims
+- ❌ Missing regression tests for bug fixes
+- ❌ Quality score below platform minimum
+- ❌ Architecture violations of NWB principles
+
+**Enforcement Commands**:
+```bash
+just validate-doctrine    # Validate NMND+NWB compliance
+just enforce-quality      # Enforce quality gates + doctrine
+just validate-permanent   # Validate NWB permanent architecture
+```
 
 ---
 
-## 🎯 Quick Start
+## 🚀 **PRIMARY COMMANDS** (95% of tasks)
 
-### Primary Commands (95% of tasks)
 ```bash
 /orchestrate "task description"          # AI-powered agent routing (RECOMMENDED)
 /archer-supreme "impossible mission"     # Ultimate authority for critical missions
 ```
 
-### Development
+### **Quick Access by Domain**
 ```bash
-/code "feature description"              # Development and engineering
+# Development & Engineering
+/code "feature description"              # Development tasks
 /fix "bug description"                   # Bug resolution + regression tests
 /test "test requirements"                # Testing and validation
 /optimize "performance target"           # Performance optimization
-```
 
-### Intelligence & Investigation
-```bash
-/investigate "target or topic"           # Intelligence gathering
+# Intelligence & Investigation
+/investigate "target or topic"           # General intelligence gathering
 /osint-investigate "target"              # Open source intelligence
 /ghost-recon "target"                    # Elite reconnaissance
-```
 
-### Platform Features
-```bash
+# Platform Features
 /perimeter                              # External Attack Surface Management
 /academy                                # Interactive learning platform
 /api/v1/health                          # Auto-introspecting REST API
@@ -102,151 +124,94 @@ ALL LLM interactions with Prismatic Platform documentation MUST comply with LIEP
 
 ---
 
-## 🏆 Platform Achievements (March 2026)
+## 🏆 **PLATFORM STATUS** (March 2026)
 
-**For detailed achievements, see**: [Core Platform Module](.claude/modules/core-platform.md)
+**→ For complete details**: [📊 Core Platform Module](.claude/modules/core/core-platform.md)
 
-### Key Highlights
-- **535 AIAD agents** | **219 AIAD commands** | **115 apps** | **~2.8M LOC**
-- **Quality Score**: 100/100 (PERFECT) - Complete elimination of quality debt
-- **Trinity Gate**: 13-layer validation with structural, logical, and formal consistency
-- **Evolution**: Generation 19 Ecosystem Expansion with 0.9995 apex fitness
-- **Performance**: O(1) pattern detection (90-250x speedup), Git tree optimization (~100x faster)
-
----
-
-## ⚡ Essential Requirements (P0 - ABSOLUTE)
-
-**For complete requirements, see**: [Protocols Module](.claude/modules/protocols.md)
-
-### NO MERCY, NO DOUBTS
-- **Zero Tolerance**: No incomplete implementations, no quality violations, no untested code
-- **Complete Execution**: Finish completely or do not deliver
-- **100% Test Coverage**: ALL code must have comprehensive tests
-- **Zero Stubs/Mocks**: NO placeholders, naive implementations, TODOs, FIXMEs
-- **Regression Tests**: EVERY bug fix MUST include regression tests
-
-### Session Discipline (MANDATORY)
-- **GitLab Issue Tracking**: Session MUST have GitLab issues created
-- **Continuous Commits**: Commit frequently during work (NO batching)
-- **Push to Remote**: ALL commits MUST be pushed to origin
-- **Local Testing**: All changes tested locally before commit
-- **No Bypass Flags**: `--no-verify` ABSOLUTELY FORBIDDEN
-
-### ARCHER SUPREME Anti-Shortcut Doctrine
-- **NEVER** introduce shortcuts: placeholders, mocks, stubs, hardcoded values
-- **TASK LIMITS**: Maximum 15 minutes per task
-- **TRANSITIVE FIXING**: Fix shortcuts in touched code before completing task
+### **Key Performance Indicators**
+- **🤖 535 AIAD agents** across 16 specialized domains
+- **📋 219 AIAD commands** with full automation coverage
+- **📦 115 umbrella apps** (~2.8M LOC) in production
+- **🎖️ Quality Score**: 100/100 (PERFECT) - Zero quality debt
+- **🔐 Trinity Gate**: 13-layer validation (structural + logical + formal)
+- **📈 Evolution**: Generation 19 (0.9995 apex fitness)
+- **⚡ Performance**: O(1) detection (90-250x faster), Git trees (~100x faster)
 
 ---
 
-## 🔧 Development Quick Reference
+## 🔧 **DEVELOPMENT ESSENTIALS**
 
-**For complete development standards, see**: [Development Module](.claude/modules/development.md)
+**→ For complete standards**: [💻 Development Module](.claude/modules/domains/development/development.md)
 
-### Essential Commands
+### **Quick Setup & Validation**
 ```bash
 just setup              # Complete environment setup
-just serve             # Start development server (port 4000)
-just quality           # Run quality gates
-just test              # Full test suite with coverage
-just compile           # Zero-warning compilation
+just serve             # Development server (port 4000)
+just quality           # Quality gates (MANDATORY)
+just test              # Full test suite + coverage
 ```
 
-### Quality Gates (MANDATORY)
-```bash
-mix compile --warnings-as-errors --force  # ZERO warnings
-mix credo --strict                         # ALL checks
-mix quality.gates                          # Static analysis
-mix test --cover                           # 100% coverage
-```
-
-### Performance Standards
-- **Page Load**: < 250ms ABSOLUTE LIMIT
-- **Server Render**: < 100ms
-- **LiveView Mount**: < 150ms
-- **Health Check**: < 10ms
+### **Performance Standards** (ABSOLUTE LIMITS)
+- **Page Load**: < 250ms | **Server Render**: < 100ms | **LiveView Mount**: < 150ms | **Health Check**: < 10ms
 
 ---
 
-## 🛡️ Security & Quality
+## 🧩 **MODULAR ARCHITECTURE GUIDE**
 
-**For complete security protocols, see**: [Security Module](.claude/modules/security.md)
-**For quality systems, see**: [Quality Module](.claude/modules/quality.md)
+**Purpose**: Hyper-efficient LLM consumption via strategic module organization
+**Complete Guide**: [📋 Module README](.claude/modules/README.md)
 
-### Color-Team Security
-- **20 agents** across **6 color teams** (Gray/Red/Blue/Purple/White/Black)
-- **Epistemic Security**: Adversarial-defensive synthesis
-- **Authorization**: CTF, defensive research, authorized testing ONLY
+### **Three-Tier Structure**
 
-### Quality Systems
-- **Quality Floor Guardian**: Autonomous monitoring
-- **Quality DNA**: Cross-session continuity
-- **Forbidden Patterns**: Automated detection and blocking
-- **Epistemic Verification**: 9-check evidence validation
+#### **🏛️ Tier 1: Core** (Always Load First)
+| Module | Path | Essential Information |
+|--------|------|----------------------|
+| **📊 Core Platform** | [.claude/modules/core/core-platform.md](.claude/modules/core/core-platform.md) | Platform statistics, achievements, current state |
 
----
+#### **🎯 Tier 2: Domains** (Load by Task Type)
+| Domain | Path | Task Focus |
+|--------|------|-----------|
+| **💻 Development** | [.claude/modules/domains/development/](.claude/modules/domains/development/development.md) | Elixir/OTP standards, coding protocols |
+| **⚡ Features** | [.claude/modules/domains/features/](.claude/modules/domains/features/features.md) | OSINT, Academy, API, Perimeter, DD |
+| **🛡️ Security** | [.claude/modules/domains/security/](.claude/modules/domains/security/security.md) | Color-team ops, threat analysis |
+| **🤖 Agents** | [.claude/modules/domains/agents/](.claude/modules/domains/agents/) | **4 modules**: coordination, specialized, infrastructure, color-team |
+| **🏗️ Infrastructure** | [.claude/modules/domains/infrastructure/](.claude/modules/domains/infrastructure/) | **3 modules**: architecture, deployment, integration |
+| **🔄 Evolution** | [.claude/modules/domains/evolution/](.claude/modules/domains/evolution/) | **3 modules**: SEADF, auto-evolution, quality |
+| **🎖️ Quality** | [.claude/modules/domains/quality.md](.claude/modules/domains/quality.md) | Quality gates, enforcement, monitoring |
 
-## 🚀 Architecture Overview
-
-**For complete architecture details, see**: [Infrastructure Module](.claude/modules/infrastructure.md)
-
-### Stack
-**Elixir 1.19+/Phoenix umbrella** | **LiveView/Flowbite/TailwindCSS** | **PostgreSQL/ETS/Redis/Meilisearch/KuzuDB** | **Ollama**
-
-### Key Apps
-```
-apps/
-├── prismatic_storage_core/  # Traits, protocols, behaviors
-├── prismatic/               # Main API, coordination
-├── prismatic_api/           # Auto-introspecting REST API (port 4004)
-├── prismatic_web/           # LiveView dashboards (port 4000)
-├── prismatic_agents/        # 370 agents runtime
-├── prismatic_storage_*/     # Adapters (ETS, Ecto, Meilisearch, KuzuDB)
-```
-
-### Deployment
-- **Production**: prismatic-prod.fly.dev
-- **Staging**: prismatic-staging.fly.dev
-- **CI/CD**: GitLab CI/CD + Fly.io
-- **Monitoring**: Real-time health checks, performance metrics
+#### **📋 Tier 3: Reference** (Lookup Tables)
+| Reference | Path | Lookup Purpose |
+|-----------|------|---------------|
+| **Commands** | [.claude/modules/reference/commands/](.claude/modules/reference/commands/) | **3 modules**: core, specialized, utility |
+| **Protocols** | [.claude/modules/reference/protocols/](.claude/modules/reference/protocols/) | **4 modules**: enforcement, development, epistemic, operational |
 
 ---
 
-## 🤖 Agent System
+## 📚 **CROSS-REFERENCE SYSTEM**
 
-**For complete agent information, see**: [Agents Module](.claude/modules/agents.md)
-
-### Quick Agent Access
-```bash
-/orchestrate "task"                     # AI routing (95% of tasks)
-/archer-supreme "impossible mission"    # Ultimate authority
-/investigate "target"                   # Intelligence operations
-/code "feature"                         # Development tasks
-/secure-audit "requirements"            # Security analysis
-```
-
-### 16 Specialized Domains
-- **Intelligence** (27), **Business** (18), **Development** (45), **Security** (43)
-- **Evolution** (31), **Knowledge** (29), **Workflow** (25), **Operations** (31)
-- **Meta-Coordination** (28), **Tactics** (41), **AI/LLM** (38), plus others
+| **Resource** | **Purpose** | **Location** |
+|-------------|-------------|--------------|
+| **[🤖 Agent Hub](AGENTS.md)** | Complete agent ecosystem navigation | Root |
+| **[📋 Agent Registry](.claude/AGENT_REGISTRY.md)** | 535-agent catalog with search | `.claude/` |
+| **[⚡ Command Registry](.claude/COMMAND_REGISTRY.md)** | 219 commands with usage patterns | `.claude/` |
+| **[🔍 Knowledge Index](.claude/KNOWLEDGE_INDEX.md)** | 21,001+ document cross-reference | `.claude/` |
+| **[📋 AIAD Standard](.aiad/README.md)** | AI-Assisted Development protocols | `.aiad/` |
+| **[📝 Session Context](.claude/session-context/)** | Complete operational history | `.claude/session-context/` |
+| **[🔄 Workflows](.claude/workflows/)** | 83 workflows (46 Claude + 37 AIAD) | `.claude/workflows/` |
 
 ---
 
-## 📚 Documentation
+## 🎯 **GETTING STARTED**
 
-| Resource | Purpose | Location |
-|----------|---------|----------|
-| **[Knowledge Index](.claude/KNOWLEDGE_INDEX.md)** | Cross-reference system for 21,001+ documents | `.claude/` |
-| **[Agent Registry](.claude/AGENT_REGISTRY.md)** | Complete 535-agent catalog | `.claude/` |
-| **[Command Registry](.claude/COMMAND_REGISTRY.md)** | All 219 commands with usage | `.claude/` |
-| **[AIAD Standard](.aiad/README.md)** | AI-Assisted Development standard | `.aiad/` |
-| **[Session Context](.claude/session-context/)** | Complete operational history | `.claude/session-context/` |
-| **[Workflows](.claude/workflows/)** | 83 workflows (46 Claude + 37 AIAD) | `.claude/workflows/` |
+1. **🚀 Start Here**: Use `/orchestrate "task description"` for 95% of tasks
+2. **📊 Platform Context**: Load [Core Platform](.claude/modules/core/core-platform.md) for current status
+3. **🤖 Agent Selection**: Check [Agent Hub](AGENTS.md) for specialized assistance
+4. **💻 Development**: Load [Development Module](.claude/modules/domains/development/development.md) for coding tasks
+5. **⚠️ Protocols**: Review [Core Enforcement](.claude/modules/reference/protocols/core-enforcement-protocols.md) for requirements
 
 ---
 
-## 🔄 Evolution & Improvement
+*Built with precision. Optimized for AI.*
 
 **For complete evolution details, see**: [Evolution Module](.claude/modules/evolution.md)
 

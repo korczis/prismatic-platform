@@ -51,6 +51,8 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Rendered
+  alias Phoenix.LiveView.Socket
   alias Prismatic.Orchestration.Artifact
   alias Prismatic.Orchestration.Job
   alias Prismatic.Orchestration.Session
@@ -59,7 +61,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
   require Logger
 
   @impl true
-  @spec mount(map(), map(), Phoenix.LiveView.Socket.t()) :: {:ok, Phoenix.LiveView.Socket.t()}
+  @spec mount(map(), map(), Socket.t()) :: {:ok, Socket.t()}
   def mount(%{"session_id" => session_id}, _session, socket) do
     Logger.info("📊 Loading orchestration session monitor for: #{session_id}")
 
@@ -118,7 +120,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
   end
 
   @impl true
-  @spec handle_params(map(), String.t(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_params(map(), String.t(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_params(params, _url, socket) do
     tab = params["tab"] || "overview"
     job_id = params["job_id"]
@@ -134,7 +136,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
   end
 
   @impl true
-  @spec render(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec render(map()) :: Rendered.t()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-950">
@@ -283,7 +285,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
   attr(:rest, :global, include: ~w(phx-click))
   slot(:inner_block, required: true)
 
-  @spec tab_button(map()) :: Phoenix.LiveView.Rendered.t()
+  @spec tab_button(map()) :: Rendered.t()
   def tab_button(assigns) do
     assigns = assign(assigns, :is_selected, assigns.tab == assigns.selected)
 
@@ -500,7 +502,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
               <li
                 class={[
                   "hover:bg-white/5 cursor-pointer",
-                  if(@selected_job == job.id, do: "bg-blue-50 bg-blue-500/10/20", else: "")
+                  if(@selected_job == job.id, do: "bg-blue-50 bg-blue-500/20", else: "")
                 ]}
                 phx-click="select_job"
                 phx-value-job_id={job.id}
@@ -597,7 +599,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
               <li
                 class={[
                   "hover:bg-white/5 cursor-pointer",
-                  if(@selected_artifact == artifact.id, do: "bg-blue-50 bg-blue-500/10/20", else: "")
+                  if(@selected_artifact == artifact.id, do: "bg-blue-50 bg-blue-500/20", else: "")
                 ]}
                 phx-click="select_artifact"
                 phx-value-artifact_id={artifact.id}
@@ -780,7 +782,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
   # Event Handlers
 
   @impl true
-  @spec handle_event(String.t(), map(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("select_tab", %{"tab" => tab}, socket) do
     {:noreply, push_patch(socket, to: ~p"/orchestration/#{socket.assigns.session_id}?tab=#{tab}")}
   end
@@ -873,7 +875,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
   # PubSub Event Handlers
 
   @impl true
-  @spec handle_info(term(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_info(term(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_info({:workflow_update, session_id, _update_data}, socket) do
     if session_id == socket.assigns.session_id do
       Logger.debug("Received workflow update for session #{session_id}")

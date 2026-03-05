@@ -79,13 +79,15 @@ defmodule Credo.Check.Warning.EnumRandomInProduction do
 
   defp should_check?(filename, exclude_test_files, exclude_seed_files) do
     # Skip test files if configured
-    is_test_file = String.ends_with?(filename, "_test.exs") or
-                   String.contains?(filename, "/test/")
+    is_test_file =
+      String.ends_with?(filename, "_test.exs") or
+        String.contains?(filename, "/test/")
 
     # Skip seed files that may legitimately use random data
-    is_seed_file = String.contains?(filename, "seed") or
-                   String.contains?(filename, "factory") or
-                   String.contains?(filename, "fixture")
+    is_seed_file =
+      String.contains?(filename, "seed") or
+        String.contains?(filename, "factory") or
+        String.contains?(filename, "fixture")
 
     cond do
       exclude_test_files and is_test_file -> false
@@ -95,15 +97,21 @@ defmodule Credo.Check.Warning.EnumRandomInProduction do
   end
 
   # Match Enum.random(collection)
-  defp traverse({{:., meta, [{:__aliases__, _, [:Enum]}, :random]}, _, [_collection]} = ast,
-                issues, issue_meta) do
+  defp traverse(
+         {{:., meta, [{:__aliases__, _, [:Enum]}, :random]}, _, [_collection]} = ast,
+         issues,
+         issue_meta
+       ) do
     line_no = extract_line_number(meta)
     {ast, [issue_for(issue_meta, line_no, "Enum.random") | issues]}
   end
 
   # Match Enum.random(collection, count) - Elixir 1.13+
-  defp traverse({{:., meta, [{:__aliases__, _, [:Enum]}, :random]}, _, [_collection, _count]} = ast,
-                issues, issue_meta) do
+  defp traverse(
+         {{:., meta, [{:__aliases__, _, [:Enum]}, :random]}, _, [_collection, _count]} = ast,
+         issues,
+         issue_meta
+       ) do
     line_no = extract_line_number(meta)
     {ast, [issue_for(issue_meta, line_no, "Enum.random") | issues]}
   end
@@ -123,7 +131,8 @@ defmodule Credo.Check.Warning.EnumRandomInProduction do
   defp issue_for(issue_meta, line_no, trigger) do
     format_issue(
       issue_meta,
-      message: "#{trigger} introduces non-determinism. Use hash-based selection or seeded generators.",
+      message:
+        "#{trigger} introduces non-determinism. Use hash-based selection or seeded generators.",
       trigger: trigger,
       line_no: line_no,
       severity: :high

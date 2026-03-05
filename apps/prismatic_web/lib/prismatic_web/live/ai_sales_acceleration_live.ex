@@ -18,11 +18,12 @@ defmodule PrismaticWeb.AiSalesAccelerationLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias Phoenix.PubSub
   alias PrismaticWeb.AiSalesAcceleration.Engine
 
   @impl true
-  @spec mount(map(), map(), Phoenix.LiveView.Socket.t()) :: {:ok, Phoenix.LiveView.Socket.t()}
+  @spec mount(map(), map(), Socket.t()) :: {:ok, Socket.t()}
   def mount(_params, _session, socket) do
     # Subscribe to AI sales acceleration events
     PubSub.subscribe(Prismatic.PubSub, "ai_sales_acceleration")
@@ -47,7 +48,7 @@ defmodule PrismaticWeb.AiSalesAccelerationLive do
   end
 
   @impl true
-  @spec handle_params(map(), String.t(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_params(map(), String.t(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_params(params, _url, socket) do
     {:noreply, apply_action(socket, socket.assigns.live_action, params)}
   end
@@ -73,7 +74,7 @@ defmodule PrismaticWeb.AiSalesAccelerationLive do
   end
 
   @impl true
-  @spec handle_event(String.t(), map(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("execute_lead_generation", %{"target_quantity" => quantity}, socket) do
     target_profile = %{
       industry: "cybersecurity",
@@ -223,7 +224,7 @@ defmodule PrismaticWeb.AiSalesAccelerationLive do
   # PubSub event handlers
 
   @impl true
-  @spec handle_info(term(), Phoenix.LiveView.Socket.t()) :: {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_info(term(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_info({:lead_generation_complete, results}, socket) do
     socket =
       socket

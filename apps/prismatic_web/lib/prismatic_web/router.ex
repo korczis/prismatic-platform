@@ -33,6 +33,7 @@ defmodule PrismaticWeb.Router do
   alias Api.V1.CreditWebhookController
   alias OpenApiSpex.Plug.PutApiSpec
   alias OpenApiSpex.Plug.RenderSpec
+  alias PrismaticWeb.DevTools.Docs.IndexLive
   alias PrismaticWeb.Plugs.APIAuth
   alias PrismaticWeb.Plugs.CerApiAuth
   alias PrismaticWeb.Plugs.CerRateLimiter
@@ -1155,6 +1156,9 @@ defmodule PrismaticWeb.Router do
       # Git Commit Browser - Repository history exploration
       live "/commits", Commits.CommitsLive, :index
       live "/commits/:sha", Commits.CommitDetailLive, :show
+
+      # Changelog - Platform version history
+      live "/changelog", ChangelogLive, :index
 
       # Academy - Interactive Learning Platform
       live "/academy", Academy.DashboardLive, :index
@@ -2354,8 +2358,8 @@ defmodule PrismaticWeb.Router do
         live "/tools", PrismaticWeb.DevTools.DashboardLive, :index
 
         # Documentation - SEO-friendly hierarchical routes
-        live "/docs", PrismaticWeb.DevTools.Docs.IndexLive, :index
-        live "/docs/:app", PrismaticWeb.DevTools.Docs.IndexLive, :app
+        live "/docs", IndexLive, :index
+        live "/docs/:app", IndexLive, :app
         live "/docs/:app/:module", PrismaticWeb.DevTools.Docs.ModuleLive, :show
 
         # Coverage

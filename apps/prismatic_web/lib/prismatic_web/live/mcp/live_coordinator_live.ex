@@ -656,7 +656,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
       
     <!-- Configuration Errors (if any) -->
       <%= if @config_errors != [] do %>
-        <div class="bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg p-6">
+        <div class="bg-red-50 bg-red-500/20 border border-red-500/20 rounded-lg p-6">
           <h3 class="text-lg font-semibold text-red-800 text-red-300 mb-3">
             Configuration Errors
           </h3>

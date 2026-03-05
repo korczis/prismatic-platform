@@ -69,7 +69,7 @@ defmodule PrismaticWeb.ArcherSupreme.OptimizationDashboardLive do
             <p class="text-2xl font-bold text-white">{@convergence_metrics.iterations}</p>
           </div>
         </div>
-        <div class="mt-4 p-4 bg-green-50 bg-green-500/10/20 rounded-lg border border-green-500/20">
+        <div class="mt-4 p-4 bg-green-50 bg-green-500/20 rounded-lg border border-green-500/20">
           <p class="text-green-800 text-green-300 font-semibold">
             Status: {String.upcase(to_string(@convergence_metrics.convergence_status))}
           </p>

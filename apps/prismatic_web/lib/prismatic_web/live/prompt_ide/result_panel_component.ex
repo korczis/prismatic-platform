@@ -125,13 +125,13 @@ defmodule PrismaticWeb.PromptIde.ResultPanelComponent do
           <%!-- Execution Metrics --%>
           <%= if @execution.metrics do %>
             <div class="execution-metrics grid grid-cols-2 gap-2 text-sm">
-              <div class="metric-item bg-blue-50 bg-blue-500/10/20 border border-blue-500/20 rounded-lg p-2">
+              <div class="metric-item bg-blue-50 bg-blue-500/20 border border-blue-500/20 rounded-lg p-2">
                 <div class="text-gray-400 text-xs">Duration</div>
                 <div class="text-blue-400 font-semibold">
                   {format_duration(@execution.metrics.duration)}
                 </div>
               </div>
-              <div class="metric-item bg-purple-50 bg-purple-500/10/20 border border-purple-500/20 rounded-lg p-2">
+              <div class="metric-item bg-purple-50 bg-purple-500/20 border border-purple-500/20 rounded-lg p-2">
                 <div class="text-gray-400 text-xs">Token Usage</div>
                 <div class="text-purple-400 font-semibold">
                   {@execution.metrics.token_usage}
@@ -216,7 +216,7 @@ defmodule PrismaticWeb.PromptIde.ResultPanelComponent do
                   <% end %>
 
                   <%= if step.error do %>
-                    <div class="step-error bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded p-2 text-xs text-red-300 mt-2">
+                    <div class="step-error bg-red-50 bg-red-500/20 border border-red-500/20 rounded p-2 text-xs text-red-300 mt-2">
                       <div class="font-semibold mb-1">Error:</div>
                       <div>{step.error}</div>
                     </div>

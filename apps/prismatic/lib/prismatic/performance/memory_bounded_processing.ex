@@ -40,20 +40,20 @@ defmodule Prismatic.Performance.MemoryBoundedProcessing do
   require Logger
 
   @type memory_stats :: %{
-    total_memory_bytes: non_neg_integer(),
-    used_memory_bytes: non_neg_integer(),
-    available_memory_bytes: non_neg_integer(),
-    gc_pressure: float(),
-    utilization_pct: float()
-  }
+          total_memory_bytes: non_neg_integer(),
+          used_memory_bytes: non_neg_integer(),
+          available_memory_bytes: non_neg_integer(),
+          gc_pressure: float(),
+          utilization_pct: float()
+        }
 
   @type processing_options :: [
-    max_memory_mb: pos_integer(),
-    chunk_size: pos_integer(),
-    concurrency: pos_integer(),
-    memory_check_interval_ms: pos_integer(),
-    gc_threshold: float()
-  ]
+          max_memory_mb: pos_integer(),
+          chunk_size: pos_integer(),
+          concurrency: pos_integer(),
+          memory_check_interval_ms: pos_integer(),
+          gc_threshold: float()
+        ]
 
   # Memory management constants
   @default_max_memory_mb 1024
@@ -98,10 +98,13 @@ defmodule Prismatic.Performance.MemoryBoundedProcessing do
     max_memory_mb = Keyword.get(opts, :max_memory_mb, @default_max_memory_mb)
     initial_chunk_size = Keyword.get(opts, :chunk_size, @default_chunk_size)
 
-    Logger.info("[MemoryBoundedProcessing] Processing #{length(file_paths)} files with #{max_memory_mb}MB limit")
+    Logger.info(
+      "[MemoryBoundedProcessing] Processing #{length(file_paths)} files with #{max_memory_mb}MB limit"
+    )
 
     # Calculate optimal chunk size based on file sizes and memory limit
-    optimal_chunk_size = calculate_optimal_chunk_size(file_paths, max_memory_mb, initial_chunk_size)
+    optimal_chunk_size =
+      calculate_optimal_chunk_size(file_paths, max_memory_mb, initial_chunk_size)
 
     # Process files in memory-bounded chunks
     process_in_chunks(file_paths, processor, optimal_chunk_size, max_memory_mb)
@@ -147,7 +150,10 @@ defmodule Prismatic.Performance.MemoryBoundedProcessing do
           cond do
             memory_stats.used_memory_bytes > memory_limit_bytes ->
               # Memory limit exceeded, emit current chunk and wait
-              Logger.debug("[MemoryBoundedProcessing] Memory limit reached, processing chunk of #{chunk_size}")
+              Logger.debug(
+                "[MemoryBoundedProcessing] Memory limit reached, processing chunk of #{chunk_size}"
+              )
+
               emit_and_wait_for_gc(chunk, processor, {[], 0, current_time})
 
             memory_stats.gc_pressure > @gc_threshold ->
@@ -227,7 +233,8 @@ defmodule Prismatic.Performance.MemoryBoundedProcessing do
 
       {:error, _} ->
         # Default estimate for unknown files
-        64 * 1024  # 64KB
+        # 64KB
+        64 * 1024
     end
   end
 
@@ -256,9 +263,10 @@ defmodule Prismatic.Performance.MemoryBoundedProcessing do
       base_concurrency
     else
       # Calculate average memory per file
-      total_estimated_memory = Enum.reduce(files, 0, fn file, acc ->
-        acc + estimate_file_memory_usage(file)
-      end)
+      total_estimated_memory =
+        Enum.reduce(files, 0, fn file, acc ->
+          acc + estimate_file_memory_usage(file)
+        end)
 
       avg_memory_per_file = div(total_estimated_memory, length(files))
       available_memory = memory_limit_mb * 1024 * 1024 * @memory_safety_margin
@@ -290,7 +298,9 @@ defmodule Prismatic.Performance.MemoryBoundedProcessing do
     memory_limit_mb = Keyword.get(opts, :memory_limit_mb, @default_max_memory_mb)
     check_frequency = Keyword.get(opts, :check_frequency, 10)
 
-    Logger.info("[MemoryBoundedProcessing] Processing #{length(files)} files with memory monitoring")
+    Logger.info(
+      "[MemoryBoundedProcessing] Processing #{length(files)} files with memory monitoring"
+    )
 
     start_time = System.monotonic_time(:millisecond)
     initial_memory = get_memory_stats()
@@ -305,7 +315,10 @@ defmodule Prismatic.Performance.MemoryBoundedProcessing do
           memory_mb = memory_stats.used_memory_bytes / (1024 * 1024)
 
           if memory_mb > memory_limit_mb * @memory_safety_margin do
-            Logger.debug("[MemoryBoundedProcessing] Memory usage high (#{Float.round(memory_mb, 1)}MB), triggering GC")
+            Logger.debug(
+              "[MemoryBoundedProcessing] Memory usage high (#{Float.round(memory_mb, 1)}MB), triggering GC"
+            )
+
             force_garbage_collection()
           end
         end
@@ -315,7 +328,10 @@ defmodule Prismatic.Performance.MemoryBoundedProcessing do
           processor.(file)
         rescue
           error ->
-            Logger.warning("[MemoryBoundedProcessing] Error processing #{file}: #{inspect(error)}")
+            Logger.warning(
+              "[MemoryBoundedProcessing] Error processing #{file}: #{inspect(error)}"
+            )
+
             {:error, :processing_failed}
         end
       end)
@@ -353,7 +369,9 @@ defmodule Prismatic.Performance.MemoryBoundedProcessing do
       # Bound chunk size to reasonable limits
       chunk_size = max(@min_chunk_size, min(calculated_chunk_size, @max_chunk_size))
 
-      Logger.debug("[MemoryBoundedProcessing] Calculated optimal chunk size: #{chunk_size} (avg file memory: #{round(avg_memory_per_file)} bytes)")
+      Logger.debug(
+        "[MemoryBoundedProcessing] Calculated optimal chunk size: #{chunk_size} (avg file memory: #{round(avg_memory_per_file)} bytes)"
+      )
 
       chunk_size
     end
@@ -364,7 +382,9 @@ defmodule Prismatic.Performance.MemoryBoundedProcessing do
     |> Enum.chunk_every(chunk_size)
     |> Enum.with_index()
     |> Enum.flat_map(fn {chunk, chunk_index} ->
-      Logger.debug("[MemoryBoundedProcessing] Processing chunk #{chunk_index + 1} (#{length(chunk)} files)")
+      Logger.debug(
+        "[MemoryBoundedProcessing] Processing chunk #{chunk_index + 1} (#{length(chunk)} files)"
+      )
 
       # Check memory before processing chunk
       pre_chunk_memory = get_memory_stats()
@@ -375,11 +395,12 @@ defmodule Prismatic.Performance.MemoryBoundedProcessing do
       end
 
       # Calculate safe concurrency for this chunk
-      concurrency = calculate_memory_safe_concurrency(
-        files: chunk,
-        memory_limit_mb: max_memory_mb,
-        base_concurrency: min(System.schedulers_online(), length(chunk))
-      )
+      concurrency =
+        calculate_memory_safe_concurrency(
+          files: chunk,
+          memory_limit_mb: max_memory_mb,
+          base_concurrency: min(System.schedulers_online(), length(chunk))
+        )
 
       # Process chunk with memory-safe concurrency
       chunk_results =
@@ -390,7 +411,9 @@ defmodule Prismatic.Performance.MemoryBoundedProcessing do
           on_timeout: :kill_task
         )
         |> Enum.map(fn
-          {:ok, result} -> result
+          {:ok, result} ->
+            result
+
           {:exit, reason} ->
             Logger.warning("[MemoryBoundedProcessing] Task failed: #{inspect(reason)}")
             {:error, :task_failed}
@@ -458,7 +481,8 @@ defmodule Prismatic.Performance.MemoryBoundedProcessing do
 
     max(gc_frequency_pressure, memory_pressure)
   rescue
-    _ -> 0.3  # Default moderate pressure if calculation fails
+    # Default moderate pressure if calculation fails
+    _ -> 0.3
   end
 
   defp force_garbage_collection do

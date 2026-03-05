@@ -14,23 +14,30 @@ defmodule PrismaticLean.FormalVerificationTest do
       {:error, :lean_not_found} -> :ok
       {:error, :lean_version_unsupported} -> :ok
       {:error, _message} -> :ok
-      {:ok, _} -> :ok  # If we somehow have working Lean 4
+      # If we somehow have working Lean 4
+      {:ok, _} -> :ok
     end
   end
 
   @tag :external
   test "verify prismatic_verification project" do
     lean_code = "#check Nat"
+
     case Runner.run(lean_code) do
       {:ok, _output} ->
         # Success! Lean 4 is available and working
         :ok
+
       {:error, :lean_not_found} ->
         # Skip test if lean not found
         ExUnit.Callbacks.on_exit(fn -> IO.puts("Skipped: Lean executable not found") end)
+
       {:error, :lean_version_unsupported} ->
         # Skip test if wrong lean version
-        ExUnit.Callbacks.on_exit(fn -> IO.puts("Skipped: Lean 4 required, found different version") end)
+        ExUnit.Callbacks.on_exit(fn ->
+          IO.puts("Skipped: Lean 4 required, found different version")
+        end)
+
       {:error, _message} ->
         # Some other error, but at least it didn't crash
         :ok

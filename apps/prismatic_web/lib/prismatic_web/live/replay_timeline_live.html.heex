@@ -62,7 +62,7 @@
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <%= if @error do %>
       <!-- Error Alert -->
-      <div class="mb-6 bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg p-4">
+      <div class="mb-6 bg-red-50 bg-red-500/20 border border-red-500/20 rounded-lg p-4">
         <div class="flex">
           <.icon name="exclamation-triangle" class="w-5 h-5 text-red-400 mr-3" />
           <div class="text-sm text-red-800 text-red-300">
@@ -197,7 +197,7 @@
               <div class="space-y-2 max-h-96 overflow-y-auto">
                 <%= for session <- @sessions do %>
                   <div
-                    class={"cursor-pointer p-3 rounded-lg border-2 transition-colors #{if @selected_session == session.id, do: "border-purple-500 bg-purple-50 bg-purple-500/10/20", else: "border-white/5 hover:border-white/10"}"}
+                    class={"cursor-pointer p-3 rounded-lg border-2 transition-colors #{if @selected_session == session.id, do: "border-purple-500 bg-purple-50 bg-purple-500/20", else: "border-white/5 hover:border-white/10"}"}
                     phx-click="select_session"
                     phx-value-session_id={session.id}
                   >
@@ -274,7 +274,7 @@
                 <div class="space-y-4 max-h-96 overflow-y-auto">
                   <%= for event <- Enum.take(@filtered_events, @items_per_page * @page) do %>
                     <div
-                      class={"p-4 border rounded-lg cursor-pointer transition-colors #{if @selected_event && @selected_event["id"] == event["id"], do: "border-purple-500 bg-purple-50 bg-purple-500/10/20", else: "border-white/5 hover:border-white/10"}"}
+                      class={"p-4 border rounded-lg cursor-pointer transition-colors #{if @selected_event && @selected_event["id"] == event["id"], do: "border-purple-500 bg-purple-50 bg-purple-500/20", else: "border-white/5 hover:border-white/10"}"}
                       phx-click="select_event"
                       phx-value-event_id={event["id"]}
                     >

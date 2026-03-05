@@ -18,11 +18,11 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   - Archive storage: Long-term retention for old/archived reports
   """
 
-  require Logger
-
   alias PrismaticStorageCore.Adapters.OsintReports
   alias PrismaticStorageCore.Canonical.OsintReport
   alias PrismaticWeb.Contexts.Investigations
+
+  require Logger
 
   # Security: Whitelists for investigation status values (prevents atom exhaustion)
   @valid_investigation_statuses ~w(pending in_progress completed failed archived)a

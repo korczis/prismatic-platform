@@ -339,7 +339,7 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
             <button
               phx-click="select_domain"
               phx-value-domain={domain}
-              class={"block w-full text-left p-4 rounded-lg shadow-sm transition-all hover:shadow-md #{if @selected_domain == domain, do: "ring-2 ring-blue-500 bg-blue-50 bg-blue-500/10/20", else: "bg-white/[0.03]"}"}
+              class={"block w-full text-left p-4 rounded-lg shadow-sm transition-all hover:shadow-md #{if @selected_domain == domain, do: "ring-2 ring-blue-500 bg-blue-50 bg-blue-500/20", else: "bg-white/[0.03]"}"}
               aria-label={"Select #{domain} domain, score: #{score}"}
             >
               <div class="flex items-center justify-between">

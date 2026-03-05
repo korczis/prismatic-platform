@@ -79,7 +79,7 @@ defmodule PrismaticWeb.DevTools.Coverage.DataLoader do
 
   @impl true
   def handle_call(:list_apps, _from, state) do
-    app_names = Map.get(state, :apps, []) |> Enum.map(& &1.name)
+    app_names = state |> Map.get(:apps, []) |> Enum.map(& &1.name)
     {:reply, app_names, state}
   end
 
@@ -93,6 +93,7 @@ defmodule PrismaticWeb.DevTools.Coverage.DataLoader do
   @impl true
   def handle_call({:get_module_coverage, app_name}, _from, state) do
     apps = Map.get(state, :apps, [])
+
     case Enum.find(apps, &(&1.name == app_name)) do
       nil -> {:reply, [], state}
       app -> {:reply, Map.get(app, :modules, []), state}
@@ -106,6 +107,7 @@ defmodule PrismaticWeb.DevTools.Coverage.DataLoader do
       lines: %{},
       coverage_percentage: 0.0
     }
+
     {:reply, coverage, state}
   end
 
