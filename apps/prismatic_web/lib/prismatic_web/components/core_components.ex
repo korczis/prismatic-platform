@@ -581,13 +581,13 @@ defmodule PrismaticWeb.CoreComponents do
   end
 
   # Helper function for icon background classes
-  defp icon_bg_class("blue"), do: "bg-blue-500/10/50"
-  defp icon_bg_class("green"), do: "bg-green-500/10/50"
-  defp icon_bg_class("yellow"), do: "bg-yellow-500/10/50"
-  defp icon_bg_class("red"), do: "bg-red-500/10/50"
-  defp icon_bg_class("purple"), do: "bg-purple-500/10/50"
+  defp icon_bg_class("blue"), do: "bg-blue-500/50"
+  defp icon_bg_class("green"), do: "bg-green-500/50"
+  defp icon_bg_class("yellow"), do: "bg-yellow-500/50"
+  defp icon_bg_class("red"), do: "bg-red-500/50"
+  defp icon_bg_class("purple"), do: "bg-purple-500/50"
   defp icon_bg_class("gray"), do: "bg-gray-100 bg-gray-950/50"
-  defp icon_bg_class(_), do: "bg-blue-500/10/50"
+  defp icon_bg_class(_), do: "bg-blue-500/50"
 
   # Helper function for icon text color classes
   defp icon_color_class("blue"), do: "text-blue-400"

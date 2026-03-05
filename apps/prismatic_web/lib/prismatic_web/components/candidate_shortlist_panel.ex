@@ -90,7 +90,7 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
       
     <!-- Prominent Disclaimer -->
       <div class="px-4 pt-4">
-        <div class="p-3 bg-amber-50 bg-amber-500/10/20 border border-amber-300 border-amber-700 rounded-lg">
+        <div class="p-3 bg-amber-50 bg-amber-500/20 border border-amber-300 border-amber-700 rounded-lg">
           <div class="flex">
             <svg
               class="w-5 h-5 text-amber-600 text-amber-400 mt-0.5 mr-2 flex-shrink-0"
@@ -244,7 +244,7 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
                 </p>
                 <div class="flex flex-wrap gap-1">
                   <%= for reason <- Enum.take(match_reasons, 3) do %>
-                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-500/10/30 text-blue-300">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-500/30 text-blue-300">
                       {reason}
                     </span>
                   <% end %>
@@ -291,7 +291,7 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
             
     <!-- Confidence Warning for Low Scores -->
             <%= if @match_score < 0.5 do %>
-              <div class="mt-2 p-2 bg-yellow-50 bg-yellow-500/10/20 rounded text-xs text-yellow-300">
+              <div class="mt-2 p-2 bg-yellow-50 bg-yellow-500/20 rounded text-xs text-yellow-300">
                 ⚠️ Low confidence match - behavioral patterns weakly correlate
               </div>
             <% end %>
@@ -307,21 +307,21 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
   defp get_score_color(score) when score >= 0.7 do
     %{
       text: "text-green-400",
-      badge: "bg-green-500/10/30 text-green-300"
+      badge: "bg-green-500/30 text-green-300"
     }
   end
 
   defp get_score_color(score) when score >= 0.5 do
     %{
       text: "text-blue-400",
-      badge: "bg-blue-500/10/30 text-blue-300"
+      badge: "bg-blue-500/30 text-blue-300"
     }
   end
 
   defp get_score_color(_) do
     %{
       text: "text-orange-600 text-orange-400",
-      badge: "bg-orange-500/10/30 text-orange-300"
+      badge: "bg-orange-500/30 text-orange-300"
     }
   end
 
@@ -330,9 +330,9 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
   defp rank_badge_color(3), do: "bg-gradient-to-br from-orange-400 to-orange-600 text-white"
   defp rank_badge_color(_), do: "bg-white/10 text-gray-300"
 
-  defp status_badge_color("active"), do: "bg-green-500/10/30 text-green-300"
-  defp status_badge_color("engaged"), do: "bg-blue-500/10/30 text-blue-300"
-  defp status_badge_color("qualified"), do: "bg-purple-500/10/30 text-purple-300"
-  defp status_badge_color("contacted"), do: "bg-yellow-500/10/30 text-yellow-300"
+  defp status_badge_color("active"), do: "bg-green-500/30 text-green-300"
+  defp status_badge_color("engaged"), do: "bg-blue-500/30 text-blue-300"
+  defp status_badge_color("qualified"), do: "bg-purple-500/30 text-purple-300"
+  defp status_badge_color("contacted"), do: "bg-yellow-500/30 text-yellow-300"
   defp status_badge_color(_), do: "bg-white/5 text-gray-300"
 end

@@ -293,7 +293,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
 
   defp society_item_classes(society, current_society) when not is_nil(current_society) do
     if society.id == current_society.id do
-      "bg-blue-50 bg-blue-500/10/20 border-2 border-blue-500"
+      "bg-blue-50 bg-blue-500/20 border-2 border-blue-500"
     else
       "bg-white/[0.03] border border-white/5"
     end
@@ -388,7 +388,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
 
   defp channel_item_classes(channel, current_channel) when not is_nil(current_channel) do
     if channel.id == current_channel.id do
-      "bg-blue-50 bg-blue-500/10/20 text-blue-300"
+      "bg-blue-50 bg-blue-500/20 text-blue-300"
     else
       "bg-transparent text-gray-300"
     end

@@ -526,7 +526,7 @@ defmodule PrismaticWeb.AcademyComponentsTest do
           topics: [topic]
         })
 
-      assert html =~ "bg-green-500/10 text-green-300 border border-green-500/20"
+      assert html =~ "bg-green-500/20 text-green-300 border border-green-500/20"
       assert html =~ "Beginner"
     end
 
@@ -538,7 +538,7 @@ defmodule PrismaticWeb.AcademyComponentsTest do
           topics: [topic]
         })
 
-      assert html =~ "bg-yellow-500/10 text-yellow-300 border border-yellow-500/20"
+      assert html =~ "bg-yellow-500/20 text-yellow-300 border border-yellow-500/20"
       assert html =~ "Intermediate"
     end
 
@@ -550,7 +550,7 @@ defmodule PrismaticWeb.AcademyComponentsTest do
           topics: [topic]
         })
 
-      assert html =~ "bg-red-500/10 text-red-300 border border-red-500/20"
+      assert html =~ "bg-red-500/20 text-red-300 border border-red-500/20"
       assert html =~ "Advanced"
     end
 
@@ -562,7 +562,7 @@ defmodule PrismaticWeb.AcademyComponentsTest do
           topics: [topic]
         })
 
-      assert html =~ "bg-gray-500/10 text-gray-300 border border-gray-500/20"
+      assert html =~ "bg-gray-500/20 text-gray-300 border border-gray-500/20"
       assert html =~ "Expert"
     end
   end
@@ -576,7 +576,7 @@ defmodule PrismaticWeb.AcademyComponentsTest do
           topics: [topic]
         })
 
-      assert html =~ "bg-purple-500/10 text-purple-300 border border-purple-500/20"
+      assert html =~ "bg-purple-500/20 text-purple-300 border border-purple-500/20"
       assert html =~ "OSINT"
     end
 
@@ -588,7 +588,7 @@ defmodule PrismaticWeb.AcademyComponentsTest do
           topics: [topic]
         })
 
-      assert html =~ "bg-red-500/10 text-red-300 border border-red-500/20"
+      assert html =~ "bg-red-500/20 text-red-300 border border-red-500/20"
       assert html =~ "Security"
     end
 
@@ -600,7 +600,7 @@ defmodule PrismaticWeb.AcademyComponentsTest do
           topics: [topic]
         })
 
-      assert html =~ "bg-blue-500/10 text-blue-300 border border-blue-500/20"
+      assert html =~ "bg-blue-500/20 text-blue-300 border border-blue-500/20"
       assert html =~ "Engineering"
     end
 
@@ -612,7 +612,7 @@ defmodule PrismaticWeb.AcademyComponentsTest do
           topics: [topic]
         })
 
-      assert html =~ "bg-indigo-500/10 text-indigo-300 border border-indigo-500/20"
+      assert html =~ "bg-indigo-500/20 text-indigo-300 border border-indigo-500/20"
       assert html =~ "AI & ML"
     end
 
@@ -624,7 +624,7 @@ defmodule PrismaticWeb.AcademyComponentsTest do
           topics: [topic]
         })
 
-      assert html =~ "bg-green-500/10 text-green-300 border border-green-500/20"
+      assert html =~ "bg-green-500/20 text-green-300 border border-green-500/20"
       assert html =~ "Compliance"
     end
 
@@ -636,7 +636,7 @@ defmodule PrismaticWeb.AcademyComponentsTest do
           topics: [topic]
         })
 
-      assert html =~ "bg-orange-500/10 text-orange-300 border border-orange-500/20"
+      assert html =~ "bg-orange-500/20 text-orange-300 border border-orange-500/20"
       assert html =~ "Formal Methods"
     end
 
@@ -648,7 +648,7 @@ defmodule PrismaticWeb.AcademyComponentsTest do
           topics: [topic]
         })
 
-      assert html =~ "bg-gray-500/10 text-gray-300 border border-gray-500/20"
+      assert html =~ "bg-gray-500/20 text-gray-300 border border-gray-500/20"
       assert html =~ "Unknown"
     end
   end

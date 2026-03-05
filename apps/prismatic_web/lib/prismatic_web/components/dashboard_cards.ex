@@ -407,7 +407,7 @@ defmodule PrismaticWeb.Components.DashboardCards do
           icon_bg: "bg-blue-500/10",
           icon_text: "text-blue-400",
           button_text: "text-blue-300",
-          button_bg: "bg-blue-50 bg-blue-500/10/50",
+          button_bg: "bg-blue-50 bg-blue-500/50",
           button_hover: "bg-blue-500/10"
         }
 
@@ -417,7 +417,7 @@ defmodule PrismaticWeb.Components.DashboardCards do
           icon_bg: "bg-green-500/10",
           icon_text: "text-green-400",
           button_text: "text-green-300",
-          button_bg: "bg-green-50 bg-green-500/10/50",
+          button_bg: "bg-green-50 bg-green-500/50",
           button_hover: "bg-green-500/10"
         }
 
@@ -427,7 +427,7 @@ defmodule PrismaticWeb.Components.DashboardCards do
           icon_bg: "bg-red-500/10",
           icon_text: "text-red-400",
           button_text: "text-red-300",
-          button_bg: "bg-red-50 bg-red-500/10/50",
+          button_bg: "bg-red-50 bg-red-500/50",
           button_hover: "bg-red-500/10"
         }
 
@@ -437,7 +437,7 @@ defmodule PrismaticWeb.Components.DashboardCards do
           icon_bg: "bg-purple-500/10",
           icon_text: "text-purple-400",
           button_text: "text-purple-300",
-          button_bg: "bg-purple-50 bg-purple-500/10/50",
+          button_bg: "bg-purple-50 bg-purple-500/50",
           button_hover: "bg-purple-500/10"
         }
 

@@ -44,7 +44,7 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
       </div>
       
     <!-- Current Context -->
-      <div class="p-4 bg-blue-50 bg-blue-500/10/20 border-b border-white/5">
+      <div class="p-4 bg-blue-50 bg-blue-500/20 border-b border-white/5">
         <div class="flex items-center space-x-2">
           <div class="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
           <span class="text-sm font-medium text-blue-900 text-blue-300">
@@ -215,7 +215,7 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
             class={[
               "flex items-center space-x-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200",
               if(item_active?,
-                do: "bg-blue-500/10/30 text-blue-900 text-blue-300 border-l-4 border-blue-500",
+                do: "bg-blue-500/30 text-blue-900 text-blue-300 border-l-4 border-blue-500",
                 else: "text-gray-300 hover:bg-white/5 hover:text-white"
               )
             ]}
@@ -257,7 +257,7 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
           <%= for suggestion <- @suggestions do %>
             <.link
               navigate={suggestion.path}
-              class="block p-3 bg-amber-50 bg-amber-500/10/20 border border-amber-200 border-amber-800 rounded-lg hover:bg-amber-100 hover:bg-amber-900/30 transition-colors"
+              class="block p-3 bg-amber-50 bg-amber-500/20 border border-amber-200 border-amber-800 rounded-lg hover:bg-amber-100 hover:bg-amber-900/30 transition-colors"
             >
               <div class="flex items-start space-x-2">
                 <.icon
@@ -365,7 +365,7 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
 
       <div class="grid grid-cols-2 gap-3">
         <!-- Storage Metrics -->
-        <div class="text-center p-2 bg-blue-50 bg-blue-500/10/20 rounded">
+        <div class="text-center p-2 bg-blue-50 bg-blue-500/20 rounded">
           <div class="text-lg font-bold text-blue-400">
             {Map.get(@metrics, :active_adapters) || 0}
           </div>
@@ -373,7 +373,7 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
         </div>
         
     <!-- Agent Metrics -->
-        <div class="text-center p-2 bg-purple-50 bg-purple-500/10/20 rounded">
+        <div class="text-center p-2 bg-purple-50 bg-purple-500/20 rounded">
           <div class="text-lg font-bold text-purple-400">
             {Map.get(@metrics, :active_agents) || 0}
           </div>
@@ -381,7 +381,7 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
         </div>
         
     <!-- OSINT Metrics -->
-        <div class="text-center p-2 bg-emerald-50 bg-emerald-500/10/20 rounded">
+        <div class="text-center p-2 bg-emerald-50 bg-emerald-500/20 rounded">
           <div class="text-lg font-bold text-emerald-600 text-emerald-400">
             {Map.get(@metrics, :osint_reports) || 0}
           </div>
@@ -389,7 +389,7 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
         </div>
         
     <!-- Investigation Metrics -->
-        <div class="text-center p-2 bg-amber-50 bg-amber-500/10/20 rounded">
+        <div class="text-center p-2 bg-amber-50 bg-amber-500/20 rounded">
           <div class="text-lg font-bold text-amber-600 text-amber-400">
             {Map.get(@metrics, :investigations) || 0}
           </div>
@@ -481,7 +481,7 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
     <%= for link <- @related_links do %>
       <.link
         navigate={link.path}
-        class="inline-flex items-center px-2 py-1 text-xs font-medium text-blue-400 bg-blue-50 bg-blue-500/10/20 rounded hover:bg-blue-100 hover:bg-blue-900/30 transition-colors"
+        class="inline-flex items-center px-2 py-1 text-xs font-medium text-blue-400 bg-blue-50 bg-blue-500/20 rounded hover:bg-blue-100 hover:bg-blue-900/30 transition-colors"
         title={link.description}
       >
         <.icon name={link.icon} class="w-3 h-3 mr-1" />

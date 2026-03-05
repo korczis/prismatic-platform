@@ -252,7 +252,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
         
     <!-- Anti-loop Token Display -->
         <%= if @irc_enabled do %>
-          <div class="p-3 bg-yellow-50 bg-yellow-500/10/20 border border-yellow-500/20 rounded-lg">
+          <div class="p-3 bg-yellow-50 bg-yellow-500/20 border border-yellow-500/20 rounded-lg">
             <div class="flex items-center gap-2">
               <div class="w-4 h-4 text-yellow-400">⚠️</div>
               <div>
@@ -350,7 +350,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
               >
                 Cancel
               </button>
-              <div class="flex items-center gap-2 px-4 py-2 bg-blue-50 bg-blue-500/10/20 border border-blue-500/20 rounded-lg">
+              <div class="flex items-center gap-2 px-4 py-2 bg-blue-50 bg-blue-500/20 border border-blue-500/20 rounded-lg">
                 <div class="animate-spin h-4 w-4 border-2 border-blue-500 border-t-transparent rounded-full"></div>
                 <span class="text-sm text-blue-300">Launching...</span>
               </div>

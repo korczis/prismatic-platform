@@ -286,10 +286,10 @@ defmodule PrismaticWeb.AcademyComponents do
     <span class={[
       "px-2 py-0.5 text-xs font-medium rounded",
       case @difficulty do
-        :beginner -> "bg-green-500/10 text-green-300 border border-green-500/20"
-        :intermediate -> "bg-yellow-500/10 text-yellow-300 border border-yellow-500/20"
-        :advanced -> "bg-red-500/10 text-red-300 border border-red-500/20"
-        _ -> "bg-gray-500/10 text-gray-300 border border-gray-500/20"
+        :beginner -> "bg-green-500/20 text-green-300 border border-green-500/20"
+        :intermediate -> "bg-yellow-500/20 text-yellow-300 border border-yellow-500/20"
+        :advanced -> "bg-red-500/20 text-red-300 border border-red-500/20"
+        _ -> "bg-gray-500/20 text-gray-300 border border-gray-500/20"
       end
     ]}>
       {String.capitalize(to_string(@difficulty))}
@@ -304,13 +304,13 @@ defmodule PrismaticWeb.AcademyComponents do
     <span class={[
       "px-2 py-0.5 text-xs font-medium rounded",
       case @category do
-        :osint -> "bg-purple-500/10 text-purple-300 border border-purple-500/20"
-        :security -> "bg-red-500/10 text-red-300 border border-red-500/20"
-        :engineering -> "bg-blue-500/10 text-blue-300 border border-blue-500/20"
-        :ai -> "bg-indigo-500/10 text-indigo-300 border border-indigo-500/20"
-        :compliance -> "bg-green-500/10 text-green-300 border border-green-500/20"
-        :formal_methods -> "bg-orange-500/10 text-orange-300 border border-orange-500/20"
-        _ -> "bg-gray-500/10 text-gray-300 border border-gray-500/20"
+        :osint -> "bg-purple-500/20 text-purple-300 border border-purple-500/20"
+        :security -> "bg-red-500/20 text-red-300 border border-red-500/20"
+        :engineering -> "bg-blue-500/20 text-blue-300 border border-blue-500/20"
+        :ai -> "bg-indigo-500/20 text-indigo-300 border border-indigo-500/20"
+        :compliance -> "bg-green-500/20 text-green-300 border border-green-500/20"
+        :formal_methods -> "bg-orange-500/20 text-orange-300 border border-orange-500/20"
+        _ -> "bg-gray-500/20 text-gray-300 border border-gray-500/20"
       end
     ]}>
       {format_category(@category)}

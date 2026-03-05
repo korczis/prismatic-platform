@@ -108,7 +108,7 @@ defmodule PrismaticWeb.Components.InferredRolesPanel do
             <% end %>
             
     <!-- Probabilistic Disclaimer -->
-            <div class="mt-6 p-3 bg-yellow-50 bg-yellow-500/10/20 border border-yellow-500/20 rounded-lg">
+            <div class="mt-6 p-3 bg-yellow-50 bg-yellow-500/20 border border-yellow-500/20 rounded-lg">
               <div class="flex">
                 <svg
                   class="w-5 h-5 text-yellow-400 mt-0.5 mr-2 flex-shrink-0"
@@ -301,7 +301,7 @@ defmodule PrismaticWeb.Components.InferredRolesPanel do
   defp get_confidence_color(confidence) when confidence >= 0.7 do
     %{
       text: "text-green-400",
-      badge: "bg-green-500/10/30 text-green-300",
+      badge: "bg-green-500/30 text-green-300",
       bar: "bg-gradient-to-r from-green-500 to-green-600"
     }
   end
@@ -309,7 +309,7 @@ defmodule PrismaticWeb.Components.InferredRolesPanel do
   defp get_confidence_color(confidence) when confidence >= 0.5 do
     %{
       text: "text-yellow-400",
-      badge: "bg-yellow-500/10/30 text-yellow-300",
+      badge: "bg-yellow-500/30 text-yellow-300",
       bar: "bg-gradient-to-r from-yellow-500 to-yellow-600"
     }
   end
@@ -317,7 +317,7 @@ defmodule PrismaticWeb.Components.InferredRolesPanel do
   defp get_confidence_color(_) do
     %{
       text: "text-orange-600 text-orange-400",
-      badge: "bg-orange-500/10/30 text-orange-300",
+      badge: "bg-orange-500/30 text-orange-300",
       bar: "bg-gradient-to-r from-orange-500 to-orange-600"
     }
   end

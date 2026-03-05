@@ -101,9 +101,9 @@ defmodule PrismaticWeb.Components.AdapterComponents do
 
     status_classes =
       case assigns.status do
-        :active -> "bg-green-500/10/50 text-green-400"
+        :active -> "bg-green-500/50 text-green-400"
         :inactive -> "bg-white/[0.03] text-gray-500"
-        :error -> "bg-red-500/10/50 text-red-400"
+        :error -> "bg-red-500/50 text-red-400"
         _ -> "bg-white/[0.03] text-gray-500"
       end
 
@@ -168,16 +168,16 @@ defmodule PrismaticWeb.Components.AdapterComponents do
     {badge_text, badge_classes} =
       case assigns.status do
         :active ->
-          {"Active", "bg-green-100 text-green-800 bg-green-500/10/50 text-green-400"}
+          {"Active", "bg-green-100 text-green-800 bg-green-500/50 text-green-400"}
 
         :inactive ->
           {"Inactive", "bg-gray-100 text-gray-200 bg-white/[0.03] text-gray-400"}
 
         :error ->
-          {"Error", "bg-red-100 text-red-800 bg-red-500/10/50 text-red-400"}
+          {"Error", "bg-red-100 text-red-800 bg-red-500/50 text-red-400"}
 
         :connecting ->
-          {"Connecting", "bg-yellow-100 text-yellow-800 bg-yellow-500/10/50 text-yellow-400"}
+          {"Connecting", "bg-yellow-100 text-yellow-800 bg-yellow-500/50 text-yellow-400"}
 
         _ ->
           {"Unknown", "bg-gray-100 text-gray-200 bg-white/[0.03] text-gray-400"}
@@ -216,7 +216,7 @@ defmodule PrismaticWeb.Components.AdapterComponents do
     ~H"""
     <div class={["grid grid-cols-2 gap-4", @class]}>
       <div class="flex items-center space-x-2">
-        <div class="w-8 h-8 bg-blue-500/10/50 rounded-lg flex items-center justify-center">
+        <div class="w-8 h-8 bg-blue-500/50 rounded-lg flex items-center justify-center">
           <svg
             class="w-4 h-4 text-blue-400"
             fill="currentColor"
@@ -234,7 +234,7 @@ defmodule PrismaticWeb.Components.AdapterComponents do
       </div>
 
       <div class="flex items-center space-x-2">
-        <div class="w-8 h-8 bg-green-500/10/50 rounded-lg flex items-center justify-center">
+        <div class="w-8 h-8 bg-green-500/50 rounded-lg flex items-center justify-center">
           <svg
             class="w-4 h-4 text-green-400"
             fill="currentColor"
@@ -380,7 +380,7 @@ defmodule PrismaticWeb.Components.AdapterComponents do
   def health_alert(assigns) do
     ~H"""
     <div class={[
-      "p-3 bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg",
+      "p-3 bg-red-50 bg-red-500/20 border border-red-500/20 rounded-lg",
       @class
     ]}>
       <div class="flex items-start space-x-2">
@@ -440,11 +440,11 @@ defmodule PrismaticWeb.Components.AdapterComponents do
   defp relative_time(_), do: "unknown"
 
   defp result_classes({:ok, _}) do
-    "bg-green-50 bg-green-500/10/20 border-green-500/20"
+    "bg-green-50 bg-green-500/20 border-green-500/20"
   end
 
   defp result_classes({:error, _}) do
-    "bg-red-50 bg-red-500/10/20 border-red-500/20"
+    "bg-red-50 bg-red-500/20 border-red-500/20"
   end
 
   # PLAT-326: Implement proper permission checking ✅

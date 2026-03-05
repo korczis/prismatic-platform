@@ -1302,7 +1302,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
                 <div class={[
                   "px-2 py-1 text-xs font-medium rounded",
                   if flag_enabled do
-                    "bg-green-500/10/20 text-green-400"
+                    "bg-green-500/20 text-green-400"
                   else
                     "bg-white/5 text-gray-200 text-gray-400"
                   end
@@ -1411,11 +1411,11 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           <div class={[
             "p-3 rounded-lg",
             case @color do
-              "green" -> "bg-green-500/10/20"
-              "blue" -> "bg-blue-500/10/20"
-              "orange" -> "bg-orange-500/10/20"
-              "purple" -> "bg-purple-500/10/20"
-              "red" -> "bg-red-500/10/20"
+              "green" -> "bg-green-500/20"
+              "blue" -> "bg-blue-500/20"
+              "orange" -> "bg-orange-500/20"
+              "purple" -> "bg-purple-500/20"
+              "red" -> "bg-red-500/20"
               _ -> "bg-gray-100 bg-gray-950/20"
             end
           ]}>
@@ -1476,9 +1476,9 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
         <div class={[
           "inline-flex items-center justify-center h-12 w-12 rounded-full mb-4",
           case @color do
-            "red" -> "bg-red-500/10/20"
-            "orange" -> "bg-orange-500/10/20"
-            "blue" -> "bg-blue-500/10/20"
+            "red" -> "bg-red-500/20"
+            "orange" -> "bg-orange-500/20"
+            "blue" -> "bg-blue-500/20"
             _ -> "bg-gray-100 bg-gray-950/20"
           end
         ]}>
@@ -1564,10 +1564,10 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
         <div class={[
           "p-2 rounded-lg flex-shrink-0",
           case Map.get(@result, :type, :unknown) do
-            :agent -> "bg-blue-500/10/20"
-            :log -> "bg-yellow-500/10/20"
-            :metric -> "bg-green-500/10/20"
-            :blackboard -> "bg-purple-500/10/20"
+            :agent -> "bg-blue-500/20"
+            :log -> "bg-yellow-500/20"
+            :metric -> "bg-green-500/20"
+            :blackboard -> "bg-purple-500/20"
             _ -> "bg-gray-100 bg-gray-950/20"
           end
         ]}>
@@ -1629,10 +1629,10 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
 
     bg_color =
       case assigns.color do
-        "green" -> "bg-green-500/10/20"
-        "blue" -> "bg-blue-500/10/20"
-        "purple" -> "bg-purple-500/10/20"
-        "orange" -> "bg-orange-500/10/20"
+        "green" -> "bg-green-500/20"
+        "blue" -> "bg-blue-500/20"
+        "purple" -> "bg-purple-500/20"
+        "orange" -> "bg-orange-500/20"
         _ -> "bg-gray-100 bg-gray-950/20"
       end
 
@@ -1712,9 +1712,9 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
 
     bg_color =
       case assigns.status do
-        "passing" -> "bg-green-50 bg-green-500/10/10"
-        "warning" -> "bg-yellow-50 bg-yellow-500/10/10"
-        "failing" -> "bg-red-50 bg-red-500/10/10"
+        "passing" -> "bg-green-50 bg-green-500/10"
+        "warning" -> "bg-yellow-50 bg-yellow-500/10"
+        "failing" -> "bg-red-50 bg-red-500/10"
         _ -> "bg-gray-950/10"
       end
 

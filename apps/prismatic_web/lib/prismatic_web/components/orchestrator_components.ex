@@ -292,7 +292,7 @@ defmodule PrismaticWeb.OrchestratorComponents do
       </div>
 
       <%= if @step.error do %>
-        <div class="mt-2 p-2 bg-red-50 bg-red-500/10/20 rounded border border-red-500/20">
+        <div class="mt-2 p-2 bg-red-50 bg-red-500/20 rounded border border-red-500/20">
           <p class="text-xs text-red-400 font-mono">
             {@step.error}
           </p>

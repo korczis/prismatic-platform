@@ -162,7 +162,7 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
     <!-- Error Display -->
       <div
         data-voice-error
-        class="hidden p-3 bg-red-50 bg-red-500/10/20 text-red-300 rounded-lg text-sm flex items-start gap-2"
+        class="hidden p-3 bg-red-50 bg-red-500/20 text-red-300 rounded-lg text-sm flex items-start gap-2"
       >
         <.icon name="hero-exclamation-triangle" class="w-5 h-5 flex-shrink-0 mt-0.5" />
         <p class="flex-1 leading-tight"></p>

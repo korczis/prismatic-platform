@@ -879,7 +879,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
   def local_provider_indicator(assigns) do
     ~H"""
     <%= if @active do %>
-      <div class="inline-flex items-center space-x-1.5 px-2 py-1 bg-green-500/10/50 text-green-800 text-green-300 rounded-full text-xs font-medium">
+      <div class="inline-flex items-center space-x-1.5 px-2 py-1 bg-green-500/50 text-green-800 text-green-300 rounded-full text-xs font-medium">
         <div class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div>
         <span>Local</span>
         <%= if @provider_name do %>
@@ -887,7 +887,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
         <% end %>
       </div>
     <% else %>
-      <div class="inline-flex items-center space-x-1.5 px-2 py-1 bg-blue-500/10/50 text-blue-800 text-blue-300 rounded-full text-xs font-medium">
+      <div class="inline-flex items-center space-x-1.5 px-2 py-1 bg-blue-500/50 text-blue-800 text-blue-300 rounded-full text-xs font-medium">
         <div class="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
         <span>Cloud</span>
       </div>
@@ -918,7 +918,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
 
       <div class="grid grid-cols-2 gap-4">
         <!-- Total Saved -->
-        <div class="bg-green-50 bg-green-500/10/30 rounded-lg p-3 text-center">
+        <div class="bg-green-50 bg-green-500/30 rounded-lg p-3 text-center">
           <div class="text-2xl font-bold text-green-400">
             ${Float.round(@total_saved, 2)}
           </div>
@@ -926,7 +926,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
         </div>
         
     <!-- Local Requests -->
-        <div class="bg-blue-50 bg-blue-500/10/30 rounded-lg p-3 text-center">
+        <div class="bg-blue-50 bg-blue-500/30 rounded-lg p-3 text-center">
           <div class="text-2xl font-bold text-blue-400">
             {@requests_local}
           </div>
@@ -934,7 +934,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
         </div>
         
     <!-- Tokens Processed Locally -->
-        <div class="bg-purple-50 bg-purple-500/10/30 rounded-lg p-3 text-center">
+        <div class="bg-purple-50 bg-purple-500/30 rounded-lg p-3 text-center">
           <div class="text-2xl font-bold text-purple-400">
             {format_tokens(@tokens_local)}
           </div>
@@ -970,10 +970,10 @@ defmodule PrismaticWeb.Components.LlmComponents do
 
   # Helper functions for local provider components
 
-  defp provider_status_bg(:available, true), do: "bg-green-500/10/50"
+  defp provider_status_bg(:available, true), do: "bg-green-500/50"
   defp provider_status_bg(:available, false), do: "bg-white/[0.03]"
   defp provider_status_bg(:unavailable, _), do: "bg-white/5"
-  defp provider_status_bg(:error, _), do: "bg-red-50 bg-red-500/10/30"
+  defp provider_status_bg(:error, _), do: "bg-red-50 bg-red-500/30"
   defp provider_status_bg(_, _), do: "bg-white/5"
 
   defp provider_status_dot(:available), do: "bg-green-500"

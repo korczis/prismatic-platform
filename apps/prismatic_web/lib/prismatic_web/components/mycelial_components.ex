@@ -337,7 +337,7 @@ defmodule PrismaticWeb.Components.MycelialComponents do
   def editor_connection(assigns) do
     ~H"""
     <div
-      class={"p-4 rounded-lg border transition-all #{if @connected, do: "border-green-200 bg-green-50 border-green-500/20 bg-green-500/10/20", else: "border-white/5 bg-white/[0.03] border-white/5 bg-white/[0.03]"} #{if @on_click, do: "cursor-pointer hover:shadow-md", else: ""}"}
+      class={"p-4 rounded-lg border transition-all #{if @connected, do: "border-green-200 bg-green-50 border-green-500/20 bg-green-500/20", else: "border-white/5 bg-white/[0.03] border-white/5 bg-white/[0.03]"} #{if @on_click, do: "cursor-pointer hover:shadow-md", else: ""}"}
       phx-click={@on_click}
       phx-value-editor={@editor}
     >
@@ -383,7 +383,7 @@ defmodule PrismaticWeb.Components.MycelialComponents do
   @spec emergence_alert(term()) :: term()
   def emergence_alert(assigns) do
     ~H"""
-    <div class="p-4 rounded-lg bg-purple-50 bg-purple-500/10/20 border border-purple-500/20">
+    <div class="p-4 rounded-lg bg-purple-50 bg-purple-500/20 border border-purple-500/20">
       <div class="flex items-start">
         <div class="flex-shrink-0">
           <svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -448,7 +448,7 @@ defmodule PrismaticWeb.Components.MycelialComponents do
     ~H"""
     <div class="space-y-2">
       <%= for flow <- @flows do %>
-        <div class={"flex items-center gap-2 p-2 rounded-lg #{if flow.active, do: "bg-blue-50 bg-blue-500/10/20", else: "bg-white/[0.03]"}"}>
+        <div class={"flex items-center gap-2 p-2 rounded-lg #{if flow.active, do: "bg-blue-50 bg-blue-500/20", else: "bg-white/[0.03]"}"}>
           <!-- Source -->
           <span class="text-sm font-medium text-gray-300 w-24 text-right">
             {flow.source |> to_string() |> String.replace("_", " ") |> String.capitalize()}
@@ -543,11 +543,11 @@ defmodule PrismaticWeb.Components.MycelialComponents do
 
   defp status_styles(:idle), do: {"bg-white/[0.03]", "text-gray-400", :idle}
 
-  defp status_styles(:propagating), do: {"bg-blue-500/10/20", "text-blue-400", :propagating}
+  defp status_styles(:propagating), do: {"bg-blue-500/20", "text-blue-400", :propagating}
 
-  defp status_styles(:completed), do: {"bg-green-500/10/20", "text-green-400", :completed}
+  defp status_styles(:completed), do: {"bg-green-500/20", "text-green-400", :completed}
 
-  defp status_styles(:failed), do: {"bg-red-500/10/20", "text-red-400", :failed}
+  defp status_styles(:failed), do: {"bg-red-500/20", "text-red-400", :failed}
   defp status_styles(_), do: {"bg-white/[0.03]", "text-gray-400", :idle}
 
   defp health_styles(:healthy), do: {"bg-green-500/10", "text-green-800 text-green-300", "bg-green-500"}
