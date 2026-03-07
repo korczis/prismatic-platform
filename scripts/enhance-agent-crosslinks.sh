@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # enhance-agent-crosslinks.sh - Systematic agent cross-linking enhancement
 # Processes all AIAD agents in batches of 50, adding:
 #   1. Enhanced Related Agents sections

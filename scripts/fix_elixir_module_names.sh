@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # European OSINT Sources - Elixir Module Name Fix Script
 # Purpose: Fix invalid Elixir module names containing hyphens, special characters

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # Production Database Query Aliases
 
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"

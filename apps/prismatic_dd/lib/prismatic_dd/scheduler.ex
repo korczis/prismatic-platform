@@ -47,6 +47,7 @@ defmodule PrismaticDd.Scheduler do
     parliament: 24,
     senate: 24,
     local_gov: 168,
+    isds: 168,
     pep: 24,
     top_firms: 24,
     ares_sweep: 24,

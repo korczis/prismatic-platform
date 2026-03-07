@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # Elixir 1.18 Performance Baseline Measurement Script
 # This script establishes performance baselines for Elixir 1.18 deployment
 #

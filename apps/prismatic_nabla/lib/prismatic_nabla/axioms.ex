@@ -367,7 +367,6 @@ defmodule PrismaticNabla.Axioms do
   defp extract_signals(_), do: []
 
   defp contradictions_preserved?(context) when is_map(context) do
-    _contradictions = Map.get(context, :contradictions, [])
     resolution_method = Map.get(context, :contradiction_resolution, :preserve)
 
     # Must preserve contradictions, not average them

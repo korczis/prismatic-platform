@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 #
 # Post-bash verification hook for Prismatic Plugin
 # Called after Bash tool use

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # scripts/ci/nmnd-compliance-gate.sh
 # NMND Doctrine Compliance Gate for CI/CD Deployment Pipeline
 #

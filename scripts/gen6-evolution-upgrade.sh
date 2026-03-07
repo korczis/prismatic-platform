@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Generation 6 Evolution Upgrade Script
 # ARCHER SUPREME Mission: Upgrade all 369 agents to Generation 6
 # Authority: SUPREME | Doctrine: NO MERCY, NO DOUBTS

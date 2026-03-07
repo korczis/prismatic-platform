@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # PRISMATIC PLATFORM - AUTOMATIC PROJECT INSTRUCTIONS DEPLOYMENT
 # Version: 1.0.0

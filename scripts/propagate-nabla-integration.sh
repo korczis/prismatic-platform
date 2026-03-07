@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Nabla Infinity Integration Propagation Script
 # Adds nabla_integration blocks to AIAD agents
 # Version: 1.0.0

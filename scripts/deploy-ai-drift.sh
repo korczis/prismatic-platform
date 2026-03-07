@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # AI Drift Production Deployment Script
 # ARCHER SUPREME CERTIFIED: Production-Ready

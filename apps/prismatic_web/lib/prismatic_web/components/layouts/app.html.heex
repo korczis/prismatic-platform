@@ -93,31 +93,13 @@
         <SC.sidebar_sublink href="/hub/academy/cases" page_atoms={[:academy_cases]}>Cases</SC.sidebar_sublink>
       </SC.sidebar_dropdown>
 
-      <SC.sidebar_dropdown
-        title="Crisis Training"
+      <SC.sidebar_link
+        href="/hub/archer-supreme/crisis-management"
         icon="hero-exclamation-triangle"
-        id="sidebar-crisis-submenu"
-        href_prefixes={["/crisis"]}
-        page_atoms={[:crisis_simulation, :crisis_negotiation, :crisis_emergency]}
+        page_atoms={[:crisis_management]}
       >
-        <SC.sidebar_sublink
-          href="/hub/crisis/simulation-lab"
-          page_atoms={[:crisis_simulation]}
-          icon="hero-shield-exclamation"
-        >
-          Simulation Lab
-        </SC.sidebar_sublink>
-        <SC.sidebar_sublink
-          href="/hub/crisis/negotiation-trainer"
-          page_atoms={[:crisis_negotiation]}
-          icon="hero-chat-bubble-left-right"
-        >
-          Negotiation Trainer
-        </SC.sidebar_sublink>
-        <SC.sidebar_sublink href="/hub/crisis/emergency-response" page_atoms={[:crisis_emergency]} icon="hero-truck">
-          Emergency Response
-        </SC.sidebar_sublink>
-      </SC.sidebar_dropdown>
+        Crisis Management
+      </SC.sidebar_link>
 
       <SC.sidebar_link href="/labs" icon="hero-beaker" page_atoms={[:labs]}>
         Labs
@@ -139,7 +121,7 @@
         href_prefixes={["/hub/perimeter"]}
         page_atoms={[:perimeter, :perimeter_assets, :perimeter_compliance, :perimeter_easm]}
       >
-        <SC.sidebar_sublink href="/hub/perimeter" page_atoms={[:perimeter]}>Dashboard</SC.sidebar_sublink>
+        <SC.sidebar_sublink href="/hub/perimeter/assets" page_atoms={[:perimeter_assets]}>Dashboard</SC.sidebar_sublink>
         <SC.sidebar_sublink href="/hub/perimeter/assets" page_atoms={[:perimeter_assets]}>Assets</SC.sidebar_sublink>
         <SC.sidebar_sublink href="/hub/perimeter/compliance" page_atoms={[:perimeter_compliance]}>
           Compliance

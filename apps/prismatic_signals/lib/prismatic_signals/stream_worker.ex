@@ -250,9 +250,6 @@ defmodule PrismaticSignals.StreamWorker do
   end
 
   defp analyze_signals(channel_signals, config) do
-    _weak_signals = []
-    _turbulence_components = %{}
-
     # Process each channel
     {all_weak_signals, all_turbulence} =
       Enum.reduce(channel_signals, {[], %{}}, fn {channel_id, signal}, {acc_signals, acc_turb} ->

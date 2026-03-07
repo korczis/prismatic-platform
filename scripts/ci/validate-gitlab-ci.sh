@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # scripts/ci/validate-gitlab-ci.sh
 # GitLab CI configuration validation script
 # Usage: ./scripts/ci/validate-gitlab-ci.sh

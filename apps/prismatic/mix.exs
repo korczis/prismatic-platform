@@ -76,6 +76,9 @@ defmodule Prismatic.MixProject do
       # Due diligence bulk processing (mix dd.seed.* tasks)
       {:prismatic_dd, in_umbrella: true},
 
+      # Power graph analysis (for crisis intelligence integration)
+      {:prismatic_power_graph, in_umbrella: true},
+
       # Sparkline app (umbrella app - Phase 1 scaffolding)
       # NOTE: This is temporary scaffolding. The actual code will be moved in Phase 2
       {:sparkline, in_umbrella: true},

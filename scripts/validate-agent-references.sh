@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Agent Reference Validation Script
 # Purpose: Validate all agent references in the codebase

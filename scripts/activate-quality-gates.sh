@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 #
 # ALPHA SQUAD - Quality Gates CI/CD Activation Script
 # Comprehensive setup for pre-commit hooks and CI/CD integration

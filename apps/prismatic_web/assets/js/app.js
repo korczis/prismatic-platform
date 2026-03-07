@@ -48,13 +48,15 @@ import { CopyToClipboard, OsintFormValidator, OsintKeyboardShortcuts, OsintFavor
 import PowerGraphCytoscape from './hooks/power-graph-cytoscape';
 // Term Analytics Chart.js hooks
 import { TermAnalyticsChart, InterconnectionsNetwork, SocialSharing } from './term_analytics_hooks';
+// Glossary hover LiveView hook
+import GlossaryHover from './hooks/glossary_hover_hook';
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute('content');
 
 const liveSocket = new LiveSocket('/live', Socket, {
   longPollFallbackMs: 2500,
   params: { _csrf_token: csrfToken },
-  hooks: { ...Hooks, ...LearnHooks, RiskGauge, CounterAnimation, CopyToClipboard, OsintFormValidator, OsintKeyboardShortcuts, OsintFavorites, JsonResultViewer, PowerGraphCytoscape, TermAnalyticsChart, InterconnectionsNetwork, SocialSharing },
+  hooks: { ...Hooks, ...LearnHooks, RiskGauge, CounterAnimation, CopyToClipboard, OsintFormValidator, OsintKeyboardShortcuts, OsintFavorites, JsonResultViewer, PowerGraphCytoscape, TermAnalyticsChart, InterconnectionsNetwork, SocialSharing, GlossaryHover },
   timeout: 30000, // Increase push event timeout to 30 seconds for VET modal loading
 });
 

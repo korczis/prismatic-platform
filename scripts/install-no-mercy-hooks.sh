@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # ARCHER SUPREME NO MERCY MODE: Git hooks installation
 # Installs the revolutionary pre-commit enforcement system

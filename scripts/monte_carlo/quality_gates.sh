@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Monte Carlo Quality Gates Script
 # Version: 1.0.0
 # Date: 2025-12-18

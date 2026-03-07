@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # CER Post-Deployment Hook
 # Automatically runs validation after deployment

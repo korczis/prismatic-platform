@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 #
 # Session save hook for Prismatic Plugin
 # Called on SessionEnd event

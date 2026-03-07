@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 #
 # Session Context Compression Script
 # Compresses old session context files while preserving searchability and restoration capability

@@ -60,7 +60,6 @@ defmodule Prismatic.LLM.Adapters.OllamaAdapter do
   require Logger
 
   # Ollama API configuration
-  @default_base_url "http://localhost:11434"
   @default_model "llama3:latest"
   @default_timeout 120_000
 
@@ -113,7 +112,9 @@ defmodule Prismatic.LLM.Adapters.OllamaAdapter do
   # Private functions
 
   defp get_base_url do
-    url = Application.get_env(:prismatic, __MODULE__, [])[:base_url] || @default_base_url
+    url = Application.get_env(:prismatic, __MODULE__, [])[:base_url] ||
+          System.get_env("OLLAMA_BASE_URL") ||
+          "http://localhost:11434"
     {:ok, url}
   end
 

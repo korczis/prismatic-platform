@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
 # GITLAB ENFORCEMENT SETUP v1.0
 # Automatic GitLab issue tracking enforcement

@@ -323,6 +323,7 @@ defmodule PrismaticWeb.Router do
       # Consolidated from /hub/glossary (legacy stub) to public access with main navbar
       live "/glossary", GlossaryLive, :index
       live "/glossary/:slug", GlossaryTermLive, :show
+      live "/glossary-demo", GlossaryDemoLive, :index
 
       # ARCHER SUPREME FIX: Navigation Route Redirects - NMND + NWB Doctrine
       # Redirects public navigation targets to authenticated hub routes
@@ -559,7 +560,6 @@ defmodule PrismaticWeb.Router do
 
       # External Attack Surface Management (EASM) Dashboard - Enterprise security monitoring
       # Competes with BitSight, Black Kite, SecurityScorecard
-      live "/perimeter", Perimeter.DashboardLive, :index
       live "/perimeter/assets", Perimeter.AssetsLive, :index
       live "/perimeter/assets/:asset_id", Perimeter.AssetDetailLive, :show
       live "/perimeter/rating/:domain", Perimeter.SecurityRatingLive, :show
@@ -585,6 +585,10 @@ defmodule PrismaticWeb.Router do
 
       # Intelligence Fusion MVP - Unified OSINT → DD → Academy workflow orchestration
       live "/intelligence/fusion", Intelligence.FusionLive, :index
+
+      # Intelligence Investigation Dashboard - Investigation case management
+      live "/intelligence/investigation", Intelligence.InvestigationLive
+      live "/intelligence/investigation/:case_id", Intelligence.InvestigationLive
 
       # Investigation Pipeline - Due Diligence AIAD Pipeline (ARCHER SUPREME)
       live "/investigation-pipeline", InvestigationPipelineLive, :index
@@ -1166,6 +1170,7 @@ defmodule PrismaticWeb.Router do
       live "/academy/cases/:slug", Academy.CaseLive, :show
       live "/academy/cases/:slug/lab", Academy.LabLive, :lab
       live "/academy/learn/:type/:slug", Academy.LearnLive, :show
+      live "/academy/hover-demo", AcademyHoverDemoLive, :index
 
       # Power Graph - Knowledge Intelligence Graph (OSINT + KuzuDB)
       live "/power-graph", PowerGraph.KnowledgeGraphLive, :index
@@ -1177,10 +1182,8 @@ defmodule PrismaticWeb.Router do
       # Transcendence Center - Gen 20+ Evolution Dashboard
       live "/transcendence", TranscendenceLive, :index
 
-      # Crisis Simulation Training Labs
-      live "/crisis/simulation-lab", Crisis.SimulationLabLive, :index
-      live "/crisis/negotiation-trainer", Crisis.NegotiationTrainerLive, :index
-      live "/crisis/emergency-response", Crisis.EmergencyResponseLive, :index
+      # OSINT-to-Crisis Intelligence Pipeline
+      live "/crisis/intelligence", CrisisIntelligenceLive, :index
 
       # Glossary - Platform terminology browser
       live "/glossary", GlossaryLive, :index
@@ -1373,6 +1376,10 @@ defmodule PrismaticWeb.Router do
       live "/autocrawler", AutoCrawlerDashboardLive, :index
       live "/autocrawler/runs", AutoCrawlerDashboardLive, :runs
       live "/autocrawler/evidence", AutoCrawlerDashboardLive, :evidence
+
+      # =====================================================================
+      # Perimeter EASM Dashboard - NMND Compliance Fix - Redirect to Assets
+      # =====================================================================
     end
 
     # end of live_session :hub
@@ -1645,6 +1652,11 @@ defmodule PrismaticWeb.Router do
     get "/glossary/domain/:domain", GlossaryController, :by_domain
     get "/glossary/:slug", GlossaryController, :show
     get "/glossary/:slug/related", GlossaryController, :related
+
+    # Glossary Hover API - Optimized for hover cards (NEW)
+    get "/glossary/hover/:slug", GlossaryHoverController, :show
+    post "/glossary/hover/bulk", GlossaryHoverController, :bulk
+    get "/glossary/hover-health", GlossaryHoverController, :health
     get "/metrics", ApiController, :metrics
 
     # Session API - Guest user management

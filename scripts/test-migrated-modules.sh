@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Test coverage script for recently migrated architectural modules
 # Run from platform root directory

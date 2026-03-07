@@ -42,6 +42,39 @@ defmodule Prismatic.Adapters do
   end
 
   @doc """
+  Returns the list of adapters optimized for dashboard display.
+  Uses caching for better performance.
+  """
+  @spec list_adapters_for_dashboard() :: [map()]
+  def list_adapters_for_dashboard do
+    case Process.whereis(Prismatic.Adapters.DashboardCache) do
+      nil ->
+        # Cache not available, fall back to transforming direct query
+        Repo.all(Adapter)
+        |> Enum.map(fn adapter ->
+          %{
+            id: adapter.id,
+            name: adapter.name,
+            type: adapter.type,
+            healthy: adapter.healthy,
+            operations: adapter.operations_per_second,
+            latency: adapter.average_latency_ms,
+            status: adapter.status,
+            description: adapter.description,
+            total_operations: adapter.total_operations,
+            error_count: adapter.error_count,
+            last_health_check: adapter.last_health_check
+          }
+        end)
+        |> Enum.sort_by(& &1.name)
+
+      _pid ->
+        # Use cached version
+        Prismatic.Adapters.DashboardCache.get_adapter_list()
+    end
+  end
+
+  @doc """
   Returns the list of active adapters.
   """
   @spec list_active_adapters() :: [Adapter.t()]
@@ -107,9 +140,18 @@ defmodule Prismatic.Adapters do
   """
   @spec create_adapter(adapter_attrs()) :: {:ok, Adapter.t()} | {:error, changeset()}
   def create_adapter(attrs \\ %{}) do
-    %Adapter{}
-    |> Adapter.changeset(attrs)
-    |> Repo.insert()
+    result =
+      %Adapter{}
+      |> Adapter.changeset(attrs)
+      |> Repo.insert()
+
+    # Invalidate dashboard cache on successful create
+    case result do
+      {:ok, _adapter} -> invalidate_dashboard_cache()
+      {:error, _} -> :ok
+    end
+
+    result
   end
 
   @doc """
@@ -126,9 +168,18 @@ defmodule Prismatic.Adapters do
   """
   @spec update_adapter(Adapter.t(), adapter_attrs()) :: {:ok, Adapter.t()} | {:error, changeset()}
   def update_adapter(%Adapter{} = adapter, attrs) do
-    adapter
-    |> Adapter.changeset(attrs)
-    |> Repo.update()
+    result =
+      adapter
+      |> Adapter.changeset(attrs)
+      |> Repo.update()
+
+    # Invalidate dashboard cache on successful update
+    case result do
+      {:ok, _adapter} -> invalidate_dashboard_cache()
+      {:error, _} -> :ok
+    end
+
+    result
   end
 
   @doc """
@@ -144,9 +195,18 @@ defmodule Prismatic.Adapters do
           {:ok, Adapter.t()} | {:error, changeset()}
   @spec update_adapter_health(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_adapter_health(%Adapter{} = adapter, attrs) do
-    adapter
-    |> Adapter.health_changeset(attrs)
-    |> Repo.update()
+    result =
+      adapter
+      |> Adapter.health_changeset(attrs)
+      |> Repo.update()
+
+    # Invalidate dashboard cache on successful health update
+    case result do
+      {:ok, _adapter} -> invalidate_dashboard_cache()
+      {:error, _} -> :ok
+    end
+
+    result
   end
 
   @doc """
@@ -181,7 +241,15 @@ defmodule Prismatic.Adapters do
   """
   @spec delete_adapter(Adapter.t()) :: {:ok, Adapter.t()} | {:error, changeset()}
   def delete_adapter(%Adapter{} = adapter) do
-    Repo.delete(adapter)
+    result = Repo.delete(adapter)
+
+    # Invalidate dashboard cache on successful delete
+    case result do
+      {:ok, _adapter} -> invalidate_dashboard_cache()
+      {:error, _} -> :ok
+    end
+
+    result
   end
 
   @doc """
@@ -288,20 +356,77 @@ defmodule Prismatic.Adapters do
 
   @doc """
   Returns adapter statistics for dashboard display.
+  OPTIMIZED: Single query with aggregations instead of 6 separate queries.
+  Uses caching layer for sub-second response times.
   """
   @spec get_dashboard_stats() :: dashboard_stats()
   def get_dashboard_stats do
-    adapters = list_adapters()
-    healthy_adapters = Enum.filter(adapters, & &1.healthy)
+    case Process.whereis(Prismatic.Adapters.DashboardCache) do
+      nil ->
+        # Cache not available, fall back to direct query
+        get_dashboard_stats_uncached()
+
+      _pid ->
+        # Use cached version
+        Prismatic.Adapters.DashboardCache.get_dashboard_stats()
+    end
+  end
+
+  @doc """
+  Returns adapter statistics WITHOUT caching.
+  Used internally by the caching layer.
+  """
+  @spec get_dashboard_stats_uncached() :: dashboard_stats()
+  def get_dashboard_stats_uncached do
+    # Single query to get all aggregated statistics
+    stats_query =
+      from(a in Adapter,
+        select: %{
+          total_adapters: count(a.id),
+          healthy_adapters: filter(count(a.id), a.healthy == true),
+          total_operations: sum(a.total_operations),
+          current_ops_per_second: sum(a.operations_per_second),
+          avg_latency: filter(avg(a.average_latency_ms), a.healthy == true),
+          total_error_count: sum(a.error_count)
+        }
+      )
+
+    aggregated_stats = Repo.one(stats_query)
+
+    # Separate query for top performers (limited records, highly optimized by index)
+    top_performers_list =
+      from(a in Adapter,
+        where: a.healthy == true,
+        order_by: [desc: a.operations_per_second],
+        limit: 4,
+        select: a
+      )
+      |> Repo.all()
 
     %{
-      total_adapters: length(adapters),
-      healthy_adapters: length(healthy_adapters),
-      total_operations: total_operations(),
-      current_ops_per_second: current_operations_per_second(),
-      average_latency: average_latency(),
-      top_performers: top_performers(),
-      error_count: Enum.sum(Enum.map(adapters, & &1.error_count))
+      total_adapters: aggregated_stats.total_adapters || 0,
+      healthy_adapters: aggregated_stats.healthy_adapters || 0,
+      total_operations:
+        case aggregated_stats.total_operations do
+          %Decimal{} = total -> total |> Decimal.round(0) |> Decimal.to_integer()
+          nil -> 0
+          total when is_integer(total) -> total
+        end,
+      current_ops_per_second:
+        case aggregated_stats.current_ops_per_second do
+          %Decimal{} = total -> total |> Decimal.round(0) |> Decimal.to_integer()
+          nil -> 0
+          total when is_integer(total) -> total
+        end,
+      average_latency:
+        case aggregated_stats.avg_latency do
+          %Decimal{} = avg -> avg |> Decimal.round(2) |> Decimal.to_float() |> round()
+          nil -> 0
+          avg when is_float(avg) -> round(avg)
+          avg when is_integer(avg) -> avg
+        end,
+      top_performers: top_performers_list,
+      error_count: aggregated_stats.total_error_count || 0
     }
   end
 
@@ -424,6 +549,18 @@ defmodule Prismatic.Adapters do
       "kuzudb" -> :rand.uniform() > 0.15
       # 70% healthy
       _ -> :rand.uniform() > 0.3
+    end
+  end
+
+  # Private helper to invalidate dashboard cache
+  defp invalidate_dashboard_cache do
+    case Process.whereis(Prismatic.Adapters.DashboardCache) do
+      nil ->
+        # Cache not running, skip invalidation
+        :ok
+
+      _pid ->
+        Prismatic.Adapters.DashboardCache.invalidate_adapter_cache()
     end
   end
 end

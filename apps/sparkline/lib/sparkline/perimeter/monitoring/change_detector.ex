@@ -158,8 +158,8 @@ defmodule Sparkline.Perimeter.Monitoring.ChangeDetector do
       )
 
     Enum.reduce(common_keys, [], fn key, acc ->
-      prev = prev_map[key]
-      curr = curr_map[key]
+      prev = Map.get(prev_map, key)
+      curr = Map.get(curr_map, key)
 
       if asset_modified?(prev, curr) do
         [
@@ -193,7 +193,7 @@ defmodule Sparkline.Perimeter.Monitoring.ChangeDetector do
 
   defp map_assets(keys, assets) do
     asset_map = Map.new(assets, fn a -> {asset_key(a), a} end)
-    Enum.map(keys, fn key -> asset_map[key] end) |> Enum.filter(&(&1 != nil))
+    Enum.map(keys, fn key -> Map.get(asset_map, key) end) |> Enum.filter(&(&1 != nil))
   end
 
   # Private Functions - Vulnerability Analysis

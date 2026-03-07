@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 #
 # GitLab Stub Issue Creation Script
 # Reads approved categories from YAML and creates GitLab issues

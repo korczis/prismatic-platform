@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # scripts/ci/migration-safety-check.sh
 # NMND Migration Safety Validation for CI/CD Deployment Pipeline
 #

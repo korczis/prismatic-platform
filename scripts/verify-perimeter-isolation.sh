@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Perimeter Product Isolation Verification Script
 # Purpose: Verify that Perimeter runs in complete isolation with correct OpenAPI spec
 # Author: ARCHER SUPREME

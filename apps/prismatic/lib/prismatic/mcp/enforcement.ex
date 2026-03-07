@@ -70,7 +70,6 @@ defmodule Prismatic.MCP.Enforcement do
 
   require Logger
 
-  @mcp_base_url "http://localhost:4000/api/mcp"
   @mcp_health_timeout 5_000
   @pubsub_topics %{
     agents: "mcp:agents",
@@ -151,7 +150,7 @@ defmodule Prismatic.MCP.Enforcement do
   """
   @spec check_mcp_health!() :: :ok | {:error, :mcp_unavailable}
   def check_mcp_health! do
-    health_url = "#{@mcp_base_url}/health"
+    health_url = "#{get_mcp_base_url()}/health"
 
     case Finch.build(:get, health_url)
          |> Finch.request(Prismatic.Finch, receive_timeout: @mcp_health_timeout) do
@@ -207,7 +206,7 @@ defmodule Prismatic.MCP.Enforcement do
       dry_run: false
     }
 
-    exec_url = "#{@mcp_base_url}/exec"
+    exec_url = "#{get_mcp_base_url()}/exec"
 
     case Finch.build(
            :post,
@@ -438,6 +437,13 @@ defmodule Prismatic.MCP.Enforcement do
   end
 
   # Private Functions
+
+  @spec get_mcp_base_url() :: String.t()
+  defp get_mcp_base_url do
+    Application.get_env(:prismatic, :mcp_base_url) ||
+      System.get_env("MCP_BASE_URL") ||
+      "http://localhost:4000/api/mcp"
+  end
 
   defp generate_deployment_id(agent_name) do
     timestamp = System.system_time(:microsecond)

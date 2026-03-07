@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # MVP Readiness - Detailed Test Coverage Analysis
 # Focuses on critical paths: Mycelium, Billing, Cache, PVM
 

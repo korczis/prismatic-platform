@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # Verify all required services are running for Prismatic Platform
 
 set -Eeuo pipefail

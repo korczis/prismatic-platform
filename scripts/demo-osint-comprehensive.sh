@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Prismatic Platform - Comprehensive OSINT Demonstration
 # Version: 8.0.0 | Date: 2026-02-25
 # Demonstrates 127 self-registering OSINT tools with real-time execution

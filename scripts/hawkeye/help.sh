@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # HAWKEYE Help Script
 # Purpose: Display usage information for all Hawkeye scripts

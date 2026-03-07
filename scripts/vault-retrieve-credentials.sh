@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # TACTICAL COMMAND: Vault Credentials Retrieval
 # Mission: Securely retrieve and store Vault credentials
 # Classification: TOP SECRET - Handle with extreme care

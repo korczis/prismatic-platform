@@ -1,0 +1,247 @@
+#!/bin/bash
+set -euo pipefail
+# ===============================================================================
+# SUPREME COMMAND SECURITY ENFORCEMENT - SKIP_QUALITY_GATES PROHIBITION
+# ===============================================================================
+#
+# This hook BLOCKS all quality gate bypass attempts with ZERO TOLERANCE.
+#
+# BANNED ENVIRONMENT VARIABLES (ALL PROHIBITED):
+#   - SKIP_QUALITY_GATES
+#   - SKIP_PRE_COMMIT
+#   - SKIP_QUALITY
+#   - SKIP_SIX_SIGMA
+#   - NO_VERIFY
+#   - ALLOW_QUALITY_BYPASS
+#   - BYPASS_QUALITY
+#   - SKIP_HOOKS
+#   - SKIP_ALL_CHECKS
+#
+# Classification: CRITICAL SECURITY
+# Doctrine: NO MERCY, NO DOUBTS
+# Authority: SUPREME COMMAND
+#
+# Version: 1.0.0
+# ===============================================================================
+
+set -Eeuo pipefail
+
+# -------------------------------------------------------------------------------
+# Configuration
+# -------------------------------------------------------------------------------
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+AUDIT_FILE="$PROJECT_ROOT/.aiad/audit/skip_quality_gates_violations.jsonl"
+
+# Colors
+RED='\033[0;31m'
+YELLOW='\033[1;33m'
+GREEN='\033[0;32m'
+CYAN='\033[0;36m'
+NC='\033[0m'
+BOLD='\033[1m'
+
+# Banned environment variables
+BANNED_VARS=(
+  "SKIP_QUALITY_GATES"
+  "SKIP_PRE_COMMIT"
+  "SKIP_QUALITY"
+  "SKIP_SIX_SIGMA"
+  "NO_VERIFY"
+  "ALLOW_QUALITY_BYPASS"
+  "BYPASS_QUALITY"
+  "SKIP_HOOKS"
+  "SKIP_ALL_CHECKS"
+  "NO_QUALITY_CHECK"
+  "DISABLE_QUALITY_GATES"
+  "SKIP_CREDO"
+  "SKIP_DIALYZER"
+  "SKIP_TESTS"
+)
+
+# Banned values (case-insensitive)
+BANNED_VALUES=("1" "true" "yes" "on" "enabled")
+
+# -------------------------------------------------------------------------------
+# Functions
+# -------------------------------------------------------------------------------
+
+log_violation() {
+  local violations="$1"
+  local timestamp
+  timestamp=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+
+  # Ensure audit directory exists
+  mkdir -p "$(dirname "$AUDIT_FILE")"
+
+  # Create audit entry
+  local entry
+  entry=$(cat <<EOF
+{"timestamp":"$timestamp","event_type":"pre_commit_bypass_attempt","violations":$violations,"user":"${USER:-unknown}","hostname":"$(hostname)","git_branch":"$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo 'unknown')","enforcement_action":"blocked"}
+EOF
+)
+
+  # Append to audit file
+  echo "$entry" >> "$AUDIT_FILE"
+}
+
+check_bypass_attempts() {
+  local violations=""
+  local first=true
+
+  for var in "${BANNED_VARS[@]}"; do
+    local value="${!var:-}"
+
+    if [[ -n "$value" ]]; then
+      # Check if value is a banned value
+      local value_lower
+      value_lower=$(echo "$value" | tr '[:upper:]' '[:lower:]')
+
+      for banned in "${BANNED_VALUES[@]}"; do
+        if [[ "$value_lower" == "$banned" ]]; then
+          if $first; then
+            violations="\"$var\":\"$value\""
+            first=false
+          else
+            violations="$violations,\"$var\":\"$value\""
+          fi
+          break
+        fi
+      done
+    fi
+  done
+
+  echo "{$violations}"
+}
+
+display_violation_message() {
+  local violations="$1"
+
+  echo ""
+  echo -e "${RED}${BOLD}===============================================================================${NC}"
+  echo -e "${RED}${BOLD}   SUPREME COMMAND SECURITY VIOLATION DETECTED${NC}"
+  echo -e "${RED}${BOLD}===============================================================================${NC}"
+  echo ""
+  echo -e "${RED}   SKIP_QUALITY_GATES BYPASS ATTEMPT ${BOLD}BLOCKED${NC}"
+  echo ""
+  echo -e "${YELLOW}   Detected banned environment variables:${NC}"
+  echo -e "${YELLOW}   $violations${NC}"
+  echo ""
+  echo -e "${CYAN}   Under the NO MERCY, NO DOUBTS doctrine, quality gate bypasses${NC}"
+  echo -e "${CYAN}   are ABSOLUTELY PROHIBITED. No exceptions. No mercy.${NC}"
+  echo ""
+  echo -e "${GREEN}   Resolution:${NC}"
+  echo "   1. Unset all banned environment variables:"
+  echo "      unset SKIP_QUALITY_GATES SKIP_PRE_COMMIT SKIP_QUALITY"
+  echo ""
+  echo "   2. Run quality gates properly:"
+  echo "      mix quality.gates"
+  echo ""
+  echo "   3. Fix any quality issues, then commit again"
+  echo ""
+  echo -e "${RED}   This violation has been logged to the audit trail.${NC}"
+  echo ""
+  echo -e "${RED}${BOLD}===============================================================================${NC}"
+  echo ""
+}
+
+# -------------------------------------------------------------------------------
+# Main Enforcement
+# -------------------------------------------------------------------------------
+
+# Check for bypass attempts
+violations=$(check_bypass_attempts)
+
+if [[ "$violations" != "{}" ]]; then
+  # Log violation
+  log_violation "$violations"
+
+  # Display message
+  display_violation_message "$violations"
+
+  # EXIT WITH ERROR - BLOCK COMMIT
+  exit 1
+fi
+
+# No bypass detected - proceed to quality checks
+echo -e "${GREEN}[SUPREME COMMAND]${NC} No bypass attempts detected. Proceeding with quality checks."
+
+# -------------------------------------------------------------------------------
+# Continue with Unified Pre-Commit
+# -------------------------------------------------------------------------------
+
+cd "$PROJECT_ROOT"
+
+# Colors
+DIM='\033[2m'
+
+echo ""
+echo -e "${BOLD}${CYAN}+===============================================================+${NC}"
+echo -e "${BOLD}${CYAN}|${NC}  ${BOLD}PRE-COMMIT${NC}  ${DIM}Quality Enforcement (NO BYPASS MODE)${NC}          ${BOLD}${CYAN}|${NC}"
+echo -e "${BOLD}${CYAN}+===============================================================+${NC}"
+echo ""
+
+START_TIME=$(date +%s)
+FAILED=0
+
+run_check() {
+  local name="$1"
+  shift
+  local cmd=("$@")
+
+  echo -ne "  ${CYAN}o${NC} ${name}..."
+
+  local check_start output exit_code=0
+  check_start=$(date +%s)
+
+  output=$("${cmd[@]}" 2>&1) || exit_code=$?
+
+  local check_end elapsed
+  check_end=$(date +%s)
+  elapsed=$((check_end - check_start))
+
+  if [[ $exit_code -eq 0 ]]; then
+    echo -e "\r  ${GREEN}[OK]${NC} ${name} ${DIM}(${elapsed}s)${NC}"
+  else
+    echo -e "\r  ${RED}[FAIL]${NC} ${name} ${DIM}(${elapsed}s)${NC}"
+    echo -e "${DIM}"
+    echo "$output" | head -10 | sed 's/^/      /'
+    echo -e "${NC}"
+    FAILED=1
+  fi
+}
+
+# 1. Format check (fast)
+run_check "Code formatting" mix format --check-formatted
+
+# 2. Compilation (zero warnings)
+run_check "Compilation" mix compile --warnings-as-errors --force 2>&1
+
+# 3. Credo (strict)
+run_check "Credo analysis" mix credo --strict 2>&1
+
+# -------------------------------------------------------------------------------
+# Summary
+# -------------------------------------------------------------------------------
+
+END_TIME=$(date +%s)
+TOTAL_TIME=$((END_TIME - START_TIME))
+
+echo ""
+echo -e "${BOLD}---------------------------------------------------------------${NC}"
+
+if [[ $FAILED -eq 0 ]]; then
+  echo -e "  ${GREEN}${BOLD}[OK] PRE-COMMIT PASSED${NC}  ${DIM}(${TOTAL_TIME}s)${NC}"
+  echo -e "${BOLD}---------------------------------------------------------------${NC}"
+  echo ""
+  exit 0
+else
+  echo -e "  ${RED}${BOLD}[FAIL] PRE-COMMIT FAILED${NC}  ${DIM}(${TOTAL_TIME}s)${NC}"
+  echo ""
+  echo -e "  ${DIM}Fix issues before committing.${NC}"
+  echo -e "  ${RED}${BOLD}NO BYPASS FLAGS AVAILABLE - THIS IS NO MERCY MODE${NC}"
+  echo -e "${BOLD}---------------------------------------------------------------${NC}"
+  echo ""
+  exit 1
+fi

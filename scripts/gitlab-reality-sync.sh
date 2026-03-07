@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # gitlab-reality-sync.sh - Automated GitLab-Reality Synchronization
 #
 # ARCHER SUPREME GitLab Sync Tool

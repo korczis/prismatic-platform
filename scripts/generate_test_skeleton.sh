@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # generate_test_skeleton.sh - Generate test skeleton for a given module file
 # Usage: ./scripts/generate_test_skeleton.sh <module_file>
 

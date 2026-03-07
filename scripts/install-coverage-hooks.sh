@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # ARCHER SUPREME - Coverage Enforcement Pre-commit Hook Installation
 # Real implementation with zero simulation

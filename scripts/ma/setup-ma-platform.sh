@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # M&A Platform Setup Script
 # ECHO SQUAD DEPLOYMENT - 2025-12-13
 

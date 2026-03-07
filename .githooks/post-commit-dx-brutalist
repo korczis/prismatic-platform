@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # DX BRUTALIST POST-COMMIT ANALYSIS
 # Authority: REALITY ENFORCEMENT

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # Start Prismatic Platform Node 1 with distributed clustering support
 #
 # Usage: ./scripts/start-node1.sh

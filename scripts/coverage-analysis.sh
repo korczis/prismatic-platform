@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # Comprehensive Test Coverage Analysis for MVP Readiness
 # Target: 90%+ coverage on critical paths (mycelium, billing, cache)
 

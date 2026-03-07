@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # ChatGPT Preparation Script
 # Packs sources and prepares context for ChatGPT consultation
 

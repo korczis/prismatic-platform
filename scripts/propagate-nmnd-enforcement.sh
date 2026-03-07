@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # AIAD Auto-Evolution: NM/ND v2.0.0 Enforcement Propagation Script
 # Generated: 2025-12-23
 # Purpose: Add NO MERCY, NO DOUBTS enforcement block to all AIAD agents

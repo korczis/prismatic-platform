@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # TACTICAL COMMAND: HashiCorp Vault Deployment Script
 # Mission: Deploy Vault to Fly.io with complete initialization
 # Classification: SECRET - Handle with care

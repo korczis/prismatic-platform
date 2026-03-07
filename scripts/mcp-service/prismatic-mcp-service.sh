@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Prismatic MCP Service Manager
 # macOS LaunchAgent service control for MCP coordination server
 #

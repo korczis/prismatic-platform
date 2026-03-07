@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Optimize Zola Build Process
 # Task #32: Performance Optimization Sprint - Zola Memory Optimization

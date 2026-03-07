@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Pre-push Platform Validation Hook
 # Ensures platform state consistency before push

@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 set -Eeuo pipefail
 
 # Update GitLab Issues #168-#175 with implementation status

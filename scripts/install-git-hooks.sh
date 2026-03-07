@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # =============================================================================
 # PRISMATIC PLATFORM: Git Hooks Installation System

@@ -58,7 +58,6 @@ defmodule Prismatic.Mycelium.MCPClient do
 
   require Logger
 
-  @default_base_url "http://localhost:4000"
   @default_timeout 5_000
   @default_max_retries 3
   @default_retry_delay 500
@@ -84,7 +83,9 @@ defmodule Prismatic.Mycelium.MCPClient do
   @spec base_url() :: String.t()
   def base_url do
     Application.get_env(:prismatic, __MODULE__, [])
-    |> Keyword.get(:base_url, @default_base_url)
+    |> Keyword.get(:base_url) ||
+    System.get_env("MCP_BASE_URL") ||
+    "http://localhost:4000"
   end
 
   @doc """

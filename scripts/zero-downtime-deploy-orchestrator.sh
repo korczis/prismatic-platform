@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # =============================================================================
 # PRISMATIC PLATFORM - ZERO-DOWNTIME DEPLOYMENT ORCHESTRATOR
 # =============================================================================

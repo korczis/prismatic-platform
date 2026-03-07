@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
 # Hit-and-Run Specialist: Automated Unused Function Removal
 # Generates removal commands based on compilation warnings

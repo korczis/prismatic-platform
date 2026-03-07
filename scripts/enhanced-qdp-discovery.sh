@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Enhanced QDP Discovery Script v4.0
 # Implements comprehensive quality debt tracking including typespec/dialyzer
 

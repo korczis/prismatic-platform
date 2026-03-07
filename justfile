@@ -652,8 +652,10 @@ dx:
     echo "  5) 🔧 Fix common issues (just dx-fix)"
     echo "  6) 🏥 Environment health check (just health)"
     echo "  7) 🔍 Find commands (just find <query>)"
+    echo "  8) 🤖 AIAD status (just dx-aiad)"
+    echo "  9) 📋 Mix task registry (just dx-registry)"
     echo ""
-    read -p "Enter choice (1-7): " choice
+    read -p "Enter choice (1-9): " choice
     case $choice in
         1) just dx-onboard ;;
         2) just dx-code ;;
@@ -662,8 +664,62 @@ dx:
         5) just dx-fix ;;
         6) just health ;;
         7) echo "Usage: just find <search-term>" ;;
+        8) just dx-aiad ;;
+        9) just dx-registry ;;
         *) echo "Invalid choice. Try again with just dx" ;;
     esac
+
+# AIAD ecosystem status and health
+[group('dx')]
+dx-aiad:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🤖 AIAD Ecosystem Status{{NC}}"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo ""
+    echo -e "{{BLUE}}Agents:{{NC}}"
+    AGENT_COUNT=$(find .aiad/agents -name "*.agent.md" 2>/dev/null | wc -l | tr -d ' ')
+    echo "  Count: $AGENT_COUNT agent definitions"
+    echo ""
+    echo -e "{{BLUE}}Commands:{{NC}}"
+    CMD_COUNT=$(find .aiad/commands -name "*.cmd.md" 2>/dev/null | wc -l | tr -d ' ')
+    echo "  Count: $CMD_COUNT command definitions"
+    echo ""
+    echo -e "{{BLUE}}Policies:{{NC}}"
+    POLICY_COUNT=$(find .aiad/policies -name "*.policy.md" 2>/dev/null | wc -l | tr -d ' ')
+    echo "  Count: $POLICY_COUNT policy definitions"
+    echo ""
+    echo -e "{{BLUE}}Useful Commands:{{NC}}"
+    echo "  mix aiad.status          - Detailed AIAD status"
+    echo "  mix aiad.bootstrap       - Bootstrap service control"
+    echo "  mix aiad.health          - Health monitoring"
+    echo "  mix aiad.validate        - Validate AIAD integrity"
+    echo "  mix aiad.sync            - Sync AIAD with registry"
+
+# Mix task registry browser
+[group('dx')]
+dx-registry:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}📋 Mix Task Registry{{NC}}"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo ""
+    echo -e "{{BLUE}}Namespaces:{{NC}}"
+    for ns in aiad quality security deploy bench gitlab session dx; do
+        count=$(find lib/mix/tasks apps/*/lib/mix/tasks -name "${ns}*.ex" -o -name "${ns}.*.ex" 2>/dev/null | wc -l | tr -d ' ')
+        if [ "$count" -gt "0" ]; then
+            echo "  ${ns}: ${count} tasks"
+        fi
+    done
+    echo ""
+    TOTAL=$(find lib/mix/tasks apps/*/lib/mix/tasks -name "*.ex" 2>/dev/null | wc -l | tr -d ' ')
+    echo "  Total: $TOTAL mix tasks"
+    echo ""
+    echo -e "{{BLUE}}Commands:{{NC}}"
+    echo "  mix registry                 - List all tasks"
+    echo "  mix registry --search <term> - Search tasks"
+    echo "  mix registry --health        - Documentation health"
+    echo "  mix registry --namespace aiad - Filter by namespace"
 
 # Comprehensive developer environment health check
 [group('dx')]
@@ -992,6 +1048,11 @@ find QUERY:
     echo ""
     echo -e "{{BLUE}}📜 Scripts:{{NC}}"
     find scripts -name "*{{QUERY}}*" -type f 2>/dev/null | head -5 | sed 's|^scripts/|  ./scripts/|' || echo "  No matches found"
+
+    # Search AIAD agents
+    echo ""
+    echo -e "{{BLUE}}🤖 AIAD Agents:{{NC}}"
+    find .aiad/agents -name "*{{QUERY}}*" -type f 2>/dev/null | head -5 | sed 's|.aiad/agents/||;s|.agent.md||;s/^/  /' || echo "  No matches found"
 
     # Suggest common workflows based on query
     echo ""

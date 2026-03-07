@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 set -Eeuo pipefail
 
 # Quick fix for camelCase module names in test files

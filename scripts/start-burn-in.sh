@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # Start 48-hour staging burn-in protocol
 # Usage: ./scripts/start-burn-in.sh [--environment staging]
 

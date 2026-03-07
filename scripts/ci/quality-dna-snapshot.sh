@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # scripts/ci/quality-dna-snapshot.sh
 # Quality DNA Deployment Snapshot - Captures quality state at deployment time
 #

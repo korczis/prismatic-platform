@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 #
 # IR Hierarchy Quality Gates Script
 # Validates HIR/MIR/LIR implementation before merge

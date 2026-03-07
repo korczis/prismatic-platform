@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 #
 # CI Script: Verify Lean4 Adapter Integration
 #

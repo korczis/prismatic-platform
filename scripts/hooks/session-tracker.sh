@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 #
 # Session activity tracker for Prismatic Plugin
 # Called on UserPromptSubmit event

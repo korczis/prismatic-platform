@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # LANDING PAGE MONITOR - Detect conflicts and protect integrity
 # Supreme Command: Continuous monitoring of landing page health

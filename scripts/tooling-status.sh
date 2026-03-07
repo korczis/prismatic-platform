@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Tooling Status - Quick overview of all available tooling
 # Usage: ./scripts/tooling-status.sh [category]
 

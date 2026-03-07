@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # MCP Coordinator Helper Script
 # Provides CLI commands for MCP coordination tasks
 

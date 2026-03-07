@@ -28,6 +28,8 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
   alias PrismaticCrisis.NegotiationEngine
   alias PrismaticCrisis.PsychProfiler
 
+  require Logger
+
   # FALLBACK: Used when no negotiation templates exist in DB (Crisis.list_templates)
   @negotiation_types %{
     business_contract: %{

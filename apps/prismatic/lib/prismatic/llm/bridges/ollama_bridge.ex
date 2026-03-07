@@ -45,7 +45,6 @@ defmodule Prismatic.LLM.Bridges.OllamaBridge do
 
   require Logger
 
-  @base_url "http://localhost:11434"
   @default_model "qwen2.5:7b-instruct"
   @default_temperature 0.7
   @request_timeout 120_000
@@ -484,7 +483,7 @@ defmodule Prismatic.LLM.Bridges.OllamaBridge do
   defp get_base_url do
     Application.get_env(:prismatic, __MODULE__, [])[:base_url] ||
       System.get_env("OLLAMA_BASE_URL") ||
-      @base_url
+      "http://localhost:11434"
   end
 
   defp supports_chat?(model) do

@@ -1906,26 +1906,8 @@ defmodule PrismaticWeb.DashboardLive do
   end
 
   defp load_adapter_data(socket) do
-    # Get adapter data from Ecto
-    adapters =
-      Adapters.list_adapters()
-      |> Enum.map(fn adapter ->
-        %{
-          id: adapter.id,
-          name: adapter.name,
-          type: adapter.type,
-          healthy: adapter.healthy,
-          operations: adapter.operations_per_second,
-          latency: adapter.average_latency_ms,
-          status: adapter.status,
-          description: adapter.description,
-          total_operations: adapter.total_operations,
-          error_count: adapter.error_count,
-          last_health_check: adapter.last_health_check
-        }
-      end)
-      |> Enum.sort_by(& &1.name)
-
+    # Use optimized cached adapter list for dashboard display
+    adapters = Adapters.list_adapters_for_dashboard()
     assign(socket, :adapters, adapters)
   end
 

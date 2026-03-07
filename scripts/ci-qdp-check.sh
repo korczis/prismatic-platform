@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 #
 # CI/CD QDP Validation Script
 # ABSOLUTE ENFORCEMENT: Validates QDP elimination in CI/CD pipeline

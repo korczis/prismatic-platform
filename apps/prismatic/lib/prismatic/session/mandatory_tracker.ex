@@ -219,17 +219,6 @@ defmodule Prismatic.Session.MandatoryTracker do
         "[MandatoryTracker] Session #{state.session_id} inactive for #{time_since_activity} minutes"
       )
 
-      # Add inactivity comment to GitLab issue
-      _inactivity_comment = """
-      ## ⚠️ Session Inactivity Alert
-
-      **Session ID**: `#{state.session_id}`
-      **Inactive Duration**: #{time_since_activity} minutes
-      **Last Activity**: #{DateTime.to_iso8601(state.last_activity)}
-
-      Session appears to be inactive. Monitoring continues...
-      """
-
       GitLabEnforcer.add_progress_comment(state.session_id, "Inactivity Alert", %{
         percentage: state.progress_percentage,
         status: :inactive,
@@ -250,16 +239,6 @@ defmodule Prismatic.Session.MandatoryTracker do
 
     # If not normal termination, add emergency comment
     if reason != :normal do
-      _emergency_comment = """
-      ## 🚨 Session Tracking Terminated
-
-      **Session ID**: `#{state.session_id}`
-      **Termination Reason**: #{inspect(reason)}
-      **Time**: #{DateTime.utc_now() |> DateTime.to_iso8601()}
-
-      Session tracking was terminated unexpectedly. Manual investigation may be required.
-      """
-
       GitLabEnforcer.add_progress_comment(state.session_id, "Emergency Termination", %{
         percentage: state.progress_percentage,
         status: :terminated,

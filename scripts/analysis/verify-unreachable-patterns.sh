@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # Verification script for unreachable clause pattern analysis
 # ARCHER SUPREME Pattern Warfare
 

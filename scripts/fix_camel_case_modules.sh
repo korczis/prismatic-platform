@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Script to fix camelCase module names in test files to PascalCase
 # This fixes the systematic issue with generated test files

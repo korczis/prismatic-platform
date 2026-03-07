@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # OSINT Adapter Migration Script
 # Adds register_tool configurations to OSINT adapters

@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # ARCHER SUPREME: Comprehensive Test Suite for Visitors Dashboard
 # Issues: #230 and #231 - Panel 2 & 3 Implementation with 100% Coverage

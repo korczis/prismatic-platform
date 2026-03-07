@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Prismatic Platform Performance Benchmark Suite
 # Measures performance impact of optimizations

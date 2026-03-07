@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Fast Credo analysis - only changed files vs main branch
 
 set -Eeuo pipefail

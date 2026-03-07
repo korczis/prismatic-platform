@@ -541,7 +541,8 @@ defmodule PrismaticWeb.Components.DashboardCards do
       "purple" => "rgba(147, 51, 234, 0.8)"
     }
 
-    main_color = Map.get(color_map, color, color_map["blue"])
+    default_color = "rgba(59, 130, 246, 0.8)"
+    main_color = Map.get(color_map, color, Map.get(color_map, "blue", default_color))
 
     %{
       datasets: [

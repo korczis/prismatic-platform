@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
 # MYCELIAL-HARDWIRE Mission Validation Demo
 # Version: 1.0.0 (ARCHER SUPREME Extra Mile)

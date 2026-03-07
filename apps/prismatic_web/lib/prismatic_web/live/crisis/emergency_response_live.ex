@@ -29,6 +29,8 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
   alias PrismaticCrisis.EmergencyEngine
   alias PrismaticCrisis.ResourceManager
 
+  require Logger
+
   # FALLBACK: Static emergency types used when no DB templates are available.
   # Production loads templates from the database via Crisis.list_templates/1.
   @emergency_types %{

@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Validate Maximum Performance Optimization Deployment
 # ARCHER SUPREME Validation Protocol

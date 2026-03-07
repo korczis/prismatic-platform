@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # Elixir 1.18 Pre-Deployment Validation Script
 # This script validates the system is ready for Elixir 1.18 deployment
 #

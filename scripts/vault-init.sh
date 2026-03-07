@@ -1,4 +1,5 @@
 #!/bin/sh
+set -euo pipefail
 set -Eeuo pipefail
 
 # Vault initialization script

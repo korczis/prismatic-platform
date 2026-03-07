@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Prismatic Platform - Hot Reload File Watcher
 # Cross-platform file watching with intelligent reload
 

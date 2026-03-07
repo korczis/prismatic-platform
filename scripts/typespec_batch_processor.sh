@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Batch Typespec Addition Script
 # Systematically adds typespecs to all Elixir files in the codebase

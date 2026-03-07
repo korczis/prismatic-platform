@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 #
 # Post-write quality check hook for Prismatic Plugin
 # Called after Write/Edit tool use

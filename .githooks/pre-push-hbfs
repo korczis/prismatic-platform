@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # ============================================================================
 # HBFS PRE-PUSH HOOK v1.0
 # Harder, Better, Faster, Stronger - Push Gate Enforcement

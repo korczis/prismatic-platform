@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Prismatic Platform - Complete Capabilities Demonstration
 # Version: 8.0.0 | Date: 2026-02-25
 # Comprehensive showcase of all platform capabilities

@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 #
 # Pre-commit hook for QDP (Quality Debt Points) enforcement
 # ABSOLUTE ENFORCEMENT: Blocks ALL commits unless QDP quota met

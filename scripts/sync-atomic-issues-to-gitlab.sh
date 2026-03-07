@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # ARCHER SUPREME Atomic Issues GitLab Sync Script
 # Synchronizes all atomic gap analysis issues to GitLab with proper labels and metadata

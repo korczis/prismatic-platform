@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Prismatic Platform - Service Management Script
 # Comprehensive rock-solid service deployment and management
 

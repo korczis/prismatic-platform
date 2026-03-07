@@ -10,6 +10,7 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
   """
 
   alias Prismatic.Glossary.GlossaryIndexer
+  alias PrismaticWeb.Bulk.Operations
 
   @doc """
   Returns the list of glossary terms.
@@ -166,6 +167,110 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
   @spec get_related_terms(String.t(), keyword()) :: [map()]
   def get_related_terms(slug, _opts) do
     get_related_terms(slug)
+  end
+
+  @doc """
+  Get hover card data for a glossary term by slug.
+
+  Optimized for hover cards with minimal payload and aggressive caching.
+  Returns only fields needed for hover display: title, description, domain, complexity.
+
+  ## Examples
+
+      iex> get_hover_card_data("actor-model")
+      {:ok, %{title: "Actor Model", description: "...", domain: "architecture", complexity: "advanced"}}
+
+      iex> get_hover_card_data("nonexistent")
+      {:error, :not_found}
+  """
+  @spec get_hover_card_data(String.t()) :: {:ok, map()} | {:error, :not_found}
+  def get_hover_card_data(slug) when is_binary(slug) do
+    # Use HierarchicalCache for optimal 3-level caching performance
+    "glossary_hover"
+    |> PrismaticWeb.Cache.HierarchicalCache.get_or_compute(
+      slug,
+      # 1 hour TTL
+      3600,
+      fn ->
+        case GlossaryIndexer.get_by_slug(slug) do
+          {:ok, term} ->
+            # Extract minimal hover card data
+            result = %{
+              title: get_string(term, "title"),
+              description: get_string(term, "description"),
+              domain: get_string(term, "domain"),
+              complexity: get_string(term, "complexity"),
+              slug: get_string(term, "id")
+            }
+
+            {:ok, result}
+
+          {:error, _} ->
+            {:error, :not_found}
+        end
+      end
+    )
+    |> case do
+      {:ok, data} -> {:ok, data}
+      {:error, reason} -> {:error, reason}
+      data when is_map(data) -> {:ok, data}
+      _ -> {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Bulk get hover card data for multiple terms.
+
+  Efficiently retrieves hover card data for multiple terms at once,
+  using the new BulkOperations utility for optimal performance.
+
+  ## Examples
+
+      iex> get_bulk_hover_card_data(["actor-model", "genserver", "otp"])
+      [
+        {"actor-model", {:ok, %{title: "Actor Model", ...}}},
+        {"genserver", {:ok, %{title: "GenServer", ...}}},
+        {"otp", {:error, :not_found}}
+      ]
+  """
+  @spec get_bulk_hover_card_data([String.t()]) :: [{String.t(), {:ok, map()} | {:error, :not_found}}]
+  def get_bulk_hover_card_data(slugs) when is_list(slugs) do
+    # Use the new BulkOperations utility
+    slugs
+    |> Operations.process_concurrent(
+      fn slug -> {slug, get_hover_card_data(slug)} end,
+      max_concurrency: 10,
+      timeout: 5_000
+    )
+    |> Enum.map(fn
+      {:ok, result} -> result
+      {:error, _} -> {nil, {:error, :processing_failed}}
+    end)
+    |> Enum.reject(fn {slug, _} -> is_nil(slug) end)
+  end
+
+  @doc """
+  Preload hover card data into cache.
+
+  Proactively loads hover card data for commonly accessed terms
+  to improve hover response times using the new BulkOperations utility.
+
+  ## Examples
+
+      iex> preload_hover_cards(["actor-model", "genserver"])
+      :ok
+  """
+  @spec preload_hover_cards([String.t()]) :: :ok
+  def preload_hover_cards(slugs) when is_list(slugs) do
+    Operations.preload_bulk(
+      "glossary_hover",
+      slugs,
+      fn batch_slugs ->
+        Enum.map(batch_slugs, &get_hover_card_data/1)
+      end,
+      cache_ttl: 3600,
+      max_concurrency: 20
+    )
   end
 
   @doc """
@@ -343,46 +448,20 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
     }
   end
 
-  # Renders markdown content to HTML using Earmark with high-performance caching.
+  # Renders markdown content to HTML using the new MarkdownRenderer utility.
   #
-  # Uses content hash-based caching for expensive operations:
-  # - Earmark markdown processing
-  # - Anchor ID generation via AnchorHelpers
-  # - Prose styling wrapper application
-  #
-  # Returns cached HTML when content hasn't changed, providing up to 2000%
-  # performance improvement for repeated glossary term rendering.
-  # Safe for Phoenix.HTML rendering via raw/1.
+  # Uses the shared MarkdownRenderer for consistent performance and styling
+  # across all platform markdown rendering.
   @spec render_markdown_content(String.t()) :: Phoenix.HTML.safe()
   defp render_markdown_content(content) when is_binary(content) and content != "" do
-    PrismaticWeb.SEO.ContentCache.get_or_compute(
-      "markdown_with_anchors",
-      content,
-      # 1-hour TTL for glossary content
-      to_timeout(hour: 1),
-      fn ->
-        content
-        |> Earmark.as_html!(
-          math: false,
-          pure_html: true,
-          breaks: true
-        )
-        |> PrismaticWeb.SEO.AnchorHelpers.add_heading_ids()
-        |> wrap_prose_styling()
-      end
+    PrismaticWeb.Content.MarkdownRenderer.render(content,
+      theme: :dark,
+      cache_ttl: 3600,
+      anchor_links: true
     )
   end
 
-  defp render_markdown_content(_), do: ""
-
-  @spec wrap_prose_styling(String.t()) :: Phoenix.HTML.safe()
-  defp wrap_prose_styling(html) do
-    Phoenix.HTML.raw("""
-    <div class="prose prose-invert prose-lg max-w-none prose-headings:text-white prose-headings:font-semibold prose-h2:text-2xl prose-h2:font-bold prose-h2:mt-10 prose-h2:mb-4 prose-h3:text-xl prose-h3:font-semibold prose-h3:mt-8 prose-h3:mb-3 prose-p:text-gray-300 prose-p:leading-relaxed prose-strong:text-white prose-code:text-pink-400 prose-code:bg-white/10 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm prose-a:text-blue-400 prose-a:no-underline hover:prose-a:underline hover:prose-a:text-blue-300 prose-li:text-gray-300 prose-blockquote:border-blue-500 prose-blockquote:text-gray-400 prose-blockquote:bg-blue-500/5 prose-hr:border-white/10 prose-pre:bg-gray-900 prose-pre:border prose-pre:border-white/10 prose-pre:rounded-lg prose-th:bg-white/5 prose-th:px-4 prose-th:py-2 prose-th:text-left prose-th:text-gray-300 prose-th:border prose-th:border-white/10 prose-td:px-4 prose-td:py-2 prose-td:text-gray-400 prose-td:border prose-td:border-white/5">
-      #{html}
-    </div>
-    """)
-  end
+  defp render_markdown_content(_), do: Phoenix.HTML.raw("")
 
   defp get_string(map, key) do
     Map.get(map, key) || Map.get(map, String.to_existing_atom(key), "")

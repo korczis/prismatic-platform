@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Helper script to review never-matching case clauses
 # Generated: 2025-10-29
 

@@ -670,7 +670,7 @@ config :prismatic_web,
   stripe_api_key: System.get_env("STRIPE_SECRET_KEY") || "sk_test_fake_development_key",
   stripe_publishable_key: System.get_env("STRIPE_PUBLISHABLE_KEY") || "pk_test_fake_development_key",
   stripe_webhook_secret: System.get_env("STRIPE_WEBHOOK_SECRET") || "whsec_fake_development_secret",
-  # Use FakeStripeClient in development for testing without real API calls
+  # Use FakeStripeClient from test/support in development for testing without real API calls
   stripe_client: PrismaticWeb.Billing.FakeStripeClient
 
 # ✨ SASL reports for OTP supervision tree debugging

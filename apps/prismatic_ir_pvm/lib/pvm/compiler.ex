@@ -168,7 +168,7 @@ defmodule PVM.Compiler do
     # Group nodes by level
     nodes_by_level =
       execution_order
-      |> Enum.group_by(fn node_id -> level_map[node_id] end)
+      |> Enum.group_by(fn node_id -> Map.get(level_map, node_id, 0) end)
       |> Enum.sort_by(fn {level, _nodes} -> level end)
 
     # Convert to parallel groups with instruction indices

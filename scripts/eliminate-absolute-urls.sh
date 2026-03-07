@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # ABSOLUTE URL ELIMINATION SCRIPT
 # Purpose: Eliminate absolute URLs according to doctrine - use relative URLs for internal links

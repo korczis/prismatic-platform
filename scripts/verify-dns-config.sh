@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Regression Test: Verify prismatic-reality.com DNS Configuration
 # Created: 2026-02-17
 # Purpose: Prevent DNS misconfiguration that causes domain to serve wrong content

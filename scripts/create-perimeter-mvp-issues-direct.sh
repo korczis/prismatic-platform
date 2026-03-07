@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # PRISMATIC PERIMETER MVP - GitLab Issues Creation Script using curl
 # Creates all 15 issues for milestones 6240099, 6240100, 6240101, 6250432

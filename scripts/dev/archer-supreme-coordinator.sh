@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # ARCHER SUPREME - Multi-Instance Coordination Protocol
 # Classification: SUPREME TACTICAL COORDINATION
 # Purpose: Enable legendary parallel development with MCP

@@ -86,7 +86,6 @@ defmodule PrismaticBlackboard.MCP.Client do
   @vsn "1.0.0"
 
   # MCP Configuration
-  @default_base_url "http://localhost:4000"
   @mcp_jsonrpc_path "/api/mcp/jsonrpc"
   @default_timeout 30_000
 
@@ -691,6 +690,7 @@ defmodule PrismaticBlackboard.MCP.Client do
     # Try multiple sources with fallback chain
     Application.get_env(:prismatic, :mcp_base_url) ||
       Map.get(env_config, :blackboard_base_url) ||
-      @default_base_url
+      System.get_env("MCP_BASE_URL") ||
+      "http://localhost:4000"
   end
 end

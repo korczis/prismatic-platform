@@ -536,6 +536,8 @@ defmodule Prismatic.Umbrella.MixProject do
           prismatic_agents: :permanent,
           prismatic_kernel: :permanent,
           prismatic_presales: :permanent,
+          # Interactive learning platform with metaprogramming architecture
+          prismatic_academy: :permanent,
           # AI Router for intelligent model selection and routing
           prismatic_ai_router: :permanent,
           # Safety monitoring is non-critical for serving requests.

@@ -58,6 +58,7 @@ defmodule PrismaticDd.MixProject do
       {:jason, "~> 1.4"},
       {:ecto, "~> 3.11"},
       {:phoenix_pubsub, "~> 2.1"},
+      {:prismatic_isds, in_umbrella: true},
       {:prismatic_osint_core, in_umbrella: true},
       {:prismatic_osint_sources, in_umbrella: true},
       {:prismatic_power_graph, in_umbrella: true},

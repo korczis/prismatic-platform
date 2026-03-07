@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # scripts/ci/test_hopax_ci.sh
 #
 # CI/CD script for testing HOPAX ARCHER SUPREME v6 fix

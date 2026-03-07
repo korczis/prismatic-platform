@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Report remaining compilation warnings by category
 # Generated: 2025-10-29
 

@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Automated fix for Societies module function calls
 # Generated: 2025-10-29
 

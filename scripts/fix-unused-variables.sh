@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Direct fix for unused variable warnings
 # NO MERCY, NO DOUBTS enforcement

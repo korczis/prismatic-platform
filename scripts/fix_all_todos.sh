@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Automated TODO Format Fixer
 # Adds ticket references, priorities, and categories to all TODO comments
 # Usage: ./scripts/fix_all_todos.sh

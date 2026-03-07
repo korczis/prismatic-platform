@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # Test database management script for Prismatic Platform
 
 set -Eeuo pipefail

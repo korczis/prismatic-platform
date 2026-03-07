@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 #
 # Session initialization hook for Prismatic Plugin
 # Called on SessionStart event

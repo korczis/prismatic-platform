@@ -59,8 +59,7 @@ defmodule PrismaticWeb.Blog.Articles do
   """
   @spec list_by_category(atom()) :: [article()]
   def list_by_category(category) do
-    list_articles()
-    |> Enum.filter(&(&1.category == category))
+    Enum.filter(list_articles(), &(&1.category == category))
   end
 
   @doc """
@@ -99,8 +98,7 @@ defmodule PrismaticWeb.Blog.Articles do
   end
 
   defp load_articles do
-    articles()
-    |> Enum.each(fn article ->
+    Enum.each(articles(), fn article ->
       :ets.insert(@ets_table, {article.slug, article})
     end)
   end

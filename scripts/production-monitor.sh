@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Production Status Monitor
 # Continuous monitoring of Prismatic production infrastructure

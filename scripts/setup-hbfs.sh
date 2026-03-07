@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # ============================================================================
 # HBFS Setup Script
 # Harder, Better, Faster, Stronger Quality Enforcement Installation

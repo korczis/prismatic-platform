@@ -92,7 +92,6 @@ defmodule AiDrift.HrDecisionMonitor.BiasDetector do
     # For hiring: P(hired | gender=F) ≈ P(hired | gender=M)
 
     decision_outcome = get_decision_outcome(decision_type, decision_data)
-    _violations = []
 
     # Check each protected attribute
     parity_scores = Enum.map(protected_attributes, fn {attribute, value} ->
@@ -138,7 +137,6 @@ defmodule AiDrift.HrDecisionMonitor.BiasDetector do
     # Equalized odds: P(predicted positive | actual positive, group) should be equal across groups
     # More complex - requires ground truth labels which we may not have for individual decisions
 
-    _decision_outcome = get_decision_outcome(decision_type, decision_data)
     predicted_score = Map.get(decision_data, :score, 0.5)
 
     # For individual analysis, check if the predicted score is appropriate given protected group
@@ -175,8 +173,6 @@ defmodule AiDrift.HrDecisionMonitor.BiasDetector do
     # Demographic parity: outcomes should be independent of protected attributes
     # Similar to statistical parity but focuses on maintaining proportional representation
 
-    _decision_outcome = get_decision_outcome(decision_type, decision_data)
-
     demographic_analysis = Enum.map(protected_attributes, fn {attribute, value} ->
       # Check if this decision maintains demographic parity
       group_representation = get_group_representation(decision_type, attribute, value)
@@ -212,9 +208,6 @@ defmodule AiDrift.HrDecisionMonitor.BiasDetector do
   def apply_bias_detection_method(:individual_fairness, decision_type, decision_data, protected_attributes) do
     # Individual fairness: similar individuals should receive similar treatment
     # Find similar individuals and compare their outcomes
-
-    _decision_outcome = get_decision_outcome(decision_type, decision_data)
-    _decision_score = Map.get(decision_data, :score, 0.5)
 
     # Find similar individuals (same role, similar qualifications, different protected attributes)
     similar_individuals = find_similar_individuals(decision_type, decision_data, protected_attributes)

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 #
 # Verification script for PLAT-101: Session Compressor
 #

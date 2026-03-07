@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Prismatic Platform - Service Deployment Validation Script
 # Comprehensive testing of all service components and deployment options
 

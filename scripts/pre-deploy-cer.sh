@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Pre-Deployment CER Validation Script
 # Runs all mandatory checks before deployment

@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # GitLab Deployment Automation Script
 # Triggers and monitors GitLab CI/CD pipelines via API

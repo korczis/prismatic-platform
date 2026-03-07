@@ -632,27 +632,27 @@ defmodule Prismatic.Epistemic.VerdictSchema do
   @spec from_json(String.t()) :: {:ok, t()} | {:error, term()}
   def from_json(json_string) when is_binary(json_string) do
     with {:ok, json_map} <- Jason.decode(json_string),
-         {:ok, timestamp} <- DateTime.from_iso8601(json_map["timestamp"]),
-         {:ok, type} <- validate_type(json_map["type"]),
-         {:ok, decision} <- validate_decision(json_map["decision"]) do
+         {:ok, timestamp} <- DateTime.from_iso8601(Map.get(json_map, "timestamp", "")),
+         {:ok, type} <- validate_type(Map.get(json_map, "type", "")),
+         {:ok, decision} <- validate_decision(Map.get(json_map, "decision", "")) do
       verdict = %__MODULE__{
-        id: json_map["id"],
+        id: Map.get(json_map, "id", generate_verdict_id("json")),
         type: type,
         decision: decision,
-        confidence: json_map["confidence"],
-        claim: json_map["claim"],
-        sources: json_map["sources"],
-        evidence: deserialize_evidence(json_map["evidence"]),
-        reasoning: deserialize_reasoning(json_map["reasoning"]),
-        metrics: deserialize_metrics(json_map["metrics"]),
-        context: json_map["context"],
-        dependencies: json_map["dependencies"],
-        replay_data: deserialize_replay_data(json_map["replay_data"]),
-        provenance: json_map["provenance"],
-        audit_trail: json_map["audit_trail"],
+        confidence: Map.get(json_map, "confidence", 0.5),
+        claim: Map.get(json_map, "claim", ""),
+        sources: Map.get(json_map, "sources", []),
+        evidence: deserialize_evidence(Map.get(json_map, "evidence", %{})),
+        reasoning: deserialize_reasoning(Map.get(json_map, "reasoning", %{})),
+        metrics: deserialize_metrics(Map.get(json_map, "metrics", %{})),
+        context: Map.get(json_map, "context", %{}),
+        dependencies: Map.get(json_map, "dependencies", []),
+        replay_data: deserialize_replay_data(Map.get(json_map, "replay_data", %{})),
+        provenance: Map.get(json_map, "provenance", "unknown"),
+        audit_trail: Map.get(json_map, "audit_trail", []),
         timestamp: timestamp,
-        version: json_map["version"],
-        metadata: json_map["metadata"]
+        version: Map.get(json_map, "version", "1.0.0"),
+        metadata: Map.get(json_map, "metadata", %{})
       }
 
       {:ok, verdict}

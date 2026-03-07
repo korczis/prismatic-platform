@@ -61,8 +61,8 @@ defmodule Mix.Tasks.Archer.Scan do
         aliases: [o: :output, e: :env]
       )
 
-    output_file = Map.get(opts, :output) || @output_file
-    env = Map.get(opts, :env) || "dev"
+    output_file = Keyword.get(opts, :output) || @output_file
+    env = Keyword.get(opts, :env) || "dev"
 
     Mix.shell().info("🎯 ARCHER SUPREME - Warning Scanner")
     Mix.shell().info("Environment: #{env}")

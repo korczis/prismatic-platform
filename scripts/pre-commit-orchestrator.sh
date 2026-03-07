@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # Pre-commit hook for Orchestrator quality gates
 #
 # Mission: DELTA SQUAD D4 - Quality Gate Automation

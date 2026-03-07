@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # Claude Code Shell Aliases
 # Source this file in your .zshrc or .bashrc:
 #   source ~/dev/prismatic-platform/scripts/claude-aliases.sh

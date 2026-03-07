@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # ARCHER SUPREME - Mycelial Pattern Propagation Engine
 # Propagates quality patterns across the scripts ecosystem
 

@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # HAWKEYE Development Server
 # Purpose: Start Hawkeye server on port 4001 with correct environment

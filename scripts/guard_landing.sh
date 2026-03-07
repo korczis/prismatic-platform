@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 set -Eeuo pipefail
 
 # BETON LANDING Guardian Script

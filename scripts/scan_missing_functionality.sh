@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 set -Eeuo pipefail
 
 # Scan all apps for missing functionality

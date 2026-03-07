@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Platform State Snapshot Script
 # Creates a timestamped snapshot of platform statistics

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # Start all required services for Prismatic Platform development
 
 set -Eeuo pipefail

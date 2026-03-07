@@ -714,3 +714,17 @@ if is_prod do
   config :prismatic_dark, PrismaticDarkWeb.Endpoint,
     http: [:inet6, port: String.to_integer(System.get_env("DARK_PORT") || System.get_env("PORT") || "8080")]
 end
+
+# =============================================================================
+# ISDS (Czech Data Box) Authenticated SOAP Client
+# =============================================================================
+config :prismatic_isds,
+  username: System.get_env("ISDS_USERNAME"),
+  password: System.get_env("ISDS_PASSWORD"),
+  databox_id: System.get_env("ISDS_DATABOX_ID"),
+  environment: System.get_env("ISDS_ENVIRONMENT", "test"),
+  auth_method: System.get_env("ISDS_AUTH_METHOD", "basic"),
+  base_url: System.get_env("ISDS_BASE_URL"),
+  timeout: String.to_integer(System.get_env("ISDS_TIMEOUT", "30000")),
+  cert_path: System.get_env("ISDS_CERT_PATH"),
+  cert_password: System.get_env("ISDS_CERT_PASSWORD")

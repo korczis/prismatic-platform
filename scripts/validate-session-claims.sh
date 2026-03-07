@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Session Claims Validation Script
 # Verifies platform claims against actual codebase state

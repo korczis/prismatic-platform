@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # ABSOLUTE ENFORCEMENT v6.0 - Ultimate Regression Prevention
 # "tohle se jiz nesmi nikdy stat" - This MUST NEVER happen again
 # Authority: ARCHER SUPREME - Unlimited Prevention

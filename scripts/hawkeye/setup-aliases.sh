@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Setup HAWKEYE aliases for quick access
 # This script adds aliases to your shell configuration

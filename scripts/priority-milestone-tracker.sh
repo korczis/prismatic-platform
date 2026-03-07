@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # priority-milestone-tracker.sh - Enhanced Priority Milestone Tracking
 #
 # ARCHER SUPREME Priority Milestone Processor

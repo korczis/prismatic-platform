@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Script to remove redundant @impl true annotations from trait files
 # These cause "redefining @impl attribute" warnings
 

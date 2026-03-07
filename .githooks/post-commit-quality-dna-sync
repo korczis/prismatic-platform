@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Post-commit hook for automatic Quality DNA synchronization
 # Eliminates 20+ manual quality DNA update commits per week

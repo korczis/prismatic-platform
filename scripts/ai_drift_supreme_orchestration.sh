@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # AI DRIFT MVP - SUPREME PARALLEL ORCHESTRATION
 # Mission: Complete AI Drift Milestone 25 days ahead of schedule
 # Authority: PRISMATIC SUPREME COMMANDER

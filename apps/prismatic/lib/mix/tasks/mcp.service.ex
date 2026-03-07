@@ -65,7 +65,6 @@ defmodule Mix.Tasks.Mcp.Service do
   @shortdoc "Manage MCP server as macOS service"
 
   @service_script "scripts/mcp-service/prismatic-mcp-service.sh"
-  @mcp_health_url "http://localhost:4000/api/mcp/health"
 
   @impl Mix.Task
   def run(args) do
@@ -112,6 +111,12 @@ defmodule Mix.Tasks.Mcp.Service do
       "help" -> cmd_help()
       _ -> cmd_help_unknown(command)
     end
+  end
+
+  defp get_mcp_health_url do
+    Application.get_env(:prismatic, :mcp_health_url) ||
+      System.get_env("MCP_HEALTH_URL") ||
+      "http://localhost:4000/api/mcp/health"
   end
 
   defp cmd_status(script_path, opts) do
@@ -346,7 +351,7 @@ defmodule Mix.Tasks.Mcp.Service do
         )
     end
 
-    case Finch.build(:get, @mcp_health_url)
+    case Finch.build(:get, get_mcp_health_url())
          |> Finch.request(Prismatic.Finch, receive_timeout: 5000) do
       {:ok, %{status: 200, body: body}} ->
         {:ok, Jason.decode!(body)}

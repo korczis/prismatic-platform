@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # ARCHER SUPREME - CI/CD QDP Gate
 # Zero QDP Tolerance enforcement for CI/CD pipelines
 #

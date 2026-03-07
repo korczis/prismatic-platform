@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 #
 # QDP Calculation Script
 # Calculates current Quality Debt Points

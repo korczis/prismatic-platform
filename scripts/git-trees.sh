@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 #
 # git-trees.sh - High-Performance Git Tree Operations for Claude Code
 #

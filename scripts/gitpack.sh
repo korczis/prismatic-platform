@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # gitpack.sh — rock-solid project packer (full source, configs, tests, scripts)
 # Location: <project_root>/scripts/gitpack.sh
 # Runs from ANY directory; all paths resolved relative to this script.

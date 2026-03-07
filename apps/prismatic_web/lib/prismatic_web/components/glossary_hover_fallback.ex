@@ -36,7 +36,8 @@ defmodule PrismaticWeb.GlossaryHoverFallback do
             </a>
           </div>
         </div>
-        <div class="absolute -bottom-2 left-6 w-4 h-4 bg-gray-900/80 backdrop-blur-md border-r border-b border-gray-700/50 transform rotate-45"></div>
+        <div class="absolute -bottom-2 left-6 w-4 h-4 bg-gray-900/80 backdrop-blur-md border-r border-b border-gray-700/50 transform rotate-45">
+        </div>
       </div>
     </div>
 

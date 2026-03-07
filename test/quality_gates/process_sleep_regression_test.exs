@@ -48,8 +48,8 @@ defmodule QualityGates.ProcessSleepRegressionTest do
     "lib/prismatic/credo/check/timing_patterns.ex",
     "apps/prismatic/lib/mix/tasks/quality/timing_patterns.ex",
     "apps/prismatic/lib/prismatic/healing/fix_strategies/memory_safety_fixer.ex",
-    # Mock providers (sleep simulates latency intentionally)
-    "lib/hawkeye/enrichment/providers/mock_provider.ex",
+    # Mock providers (sleep simulates latency intentionally) - moved to test/support
+    "test/support/mock_provider.ex",
     # Quality tools that reference Process.sleep in detection logic
     "apps/prismatic_safety/lib/prismatic_safety/evolutionary_immunity.ex",
     "apps/prismatic_web/lib/prismatic_web/qdp_monitoring/calculator.ex",

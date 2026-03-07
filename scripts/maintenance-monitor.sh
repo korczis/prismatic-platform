@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Prismatic Platform Maintenance Monitor
 # Handles: Disk space, Health checks, Meilisearch
 # Usage: ./scripts/maintenance-monitor.sh [check|cleanup|meilisearch|all]

@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Cross-Reference Validation Script
 # Validates all internal links in .claude documentation
 #

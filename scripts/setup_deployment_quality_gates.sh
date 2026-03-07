@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Setup Deployment Quality Gates
 # This script installs comprehensive quality gates to prevent functional regressions

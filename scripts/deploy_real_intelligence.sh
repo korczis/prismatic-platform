@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
 # ARCHER SUPREME - Real Intelligence Deployment Script
 # Deploys real frame production system with confidence

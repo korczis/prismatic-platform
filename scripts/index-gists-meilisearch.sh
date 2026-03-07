@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Index GitHub Gists into Meilisearch
 # Version: 2.0.0 - Hash-based deterministic IDs
 #

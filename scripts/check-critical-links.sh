@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # PRISMATIC PLATFORM - Critical Link Validation
 # Quick check of most important cross-references

@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Trinity Git Hooks Installer - Maximum Hook Utilization
 # ARCHER SUPREME MISSION: 10/10 Rigidity via Complete Git Hook Integration
 # Classification: COSMIC SUPREME AUTHORITY

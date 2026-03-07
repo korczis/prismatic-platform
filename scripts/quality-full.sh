@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Full quality analysis (pre-commit / CI)
 # Expected duration: 50-60 seconds
 

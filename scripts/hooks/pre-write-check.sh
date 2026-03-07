@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 #
 # Pre-write check hook for Prismatic Plugin
 # Called before Write/Edit tool use

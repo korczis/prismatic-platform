@@ -15,8 +15,8 @@
           Create Investigation
         </button>
       </div>
-
-      <!-- Metrics Overview -->
+      
+<!-- Metrics Overview -->
       <%= if @metrics do %>
         <div class="mb-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           <InvestigationComponents.metric_card
@@ -45,8 +45,8 @@
           />
         </div>
       <% end %>
-
-      <!-- Filters and Search -->
+      
+<!-- Filters and Search -->
       <div class="mb-6 flex flex-wrap gap-4">
         <div class="flex-1 min-w-64">
           <input
@@ -77,8 +77,8 @@
           <option value="low" selected={@filter_priority == "low"}>Low</option>
         </select>
       </div>
-
-      <!-- Investigation Cases Table -->
+      
+<!-- Investigation Cases Table -->
       <div class="rounded-lg border border-gray-700 bg-gray-800">
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
@@ -99,7 +99,7 @@
               <%= for case <- @investigations do %>
                 <tr class="hover:bg-gray-750">
                   <td class="px-6 py-4 font-mono text-sm text-gray-400">
-                    <%= String.slice(case.case_id, 0, 12) %><%= if String.length(case.case_id) > 12, do: "..." %>
+                    {String.slice(case.case_id, 0, 12)}{if String.length(case.case_id) > 12, do: "..."}
                   </td>
                   <td class="px-6 py-4 font-medium text-white">
                     <button
@@ -107,7 +107,7 @@
                       phx-value-case_id={case.case_id}
                       class="hover:text-indigo-400"
                     >
-                      <%= case.title %>
+                      {case.title}
                     </button>
                   </td>
                   <td class="px-6 py-4">
@@ -121,20 +121,21 @@
                   </td>
                   <td class="px-6 py-4">
                     <div class="flex items-center">
-                      <span class="text-sm text-gray-300"><%= case.attribution_confidence %>%</span>
+                      <span class="text-sm text-gray-300">{case.attribution_confidence}%</span>
                       <div class="ml-2 w-16 bg-gray-700 rounded-full h-2">
                         <div
                           class="bg-indigo-600 h-2 rounded-full"
                           style={"width: #{case.attribution_confidence}%"}
-                        ></div>
+                        >
+                        </div>
                       </div>
                     </div>
                   </td>
                   <td class="px-6 py-4 text-sm text-gray-400">
-                    <%= case.evidence_count %> items
+                    {case.evidence_count} items
                   </td>
                   <td class="px-6 py-4 text-sm text-gray-400">
-                    <%= case.last_updated %>
+                    {case.last_updated}
                   </td>
                   <td class="px-6 py-4 text-right">
                     <button
@@ -160,7 +161,13 @@
                   <td colspan="9" class="px-6 py-12 text-center text-gray-400">
                     <div class="flex flex-col items-center">
                       <svg class="w-16 h-16 mb-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="1"
+                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                        >
+                        </path>
                       </svg>
                       <h3 class="text-lg font-medium mb-2">No investigations found</h3>
                       <p class="text-sm">Create your first investigation case to get started.</p>
@@ -173,7 +180,6 @@
         </div>
       </div>
     </div>
-
   <% else %>
     <!-- Case Detail View -->
     <%= if @selected_case do %>
@@ -186,22 +192,23 @@
               class="mr-4 text-gray-400 hover:text-white"
             >
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18">
+                </path>
               </svg>
             </button>
             <div>
-              <h1 class="text-3xl font-bold text-white"><%= @selected_case.metadata.title %></h1>
-              <p class="mt-2 text-gray-400">Case ID: <%= @selected_case.metadata.case_id %></p>
+              <h1 class="text-3xl font-bold text-white">{@selected_case.metadata.title}</h1>
+              <p class="mt-2 text-gray-400">Case ID: {@selected_case.metadata.case_id}</p>
             </div>
           </div>
-
-          <!-- Case Status Overview -->
+          
+<!-- Case Status Overview -->
           <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 mb-8">
             <div class="rounded-lg border border-gray-700 bg-gray-800 p-4">
               <div class="flex items-center justify-between">
                 <div>
                   <p class="text-sm text-gray-400">Status</p>
-                  <p class="text-lg font-semibold text-white"><%= @selected_case.metadata.status %></p>
+                  <p class="text-lg font-semibold text-white">{@selected_case.metadata.status}</p>
                 </div>
                 <InvestigationComponents.status_badge status={@selected_case.metadata.status} />
               </div>
@@ -210,7 +217,7 @@
               <div class="flex items-center justify-between">
                 <div>
                   <p class="text-sm text-gray-400">Priority</p>
-                  <p class="text-lg font-semibold text-white"><%= @selected_case.metadata.priority %></p>
+                  <p class="text-lg font-semibold text-white">{@selected_case.metadata.priority}</p>
                 </div>
                 <InvestigationComponents.priority_badge priority={@selected_case.metadata.priority} />
               </div>
@@ -219,7 +226,7 @@
               <div class="flex items-center justify-between">
                 <div>
                   <p class="text-sm text-gray-400">Threat Level</p>
-                  <p class="text-lg font-semibold text-white"><%= @selected_case.metadata.threat_level %></p>
+                  <p class="text-lg font-semibold text-white">{@selected_case.metadata.threat_level}</p>
                 </div>
                 <InvestigationComponents.threat_level_badge threat_level={@selected_case.metadata.threat_level} />
               </div>
@@ -228,20 +235,23 @@
               <div>
                 <p class="text-sm text-gray-400">Attribution Confidence</p>
                 <div class="flex items-center mt-2">
-                  <span class="text-lg font-semibold text-white mr-3"><%= @selected_case.metadata.attribution_confidence %>%</span>
+                  <span class="text-lg font-semibold text-white mr-3">
+                    {@selected_case.metadata.attribution_confidence}%
+                  </span>
                   <div class="flex-1 bg-gray-700 rounded-full h-2">
                     <div
                       class="bg-indigo-600 h-2 rounded-full"
                       style={"width: #{@selected_case.metadata.attribution_confidence}%"}
-                    ></div>
+                    >
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-
-        <!-- Case Content Tabs -->
+        
+<!-- Case Content Tabs -->
         <div x-data="{ activeTab: 'overview' }" class="border-b border-gray-700 mb-6">
           <nav class="-mb-px flex space-x-8">
             <button
@@ -281,8 +291,8 @@
             </button>
           </nav>
         </div>
-
-        <!-- Tab Content -->
+        
+<!-- Tab Content -->
         <div>
           <!-- Overview Tab -->
           <div x-show="activeTab === 'overview'" class="space-y-6">
@@ -290,25 +300,25 @@
               <div class="rounded-lg border border-gray-700 bg-gray-800 p-6">
                 <h3 class="text-lg font-semibold text-white mb-4">Case Overview</h3>
                 <div class="prose prose-invert prose-sm max-w-none">
-                  <%= Phoenix.HTML.raw(Earmark.as_html!(@selected_case.readme)) %>
+                  {Phoenix.HTML.raw(Earmark.as_html!(@selected_case.readme))}
                 </div>
               </div>
             <% end %>
           </div>
-
-          <!-- Attribution Tab -->
+          
+<!-- Attribution Tab -->
           <div x-show="activeTab === 'attribution'" style="display: none;" class="space-y-6">
             <%= if @selected_case.attribution_report do %>
               <div class="rounded-lg border border-gray-700 bg-gray-800 p-6">
                 <h3 class="text-lg font-semibold text-white mb-4">Attribution Analysis</h3>
                 <div class="prose prose-invert prose-sm max-w-none">
-                  <%= Phoenix.HTML.raw(Earmark.as_html!(@selected_case.attribution_report)) %>
+                  {Phoenix.HTML.raw(Earmark.as_html!(@selected_case.attribution_report))}
                 </div>
               </div>
             <% end %>
           </div>
-
-          <!-- Evidence Chain Tab -->
+          
+<!-- Evidence Chain Tab -->
           <div x-show="activeTab === 'evidence'" style="display: none;" class="space-y-6">
             <%= if @selected_case.evidence_chain do %>
               <div class="rounded-lg border border-gray-700 bg-gray-800 p-6">
@@ -322,25 +332,25 @@
                   </button>
                 </div>
                 <div class="prose prose-invert prose-sm max-w-none">
-                  <%= Phoenix.HTML.raw(Earmark.as_html!(@selected_case.evidence_chain)) %>
+                  {Phoenix.HTML.raw(Earmark.as_html!(@selected_case.evidence_chain))}
                 </div>
               </div>
             <% end %>
           </div>
-
-          <!-- Timeline Tab -->
+          
+<!-- Timeline Tab -->
           <div x-show="activeTab === 'timeline'" style="display: none;" class="space-y-6">
             <%= if @selected_case.timeline do %>
               <div class="rounded-lg border border-gray-700 bg-gray-800 p-6">
                 <h3 class="text-lg font-semibold text-white mb-4">Investigation Timeline</h3>
                 <div class="prose prose-invert prose-sm max-w-none">
-                  <%= Phoenix.HTML.raw(Earmark.as_html!(@selected_case.timeline)) %>
+                  {Phoenix.HTML.raw(Earmark.as_html!(@selected_case.timeline))}
                 </div>
               </div>
             <% end %>
           </div>
-
-          <!-- Threat Assessment Tab -->
+          
+<!-- Threat Assessment Tab -->
           <div x-show="activeTab === 'threat'" style="display: none;" class="space-y-6">
             <%= if @selected_case.threat_assessment do %>
               <div class="rounded-lg border border-gray-700 bg-gray-800 p-6">
@@ -354,11 +364,13 @@
                     <option value="LOW" selected={@selected_case.metadata.threat_level == "LOW"}>LOW</option>
                     <option value="MEDIUM" selected={@selected_case.metadata.threat_level == "MEDIUM"}>MEDIUM</option>
                     <option value="HIGH" selected={@selected_case.metadata.threat_level == "HIGH"}>HIGH</option>
-                    <option value="CRITICAL" selected={@selected_case.metadata.threat_level == "CRITICAL"}>CRITICAL</option>
+                    <option value="CRITICAL" selected={@selected_case.metadata.threat_level == "CRITICAL"}>
+                      CRITICAL
+                    </option>
                   </select>
                 </div>
                 <div class="prose prose-invert prose-sm max-w-none">
-                  <%= Phoenix.HTML.raw(Earmark.as_html!(@selected_case.threat_assessment)) %>
+                  {Phoenix.HTML.raw(Earmark.as_html!(@selected_case.threat_assessment))}
                 </div>
               </div>
             <% end %>
@@ -367,8 +379,8 @@
       </div>
     <% end %>
   <% end %>
-
-  <!-- Create Investigation Modal -->
+  
+<!-- Create Investigation Modal -->
   <%= if @show_create_modal do %>
     <div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
       <div class="w-full max-w-2xl rounded-lg border border-gray-600 bg-gray-800 p-6">
@@ -453,9 +465,13 @@
       </div>
     </div>
   <% end %>
-
-  <!-- Add Evidence Modal -->
-  <div id="add-evidence-modal" style="display: none;" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+  
+<!-- Add Evidence Modal -->
+  <div
+    id="add-evidence-modal"
+    style="display: none;"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
+  >
     <div class="w-full max-w-2xl rounded-lg border border-gray-600 bg-gray-800 p-6">
       <div class="mb-4 flex items-center justify-between">
         <h2 class="text-xl font-semibold text-white">Add Evidence</h2>

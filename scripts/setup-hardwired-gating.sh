@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
 # HARDWIRED Quality Gating Setup Script
 # Version: 1.0.0 (MYCELIAL-HARDWIRE)

@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Automated Backup Cleanup Script
 # Archives backup files to maintain clean .claude directory structure
 #

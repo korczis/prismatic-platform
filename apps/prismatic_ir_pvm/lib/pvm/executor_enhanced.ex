@@ -145,7 +145,7 @@ defmodule PVM.ExecutorEnhanced do
     # Record start event
     if trace_enabled do
       step_trace = Tracer.create_step_trace(instruction, runtime, :started)
-      _runtime = Tracer.record_step(runtime, step_trace)
+      Tracer.record_step(runtime, step_trace)
     end
 
     result = execute_instruction(runtime, instruction, opts)
@@ -156,7 +156,7 @@ defmodule PVM.ExecutorEnhanced do
         # Record successful completion
         if trace_enabled do
           step_trace = Tracer.create_step_trace(instruction, updated_runtime, :completed, duration)
-          _updated_runtime = Tracer.record_step(updated_runtime, step_trace)
+          Tracer.record_step(updated_runtime, step_trace)
         end
 
         Logger.debug("Instruction #{instruction.id} completed in #{duration}ms")
@@ -177,7 +177,7 @@ defmodule PVM.ExecutorEnhanced do
         # Record fault in trace
         if trace_enabled do
           step_trace = Tracer.create_step_trace(instruction, runtime, :failed, duration, error)
-          _runtime = Tracer.record_step(runtime, step_trace)
+          Tracer.record_step(runtime, step_trace)
         end
 
         # Attempt recovery
@@ -206,7 +206,7 @@ defmodule PVM.ExecutorEnhanced do
               step_trace =
                 Tracer.create_step_trace(instruction, updated_runtime, :skipped, duration)
 
-              _updated_runtime = Tracer.record_step(updated_runtime, step_trace)
+              Tracer.record_step(updated_runtime, step_trace)
             end
 
             {:ok, updated_runtime}

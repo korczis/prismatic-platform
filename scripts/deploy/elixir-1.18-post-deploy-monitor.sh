@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # Elixir 1.18 Post-Deployment Monitoring Script
 # This script monitors the system after deployment to verify Elixir 1.18 is performing correctly
 #

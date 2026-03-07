@@ -89,7 +89,17 @@
 
 ## Overview
 
-`prismatic_web` provides a Phoenix LiveView-based web interface for monitoring, managing, and interacting with the Prismatic Storage system. It features modern real-time dashboards with Flowbite UI integration, Chart.js visualizations, and comprehensive business intelligence analytics.
+`prismatic_web` provides a Phoenix LiveView-based web interface for monitoring, managing, and interacting with the Prismatic Storage system. It features modern real-time dashboards with Flowbite UI integration, Chart.js visualizations, comprehensive business intelligence analytics, and high-performance shared utilities extracted from the glossary system.
+
+### Shared Utilities
+
+Three reusable utility patterns provide the performance foundation for all domains:
+
+- **[HierarchicalCache](SHARED_UTILITIES.md#1-hierarchicalcache)** - 3-level caching (ETS→Cachex→external) with sub-50ms response times
+- **[BulkOperations](SHARED_UTILITIES.md#2-bulkoperations)** - Concurrent async operations with 10-50x performance improvements
+- **[MarkdownRenderer](SHARED_UTILITIES.md#3-markdownrenderer)** - Cached markdown rendering with 2000%+ performance gains
+
+**See [SHARED_UTILITIES.md](SHARED_UTILITIES.md) for complete usage guide and migration instructions.**
 
 ### Current Implementation Status
 

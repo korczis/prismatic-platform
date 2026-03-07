@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # verify-standalone.sh
 # Quick verification that STANDALONE isolation is working

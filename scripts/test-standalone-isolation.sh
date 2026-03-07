@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # test-standalone-isolation.sh
 # CI/CD script for testing STANDALONE isolation feature

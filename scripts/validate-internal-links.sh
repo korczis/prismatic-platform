@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # PRISMATIC PLATFORM - Comprehensive Internal Link Integrity Verification
 # Validates all @/path/file.md references and cross-references

@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # =============================================================================
 # Blue-Green Deployment Script for Prismatic Platform

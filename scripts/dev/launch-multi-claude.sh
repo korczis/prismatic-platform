@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # Launch multiple Claude Code instances in tmux for self-development workflow
 #
 # Usage:

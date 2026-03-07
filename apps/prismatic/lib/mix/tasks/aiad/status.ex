@@ -321,8 +321,8 @@ defmodule Mix.Tasks.Aiad.Status do
     differences =
       in_both
       |> Enum.map(fn id ->
-        aiad_agent = aiad_agents[id]
-        registry_agent = registry_map[id]
+        aiad_agent = Map.get(aiad_agents, id)
+        registry_agent = Map.get(registry_map, id)
 
         diffs = find_differences(aiad_agent, registry_agent)
 

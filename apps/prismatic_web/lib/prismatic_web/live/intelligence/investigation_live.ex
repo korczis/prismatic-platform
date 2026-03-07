@@ -92,8 +92,7 @@ defmodule PrismaticWeb.Intelligence.InvestigationLive do
     case create_investigation_case(case_id, params) do
       :ok ->
         # Broadcast update to all connected clients
-        Phoenix.PubSub.broadcast(Prismatic.PubSub, @investigation_topic,
-          {:case_created, case_id})
+        Phoenix.PubSub.broadcast(Prismatic.PubSub, @investigation_topic, {:case_created, case_id})
 
         {:noreply,
          socket
@@ -113,16 +112,15 @@ defmodule PrismaticWeb.Intelligence.InvestigationLive do
 
   def handle_event("delete_case", %{"case_id" => case_id}, socket) do
     case delete_investigation_case(case_id) do
-      :ok ->
-        Phoenix.PubSub.broadcast(Prismatic.PubSub, @investigation_topic,
-          {:case_deleted, case_id})
+      {:ok, _files} ->
+        Phoenix.PubSub.broadcast(Prismatic.PubSub, @investigation_topic, {:case_deleted, case_id})
 
         {:noreply,
          socket
          |> put_flash(:info, "Investigation case deleted: #{case_id}")
          |> load_investigations()}
 
-      {:error, reason} ->
+      {:error, reason, _file} ->
         {:noreply, put_flash(socket, :error, "Failed to delete case: #{reason}")}
     end
   end
@@ -131,8 +129,7 @@ defmodule PrismaticWeb.Intelligence.InvestigationLive do
   def handle_event("update_threat_level", %{"level" => level, "case_id" => case_id}, socket) do
     case update_case_threat_level(case_id, level) do
       :ok ->
-        Phoenix.PubSub.broadcast(Prismatic.PubSub, @investigation_topic,
-          {:threat_level_updated, case_id, level})
+        Phoenix.PubSub.broadcast(Prismatic.PubSub, @investigation_topic, {:threat_level_updated, case_id, level})
 
         {:noreply,
          socket
@@ -149,8 +146,7 @@ defmodule PrismaticWeb.Intelligence.InvestigationLive do
 
     case add_evidence_to_case(case_id, params) do
       :ok ->
-        Phoenix.PubSub.broadcast(Prismatic.PubSub, @evidence_topic,
-          {:evidence_added, case_id, params["type"]})
+        Phoenix.PubSub.broadcast(Prismatic.PubSub, @evidence_topic, {:evidence_added, case_id, params["type"]})
 
         {:noreply,
          socket
@@ -193,11 +189,12 @@ defmodule PrismaticWeb.Intelligence.InvestigationLive do
 
   # Private functions
   defp load_investigations(socket) do
-    investigations = get_filtered_investigations(
-      socket.assigns.filter_status,
-      socket.assigns.filter_priority,
-      socket.assigns.search_query
-    )
+    investigations =
+      get_filtered_investigations(
+        socket.assigns.filter_status,
+        socket.assigns.filter_priority,
+        socket.assigns.search_query
+      )
 
     assign(socket, :investigations, investigations)
   end
@@ -310,15 +307,15 @@ defmodule PrismaticWeb.Intelligence.InvestigationLive do
   end
 
   defp count_by_status(investigations, status) do
-    Enum.count(investigations, & &1.status == status)
+    Enum.count(investigations, &(&1.status == status))
   end
 
   defp count_by_priority(investigations, priority) do
-    Enum.count(investigations, & &1.priority == priority)
+    Enum.count(investigations, &(&1.priority == priority))
   end
 
   defp count_by_threat_level(investigations, threat_level) do
-    Enum.count(investigations, & &1.threat_level == threat_level)
+    Enum.count(investigations, &(&1.threat_level == threat_level))
   end
 
   defp calculate_average_confidence(investigations) do
@@ -352,7 +349,8 @@ defmodule PrismaticWeb.Intelligence.InvestigationLive do
         readme_path = Path.join(case_dir, "README.md")
         File.write(readme_path, readme_content)
 
-      error -> error
+      error ->
+        error
     end
   end
 
@@ -420,7 +418,8 @@ defmodule PrismaticWeb.Intelligence.InvestigationLive do
         updated_content = update_metadata_field(updated_content, "last_updated", Date.utc_today())
         File.write(readme_path, updated_content)
 
-      error -> error
+      error ->
+        error
     end
   end
 
@@ -447,19 +446,21 @@ defmodule PrismaticWeb.Intelligence.InvestigationLive do
 
       {:error, :enoent} ->
         # Create evidence file if it doesn't exist
-        initial_content = """
-        ---
-        classification: "CONFIDENTIAL"
-        document_type: "EVIDENCE_CHAIN"
-        case_id: "#{case_id}"
-        ---
+        initial_content =
+          """
+          ---
+          classification: "CONFIDENTIAL"
+          document_type: "EVIDENCE_CHAIN"
+          case_id: "#{case_id}"
+          ---
 
-        # Evidence Chain: #{case_id}
-        """ <> evidence_entry
+          # Evidence Chain: #{case_id}
+          """ <> evidence_entry
 
         File.write(evidence_path, initial_content)
 
-      error -> error
+      error ->
+        error
     end
   end
 
@@ -496,10 +497,12 @@ defmodule PrismaticWeb.Intelligence.InvestigationLive do
         content
         |> String.split("### EVIDENCE-")
         |> length()
-        |> Kernel.-(1)  # Subtract 1 for the header
+        # Subtract 1 for the header
+        |> Kernel.-(1)
         |> max(0)
 
-      {:error, _} -> 0
+      {:error, _} ->
+        0
     end
   end
 
@@ -513,7 +516,8 @@ defmodule PrismaticWeb.Intelligence.InvestigationLive do
           _ -> 0
         end
 
-      {:error, _} -> 0
+      {:error, _} ->
+        0
     end
   end
 

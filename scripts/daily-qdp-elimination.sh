@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # ARCHER SUPREME - Daily QDP Elimination Run
 # Scheduled task for proactive QDP elimination
 #

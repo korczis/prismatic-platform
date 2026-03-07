@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # HAWKEYE Smoke Test (Port 4001)
 # Purpose: Verify Hawkeye endpoint is functional

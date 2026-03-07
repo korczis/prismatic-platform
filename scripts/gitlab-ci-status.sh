@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # GitLab CI Pipeline Status Checker
 # Uses GitLab API to check pipeline status and ensure CI passes
 

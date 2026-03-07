@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 #
 # LEON - The Professional Cleaner
 # Единственный авторизованный деструктор файловой системы

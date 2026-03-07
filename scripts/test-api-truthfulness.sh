@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Test script for API Truthfulness (Phase 1)
 # Tests that business endpoints return honest 501 Not Implemented responses

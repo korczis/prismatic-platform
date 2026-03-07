@@ -13,8 +13,9 @@ defmodule PrismaticWeb.GlossaryDemoLive do
   """
 
   use PrismaticWeb, :live_view
-  alias PrismaticWeb.GlossaryHoverComponent
+
   alias PrismaticWeb.Contexts.GlossaryContext
+  alias PrismaticWeb.GlossaryHoverComponent
 
   @impl true
   def mount(_params, _session, socket) do
@@ -79,41 +80,119 @@ defmodule PrismaticWeb.GlossaryDemoLive do
               <p class="text-gray-300 mb-6">
                 Hover over any of the glossary terms below to see the new LiveView-based hover cards in action.
               </p>
-
-              <!-- Sample text with glossary terms -->
+              
+    <!-- Sample text with glossary terms -->
               <div class="prose prose-invert prose-lg max-w-none">
                 <p class="leading-relaxed text-gray-300">
-                  The <a id="gh-actor-model" href="/glossary/actor-model" data-glossary-hover="actor-model" phx-hook="GlossaryHover" class="text-blue-400 hover:text-blue-300 underline">Actor Model</a>
+                  The
+                  <a
+                    id="gh-actor-model"
+                    href="/glossary/actor-model"
+                    data-glossary-hover="actor-model"
+                    phx-hook="GlossaryHover"
+                    class="text-blue-400 hover:text-blue-300 underline"
+                  >
+                    Actor Model
+                  </a>
                   is a fundamental concept in Elixir and Erlang. It's implemented through
-                  <a id="gh-genserver" href="/glossary/genserver" data-glossary-hover="genserver" phx-hook="GlossaryHover" class="text-blue-400 hover:text-blue-300 underline">GenServer</a>
+                  <a
+                    id="gh-genserver"
+                    href="/glossary/genserver"
+                    data-glossary-hover="genserver"
+                    phx-hook="GlossaryHover"
+                    class="text-blue-400 hover:text-blue-300 underline"
+                  >
+                    GenServer
+                  </a>
                   processes that are part of the
-                  <a id="gh-otp" href="/glossary/otp" data-glossary-hover="otp" phx-hook="GlossaryHover" class="text-blue-400 hover:text-blue-300 underline">OTP</a>
+                  <a
+                    id="gh-otp"
+                    href="/glossary/otp"
+                    data-glossary-hover="otp"
+                    phx-hook="GlossaryHover"
+                    class="text-blue-400 hover:text-blue-300 underline"
+                  >
+                    OTP
+                  </a>
                   framework. These processes are organized in a
-                  <a id="gh-supervision-tree" href="/glossary/supervision-tree" data-glossary-hover="supervision-tree" phx-hook="GlossaryHover" class="text-blue-400 hover:text-blue-300 underline">supervision tree</a>
+                  <a
+                    id="gh-supervision-tree"
+                    href="/glossary/supervision-tree"
+                    data-glossary-hover="supervision-tree"
+                    phx-hook="GlossaryHover"
+                    class="text-blue-400 hover:text-blue-300 underline"
+                  >
+                    supervision tree
+                  </a>
                   for fault tolerance.
                 </p>
 
                 <p class="leading-relaxed text-gray-300">
                   For data storage, Elixir provides
-                  <a id="gh-ets" href="/glossary/ets" data-glossary-hover="ets" phx-hook="GlossaryHover" class="text-blue-400 hover:text-blue-300 underline">ETS</a>
+                  <a
+                    id="gh-ets"
+                    href="/glossary/ets"
+                    data-glossary-hover="ets"
+                    phx-hook="GlossaryHover"
+                    class="text-blue-400 hover:text-blue-300 underline"
+                  >
+                    ETS
+                  </a>
                   for in-memory storage and
-                  <a id="gh-mnesia" href="/glossary/mnesia" data-glossary-hover="mnesia" phx-hook="GlossaryHover" class="text-blue-400 hover:text-blue-300 underline">Mnesia</a>
+                  <a
+                    id="gh-mnesia"
+                    href="/glossary/mnesia"
+                    data-glossary-hover="mnesia"
+                    phx-hook="GlossaryHover"
+                    class="text-blue-400 hover:text-blue-300 underline"
+                  >
+                    Mnesia
+                  </a>
                   for distributed databases. Modern web applications often use
-                  <a id="gh-phoenix-liveview" href="/glossary/phoenix-liveview" data-glossary-hover="phoenix-liveview" phx-hook="GlossaryHover" class="text-blue-400 hover:text-blue-300 underline">Phoenix LiveView</a>
+                  <a
+                    id="gh-phoenix-liveview"
+                    href="/glossary/phoenix-liveview"
+                    data-glossary-hover="phoenix-liveview"
+                    phx-hook="GlossaryHover"
+                    class="text-blue-400 hover:text-blue-300 underline"
+                  >
+                    Phoenix LiveView
+                  </a>
                   for real-time user interfaces.
                 </p>
 
                 <p class="leading-relaxed text-gray-300">
                   The entire ecosystem runs on the
-                  <a id="gh-beam" href="/glossary/beam" data-glossary-hover="beam" phx-hook="GlossaryHover" class="text-blue-400 hover:text-blue-300 underline">BEAM</a>
+                  <a
+                    id="gh-beam"
+                    href="/glossary/beam"
+                    data-glossary-hover="beam"
+                    phx-hook="GlossaryHover"
+                    class="text-blue-400 hover:text-blue-300 underline"
+                  >
+                    BEAM
+                  </a>
                   virtual machine, which powers both
-                  <a id="gh-elixir" href="/glossary/elixir" data-glossary-hover="elixir" phx-hook="GlossaryHover" class="text-blue-400 hover:text-blue-300 underline">Elixir</a>
-                  and
-                  <a id="gh-erlang" href="/glossary/erlang" data-glossary-hover="erlang" phx-hook="GlossaryHover" class="text-blue-400 hover:text-blue-300 underline">Erlang</a>.
+                  <a
+                    id="gh-elixir"
+                    href="/glossary/elixir"
+                    data-glossary-hover="elixir"
+                    phx-hook="GlossaryHover"
+                    class="text-blue-400 hover:text-blue-300 underline"
+                  >
+                    Elixir
+                  </a>
+                  and <a
+                    id="gh-erlang"
+                    href="/glossary/erlang"
+                    data-glossary-hover="erlang"
+                    phx-hook="GlossaryHover"
+                    class="text-blue-400 hover:text-blue-300 underline"
+                  >Erlang</a>.
                 </p>
               </div>
-
-              <!-- Quick test links -->
+              
+    <!-- Quick test links -->
               <div class="mt-8 p-4 bg-gray-700 rounded-lg">
                 <h3 class="text-lg font-semibold mb-3">Quick Test Links</h3>
                 <div class="flex flex-wrap gap-3">
@@ -125,15 +204,15 @@ defmodule PrismaticWeb.GlossaryDemoLive do
                       phx-hook="GlossaryHover"
                       class="inline-flex items-center px-3 py-1 rounded-md text-sm bg-blue-600 hover:bg-blue-700 text-white transition-colors"
                     >
-                      <%= String.replace(term, "-", " ") %>
+                      {String.replace(term, "-", " ")}
                     </a>
                   <% end %>
                 </div>
               </div>
             </div>
           </div>
-
-          <!-- Performance Stats -->
+          
+    <!-- Performance Stats -->
           <div class="lg:col-span-1">
             <div class="bg-gray-800 rounded-lg p-6 border border-gray-700 mb-6">
               <h3 class="text-lg font-semibold mb-4">Performance Metrics</h3>
@@ -150,7 +229,7 @@ defmodule PrismaticWeb.GlossaryDemoLive do
                 <div>
                   <div class="flex justify-between text-sm">
                     <span class="text-gray-400">Cache Hit Rate</span>
-                    <span class="text-blue-400"><%= @performance_stats.cache_hit_rate %>%</span>
+                    <span class="text-blue-400">{@performance_stats.cache_hit_rate}%</span>
                   </div>
                   <div class="mt-1 text-xs text-gray-500">ETS + Cachex</div>
                 </div>
@@ -158,7 +237,7 @@ defmodule PrismaticWeb.GlossaryDemoLive do
                 <div>
                   <div class="flex justify-between text-sm">
                     <span class="text-gray-400">Avg Response Time</span>
-                    <span class="text-yellow-400"><%= @performance_stats.avg_response_time %>ms</span>
+                    <span class="text-yellow-400">{@performance_stats.avg_response_time}ms</span>
                   </div>
                   <div class="mt-1 text-xs text-gray-500">Server-side rendering</div>
                 </div>
@@ -166,14 +245,14 @@ defmodule PrismaticWeb.GlossaryDemoLive do
                 <div>
                   <div class="flex justify-between text-sm">
                     <span class="text-gray-400">Memory Usage</span>
-                    <span class="text-purple-400"><%= @performance_stats.memory_usage %>MB</span>
+                    <span class="text-purple-400">{@performance_stats.memory_usage}MB</span>
                   </div>
                   <div class="mt-1 text-xs text-gray-500">Distributed cache</div>
                 </div>
               </div>
             </div>
-
-            <!-- Comparison Table -->
+            
+    <!-- Comparison Table -->
             <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
               <h3 class="text-lg font-semibold mb-4">Before vs After</h3>
 
@@ -219,8 +298,8 @@ defmodule PrismaticWeb.GlossaryDemoLive do
           </div>
         </div>
       </div>
-
-      <!-- Glossary Hover Component -->
+      
+    <!-- Glossary Hover Component -->
       <.live_component
         module={GlossaryHoverComponent}
         id="glossary-hover"

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # Prismatic Battle Pack — enterprise archiver (macOS/Linux)
 # v3.2 "mycelial-heartbeat"
 # Deterministic, non-destructive, CI-friendly artifact packer with SBOM, hashes,

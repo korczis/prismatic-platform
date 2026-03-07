@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Ultimate Self-Evolution Enforcement Hook Installer
 # SUPREME AUTHORITY - ABSOLUTE ENFORCEMENT

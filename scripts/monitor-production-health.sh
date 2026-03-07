@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Production Health Monitoring Script
 # Tracks production deployment and health status

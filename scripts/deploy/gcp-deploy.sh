@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # =============================================================================
 # Google Cloud Platform Deployment Script for Prismatic Platform
 # =============================================================================

@@ -87,6 +87,14 @@ defmodule PrismaticDd.SourceTest do
       assert config.group == :local_gov
       assert config.entity_type == :person
     end
+
+    test "Isds implements Source behaviour" do
+      config = PrismaticDd.Sources.Isds.get_source_config()
+      assert is_map(config)
+      assert config.slug == "isds"
+      assert config.group == :isds
+      assert config.entity_type == :mixed
+    end
   end
 
   describe "normalize callback" do
@@ -126,11 +134,20 @@ defmodule PrismaticDd.SourceTest do
   end
 
   describe "extract_relationships default" do
-    test "default extract_relationships returns empty list" do
+    test "default extract_relationships returns empty list for data without relationships" do
       assert [] == PrismaticDd.Sources.ForbesCz.extract_relationships(%{}, "entity-1")
       assert [] == PrismaticDd.Sources.Parliament.extract_relationships(%{}, "entity-2")
       assert [] == PrismaticDd.Sources.Senate.extract_relationships(%{}, "entity-3")
       assert [] == PrismaticDd.Sources.LocalGov.extract_relationships(%{}, "entity-4")
+      assert [] == PrismaticDd.Sources.Isds.extract_relationships(%{}, "entity-5")
+    end
+
+    test "Isds extract_relationships creates ARES link when ICO present" do
+      raw = %{"ico" => "12345678"}
+      rels = PrismaticDd.Sources.Isds.extract_relationships(raw, "isds-test")
+      assert length(rels) == 1
+      assert hd(rels).type == "registered_as"
+      assert hd(rels).to_source_id == "ares-12345678"
     end
   end
 end

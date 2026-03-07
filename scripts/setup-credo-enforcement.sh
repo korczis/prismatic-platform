@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Prismatic Credo Enforcement Setup
 # One-click installation of Credo enforcement system
 #

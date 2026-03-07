@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 #
 # LEON TEST SUITE
 # Three hard test scenarios with NO mercy

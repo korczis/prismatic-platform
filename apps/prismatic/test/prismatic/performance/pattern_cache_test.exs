@@ -14,7 +14,9 @@ defmodule Prismatic.Performance.PatternCacheTest do
       pattern_name = "test_pattern"
       regex = ~r/TODO/i
 
-      assert {:ok, compiled} = PatternCache.compile_pattern(pattern_name, regex, :blocking, "Fix this")
+      assert {:ok, compiled} =
+               PatternCache.compile_pattern(pattern_name, regex, :blocking, "Fix this")
+
       assert compiled.name == pattern_name
       assert compiled.regex == regex
       assert compiled.severity == :blocking
@@ -135,7 +137,8 @@ defmodule Prismatic.Performance.PatternCacheTest do
 
       stats = PatternCache.stats()
       # Should have patterns from both categories
-      assert stats.cache_size >= 6  # Minimum expected patterns
+      # Minimum expected patterns
+      assert stats.cache_size >= 6
     end
   end
 
@@ -202,19 +205,22 @@ defmodule Prismatic.Performance.PatternCacheTest do
       # Time cached pattern matching (warm up first)
       PatternCache.match_line(test_line, :blocking_patterns)
 
-      {cached_time, _result} = :timer.tc(fn ->
-        Enum.each(1..100, fn _ ->
-          PatternCache.match_line(test_line, :blocking_patterns)
+      {cached_time, _result} =
+        :timer.tc(fn ->
+          Enum.each(1..100, fn _ ->
+            PatternCache.match_line(test_line, :blocking_patterns)
+          end)
         end)
-      end)
 
       # Time direct regex matching
       regex = ~r/#\s*TODO\b/i
-      {direct_time, _result} = :timer.tc(fn ->
-        Enum.each(1..100, fn _ ->
-          Regex.match?(regex, test_line)
+
+      {direct_time, _result} =
+        :timer.tc(fn ->
+          Enum.each(1..100, fn _ ->
+            Regex.match?(regex, test_line)
+          end)
         end)
-      end)
 
       # Cached version should be competitive (this test is more about ensuring
       # the cache doesn't add significant overhead rather than being faster)
@@ -238,7 +244,9 @@ defmodule Prismatic.Performance.PatternCacheTest do
       memory_mb = stats.memory_usage_bytes / (1024 * 1024)
       assert memory_mb < 10.0
 
-      IO.puts("Pattern cache memory usage: #{Float.round(memory_mb, 2)}MB for #{stats.cache_size} patterns")
+      IO.puts(
+        "Pattern cache memory usage: #{Float.round(memory_mb, 2)}MB for #{stats.cache_size} patterns"
+      )
     end
   end
 
@@ -258,13 +266,14 @@ defmodule Prismatic.Performance.PatternCacheTest do
       ]
 
       # Run concurrent pattern matching
-      tasks = Enum.map(1..10, fn _i ->
-        Task.async(fn ->
-          Enum.flat_map(test_lines, fn line ->
-            PatternCache.match_line(line, :blocking_patterns)
+      tasks =
+        Enum.map(1..10, fn _i ->
+          Task.async(fn ->
+            Enum.flat_map(test_lines, fn line ->
+              PatternCache.match_line(line, :blocking_patterns)
+            end)
           end)
         end)
-      end)
 
       results = Task.await_many(tasks, 5000)
 
@@ -273,29 +282,31 @@ defmodule Prismatic.Performance.PatternCacheTest do
 
       # Each task should find the same number of matches
       match_counts = Enum.map(results, &length/1)
-      assert Enum.uniq(match_counts) |> length() == 1  # All should be the same
+      # All should be the same
+      assert Enum.uniq(match_counts) |> length() == 1
     end
 
     test "handles concurrent pattern compilation" do
       # Compile patterns concurrently
-      tasks = Enum.map(1..5, fn i ->
-        Task.async(fn ->
-          PatternCache.compile_pattern(
-            "concurrent_pattern_#{i}",
-            ~r/pattern_#{i}/,
-            :blocking,
-            "Fix pattern #{i}"
-          )
+      tasks =
+        Enum.map(1..5, fn i ->
+          Task.async(fn ->
+            PatternCache.compile_pattern(
+              "concurrent_pattern_#{i}",
+              ~r/pattern_#{i}/,
+              :blocking,
+              "Fix pattern #{i}"
+            )
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 5000)
 
       # All compilations should succeed
       assert Enum.all?(results, fn
-        {:ok, _pattern} -> true
-        _ -> false
-      end)
+               {:ok, _pattern} -> true
+               _ -> false
+             end)
 
       # All patterns should be retrievable
       Enum.each(1..5, fn i ->

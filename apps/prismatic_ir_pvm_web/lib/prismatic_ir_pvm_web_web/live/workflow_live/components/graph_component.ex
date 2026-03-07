@@ -39,28 +39,28 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.GraphComponent do
       <%= if @selected_node do %>
         <div class="mt-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
           <h4 class="font-semibold mb-2 text-gray-900 dark:text-white">
-            Node Details: {@selected_node["id"]}
+            Node Details: {Map.get(@selected_node, "id", "unknown")}
           </h4>
           <dl class="grid grid-cols-2 gap-2 text-sm">
             <dt class="font-medium text-gray-500 dark:text-gray-400">Type:</dt>
-            <dd class="text-gray-900 dark:text-white">{@selected_node["kind"]}</dd>
+            <dd class="text-gray-900 dark:text-white">{Map.get(@selected_node, "kind", "unknown")}</dd>
 
-            <%= if @selected_node["op"] do %>
+            <%= if Map.get(@selected_node, "op") do %>
               <dt class="font-medium text-gray-500 dark:text-gray-400">Operation:</dt>
-              <dd class="text-gray-900 dark:text-white">{@selected_node["op"]}</dd>
+              <dd class="text-gray-900 dark:text-white">{Map.get(@selected_node, "op", "")}</dd>
             <% end %>
 
-            <%= if @selected_node["inputs"] && @selected_node["inputs"] != [] do %>
+            <%= if (inputs = Map.get(@selected_node, "inputs", [])) && inputs != [] do %>
               <dt class="font-medium text-gray-500 dark:text-gray-400">Inputs:</dt>
               <dd class="text-gray-900 dark:text-white">
-                {Enum.join(@selected_node["inputs"], ", ")}
+                {Enum.join(inputs, ", ")}
               </dd>
             <% end %>
 
-            <%= if @selected_node["outputs"] && @selected_node["outputs"] != [] do %>
+            <%= if (outputs = Map.get(@selected_node, "outputs", [])) && outputs != [] do %>
               <dt class="font-medium text-gray-500 dark:text-gray-400">Outputs:</dt>
               <dd class="text-gray-900 dark:text-white">
-                {Enum.join(@selected_node["outputs"], ", ")}
+                {Enum.join(outputs, ", ")}
               </dd>
             <% end %>
           </dl>

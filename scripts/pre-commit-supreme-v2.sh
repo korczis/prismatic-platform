@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Pre-Commit Hook Supreme v2.0
 # Comprehensive prevention system for top 10 session violations
 

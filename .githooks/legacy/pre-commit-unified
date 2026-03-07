@@ -1,0 +1,181 @@
+#!/bin/bash
+set -euo pipefail
+# ═══════════════════════════════════════════════════════════════════════════════
+# 🔒 pre-commit-unified - Unified Pre-Commit Hook
+# ═══════════════════════════════════════════════════════════════════════════════
+#
+# Unified pre-commit enforcement using the new scripts infrastructure.
+# Fast, comprehensive, and consistent quality validation.
+#
+# Installation:
+#   ln -sf ../../.githooks/pre-commit-unified .git/hooks/pre-commit
+#
+# Or use install script:
+#   ./scripts/setup-hooks.sh
+#
+# Version: 1.0.0
+# ═══════════════════════════════════════════════════════════════════════════════
+
+set -Eeuo pipefail
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Configuration
+# ─────────────────────────────────────────────────────────────────────────────
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../scripts" && pwd)"
+PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+cd "$PROJECT_ROOT"
+
+# Colors
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+CYAN='\033[0;36m'
+NC='\033[0m'
+BOLD='\033[1m'
+DIM='\033[2m'
+
+# ─────────────────────────────────────────────────────────────────────────────
+# SUPREME COMMAND ENFORCEMENT: BYPASS DETECTION AND BLOCKING
+# ─────────────────────────────────────────────────────────────────────────────
+
+# BANNED ENVIRONMENT VARIABLES - ALL PROHIBITED
+BANNED_VARS=(
+  "SKIP_QUALITY_GATES"
+  "SKIP_PRE_COMMIT"
+  "SKIP_QUALITY"
+  "SKIP_SIX_SIGMA"
+  "NO_VERIFY"
+  "ALLOW_QUALITY_BYPASS"
+  "BYPASS_QUALITY"
+  "SKIP_HOOKS"
+  "SKIP_ALL_CHECKS"
+)
+
+check_for_bypass_attempts() {
+  local violations=""
+  for var in "${BANNED_VARS[@]}"; do
+    local value="${!var:-}"
+    local value_lower
+    value_lower=$(echo "$value" | tr '[:upper:]' '[:lower:]')
+    if [[ "$value_lower" == "1" ]] || [[ "$value_lower" == "true" ]] || [[ "$value_lower" == "yes" ]]; then
+      violations="$violations $var=$value"
+    fi
+  done
+  echo "$violations"
+}
+
+BYPASS_VIOLATIONS=$(check_for_bypass_attempts)
+
+if [[ -n "$BYPASS_VIOLATIONS" ]]; then
+  echo ""
+  echo -e "${RED}===============================================================================${NC}"
+  echo -e "${RED}   SUPREME COMMAND SECURITY VIOLATION DETECTED${NC}"
+  echo -e "${RED}===============================================================================${NC}"
+  echo ""
+  echo -e "${RED}   SKIP_QUALITY_GATES BYPASS ATTEMPT BLOCKED${NC}"
+  echo ""
+  echo -e "${YELLOW}   Detected banned environment variables:${NC}"
+  echo -e "${YELLOW}  $BYPASS_VIOLATIONS${NC}"
+  echo ""
+  echo -e "${CYAN}   Under the NO MERCY, NO DOUBTS doctrine, quality gate bypasses${NC}"
+  echo -e "${CYAN}   are ABSOLUTELY PROHIBITED. No exceptions.${NC}"
+  echo ""
+  echo "   Unset banned variables and fix quality issues properly."
+  echo ""
+  echo -e "${RED}===============================================================================${NC}"
+  echo ""
+
+  # Log to audit file
+  AUDIT_FILE="$PROJECT_ROOT/.aiad/audit/skip_quality_gates_violations.jsonl"
+  mkdir -p "$(dirname "$AUDIT_FILE")"
+  echo "{\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"event\":\"pre_commit_bypass_blocked\",\"violations\":\"$BYPASS_VIOLATIONS\",\"user\":\"${USER:-unknown}\"}" >> "$AUDIT_FILE"
+
+  exit 1
+fi
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Header
+# ─────────────────────────────────────────────────────────────────────────────
+
+echo ""
+echo -e "${BOLD}${CYAN}╔═══════════════════════════════════════════════════════════════╗${NC}"
+echo -e "${BOLD}${CYAN}║${NC}  ${BOLD}🔒 UNIFIED PRE-COMMIT${NC}  ${DIM}Quality Enforcement${NC}                   ${BOLD}${CYAN}║${NC}"
+echo -e "${BOLD}${CYAN}╚═══════════════════════════════════════════════════════════════╝${NC}"
+echo ""
+
+START_TIME=$(date +%s)
+FAILED=0
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Checks
+# ─────────────────────────────────────────────────────────────────────────────
+
+run_check() {
+  local name="$1"
+  shift
+  local cmd=("$@")
+
+  echo -ne "  ${CYAN}○${NC} ${name}..."
+
+  local check_start output exit_code=0
+  check_start=$(date +%s)
+
+  output=$("${cmd[@]}" 2>&1) || exit_code=$?
+
+  local check_end elapsed
+  check_end=$(date +%s)
+  elapsed=$((check_end - check_start))
+
+  if [[ $exit_code -eq 0 ]]; then
+    echo -e "\r  ${GREEN}✓${NC} ${name} ${DIM}(${elapsed}s)${NC}"
+  else
+    echo -e "\r  ${RED}✗${NC} ${name} ${DIM}(${elapsed}s)${NC}"
+    echo -e "${DIM}"
+    echo "$output" | head -10 | sed 's/^/      /'
+    echo -e "${NC}"
+    FAILED=1
+  fi
+}
+
+# 1. Format check (fast)
+run_check "Code formatting" mix format --check-formatted
+
+# 2. Compilation (zero warnings)
+run_check "Compilation" mix compile --warnings-as-errors --force 2>&1
+
+# 3. Hygiene scan (fast)
+if [[ -f "$SCRIPT_DIR/hygiene-check.sh" ]]; then
+  run_check "Hygiene scan" "$SCRIPT_DIR/hygiene-check.sh" --strict --quiet
+else
+  run_check "Hygiene scan (native)" mix hygiene.strict 2>&1
+fi
+
+# 4. Credo (strict)
+run_check "Credo analysis" mix credo --strict 2>&1
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Summary
+# ─────────────────────────────────────────────────────────────────────────────
+
+END_TIME=$(date +%s)
+TOTAL_TIME=$((END_TIME - START_TIME))
+
+echo ""
+echo -e "${BOLD}─────────────────────────────────────────────────────────────────${NC}"
+
+if [[ $FAILED -eq 0 ]]; then
+  echo -e "  ${GREEN}${BOLD}✓ PRE-COMMIT PASSED${NC}  ${DIM}(${TOTAL_TIME}s)${NC}"
+  echo -e "${BOLD}─────────────────────────────────────────────────────────────────${NC}"
+  echo ""
+  exit 0
+else
+  echo -e "  ${RED}${BOLD}✗ PRE-COMMIT FAILED${NC}  ${DIM}(${TOTAL_TIME}s)${NC}"
+  echo ""
+  echo -e "  ${DIM}Fix issues before committing.${NC}"
+  echo -e "  ${RED}${BOLD}NO BYPASS FLAGS AVAILABLE - NO MERCY MODE ACTIVE${NC}"
+  echo -e "${BOLD}─────────────────────────────────────────────────────────────────${NC}"
+  echo ""
+  exit 1
+fi

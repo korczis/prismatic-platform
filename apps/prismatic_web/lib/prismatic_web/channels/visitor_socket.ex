@@ -53,9 +53,9 @@ defmodule PrismaticWeb.VisitorSocket do
   @impl true
   @spec connect(map(), Phoenix.Socket.t(), map()) :: {:ok, Phoenix.Socket.t()} | :error
   def connect(params, socket, connect_info) do
-    visitor_id = params["visitor_id"]
-    session_id = params["session_id"]
-    fingerprint_hash = params["fingerprint_hash"]
+    visitor_id = Map.get(params, "visitor_id")
+    session_id = Map.get(params, "session_id")
+    fingerprint_hash = Map.get(params, "fingerprint_hash")
 
     # Generate visitor_id if not provided
     visitor_id = visitor_id || generate_visitor_id()

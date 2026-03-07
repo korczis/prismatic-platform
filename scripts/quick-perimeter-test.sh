@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Quick Perimeter isolation test
 
 echo "🏹 ARCHER SUPREME - Quick Perimeter Test"

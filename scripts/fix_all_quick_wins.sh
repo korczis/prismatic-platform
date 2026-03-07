@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Master script to run all quick-win warning fixes
 # Generated: 2025-10-29
 

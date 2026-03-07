@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 set -Eeuo pipefail
 
 # Quick alias elimination script for Session 8 Phase 2

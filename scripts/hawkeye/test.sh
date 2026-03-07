@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # HAWKEYE Test Runner
 # Purpose: Run only Hawkeye-related tests (fast)

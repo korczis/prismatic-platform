@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # BRUTAL GITLAB ENFORCEMENT INSTALLATION SCRIPT v1.0
 # Classification: COSMIC CLEARANCE - ABSOLUTE DEPLOYMENT

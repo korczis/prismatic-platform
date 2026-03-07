@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 #
 # AIAD-to-Plugin Bridge Converter
 # Converts AIAD agents/commands to Claude Code Plugin format

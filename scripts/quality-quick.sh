@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Quick quality checks for development (< 5 seconds)
 # Full Credo analysis runs only in CI/pre-commit
 

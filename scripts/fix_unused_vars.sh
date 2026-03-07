@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 set -Eeuo pipefail
 
 # BRAVO SQUAD: Quick batch fix for common unused variables

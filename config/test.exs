@@ -352,7 +352,7 @@ config :prismatic_web,
   stripe_api_key: "sk_test_fake_test_key",
   stripe_publishable_key: "pk_test_fake_test_key",
   stripe_webhook_secret: "whsec_fake_test_secret",
-  # Use FakeStripeClient for deterministic testing without real API calls
+  # Use FakeStripeClient from test/support for deterministic testing without real API calls
   stripe_client: PrismaticWeb.Billing.FakeStripeClient
 
 # Sparkline Oban configuration for test environment

@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Prismatic Credo Pre-Commit Hook
 # Based on analysis of 100+ sessions - prevents 85%+ of common issues
 #

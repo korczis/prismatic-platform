@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Migration Script: Commands to Skills
 # Converts .claude/commands/*.md to .claude/skills/<name>/SKILL.md format
 # Created: 2026-01-26

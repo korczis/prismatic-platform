@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Auto-generated script to fix remaining compilation warnings
 # Generated: 2025-10-04
 # Total warnings to fix: ~140

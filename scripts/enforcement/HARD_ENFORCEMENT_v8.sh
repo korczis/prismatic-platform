@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 #
 # HARD ENFORCEMENT v8.0 - QUALITY DISCIPLINE SYSTEM
 #

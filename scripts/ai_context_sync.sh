@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 #
 # Project Synapse: Universal AI Context Sync
 #

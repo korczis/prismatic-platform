@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Validation Script: Parallel Mycelial Execution Non-Collision Check
 # Author: Tomas Korcak (korczis)
 # Purpose: Ensure analytics and orchestration instances don't interfere

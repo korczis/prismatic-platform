@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 #
 # Comprehensive test suite for pack-sources.sh
 # Run with: ./scripts/test-pack-sources.sh

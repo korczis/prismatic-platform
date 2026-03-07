@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # Claude Print Mode Wrapper
 # Workaround for TTY/raw mode issues in interactive mode
 # Usage: claude-print "your prompt here"

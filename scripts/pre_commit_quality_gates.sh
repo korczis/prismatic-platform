@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Pre-commit Quality Gates for CER Module
 # This script runs comprehensive quality checks before allowing commits

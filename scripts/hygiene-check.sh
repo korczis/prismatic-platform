@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 #
 # Static Hygiene Scanner - Shell-based implementation
 # Fast, dependency-free, blocks on violations

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # Intelligence Fusion Production Deployment Script
 #
 # This script deploys the Intelligence Fusion MVP to production with

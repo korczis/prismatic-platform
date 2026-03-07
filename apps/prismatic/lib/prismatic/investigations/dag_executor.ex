@@ -384,7 +384,7 @@ defmodule Prismatic.Investigations.DAGExecutor do
 
     parallel_groups =
       execution_order
-      |> Enum.group_by(fn node_id -> level_map[node_id] end)
+      |> Enum.group_by(fn node_id -> Map.get(level_map, node_id, 0) end)
       |> Enum.sort_by(fn {level, _nodes} -> level end)
       |> Enum.filter(fn {_level, node_ids} ->
         # Convert O(n) length check to O(1) pattern match for 2+ elements

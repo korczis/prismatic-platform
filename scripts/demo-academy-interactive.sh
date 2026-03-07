@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Prismatic Platform - Academy Interactive Learning Demonstration
 # Version: 8.0.0 | Date: 2026-02-25
 # Demonstrates 20 learning topics with cross-system integration

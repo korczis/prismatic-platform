@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 #
 # Quality Enforcement Setup Script
 # BULLETPROOF QUALITY INFRASTRUCTURE v7.0

@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # PRISMATIC PLATFORM - Comprehensive Link Integrity Verification
 # Final comprehensive validation of all links and cross-references

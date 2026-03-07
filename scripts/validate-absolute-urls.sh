@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # ABSOLUTE URL VALIDATION SCRIPT
 # Purpose: Pre-commit validation for absolute URL doctrine compliance

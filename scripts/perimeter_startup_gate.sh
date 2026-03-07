@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Perimeter Startup Gate - Mechanical Enforcement
 # NO-BYPASS MODE - ABSOLUTE COMPLIANCE

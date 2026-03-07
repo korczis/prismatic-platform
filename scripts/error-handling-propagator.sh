@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # ARCHER SUPREME - Error Handling Propagation Engine
 # Phase 1: Propagate error handling patterns to 13 scripts (P0 CRITICAL)
 

@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # ARCHER SUPREME Deployment Verification Wrapper Script
 #

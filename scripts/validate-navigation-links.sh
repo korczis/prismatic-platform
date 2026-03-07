@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # =============================================================================
 # NAVIGATION LINKS VALIDATION SCRIPT

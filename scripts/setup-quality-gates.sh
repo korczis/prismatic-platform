@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 set -Eeuo pipefail
 
 echo "🔧 Setting up Quality Gates for Prismatic Platform"

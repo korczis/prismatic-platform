@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 #
 # QDP Enforcement Setup Script
 # ABSOLUTE ENFORCEMENT: Installs pre-commit hooks and QDP tooling

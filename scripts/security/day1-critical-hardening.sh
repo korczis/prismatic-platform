@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 #
 # Day 1 Critical Security Hardening Script
 # Implements immediate security fixes identified in security assessment

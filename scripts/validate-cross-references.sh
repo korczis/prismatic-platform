@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # PRISMATIC PLATFORM - Cross-Reference and Navigation Validation
 # Validates user journey flows and navigation consistency

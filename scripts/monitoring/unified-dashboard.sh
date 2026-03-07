@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # =============================================================================
 # UNIFIED QUALITY DASHBOARD - Strategic Command Quality Overview
 # =============================================================================

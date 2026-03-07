@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 #
 # GOLF SQUAD - Code-Level Infrastructure Validation
 # Validates mycelial intelligence deployment readiness without database

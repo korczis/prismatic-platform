@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
 # =============================================================================
 # Submodule Integrity Guard (STOP-THE-LINE)

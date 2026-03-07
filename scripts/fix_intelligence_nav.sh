@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Intelligence Navigation Fix Script
 # This script fixes crashing Intelligence dropdown navigation items
 

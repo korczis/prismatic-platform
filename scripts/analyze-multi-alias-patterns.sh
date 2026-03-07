@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 set -Eeuo pipefail
 
 # Session 8: Analyze multi-alias patterns to classify Pattern A vs Pattern B

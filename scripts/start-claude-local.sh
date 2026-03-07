@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Claude Code Local AI - Complete Setup & Startup
 #
 # ARCHER SUPREME MISSION: LOCAL AI SOVEREIGNTY

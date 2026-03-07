@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # ================================================================
 # M3 OSINT CONNECTORS II - PRODUCTION READINESS VALIDATION
 # ================================================================

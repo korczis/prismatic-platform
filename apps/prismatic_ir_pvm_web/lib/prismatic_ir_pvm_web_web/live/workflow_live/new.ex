@@ -32,14 +32,14 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.New do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("validate", %{"workflow" => params}, socket) do
-    {:noreply, assign(socket, :description, params["description"] || "")}
+    {:noreply, assign(socket, :description, Map.get(params, "description", ""))}
   end
 
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("generate", %{"workflow" => params}, socket) do
-    description = params["description"]
-    llm_client = params["llm_client"] || "claude"
+    description = Map.get(params, "description", "")
+    llm_client = Map.get(params, "llm_client", "claude")
 
     # Start generation
     socket = assign(socket, :generating, true)

@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # CORE Engine Test Suite Runner
 #
 # This script runs the comprehensive test suite for the CORE engine

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
 # Test script for DuckDB Knowledge API
 # Validates all endpoints with sample queries

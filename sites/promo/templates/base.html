@@ -708,43 +708,263 @@
         </svg>
     </button>
 
-    <!-- Glossary Hover System -->
-    <link rel="stylesheet" href="/css/glossary-hover-system.css">
-    <div x-data="glossaryHover">
-        <template x-teleport="body">
-            <div x-show="isVisible"
-                 x-transition:enter="transition ease-out duration-200"
-                 x-transition:enter-start="opacity-0 scale-95"
-                 x-transition:enter-end="opacity-100 scale-100"
-                 x-transition:leave="transition ease-in duration-150"
-                 x-transition:leave-start="opacity-100 scale-100"
-                 x-transition:leave-end="opacity-0 scale-95"
-                 class="glossary-hover-card"
-                 :class="{ 'loading': !currentTerm, 'error': currentTerm?.isError }"
-                 :style="`left: ${position.x}px; top: ${position.y}px;`"
-                 role="tooltip"
-                 aria-live="polite">
+    <!-- LiveView Glossary Hover System -->
+    <link rel="stylesheet" href="/css/glossary-hover-liveview.css">
 
-                <div class="header">
-                    <div class="indicator" :class="{ 'placeholder': currentTerm?.isPlaceholder }"></div>
-                    <h4 class="title" x-text="currentTerm?.title || 'Loading...'"></h4>
-                </div>
-
-                <p class="description"
-                   :class="{ 'placeholder': currentTerm?.isPlaceholder }"
-                   x-text="currentTerm?.description || 'Loading glossary data...'"></p>
-
-                <div class="footer">
-                    <span class="action-hint">Click to explore</span>
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                              d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
-                    </svg>
-                </div>
-            </div>
-        </template>
+    <!-- Glossary Hover Fallback Component for Static Pages -->
+    <div id="glossary-hover-fallback" class="glossary-hover-container">
+        <!-- Container for hover cards - populated by REST API -->
     </div>
-    <script src="/js/glossary-hover-system.js"></script>
+
+    <!-- Minimal JavaScript Hook for REST API Integration -->
+    <script>
+        // Lightweight glossary hover for static pages using REST API
+        (function() {
+            // Initialize glossary links on page load
+            document.addEventListener('DOMContentLoaded', initializeGlossaryLinks);
+
+            function initializeGlossaryLinks() {
+                // Find all links to /glossary/ and add data-glossary-hover attribute
+                const glossaryLinks = document.querySelectorAll('a[href*="/glossary/"]');
+                glossaryLinks.forEach(link => {
+                    const href = link.getAttribute('href');
+                    // Extract slug from href (handle both /glossary/term/ and /glossary/term.md)
+                    const match = href.match(/\/glossary\/([^\/\#\?]+)/);
+                    if (match) {
+                        let slug = match[1];
+                        // Remove .md extension if present
+                        slug = slug.replace(/\.md$/, '');
+                        // Remove trailing slash
+                        slug = slug.replace(/\/$/, '');
+                        if (slug) {
+                            link.setAttribute('data-glossary-hover', slug);
+                        }
+                    }
+                });
+            }
+            let currentCard = null;
+            let debounceTimer = null;
+            let hideTimer = null;
+
+            // Configuration
+            const config = {
+                apiBase: '/api/v1/glossary/hover',
+                debounceDelay: 300,
+                hideDelay: 150,
+                cardOffset: { x: 15, y: 15 },
+                boundaryPadding: 20
+            };
+
+            // Initialize event delegation
+            document.addEventListener('mouseenter', handleMouseEnter, true);
+            document.addEventListener('mouseleave', handleMouseLeave, true);
+            document.addEventListener('keydown', handleKeyDown);
+
+            function handleMouseEnter(e) {
+                const link = e.target.closest('[data-glossary-hover]');
+                if (!link) return;
+
+                clearTimeout(hideTimer);
+
+                const slug = link.getAttribute('data-glossary-hover');
+                if (!slug) return;
+
+                // Debounce hover events
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => showHoverCard(e, slug), config.debounceDelay);
+            }
+
+            function handleMouseLeave(e) {
+                const link = e.target.closest('[data-glossary-hover]');
+                if (!link) return;
+
+                hideTimer = setTimeout(hideHoverCard, config.hideDelay);
+            }
+
+            function handleKeyDown(e) {
+                if (e.key === 'Escape' && currentCard) {
+                    hideHoverCard();
+                }
+            }
+
+            function showHoverCard(event, slug) {
+                // Get term data from REST API
+                fetch(`${config.apiBase}/${slug}`)
+                    .then(response => response.ok ? response.json() : Promise.reject(response))
+                    .then(data => displayHoverCard(event, data))
+                    .catch(error => displayErrorCard(event, slug, error));
+            }
+
+            function displayHoverCard(event, data) {
+                hideHoverCard(); // Hide any existing card
+
+                const position = calculatePosition(event);
+                const container = document.getElementById('glossary-hover-fallback');
+
+                const card = document.createElement('div');
+                card.className = 'glossary-hover-card transform transition-all duration-200 ease-out';
+                card.style.cssText = `left: ${position.x}px; top: ${position.y}px; position: fixed; z-index: 1000;`;
+                card.setAttribute('data-domain', data.domain || 'general');
+
+                card.innerHTML = `
+                    <!-- Glassmorphism background -->
+                    <div class="absolute inset-0 bg-gray-900/80 backdrop-blur-md rounded-lg border border-gray-700/50"></div>
+
+                    <!-- Content -->
+                    <div class="relative p-4 max-w-sm">
+                        <!-- Header with title and domain badge -->
+                        <div class="flex items-start justify-between mb-2">
+                            <h3 class="text-white font-semibold text-sm leading-tight pr-2">
+                                ${escapeHtml(data.title || 'Unknown Term')}
+                            </h3>
+                            ${data.domain && data.domain !== 'unknown' ?
+                                `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${getDomainBadgeClass(data.domain)}">
+                                    ${formatDomain(data.domain)}
+                                </span>` : ''}
+                        </div>
+
+                        <!-- Description -->
+                        ${data.description ?
+                            `<p class="text-gray-300 text-xs leading-relaxed mb-3">
+                                ${escapeHtml(truncateDescription(data.description))}
+                            </p>` : ''}
+
+                        <!-- Footer with complexity and link -->
+                        <div class="flex items-center justify-between">
+                            ${data.complexity && data.complexity !== 'unknown' ?
+                                `<span class="text-xs font-medium ${getComplexityColor(data.complexity)}">
+                                    ${formatComplexity(data.complexity)}
+                                </span>` : '<span></span>'}
+
+                            <a href="/glossary/${data.slug || slug}"
+                               class="text-blue-400 hover:text-blue-300 text-xs font-medium">
+                                Learn more →
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Hover arrow -->
+                    <div class="absolute -bottom-2 left-6 w-4 h-4 bg-gray-900/80 backdrop-blur-md border-r border-b border-gray-700/50 transform rotate-45"></div>
+                `;
+
+                // Handle hover events on card to prevent hiding
+                card.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+                card.addEventListener('mouseleave', () => hideTimer = setTimeout(hideHoverCard, config.hideDelay));
+
+                container.appendChild(card);
+                currentCard = card;
+            }
+
+            function displayErrorCard(event, slug, error) {
+                const position = calculatePosition(event);
+                const container = document.getElementById('glossary-hover-fallback');
+
+                const card = document.createElement('div');
+                card.className = 'glossary-hover-card transform transition-all duration-200 ease-out';
+                card.style.cssText = `left: ${position.x}px; top: ${position.y}px; position: fixed; z-index: 1000;`;
+                card.setAttribute('data-error', 'true');
+
+                card.innerHTML = `
+                    <div class="absolute inset-0 bg-red-900/90 backdrop-blur-md rounded-lg border border-red-500/50"></div>
+                    <div class="relative p-4 max-w-sm">
+                        <h3 class="text-white font-semibold text-sm mb-2">Term Not Found</h3>
+                        <p class="text-red-200 text-xs mb-3">This glossary term could not be loaded.</p>
+                        <span class="text-red-400 text-xs">⚠ Temporarily unavailable</span>
+                    </div>
+                    <div class="absolute -bottom-2 left-6 w-4 h-4 bg-red-900/90 backdrop-blur-md border-r border-b border-red-500/50 transform rotate-45"></div>
+                `;
+
+                container.appendChild(card);
+                currentCard = card;
+            }
+
+            function hideHoverCard() {
+                if (currentCard) {
+                    currentCard.remove();
+                    currentCard = null;
+                }
+            }
+
+            function calculatePosition(event) {
+                const viewport = {
+                    width: window.innerWidth,
+                    height: window.innerHeight,
+                    scrollX: window.pageXOffset,
+                    scrollY: window.pageYOffset
+                };
+
+                const cardSize = { width: 320, height: 160 };
+
+                let x = event.pageX + config.cardOffset.x;
+                let y = event.pageY + config.cardOffset.y;
+
+                // Adjust for viewport boundaries
+                if (x + cardSize.width > viewport.scrollX + viewport.width - config.boundaryPadding) {
+                    x = event.pageX - cardSize.width - config.cardOffset.x;
+                }
+
+                if (y + cardSize.height > viewport.scrollY + viewport.height - config.boundaryPadding) {
+                    y = event.pageY - cardSize.height - config.cardOffset.y;
+                }
+
+                x = Math.max(viewport.scrollX + config.boundaryPadding, x);
+                y = Math.max(viewport.scrollY + config.boundaryPadding, y);
+
+                return { x, y };
+            }
+
+            // Helper functions
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            function truncateDescription(desc, maxLength = 150) {
+                return desc.length <= maxLength ? desc : desc.slice(0, maxLength).trim() + '...';
+            }
+
+            function getDomainBadgeClass(domain) {
+                const classes = {
+                    security: 'bg-red-500/20 text-red-300 border border-red-500/30',
+                    osint: 'bg-purple-500/20 text-purple-300 border border-purple-500/30',
+                    ai: 'bg-blue-500/20 text-blue-300 border border-blue-500/30',
+                    architecture: 'bg-green-500/20 text-green-300 border border-green-500/30',
+                    performance: 'bg-yellow-500/20 text-yellow-300 border border-yellow-500/30',
+                    quality: 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30'
+                };
+                return classes[domain] || 'bg-gray-500/20 text-gray-300 border border-gray-500/30';
+            }
+
+            function formatDomain(domain) {
+                const formatted = {
+                    osint: 'OSINT',
+                    ai: 'AI/ML'
+                };
+                return formatted[domain] || domain.charAt(0).toUpperCase() + domain.slice(1);
+            }
+
+            function getComplexityColor(complexity) {
+                const colors = {
+                    basic: 'text-green-400',
+                    intermediate: 'text-yellow-400',
+                    advanced: 'text-orange-400',
+                    expert: 'text-red-400'
+                };
+                return colors[complexity] || 'text-gray-400';
+            }
+
+            function formatComplexity(complexity) {
+                const formatted = {
+                    basic: '●○○○ Basic',
+                    intermediate: '●●○○ Intermediate',
+                    advanced: '●●●○ Advanced',
+                    expert: '●●●● Expert'
+                };
+                return formatted[complexity] || 'Complexity Unknown';
+            }
+        })();
+    </script>
 
     <!-- Flowbite JS -->
     <script src="/js/vendor/flowbite.min.js" defer></script>

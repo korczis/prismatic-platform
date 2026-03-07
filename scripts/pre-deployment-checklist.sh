@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # scripts/pre-deployment-checklist.sh
 #
 # Pre-Deployment Validation Checklist

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # Fast agent registry browser
 # Usage: ./scripts/agents-list.sh [OPTIONS]
 

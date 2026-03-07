@@ -39,7 +39,6 @@ defmodule PrismaticClaude.Bridges.McpConnector do
   use GenServer
   require Logger
 
-  @mcp_base_url "http://localhost:4000/api/mcp"
   @initial_reconnect_interval 5_000
   @max_reconnect_interval 300_000
   @request_timeout 30_000
@@ -307,7 +306,7 @@ defmodule PrismaticClaude.Bridges.McpConnector do
   end
 
   defp http_get(path) do
-    url = "#{@mcp_base_url}#{path}"
+    url = "#{get_mcp_base_url()}#{path}"
     headers = build_headers()
 
     case Finch.build(:get, url, headers) |> Finch.request(PrismaticClaude.Finch, receive_timeout: 10_000) do
@@ -326,7 +325,7 @@ defmodule PrismaticClaude.Bridges.McpConnector do
   end
 
   defp http_post(path, payload) do
-    url = "#{@mcp_base_url}#{path}"
+    url = "#{get_mcp_base_url()}#{path}"
     headers = build_headers() ++ [{"content-type", "application/json"}]
 
     case Jason.encode(payload) do
@@ -363,7 +362,7 @@ defmodule PrismaticClaude.Bridges.McpConnector do
     # Real SSE streaming implementation using Finch for MCP event streaming
     # Establishes persistent HTTP connection and parses Server-Sent Events
 
-    url = "#{@mcp_base_url}/events"
+    url = "#{get_mcp_base_url()}/events"
     headers = build_headers() ++ [{"Accept", "text/event-stream"}]
 
     # Build query string for filters
@@ -550,6 +549,13 @@ defmodule PrismaticClaude.Bridges.McpConnector do
           subscriber: inspect(subscriber)
         )
     end
+  end
+
+  @spec get_mcp_base_url() :: String.t()
+  defp get_mcp_base_url do
+    Application.get_env(:prismatic_claude, :mcp_base_url) ||
+      System.get_env("MCP_BASE_URL") ||
+      "http://localhost:4000/api/mcp"
   end
 
   defp emit_telemetry(event, metadata) do

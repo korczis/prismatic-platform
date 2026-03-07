@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Script to automatically integrate doctests into test files
 # Usage: ./scripts/integrate_doctests.sh [app_name]

@@ -1,0 +1,236 @@
+/**
+ * Glossary Hover Card Styles
+ *
+ * Glass-morphism design with dark theme, maintaining compatibility
+ * with existing Alpine.js styles while being optimized for LiveView rendering.
+ */
+
+/* Main hover card container */
+.glossary-hover-card {
+  position: fixed;
+  z-index: 1000;
+  max-width: 24rem; /* 384px */
+  width: auto;
+  min-width: 16rem; /* 256px */
+  pointer-events: auto;
+  transform: translateY(-0.5rem);
+  opacity: 1;
+  transition: all 0.2s ease-out;
+}
+
+/* Glassmorphism background layer */
+.glossary-hover-card .absolute.inset-0 {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background: rgba(17, 24, 39, 0.85); /* gray-900 with 85% opacity */
+  border: 1px solid rgba(75, 85, 99, 0.5); /* gray-600 with 50% opacity */
+  border-radius: 0.5rem;
+  box-shadow:
+    0 20px 25px -5px rgba(0, 0, 0, 0.3),
+    0 10px 10px -5px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Content area */
+.glossary-hover-card .relative {
+  position: relative;
+  padding: 1rem;
+}
+
+/* Title styling */
+.glossary-hover-card h3 {
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  margin-bottom: 0.5rem;
+  word-wrap: break-word;
+}
+
+/* Domain badge styling */
+.glossary-hover-card .inline-flex {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.375rem;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* Domain-specific badge colors */
+.glossary-hover-card [data-domain="security"] .inline-flex {
+  background-color: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.glossary-hover-card [data-domain="osint"] .inline-flex {
+  background-color: rgba(147, 51, 234, 0.2);
+  color: #c4b5fd;
+  border: 1px solid rgba(147, 51, 234, 0.3);
+}
+
+.glossary-hover-card [data-domain="ai"] .inline-flex {
+  background-color: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.glossary-hover-card [data-domain="architecture"] .inline-flex {
+  background-color: rgba(34, 197, 94, 0.2);
+  color: #86efac;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+/* Description text */
+.glossary-hover-card p {
+  color: #d1d5db; /* gray-300 */
+  font-size: 0.75rem;
+  line-height: 1.5;
+  margin-bottom: 0.75rem;
+}
+
+/* Complexity indicator */
+.glossary-hover-card .text-xs {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* Complexity colors */
+.text-green-400 { color: #4ade80; }
+.text-yellow-400 { color: #facc15; }
+.text-orange-400 { color: #fb923c; }
+.text-red-400 { color: #f87171; }
+.text-gray-400 { color: #9ca3af; }
+
+/* Learn more link */
+.glossary-hover-card a {
+  color: #60a5fa; /* blue-400 */
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.glossary-hover-card a:hover {
+  color: #93c5fd; /* blue-300 */
+  text-decoration: underline;
+}
+
+/* Error state styling */
+.glossary-hover-card[data-error="true"] {
+  border-color: rgba(239, 68, 68, 0.5);
+}
+
+.glossary-hover-card[data-error="true"] .absolute.inset-0 {
+  background: rgba(127, 29, 29, 0.9); /* red-900 with higher opacity */
+  border: 1px solid rgba(239, 68, 68, 0.5);
+}
+
+.glossary-hover-card .text-red-400 {
+  color: #f87171;
+}
+
+/* Arrow pointer */
+.glossary-hover-card .absolute.-bottom-2 {
+  position: absolute;
+  bottom: -0.5rem;
+  left: 1.5rem;
+  width: 1rem;
+  height: 1rem;
+  background: rgba(17, 24, 39, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-right: 1px solid rgba(75, 85, 99, 0.5);
+  border-bottom: 1px solid rgba(75, 85, 99, 0.5);
+  transform: rotate(45deg);
+}
+
+/* Error state arrow */
+.glossary-hover-card[data-error="true"] .absolute.-bottom-2 {
+  background: rgba(127, 29, 29, 0.9);
+  border-right: 1px solid rgba(239, 68, 68, 0.5);
+  border-bottom: 1px solid rgba(239, 68, 68, 0.5);
+}
+
+/* Animation states */
+.glossary-hover-card.entering {
+  transform: translateY(-1rem);
+  opacity: 0;
+}
+
+.glossary-hover-card.leaving {
+  transform: translateY(-1rem);
+  opacity: 0;
+}
+
+/* Responsive design */
+@media (max-width: 640px) {
+  .glossary-hover-card {
+    max-width: 20rem; /* 320px */
+    min-width: 14rem; /* 224px */
+  }
+
+  .glossary-hover-card .relative {
+    padding: 0.75rem;
+  }
+
+  .glossary-hover-card h3 {
+    font-size: 0.8rem;
+  }
+
+  .glossary-hover-card p {
+    font-size: 0.7rem;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .glossary-hover-card .absolute.inset-0 {
+    background: rgba(0, 0, 0, 0.95);
+    border: 2px solid #ffffff;
+  }
+
+  .glossary-hover-card h3 {
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  .glossary-hover-card p {
+    color: #ffffff;
+    font-weight: 500;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .glossary-hover-card {
+    transition: none;
+  }
+
+  .glossary-hover-card.entering,
+  .glossary-hover-card.leaving {
+    transform: none;
+    transition: opacity 0.1s ease;
+  }
+}
+
+/* Print styles */
+@media print {
+  .glossary-hover-card {
+    display: none !important;
+  }
+}
+
+/* Focus and accessibility */
+.glossary-hover-card:focus-within {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+}
+
+/* Dark mode specific adjustments (if needed for future light mode) */
+@media (prefers-color-scheme: light) {
+  /* Currently all styles are dark-mode specific */
+  /* Future: Add light mode support if needed */
+}

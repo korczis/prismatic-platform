@@ -921,7 +921,14 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
       }
     }
 
-    colors = Map.get(color_map, assigns.color, color_map["cyan"])
+    default_colors = %{
+      text: "text-cyan-400",
+      bg: "bg-cyan-500/10",
+      border: "border-cyan-500/20",
+      gradient: "from-cyan-500/10 to-cyan-500/5"
+    }
+
+    colors = Map.get(color_map, assigns.color, Map.get(color_map, "cyan", default_colors))
     assigns = assign(assigns, :colors, colors)
 
     ~H"""
@@ -956,7 +963,14 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
       "amber" => %{text: "text-amber-400", bg: "bg-amber-500", bar_bg: "bg-amber-500/20", icon_bg: "bg-amber-500/10"}
     }
 
-    colors = Map.get(color_map, assigns.color, color_map["green"])
+    default_colors = %{
+      text: "text-green-400",
+      bg: "bg-green-500",
+      bar_bg: "bg-green-500/20",
+      icon_bg: "bg-green-500/10"
+    }
+
+    colors = Map.get(color_map, assigns.color, Map.get(color_map, "green", default_colors))
     percentage = if assigns.max_value > 0, do: round(assigns.value / assigns.max_value * 100), else: 0
 
     assigns =
@@ -995,7 +1009,8 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
       "red" => %{text: "text-red-400", icon_bg: "bg-red-500/10"}
     }
 
-    colors = Map.get(color_map, assigns.color, color_map["green"])
+    default_colors = %{text: "text-green-400", icon_bg: "bg-green-500/10"}
+    colors = Map.get(color_map, assigns.color, Map.get(color_map, "green", default_colors))
 
     assigns = assign(assigns, :colors, colors)
 

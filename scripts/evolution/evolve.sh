@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # Evolution Command Script - AIAD Ecosystem Evolution
 # Version: 1.0.0 - Revolutionary Living Evolution System
 # Authority: SUPREME | Classification: EVOLUTIONARY

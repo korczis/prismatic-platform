@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Prismatic Platform - MCP Server Setup Script
 # Automatically configures all MCP servers for optimal Developer Experience
 

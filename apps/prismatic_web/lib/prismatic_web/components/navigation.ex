@@ -270,7 +270,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   </svg>
                   Apps
                 </.link>
-                <.link navigate="/perimeter" class={@dropdown_item_classes}>
+                <.link navigate="/hub/perimeter" class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -904,13 +904,13 @@ defmodule PrismaticWeb.Components.Navigation do
         []
 
       :perimeter_assets ->
-        [%{label: "Perimeter", href: "/perimeter"}]
+        [%{label: "Perimeter", href: "/hub/perimeter"}]
 
       :perimeter_compliance ->
-        [%{label: "Perimeter", href: "/perimeter"}]
+        [%{label: "Perimeter", href: "/hub/perimeter"}]
 
       :perimeter_easm ->
-        [%{label: "Perimeter", href: "/perimeter"}]
+        [%{label: "Perimeter", href: "/hub/perimeter"}]
 
       :labs ->
         []
@@ -1520,7 +1520,17 @@ defmodule PrismaticWeb.Components.Navigation do
   defp platform_group_active?(assigns) do
     RoutingContext.section_active?(
       assigns,
-      ["/dd", "/osint", "/labs", "/perimeter", "/dashboard", "/mcp", "/ops", "/health-dashboard", "/health/platform"],
+      [
+        "/dd",
+        "/osint",
+        "/labs",
+        "/hub/perimeter",
+        "/dashboard",
+        "/mcp",
+        "/ops",
+        "/health-dashboard",
+        "/health/platform"
+      ],
       [
         :dd,
         :due_diligence,

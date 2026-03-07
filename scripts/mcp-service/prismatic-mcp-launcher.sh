@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Prismatic MCP Service Launcher
 # Handles compilation and startup gracefully for rock-solid service operation
 #

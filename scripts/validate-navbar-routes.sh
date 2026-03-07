@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 #
 # Navbar Route Validation Script
 # Ensures all navbar navigation links point to existing LiveView routes

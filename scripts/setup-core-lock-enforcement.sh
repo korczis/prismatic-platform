@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 #
 # CORE_LOCK Enforcement Setup Script
 # Classification: ARCHER SUPREME - REVENUE FOCUS MODE

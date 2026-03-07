@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Automated fix for unused imports
 # Generated: 2025-10-29
 

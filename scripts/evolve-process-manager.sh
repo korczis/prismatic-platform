@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # EVOLVE: Intelligent Background Process Coordination System
 # Created: 2025-12-10 (EVOLVE Phase 2 Implementation)
 # Authority: SUPREME EVOLUTIONARY COMMAND

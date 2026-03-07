@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Prismatic Platform - Ultimate Development Workflow
 # Rock-solid development environment with maximum productivity boost
 

@@ -1,0 +1,205 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# =============================================================================
+# AIAD SIX SIGMA PSYCHO MODE - Pre-Commit Tamper Guard
+# =============================================================================
+#
+# This hook enforces tamper protection for critical AIAD infrastructure files.
+# It runs BEFORE the standard pre-commit hook to catch unauthorized changes.
+#
+# PROTECTED PATHS (L3 - PSYCHO MODE):
+#   1. .aiad/                               - AIAD standard, agents, policies
+#   2. .gitlab-ci.yml                       - CI/CD pipeline configuration
+#   3. scripts/hooks/                       - Git hook enforcement scripts
+#   4. lib/mix/tasks/aiad.*                 - Quality enforcement mix tasks
+#   5. apps/prismatic/lib/prismatic/aiad/   - Quality guards implementation
+#   6. .github/CODEOWNERS                   - Code ownership definitions
+#   7. apps/prismatic_safety/               - Safety and guardrail modules
+#
+# EXIT CODES:
+#   0 - No protected files staged, or verification passed
+#   1 - Non-critical protected files modified (warning, allowed)
+#   2 - Critical files modified (blocked, requires CODEOWNERS approval)
+#   3 - Tamper guard verification failed
+#
+# =============================================================================
+
+set -e
+
+# Colors for output
+RED='\033[0;31m'
+YELLOW='\033[1;33m'
+GREEN='\033[0;32m'
+CYAN='\033[0;36m'
+NC='\033[0m' # No Color
+BOLD='\033[1m'
+
+# Protected path patterns
+PROTECTED_PATTERNS=(
+    "^\.aiad/"
+    "^\.gitlab-ci\.yml$"
+    "^\.gitlab-ci/"
+    "^scripts/hooks/"
+    "^lib/mix/tasks/aiad\."
+    "^apps/prismatic/lib/mix/tasks/aiad\."
+    "^apps/prismatic/lib/prismatic/aiad/"
+    "^\.github/CODEOWNERS$"
+    "^apps/prismatic_safety/"
+)
+
+# Critical file patterns (L3 - highest protection)
+CRITICAL_PATTERNS=(
+    "^\.github/CODEOWNERS$"
+    "^\.gitlab-ci\.yml$"
+    "^\.aiad/policies/"
+    "^\.aiad/doctrine/"
+    "^apps/prismatic/lib/prismatic/aiad/quality_guards\.ex$"
+    "^apps/prismatic_safety/lib/prismatic_safety/"
+)
+
+# Check if a file matches any protected pattern
+is_protected() {
+    local file="$1"
+    for pattern in "${PROTECTED_PATTERNS[@]}"; do
+        if echo "$file" | grep -qE "$pattern"; then
+            return 0
+        fi
+    done
+    return 1
+}
+
+# Check if a file matches any critical pattern
+is_critical() {
+    local file="$1"
+    for pattern in "${CRITICAL_PATTERNS[@]}"; do
+        if echo "$file" | grep -qE "$pattern"; then
+            return 0
+        fi
+    done
+    return 1
+}
+
+# Get staged files
+get_staged_files() {
+    git diff --cached --name-only --diff-filter=ACMR 2>/dev/null || echo ""
+}
+
+# Record evidence to audit log
+record_evidence() {
+    local event_type="$1"
+    local files="$2"
+    local timestamp=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+    local user="${USER:-unknown}"
+    local branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "unknown")
+
+    local evidence_dir=".aiad/tamper_guard"
+    local evidence_file="${evidence_dir}/evidence.jsonl"
+
+    mkdir -p "$evidence_dir"
+
+    # Append JSONL entry
+    echo "{\"timestamp\":\"${timestamp}\",\"type\":\"${event_type}\",\"files\":${files},\"user\":\"${user}\",\"branch\":\"${branch}\",\"ci_job\":\"${CI_JOB_ID:-null}\"}" >> "$evidence_file"
+}
+
+# Main execution
+main() {
+    echo ""
+    echo -e "${CYAN}========================================${NC}"
+    echo -e "${CYAN}AIAD SIX SIGMA PSYCHO MODE${NC}"
+    echo -e "${CYAN}Pre-Commit Tamper Guard${NC}"
+    echo -e "${CYAN}========================================${NC}"
+    echo ""
+
+    # Get staged files
+    staged_files=$(get_staged_files)
+
+    if [ -z "$staged_files" ]; then
+        echo -e "${GREEN}[OK]${NC} No files staged for commit"
+        exit 0
+    fi
+
+    # Check for protected files
+    protected_files=()
+    critical_files=()
+
+    while IFS= read -r file; do
+        if [ -n "$file" ]; then
+            if is_protected "$file"; then
+                protected_files+=("$file")
+                if is_critical "$file"; then
+                    critical_files+=("$file")
+                fi
+            fi
+        fi
+    done <<< "$staged_files"
+
+    # No protected files - allow commit
+    if [ ${#protected_files[@]} -eq 0 ]; then
+        echo -e "${GREEN}[OK]${NC} No protected files in staged changes"
+        exit 0
+    fi
+
+    # Protected files found
+    echo -e "${YELLOW}[ALERT]${NC} Protected files detected in staged changes:"
+    echo ""
+    for file in "${protected_files[@]}"; do
+        if is_critical "$file"; then
+            echo -e "  ${RED}[CRITICAL]${NC} $file"
+        else
+            echo -e "  ${YELLOW}[PROTECTED]${NC} $file"
+        fi
+    done
+    echo ""
+
+    # Critical files - BLOCK
+    if [ ${#critical_files[@]} -gt 0 ]; then
+        echo -e "${RED}========================================${NC}"
+        echo -e "${RED}${BOLD}COMMIT BLOCKED${NC}"
+        echo -e "${RED}========================================${NC}"
+        echo ""
+        echo -e "${RED}Critical protected files cannot be committed without CODEOWNERS approval.${NC}"
+        echo ""
+        echo "Critical files:"
+        for file in "${critical_files[@]}"; do
+            echo "  - $file"
+        done
+        echo ""
+        echo "To proceed:"
+        echo "  1. Create a merge/pull request"
+        echo "  2. Request approval from @korczis"
+        echo "  3. Merge via approved MR/PR only"
+        echo ""
+
+        # Record evidence
+        files_json="[$(printf '"%s",' "${critical_files[@]}" | sed 's/,$//')]"
+        record_evidence "critical_commit_blocked" "$files_json"
+
+        exit 2
+    fi
+
+    # Non-critical protected files - allow with warning
+    echo -e "${YELLOW}[WARNING]${NC} Protected files will be committed."
+    echo "These changes will require CODEOWNERS approval in merge request."
+    echo ""
+
+    # Record evidence
+    files_json="[$(printf '"%s",' "${protected_files[@]}" | sed 's/,$//')]"
+    record_evidence "protected_commit_allowed" "$files_json"
+
+    # Run Elixir tamper guard if available
+    if command -v mix &> /dev/null; then
+        echo "Running tamper guard verification..."
+        if mix aiad.tamper_guard --pre-commit 2>/dev/null; then
+            echo -e "${GREEN}[OK]${NC} Tamper guard verification passed"
+        else
+            echo -e "${YELLOW}[WARN]${NC} Tamper guard verification skipped (mix not available or error)"
+        fi
+    fi
+
+    echo ""
+    echo -e "${GREEN}[OK]${NC} Pre-commit tamper guard check passed"
+    exit 0
+}
+
+# Run main function
+main "$@"

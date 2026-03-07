@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # HAWKEYE CI Isolation Test Script
 # This script simulates the CI job locally for testing purposes

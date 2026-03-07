@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # ARCHER SUPREME NO MERCY MODE: Pre-commit hook enforcement
 # User demanded: "everything must bee 100 % covered by all kind of tests, mo mercy mode, all amust be benchmarked by benchee"

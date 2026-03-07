@@ -66,8 +66,6 @@ defmodule Prismatic.Investigations.MCPClient do
           | :invalid_response
           | {:http_error, integer()}
 
-  @mcp_server_url "http://localhost:3000/execute"
-  @health_check_url "http://localhost:3000/health"
   @default_timeout 30_000
   @max_retries 3
   @circuit_breaker_name __MODULE__.CircuitBreaker
@@ -135,9 +133,10 @@ defmodule Prismatic.Investigations.MCPClient do
   """
   @spec health_check() :: :ok | {:error, error_reason()}
   def health_check do
-    Logger.debug("MCP health check: #{@health_check_url}")
+    health_url = get_health_check_url()
+    Logger.debug("MCP health check: #{health_url}")
 
-    case HTTPoison.get(@health_check_url, [], timeout: 5_000, recv_timeout: 5_000) do
+    case HTTPoison.get(health_url, [], timeout: 5_000, recv_timeout: 5_000) do
       {:ok, %HTTPoison.Response{status_code: 200}} ->
         Logger.debug("MCP health check: OK")
         :ok
@@ -193,6 +192,20 @@ defmodule Prismatic.Investigations.MCPClient do
 
   ## Private Functions
 
+  @spec get_mcp_server_url() :: String.t()
+  defp get_mcp_server_url do
+    Application.get_env(:prismatic, :mcp_server_url) ||
+      System.get_env("MCP_SERVER_URL") ||
+      "http://localhost:3000/execute"
+  end
+
+  @spec get_health_check_url() :: String.t()
+  defp get_health_check_url do
+    Application.get_env(:prismatic, :mcp_health_check_url) ||
+      System.get_env("MCP_HEALTH_CHECK_URL") ||
+      "http://localhost:3000/health"
+  end
+
   @spec validate_request(map()) :: :ok | {:error, term()}
   defp validate_request(request) do
     required_fields = [:agent_id, :prompt, :context]
@@ -232,7 +245,8 @@ defmodule Prismatic.Investigations.MCPClient do
     )
 
     # Execute HTTP POST
-    case HTTPoison.post(@mcp_server_url, body, headers, timeout: timeout, recv_timeout: timeout) do
+    mcp_url = get_mcp_server_url()
+    case HTTPoison.post(mcp_url, body, headers, timeout: timeout, recv_timeout: timeout) do
       {:ok, %HTTPoison.Response{status_code: 200, body: response_body}} ->
         duration_ms = System.monotonic_time(:millisecond) - start_time
 

@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Verification script for PLAT-103: Storage Infrastructure Setup
 # Date: 2025-11-17
 # Status: Ready for execution

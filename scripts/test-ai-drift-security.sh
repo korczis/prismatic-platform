@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # AI Drift Security Test Script
 # Tests authentication, rate limiting, and RBAC

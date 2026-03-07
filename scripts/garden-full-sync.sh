@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Garden Full Sync - GitHub Gists + GitHub Repos + GitLab Repos
 # Organizes gists hierarchically by language
 

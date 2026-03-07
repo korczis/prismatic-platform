@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Install ARCHER SUPREME Pre-Commit Prevention System
 # Based on 100+ session analysis for proactive issue prevention
 

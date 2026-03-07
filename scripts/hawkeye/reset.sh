@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # HAWKEYE Database Reset
 # Purpose: Reset hawkeye_dev database (drop/create/migrate)

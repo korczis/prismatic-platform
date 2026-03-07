@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Test script to demonstrate authenticated smoke testing
 # This script seeds a test user and tests login flow

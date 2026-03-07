@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # =============================================================================
 # QUALITY MATRIX LIVE - Real-Time Quality Monitoring During Parallel Operations
 # =============================================================================

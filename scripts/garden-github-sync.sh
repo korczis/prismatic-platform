@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Garden GitHub Sync Script
 # Clones all GitHub repositories and gists to garden directory
 # Version: 1.0.0

@@ -117,6 +117,7 @@ end
 | `Sources.Parliament` | `parliament` | `:parliament` | person | ~200 |
 | `Sources.Senate` | `senate` | `:senate` | person | ~81 |
 | `Sources.LocalGov` | `local-gov` | `:local_gov` | person | ~200 |
+| `Sources.Isds` | `isds` | `:isds` | mixed | ~5,000 |
 
 ### PostgreSQL Fortress Tables
 
@@ -184,6 +185,7 @@ The legacy bulk processing system loads entities via `System.cmd("mix", ...)` + 
 | `:parliament` | `Parliament` | ~200 |
 | `:senate` | `Senate` | ~81 |
 | `:local_gov` | `LocalGovernment` | ~200 |
+| `:isds` | `Isds` (SOAP/DataBox) | ~5,000 |
 | `:sanctions` | `EUSanctions`, `OfacSdn`, `UnSanctions` | ~100 |
 | `:pep` | `OpenSanctions` | ~2,000 |
 | `:top_firms` | `HlidacStatu.list_top_contractors/1` | ~10,000 |
@@ -280,6 +282,7 @@ config :prismatic_dd, :scheduler,
     senate: 24,
     forbes: 168,         # 7 days
     local_gov: 168,
+    isds: 168,           # 7 days (SOAP/DataBox)
     top_firms: 24,
     ares_sweep: 24,
     isir: 24,

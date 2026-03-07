@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # OSINT Domain E2E Test Runner
 # CHARLIE SQUAD - Comprehensive OSINT Testing Infrastructure
 

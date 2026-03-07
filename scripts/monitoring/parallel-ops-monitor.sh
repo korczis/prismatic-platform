@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # =============================================================================
 # PARALLEL OPERATIONS MONITOR - Multi-Agent Quality Tracking
 # =============================================================================

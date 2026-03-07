@@ -10,6 +10,7 @@
 @import './landing-animations.css';
 @import './prismatic-code-themes.css';
 @import './alpine_components.css';
+@import './glossary_hover.css';
 
 /* Animations for HAWKEYE expandable panels */
 @keyframes slideDown {

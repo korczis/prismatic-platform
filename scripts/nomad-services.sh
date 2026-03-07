@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Nomad Services Management Script for Prismatic Platform
 # Replaces launchctl services with Nomad-managed services
 

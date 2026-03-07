@@ -186,7 +186,7 @@ defmodule PrismaticStorageMeilisearch.Test.RealBackends do
     end
   end
 
-  defp wait_for_meilisearch_health(host, port, opts \\ []) do
+  defp wait_for_meilisearch_health(host, port, opts) do
     max_attempts = Keyword.get(opts, :max_attempts, 30)
     base_url = "#{host}:#{port}"
 

@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # =============================================================================
 # Prismatic Platform - GitLab Milestone Sync Script

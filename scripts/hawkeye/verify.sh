@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # HAWKEYE Verification Script
 # Purpose: Run isolation verification and optionally smoke tests

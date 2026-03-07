@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # Flowbite Sidebar Layout Validator
 # Enforces responsive sidebar patterns in promo site templates
 # Policy: .aiad/policies/flowbite-sidebar-layout.policy.md

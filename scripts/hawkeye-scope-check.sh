@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # HAWKEYE SCOPE VALIDATION SCRIPT
 # Enforces feature freeze during productionization
