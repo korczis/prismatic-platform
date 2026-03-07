@@ -71,7 +71,7 @@ defmodule Mix.Tasks.Aiad.Quality.Why do
     file_path = Keyword.get(options, :file)
     show_history = Keyword.get(options, :history, false)
     suggest_remediation = Keyword.get(options, :suggest, false)
-    format = Keyword.get(options, :format, "text") |> String.to_atom()
+    format = parse_safe_format_atom(Keyword.get(options, :format, "text"))
     verbose = Keyword.get(options, :verbose, false)
     depth = Keyword.get(options, :depth, 10)
 
@@ -210,7 +210,7 @@ defmodule Mix.Tasks.Aiad.Quality.Why do
   # ============================================================================
 
   defp explain_gate(gate_name_str, contract, format, verbose) do
-    gate_name = String.to_atom(gate_name_str)
+    gate_name = parse_safe_gate_atom(gate_name_str)
 
     case find_gate_config(gate_name, contract) do
       {:ok, gate_config, gate_path} ->
@@ -449,3 +449,39 @@ defmodule Mix.Tasks.Aiad.Quality.Why do
     """)
   end
 end
+  # ============================================================================
+  # MEMORY SAFETY HELPERS
+  # ============================================================================
+
+  defp parse_safe_format_atom(format_str) do
+    case format_str do
+      "text" -> :text
+      "json" -> :json  
+      "markdown" -> :markdown
+      _ ->
+        Mix.shell().error("❌ Invalid format: #{format_str}. Use: text, json, markdown")
+        System.halt(1)
+    end
+  end
+
+  defp parse_safe_gate_atom(gate_name_str) do
+    # Safe gate name validation - only allow known gate patterns
+    valid_gates = [
+      "compile", "format", "memory_safety", "credo", "dialyzer", "test",
+      "l1_logic_compile", "l1_logic_format", "l1_logic_memory_safety", 
+      "l2_neural_memory_safety", "l2_neural_coverage",
+      "l3_linguistic_complexity"
+    ]
+
+    if gate_name_str in valid_gates do
+      String.to_existing_atom(gate_name_str)
+    else
+      Mix.shell().error("❌ Unknown gate: #{gate_name_str}")
+      Mix.shell().info("Valid gates: #{Enum.join(valid_gates, ", ")}")
+      System.halt(1)
+    end
+  rescue
+    ArgumentError ->
+      Mix.shell().error("❌ Invalid gate name: #{gate_name_str}")
+      System.halt(1)
+  end

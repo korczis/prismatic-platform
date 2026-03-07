@@ -118,8 +118,8 @@ defmodule AIAD.Bridge.Merger do
     # Find conflicts in overlapping agents
     conflicts = existing
     |> Enum.map(fn id ->
-      aiad_agent = aiad_agents[id]
-      registry_agent = registry_map[id]
+      aiad_agent = Map.get(aiad_agents, id)
+      registry_agent = Map.get(registry_map, id)
       detect_conflicts(id, aiad_agent, registry_agent)
     end)
     |> Enum.reject(&is_nil/1)

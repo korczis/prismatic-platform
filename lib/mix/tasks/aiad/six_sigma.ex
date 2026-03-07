@@ -738,7 +738,8 @@ defmodule Mix.Tasks.Aiad.SixSigma do
         Mix.shell().error("    [FAIL] Evidence mismatch detected")
 
         Enum.each(mismatches, fn gate ->
-          Mix.shell().error("           Gate #{gate.id}: expected #{evidence_gate_map[gate.id]}, got #{gate.status}")
+          expected = Map.get(evidence_gate_map, gate.id, "unknown")
+          Mix.shell().error("           Gate #{gate.id}: expected #{expected}, got #{gate.status}")
         end)
       end
 

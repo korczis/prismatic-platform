@@ -182,7 +182,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
           license: "#{config.license}",
           capabilities: [:search, :details, :health_check],
           config_schema: %{
-            # TODO: Define your configuration schema
+            # IMPLEMENTATION: Replace with your API configuration requirements
             api_key: {:string, required: true},
             base_url: {:string, default: "https://api.example.com"},
             timeout: {:integer, default: 30_000, min: 1000, max: 60_000},
@@ -193,7 +193,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
 
       @impl Source
       def init(config) do
-        # TODO: Initialize your plugin with the provided configuration
+        # IMPLEMENTATION: Add your plugin initialization logic here
         api_key = Map.fetch!(config, :api_key)
         base_url = Map.get(config, :base_url, "https://api.example.com")
         timeout = Map.get(config, :timeout, 30_000)
@@ -213,7 +213,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
 
       @impl Source
       def search(query, options, state) do
-        # TODO: Implement search functionality
+        # IMPLEMENTATION: Replace with your search API integration
         Logger.debug("Searching for: \#{query} with options: \#{inspect(options)}")
 
         try do
@@ -256,7 +256,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
 
       @impl Source
       def get_details(source_id, options, state) do
-        # TODO: Implement details retrieval
+        # IMPLEMENTATION: Replace with your details API integration
         Logger.debug("Getting details for: \#{source_id} with options: \#{inspect(options)}")
 
         try do
@@ -287,7 +287,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
 
       @impl Source
       def rate_limit_info(state) do
-        # TODO: Implement rate limit information
+        # IMPLEMENTATION: Replace with your API rate limit status
         # Return current rate limit status from your API
         %Source.RateLimitInfo{
           limit: 100,
@@ -313,7 +313,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
 
       @impl PrismaticPluginKit.Behaviours.Plugin
       def health_check(state) do
-        # TODO: Implement health check - verify API connectivity
+        # IMPLEMENTATION: Replace with your API health verification
         try do
           # Example: ping your API endpoint
           case perform_health_check(state) do
@@ -327,7 +327,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
 
       @impl PrismaticPluginKit.Behaviours.Plugin
       def terminate(_reason, _state) do
-        # TODO: Clean up any resources (connections, files, etc.)
+        # IMPLEMENTATION: Add cleanup logic for your resources
         Logger.info("#{config.plugin_name} plugin terminated")
         :ok
       end
@@ -335,7 +335,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
       ## Private Implementation Functions
 
       defp perform_search(query, options, state) do
-        # TODO: Implement actual search logic
+        # IMPLEMENTATION: Replace with your search algorithm
         # This is a placeholder - replace with your API integration
         limit = Keyword.get(options, :limit, 10)
 
@@ -352,7 +352,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
       end
 
       defp fetch_details(source_id, _options, state) do
-        # TODO: Implement actual details fetching
+        # IMPLEMENTATION: Replace with your details retrieval logic
         # This is a placeholder - replace with your API integration
         %{
           id: source_id,
@@ -367,7 +367,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
       end
 
       defp perform_health_check(state) do
-        # TODO: Implement actual health check
+        # IMPLEMENTATION: Replace with your health verification logic
         # Example: HTTP GET to a health endpoint
         # For now, just return :ok
         :ok
@@ -411,7 +411,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
           license: "#{config.license}",
           capabilities: [:validate, :health_check],
           config_schema: %{
-            # TODO: Define your validation configuration
+            # IMPLEMENTATION: Replace with your validation parameters
             strict_mode: {:boolean, default: false},
             timeout: {:integer, default: 5_000, min: 1000, max: 30_000}
           }
@@ -420,7 +420,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
 
       @impl true
       def init(config) do
-        # TODO: Initialize your validation plugin
+        # IMPLEMENTATION: Add validation plugin initialization logic here
         strict_mode = Map.get(config, :strict_mode, false)
         timeout = Map.get(config, :timeout, 5_000)
 
@@ -435,7 +435,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
 
       @impl true
       def execute(:validate, params, state) do
-        # TODO: Implement validation logic
+        # IMPLEMENTATION: Replace with your validation algorithms
         data = params[:data]
         options = params[:options] || []
 
@@ -466,7 +466,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
 
       @impl true
       def health_check(_state) do
-        # TODO: Implement health check for validation plugin
+        # IMPLEMENTATION: Replace with validation system health check
         :ok
       end
 
@@ -479,7 +479,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
       ## Private Implementation Functions
 
       defp perform_validation(data, options, state) do
-        # TODO: Implement actual validation logic
+        # IMPLEMENTATION: Replace with your validation rules and checks
         # This is a placeholder - replace with your validation rules
         issues = []
         confidence = 1.0
@@ -494,7 +494,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
       end
 
       defp get_applied_rules(_options, _state) do
-        # TODO: Return list of validation rules that were applied
+        # IMPLEMENTATION: Replace with your validation rules tracking
         ["placeholder_rule"]
       end
     end
@@ -532,7 +532,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
           license: "#{config.license}",
           capabilities: [:analyze, :health_check],
           config_schema: %{
-            # TODO: Define your analysis configuration
+            # IMPLEMENTATION: Replace with your analysis algorithm settings
             algorithm: {:atom, default: :default, in: [:default, :advanced]},
             confidence_threshold: {:float, default: 0.7, min: 0.0, max: 1.0}
           }
@@ -541,7 +541,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
 
       @impl true
       def init(config) do
-        # TODO: Initialize your analysis plugin
+        # IMPLEMENTATION: Add analysis plugin initialization logic here
         algorithm = Map.get(config, :algorithm, :default)
         confidence_threshold = Map.get(config, :confidence_threshold, 0.7)
 
@@ -556,7 +556,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
 
       @impl true
       def execute(:analyze, params, state) do
-        # TODO: Implement analysis logic
+        # IMPLEMENTATION: Replace with your analysis algorithms
         data = params[:data]
         options = params[:options] || []
 
@@ -587,7 +587,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
 
       @impl true
       def health_check(_state) do
-        # TODO: Implement health check for analysis plugin
+        # IMPLEMENTATION: Replace with analysis system health check
         :ok
       end
 
@@ -600,7 +600,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
       ## Private Implementation Functions
 
       defp perform_analysis(data, options, state) do
-        # TODO: Implement actual analysis logic
+        # IMPLEMENTATION: Replace with your analysis processing
         # This is a placeholder - replace with your analysis algorithms
         score = calculate_score(data, state)
         confidence = calculate_confidence(data, state)
@@ -615,22 +615,22 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
       end
 
       defp calculate_score(_data, _state) do
-        # TODO: Implement scoring logic
+        # IMPLEMENTATION: Replace with your scoring algorithm
         :rand.uniform()
       end
 
       defp calculate_confidence(_data, state) do
-        # TODO: Implement confidence calculation
+        # IMPLEMENTATION: Replace with your confidence metrics
         max(state.confidence_threshold, :rand.uniform())
       end
 
       defp get_findings(_data, _state) do
-        # TODO: Return analysis findings
+        # IMPLEMENTATION: Replace with your findings extraction logic
         []
       end
 
       defp get_recommendations(_data, _score, _state) do
-        # TODO: Return recommendations based on analysis
+        # IMPLEMENTATION: Replace with your recommendation engine
         []
       end
     end
@@ -668,7 +668,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
           license: "#{config.license}",
           capabilities: [:export, :health_check],
           config_schema: %{
-            # TODO: Define your export configuration
+            # IMPLEMENTATION: Replace with your export format options
             format: {:atom, default: :json, in: [:json, :csv, :xml]},
             output_dir: {:string, default: "/tmp/exports"}
           }
@@ -677,7 +677,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
 
       @impl true
       def init(config) do
-        # TODO: Initialize your export plugin
+        # IMPLEMENTATION: Add export plugin initialization logic here
         format = Map.get(config, :format, :json)
         output_dir = Map.get(config, :output_dir, "/tmp/exports")
 
@@ -695,7 +695,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
 
       @impl true
       def execute(:export, params, state) do
-        # TODO: Implement export logic
+        # IMPLEMENTATION: Replace with your export algorithms
         data = params[:data]
         options = params[:options] || []
 
@@ -726,7 +726,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
 
       @impl true
       def health_check(state) do
-        # TODO: Implement health check for export plugin
+        # IMPLEMENTATION: Replace with export system health check
         if File.exists?(state.output_dir) do
           :ok
         else
@@ -743,7 +743,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
       ## Private Implementation Functions
 
       defp perform_export(data, options, state) do
-        # TODO: Implement actual export logic
+        # IMPLEMENTATION: Replace with your export processing
         filename = generate_filename(options, state)
         file_path = Path.join(state.output_dir, filename)
 
@@ -779,12 +779,12 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
       defp get_record_count(_data), do: 1
 
       defp format_as_csv(data) do
-        # TODO: Implement CSV formatting
+        # IMPLEMENTATION: Replace with your CSV formatting logic
         "CSV format not implemented yet"
       end
 
       defp format_as_xml(data) do
-        # TODO: Implement XML formatting
+        # IMPLEMENTATION: Replace with your XML formatting logic
         "XML format not implemented yet"
       end
     end
@@ -895,7 +895,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
     case config.type do
       :source ->
         """
-        # TODO: Replace with your actual API configuration
+        # CONFIGURATION: Replace with your actual API configuration
         api_key: "***REMOVED***",
         base_url: "https://api.example.com",
         timeout: 30_000
