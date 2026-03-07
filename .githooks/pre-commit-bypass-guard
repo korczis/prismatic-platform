@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # =============================================================================
 # AIAD SIX SIGMA PSYCHO MODE - Pre-Commit Bypass Guard
 # =============================================================================
@@ -129,9 +130,10 @@ block_commit() {
 echo -e "${CYAN}🔒 PSYCHO MODE: Checking for bypass environment variables...${NC}"
 
 for var in "${BANNED_VARS[@]}"; do
-    if [ -n "${!var}" ]; then
-        log_audit "env_bypass_attempt" "Variable: $var, Value: ${!var}"
-        block_commit "Banned environment variable detected: $var=${!var}"
+    _var_value=$(eval echo "\${${var}:-}")
+    if [ -n "${_var_value}" ]; then
+        log_audit "env_bypass_attempt" "Variable: $var, Value: ${_var_value}"
+        block_commit "Banned environment variable detected: $var=${_var_value}"
     fi
 done
 

@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # =============================================================================
 # AIAD SIX SIGMA PSYCHO MODE - Pre-Push Bypass Guard
 # =============================================================================
@@ -94,9 +95,10 @@ block_push() {
 echo -e "${CYAN}🔒 PSYCHO MODE: Pre-push bypass guard check...${NC}"
 
 for var in "${BANNED_VARS[@]}"; do
-    if [ -n "${!var}" ]; then
-        log_audit "env_bypass_attempt" "Variable: $var, Value: ${!var}"
-        block_push "Banned environment variable detected: $var=${!var}"
+    _var_value=$(eval echo "\${${var}:-}")
+    if [ -n "${_var_value}" ]; then
+        log_audit "env_bypass_attempt" "Variable: $var, Value: ${_var_value}"
+        block_push "Banned environment variable detected: $var=${_var_value}"
     fi
 done
 
