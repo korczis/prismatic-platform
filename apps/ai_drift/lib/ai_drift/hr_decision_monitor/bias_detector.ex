@@ -169,7 +169,7 @@ defmodule AiDrift.HrDecisionMonitor.BiasDetector do
     }
   end
 
-  def apply_bias_detection_method(:demographic_parity, decision_type, decision_data, protected_attributes) do
+  def apply_bias_detection_method(:demographic_parity, decision_type, _decision_data, protected_attributes) do
     # Demographic parity: outcomes should be independent of protected attributes
     # Similar to statistical parity but focuses on maintaining proportional representation
 
@@ -424,9 +424,10 @@ defmodule AiDrift.HrDecisionMonitor.BiasDetector do
 
   # Mock data functions (in production, these would query real historical data)
 
-  defp get_historical_group_probability(_decision_type, _attribute, _value) do
-    # Mock: return historical probability for this group
-    0.3 + :rand.uniform() * 0.4  # Between 0.3 and 0.7
+  defp get_historical_group_probability(decision_type, attribute, value) do
+    # Deterministic mock: return historical probability based on hash of inputs
+    hash_input = "#{decision_type}_#{attribute}_#{value}"
+    deterministic_value(hash_input, 0.3, 0.7)
   end
 
   defp get_historical_overall_probability(_decision_type) do
@@ -434,19 +435,22 @@ defmodule AiDrift.HrDecisionMonitor.BiasDetector do
     0.5
   end
 
-  defp get_historical_group_average_score(_decision_type, _attribute, _value) do
-    # Mock: return historical average score for this group
-    3.0 + :rand.uniform() * 2.0  # Between 3.0 and 5.0
+  defp get_historical_group_average_score(decision_type, attribute, value) do
+    # Deterministic mock: return historical average score based on hash of inputs
+    hash_input = "score_#{decision_type}_#{attribute}_#{value}"
+    deterministic_value(hash_input, 3.0, 5.0)
   end
 
-  defp get_group_representation(_decision_type, _attribute, _value) do
-    # Mock: return representation of this group in population
-    0.2 + :rand.uniform() * 0.6  # Between 0.2 and 0.8
+  defp get_group_representation(decision_type, attribute, value) do
+    # Deterministic mock: return representation based on hash of inputs
+    hash_input = "repr_#{decision_type}_#{attribute}_#{value}"
+    deterministic_value(hash_input, 0.2, 0.8)
   end
 
-  defp get_historical_decision_representation(_decision_type, _attribute, _value) do
-    # Mock: return representation in historical decisions
-    0.25 + :rand.uniform() * 0.5  # Between 0.25 and 0.75
+  defp get_historical_decision_representation(decision_type, attribute, value) do
+    # Deterministic mock: return representation in historical decisions
+    hash_input = "hist_repr_#{decision_type}_#{attribute}_#{value}"
+    deterministic_value(hash_input, 0.25, 0.75)
   end
 
   defp find_similar_individuals(_decision_type, _decision_data, _protected_attributes) do
@@ -455,10 +459,13 @@ defmodule AiDrift.HrDecisionMonitor.BiasDetector do
     []
   end
 
-  defp analyze_individual_fairness(_decision_data, _similar_individuals) do
-    # Mock individual fairness analysis
+  defp analyze_individual_fairness(decision_data, _similar_individuals) do
+    # Deterministic mock individual fairness analysis
+    hash_input = "fairness_#{Map.get(decision_data, :score, 0.5)}"
+    unfairness_score = deterministic_value(hash_input, 0.05, 0.15)
+
     %{
-      unfairness_score: 0.05 + :rand.uniform() * 0.1,
+      unfairness_score: unfairness_score,
       similar_count: 5,
       violations: []
     }
@@ -486,9 +493,10 @@ defmodule AiDrift.HrDecisionMonitor.BiasDetector do
     do_combinations(t, n)
   end
 
-  defp analyze_intersectional_bias(_decision_type, _decision_data, _combination) do
-    # Mock intersectional bias analysis
-    bias_score = :rand.uniform() * 0.15
+  defp analyze_intersectional_bias(decision_type, decision_data, combination) do
+    # Deterministic mock intersectional bias analysis
+    hash_input = "intersect_#{decision_type}_#{inspect(combination)}_#{Map.get(decision_data, :score, 0.5)}"
+    bias_score = deterministic_value(hash_input, 0.0, 0.15)
 
     %{
       bias_score: bias_score,
@@ -498,6 +506,19 @@ defmodule AiDrift.HrDecisionMonitor.BiasDetector do
         observed_probability: 0.4 + bias_score
       }
     }
+  end
+
+  # Deterministic value generator based on hash of input
+  defp deterministic_value(input, min_val, max_val) when is_binary(input) do
+    # Use SHA256 hash to generate deterministic pseudo-random value
+    hash = :crypto.hash(:sha256, input)
+    <<first_byte, _rest::binary>> = hash
+
+    # Convert first byte to float in [0,1)
+    normalized = first_byte / 256.0
+
+    # Scale to desired range
+    min_val + normalized * (max_val - min_val)
   end
 
   defp determine_severity(score) when score >= 0.3, do: :critical

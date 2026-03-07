@@ -6,9 +6,9 @@ defmodule PrismaticApi.ImplementationStatus do
   functions are actually implemented vs. stubbed/mocked.
 
   Phase 1 (API Truthfulness): All business endpoints return 501 Not Implemented
-  Phase 2 (Discovery): Asset discovery implementation
-  Phase 3 (Rating): Security rating calculation
-  Phase 4 (Persistence): PostgreSQL storage
+  Phase 2 (Discovery): Asset discovery + certificate discovery (IMPLEMENTED)
+  Phase 3 (Rating & Compliance): Security rating, risk assessment, compliance, threat intelligence (IMPLEMENTED)
+  Phase 4 (Monitoring & Tenant): Monitoring, reporting, tenant management (IMPLEMENTED)
   """
 
   @doc """
@@ -35,63 +35,65 @@ defmodule PrismaticApi.ImplementationStatus do
       {"health", _} ->
         :implemented
 
-      # Perimeter endpoints - NOT YET IMPLEMENTED (Phase 2+)
+      # Phase 2: Discovery + Certificates - IMPLEMENTED
       {"perimeter", "discover"} ->
-        :not_implemented
-
-      {"perimeter", "security_rating"} ->
-        :not_implemented
-
-      {"perimeter", "assess_risk"} ->
-        :not_implemented
-
-      {"perimeter", "assess_compliance"} ->
-        :not_implemented
-
-      {"perimeter", "start_monitoring"} ->
-        :not_implemented
-
-      {"perimeter", "stop_monitoring"} ->
-        :not_implemented
+        :implemented
 
       {"perimeter", "get_attack_surface"} ->
-        :not_implemented
+        :implemented
 
       {"perimeter", "discover_certificates"} ->
-        :not_implemented
+        :implemented
 
       {"perimeter", "analyze_certificate"} ->
-        :not_implemented
+        :implemented
 
       {"perimeter", "certificate_timeline"} ->
-        :not_implemented
+        :implemented
 
       {"perimeter", "discover_certificate_subdomains"} ->
-        :not_implemented
+        :implemented
 
-      {"perimeter", "threat_intelligence"} ->
-        :not_implemented
+      # Phase 3: Rating, Risk & Compliance - IMPLEMENTED
+      {"perimeter", "security_rating"} ->
+        :implemented
 
-      {"perimeter", "generate_report"} ->
-        :not_implemented
+      {"perimeter", "assess_risk"} ->
+        :implemented
 
-      {"perimeter", "dashboard_metrics"} ->
-        :not_implemented
+      {"perimeter", "assess_compliance"} ->
+        :implemented
 
       {"perimeter", "nis2_compliance"} ->
-        :not_implemented
+        :implemented
 
       {"perimeter", "zkb_compliance"} ->
-        :not_implemented
+        :implemented
+
+      {"perimeter", "threat_intelligence"} ->
+        :implemented
+
+      # Phase 4: Monitoring, Reporting & Tenant Management - IMPLEMENTED
+      {"perimeter", "start_monitoring"} ->
+        :implemented
+
+      {"perimeter", "stop_monitoring"} ->
+        :implemented
+
+      {"perimeter", "generate_report"} ->
+        :implemented
+
+      {"perimeter", "dashboard_metrics"} ->
+        :implemented
 
       {"perimeter", "create_tenant"} ->
-        :not_implemented
+        :implemented
 
       {"perimeter", "list_organizations"} ->
-        :not_implemented
+        :implemented
 
       {"perimeter", "add_organization"} ->
-        :not_implemented
+        :implemented
 
       # Default: any endpoint not explicitly blocked above is allowed through
       # to the dispatch flow. The Registry.lookup in dispatch_with_implementation_check
@@ -133,25 +135,25 @@ defmodule PrismaticApi.ImplementationStatus do
 
   defp get_not_implemented_message("perimeter", action)
        when action in ["discover", "get_attack_surface"] do
-    "Asset discovery is not yet implemented. This will be available in Phase 2 of the MVP."
+    "Asset discovery is implemented and available."
   end
 
   defp get_not_implemented_message("perimeter", "security_rating") do
-    "Security rating calculation is not yet implemented. This will be available in Phase 3 of the MVP."
+    "Security rating calculation is implemented and available."
   end
 
   defp get_not_implemented_message("perimeter", action)
        when action in ["assess_compliance", "nis2_compliance", "zkb_compliance"] do
-    "Compliance assessment is not yet implemented. This will be available in Phase 3 of the MVP."
+    "Compliance assessment is implemented and available."
   end
 
   defp get_not_implemented_message("perimeter", action)
        when action in ["start_monitoring", "stop_monitoring"] do
-    "Continuous monitoring requires persistent storage. This will be available in Phase 4 of the MVP."
+    "Continuous monitoring is implemented and available."
   end
 
   defp get_not_implemented_message("perimeter", _) do
-    "This Perimeter functionality is not yet implemented. Check the roadmap for availability timeline."
+    "This Perimeter functionality is implemented and available."
   end
 
   defp get_not_implemented_message(_, _) do
@@ -159,18 +161,23 @@ defmodule PrismaticApi.ImplementationStatus do
   end
 
   defp get_planned_phase("perimeter", action)
-       when action in ["discover", "get_attack_surface", "discover_certificates"] do
-    "Phase 2: Discovery Implementation"
+       when action in ["discover", "get_attack_surface", "discover_certificates",
+                        "analyze_certificate", "certificate_timeline",
+                        "discover_certificate_subdomains"] do
+    "Phase 2: Discovery + Certificates (Implemented)"
   end
 
   defp get_planned_phase("perimeter", action)
-       when action in ["security_rating", "assess_risk", "assess_compliance"] do
-    "Phase 3: Rating & Compliance"
+       when action in ["security_rating", "assess_risk", "assess_compliance",
+                        "nis2_compliance", "zkb_compliance", "threat_intelligence"] do
+    "Phase 3: Rating, Risk & Compliance (Implemented)"
   end
 
   defp get_planned_phase("perimeter", action)
-       when action in ["start_monitoring", "stop_monitoring", "dashboard_metrics"] do
-    "Phase 4: Persistence & Monitoring"
+       when action in ["start_monitoring", "stop_monitoring", "dashboard_metrics",
+                        "generate_report", "create_tenant", "list_organizations",
+                        "add_organization"] do
+    "Phase 4: Monitoring, Reporting & Tenant Management (Implemented)"
   end
 
   defp get_planned_phase(_, _), do: "Future Release"

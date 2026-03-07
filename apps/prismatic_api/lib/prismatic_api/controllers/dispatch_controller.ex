@@ -47,7 +47,15 @@ defmodule PrismaticApi.Controllers.DispatchController do
         discovery: %{
           status: "available",
           implementation: "implemented",
-          phase: "Phase 2 Complete"
+          phase: "Phase 2 Complete",
+          endpoints: [
+            "perimeter/discover",
+            "perimeter/get_attack_surface",
+            "perimeter/discover_certificates",
+            "perimeter/analyze_certificate",
+            "perimeter/certificate_timeline",
+            "perimeter/discover_certificate_subdomains"
+          ]
         },
         rating: %{
           status: "available",

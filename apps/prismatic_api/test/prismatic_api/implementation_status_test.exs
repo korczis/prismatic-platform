@@ -37,7 +37,7 @@ defmodule PrismaticApi.ImplementationStatusTest do
     end
   end
 
-  describe "check_endpoint/2 - perimeter endpoints are not_implemented" do
+  describe "check_endpoint/2 - perimeter endpoints are implemented" do
     @perimeter_actions [
       "discover",
       "security_rating",
@@ -60,10 +60,10 @@ defmodule PrismaticApi.ImplementationStatusTest do
       "add_organization"
     ]
 
-    test "all known perimeter actions return :not_implemented" do
+    test "all known perimeter actions return :implemented" do
       for action <- @perimeter_actions do
-        assert :not_implemented == ImplementationStatus.check_endpoint("perimeter", action),
-               "Expected :not_implemented for perimeter/#{action}"
+        assert :implemented == ImplementationStatus.check_endpoint("perimeter", action),
+               "Expected :implemented for perimeter/#{action}"
       end
     end
   end
@@ -85,11 +85,10 @@ defmodule PrismaticApi.ImplementationStatusTest do
     test "returns :implemented for auto-discovered endpoint in Registry" do
       endpoints = Registry.all_endpoints()
 
-      # Find an endpoint that is NOT in the perimeter blocklist
+      # Find any endpoint that is :implemented
       discoverable =
         Enum.find(endpoints, fn ep ->
-          ep.app_name not in ["perimeter"] and
-            ImplementationStatus.check_endpoint(ep.app_name, ep.action_name) == :implemented
+          ImplementationStatus.check_endpoint(ep.app_name, ep.action_name) == :implemented
         end)
 
       if discoverable do
@@ -106,12 +105,7 @@ defmodule PrismaticApi.ImplementationStatusTest do
       # by the Scanner/Registry are treated as :implemented
       endpoints = Registry.all_endpoints()
 
-      non_blocked =
-        Enum.reject(endpoints, fn ep ->
-          ep.app_name == "perimeter"
-        end)
-
-      for ep <- non_blocked do
+      for ep <- endpoints do
         status = ImplementationStatus.check_endpoint(ep.app_name, ep.action_name)
 
         assert status == :implemented,
@@ -133,32 +127,33 @@ defmodule PrismaticApi.ImplementationStatusTest do
       assert is_binary(details.message)
     end
 
-    test "returns available: false for not_implemented endpoints" do
+    test "returns available: true for implemented perimeter endpoints" do
       details = ImplementationStatus.get_implementation_details("perimeter", "discover")
 
-      assert details.status == :not_implemented
-      assert details.available == false
+      assert details.status == :implemented
+      assert details.available == true
       assert is_binary(details.message)
-      assert is_binary(details.planned_phase)
-      assert is_list(details.alternatives)
     end
 
-    test "perimeter discover has Phase 2 planned phase" do
+    test "perimeter discover is implemented" do
       details = ImplementationStatus.get_implementation_details("perimeter", "discover")
 
-      assert details.planned_phase == "Phase 2: Discovery Implementation"
+      assert details.status == :implemented
+      assert details.available == true
     end
 
-    test "perimeter security_rating has Phase 3 planned phase" do
+    test "perimeter security_rating is implemented" do
       details = ImplementationStatus.get_implementation_details("perimeter", "security_rating")
 
-      assert details.planned_phase == "Phase 3: Rating & Compliance"
+      assert details.status == :implemented
+      assert details.available == true
     end
 
-    test "perimeter start_monitoring has Phase 4 planned phase" do
+    test "perimeter start_monitoring is implemented" do
       details = ImplementationStatus.get_implementation_details("perimeter", "start_monitoring")
 
-      assert details.planned_phase == "Phase 4: Persistence & Monitoring"
+      assert details.status == :implemented
+      assert details.available == true
     end
 
     test "unknown endpoint passes through as implemented" do
@@ -174,18 +169,18 @@ defmodule PrismaticApi.ImplementationStatusTest do
       assert details.available == true
     end
 
-    test "perimeter discover has alternatives" do
+    test "perimeter discover is implemented and has no alternatives" do
       details = ImplementationStatus.get_implementation_details("perimeter", "discover")
 
-      assert is_list(details.alternatives)
-      assert length(details.alternatives) > 0
+      assert details.status == :implemented
+      refute Map.has_key?(details, :alternatives)
     end
 
-    test "perimeter security_rating has alternatives" do
+    test "perimeter security_rating is implemented and has no alternatives" do
       details = ImplementationStatus.get_implementation_details("perimeter", "security_rating")
 
-      assert is_list(details.alternatives)
-      assert length(details.alternatives) > 0
+      assert details.status == :implemented
+      refute Map.has_key?(details, :alternatives)
     end
 
     test "unknown endpoint treated as implemented has no alternatives field" do
@@ -273,40 +268,71 @@ defmodule PrismaticApi.ImplementationStatusTest do
   # Not-implemented message variations
   # ============================================================================
 
-  describe "not_implemented messages" do
-    test "perimeter discover message mentions Phase 2" do
+  describe "implemented endpoint messages" do
+    test "perimeter discover is implemented" do
       details = ImplementationStatus.get_implementation_details("perimeter", "discover")
 
-      assert String.contains?(details.message, "Phase 2")
+      assert details.status == :implemented
+      assert String.contains?(details.message, "implemented")
     end
 
-    test "perimeter get_attack_surface message mentions Phase 2" do
+    test "perimeter get_attack_surface is implemented" do
       details = ImplementationStatus.get_implementation_details("perimeter", "get_attack_surface")
 
-      assert String.contains?(details.message, "Phase 2")
+      assert details.status == :implemented
+      assert String.contains?(details.message, "implemented")
     end
 
-    test "perimeter security_rating message mentions Phase 3" do
+    test "perimeter security_rating is implemented" do
       details = ImplementationStatus.get_implementation_details("perimeter", "security_rating")
 
-      assert String.contains?(details.message, "Phase 3")
+      assert details.status == :implemented
+      assert String.contains?(details.message, "implemented")
     end
 
-    test "perimeter assess_compliance message mentions compliance" do
+    test "perimeter assess_compliance is implemented" do
       details = ImplementationStatus.get_implementation_details("perimeter", "assess_compliance")
 
-      assert String.contains?(details.message, "Compliance")
+      assert details.status == :implemented
+      assert String.contains?(details.message, "implemented")
     end
 
-    test "perimeter start_monitoring mentions Phase 4" do
+    test "perimeter start_monitoring is implemented" do
       details = ImplementationStatus.get_implementation_details("perimeter", "start_monitoring")
 
-      assert String.contains?(details.message, "Phase 4")
+      assert details.status == :implemented
+      assert String.contains?(details.message, "implemented")
     end
 
-    test "perimeter unknown action passes through as implemented (not in blocklist)" do
-      # Only explicitly listed perimeter actions are blocked.
-      # Unknown perimeter actions pass through to dispatch.
+    test "perimeter threat_intelligence is implemented" do
+      details = ImplementationStatus.get_implementation_details("perimeter", "threat_intelligence")
+
+      assert details.status == :implemented
+      assert String.contains?(details.message, "implemented")
+    end
+
+    test "perimeter nis2_compliance is implemented" do
+      details = ImplementationStatus.get_implementation_details("perimeter", "nis2_compliance")
+
+      assert details.status == :implemented
+      assert String.contains?(details.message, "implemented")
+    end
+
+    test "perimeter zkb_compliance is implemented" do
+      details = ImplementationStatus.get_implementation_details("perimeter", "zkb_compliance")
+
+      assert details.status == :implemented
+      assert String.contains?(details.message, "implemented")
+    end
+
+    test "perimeter assess_risk is implemented" do
+      details = ImplementationStatus.get_implementation_details("perimeter", "assess_risk")
+
+      assert details.status == :implemented
+      assert String.contains?(details.message, "implemented")
+    end
+
+    test "perimeter unknown action passes through as implemented" do
       details =
         ImplementationStatus.get_implementation_details("perimeter", "unknown_perimeter_action")
 
@@ -320,7 +346,6 @@ defmodule PrismaticApi.ImplementationStatusTest do
           "nonexistent_action"
         )
 
-      # Unknown endpoints pass through as :implemented
       assert details.status == :implemented
       assert String.contains?(details.message, "implemented")
     end

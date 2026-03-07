@@ -43,8 +43,41 @@ defmodule Prismatic.LLM.Client.Ollama do
 
   @doc "Stream chat responses from Ollama."
   @spec stream_chat([map()], keyword()) :: {:ok, Enumerable.t()} | {:error, term()}
-  def stream_chat(_messages, _opts \\ []) do
-    {:error, :not_implemented}
+  def stream_chat(messages, opts \\ []) do
+    prompt = extract_prompt(messages)
+    model = Keyword.get(opts, :model, default_model())
+
+    # Create a stream function that collects chunks
+    collector_pid = self()
+
+    stream_fn = fn chunk ->
+      send(collector_pid, {:chunk, chunk})
+    end
+
+    # Use the Ollama bridge's streaming capability via PrismaticOllama
+    case Prismatic.LLM.Bridges.OllamaBridge.stream(prompt, stream_fn, Keyword.put(opts, :model, model)) do
+      {:ok, _full_response} ->
+        # Create a stream that yields the chunks
+        stream = Stream.unfold(:start, fn
+          :start ->
+            receive do
+              {:chunk, chunk} -> {chunk, :continue}
+            after
+              100 -> nil
+            end
+          :continue ->
+            receive do
+              {:chunk, chunk} -> {chunk, :continue}
+            after
+              100 -> nil
+            end
+        end)
+
+        {:ok, stream}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
   end
 
   @doc "Generate embeddings via Ollama."

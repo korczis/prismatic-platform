@@ -76,16 +76,55 @@ defmodule Prismatic.LLM.Client.Anthropic do
   @doc """
   Stream a chat response from the Anthropic Claude API.
 
-  Not yet implemented. Returns `{:error, :not_implemented}`.
+  Converts messages to proper format and delegates to the underlying
+  Claude client's streaming functionality.
 
   ## Parameters
 
   - `messages` - List of message maps
   - `opts` - Keyword list of options
+
+  ## Returns
+
+  - `{:ok, stream}` - Enumerable stream of text chunks
+  - `{:error, reason}` - Error tuple
   """
-  @spec stream_chat(list(map()), keyword()) :: {:error, :not_implemented}
-  def stream_chat(_messages, _opts \\ []) do
-    {:error, :not_implemented}
+  @spec stream_chat(list(map()), keyword()) :: {:ok, Enumerable.t()} | {:error, term()}
+  def stream_chat(messages, opts \\ []) do
+    model = Keyword.get(opts, :model, @default_model)
+    prompt = extract_user_message(messages)
+
+    # Create a stream function that collects chunks
+    collector_pid = self()
+
+    stream_fn = fn chunk ->
+      send(collector_pid, {:chunk, chunk})
+    end
+
+    # Use the underlying client's streaming capability
+    case Prismatic.LLM.Clients.Claude.run(model, prompt, Keyword.put(opts, :stream, stream_fn)) do
+      {:ok, _full_response, _usage} ->
+        # Create a stream that yields the chunks
+        stream = Stream.unfold(:start, fn
+          :start ->
+            receive do
+              {:chunk, chunk} -> {chunk, :continue}
+            after
+              100 -> nil
+            end
+          :continue ->
+            receive do
+              {:chunk, chunk} -> {chunk, :continue}
+            after
+              100 -> nil
+            end
+        end)
+
+        {:ok, stream}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
   end
 
   @doc """
