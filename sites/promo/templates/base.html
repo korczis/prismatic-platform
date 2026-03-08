@@ -53,8 +53,42 @@
     <meta property="og:image" content="{{ config.base_url }}{{ section.extra.image }}">
     <meta name="twitter:image" content="{{ config.base_url }}{{ section.extra.image }}">
     {% else %}
+    {# Category-specific OG images based on current URL section #}
+    {% set _url = current_url | default(value="") %}
+    {% if _url is containing("/glossary/") %}
+    <meta property="og:image" content="{{ config.base_url }}/images/sections/glossary.png">
+    <meta name="twitter:image" content="{{ config.base_url }}/images/sections/glossary.png">
+    {% elif _url is containing("/academy/") %}
+    <meta property="og:image" content="{{ config.base_url }}/images/sections/academy.png">
+    <meta name="twitter:image" content="{{ config.base_url }}/images/sections/academy.png">
+    {% elif _url is containing("/agents/") %}
+    <meta property="og:image" content="{{ config.base_url }}/images/sections/agents.png">
+    <meta name="twitter:image" content="{{ config.base_url }}/images/sections/agents.png">
+    {% elif _url is containing("/osint/") %}
+    <meta property="og:image" content="{{ config.base_url }}/images/sections/osint.png">
+    <meta name="twitter:image" content="{{ config.base_url }}/images/sections/osint.png">
+    {% elif _url is containing("/dd/") %}
+    <meta property="og:image" content="{{ config.base_url }}/images/sections/dd.png">
+    <meta name="twitter:image" content="{{ config.base_url }}/images/sections/dd.png">
+    {% elif _url is containing("/architecture/") %}
+    <meta property="og:image" content="{{ config.base_url }}/images/sections/architecture.png">
+    <meta name="twitter:image" content="{{ config.base_url }}/images/sections/architecture.png">
+    {% elif _url is containing("/capabilities/") %}
+    <meta property="og:image" content="{{ config.base_url }}/images/sections/capabilities.png">
+    <meta name="twitter:image" content="{{ config.base_url }}/images/sections/capabilities.png">
+    {% elif _url is containing("/apps/") or _url is containing("/applications/") %}
+    <meta property="og:image" content="{{ config.base_url }}/images/sections/apps.png">
+    <meta name="twitter:image" content="{{ config.base_url }}/images/sections/apps.png">
+    {% elif _url is containing("/commands/") %}
+    <meta property="og:image" content="{{ config.base_url }}/images/sections/commands.png">
+    <meta name="twitter:image" content="{{ config.base_url }}/images/sections/commands.png">
+    {% elif _url is containing("/developers/") %}
+    <meta property="og:image" content="{{ config.base_url }}/images/sections/developers.png">
+    <meta name="twitter:image" content="{{ config.base_url }}/images/sections/developers.png">
+    {% else %}
     <meta property="og:image" content="{{ config.base_url }}/images/og-image.png">
     <meta name="twitter:image" content="{{ config.base_url }}/images/twitter-card.png">
+    {% endif %}
     {% endif %}
 
     {# OG Image dimensions and alt text #}
@@ -254,6 +288,17 @@
 
     <!-- Performance monitoring for optimization tracking -->
     <script defer src="/js/performance-monitor.js"></script>
+
+    <!-- MCP Client Configuration -->
+    <script>
+    window.__MCP_CONFIG__ = {
+        endpoint: '{{ config.extra.mcp_endpoint | default(value="/api/v1/mcp") }}',
+        enabled: {% if config.extra.mcp_enabled %}true{% else %}false{% endif %},
+        pageUrl: '{{ current_url | default(value=config.base_url ~ "/") | safe }}'
+    };
+    </script>
+    <!-- MCP Client -->
+    <script defer src="/js/mcp-client.js"></script>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

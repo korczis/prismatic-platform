@@ -3,10 +3,12 @@ title = "Prismatic Platform"
 description = "Open Source AI-Orchestrated Intelligence Platform | 530+ Agents | 115 Apps | Community-Driven"
 default_language = "en"
 compile_sass = false
-build_search_index = false
+build_search_index = true
 generate_feeds = true
-feed_filenames = ["atom.xml"]
+feed_filenames = ["atom.xml", "rss.xml"]
 ignored_content = ["node_modules/**"]
+minify_html = true
+hard_link_static = false
 
 [extra]
 flowbite_version = "2.3.0"
@@ -34,6 +36,8 @@ agent_count = 530
 command_count = 214
 app_count = 115
 loc_millions = "2.8"
+mcp_endpoint = "/api/v1/mcp"
+mcp_enabled = false
 
 [markdown]
 render_emoji = true
