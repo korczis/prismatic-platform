@@ -356,3 +356,98 @@
   </div>
 </div>
 {% endmacro advanced_table %}
+
+{# Enhanced Navigation Link (L2-Learning Layer) #}
+{% macro nav_link(url, text, category="internal", priority="medium") %}
+<a href="{{ url }}" class="nav-enhanced-link text-gray-300 hover:text-white transition-colors"
+   data-nav-category="{{ category }}"
+   data-nav-priority="{{ priority }}">{{ text }}</a>
+{% endmacro nav_link %}
+
+{# Smart Link Grid for related content #}
+{% macro link_grid(title, links) %}
+<div class="bg-gray-900 rounded-xl border border-gray-800 p-6">
+  <h3 class="text-lg font-semibold text-white mb-4">{{ title }}</h3>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for link in links %}
+    <a href="{{ link.url }}"
+       class="block p-4 bg-gray-800 hover:bg-gray-700 rounded-lg transition-colors border border-gray-700 hover:border-gray-600"
+       data-nav-category="{{ link.category | default(value='internal') }}"
+       data-nav-priority="{{ link.priority | default(value='medium') }}">
+      {% if link.icon %}
+      <div class="flex items-start gap-3">
+        <div class="w-8 h-8 bg-indigo-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
+          <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ link.icon }}"/>
+          </svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <h4 class="text-sm font-medium text-white mb-1">{{ link.title }}</h4>
+          {% if link.description %}
+          <p class="text-xs text-gray-400 leading-relaxed">{{ link.description }}</p>
+          {% endif %}
+        </div>
+      </div>
+      {% else %}
+      <h4 class="text-sm font-medium text-white mb-1">{{ link.title }}</h4>
+      {% if link.description %}
+      <p class="text-xs text-gray-400 leading-relaxed">{{ link.description }}</p>
+      {% endif %}
+      {% endif %}
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endmacro link_grid %}
+
+{# Breadcrumb navigation with smart linking #}
+{% macro breadcrumb(items) %}
+<nav aria-label="Breadcrumb" class="mb-6">
+  <ol class="flex items-center space-x-2">
+    {% for item in items %}
+    {% if not loop.last %}
+    <li class="flex items-center">
+      <a href="{{ item.url }}"
+         class="text-sm text-gray-400 hover:text-white transition-colors"
+         data-nav-category="internal"
+         data-nav-priority="high">{{ item.title }}</a>
+      <svg class="w-4 h-4 mx-2 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+      </svg>
+    </li>
+    {% else %}
+    <li>
+      <span class="text-sm text-gray-300">{{ item.title }}</span>
+    </li>
+    {% endif %}
+    {% endfor %}
+  </ol>
+</nav>
+{% endmacro breadcrumb %}
+
+{# Related content sidebar #}
+{% macro related_content(title, items, compact=false) %}
+<div class="{% if compact %}bg-gray-800/50 rounded-lg p-4{% else %}bg-gray-900 rounded-xl border border-gray-800 p-6{% endif %}">
+  <h3 class="{% if compact %}text-base{% else %}text-lg{% endif %} font-semibold text-white mb-4">{{ title }}</h3>
+  <div class="space-y-3">
+    {% for item in items %}
+    <a href="{{ item.url }}"
+       class="block text-sm text-gray-300 hover:text-white transition-colors group"
+       data-nav-category="{{ item.category | default(value='internal') }}"
+       data-nav-priority="medium">
+      <div class="flex items-start gap-2">
+        {% if item.type %}
+        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-gray-700 text-gray-300 mt-0.5">
+          {{ item.type }}
+        </span>
+        {% endif %}
+        <span class="group-hover:underline">{{ item.title }}</span>
+      </div>
+      {% if item.description %}
+      <p class="text-xs text-gray-500 mt-1 ml-2">{{ item.description }}</p>
+      {% endif %}
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endmacro related_content %}
