@@ -121,3 +121,90 @@
   {% endif %}
 </div>
 {% endmacro divider %}
+
+{# Chart container with MCP data integration (L2-Learning Layer) #}
+{% macro chart(title, type="bar", data_source="platform.stats", height="h-80", options="") %}
+<div class="bg-gray-900 rounded-xl border border-gray-800 p-6">
+  <div class="flex items-center justify-between mb-6">
+    <h3 class="text-lg font-semibold text-white">{{ title }}</h3>
+    <div class="flex items-center gap-2">
+      <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium text-gray-400 bg-gray-800 rounded-md">
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+        Live Data
+      </span>
+    </div>
+  </div>
+  <div class="{{ height }} relative"
+       data-chart-type="{{ type }}"
+       data-chart-data="{{ data_source }}"
+       {% if options %}data-chart-options="{{ options }}"{% endif %}>
+    <div class="absolute inset-0 flex items-center justify-center text-gray-500">
+      <div class="text-center">
+        <svg class="w-8 h-8 mx-auto mb-2 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-dasharray="31.416" stroke-dashoffset="31.416" class="animate-spin"/>
+        </svg>
+        <p class="text-xs">Loading chart...</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endmacro chart %}
+
+{# Chart grid layout for dashboard-style displays #}
+{% macro chart_grid_2x2(title1, type1, data1, title2, type2, data2, title3, type3, data3, title4, type4, data4) %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+  {{ self::chart(title=title1, type=type1, data_source=data1, height="h-64") }}
+  {{ self::chart(title=title2, type=type2, data_source=data2, height="h-64") }}
+  {{ self::chart(title=title3, type=type3, data_source=data3, height="h-64") }}
+  {{ self::chart(title=title4, type=type4, data_source=data4, height="h-64") }}
+</div>
+{% endmacro chart_grid_2x2 %}
+
+{# Chart with stats overlay #}
+{% macro chart_with_stats(title, type, data_source, stat1_label, stat1_value, stat2_label, stat2_value, stat3_label, stat3_value) %}
+<div class="bg-gray-900 rounded-xl border border-gray-800 p-6">
+  <div class="flex items-center justify-between mb-6">
+    <h3 class="text-lg font-semibold text-white">{{ title }}</h3>
+    <div class="flex items-center gap-4">
+      <div class="text-right">
+        <p class="text-xs text-gray-500">{{ stat1_label }}</p>
+        <p class="text-sm font-semibold text-white">{{ stat1_value }}</p>
+      </div>
+      <div class="text-right">
+        <p class="text-xs text-gray-500">{{ stat2_label }}</p>
+        <p class="text-sm font-semibold text-white">{{ stat2_value }}</p>
+      </div>
+      <div class="text-right">
+        <p class="text-xs text-gray-500">{{ stat3_label }}</p>
+        <p class="text-sm font-semibold text-white">{{ stat3_value }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="h-80 relative"
+       data-chart-type="{{ type }}"
+       data-chart-data="{{ data_source }}">
+    <div class="absolute inset-0 flex items-center justify-center text-gray-500">
+      <div class="text-center">
+        <svg class="w-8 h-8 mx-auto mb-2 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-dasharray="31.416" stroke-dashoffset="31.416" class="animate-spin"/>
+        </svg>
+        <p class="text-xs">Loading chart...</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endmacro chart_with_stats %}
+
+{# Mini chart for inline data visualization #}
+{% macro mini_chart(type, data_source, width="w-24", height="h-12") %}
+<div class="{{ width }} {{ height }} relative"
+     data-chart-type="{{ type }}"
+     data-chart-data="{{ data_source }}"
+     data-chart-options='{"responsive":true,"maintainAspectRatio":false,"plugins":{"legend":{"display":false},"tooltip":{"enabled":false}},"scales":{"x":{"display":false},"y":{"display":false}}}'>
+  <div class="absolute inset-0 flex items-center justify-center">
+    <div class="w-3 h-3 bg-gray-600 rounded animate-pulse"></div>
+  </div>
+</div>
+{% endmacro mini_chart %}
