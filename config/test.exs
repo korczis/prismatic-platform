@@ -301,6 +301,12 @@ config :prismatic_ollama,
 # Disable PrismaticOsintMonitoring in test environment
 config :prismatic_osint_monitoring, enabled: false
 
+# Perimeter Web endpoint (disabled in test)
+config :prismatic_perimeter_web, PrismaticPerimeterWeb.Endpoint,
+  http: [ip: {127, 0, 0, 1}, port: 4106],
+  server: false,
+  secret_key_base: "perimeter-web-test-secret-key-base-must-be-at-least-64-bytes-long-for-phoenix-security"
+
 # Disable SystemCollector in test environment to prevent spawn loop issues
 config :prismatic_storage, PrismaticStorage.Telemetry.SystemCollector,
   enabled: false,

@@ -17,82 +17,43 @@ defmodule PrismaticSystem.LoggerHandler do
   appropriate handlers (streaming, persistence, classification).
   """
 
-  @behaviour :gen_event
-
   alias PrismaticSystem.EventRouter
 
-  # gen_event callbacks
+  @doc """
+  Erlang :logger handler callback. Called for each log event.
+  """
+  @spec log(:logger.log_event(), :logger.handler_config()) :: :ok
+  def log(%{level: level, msg: msg, meta: meta}, _config) do
+    message = format_message(msg)
 
-  @doc false
-  def init(config) do
+    event =
+      {level, self(),
+       {Logger, message, NaiveDateTime.utc_now() |> NaiveDateTime.to_erl(), Map.to_list(meta)}}
+
+    EventRouter.route_logger(event)
+    :ok
+  rescue
+    _ -> :ok
+  end
+
+  @doc """
+  Called when the handler is added via :logger.add_handler/3.
+  """
+  @spec adding_handler(:logger.handler_config()) :: {:ok, :logger.handler_config()}
+  def adding_handler(config) do
     {:ok, config}
   end
 
-  @doc false
-  def handle_event({_level, _gl, {Logger, _msg, _ts, _metadata}} = event, state) do
-    # Forward Logger events to EventRouter
-    EventRouter.route_logger(event)
-    {:ok, state}
-  end
-
-  @doc false
-  def handle_event({:report, %{label: {:supervisor, _}, report: report}}, state) do
-    # Handle supervisor reports
-    EventRouter.route_supervisor(report)
-    {:ok, state}
-  end
-
-  @doc false
-  def handle_event({:report, %{label: {:crash_report, _}, report: report}}, state) do
-    # Handle crash reports
-    EventRouter.route_crash(report)
-    {:ok, state}
-  end
-
-  @doc false
-  def handle_event({:report, %{label: {:error_report, _}, report: report}}, state) do
-    # Handle error reports as SASL reports
-    EventRouter.route_sasl(report)
-    {:ok, state}
-  end
-
-  @doc false
-  def handle_event({:report, %{label: {:info_report, _}, report: report}}, state) do
-    # Handle info reports as SASL reports
-    EventRouter.route_sasl(report)
-    {:ok, state}
-  end
-
-  @doc false
-  def handle_event({:report, %{label: {:progress, _}, report: _report}}, state) do
-    # Ignore progress reports to avoid noise
-    {:ok, state}
-  end
-
-  @doc false
-  def handle_event(event, state) do
-    # Forward unknown events to EventRouter for normalization
-    EventRouter.route(event)
-    {:ok, state}
-  end
-
-  @doc false
-  def handle_call(_request, state) do
-    {:ok, :ok, state}
-  end
-
-  @doc false
-  def handle_info(_info, state) do
-    {:ok, state}
-  end
-
-  @doc false
-  def terminate(_reason, _state) do
+  @doc """
+  Called when the handler is removed.
+  """
+  @spec removing_handler(:logger.handler_config()) :: :ok
+  def removing_handler(_config) do
     :ok
   end
 
-  @doc false
-  def code_change(_old_vsn, state, _extra) do
-    {:ok, state}
-  end
+  defp format_message({:string, msg}), do: IO.iodata_to_binary(msg)
+  defp format_message({:report, report}), do: inspect(report)
+  defp format_message(msg) when is_binary(msg), do: msg
+  defp format_message(msg), do: inspect(msg)
 end
