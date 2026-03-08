@@ -1,4 +1,5 @@
 {% import "macros/navigation.html" as nav %}
+{% import "macros/flowbite.html" as fb %}
 <!DOCTYPE html>
 <html lang="{{ lang }}" class="dark scroll-smooth">
 
@@ -247,7 +248,12 @@
     <!-- Pre-compiled TailwindCSS + Flowbite (zero CDN dependency) -->
     <link rel="stylesheet" href="/css/tailwind.css">
     <link rel="stylesheet" href="/css/flowbite.min.css">
+    <link rel="stylesheet" href="/css/flowbite-indigo-theme.css">
+    <link rel="stylesheet" href="/css/flowbite-custom.css">
     <script defer src="/js/vendor/alpine.min.js"></script>
+
+    <!-- Performance monitoring for optimization tracking -->
+    <script defer src="/js/performance-monitor.js"></script>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -264,6 +270,9 @@
 
     <!-- Diagram Toggle (Mermaid Source/Interactive) -->
     <link rel="stylesheet" href="/css/diagram-toggle.css">
+
+    <!-- Glossary Performance Optimizations -->
+    <link rel="stylesheet" href="/css/glossary-optimized.css">
 
     <style>
         body {
