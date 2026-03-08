@@ -1,5 +1,6 @@
 {% import "macros/navigation.html" as nav %}
 {% import "macros/flowbite.html" as fb %}
+{% import "macros/social.html" as social %}
 <!DOCTYPE html>
 <html lang="{{ lang }}" class="dark scroll-smooth">
 
@@ -43,6 +44,7 @@
     <meta name="description" content="{{ section.description }}">
     {% else %}
     <meta property="og:description" content="{{ config.description }}">
+    <meta name="description" content="{{ config.description }}">
     {% endif %}
 
     {# Dynamic Social Image Logic #}
@@ -53,7 +55,7 @@
     <meta property="og:image" content="{{ config.base_url }}{{ section.extra.image }}">
     <meta name="twitter:image" content="{{ config.base_url }}{{ section.extra.image }}">
     {% else %}
-    {# Category-specific OG images based on current URL section #}
+    {# Category-specific OG images — all 16 confirmed sections + grouped fallback #}
     {% set _url = current_url | default(value="") %}
     {% if _url is containing("/glossary/") %}
     <meta property="og:image" content="{{ config.base_url }}/images/sections/glossary.png">
@@ -67,24 +69,42 @@
     {% elif _url is containing("/osint/") %}
     <meta property="og:image" content="{{ config.base_url }}/images/sections/osint.png">
     <meta name="twitter:image" content="{{ config.base_url }}/images/sections/osint.png">
-    {% elif _url is containing("/dd/") %}
-    <meta property="og:image" content="{{ config.base_url }}/images/sections/dd.png">
-    <meta name="twitter:image" content="{{ config.base_url }}/images/sections/dd.png">
     {% elif _url is containing("/architecture/") %}
     <meta property="og:image" content="{{ config.base_url }}/images/sections/architecture.png">
     <meta name="twitter:image" content="{{ config.base_url }}/images/sections/architecture.png">
     {% elif _url is containing("/capabilities/") %}
     <meta property="og:image" content="{{ config.base_url }}/images/sections/capabilities.png">
     <meta name="twitter:image" content="{{ config.base_url }}/images/sections/capabilities.png">
-    {% elif _url is containing("/apps/") or _url is containing("/applications/") %}
+    {% elif _url is containing("/applications/") %}
+    <meta property="og:image" content="{{ config.base_url }}/images/sections/applications.png">
+    <meta name="twitter:image" content="{{ config.base_url }}/images/sections/applications.png">
+    {% elif _url is containing("/apps/") %}
     <meta property="og:image" content="{{ config.base_url }}/images/sections/apps.png">
     <meta name="twitter:image" content="{{ config.base_url }}/images/sections/apps.png">
     {% elif _url is containing("/commands/") %}
     <meta property="og:image" content="{{ config.base_url }}/images/sections/commands.png">
     <meta name="twitter:image" content="{{ config.base_url }}/images/sections/commands.png">
-    {% elif _url is containing("/developers/") %}
-    <meta property="og:image" content="{{ config.base_url }}/images/sections/developers.png">
-    <meta name="twitter:image" content="{{ config.base_url }}/images/sections/developers.png">
+    {% elif _url is containing("/lab/") %}
+    <meta property="og:image" content="{{ config.base_url }}/images/sections/lab.png">
+    <meta name="twitter:image" content="{{ config.base_url }}/images/sections/lab.png">
+    {% elif _url is containing("/teams/") %}
+    <meta property="og:image" content="{{ config.base_url }}/images/sections/teams.png">
+    <meta name="twitter:image" content="{{ config.base_url }}/images/sections/teams.png">
+    {% elif _url is containing("/registry/") %}
+    <meta property="og:image" content="{{ config.base_url }}/images/sections/registry.png">
+    <meta name="twitter:image" content="{{ config.base_url }}/images/sections/registry.png">
+    {% elif _url is containing("/technologies/") %}
+    <meta property="og:image" content="{{ config.base_url }}/images/sections/technologies.png">
+    <meta name="twitter:image" content="{{ config.base_url }}/images/sections/technologies.png">
+    {% elif _url is containing("/api/") %}
+    <meta property="og:image" content="{{ config.base_url }}/images/sections/api.png">
+    <meta name="twitter:image" content="{{ config.base_url }}/images/sections/api.png">
+    {% elif _url is containing("/faq/") %}
+    <meta property="og:image" content="{{ config.base_url }}/images/sections/faq.png">
+    <meta name="twitter:image" content="{{ config.base_url }}/images/sections/faq.png">
+    {% elif _url is containing("/about/") or _url is containing("/blog/") or _url is containing("/dd/") or _url is containing("/executive/") or _url is containing("/philosophy/") or _url is containing("/developers/") or _url is containing("/hub/") %}
+    <meta property="og:image" content="{{ config.base_url }}/images/sections/about.png">
+    <meta name="twitter:image" content="{{ config.base_url }}/images/sections/about.png">
     {% else %}
     <meta property="og:image" content="{{ config.base_url }}/images/og-image.png">
     <meta name="twitter:image" content="{{ config.base_url }}/images/twitter-card.png">
@@ -266,6 +286,25 @@
     }
     </script>
     {% endif %}
+
+    {# JSON-LD Structured Data - Organization #}
+    {{ social::schema_organization(
+        base_url=config.base_url,
+        name=config.title,
+        description=config.description,
+        github_url=config.extra.repository_github,
+        twitter_url=config.extra.author_twitter,
+        linkedin_url=config.extra.author_linkedin
+    ) }}
+
+    {# JSON-LD Structured Data - SoftwareApplication #}
+    {{ social::schema_software_application(
+        base_url=config.base_url,
+        name=config.title,
+        description=config.description,
+        agent_count=config.extra.agent_count,
+        app_count=config.extra.app_count
+    ) }}
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -1025,6 +1064,9 @@
 
     <!-- Code Copy Buttons -->
     <script src="/js/code-copy.js" defer></script>
+
+    <!-- Social Share Utility -->
+    <script src="/js/social-share.js" defer></script>
 
     <!-- Chart.js (loaded on-demand only when charts are present) -->
     <script>
