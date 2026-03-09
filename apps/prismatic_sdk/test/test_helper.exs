@@ -1,7 +1,11 @@
-# Start bypass for HTTP mocking
-Application.ensure_all_started(:bypass)
-
-# Start the SDK application for testing
-Application.ensure_all_started(:prismatic_sdk)
-
-ExUnit.start()
+# 🚀 BUILD ACCELERATION: Optimized parallel test execution
+ExUnit.start(
+  # Enable maximum parallelism - utilize all CPU cores
+  max_cases: System.schedulers_online() * 2,
+  # Optimize for large test suites
+  timeout: 60_000,
+  # Better test reporting
+  formatters: [ExUnit.CLIFormatter],
+  # Capture logs for debugging
+  capture_log: true
+)

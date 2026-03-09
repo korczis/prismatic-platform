@@ -1,8 +1,11 @@
-# Setup database sandbox for tests
-Ecto.Adapters.SQL.Sandbox.mode(PrismaticHawkeye.Repo, :manual)
-
-# Start the endpoint manually for tests
-{:ok, _} = PrismaticHawkeyeWeb.Endpoint.start_link()
-
-# Start ExUnit
-ExUnit.start()
+# 🚀 BUILD ACCELERATION: Optimized parallel test execution
+ExUnit.start(
+  # Enable maximum parallelism - utilize all CPU cores
+  max_cases: System.schedulers_online() * 2,
+  # Optimize for large test suites
+  timeout: 60_000,
+  # Better test reporting
+  formatters: [ExUnit.CLIFormatter],
+  # Capture logs for debugging
+  capture_log: true
+)

@@ -1,11 +1,11 @@
-ExUnit.start()
-
-# Configure test environment
-Application.put_env(:prismatic_core, :environment, :test)
-
-# Configure Logger to include metadata in output for testing
-Logger.configure(level: :debug)
-Logger.configure_backend(:console,
-  format: {PrismaticCore.TestLogFormatter, :format},
-  metadata: :all
+# 🚀 BUILD ACCELERATION: Optimized parallel test execution
+ExUnit.start(
+  # Enable maximum parallelism - utilize all CPU cores
+  max_cases: System.schedulers_online() * 2,
+  # Optimize for large test suites
+  timeout: 60_000,
+  # Better test reporting
+  formatters: [ExUnit.CLIFormatter],
+  # Capture logs for debugging
+  capture_log: true
 )

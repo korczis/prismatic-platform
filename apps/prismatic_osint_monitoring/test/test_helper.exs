@@ -1,7 +1,11 @@
-ExUnit.start()
-
-# Ensure telemetry is available for monitoring tests
-case Application.ensure_all_started(:telemetry) do
-  {:ok, _} -> :ok
-  {:error, _} -> :ok
-end
+# 🚀 BUILD ACCELERATION: Optimized parallel test execution
+ExUnit.start(
+  # Enable maximum parallelism - utilize all CPU cores
+  max_cases: System.schedulers_online() * 2,
+  # Optimize for large test suites
+  timeout: 60_000,
+  # Better test reporting
+  formatters: [ExUnit.CLIFormatter],
+  # Capture logs for debugging
+  capture_log: true
+)

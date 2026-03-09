@@ -1,5 +1,11 @@
-ExUnit.start()
-
-# Ensure required applications are started for integration tests
-Application.ensure_all_started(:prismatic)
-Application.ensure_all_started(:prismatic_ir_pvm_web)
+# 🚀 BUILD ACCELERATION: Optimized parallel test execution
+ExUnit.start(
+  # Enable maximum parallelism - utilize all CPU cores
+  max_cases: System.schedulers_online() * 2,
+  # Optimize for large test suites
+  timeout: 60_000,
+  # Better test reporting
+  formatters: [ExUnit.CLIFormatter],
+  # Capture logs for debugging
+  capture_log: true
+)

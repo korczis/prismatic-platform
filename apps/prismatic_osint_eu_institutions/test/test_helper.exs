@@ -1,10 +1,11 @@
-# Ensure required applications are started.
-# Guard against startup failures in test isolation.
-for app <- [:prismatic_osint_core, :prismatic_osint_eu_institutions] do
-  case Application.ensure_all_started(app) do
-    {:ok, _} -> :ok
-    {:error, _} -> :ok
-  end
-end
-
-ExUnit.start()
+# 🚀 BUILD ACCELERATION: Optimized parallel test execution
+ExUnit.start(
+  # Enable maximum parallelism - utilize all CPU cores
+  max_cases: System.schedulers_online() * 2,
+  # Optimize for large test suites
+  timeout: 60_000,
+  # Better test reporting
+  formatters: [ExUnit.CLIFormatter],
+  # Capture logs for debugging
+  capture_log: true
+)

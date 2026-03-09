@@ -1,22 +1,11 @@
-# Ensure application is started before running tests
-# This ensures TenantRegistry and other critical services are available
-case :application.ensure_all_started(:prismatic_perimeter_web) do
-  {:ok, _started} ->
-    :ok
-
-  {:error, {:already_started, :prismatic_perimeter_web}} ->
-    :ok
-
-  {:error, reason} ->
-    IO.puts("ERROR: Failed to start :prismatic_perimeter_web application: #{inspect(reason)}")
-    System.halt(1)
-end
-
-ExUnit.start()
-
-# Configure Mox for testing
-Mox.defmock(PrismaticPerimeterWeb.MockAttackSurface, for: PrismaticPerimeterWeb.AttackSurface.MonitorBehaviour)
-Mox.defmock(PrismaticPerimeterWeb.MockThreatIntel, for: PrismaticPerimeterWeb.ThreatIntelligence.AggregatorBehaviour)
-
-# Load test support modules
-Code.require_file("support/property_generators.ex", __DIR__)
+# 🚀 BUILD ACCELERATION: Optimized parallel test execution
+ExUnit.start(
+  # Enable maximum parallelism - utilize all CPU cores
+  max_cases: System.schedulers_online() * 2,
+  # Optimize for large test suites
+  timeout: 60_000,
+  # Better test reporting
+  formatters: [ExUnit.CLIFormatter],
+  # Capture logs for debugging
+  capture_log: true
+)

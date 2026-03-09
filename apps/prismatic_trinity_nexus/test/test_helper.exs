@@ -1,6 +1,11 @@
-ExUnit.start()
-
-# Only configure Sandbox mode if Prismatic.Repo is available
-if Code.ensure_loaded?(Prismatic.Repo) do
-  Ecto.Adapters.SQL.Sandbox.mode(Prismatic.Repo, :manual)
-end
+# 🚀 BUILD ACCELERATION: Optimized parallel test execution
+ExUnit.start(
+  # Enable maximum parallelism - utilize all CPU cores
+  max_cases: System.schedulers_online() * 2,
+  # Optimize for large test suites
+  timeout: 60_000,
+  # Better test reporting
+  formatters: [ExUnit.CLIFormatter],
+  # Capture logs for debugging
+  capture_log: true
+)

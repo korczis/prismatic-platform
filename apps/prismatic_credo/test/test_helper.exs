@@ -1,3 +1,6 @@
+# Ensure Credo application is started (its services are needed for SourceFile.parse/2)
+{:ok, _} = Application.ensure_all_started(:credo)
+
 # Load test support modules
 Code.require_file("support/credo_test_helper.ex", __DIR__)
 
