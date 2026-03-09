@@ -12,6 +12,7 @@ import { FinancialIntelligenceCharts } from './financial-intelligence-charts.js'
 import { EnterpriseHooks, ChartUtils } from './enterprise-hooks.js';
 import { DemoPerformanceChart } from './hooks/demo-performance-chart.js';
 import { DemoCorrelationChart } from './hooks/demo-correlation-chart.js';
+import { AcademyConfidenceChart } from './hooks/academy-confidence-chart.js';
 import {
   IntelligenceActivityChart,
   EntityDistributionChart,
@@ -911,6 +912,9 @@ const Hooks = {
 
   // Demo Correlation Chart Hook - Multi-metric correlation analysis with Chart.js
   DemoCorrelationChart,
+
+  // Academy Confidence Chart Hook - Real-time evidence confidence evolution with engagement tracking
+  AcademyConfidenceChart,
 
   FinancialChart: {
     mounted() {

@@ -21,7 +21,7 @@ defmodule PrismaticWeb.GlossaryHoverControllerTest do
 
       # Should handle gracefully, likely returning 404 or 500
       # Any status is fine, just shouldn't crash
-      assert response(conn, _status_code)
+      assert conn.status in [200, 404, 500]
     end
   end
 

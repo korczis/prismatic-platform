@@ -149,7 +149,7 @@ defmodule PrismaticWeb.AcademyComponents do
             x-transition:leave-start="opacity-100 max-h-32"
             x-transition:leave-end="opacity-0 max-h-0"
           >
-            <.interconnections_preview interconnections={@topic.interconnections} />
+            <.interconnections_mini_graph topic_slug={@topic.slug} />
           </div>
         <% end %>
       </div>
@@ -333,88 +333,92 @@ defmodule PrismaticWeb.AcademyComponents do
   attr :query, :string, default: ""
 
   defp highlight_search(assigns) do
+    assigns = assign(assigns, :highlighted_parts, split_for_highlight(assigns.text, assigns.query))
+
     ~H"""
     <%= if @query != "" do %>
-      {Phoenix.HTML.raw(
-        String.replace(@text, ~r/(#{Regex.escape(@query)})/i, "<mark class=\"bg-yellow-400/30 text-yellow-200\">\\1</mark>")
-      )}
+      <%= for {part, type} <- @highlighted_parts do %>
+        <%= if type == :match do %>
+          <mark class="bg-yellow-400/30 text-yellow-200">{part}</mark>
+        <% else %>
+          {part}
+        <% end %>
+      <% end %>
     <% else %>
       {@text}
     <% end %>
     """
   end
 
-  attr :interconnections, :map, required: true
+  defp split_for_highlight(text, query) when is_binary(text) and is_binary(query) and query != "" do
+    escaped = Regex.escape(query)
 
-  defp interconnections_preview(assigns) do
-    ~H"""
-    <div class="mt-3 p-3 bg-white/[0.02] rounded-lg border border-white/[0.05]">
-      <h5 class="text-xs font-medium text-gray-300 mb-2 flex items-center gap-2">
-        <.icon name="hero-link" class="w-3 h-3" /> Connected Learning
-      </h5>
+    case Regex.compile(escaped, "i") do
+      {:ok, regex} ->
+        parts = Regex.split(regex, text, include_captures: true)
 
-      <div class="space-y-2">
-        <%= if labs = Map.get(@interconnections, :labs) do %>
-          <.interconnection_group
-            type="labs"
-            items={Enum.take(labs, 2)}
-            icon="hero-beaker"
-            color="blue"
-            label="Labs"
-          />
-        <% end %>
+        Enum.map(parts, fn part ->
+          if Regex.match?(regex, part) do
+            {part, :match}
+          else
+            {part, :text}
+          end
+        end)
 
-        <%= if glossary = Map.get(@interconnections, :glossary) do %>
-          <.interconnection_group
-            type="glossary"
-            items={Enum.take(glossary, 2)}
-            icon="hero-book-open"
-            color="green"
-            label="Concepts"
-          />
-        <% end %>
-
-        <%= if related = Map.get(@interconnections, :related_topics) do %>
-          <.interconnection_group
-            type="topics"
-            items={Enum.take(related, 1)}
-            icon="hero-arrow-top-right-on-square"
-            color="purple"
-            label="Related"
-          />
-        <% end %>
-      </div>
-    </div>
-    """
+      {:error, _} ->
+        [{text, :text}]
+    end
   end
 
-  attr :type, :string, required: true
-  attr :items, :list, required: true
-  attr :icon, :string, required: true
-  attr :color, :string, required: true
-  attr :label, :string, required: true
+  defp split_for_highlight(text, _query), do: [{text, :text}]
 
-  defp interconnection_group(assigns) do
+  attr :topic_slug, :string, required: true
+
+  defp interconnections_mini_graph(assigns) do
     ~H"""
-    <%= if length(@items) > 0 do %>
-      <div class="flex items-center gap-2">
-        <.icon name={@icon} class={"w-3 h-3 text-#{@color}-400"} />
-        <span class="text-xs text-gray-300">{@label}:</span>
-        <div class="flex flex-wrap gap-1">
-          <%= for item <- @items do %>
-            <button class={[
-              "text-xs px-1.5 py-0.5 rounded hover:underline transition-colors",
-              "text-#{@color}-300 hover:text-#{@color}-200"
-            ]}>
-              {format_item_name(item)}
-            </button>
-          <% end %>
-          <%= if length(@items) > 2 do %>
-            <span class="text-xs text-gray-500">+more</span>
-          <% end %>
+    <div class="mt-3 p-3 bg-white/[0.02] rounded-lg border border-white/[0.05]">
+      <h5 class="text-xs font-medium text-gray-300 mb-3 flex items-center gap-2">
+        <.icon name="hero-share" class="w-3 h-3" /> Topic Connections
+      </h5>
+
+      <div
+        x-data="interconnectionMiniGraph()"
+        data-topic-slug={@topic_slug}
+        class="relative"
+      >
+        <!-- Loading State -->
+        <div x-show="loading" class="flex items-center justify-center h-24">
+          <div class="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
+        </div>
+
+        <!-- Error State -->
+        <div x-show="error && !loading" class="text-center p-4">
+          <p class="text-xs text-red-400">Failed to load connections</p>
+          <button
+            @click="loadConnections()"
+            class="text-xs text-blue-400 hover:text-blue-300 mt-1"
+          >
+            Retry
+          </button>
+        </div>
+
+        <!-- SVG Mini-Graph -->
+        <div x-show="!loading && !error" class="flex flex-col items-center">
+          <svg
+            width="240"
+            height="120"
+            viewBox="0 0 240 120"
+            class="w-full h-auto max-w-60"
+          >
+            <!-- SVG content is rendered by Alpine.js component -->
+          </svg>
+
+          <p class="text-xs text-gray-400 mt-2 text-center">
+            Interactive topic relationship network
+          </p>
         </div>
       </div>
-    <% end %>
+    </div>
     """
   end
 
@@ -662,13 +666,6 @@ defmodule PrismaticWeb.AcademyComponents do
   defp format_category(:ai), do: "AI & ML"
   defp format_category(:formal_methods), do: "Formal Methods"
   defp format_category(category), do: String.capitalize(to_string(category))
-
-  defp format_item_name(item) when is_binary(item) do
-    item
-    |> String.replace("-", " ")
-    |> String.split()
-    |> Enum.map_join(" ", &String.capitalize/1)
-  end
 
   defp has_active_filters?(filters) do
     (Map.get(filters, :search) || "") != "" ||

@@ -14,6 +14,15 @@ defmodule PrismaticBrowser.MixProject do
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
       deps: deps(),
+      # NMND: NO MERCY test coverage enforcement
+test_coverage: [
+  tool: ExCoveralls,
+  minimum_coverage: 100,
+  output: "cover",
+  html_output: "cover",
+  export: "none",
+  fail_on_minimum: true
+],
       description: "Browser automation for Czech OSINT sources using Playwright",
       package: package()
     ]
@@ -50,12 +59,18 @@ defmodule PrismaticBrowser.MixProject do
       # Testing
       {:ex_machina, "~> 2.7", only: :test},
       {:mox, "~> 1.0", only: :test},
-      {:stream_data, "~> 1.1", only: [:test, :dev]}
+      {:stream_data, "~> 1.1", only: [:test, :dev]},
+      {:excoveralls, "~> 0.18", only: :test}
     ]
   end
 
   defp aliases do
     [
+      # NMND: Coverage enforcement aliases
+"test.coverage": ["coveralls.html --warnings-as-errors"],
+"test.coverage.detail": ["coveralls.detail --warnings-as-errors"],
+"test.enforce": ["test --cover --warnings-as-errors", "coveralls"],
+
       test: ["test --trace"]
     ]
   end

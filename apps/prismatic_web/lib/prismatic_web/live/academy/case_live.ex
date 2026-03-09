@@ -17,6 +17,12 @@ defmodule PrismaticWeb.Academy.CaseLive do
 
   @impl true
   def mount(_params, _session, socket) do
+    # Subscribe to Academy telemetry events for real-time chart updates
+    if connected?(socket) do
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "academy:evidence")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "academy:sessions")
+    end
+
     socket =
       socket
       |> assign(:page_title, "Academy Case")
@@ -27,6 +33,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
       |> assign(:generated_examples, nil)
       |> assign(:loading, false)
       |> assign(:session_starting, false)
+      |> assign(:submission_count, 0)
 
     {:ok, socket}
   end
@@ -61,9 +68,11 @@ defmodule PrismaticWeb.Academy.CaseLive do
     {:noreply, socket}
   end
 
+  @allowed_tabs %{"overview" => :overview, "learn" => :learn, "evidence" => :evidence}
+
   @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
-    tab_atom = String.to_existing_atom(tab)
+    tab_atom = Map.get(@allowed_tabs, tab, :overview)
     socket = assign(socket, :active_tab, tab_atom)
 
     socket =
@@ -110,19 +119,88 @@ defmodule PrismaticWeb.Academy.CaseLive do
   end
 
   @impl true
+  def handle_event("simulate_evidence", _params, socket) do
+    # Simulate evidence recording for chart demonstration
+    if socket.assigns.session do
+      confidence = :rand.uniform() * 0.8 + 0.2
+      engagement = :rand.uniform(30) + 70
+      {submission_count, socket} = get_submission_count(socket)
+
+      socket =
+        socket
+        |> push_event("evidence_recorded", %{
+          confidence: confidence,
+          engagement_score: engagement,
+          submission_number: submission_count
+        })
+        |> put_flash(:info, "Evidence recorded: #{Float.round(confidence * 100, 1)}% confidence")
+
+      {:noreply, socket}
+    else
+      {:noreply, put_flash(socket, :error, "Start a session first to record evidence")}
+    end
+  end
+
+  @impl true
   def handle_info(:load_ai_content, socket) do
     case_data = socket.assigns.case_data
     target = LearnTarget.new(:case, case_data.slug)
     user_level = map_difficulty_to_level(case_data.difficulty)
 
-    {:ok, generated_content} = AIContentGenerator.generate_content(target, user_level, :tutorial)
-    {:ok, generated_examples} = AIContentGenerator.generate_examples(target, user_level)
-
     socket =
-      socket
-      |> assign(:generated_content, generated_content)
-      |> assign(:generated_examples, generated_examples)
-      |> assign(:loading, false)
+      with {:ok, generated_content} <- AIContentGenerator.generate_content(target, user_level, :tutorial),
+           {:ok, generated_examples} <- AIContentGenerator.generate_examples(target, user_level) do
+        socket
+        |> assign(:generated_content, generated_content)
+        |> assign(:generated_examples, generated_examples)
+        |> assign(:loading, false)
+      else
+        {:error, reason} ->
+          require Logger
+          Logger.warning("Failed to generate AI content for #{case_data.slug}: #{inspect(reason)}")
+
+          socket
+          |> assign(:loading, false)
+          |> put_flash(:error, "Failed to generate learning content. Please try again.")
+      end
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:evidence_recorded, evidence_data}, socket) do
+    # Real-time evidence recording event - push to chart
+    socket =
+      push_event(socket, "evidence_recorded", %{
+        confidence: evidence_data.confidence,
+        engagement_score: evidence_data.engagement_score || 75,
+        submission_number: evidence_data.submission_number,
+        timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+      })
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:case_completed, completion_data}, socket) do
+    # Case completion event - mark completion on chart
+    socket =
+      push_event(socket, "case_completed", %{
+        final_confidence: completion_data.final_confidence,
+        total_evidence: completion_data.total_evidence,
+        completion_time: DateTime.utc_now() |> DateTime.to_iso8601()
+      })
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:confidence_recalculated, chart_data}, socket) do
+    # Batch confidence update event - update entire chart
+    socket =
+      push_event(socket, "confidence_updated", %{
+        data: chart_data
+      })
 
     {:noreply, socket}
   end
@@ -840,7 +918,44 @@ defmodule PrismaticWeb.Academy.CaseLive do
             </div>
           <% end %>
         </div>
-        
+
+    <!-- Learning Progress Chart -->
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+            <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+            </svg>
+            Learning Progress
+          </h2>
+          <div class="relative h-64">
+            <canvas
+              id="academy-confidence-chart"
+              phx-hook="AcademyConfidenceChart"
+              data-confidence-history={if @session, do: Jason.encode!(%{labels: [], datasets: []}), else: nil}
+              class="w-full h-full"
+            ></canvas>
+          </div>
+          <p class="text-xs text-gray-400 mt-2">
+            Real-time visualization of evidence confidence evolution and engagement during case execution.
+          </p>
+          <%= if @session do %>
+            <div class="mt-4 pt-4 border-t border-white/10">
+              <button
+                phx-click="simulate_evidence"
+                class="w-full px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm font-medium flex items-center justify-center gap-2"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                Add Test Evidence
+              </button>
+              <p class="text-xs text-gray-400 mt-1 text-center">
+                Simulate evidence recording to see chart animation
+              </p>
+            </div>
+          <% end %>
+        </div>
+
     <!-- Evidence Collection Info -->
         <div class="bg-white/[0.03] rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
@@ -980,5 +1095,10 @@ defmodule PrismaticWeb.Academy.CaseLive do
       nil -> "anonymous-#{4 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}"
       user -> user |> Map.get(:id, "unknown") |> to_string()
     end
+  end
+
+  defp get_submission_count(socket) do
+    count = Map.get(socket.assigns, :submission_count, 0) + 1
+    {count, assign(socket, :submission_count, count)}
   end
 end

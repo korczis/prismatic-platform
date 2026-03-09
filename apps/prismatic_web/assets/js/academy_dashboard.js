@@ -309,6 +309,203 @@ document.addEventListener('alpine:init', () => {
       this.loadRecommendations();
     }
   }));
+
+  // Topic Interconnection Mini-Graph Alpine.js component
+  Alpine.data('interconnectionMiniGraph', () => ({
+    // State
+    connections: [],
+    loading: false,
+    error: null,
+    topicSlug: '',
+
+    // Graph settings
+    width: 240,
+    height: 120,
+    nodeRadius: 12,
+    centerX: 120,
+    centerY: 60,
+
+    // Initialize component
+    init() {
+      this.topicSlug = this.$el.dataset.topicSlug;
+      this.loadConnections();
+    },
+
+    // Fetch interconnection data from Academy API
+    async loadConnections() {
+      if (!this.topicSlug) return;
+
+      this.loading = true;
+      this.error = null;
+
+      try {
+        const response = await fetch(`/api/academy/topics/${this.topicSlug}/connections`);
+
+        if (!response.ok) {
+          throw new Error(`Failed to load connections: ${response.status}`);
+        }
+
+        const data = await response.json();
+        this.connections = data.connections || [];
+        this.renderGraph();
+
+      } catch (error) {
+        console.error('Error loading topic connections:', error);
+        this.error = error.message;
+
+        // Fallback to mock data for demonstration
+        this.connections = this.getMockConnections();
+        this.renderGraph();
+
+      } finally {
+        this.loading = false;
+      }
+    },
+
+    // Render SVG mini-graph (secure DOM manipulation)
+    renderGraph() {
+      if (this.connections.length === 0) return;
+
+      const svg = this.$el.querySelector('svg');
+      if (!svg) return;
+
+      // Clear previous content safely
+      while (svg.firstChild) {
+        svg.removeChild(svg.firstChild);
+      }
+
+      // Take up to 7 connections for visualization
+      const nodes = this.connections.slice(0, 7);
+      const centerNode = { slug: this.topicSlug, title: 'Current Topic', x: this.centerX, y: this.centerY };
+
+      // Calculate positions for connected nodes in a circle
+      const radius = 40;
+      const angleStep = (2 * Math.PI) / nodes.length;
+
+      nodes.forEach((node, index) => {
+        const angle = index * angleStep - Math.PI / 2; // Start from top
+        node.x = this.centerX + radius * Math.cos(angle);
+        node.y = this.centerY + radius * Math.sin(angle);
+      });
+
+      // Create SVG elements
+      this.createConnections(svg, centerNode, nodes);
+      this.createNodes(svg, centerNode, nodes);
+    },
+
+    // Create connection lines
+    createConnections(svg, centerNode, nodes) {
+      const connectionsGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      connectionsGroup.setAttribute('class', 'connections');
+
+      nodes.forEach(node => {
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', centerNode.x);
+        line.setAttribute('y1', centerNode.y);
+        line.setAttribute('x2', node.x);
+        line.setAttribute('y2', node.y);
+        line.setAttribute('stroke', '#60a5fa'); // Blue-400
+        line.setAttribute('stroke-width', '1.5');
+        line.setAttribute('opacity', '0.6');
+        line.setAttribute('class', 'connection-line');
+
+        connectionsGroup.appendChild(line);
+      });
+
+      svg.appendChild(connectionsGroup);
+    },
+
+    // Create topic nodes
+    createNodes(svg, centerNode, nodes) {
+      const nodesGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      nodesGroup.setAttribute('class', 'nodes');
+
+      // Create center node (current topic)
+      this.createNode(nodesGroup, centerNode, true);
+
+      // Create connected nodes
+      nodes.forEach(node => {
+        this.createNode(nodesGroup, node, false);
+      });
+
+      svg.appendChild(nodesGroup);
+    },
+
+    // Create individual node
+    createNode(parent, node, isCenter = false) {
+      const nodeGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      nodeGroup.setAttribute('class', `node ${isCenter ? 'center-node' : 'connected-node'}`);
+      nodeGroup.style.cursor = 'pointer';
+
+      // Node circle
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('cx', node.x);
+      circle.setAttribute('cy', node.y);
+      circle.setAttribute('r', isCenter ? 14 : 10);
+      circle.setAttribute('fill', isCenter ? '#3b82f6' : '#6366f1'); // Blue-500 : Indigo-500
+      circle.setAttribute('stroke', isCenter ? '#1d4ed8' : '#4f46e5'); // Blue-700 : Indigo-600
+      circle.setAttribute('stroke-width', '2');
+      circle.setAttribute('class', 'node-circle');
+
+      // Node label (abbreviated)
+      if (node.title) {
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', node.x);
+        text.setAttribute('y', node.y - (isCenter ? 18 : 14));
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('fill', '#e5e7eb'); // Gray-200
+        text.setAttribute('font-size', isCenter ? '10' : '8');
+        text.setAttribute('font-weight', isCenter ? 'bold' : 'normal');
+        text.setAttribute('class', 'node-label');
+
+        // Truncate title for display (secure text content)
+        const maxLength = isCenter ? 12 : 8;
+        const displayTitle = node.title.length > maxLength
+          ? node.title.substring(0, maxLength) + '...'
+          : node.title;
+        text.textContent = displayTitle; // Use textContent for security
+
+        nodeGroup.appendChild(text);
+      }
+
+      nodeGroup.appendChild(circle);
+
+      // Add hover effects and click handlers
+      nodeGroup.addEventListener('mouseenter', () => {
+        const currentRadius = parseFloat(circle.getAttribute('r'));
+        circle.setAttribute('r', currentRadius * 1.2);
+        circle.setAttribute('stroke-width', '3');
+      });
+
+      nodeGroup.addEventListener('mouseleave', () => {
+        circle.setAttribute('r', isCenter ? 14 : 10);
+        circle.setAttribute('stroke-width', '2');
+      });
+
+      // Navigate to topic on click (unless it's the center node)
+      if (!isCenter && node.slug) {
+        nodeGroup.addEventListener('click', () => {
+          window.location.href = `/academy/topics/${node.slug}`;
+        });
+      }
+
+      parent.appendChild(nodeGroup);
+    },
+
+    // Mock data for fallback/demonstration
+    getMockConnections() {
+      const mockConnections = [
+        { slug: 'osint-signal-synthesis', title: 'OSINT Signals', strength: 0.9 },
+        { slug: 'social-media-osint', title: 'Social OSINT', strength: 0.8 },
+        { slug: 'threat-hunting', title: 'Threat Hunt', strength: 0.7 },
+        { slug: 'api-security', title: 'API Sec', strength: 0.6 },
+        { slug: 'data-analysis', title: 'Data Sci', strength: 0.8 },
+        { slug: 'ml-security', title: 'ML Safety', strength: 0.7 }
+      ];
+
+      return mockConnections;
+    }
+  }));
 });
 
 // CSS animations and styles
@@ -413,5 +610,9 @@ const academyDashboardStyles = `
 </style>
 `;
 
-// Inject styles
-document.head.insertAdjacentHTML('beforeend', academyDashboardStyles);
+// Inject styles safely using DOM API
+(() => {
+  const styleEl = document.createElement('style');
+  styleEl.textContent = academyDashboardStyles.replace(/<\/?style>/g, '');
+  document.head.appendChild(styleEl);
+})();

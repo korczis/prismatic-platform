@@ -1171,6 +1171,7 @@ defmodule PrismaticWeb.Router do
       live "/academy/cases/:slug/lab", Academy.LabLive, :lab
       live "/academy/learn/:type/:slug", Academy.LearnLive, :show
       live "/academy/hover-demo", AcademyHoverDemoLive, :index
+      live "/academy/integration", Academy.IntegrationLive, :index
 
       # Power Graph - Knowledge Intelligence Graph (OSINT + KuzuDB)
       live "/power-graph", PowerGraph.KnowledgeGraphLive, :index
@@ -1184,6 +1185,7 @@ defmodule PrismaticWeb.Router do
 
       # OSINT-to-Crisis Intelligence Pipeline
       live "/crisis/intelligence", CrisisIntelligenceLive, :index
+      live "/crisis/simulation-lab", Crisis.SimulationLabLive, :index
 
       # Glossary - Platform terminology browser
       live "/glossary", GlossaryLive, :index
@@ -1843,6 +1845,19 @@ defmodule PrismaticWeb.Router do
     get "/adapters", ApiController, :adapters
     get "/adapters/:id/health", ApiController, :adapter_health
 
+    # Academy API - Topic interconnections and learning data
+    scope "/academy" do
+      get "/topics/:slug/connections", API.AcademyController, :topic_connections
+      get "/get_interconnections", API.AcademyController, :get_interconnections
+      get "/get_recommendations", API.AcademyController, :get_recommendations
+    end
+
+    # Academy API v1 - Dashboard endpoints (backward compat)
+    scope "/v1/academy" do
+      get "/get_interconnections", API.AcademyController, :get_interconnections
+      get "/get_recommendations", API.AcademyController, :get_recommendations
+    end
+
     # Epistemic Pipeline Demo API
     scope "/epistemic" do
       get "/demo", API.EpistemicDemoController, :index
@@ -1945,6 +1960,45 @@ defmodule PrismaticWeb.Router do
 
       # Analytics and statistics
       get "/analytics", KnowledgeApiController, :analytics
+    end
+
+    # Real Data APIs for Glossary Visualizations - NMND Compliant
+    scope "/api/v1" do
+      # Quality Metrics API - Real mutation scores and test coverage
+      scope "/quality" do
+        get "/mutations/real", API.QualityController, :mutations_real
+        get "/coverage/real", API.QualityController, :coverage_real
+        get "/dna/evolution", API.QualityController, :dna_evolution
+        get "/stream", API.QualityController, :metrics_stream
+      end
+
+      # Due Diligence Entity Graph API - Real KuzuDB data
+      scope "/dd" do
+        get "/entities/graph/live", API.DdController, :entities_graph_live
+        get "/ownership/chains", API.DdController, :ownership_chains
+        get "/entities/stats", API.DdController, :entity_stats
+        get "/entities/stream", API.DdController, :entity_stream
+        post "/entities/search", API.DdController, :search_entities
+      end
+
+      # Performance Metrics API - Real telemetry data
+      scope "/telemetry" do
+        get "/performance/live", API.PerformanceController, :performance_live
+        get "/thresholds/compliance", API.PerformanceController, :threshold_compliance
+        get "/resources/current", API.PerformanceController, :resource_utilization
+        get "/performance/trends", API.PerformanceController, :performance_trends
+        get "/performance/stream", API.PerformanceController, :performance_stream
+      end
+
+      # Evolution & Fitness Score API - Real SEADF framework data
+      scope "/evolution" do
+        get "/fitness/current", API.EvolutionController, :fitness_current
+        get "/history", API.EvolutionController, :evolution_history
+        get "/components", API.EvolutionController, :fitness_components
+        get "/seadf/status", API.EvolutionController, :seadf_status
+        get "/trends", API.EvolutionController, :evolution_trends
+        get "/stream", API.EvolutionController, :evolution_stream
+      end
     end
   end
 
