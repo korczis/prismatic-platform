@@ -285,8 +285,8 @@ External links like [GitHub](https://github.com) automatically get:
 - [MCP Protocol Documentation](https://modelcontextprotocol.io/)
 - [Prefetch API Specification](https://w3c.github.io/resource-hints/)
 - [Navigation API Reference](https://developer.mozilla.org/docs/Web/API/Navigation_API)
-- [3NL Architecture Guide](@/architecture/3nl-layers.md)
-- [Performance Monitoring](@/developers/performance-monitoring.md)
+- [Architecture Overview](@/architecture/_index.md)
+- [Academy Interactive Learning](@/academy/_index.md)
 
 ---
 

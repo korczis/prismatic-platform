@@ -205,10 +205,10 @@ window.PrismaticCreative.refreshAllSketches()
 ## Related Resources
 
 - [p5.js Creative Reference](https://p5js.org/reference/)
-- [MCP Integration Guide](@/developers/mcp-integration.md)
 - [Data Visualization Platform](@/developers/data-visualization.md)
-- [3NL Architecture Overview](@/architecture/3nl-layers.md)
-- [Academy Interactive Learning](@/academy/)
+- [Cross-Link Navigation](@/developers/cross-link-navigation.md)
+- [Architecture Overview](@/architecture/_index.md)
+- [Academy Interactive Learning](@/academy/_index.md)
 
 ---
 

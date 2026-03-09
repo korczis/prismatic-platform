@@ -136,10 +136,10 @@ window.ChartUtils.formatNumber(1234567) // "1.2M"
 
 ## Related Resources
 
-- [MCP Integration Guide](@/developers/mcp-integration.md)
-- [Flowbite LLM Components](@/developers/flowbite-components.md)
-- [3NL Architecture Overview](@/architecture/3nl-layers.md)
-- [Performance Monitoring](@/developers/performance-monitoring.md)
+- [Creative Coding Platform](@/developers/creative-coding.md)
+- [Cross-Link Navigation](@/developers/cross-link-navigation.md)
+- [Architecture Overview](@/architecture/_index.md)
+- [Academy Interactive Learning](@/academy/_index.md)
 
 ---
 
