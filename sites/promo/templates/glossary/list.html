@@ -5,10 +5,66 @@
 {% block title %}Glossary - Prismatic Platform{% endblock %}
 
 {% block meta %}
-<meta name="description" content="Comprehensive terminology reference for the Prismatic Platform">
-<meta property="og:title" content="Glossary - Prismatic Platform">
-<meta property="og:description"
-    content="200+ terms covering architecture, doctrine, agents, OSINT, security, and epistemic frameworks">
+<!-- SEO Meta Tags -->
+<meta name="description" content="Comprehensive terminology reference for the Prismatic Platform with {{ section.pages | length }} defined terms spanning architecture, doctrine, agents, OSINT, security, and epistemic frameworks">
+<meta name="keywords" content="Prismatic Platform glossary, software architecture terminology, OSINT definitions, AI agents vocabulary, cybersecurity terms, Elixir OTP glossary, epistemic framework definitions">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="{{ config.base_url }}/glossary/">
+
+<!-- Open Graph Meta Tags -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Platform Glossary - {{ section.pages | length }}+ Technology Terms | Prismatic Platform">
+<meta property="og:description" content="{{ section.pages | length }}+ comprehensive technology definitions covering architecture, OSINT, agents, security, and epistemic frameworks">
+<meta property="og:url" content="{{ config.base_url }}/glossary/">
+<meta property="og:image" content="{{ config.base_url }}/images/sections/glossary.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="Prismatic Platform">
+
+<!-- Twitter Card Meta Tags -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Platform Glossary - {{ section.pages | length }}+ Terms | Prismatic Platform">
+<meta name="twitter:description" content="Comprehensive terminology reference covering architecture, OSINT, AI agents, security, and more">
+<meta name="twitter:image" content="{{ config.base_url }}/images/sections/glossary.png">
+
+<!-- JSON-LD Structured Data -->
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "DefinedTermSet",
+    "name": "Prismatic Platform Glossary",
+    "description": "Comprehensive terminology reference for the Prismatic Platform with {{ section.pages | length }} defined terms",
+    "url": "{{ config.base_url }}/glossary/",
+    "inLanguage": "en-US",
+    "numberOfItems": {{ section.pages | length }},
+    "author": {
+        "@type": "Person",
+        "name": "Tomáš Korcak",
+        "url": "https://github.com/korczis"
+    },
+    "publisher": {
+        "@type": "Organization",
+        "name": "Prismatic Platform",
+        "url": "{{ config.base_url }}",
+        "logo": {
+            "@type": "ImageObject",
+            "url": "{{ config.base_url }}/images/logo.png"
+        }
+    },
+    "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "{{ config.base_url }}/glossary/"
+    },
+    "potentialAction": {
+        "@type": "SearchAction",
+        "target": {
+            "@type": "EntryPoint",
+            "urlTemplate": "{{ config.base_url }}/glossary/?search={search_term_string}"
+        },
+        "query-input": "required name=search_term_string"
+    }
+}
+</script>
 {% endblock meta %}
 
 {% block content %}
@@ -74,42 +130,63 @@
                                             d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                     </svg>
                                 </div>
-                                <input type="text" x-model="searchTerm" @input="currentPage = 1"
+                                <input type="text" x-model="searchTerm" @input="currentPage = 1; updateUrl()"
                                     class="block w-full pl-10 pr-4 py-2.5 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-teal-500/30 focus:border-teal-500/50"
-                                    placeholder="Search glossary terms...">
+                                    placeholder="Search {{ section.pages | length }}+ glossary terms...">
                             </div>
                         </div>
 
                         <!-- Category Filter -->
                         <div class="w-full sm:w-auto lg:w-48">
-                            <select x-model="selectedCategory" @change="currentPage = 1"
+                            <select x-model="selectedCategory" @change="currentPage = 1; updateUrl()"
                                 class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-teal-500/30 focus:border-teal-500/50">
                                 <option value="">All Categories</option>
                                 <template x-for="cat in categories" :key="cat">
-                                    <option :value="cat" x-text="cat"></option>
+                                    <option :value="cat" x-text="cat" class="capitalize"></option>
                                 </template>
                             </select>
                         </div>
 
                         <!-- Sort -->
                         <div class="w-full sm:w-auto lg:w-48">
-                            <select x-model="sortField"
+                            <select x-model="sortField" @change="updateUrl()"
                                 class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-teal-500/30 focus:border-teal-500/50">
                                 <option value="title">Sort: Name</option>
                                 <option value="category">Sort: Category</option>
+                                <option value="relatedCount">Sort: Related Terms</option>
+                            </select>
+                        </div>
+
+                        <!-- Items per page -->
+                        <div class="w-full sm:w-auto lg:w-32">
+                            <select x-model="perPage" @change="currentPage = 1; updateUrl()"
+                                class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-teal-500/30 focus:border-teal-500/50">
+                                <option value="24">24 per page</option>
+                                <option value="48">48 per page</option>
+                                <option value="100">100 per page</option>
                             </select>
                         </div>
 
                         <!-- Reset -->
-                        <button @click="searchTerm = ''; selectedCategory = ''; sortField = 'title'; currentPage = 1"
+                        <button @click="resetFilters()"
                             class="px-4 py-2.5 text-sm font-medium text-gray-300 bg-gray-700 border border-gray-600 rounded-lg hover:bg-gray-600">
                             Reset
                         </button>
                     </div>
 
-                    <div class="mt-3 text-sm text-gray-400">
-                        Showing <span class="font-semibold text-gray-300" x-text="paginatedItems.length"></span> of
-                        <span class="font-semibold" x-text="filteredItems.length"></span> terms
+                    <div class="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm text-gray-400">
+                        <div>
+                            Showing <span class="font-semibold text-gray-300" x-text="paginatedItems.length"></span> of
+                            <span class="font-semibold" x-text="filteredItems.length"></span> terms
+                            <span x-show="filteredItems.length !== items.length" class="text-gray-500">
+                                (filtered from <span x-text="items.length"></span> total)
+                            </span>
+                        </div>
+                        <div x-show="searchTerm || selectedCategory" class="text-xs">
+                            <button @click="resetFilters()" class="text-teal-400 hover:text-teal-300 underline">
+                                Clear all filters
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -126,25 +203,48 @@
                     </template>
                 </div>
 
-                <!-- Term Cards -->
-                <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                <!-- Term Cards with Performance Optimizations -->
+                <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3" :class="{ 'glossary-loading': loading }">
                     <template x-for="item in paginatedItems" :key="item.title">
                         <a :href="item.url"
-                            class="group block p-5 bg-gray-800 rounded-2xl border border-gray-700 hover:shadow-xl hover:border-teal-500/30 transition-all duration-300 hover:-translate-y-1">
+                            class="glossary-card group block p-5 bg-gray-800 rounded-2xl border border-gray-700 hover:shadow-xl hover:border-teal-500/30 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-teal-500/50"
+                            :aria-label="'View definition for ' + item.title">
                             <div class="flex items-start justify-between mb-2">
                                 <h3 class="text-lg font-bold text-white group-hover:text-teal-400 transition-colors truncate"
                                     x-text="item.title"></h3>
                                 <span x-show="item.abbreviation"
-                                    class="px-2 py-0.5 text-xs font-mono font-bold text-teal-400 bg-teal-900/30 rounded"
-                                    x-text="item.abbreviation"></span>
+                                    class="px-2 py-0.5 text-xs font-mono font-bold text-teal-400 bg-teal-900/30 rounded category-badge"
+                                    x-text="item.abbreviation"
+                                    :title="'Abbreviation: ' + item.abbreviation"></span>
                             </div>
                             <p class="text-sm text-gray-400 mb-3 line-clamp-2" x-text="item.description"></p>
                             <div class="flex items-center justify-between text-xs text-gray-500">
-                                <span class="px-2 py-1 bg-white/5 text-gray-300 rounded font-medium"
-                                    x-text="item.category"></span>
-                                <span x-show="item.relatedCount > 0" x-text="item.relatedCount + ' related'"></span>
+                                <span class="px-2 py-1 bg-white/5 text-gray-300 rounded font-medium category-badge"
+                                    x-text="item.category"
+                                    :title="'Category: ' + item.category"></span>
+                                <span x-show="item.relatedCount > 0"
+                                    x-text="item.relatedCount + ' related'"
+                                    :title="item.relatedCount + ' related terms'"></span>
                             </div>
                         </a>
+                    </template>
+                </div>
+
+                <!-- Loading Skeleton for Better UX -->
+                <div x-show="loading" class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                    <template x-for="i in perPage" :key="'skeleton-' + i">
+                        <div class="block p-5 bg-gray-800 rounded-2xl border border-gray-700">
+                            <div class="flex items-start justify-between mb-2">
+                                <div class="h-6 bg-gray-700 rounded loading-skeleton w-3/4"></div>
+                                <div class="h-5 bg-gray-700 rounded loading-skeleton w-12"></div>
+                            </div>
+                            <div class="h-4 bg-gray-700 rounded loading-skeleton mb-2"></div>
+                            <div class="h-4 bg-gray-700 rounded loading-skeleton w-2/3 mb-3"></div>
+                            <div class="flex items-center justify-between">
+                                <div class="h-5 bg-gray-700 rounded loading-skeleton w-16"></div>
+                                <div class="h-4 bg-gray-700 rounded loading-skeleton w-12"></div>
+                            </div>
+                        </div>
                     </template>
                 </div>
 
@@ -261,73 +361,152 @@
             perPage: 24,
             alphabet: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),
             items: JSON.parse(document.getElementById('glossary-data').textContent),
+            loading: false,
+
+            init() {
+                this.loadFromUrl();
+                window.addEventListener('popstate', () => this.loadFromUrl());
+                // Performance: Debounce search updates
+                this.$watch('searchTerm', () => {
+                    clearTimeout(this.searchTimeout);
+                    this.searchTimeout = setTimeout(() => this.updateUrl(), 300);
+                });
+            },
 
             get uniqueCategories() {
                 return [...new Set(this.items.map(i => i.category))].length;
             },
+
             get categories() {
                 return [...new Set(this.items.map(i => i.category))].sort();
             },
+
             get letterCounts() {
                 var counts = {};
                 this.alphabet.forEach(function(l) { counts[l] = 0; });
-                this.items.forEach(function(i) {
+                this.filteredItems.forEach(function(i) {
                     var first = i.title.charAt(0).toUpperCase();
                     if (counts[first] !== undefined) counts[first]++;
                 });
                 return counts;
             },
+
             jumpToLetter(letter) {
-                this.activeLetter = letter;
+                this.activeLetter = this.activeLetter === letter ? '' : letter;
                 this.currentPage = 1;
+                this.updateUrl();
             },
+
+            resetFilters() {
+                this.searchTerm = '';
+                this.selectedCategory = '';
+                this.activeLetter = '';
+                this.sortField = 'title';
+                this.currentPage = 1;
+                this.updateUrl();
+            },
+
+            updateUrl() {
+                const params = new URLSearchParams();
+                if (this.searchTerm) params.set('search', this.searchTerm);
+                if (this.selectedCategory) params.set('category', this.selectedCategory);
+                if (this.activeLetter) params.set('letter', this.activeLetter);
+                if (this.sortField !== 'title') params.set('sort', this.sortField);
+                if (this.currentPage > 1) params.set('page', this.currentPage);
+                if (this.perPage !== 24) params.set('per_page', this.perPage);
+
+                const url = params.toString() ? `?${params.toString()}` : location.pathname;
+                history.pushState({}, '', url);
+
+                // Update page title for better UX
+                const title = this.searchTerm ?
+                    `"${this.searchTerm}" - Glossary Search` :
+                    'Glossary - Prismatic Platform';
+                document.title = title;
+            },
+
+            loadFromUrl() {
+                const params = new URLSearchParams(location.search);
+                this.searchTerm = params.get('search') || '';
+                this.selectedCategory = params.get('category') || '';
+                this.activeLetter = params.get('letter') || '';
+                this.sortField = params.get('sort') || 'title';
+                this.currentPage = parseInt(params.get('page')) || 1;
+                this.perPage = parseInt(params.get('per_page')) || 24;
+            },
+
             get filteredItems() {
+                this.loading = true;
                 var result = this.items.slice();
+
+                // Search filter with enhanced matching
                 if (this.searchTerm) {
                     var q = this.searchTerm.toLowerCase();
                     result = result.filter(function(i) {
                         return i.title.toLowerCase().includes(q) ||
                             i.description.toLowerCase().includes(q) ||
-                            i.category.toLowerCase().includes(q);
+                            i.category.toLowerCase().includes(q) ||
+                            (i.abbreviation && i.abbreviation.toLowerCase().includes(q));
                     });
                 }
+
+                // Category filter
                 if (this.selectedCategory) {
                     var cat = this.selectedCategory;
                     result = result.filter(function(i) { return i.category === cat; });
                 }
+
+                // Letter filter
                 if (this.activeLetter) {
                     var letter = this.activeLetter;
                     result = result.filter(function(i) {
                         return i.title.charAt(0).toUpperCase() === letter;
                     });
                 }
+
+                // Sort with performance optimization
                 var field = this.sortField;
                 var desc = this.sortDesc;
                 result.sort(function(a, b) {
                     var av = a[field], bv = b[field];
-                    if (typeof av === 'string') { av = av.toLowerCase(); bv = bv.toLowerCase(); }
+                    if (typeof av === 'string') {
+                        av = av.toLowerCase();
+                        bv = bv.toLowerCase();
+                    }
+                    if (field === 'relatedCount') {
+                        av = av || 0;
+                        bv = bv || 0;
+                    }
                     if (desc) return bv > av ? 1 : bv < av ? -1 : 0;
                     return av > bv ? 1 : av < bv ? -1 : 0;
                 });
+
+                this.loading = false;
                 return result;
             },
+
             get paginatedItems() {
                 var start = (this.currentPage - 1) * this.perPage;
                 return this.filteredItems.slice(start, start + this.perPage);
             },
+
             get totalPages() {
                 return Math.ceil(this.filteredItems.length / this.perPage) || 1;
             },
+
             get visiblePages() {
                 var pages = [];
                 var total = this.totalPages;
                 var current = this.currentPage;
                 var start = Math.max(1, current - 2);
                 var end = Math.min(total, current + 2);
+
+                // Ensure we show at least 5 pages when possible
                 if (end - start < 4) {
                     if (start === 1) end = Math.min(total, 5);
                     else start = Math.max(1, total - 4);
                 }
+
                 for (var i = start; i <= end; i++) pages.push(i);
                 return pages;
             }

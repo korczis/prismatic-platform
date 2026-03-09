@@ -328,6 +328,9 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" defer></script>
     <script defer src="/js/chart-data-manager.js"></script>
 
+    <!-- Prismatic Chart Manager v2.0.0 - Real-time MCP Integration (SUPREME ENHANCEMENT) -->
+    <script defer src="/js/prismatic-chart-manager.js"></script>
+
     <!-- p5.js Creative Coding Integration (L2-Learning Layer) -->
     <script src="https://cdn.jsdelivr.net/npm/p5@1.9.4/lib/p5.min.js" defer></script>
     <script defer src="/js/p5-creative-manager.js"></script>
@@ -1079,6 +1082,22 @@
 
     <!-- Social Share Utility -->
     <script src="/js/social-share.js" defer></script>
+
+    <!-- p5.js Creative Manager (on-demand) -->
+    <script>
+        if (document.querySelector('[data-p5-sketch], [data-p5-data]')) {
+            // Load p5.js library first
+            var p5Script = document.createElement('script');
+            p5Script.src = 'https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js';
+            p5Script.onload = function() {
+                // Then load our creative manager
+                var managerScript = document.createElement('script');
+                managerScript.src = '/js/p5-creative-manager.js';
+                document.body.appendChild(managerScript);
+            };
+            document.body.appendChild(p5Script);
+        }
+    </script>
 
     <!-- Chart.js (loaded on-demand only when charts are present) -->
     <script>

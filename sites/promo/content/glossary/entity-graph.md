@@ -137,6 +137,297 @@ CREATE REL TABLE DIRECTS(
 );
 ```
 
+## Interactive Entity Graph Visualization
+
+<div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden my-8">
+    <div class="p-6">
+        <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-2">
+                <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+                <span class="font-semibold text-white text-lg">Entity Relationship Network</span>
+            </div>
+            <div class="flex gap-2">
+                <button @click="selectedEntity = 'person_john_doe'"
+                        :class="selectedEntity === 'person_john_doe' ? 'bg-indigo-600' : 'bg-gray-700'"
+                        class="px-3 py-1 text-xs text-white rounded-md hover:bg-indigo-500 transition-colors">
+                    John Doe
+                </button>
+                <button @click="selectedEntity = 'org_acme_corp'"
+                        :class="selectedEntity === 'org_acme_corp' ? 'bg-indigo-600' : 'bg-gray-700'"
+                        class="px-3 py-1 text-xs text-white rounded-md hover:bg-indigo-500 transition-colors">
+                    ACME Corp
+                </button>
+                <button @click="selectedEntity = 'full_network'"
+                        :class="selectedEntity === 'full_network' ? 'bg-indigo-600' : 'bg-gray-700'"
+                        class="px-3 py-1 text-xs text-white rounded-md hover:bg-indigo-500 transition-colors">
+                    Full Network
+                </button>
+            </div>
+        </div>
+
+        <div class="relative h-96" x-data="entityNetworkChart()" x-init="initChart()">
+            <canvas id="entityChart"></canvas>
+        </div>
+
+        <!-- Entity Information Panel -->
+        <div class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-4" x-show="selectedEntityInfo">
+            <div class="lg:col-span-2 bg-gray-750 rounded-lg p-4">
+                <h4 class="font-semibold text-white mb-3" x-text="selectedEntityInfo?.name"></h4>
+                <div class="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                        <span class="text-gray-400">Type:</span>
+                        <span class="text-white ml-2" x-text="selectedEntityInfo?.type"></span>
+                    </div>
+                    <div>
+                        <span class="text-gray-400">Confidence:</span>
+                        <span class="text-white ml-2" x-text="selectedEntityInfo?.confidence + '%'"></span>
+                    </div>
+                    <div>
+                        <span class="text-gray-400">Connections:</span>
+                        <span class="text-white ml-2" x-text="selectedEntityInfo?.connections"></span>
+                    </div>
+                    <div>
+                        <span class="text-gray-400">Sources:</span>
+                        <span class="text-white ml-2" x-text="selectedEntityInfo?.sources?.join(', ')"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Relationship Summary -->
+            <div class="bg-gray-750 rounded-lg p-4">
+                <h5 class="font-medium text-white mb-3">Relationship Types</h5>
+                <div class="space-y-2" x-show="selectedEntityInfo?.relationships">
+                    <template x-for="rel in selectedEntityInfo?.relationships" :key="rel.type">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400" x-text="rel.type"></span>
+                            <span class="text-white" x-text="rel.count"></span>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Data Status Indicator -->
+        <div class="mt-6 flex items-center justify-between text-sm border-t border-gray-600 pt-4">
+            <div class="text-gray-400" x-show="!isLoading && !error">
+                <span class="font-medium">KuzuDB:</span>
+                <span x-text="getConnectionStatus().icon" class="ml-1"></span>
+                <span x-text="getConnectionStatus().status" :class="getConnectionStatus().color" class="ml-1 capitalize"></span>
+                <span x-show="lastUpdated" class="ml-2 text-gray-500">
+                    Last updated: <span x-text="lastUpdated"></span>
+                </span>
+            </div>
+            <div x-show="!isLoading && !error" class="flex gap-3">
+                <button @click="refreshData()"
+                        class="px-3 py-1 text-xs bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors">
+                    Refresh Graph
+                </button>
+                <span class="text-xs text-gray-500">
+                    WebSocket: <span x-text="getMetrics().activeWebSockets || 0"></span> connections
+                </span>
+            </div>
+        </div>
+
+        <div x-show="isLoading" class="mt-6 flex items-center justify-center text-yellow-400 border-t border-gray-600 pt-4">
+            <svg class="animate-spin w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+            </svg>
+            Connecting to KuzuDB graph database...
+        </div>
+
+        <div x-show="error" class="mt-6 p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
+            <div class="flex items-center text-red-400">
+                <span class="mr-2">🕸️</span>
+                <span class="font-medium">KuzuDB Error:</span>
+                <span x-text="error" class="ml-2 text-red-300"></span>
+            </div>
+        </div>
+
+        <!-- Network Statistics -->
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-4 gap-4" x-show="!isLoading && !error">
+            <div class="bg-gray-750 rounded-lg p-4 text-center">
+                <div class="text-2xl font-bold text-indigo-400">Live</div>
+                <div class="text-xs text-gray-400">Total Entities</div>
+            </div>
+            <div class="bg-gray-750 rounded-lg p-4 text-center">
+                <div class="text-2xl font-bold text-yellow-400">Live</div>
+                <div class="text-xs text-gray-400">Relationships</div>
+            </div>
+            <div class="bg-gray-750 rounded-lg p-4 text-center">
+                <div class="text-2xl font-bold text-green-400">Live</div>
+                <div class="text-xs text-gray-400">Avg Degree</div>
+            </div>
+            <div class="bg-gray-750 rounded-lg p-4 text-center">
+                <div class="text-2xl font-bold text-purple-400">Live</div>
+                <div class="text-xs text-gray-400">Resolution Rate</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Initialize Prismatic Chart Manager if not already done
+if (typeof window.prismaticCharts === 'undefined') {
+    window.prismaticCharts = new PrismaticChartManager({
+        apiBaseUrl: window.location.protocol + '//' + window.location.host + '/api/v1',
+        cacheTimeout: 30000,
+        retryAttempts: 3
+    });
+}
+
+Alpine.data('entityNetworkChart', () => ({
+    selectedEntity: 'full_network',
+    selectedEntityInfo: null,
+    chart: null,
+    isLoading: true,
+    error: null,
+    lastUpdated: null,
+    liveData: null,
+
+    async initChart() {
+        this.isLoading = true;
+        this.error = null;
+
+        try {
+            await this.$nextTick();
+
+            const ctx = document.getElementById('entityChart');
+            if (!ctx) {
+                throw new Error('Chart canvas not found');
+            }
+
+            console.log('🕸️ Initializing live entity graph with KuzuDB...');
+
+            // Create chart with real-time KuzuDB data
+            this.chart = await window.prismaticCharts.createEntityGraphChart('entityChart', {
+                realTime: true,
+                selectedEntity: this.selectedEntity
+            });
+
+            this.lastUpdated = new Date().toLocaleTimeString();
+            this.isLoading = false;
+
+            console.log('✅ Live entity graph initialized successfully');
+        } catch (error) {
+            console.error('❌ Failed to initialize entity graph:', error);
+            this.error = error.message;
+            this.isLoading = false;
+            this.createFallbackMessage();
+        }
+
+        // Watch for entity selection changes
+        this.$watch('selectedEntity', async () => {
+            if (this.chart && !this.isLoading && window.prismaticCharts) {
+                try {
+                    // Update chart based on selected entity
+                    const graphData = await window.prismaticCharts.apiCall(`dd/entities_graph_live?filter=${this.selectedEntity}`);
+                    this.updateSelectedEntityInfo(graphData);
+                    this.lastUpdated = new Date().toLocaleTimeString();
+                } catch (error) {
+                    console.error('Failed to update entity selection:', error);
+                }
+            }
+        });
+
+        // Set up periodic status updates
+        setInterval(() => {
+            if (this.chart && !this.error) {
+                this.lastUpdated = new Date().toLocaleTimeString();
+            }
+        }, 30000);
+    },
+
+    updateSelectedEntityInfo(graphData) {
+        if (!graphData || !graphData.entities) return;
+
+        const entity = graphData.entities.find(e =>
+            e.id === this.selectedEntity || e.name === this.selectedEntity
+        ) || graphData.entities[0];
+
+        if (entity) {
+            this.selectedEntityInfo = {
+                name: entity.name || entity.id,
+                type: this.capitalizeFirst(entity.type),
+                confidence: Math.round((entity.confidence || 0.8) * 100),
+                connections: entity.relationships?.length || 0,
+                sources: entity.sources || ['KuzuDB'],
+                relationships: this.groupRelationships(entity.relationships || [])
+            };
+        }
+    },
+
+    groupRelationships(relationships) {
+        const grouped = {};
+        relationships.forEach(rel => {
+            const type = rel.type || 'RELATED_TO';
+            grouped[type] = (grouped[type] || 0) + 1;
+        });
+
+        return Object.entries(grouped).map(([type, count]) => ({ type, count }));
+    },
+
+    capitalizeFirst(str) {
+        return str ? str.charAt(0).toUpperCase() + str.slice(1).toLowerCase() : '';
+    },
+
+    createFallbackMessage() {
+        const container = document.querySelector('#entityChart')?.parentElement;
+        if (container) {
+            const fallback = document.createElement('div');
+            fallback.className = 'flex items-center justify-center h-96 bg-gray-750 rounded-lg border border-red-500/30';
+
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'text-center p-6';
+
+            const titleDiv = document.createElement('div');
+            titleDiv.className = 'text-red-400 text-lg font-semibold mb-2';
+            titleDiv.textContent = '🕸️ KuzuDB Connection Unavailable';
+
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'text-gray-400 text-sm mb-4';
+            errorDiv.textContent = `Entity graph data: ${this.error}`;
+
+            const button = document.createElement('button');
+            button.className = 'px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors';
+            button.textContent = 'Retry KuzuDB Connection';
+            button.onclick = () => location.reload();
+
+            contentDiv.appendChild(titleDiv);
+            contentDiv.appendChild(errorDiv);
+            contentDiv.appendChild(button);
+            fallback.appendChild(contentDiv);
+            container.appendChild(fallback);
+        }
+    },
+
+    async refreshData() {
+        if (this.chart && window.prismaticCharts) {
+            try {
+                await window.prismaticCharts.refreshAllCharts();
+                this.lastUpdated = new Date().toLocaleTimeString();
+                this.error = null;
+            } catch (error) {
+                console.error('Failed to refresh entity graph:', error);
+                this.error = error.message;
+            }
+        }
+    },
+
+    getConnectionStatus() {
+        if (this.error) return { status: 'KuzuDB offline', color: 'text-red-400', icon: '❌' };
+        if (this.isLoading) return { status: 'connecting to KuzuDB', color: 'text-yellow-400', icon: '🔄' };
+        return { status: 'KuzuDB live', color: 'text-green-400', icon: '✅' };
+    },
+
+    getMetrics() {
+        return window.prismaticCharts?.getMetrics() || {};
+    }
+}));
+</script>
+
 ## Implementation in Prismatic Platform
 
 ### Entity Graph Manager

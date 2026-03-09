@@ -30,11 +30,19 @@ image = "/images/sections/glossary.png"
 image_alt = "Actor Model - Prismatic Platform"
 +++
 
+{% import "macros/flowbite.html" as fb %}
+
 ## Definition and Overview
 
 The actor model is a mathematical model of concurrent computation first proposed by Carl Hewitt, Peter Bishop, and Richard Steiger in 1973. In this model, the fundamental unit of computation is the **actor** -- an independent entity that can receive messages, make local decisions, create new actors, send messages to other actors, and determine how to respond to the next message received. Actors encapsulate both state and behavior, communicating exclusively through asynchronous message passing with no shared memory between them.
 
+{{ fb::p5_interactive_dashboard(title="Interactive Actor Message Flow", sketch_type="agents", data_source="actor.message_flow", controls=true) }}
+
+{{ fb::divider(label="Concept Visualization") }}
+
 The actor model provides a natural way to reason about concurrent and distributed systems because it eliminates entire categories of concurrency bugs by design. There are no locks, no mutexes, no semaphores, and no shared mutable state. Each actor processes messages sequentially from its mailbox, maintaining internal consistency without coordination primitives. This makes actor-based systems inherently composable -- combining two correct actors always produces a correct system, a property that does not hold for lock-based concurrent programs.
+
+**Interactive Demo**: The visualization above shows how Elixir actors (GenServer processes) communicate through message passing. Each circle represents an actor with its own mailbox queue. Watch as messages flow between actors asynchronously, demonstrating the three fundamental capabilities: **Send** (message transmission), **Create** (spawning new actors), and **Become** (state transitions).
 
 The [BEAM](@/glossary/beam.md) virtual machine, which runs Erlang and Elixir, is the most mature and widely-deployed implementation of actor model principles in production systems. BEAM processes are lightweight actors (approximately 2KB initial memory) that communicate through message passing, are isolated from each other (one process crashing cannot corrupt another), and are managed by sophisticated schedulers that provide soft real-time guarantees. The BEAM can run millions of concurrent processes on modern hardware, making it practical to model every independent concern in a system as a separate actor.
 

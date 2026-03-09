@@ -1,153 +1,113 @@
 /**
- * Jest Test Setup for Glossary Hover System
+ * Jest Setup for Chart.js Integration Tests
+ *
+ * Configures testing environment for comprehensive Chart.js integration testing.
+ * Includes DOM setup, Chart.js mocking, and security test configuration.
+ *
+ * Created: 2026-03-09
+ * Version: 1.0.0
  */
 
-// Mock Alpine.js
-global.Alpine = {
-  data: jest.fn(),
-  version: '3.13.0'
+require('@testing-library/jest-dom');
+
+// Mock Chart.js for testing
+global.Chart = class MockChart {
+  constructor(context, config) {
+    this.ctx = context;
+    this.config = config;
+    this.data = config.data;
+    this.options = config.options;
+
+    // Add to instances registry
+    MockChart.instances = MockChart.instances || [];
+    MockChart.instances.push(this);
+  }
+
+  destroy() {
+    const index = MockChart.instances.indexOf(this);
+    if (index > -1) {
+      MockChart.instances.splice(index, 1);
+    }
+  }
+
+  update(mode) {
+    // Mock update functionality
+  }
+
+  static get instances() {
+    return MockChart._instances || [];
+  }
+
+  static set instances(value) {
+    MockChart._instances = value;
+  }
 };
 
-// Mock viewport dimensions
+// Mock defaults for Chart.js
+global.Chart.defaults = {
+  reset: jest.fn()
+};
+
+// Setup performance API mock
+global.performance = global.performance || {};
+if (!global.performance.now) {
+  global.performance.now = jest.fn(() => Date.now());
+}
+
+// Setup fetch mock
+global.fetch = jest.fn();
+
+// Setup console methods to avoid test noise
+const originalError = console.error;
+console.error = (...args) => {
+  // Suppress specific Chart.js warnings in tests
+  if (args[0] && args[0].includes && args[0].includes('Chart.js')) {
+    return;
+  }
+  originalError(...args);
+};
+
+// Setup DOM environment
 Object.defineProperty(window, 'innerWidth', {
   writable: true,
   configurable: true,
-  value: 1024
+  value: 1024,
 });
 
 Object.defineProperty(window, 'innerHeight', {
   writable: true,
   configurable: true,
-  value: 768
+  value: 768,
 });
 
-Object.defineProperty(window, 'pageXOffset', {
-  writable: true,
-  configurable: true,
-  value: 0
-});
-
-Object.defineProperty(window, 'pageYOffset', {
-  writable: true,
-  configurable: true,
-  value: 0
-});
-
-// Mock getBoundingClientRect with a sensible default
-Element.prototype.getBoundingClientRect = jest.fn(function () {
-  return {
-    top: 100,
-    left: 200,
-    bottom: 120,
-    right: 300,
-    width: 100,
-    height: 20,
-    x: 200,
-    y: 100
-  };
-});
-
-window.scrollTo = jest.fn();
-
-// ---------------------------------------------------------------------------
-// Console mock utilities
-// ---------------------------------------------------------------------------
-
-global.mockConsole = function () {
-  jest.spyOn(console, 'log').mockImplementation();
-  jest.spyOn(console, 'warn').mockImplementation();
-  jest.spyOn(console, 'error').mockImplementation();
+// Mock localStorage
+const localStorageMock = {
+  getItem: jest.fn(),
+  setItem: jest.fn(),
+  removeItem: jest.fn(),
+  clear: jest.fn(),
 };
+global.localStorage = localStorageMock;
 
-global.restoreConsole = function () {
-  if (console.log.mockRestore) { console.log.mockRestore(); }
-  if (console.warn.mockRestore) { console.warn.mockRestore(); }
-  if (console.error.mockRestore) { console.error.mockRestore(); }
-};
+// Mock sessionStorage
+global.sessionStorage = localStorageMock;
 
-// ---------------------------------------------------------------------------
-// Test factories
-// ---------------------------------------------------------------------------
-
-global.createMockLink = function (href, text) {
-  var link = document.createElement('a');
-  link.href = href || '/glossary/test-term/';
-  link.textContent = text || 'Test Term';
-  link.setAttribute('href', href || '/glossary/test-term/');
-  return link;
-};
-
-global.createMockGlossaryData = function () {
-  return {
-    'test-term': {
-      title: 'Test Term',
-      description: 'A test term for unit testing purposes.'
-    },
-    'long-term': {
-      title: 'Long Term Name That Wraps',
-      description: 'This is a very long description that would wrap across multiple lines in the hover card and is used for testing height calculations and positioning edge cases in various viewport configurations.'
-    },
-    'special-chars': {
-      title: 'Special & Characters',
-      description: 'Term with special characters that need proper escaping and sanitization.'
-    }
-  };
-};
-
-global.createMockMouseEvent = function (type, target) {
-  var event = new MouseEvent(type || 'mouseenter', {
-    bubbles: true,
-    cancelable: true,
-    clientX: 250,
-    clientY: 150
-  });
-
-  if (target) {
-    Object.defineProperty(event, 'target', {
-      value: target,
-      enumerable: true
-    });
+// Setup test environment cleanup
+afterEach(() => {
+  // Clean up Chart instances
+  if (global.Chart && global.Chart.instances) {
+    global.Chart.instances.forEach(chart => chart.destroy());
+    global.Chart.instances = [];
   }
 
-  return event;
-};
+  // Clear fetch mock
+  if (global.fetch && global.fetch.mockClear) {
+    global.fetch.mockClear();
+  }
 
-// ---------------------------------------------------------------------------
-// Mock error tracker
-// ---------------------------------------------------------------------------
-
-global.mockErrorTracker = {
-  captureException: jest.fn(),
-  captureMessage: jest.fn()
-};
-
-// ---------------------------------------------------------------------------
-// Per-test reset
-// ---------------------------------------------------------------------------
-
-beforeEach(function () {
-  // Reset DOM
-  document.body.innerHTML = '';
-  document.head.innerHTML = '';
-
-  // Reset viewport
-  window.innerWidth = 1024;
-  window.innerHeight = 768;
-  window.pageXOffset = 0;
-  window.pageYOffset = 0;
-
-  // Reset globals
-  window.__GLOSSARY_DATA__ = createMockGlossaryData();
-  window.GlossarySystem = undefined;
-  window.errorTracker = mockErrorTracker;
-
-  // Reset Alpine mock
-  Alpine.data.mockClear();
-
-  restoreConsole();
-});
-
-afterEach(function () {
-  jest.clearAllTimers();
-  restoreConsole();
+  // Clear localStorage mock
+  localStorageMock.getItem.mockClear();
+  localStorageMock.setItem.mockClear();
+  localStorageMock.removeItem.mockClear();
+  localStorageMock.clear.mockClear();
 });

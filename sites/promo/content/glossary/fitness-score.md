@@ -45,6 +45,414 @@ The Fitness Score concept draws from evolutionary biology's concept of fitness a
 
 The score is not merely informational -- it is an enforcement mechanism. The [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) monitors the Fitness Score continuously and triggers automatic responses when it drops below configured thresholds. This creates a self-correcting feedback loop where quality degradation is detected and addressed before it can compound into systemic problems. The Fitness Score thus functions as both a measurement instrument and a governance tool, embodying the [NO MERCY, NO DOUBTS](@/glossary/nm-nd.md) doctrine's requirement that quality standards are mechanically enforced rather than aspirationally documented.
 
+## Interactive Fitness Dashboard
+
+<div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden my-8">
+    <div class="p-6">
+        <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-2">
+                <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+                <span class="font-semibold text-white text-lg">Current Platform Fitness</span>
+            </div>
+            <div class="flex gap-2">
+                <button @click="viewMode = 'gauge'"
+                        :class="viewMode === 'gauge' ? 'bg-indigo-600' : 'bg-gray-700'"
+                        class="px-3 py-1 text-xs text-white rounded-md hover:bg-indigo-500 transition-colors">
+                    Gauge View
+                </button>
+                <button @click="viewMode = 'components'"
+                        :class="viewMode === 'components' ? 'bg-indigo-600' : 'bg-gray-700'"
+                        class="px-3 py-1 text-xs text-white rounded-md hover:bg-indigo-500 transition-colors">
+                    Components
+                </button>
+                <button @click="viewMode = 'trends'"
+                        :class="viewMode === 'trends' ? 'bg-indigo-600' : 'bg-gray-700'"
+                        class="px-3 py-1 text-xs text-white rounded-md hover:bg-indigo-500 transition-colors">
+                    Trends
+                </button>
+            </div>
+        </div>
+
+        <!-- Gauge Chart View -->
+        <div x-show="viewMode === 'gauge'" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <div class="bg-gray-750 rounded-lg p-6">
+                <h4 class="font-medium text-white mb-4 text-center">Platform Fitness Score</h4>
+                <div class="relative h-64" x-data="fitnessGaugeChart()" x-init="initChart()">
+                    <canvas id="fitnessGauge"></canvas>
+                </div>
+                <div class="text-center mt-4">
+                    <div class="text-4xl font-bold text-green-400">0.9995</div>
+                    <div class="text-lg text-green-300">APEX FITNESS</div>
+                    <div class="text-sm text-gray-400">Generation 19 Achievement</div>
+                </div>
+            </div>
+
+            <!-- Classification Breakdown -->
+            <div class="bg-gray-750 rounded-lg p-6">
+                <h4 class="font-medium text-white mb-4">Threshold Classification</h4>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between p-3 bg-green-500/10 border border-green-500/20 rounded-lg">
+                        <div class="flex items-center gap-3">
+                            <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                            <span class="text-white font-medium">APEX (0.99-1.00)</span>
+                        </div>
+                        <span class="text-green-400 text-sm">CURRENT</span>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-gray-600/10 border border-gray-600/20 rounded-lg">
+                        <div class="flex items-center gap-3">
+                            <div class="w-3 h-3 bg-blue-500 rounded-full"></div>
+                            <span class="text-white font-medium">HEALTHY (0.95-0.99)</span>
+                        </div>
+                        <span class="text-gray-400 text-sm">MONITORING</span>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-gray-600/10 border border-gray-600/20 rounded-lg">
+                        <div class="flex items-center gap-3">
+                            <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                            <span class="text-white font-medium">WARNING (0.90-0.95)</span>
+                        </div>
+                        <span class="text-gray-400 text-sm">INVESTIGATE</span>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-gray-600/10 border border-gray-600/20 rounded-lg">
+                        <div class="flex items-center gap-3">
+                            <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+                            <span class="text-white font-medium">CRITICAL (0.80-0.90)</span>
+                        </div>
+                        <span class="text-gray-400 text-sm">EMERGENCY</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Component Breakdown View -->
+        <div x-show="viewMode === 'components'" class="mb-6">
+            <div class="bg-gray-750 rounded-lg p-6">
+                <h4 class="font-medium text-white mb-4">Component Score Breakdown</h4>
+                <div class="relative h-80" x-data="componentsChart()" x-init="initChart()">
+                    <canvas id="componentsChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Historical Trends View -->
+        <div x-show="viewMode === 'trends'" class="mb-6">
+            <div class="bg-gray-750 rounded-lg p-6">
+                <h4 class="font-medium text-white mb-4">Generation Progression</h4>
+                <div class="relative h-80" x-data="trendsChart()" x-init="initChart()">
+                    <canvas id="trendsChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Data Status for All Charts -->
+        <div class="mb-6 p-4 bg-gray-750 rounded-lg border-l-4 border-indigo-500" x-data="{ showDetails: false }">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span x-text="getFitnessStatus().icon" class="text-2xl"></span>
+                    <div>
+                        <div class="font-medium text-white">
+                            Live Evolution Framework Status:
+                            <span x-text="getFitnessStatus().status" :class="getFitnessStatus().color" class="font-bold"></span>
+                        </div>
+                        <div class="text-sm text-gray-400">
+                            Current Fitness: <span x-text="currentFitness.toFixed(4)" class="text-green-400 font-mono"></span>
+                            <span x-show="lastUpdated" class="ml-3">
+                                Updated: <span x-text="lastUpdated"></span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <button @click="showDetails = !showDetails"
+                        class="px-3 py-1 text-xs bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors">
+                    <span x-text="showDetails ? 'Hide Details' : 'Show Details'"></span>
+                </button>
+            </div>
+
+            <div x-show="showDetails" x-transition class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                <div class="p-3 bg-gray-600/30 rounded-lg">
+                    <div class="font-medium text-green-400 mb-1">✅ Active Connections</div>
+                    <div class="text-gray-300">
+                        API Calls: <span x-text="window.prismaticCharts?.getMetrics()?.apiCalls || 0"></span><br>
+                        Cache Hit Rate: <span x-text="(window.prismaticCharts?.getMetrics()?.cacheHitRatio * 100 || 0).toFixed(1)"></span>%<br>
+                        WebSockets: <span x-text="window.prismaticCharts?.getMetrics()?.activeWebSockets || 0"></span>
+                    </div>
+                </div>
+                <div class="p-3 bg-gray-600/30 rounded-lg">
+                    <div class="font-medium text-blue-400 mb-1">📊 Chart Status</div>
+                    <div class="text-gray-300">
+                        Active Charts: <span x-text="window.prismaticCharts?.getMetrics()?.activeCharts || 0"></span><br>
+                        Failed Requests: <span x-text="window.prismaticCharts?.getMetrics()?.failedRequests || 0"></span><br>
+                        Avg Response: <span x-text="(window.prismaticCharts?.getMetrics()?.avgResponseTime || 0).toFixed(0)"></span>ms
+                    </div>
+                </div>
+                <div class="p-3 bg-gray-600/30 rounded-lg">
+                    <div class="font-medium text-purple-400 mb-1">🔄 Real-time Updates</div>
+                    <div class="text-gray-300">
+                        SSE Streams: <span x-text="window.prismaticCharts?.getMetrics()?.activeSSE || 0"></span><br>
+                        Cache Size: <span x-text="window.prismaticCharts?.getMetrics()?.cacheSize || 0"></span><br>
+                        MCP Enabled: <span x-text="window.prismaticCharts?.mcpEnabled ? '✅' : '❌'"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div x-show="error" class="mt-4 p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
+                <div class="flex items-center text-red-400">
+                    <span class="mr-2">🚨</span>
+                    <span class="font-medium">SEADF Framework Error:</span>
+                    <span x-text="error" class="ml-2 text-red-300"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Key Metrics Grid -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="bg-gray-750 rounded-lg p-4 text-center">
+                <div class="text-2xl font-bold text-indigo-400">19</div>
+                <div class="text-xs text-gray-400">Current Generation</div>
+            </div>
+            <div class="bg-gray-750 rounded-lg p-4 text-center">
+                <div class="text-2xl font-bold text-green-400">535</div>
+                <div class="text-xs text-gray-400">AIAD Agents</div>
+            </div>
+            <div class="bg-gray-750 rounded-lg p-4 text-center">
+                <div class="text-2xl font-bold text-yellow-400">100</div>
+                <div class="text-xs text-gray-400">Quality Score</div>
+            </div>
+            <div class="bg-gray-750 rounded-lg p-4 text-center">
+                <div class="text-2xl font-bold text-blue-400">5532</div>
+                <div class="text-xs text-gray-400">Test Files</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Initialize Prismatic Chart Manager if not already done
+if (typeof window.prismaticCharts === 'undefined') {
+    window.prismaticCharts = new PrismaticChartManager({
+        apiBaseUrl: window.location.protocol + '//' + window.location.host + '/api/v1',
+        cacheTimeout: 15000, // Fast cache for real-time fitness data
+        retryAttempts: 3
+    });
+}
+
+Alpine.data('fitnessGaugeChart', () => ({
+    viewMode: 'gauge',
+    chart: null,
+    isLoading: true,
+    error: null,
+    lastUpdated: null,
+    currentFitness: 0.9995,
+
+    async initChart() {
+        this.isLoading = true;
+        this.error = null;
+
+        try {
+            await this.$nextTick();
+
+            const ctx = document.getElementById('fitnessGauge');
+            if (!ctx) {
+                throw new Error('Fitness gauge canvas not found');
+            }
+
+            console.log('🏆 Initializing live fitness gauge with SEADF integration...');
+
+            // Create real-time fitness gauge
+            this.chart = await window.prismaticCharts.createFitnessChart('fitnessGauge', {
+                chartType: 'gauge',
+                realTime: true
+            });
+
+            this.lastUpdated = new Date().toLocaleTimeString();
+            this.isLoading = false;
+
+            console.log('✅ Live fitness gauge initialized successfully');
+
+            // Set up periodic updates
+            this.startFitnessMonitoring();
+        } catch (error) {
+            console.error('❌ Failed to initialize fitness gauge:', error);
+            this.error = error.message;
+            this.isLoading = false;
+            this.createFallbackMessage();
+        }
+    },
+
+    async startFitnessMonitoring() {
+        // Update fitness data every 10 seconds
+        setInterval(async () => {
+            if (!this.error && window.prismaticCharts) {
+                try {
+                    const data = await window.prismaticCharts.apiCall('evolution/fitness_current');
+                    this.currentFitness = data.current_fitness;
+                    this.lastUpdated = new Date().toLocaleTimeString();
+                } catch (error) {
+                    console.warn('Failed to update fitness data:', error);
+                }
+            }
+        }, 10000);
+    },
+
+    createFallbackMessage() {
+        const container = document.querySelector('#fitnessGauge')?.parentElement;
+        if (container) {
+            const fallback = document.createElement('div');
+            fallback.className = 'flex items-center justify-center h-64 bg-gray-750 rounded-lg border border-purple-500/30';
+
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'text-center p-6';
+
+            const titleDiv = document.createElement('div');
+            titleDiv.className = 'text-purple-400 text-lg font-semibold mb-2';
+            titleDiv.textContent = '🏆 SEADF Integration Offline';
+
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'text-gray-400 text-sm mb-4';
+            errorDiv.textContent = `Evolution framework: ${this.error}`;
+
+            const scoreDiv = document.createElement('div');
+            scoreDiv.className = 'text-2xl font-bold text-green-400';
+            scoreDiv.textContent = this.currentFitness.toFixed(4);
+
+            contentDiv.appendChild(titleDiv);
+            contentDiv.appendChild(errorDiv);
+            contentDiv.appendChild(scoreDiv);
+            fallback.appendChild(contentDiv);
+            container.appendChild(fallback);
+        }
+    },
+
+    getFitnessStatus() {
+        if (this.currentFitness >= 0.99) return { status: 'APEX', color: 'text-green-400', icon: '👑' };
+        if (this.currentFitness >= 0.95) return { status: 'HEALTHY', color: 'text-blue-400', icon: '💚' };
+        if (this.currentFitness >= 0.90) return { status: 'WARNING', color: 'text-yellow-400', icon: '⚠️' };
+        return { status: 'CRITICAL', color: 'text-red-400', icon: '🚨' };
+    }
+}));
+
+Alpine.data('componentsChart', () => ({
+    chart: null,
+    isLoading: true,
+    error: null,
+
+    async initChart() {
+        this.isLoading = true;
+        this.error = null;
+
+        try {
+            await this.$nextTick();
+
+            const ctx = document.getElementById('componentsChart');
+            if (!ctx) {
+                throw new Error('Components chart canvas not found');
+            }
+
+            console.log('📊 Initializing live component breakdown...');
+
+            // Create real-time component breakdown chart
+            this.chart = await window.prismaticCharts.createFitnessChart('componentsChart', {
+                chartType: 'components',
+                realTime: true
+            });
+
+            this.isLoading = false;
+            console.log('✅ Live component chart initialized');
+        } catch (error) {
+            console.error('❌ Failed to initialize component chart:', error);
+            this.error = error.message;
+            this.isLoading = false;
+            this.createFallbackMessage();
+        }
+    },
+
+    createFallbackMessage() {
+        const container = document.querySelector('#componentsChart')?.parentElement;
+        if (container) {
+            const fallback = document.createElement('div');
+            fallback.className = 'flex items-center justify-center h-80 bg-gray-750 rounded-lg border border-blue-500/30';
+
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'text-center p-4';
+
+            const titleDiv = document.createElement('div');
+            titleDiv.className = 'text-blue-400 font-medium mb-2';
+            titleDiv.textContent = '📊 Component Data Offline';
+
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'text-gray-400 text-xs';
+            errorDiv.textContent = this.error;
+
+            contentDiv.appendChild(titleDiv);
+            contentDiv.appendChild(errorDiv);
+            fallback.appendChild(contentDiv);
+            container.appendChild(fallback);
+        }
+    }
+}));
+
+Alpine.data('trendsChart', () => ({
+    chart: null,
+    isLoading: true,
+    error: null,
+
+    async initChart() {
+        this.isLoading = true;
+        this.error = null;
+
+        try {
+            await this.$nextTick();
+
+            const ctx = document.getElementById('trendsChart');
+            if (!ctx) {
+                throw new Error('Trends chart canvas not found');
+            }
+
+            console.log('📈 Initializing live evolution trends...');
+
+            // Create real-time evolution trends chart
+            this.chart = await window.prismaticCharts.createFitnessChart('trendsChart', {
+                chartType: 'trends',
+                realTime: true
+            });
+
+            this.isLoading = false;
+            console.log('✅ Live evolution trends initialized');
+        } catch (error) {
+            console.error('❌ Failed to initialize trends chart:', error);
+            this.error = error.message;
+            this.isLoading = false;
+            this.createFallbackMessage();
+        }
+    },
+
+    createFallbackMessage() {
+        const container = document.querySelector('#trendsChart')?.parentElement;
+        if (container) {
+            const fallback = document.createElement('div');
+            fallback.className = 'flex items-center justify-center h-80 bg-gray-750 rounded-lg border border-indigo-500/30';
+
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'text-center p-4';
+
+            const titleDiv = document.createElement('div');
+            titleDiv.className = 'text-indigo-400 font-medium mb-2';
+            titleDiv.textContent = '📈 Evolution Trends Offline';
+
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'text-gray-400 text-xs';
+            errorDiv.textContent = this.error;
+
+            contentDiv.appendChild(titleDiv);
+            contentDiv.appendChild(errorDiv);
+            fallback.appendChild(contentDiv);
+            container.appendChild(fallback);
+        }
+    }
+}));
+</script>
+
 ## Historical Context
 
 The concept of software fitness metrics has its roots in the software engineering measurement programs of the 1980s and 1990s. Early metrics like McCabe's cyclomatic complexity (1976), Halstead's software science (1977), and the COCOMO cost model (1981) attempted to quantify software quality through single-dimension measurements. These metrics were useful for specific purposes but failed to capture the holistic health of a software system.

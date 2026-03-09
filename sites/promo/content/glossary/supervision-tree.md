@@ -18,11 +18,19 @@ image = "/images/sections/glossary.png"
 image_alt = "Supervision Tree - Prismatic Platform"
 +++
 
+{% import "macros/flowbite.html" as fb %}
+
 ## Definition and Overview
 
 A Supervision Tree is a fundamental OTP (Open Telecom Platform) pattern for organizing processes into a hierarchical structure where supervisor processes monitor their children and apply configurable restart strategies when failures occur. The tree structure enables fault-tolerant systems that automatically recover from process crashes without human intervention, implementing the "let it crash" philosophy central to Erlang/OTP and Elixir programming.
 
+{{ fb::p5_interactive_dashboard(title="OTP Supervision Tree Hierarchy", sketch_type="network", data_source="supervision.tree_structure", controls=true) }}
+
+{{ fb::divider(label="Interactive Visualization") }}
+
 The supervision tree concept is based on a profound insight: instead of trying to handle every possible error condition (defensive programming), systems should be designed to detect failures and recover automatically (offensive programming). When a process encounters an unrecoverable error, it crashes. Its supervisor detects the crash, applies the appropriate restart strategy, and the system continues operating. This approach produces more reliable systems than defensive programming because it handles unanticipated failures -- the very failures that defensive code cannot prepare for.
+
+**Interactive Demo**: The network visualization above illustrates how OTP supervision trees organize processes hierarchically. Watch as supervisor nodes (hexagons) monitor worker processes (circles). When failures occur, observe the different restart strategies: `:one_for_one` restarts only the failed process, `:one_for_all` restarts all siblings, and `:rest_for_one` restarts the failed process and all subsequent ones. The animation demonstrates the process lifecycle: start → crash → restart → recovery.
 
 Supervision trees form a hierarchy where each level provides isolation and recovery for the level below. A crashed worker is restarted by its supervisor. If the supervisor itself crashes (perhaps due to repeated worker failures), its parent supervisor handles recovery. This layered approach means that failures are always handled at the most appropriate level, and only truly catastrophic failures (where recovery is impossible) propagate to the top of the tree and cause system-wide shutdown.
 
@@ -39,6 +47,13 @@ OTP provides three restart strategies that define how a supervisor responds to c
 | `:one_for_one` | Restart only the failed child | Independent children with no shared state |
 | `:one_for_all` | Restart all children | Interdependent children that share state |
 | `:rest_for_one` | Restart the failed child and all children started after it | Children with ordered dependencies |
+
+{{ fb::p5_grid_2x2(
+  title1="One-For-One Strategy", type1="network", data1="supervision.one_for_one",
+  title2="One-For-All Strategy", type2="network", data2="supervision.one_for_all",
+  title3="Rest-For-One Strategy", type3="network", data3="supervision.rest_for_one",
+  title4="Process Lifecycle", type4="agents", data4="supervision.lifecycle"
+) }}
 
 ### Supervisor Implementation
 

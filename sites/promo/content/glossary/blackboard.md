@@ -18,6 +18,8 @@ image = "/images/sections/glossary.png"
 image_alt = "Blackboard - Prismatic Platform"
 +++
 
+{% import "macros/flowbite.html" as fb %}
+
 ## Definition
 
 The Blackboard pattern is a software architecture for collaborative problem solving in which multiple independent knowledge sources (agents, solvers, or subsystems) cooperate by reading from and writing to a shared data structure known as the blackboard. Unlike direct message-passing architectures where agents must know about each other, the blackboard decouples producers from consumers: agents observe the current state of shared knowledge, contribute partial solutions when their expertise is relevant, and trigger further reasoning by other agents who recognize new opportunities in the updated state.
@@ -27,6 +29,12 @@ The pattern originated in speech understanding research at Carnegie Mellon Unive
 The blackboard's enduring appeal lies in its ability to coordinate heterogeneous agents that possess different representations, algorithms, and domains of expertise without requiring them to understand each other's internal workings. Each agent interacts only with the shared knowledge structure, contributing what it can and consuming what it needs. This makes the pattern particularly well-suited for complex analytical tasks -- such as intelligence fusion, security assessment, and epistemic reasoning -- where no single agent possesses sufficient knowledge to solve the problem alone.
 
 ## Historical Context and Evolution
+
+{{ fb::p5_interactive_dashboard(title="Blackboard Knowledge Sharing Simulation", sketch_type="particles", data_source="blackboard.knowledge_sharing", controls=true) }}
+
+{{ fb::divider(label="Architecture Visualization") }}
+
+**Interactive Demo**: The visualization above demonstrates the blackboard pattern in action within the Prismatic Platform. Watch as multiple knowledge sources (represented as colored agents around the perimeter) contribute insights to the shared blackboard space (center). Each particle represents a knowledge contribution flowing from agents to the blackboard and triggering responses from other agents. Observe how the system resolves conflicts when contradictory knowledge is contributed and how new knowledge propagates through the agent network. The animation shows the three classical components: knowledge sources (agents), the blackboard data structure (shared central space), and the control mechanism (coordination logic).
 
 The blackboard pattern has evolved significantly from its origins in AI research to its modern incarnation in distributed systems and multi-agent platforms.
 
@@ -41,6 +49,13 @@ The blackboard pattern has evolved significantly from its origins in AI research
 | 2025+ | Prismatic Platform | Modernized blackboard with ETS, KuzuDB, 434 agents |
 
 The GARDEN legacy knowledge base represents a particularly significant chapter in this evolution. Over 20+ years and 22 repositories, the GARDEN ecosystem developed a Blackboard system for OSINT intelligence gathering that coordinated multiple data sources, enrichment providers, and analysis modules. This battle-tested architecture directly informs the Prismatic Platform's modern implementation.
+
+{{ fb::p5_grid_2x2(
+  title1="Knowledge Sources Activity", type1="agents", data1="blackboard.knowledge_sources",
+  title2="Shared Memory Structure", type2="network", data2="blackboard.memory_structure",
+  title3="Control Flow Coordination", type3="generative", data3="blackboard.control_flow",
+  title4="Conflict Resolution", type4="particles", data4="blackboard.conflict_resolution"
+) }}
 
 ## Classical Blackboard Architecture
 

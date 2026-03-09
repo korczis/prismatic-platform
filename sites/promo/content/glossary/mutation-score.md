@@ -142,6 +142,238 @@ Score decomposition by mutation operator provides actionable insights. If a modu
 
 The platform also computes a weighted aggregate mutation score across all critical modules, using module criticality as the weight. This single number provides a platform-level quality indicator that executives and project managers can track without understanding mutation testing details. A platform mutation score above 90% is a strong indicator of comprehensive test coverage.
 
+## Interactive Mutation Score Analysis
+
+<div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden my-8">
+    <div class="p-6">
+        <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-2">
+                <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                </svg>
+                <span class="font-semibold text-white text-lg">Platform Mutation Scores by Module</span>
+            </div>
+            <div class="flex gap-2">
+                <button @click="chartType = 'bar'"
+                        :class="chartType === 'bar' ? 'bg-indigo-600' : 'bg-gray-700'"
+                        class="px-3 py-1 text-xs text-white rounded-md hover:bg-indigo-500 transition-colors">
+                    Bar Chart
+                </button>
+                <button @click="chartType = 'doughnut'"
+                        :class="chartType === 'doughnut' ? 'bg-indigo-600' : 'bg-gray-700'"
+                        class="px-3 py-1 text-xs text-white rounded-md hover:bg-indigo-500 transition-colors">
+                    Distribution
+                </button>
+            </div>
+        </div>
+
+        <div class="relative h-80" x-data="mutationScoreChart()" x-init="initChart()">
+            <canvas id="mutationChart"></canvas>
+        </div>
+
+        <!-- Legend and Statistics -->
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-gray-750 rounded-lg p-4">
+                <div class="flex items-center gap-2 mb-2">
+                    <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+                    <span class="text-sm font-medium text-white">Security-Critical</span>
+                </div>
+                <div class="text-2xl font-bold text-white">100%</div>
+                <div class="text-xs text-gray-400">Required threshold</div>
+            </div>
+
+            <div class="bg-gray-750 rounded-lg p-4">
+                <div class="flex items-center gap-2 mb-2">
+                    <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                    <span class="text-sm font-medium text-white">Core Business Logic</span>
+                </div>
+                <div class="text-2xl font-bold text-white">90%</div>
+                <div class="text-xs text-gray-400">Required threshold</div>
+            </div>
+
+            <div class="bg-gray-750 rounded-lg p-4">
+                <div class="flex items-center gap-2 mb-2">
+                    <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                    <span class="text-sm font-medium text-white">Standard Application</span>
+                </div>
+                <div class="text-2xl font-bold text-white">80%</div>
+                <div class="text-xs text-gray-400">Required threshold</div>
+            </div>
+        </div>
+
+        <!-- Live Data Status Indicator -->
+        <div class="mt-4 flex items-center justify-between text-sm">
+            <div class="text-gray-400" x-show="!isLoading && !error">
+                <span class="font-medium">Live Data:</span>
+                <span x-text="getConnectionStatus().icon" class="ml-1"></span>
+                <span x-text="getConnectionStatus().status" :class="getConnectionStatus().color" class="ml-1 capitalize"></span>
+                <span x-show="lastUpdated" class="ml-2 text-gray-500">
+                    Last updated: <span x-text="lastUpdated"></span>
+                </span>
+            </div>
+            <div x-show="!isLoading && !error" class="flex gap-3">
+                <button @click="refreshData()"
+                        class="px-3 py-1 text-xs bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors">
+                    Refresh Data
+                </button>
+                <span class="text-xs text-gray-500">
+                    Cache: <span x-text="getMetrics().cacheHitRatio?.toFixed(2) || '0.00'"></span>% hit rate
+                </span>
+            </div>
+        </div>
+
+        <div x-show="isLoading" class="mt-4 flex items-center justify-center text-yellow-400">
+            <svg class="animate-spin w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+            </svg>
+            Connecting to live mutation score data...
+        </div>
+
+        <div x-show="error" class="mt-4 p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
+            <div class="flex items-center text-red-400">
+                <span class="mr-2">⚠️</span>
+                <span class="font-medium">Connection Error:</span>
+                <span x-text="error" class="ml-2 text-red-300"></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Initialize Prismatic Chart Manager if not already done
+if (typeof window.prismaticCharts === 'undefined') {
+    window.prismaticCharts = new PrismaticChartManager({
+        apiBaseUrl: window.location.protocol + '//' + window.location.host + '/api/v1',
+        cacheTimeout: 30000,
+        retryAttempts: 3
+    });
+}
+
+Alpine.data('mutationScoreChart', () => ({
+    chartType: 'bar',
+    chart: null,
+    isLoading: true,
+    error: null,
+    lastUpdated: null,
+
+    async initChart() {
+        this.isLoading = true;
+        this.error = null;
+
+        try {
+            // Wait for next tick to ensure DOM is ready
+            await this.$nextTick();
+
+            const ctx = document.getElementById('mutationChart');
+            if (!ctx) {
+                throw new Error('Chart canvas not found');
+            }
+
+            console.log('🔬 Initializing live mutation score chart...');
+
+            // Create chart with real-time data
+            this.chart = await window.prismaticCharts.createMutationScoreChart('mutationChart', {
+                chartType: this.chartType,
+                realTime: true
+            });
+
+            this.lastUpdated = new Date().toLocaleTimeString();
+            this.isLoading = false;
+
+            console.log('✅ Live mutation score chart initialized successfully');
+        } catch (error) {
+            console.error('❌ Failed to initialize mutation score chart:', error);
+            this.error = error.message;
+            this.isLoading = false;
+
+            // Show fallback message in UI
+            this.createFallbackMessage();
+        }
+
+        // Watch for chart type changes
+        this.$watch('chartType', async () => {
+            if (this.chart && !this.isLoading) {
+                try {
+                    this.chart.destroy();
+                    window.prismaticCharts.charts.delete('mutationChart');
+
+                    this.chart = await window.prismaticCharts.createMutationScoreChart('mutationChart', {
+                        chartType: this.chartType,
+                        realTime: true
+                    });
+
+                    this.lastUpdated = new Date().toLocaleTimeString();
+                } catch (error) {
+                    console.error('Failed to recreate chart:', error);
+                    this.error = error.message;
+                }
+            }
+        });
+
+        // Set up periodic status updates
+        setInterval(() => {
+            if (this.chart && !this.error) {
+                this.lastUpdated = new Date().toLocaleTimeString();
+            }
+        }, 30000);
+    },
+
+    createFallbackMessage() {
+        const container = document.querySelector('#mutationChart')?.parentElement;
+        if (container) {
+            const fallback = document.createElement('div');
+            fallback.className = 'flex items-center justify-center h-80 bg-gray-750 rounded-lg border border-red-500/30';
+
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'text-center p-6';
+
+            const titleDiv = document.createElement('div');
+            titleDiv.className = 'text-red-400 text-lg font-semibold mb-2';
+            titleDiv.textContent = '⚠️ Live Data Unavailable';
+
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'text-gray-400 text-sm mb-4';
+            errorDiv.textContent = this.error;
+
+            const button = document.createElement('button');
+            button.className = 'px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors';
+            button.textContent = 'Retry Connection';
+            button.onclick = () => location.reload();
+
+            contentDiv.appendChild(titleDiv);
+            contentDiv.appendChild(errorDiv);
+            contentDiv.appendChild(button);
+            fallback.appendChild(contentDiv);
+            container.appendChild(fallback);
+        }
+    },
+
+    async refreshData() {
+        if (this.chart && window.prismaticCharts) {
+            try {
+                await window.prismaticCharts.refreshAllCharts();
+                this.lastUpdated = new Date().toLocaleTimeString();
+                this.error = null;
+            } catch (error) {
+                console.error('Failed to refresh data:', error);
+                this.error = error.message;
+            }
+        }
+    },
+
+    getConnectionStatus() {
+        if (this.error) return { status: 'error', color: 'text-red-400', icon: '❌' };
+        if (this.isLoading) return { status: 'connecting', color: 'text-yellow-400', icon: '🔄' };
+        return { status: 'connected', color: 'text-green-400', icon: '✅' };
+    },
+
+    getMetrics() {
+        return window.prismaticCharts?.getMetrics() || {};
+    }
+}));
+</script>
+
 ## Usage in Prismatic Platform
 
 Integrated mutation score tracking in the quality pipeline:

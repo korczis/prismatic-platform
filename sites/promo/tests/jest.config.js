@@ -1,11 +1,12 @@
 /**
- * Jest Configuration for Comprehensive Glossary Test Suite
+ * Jest Configuration for Comprehensive Chart.js Integration Test Suite
  *
- * Optimized for bulletproof testing across all domains:
- * - Unit, Integration, Error Conditions, Compatibility, Performance, Accessibility
+ * NMND Compliance Configuration:
+ * - Unit, Integration, Performance, Security, Error Conditions testing
  * - High coverage thresholds with comprehensive reporting
- * - Performance optimization for large test suites
- * - CI/CD integration support
+ * - Performance optimization for Chart.js and real data endpoints
+ * - CI/CD integration support with security validation
+ * - Chart.js/p5.js coexistence testing
  */
 
 module.exports = {
@@ -17,18 +18,18 @@ module.exports = {
   },
 
   // Setup files
-  setupFilesAfterEnv: ['<rootDir>/tests/setup.js'],
+  setupFilesAfterEnv: ['<rootDir>/setup.js'],
 
   // Test file discovery
   testMatch: [
-    '<rootDir>/tests/unit/**/*.test.js',
-    '<rootDir>/tests/integration/**/*.test.js',
-    '<rootDir>/tests/error-conditions/**/*.test.js',
-    '<rootDir>/tests/compatibility/**/*.test.js',
-    '<rootDir>/tests/performance/**/*.test.js',
-    '<rootDir>/tests/accessibility/**/*.test.js',
+    '<rootDir>/unit/**/*.test.js',
+    '<rootDir>/integration/**/*.test.js',
+    '<rootDir>/error-conditions/**/*.test.js',
+    '<rootDir>/compatibility/**/*.test.js',
+    '<rootDir>/performance/**/*.test.js',
+    '<rootDir>/accessibility/**/*.test.js',
     // E2E tests run separately with Playwright
-    '!<rootDir>/tests/e2e/**/*'
+    '!<rootDir>/e2e/**/*'
   ],
 
   // Test execution
@@ -41,9 +42,15 @@ module.exports = {
   collectCoverageFrom: [
     'static/js/glossary-hover-system.js',
     'static/js/glossary-data.js',
+    'static/js/vendor/chart.umd.min.js',
+    'tests/utils/**/*.js',
     '!**/node_modules/**',
-    '!**/tests/**',
-    '!**/coverage/**'
+    '!**/tests/**/*.test.js',
+    '!**/coverage/**',
+    '!**/vendor/three*.js',
+    '!**/vendor/alpine*.js',
+    '!**/vendor/flowbite*.js',
+    '!**/vendor/prism*.js'
   ],
 
   // High coverage thresholds for bulletproof system
@@ -76,9 +83,9 @@ module.exports = {
 
   // Module resolution
   moduleNameMapper: {
-    '^@/(.*)$': '<rootDir>/static/$1',
-    '^@tests/(.*)$': '<rootDir>/tests/$1',
-    '^@utils/(.*)$': '<rootDir>/tests/utils/$1'
+    '^@/(.*)$': '<rootDir>/../static/$1',
+    '^@tests/(.*)$': '<rootDir>/$1',
+    '^@utils/(.*)$': '<rootDir>/utils/$1'
   },
 
   // Test patterns and organization
@@ -109,14 +116,14 @@ module.exports = {
       publicPath: './test-artifacts',
       filename: 'jest-report.html',
       openReport: false,
-      pageTitle: 'Glossary Test Results',
+      pageTitle: 'Chart.js Integration Test Results',
       logoImgPath: undefined,
       hideIcon: true
     }],
     ['jest-junit', {
       outputDirectory: './test-artifacts',
       outputName: 'junit.xml',
-      suiteName: 'Glossary Test Suite',
+      suiteName: 'Chart.js Integration Test Suite',
       includeConsoleOutput: true,
       includeShortConsoleOutput: false
     }]
@@ -125,7 +132,7 @@ module.exports = {
   // Global configuration
   globals: {
     'jest-environment-jsdom': {
-      userAgent: 'Jest/Glossary-Tests'
+      userAgent: 'Jest/Chart-Integration-Tests'
     }
   },
 
@@ -138,5 +145,5 @@ module.exports = {
   ],
 
   // Test result processor for custom analysis
-  testResultsProcessor: '<rootDir>/tests/utils/results-processor.js'
+  testResultsProcessor: '<rootDir>/utils/results-processor.js'
 };

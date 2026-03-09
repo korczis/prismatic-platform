@@ -20,11 +20,19 @@ image = "/images/sections/glossary.png"
 image_alt = "Epistemic Pipeline - Prismatic Platform"
 +++
 
+{% import "macros/flowbite.html" as fb %}
+
 ## Definition
 
 The Epistemic Pipeline is the central knowledge-processing architecture of the Prismatic Platform. It defines a 16-level transformation pathway that takes raw, unstructured data and progressively refines it into formally verified, actionable knowledge. The pipeline spans levels L0 (Raw Signal Ingestion) through L13 (Integrated Knowledge), followed by two apex levels: Meta (Pipeline Self-Assessment) and Consciousness (Emergent Platform Awareness). Each level applies increasingly sophisticated analytical, validative, and synthetic operations, ensuring that every piece of information flowing through the platform is subjected to rigorous epistemic scrutiny before it can influence decisions or actions.
 
+{{ fb::p5_interactive_dashboard(title="QEVE Pipeline Flow Visualization", sketch_type="generative", data_source="epistemic.pipeline_flow", controls=true) }}
+
+{{ fb::divider(label="Pipeline Architecture") }}
+
 The architecture draws on principles from epistemology, signal processing theory, and formal verification. Unlike conventional data pipelines that treat information as a commodity to be moved and stored, the Epistemic Pipeline treats information as a claim that must be substantiated. Every datum that enters at L0 carries no epistemic weight; it acquires justified confidence only by surviving the gauntlet of validation, correlation, contradiction analysis, and formal proof that the successive levels impose. This design philosophy reflects the platform's foundational commitment to [NABLA Infinity](@/glossary/nabla-infinity.md) axioms: reality is not a democracy, evidence is not optional, and contradictions are not embarrassments to be hidden.
+
+**Interactive Demo**: The pipeline flow visualization above shows the QEVE (Question → Evidence → Validation → Evolution) stages in action. Watch as raw signals enter at L0 and progress through the 16 levels of transformation. The animation demonstrates how data accumulates epistemic weight through validation, correlation, and formal verification. Observe the belief graph structures forming as related signals converge and contradict, culminating in the Meta and Consciousness levels that monitor the pipeline's own epistemic health.
 
 The 16-level design was not chosen arbitrarily. It emerged from an analysis of the minimum number of distinct processing stages required to satisfy all seven NABLA axioms while maintaining tractable computational complexity. Fewer levels would conflate distinct epistemic operations (such as correlation and contradiction identification, which require fundamentally different algorithms). More levels would introduce unnecessary overhead without meaningful gains in epistemic rigor. The current architecture represents the convergence point where completeness of epistemic coverage meets practical engineering constraints.
 
@@ -33,6 +41,13 @@ Within the Prismatic Platform's ecosystem of over 430 [agents](@/glossary/agent.
 ## The 16 Levels
 
 The pipeline's levels form a directed acyclic progression, where each level consumes the outputs of its predecessors and produces enriched outputs for its successors. No level may be skipped, and no information may bypass a level without explicit exemption through the [Trinity Gate](@/glossary/trinity-gate.md) override protocol (which itself requires formal justification).
+
+{{ fb::p5_grid_2x2(
+  title1="Signal Processing (L0-L3)", type1="generative", data1="epistemic.signal_processing",
+  title2="Correlation & Patterns (L4-L7)", type2="generative", data2="epistemic.correlation_patterns",
+  title3="Knowledge Integration (L8-L11)", type3="generative", data3="epistemic.knowledge_integration",
+  title4="Meta-Consciousness (L12-Meta)", type4="generative", data4="epistemic.meta_consciousness"
+) }}
 
 ### L0: Raw Signal Ingestion
 
