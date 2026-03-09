@@ -16,7 +16,7 @@ defmodule PrismaticWeb.PageLoadPerformanceTest do
   Related: Mix.Tasks.Performance.Check
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   # ===========================================================================
   # Performance Budget Constants

@@ -13,7 +13,7 @@ defmodule PrismaticOsintSources.Adapters.Global.PropertyTests do
   NO MOCKS - NO STUBS - WEAPON GRADE
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias PrismaticOsintSources.Adapters.Global.{

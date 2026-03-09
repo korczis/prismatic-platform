@@ -6,7 +6,7 @@ defmodule Prismatic.Healing.WarningSystemPropertyTest do
   arbitrary inputs correctly and maintains invariants.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias Prismatic.Healing.{WarningAggregator, HealthIntegration, WarningSupervisor}

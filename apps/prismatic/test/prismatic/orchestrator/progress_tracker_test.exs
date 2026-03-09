@@ -1,5 +1,5 @@
 defmodule Prismatic.Orchestrator.ProgressTrackerTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Orchestrator.ProgressTracker
 

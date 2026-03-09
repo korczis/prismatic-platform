@@ -3,7 +3,7 @@ defmodule PrismaticWeb.DD.BulkLiveEnhancedTest do
   Comprehensive tests for enhanced BulkLive dashboard with interactive seeding controls.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

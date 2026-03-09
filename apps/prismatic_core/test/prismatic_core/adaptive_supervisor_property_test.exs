@@ -15,7 +15,7 @@ defmodule PrismaticCore.AdaptiveSupervisorPropertyTest do
   6. **Convergence Properties** - Algorithm convergence behavior
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias PrismaticCore.AdaptiveSupervisor

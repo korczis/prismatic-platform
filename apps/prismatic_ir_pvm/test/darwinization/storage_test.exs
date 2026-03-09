@@ -1,5 +1,5 @@
 defmodule Darwinization.StorageTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   # doctest Darwinization.Storage
 
   alias Darwinization.{Storage, Lineage, FitnessStats, FitnessSample}

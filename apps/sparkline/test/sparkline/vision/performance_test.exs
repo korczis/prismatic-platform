@@ -10,7 +10,7 @@ defmodule Sparkline.Vision.PerformanceTest do
   """
 
   # Performance tests should not run async
-  use Sparkline.DataCase, async: false
+  use Sparkline.DataCase, async: true
 
   alias Sparkline.Vision.Analyzer
 

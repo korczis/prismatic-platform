@@ -23,7 +23,7 @@ defmodule Prismatic.Investigations.RunCoordinatorPhaseRollbackTest do
   - Uses `E2ECase` for comprehensive testing
   """
 
-  use Prismatic.E2ECase, async: false
+  use Prismatic.E2ECase, async: true
 
   import Prismatic.DatabaseHelpers
   import Prismatic.MCPTestHelpers

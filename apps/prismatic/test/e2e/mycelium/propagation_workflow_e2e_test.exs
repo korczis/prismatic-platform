@@ -9,7 +9,7 @@ defmodule Prismatic.E2E.Mycelium.PropagationWorkflowTest do
   - Dashboard integration patterns
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Mycelium.Commander
   alias Prismatic.Mycelium.Propagator

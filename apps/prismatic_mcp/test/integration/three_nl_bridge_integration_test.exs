@@ -11,7 +11,7 @@ defmodule Prismatic.MCP.Integration.ThreeNLBridgeIntegrationTest do
   - Fusion statistics
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.MCP.Integration.ThreeNLBridge
   alias Prismatic.MCP.Tools.ThreeNL

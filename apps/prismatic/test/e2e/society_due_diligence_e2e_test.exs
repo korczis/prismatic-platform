@@ -12,7 +12,7 @@ defmodule Prismatic.E2E.SocietyDueDiligenceE2ETest do
   "/archer-supreme make sure all from plan above is fully end-to-end tested"
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.MCP.Exec
   alias Prismatic.Agents.Societies.DueDiligenceSociety

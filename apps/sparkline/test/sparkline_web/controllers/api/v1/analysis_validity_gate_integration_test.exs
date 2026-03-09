@@ -1,5 +1,5 @@
 defmodule SparklineWeb.Api.V1.AnalysisValidityGateIntegrationTest do
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
   import Phoenix.ConnTest
   import Sparkline.AuthFixtures
 

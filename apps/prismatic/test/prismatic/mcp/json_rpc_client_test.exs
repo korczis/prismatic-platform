@@ -1,6 +1,6 @@
 defmodule Prismatic.MCP.JsonRpcClientTest do
   # Not async due to Phoenix.PubSub subscriptions
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.MCP.JsonRpcClient, as: Client
   alias Prismatic.MCP.Session

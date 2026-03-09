@@ -24,7 +24,7 @@ defmodule Integration.MCPIRPVMBlackboardE2ETest do
   - Resource cleanup
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias IRPipeline.UnifiedPipeline
   alias IRPipeline.CrossSystemCoordinator

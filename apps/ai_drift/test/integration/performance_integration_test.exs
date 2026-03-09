@@ -4,7 +4,7 @@ defmodule AiDrift.Integration.PerformanceIntegrationTest do
   Validates sub-100ms targets and production requirements.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias AiDrift.{Policy, Calibrator, Pipeline}
 

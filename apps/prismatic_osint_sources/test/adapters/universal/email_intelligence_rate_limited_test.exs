@@ -15,7 +15,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimitedT
   These tests work under ANY rate limiting scenario - real or simulated.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited
   alias PrismaticOsintCore.RateLimiter.TestMode

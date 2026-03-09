@@ -10,7 +10,7 @@ defmodule Prismatic.Turbo.E2ETest do
   - Trend integration
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Turbo.Engine
   alias Prismatic.Turbo.Supervisor, as: TurboSupervisor

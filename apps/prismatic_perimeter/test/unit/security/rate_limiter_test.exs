@@ -13,7 +13,7 @@ defmodule PrismaticPerimeter.Security.RateLimiterTest do
   - Module contract verification
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticPerimeter.Security.RateLimiter
 

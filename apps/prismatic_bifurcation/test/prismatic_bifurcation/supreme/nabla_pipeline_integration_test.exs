@@ -15,7 +15,7 @@ defmodule PrismaticBifurcation.Supreme.NABLAPipelineIntegrationTest do
   NO MERCY, NO DOUBTS
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias PrismaticBifurcation.Supreme.NABLAPipelineIntegration

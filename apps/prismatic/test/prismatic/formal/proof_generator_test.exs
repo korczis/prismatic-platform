@@ -12,7 +12,7 @@ defmodule Prismatic.Formal.ProofGeneratorTest do
   - Proof export
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Formal.ProofGenerator
 

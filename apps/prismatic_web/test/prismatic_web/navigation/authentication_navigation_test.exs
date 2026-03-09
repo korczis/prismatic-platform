@@ -25,7 +25,7 @@ defmodule PrismaticWeb.Navigation.AuthenticationNavigationTest do
   - **MCP Routes**: Special MCP authentication
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

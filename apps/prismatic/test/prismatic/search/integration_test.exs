@@ -1,5 +1,5 @@
 defmodule Prismatic.Search.IntegrationTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Search.{Events, EventHandler, RAG, Service, VectorAdapter}
   alias Prismatic.Embeddings.{Client, Batch}

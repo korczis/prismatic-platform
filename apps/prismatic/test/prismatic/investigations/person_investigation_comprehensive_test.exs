@@ -10,7 +10,7 @@ defmodule Prismatic.Investigations.PersonInvestigationComprehensiveTest do
   - Performance regression tests
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Investigations.PersonInvestigation
   alias Prismatic.Investigations.PersonReportTemplate

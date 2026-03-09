@@ -13,7 +13,7 @@ defmodule Prismatic.FormalVerification.EngineTest do
   - Evolution
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.FormalVerification.Engine
 

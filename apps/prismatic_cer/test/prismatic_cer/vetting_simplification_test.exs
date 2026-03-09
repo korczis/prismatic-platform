@@ -11,7 +11,7 @@ defmodule PrismaticCer.VettingSimplificationTest do
 
   Created: 2025-12-06 (CER Vetting Simplification Mission)
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticCer.Schema.VettingResult
 

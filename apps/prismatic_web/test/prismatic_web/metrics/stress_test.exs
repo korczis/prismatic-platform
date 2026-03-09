@@ -21,7 +21,7 @@ defmodule PrismaticWeb.Metrics.StressTest do
       mix test test/prismatic_web/metrics/stress_test.exs --include stress --timeout 600000
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.Metrics.Collector
   alias PrismaticWeb.Metrics.HistoryManager

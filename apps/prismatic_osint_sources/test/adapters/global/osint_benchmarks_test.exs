@@ -15,7 +15,7 @@ defmodule PrismaticOsintSources.Adapters.Global.OsintBenchmarksTest do
   NMND Doctrine: Complete implementation, production-ready benchmarks.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   @moduletag :benchmark
   @moduletag timeout: 300_000

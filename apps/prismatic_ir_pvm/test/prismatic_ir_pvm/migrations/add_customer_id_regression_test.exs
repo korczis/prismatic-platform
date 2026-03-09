@@ -27,7 +27,7 @@ defmodule PrismaticIrPvm.Migrations.AddCustomerIdRegressionTest do
   - Fix commit: "fix(migration): resolve billing_customers reference conflict"
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Ecto.Adapters.SQL
 

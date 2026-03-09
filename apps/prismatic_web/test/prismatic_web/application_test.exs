@@ -15,7 +15,7 @@ defmodule PrismaticWeb.ApplicationTest do
   - PubSub startup ordering (regression test)
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.Application
 

@@ -3,7 +3,7 @@ defmodule PrismaticMycelialNx.Broadway.PipelineTest do
   Unit tests for Broadway Pipeline integration.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticMycelialNx.Broadway.Pipeline
   alias PrismaticMycelialNx.Pipeline.Event

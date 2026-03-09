@@ -8,7 +8,7 @@ defmodule PrismaticBifurcation.Integration.EndToEndWorkflowTest do
   ARCHER SUPREME: Comprehensive integration testing with tactical excellence.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticBifurcation.{
     Detection,

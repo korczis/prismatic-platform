@@ -15,7 +15,7 @@ defmodule PrismaticWeb.LLM.Client.CircuitBreakerTest do
   indirectly through the behavior they expose.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.LLM.Client.CircuitBreaker
 

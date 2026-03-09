@@ -10,7 +10,7 @@ defmodule Prismatic.LLM.ConversationMemoryTest do
   - TTL and expiry handling
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.LLM.ConversationMemory
 

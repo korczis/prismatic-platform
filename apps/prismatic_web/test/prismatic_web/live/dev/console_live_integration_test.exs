@@ -14,7 +14,7 @@ defmodule PrismaticWeb.Dev.ConsoleLiveIntegrationTest do
   ARCHER SUPREME REQUIREMENT: 100% test coverage with real provider connections.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

@@ -9,7 +9,7 @@ defmodule PrismaticWeb.LLM.GatewayTest do
   - Telemetry event emission
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.LLM.Gateway
 

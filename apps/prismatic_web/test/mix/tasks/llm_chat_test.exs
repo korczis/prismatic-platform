@@ -10,7 +10,7 @@ defmodule Mix.Tasks.Llm.ChatTest do
   - Welcome screen display
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   import ExUnit.CaptureIO
 

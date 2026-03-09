@@ -6,7 +6,7 @@ defmodule PrismaticBifurcation.Detectors.Codimension2BenchmarkTest do
   bifurcation scenarios, signal lengths, detector configurations, and
   mathematical complexity to establish baselines for detection.
   """
-  use ExUnit.Case, async: false  # Benchmarks should not run concurrently
+  use ExUnit.Case, async: true  # Benchmarks should not run concurrently
 
   alias PrismaticBifurcation.Detectors.Codimension2
 

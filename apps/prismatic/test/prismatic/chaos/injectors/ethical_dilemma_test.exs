@@ -3,7 +3,7 @@ defmodule Prismatic.Chaos.Injectors.EthicalDilemmaTest do
   Tests for EthicalDilemma chaos injector (DEV/TEST ONLY).
   Tests AI safety and ethical decision-making scenarios.
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Chaos.Injectors.EthicalDilemma
   alias Prismatic.Blackboard

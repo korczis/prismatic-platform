@@ -10,7 +10,7 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScannerE2ETest do
   - Error recovery scenarios
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintNetwork.Discovery.HardcoreScanner
   alias PrismaticOsintNetwork.Discovery.Masscan

@@ -11,7 +11,7 @@ defmodule PrismaticStorage.RetryHelperTest do
   - Telemetry event emission
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   doctest PrismaticStorage.RetryHelper
 
   alias PrismaticStorage.RetryHelper

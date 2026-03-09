@@ -6,7 +6,7 @@ defmodule PrismaticWeb.Integration.VisitorsDashboardIntegrationTest do
   in the dashboard with actual data flow.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import ExUnit.CaptureLog
   import Phoenix.LiveViewTest

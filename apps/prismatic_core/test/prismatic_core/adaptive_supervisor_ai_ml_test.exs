@@ -23,7 +23,7 @@ defmodule PrismaticCore.AdaptiveSupervisorAiMlTest do
   - **Adversarial Testing** - Robustness against noisy data
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias PrismaticCore.AdaptiveSupervisor

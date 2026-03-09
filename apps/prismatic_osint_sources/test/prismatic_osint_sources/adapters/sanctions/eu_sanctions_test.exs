@@ -13,7 +13,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctionsTest do
   CER Law 266/2025 Sb. Compliance Testing
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintSources.Adapters.Sanctions.EUSanctions
 

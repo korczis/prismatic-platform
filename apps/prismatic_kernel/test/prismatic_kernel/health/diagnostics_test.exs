@@ -1,5 +1,5 @@
 defmodule PrismaticKernel.Health.DiagnosticsTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticKernel.Health.Diagnostics
 

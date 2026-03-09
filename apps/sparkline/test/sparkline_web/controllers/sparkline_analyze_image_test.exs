@@ -7,7 +7,7 @@ defmodule SparklineWeb.SparklineAnalyzeImageTest do
   - IMAGE_ONLY: Vision-only analysis
   - COMBINED: Text + Image merged analysis
   """
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   import Mox
   alias Sparkline.Image.Ingestor

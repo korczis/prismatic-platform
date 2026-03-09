@@ -6,7 +6,7 @@ defmodule PrismaticOsintNetwork.Level2.IntegrationTest do
   and end-to-end network intelligence workflows.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintNetwork
   alias PrismaticOsintNetwork.{DNS, IP, Certificate, NetworkGraph, Assessment, Correlation}

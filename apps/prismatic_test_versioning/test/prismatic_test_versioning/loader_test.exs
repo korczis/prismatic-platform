@@ -1,5 +1,5 @@
 defmodule PrismaticTestVersioning.LoaderTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticTestVersioning.{Loader, Cache}
 

@@ -6,7 +6,7 @@ defmodule PrismaticSupervisor.PlatformCoordinatorTest do
   the calculation of platform health scores.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias PrismaticSupervisor.PlatformCoordinator
 
   setup do

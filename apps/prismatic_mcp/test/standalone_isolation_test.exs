@@ -7,7 +7,7 @@ defmodule Prismatic.MCP.StandaloneIsolationTest do
   selective application startup.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias Prismatic.MCP.Application
 
   @original_env System.get_env("STANDALONE")

@@ -86,6 +86,11 @@ defmodule PrismaticWeb.RouteVerificationTest do
       assert html =~ "Labs" || html =~ "Concept" || html =~ "Experimental"
     end
 
+    test "/hub/crisis/simulation-lab - Simulation Lab loads", %{conn: conn} do
+      {:ok, _view, html} = live(conn, "/hub/crisis/simulation-lab")
+      assert html =~ "Simulation Lab" || html =~ "Laboratory"
+    end
+
     test "/apps - Apps Catalog loads", %{conn: conn} do
       # Apps catalog requires database connection
       {:ok, _view, html} = live(conn, "/apps")

@@ -33,7 +33,7 @@ defmodule PrismaticWeb.Routes.E2ERoutesTest do
       - `MIX_ENV=test mix test --only e2e`
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   # Skip E2E tests unless explicitly enabled
   @moduletag :e2e

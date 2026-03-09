@@ -11,7 +11,7 @@ defmodule PrismaticWeb.Integration.ArcherSupremeIntegrationTest do
   Mission: Verify 100% navigation coverage with real business workflows
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

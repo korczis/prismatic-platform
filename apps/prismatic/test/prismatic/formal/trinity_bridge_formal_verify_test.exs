@@ -18,7 +18,7 @@ defmodule Prismatic.Formal.TrinityBridgeFormalVerifyTest do
   stubs, or placeholders. Every test is functional and integrated.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   @moduletag :integration
   @moduletag :formal_verification

@@ -13,7 +13,7 @@ defmodule PrismaticWeb.Academy.DashboardLiveTest do
   Following NO MERCY doctrine - 100% coverage, zero compromises.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

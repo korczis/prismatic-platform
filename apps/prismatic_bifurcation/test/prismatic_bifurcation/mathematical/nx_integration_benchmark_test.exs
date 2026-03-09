@@ -9,7 +9,7 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegrationBenchmarkTest do
   - Numerical precision trade-offs
   - Parameter grid resolution scaling
   """
-  use ExUnit.Case, async: false  # Benchmarks should not run concurrently
+  use ExUnit.Case, async: true  # Benchmarks should not run concurrently
 
   alias PrismaticBifurcation.Mathematical.NxIntegration
 

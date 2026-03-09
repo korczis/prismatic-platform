@@ -1,6 +1,6 @@
 defmodule Prismatic.OSINT.OrchestratorTest do
-  # async: false due to live investigation tests
-  use ExUnit.Case, async: false
+  # async: true due to live investigation tests
+  use ExUnit.Case, async: true
 
   alias Prismatic.{SessionContext, OSINT.Orchestrator}
 

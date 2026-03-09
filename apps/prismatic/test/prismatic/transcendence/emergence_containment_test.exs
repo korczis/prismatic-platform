@@ -1,6 +1,6 @@
 defmodule Prismatic.Transcendence.EmergenceContainmentTest do
   # Containment requires exclusive state management
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Transcendence.EmergenceContainment
 

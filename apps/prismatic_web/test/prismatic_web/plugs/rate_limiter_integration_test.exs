@@ -1,5 +1,5 @@
 defmodule PrismaticWeb.Plugs.RateLimiterIntegrationTest do
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   alias PrismaticWeb.Plugs.RateLimiter
 

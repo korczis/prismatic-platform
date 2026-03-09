@@ -13,7 +13,7 @@ defmodule PrismaticPerimeter.E2E.ProductionValidationTest do
   - Smoke tests
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticPerimeter.Security.{Authentication, RateLimiter, InputValidator}
   alias PrismaticPerimeter.Monitoring.{MetricsCollector, HealthCheck}

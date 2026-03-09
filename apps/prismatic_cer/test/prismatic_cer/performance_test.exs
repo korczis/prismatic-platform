@@ -3,7 +3,7 @@ defmodule PrismaticCer.PerformanceTest do
   Performance and stress tests for CER system.
   Tests latency, throughput, concurrent operations, and resource usage.
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   @moduletag :performance
 

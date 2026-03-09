@@ -1,5 +1,5 @@
 defmodule Prismatic.SessionContext.StoreTest do
-  use Prismatic.DataCase, async: false
+  use Prismatic.DataCase, async: true
 
   alias Prismatic.SessionContext
   alias Prismatic.SessionContext.Store

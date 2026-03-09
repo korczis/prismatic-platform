@@ -6,7 +6,7 @@ defmodule PrismaticWeb.DeveloperTools.SdkPlaygroundPubSubTest do
   error notifications, and LiveView subscription handling.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

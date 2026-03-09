@@ -11,7 +11,7 @@ defmodule PrismaticDd.Bulk.GroupProcessorTest do
   service dependencies (PrismaticPowerGraph, Sanctions, etc.). Integration-style
   tests exercise the full pipeline through PrismaticDd facade operations.
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticDd.Bulk.GroupProcessor
 

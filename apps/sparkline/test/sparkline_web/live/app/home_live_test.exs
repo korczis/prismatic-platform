@@ -1,5 +1,5 @@
 defmodule SparklineWeb.App.HomeLiveTest do
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
   import Phoenix.LiveViewTest
   import Mox
   alias Sparkline.Auth

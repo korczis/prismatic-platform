@@ -5,7 +5,7 @@ defmodule PrismaticApi.Load.SustainedLoadTest do
   These tests verify system stability under sustained load over time.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Plug.Test
 

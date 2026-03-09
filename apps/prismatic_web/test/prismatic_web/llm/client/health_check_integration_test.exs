@@ -10,7 +10,7 @@ defmodule PrismaticWeb.LLM.Client.HealthCheckIntegrationTest do
   - Multi-provider health aggregation
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.LLM.Client
   alias PrismaticWeb.LLM.Client.CircuitBreaker

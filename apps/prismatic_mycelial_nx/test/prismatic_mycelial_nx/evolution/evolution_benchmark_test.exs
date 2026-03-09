@@ -9,7 +9,7 @@ defmodule PrismaticMycelialNx.Evolution.EvolutionBenchmarkTest do
   - Safety gate validation
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticMycelialNx.Evolution.{
     Strategy,

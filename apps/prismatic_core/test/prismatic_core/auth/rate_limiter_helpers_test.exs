@@ -1,5 +1,5 @@
 defmodule PrismaticCore.Auth.RateLimiterHelpersTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use Plug.Test
 
   alias PrismaticCore.Auth.{RateLimiter, RateLimiterHelpers}

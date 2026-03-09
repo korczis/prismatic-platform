@@ -10,7 +10,7 @@ defmodule PrismaticClaude.Integration.FullWorkflowTest do
   - Telemetry emission
   - Real-time updates
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticClaude.Storage
   alias PrismaticClaude.Diff.Semantic

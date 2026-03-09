@@ -13,7 +13,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterHopaxTest do
   - Legal issues count = 1
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintSources.Adapters.Czech.CommercialRegister
 

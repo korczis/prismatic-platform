@@ -13,7 +13,7 @@ defmodule Prismatic.Safety.CrossAppIntegrationMapperTest do
   DOCTRINE: NO MERCY, NO DOUBTS - Complete test coverage without compromise.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Safety.CrossAppIntegrationMapper
 

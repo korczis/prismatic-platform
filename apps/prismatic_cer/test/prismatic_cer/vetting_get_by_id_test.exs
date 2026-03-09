@@ -10,7 +10,7 @@ defmodule PrismaticCer.VettingGetByIdTest do
 
   Created: 2025-12-07 (VET Modal Loading Fix - /mycelialize improve test coverage)
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   # Note: Vetting and Cache aliases kept for reference to tested module
   # VettingResult alias removed - not used in pattern tests

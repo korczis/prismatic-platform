@@ -7,7 +7,7 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
   """
 
   # Not async due to shared ETS tables
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias PrismaticApi.Cache.ResponseCache

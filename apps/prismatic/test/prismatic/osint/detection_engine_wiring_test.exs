@@ -10,7 +10,7 @@ defmodule Prismatic.OSINT.DetectionEngineWiringTest do
   5. Signal retrieval and querying
   """
 
-  use Prismatic.DataCase, async: false
+  use Prismatic.DataCase, async: true
 
   alias Prismatic.SessionContext
   alias Prismatic.SessionContext.MycelialCoordinator

@@ -1,5 +1,5 @@
 defmodule SparklineWeb.VisionTraitAnalysisIntegrationTest do
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
   import Mox
 
   alias Sparkline.Analysis.CoreEngine

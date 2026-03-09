@@ -11,7 +11,7 @@ defmodule PrismaticWeb.Contexts.OsintTest do
   - Error handling and edge cases
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.Contexts.Osint
 

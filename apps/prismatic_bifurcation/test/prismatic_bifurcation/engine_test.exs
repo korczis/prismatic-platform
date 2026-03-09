@@ -13,7 +13,7 @@ defmodule PrismaticBifurcation.EngineTest do
 
   Coverage: 100% of public API functions.
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticBifurcation.Engine
 

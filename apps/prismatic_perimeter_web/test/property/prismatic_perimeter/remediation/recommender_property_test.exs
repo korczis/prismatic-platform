@@ -6,7 +6,7 @@ defmodule PrismaticPerimeterWeb.Remediation.RecommenderPropertyTest do
   Uses StreamData for property-based testing.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias PrismaticPerimeterWeb.Remediation.Recommender

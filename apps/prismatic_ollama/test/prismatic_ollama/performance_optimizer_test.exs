@@ -1,5 +1,5 @@
 defmodule PrismaticOllama.PerformanceOptimizerTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOllama.PerformanceOptimizer
 

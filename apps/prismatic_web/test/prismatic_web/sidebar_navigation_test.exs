@@ -3,7 +3,7 @@ defmodule PrismaticWeb.SidebarNavigationTest do
   Dynamic sidebar regression test.
   Scrapes the sidebar from the root layout and verifies every link is accessible.
   """
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

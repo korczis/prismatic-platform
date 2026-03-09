@@ -6,7 +6,7 @@ defmodule PrismaticWeb.DeveloperTools.AuthManagerUnitTest do
   and permission validation. Uses ETS for OAuth state storage.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.SdkPlaygroundLive.AuthManager
 

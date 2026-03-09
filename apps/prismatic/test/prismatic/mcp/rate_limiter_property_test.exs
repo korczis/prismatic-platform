@@ -1,6 +1,6 @@
 defmodule Prismatic.MCP.RateLimiterPropertyTest do
   # Not async due to GenServer state
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias Prismatic.MCP.RateLimiter

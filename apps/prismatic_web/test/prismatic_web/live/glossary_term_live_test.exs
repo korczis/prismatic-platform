@@ -18,7 +18,7 @@ defmodule PrismaticWeb.GlossaryTermLiveTest do
   - Edge cases and error handling
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

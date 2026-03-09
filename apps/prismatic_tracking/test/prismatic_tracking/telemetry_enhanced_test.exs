@@ -8,7 +8,7 @@ defmodule PrismaticTracking.TelemetryEnhancedTest do
   details beyond the basic regression tests in telemetry_test.exs.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticTracking.Telemetry
 

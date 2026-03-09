@@ -1,5 +1,5 @@
 defmodule PrismaticPerimeterWeb.SandboxTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticPerimeterWeb.Sandbox
   alias PrismaticPerimeterWeb.Sandbox.{NetworkIsolation, ResourceMonitor}

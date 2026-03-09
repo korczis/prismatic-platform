@@ -3,7 +3,7 @@ defmodule PrismaticOsintCore.Infrastructure.QuotaManagerTest do
   Tests for QuotaManager production-grade API quota management.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintCore.Infrastructure.QuotaManager
 

@@ -10,7 +10,7 @@ defmodule Prismatic.AutoCrawler.IntegrationTest do
   - Evidence chain integrity verification
   - Fault tolerance and recovery testing
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.AutoCrawler.{
     Orchestrator,

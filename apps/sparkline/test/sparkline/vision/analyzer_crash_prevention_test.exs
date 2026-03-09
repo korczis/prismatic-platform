@@ -9,7 +9,7 @@ defmodule Sparkline.Vision.AnalyzerCrashPreventionTest do
   - Always returns valid responses
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Sparkline.Vision.Analyzer
 

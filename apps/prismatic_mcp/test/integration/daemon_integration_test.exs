@@ -11,7 +11,7 @@ defmodule Prismatic.MCP.Integration.DaemonIntegrationTest do
   - Subsystem health checks
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.MCP.Daemon
 

@@ -6,7 +6,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.ApiContractTest do
   and structural invariants across all public APIs.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintEuInstitutions, as: EUOSINT
   alias PrismaticOsintEuInstitutions.Domain

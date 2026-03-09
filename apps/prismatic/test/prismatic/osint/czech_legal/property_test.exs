@@ -6,7 +6,7 @@ defmodule Prismatic.OSINT.CzechLegal.PropertyTest do
   and lifecycle invariants across all operations.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias Prismatic.OSINT.CzechLegal.BlackboardPublisher

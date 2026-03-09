@@ -9,7 +9,7 @@ defmodule Integration.MycelialOrchestratorTest do
   - Cross-orchestrator event flows work correctly
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
 

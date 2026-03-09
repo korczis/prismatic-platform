@@ -17,7 +17,7 @@ defmodule Prismatic.Formal.PrologLean4KuzuDBIntegrationTest do
   Mission Status: TACTICAL VERIFICATION IN PROGRESS
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   @moduletag :integration
   @moduletag :formal_verification

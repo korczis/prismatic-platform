@@ -1,5 +1,5 @@
 defmodule PrismaticDeduction.StorageTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticDeduction.{Storage, Graph, Claim, Relation}
 

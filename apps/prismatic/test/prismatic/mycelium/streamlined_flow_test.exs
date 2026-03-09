@@ -6,7 +6,7 @@ defmodule Prismatic.Mycelium.StreamlinedFlowTest do
   connectivity.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Mycelium.StreamlinedFlow
 
@@ -366,7 +366,7 @@ defmodule Prismatic.Mycelium.StreamlinedFlowTest do
         [%{v: 1}]
         |> StreamlinedFlow.from_enumerable()
         |> StreamlinedFlow.to_events(:artifact_created)
-        |> StreamlinedFlow.emit(async: false)
+        |> StreamlinedFlow.emit(async: true)
 
       assert result == :ok
     end

@@ -11,7 +11,7 @@ defmodule SparklineWeb.Api.V1.BillingPurchasesControllerTest do
   - Response format validation
   """
 
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   import Sparkline.AuthFixtures
   import Sparkline.WorkspaceFixtures

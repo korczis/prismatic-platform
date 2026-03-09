@@ -1,5 +1,5 @@
 defmodule SparklineWeb.CannotAnalyzeResponseTest do
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
   import Sparkline.Factory
   import Mox
 

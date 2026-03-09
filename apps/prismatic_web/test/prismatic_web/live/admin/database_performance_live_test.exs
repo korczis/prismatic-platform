@@ -15,7 +15,7 @@ defmodule PrismaticWeb.Admin.DatabasePerformanceLiveTest do
   ARCHER SUPREME - 100% Coverage Mission
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

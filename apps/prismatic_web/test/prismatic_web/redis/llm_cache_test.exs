@@ -1,5 +1,5 @@
 defmodule PrismaticWeb.Redis.LLMCacheTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.Redis.LLMCache
 

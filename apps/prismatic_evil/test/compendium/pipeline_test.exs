@@ -1,5 +1,5 @@
 defmodule PrismaticEvil.Compendium.PipelineTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticEvil.Compendium.Pipeline
 

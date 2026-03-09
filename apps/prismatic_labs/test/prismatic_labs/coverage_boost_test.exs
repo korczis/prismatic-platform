@@ -3,7 +3,7 @@ defmodule PrismaticLabs.CoverageBoostTest do
   Comprehensive coverage boost test targeting every uncovered line
   across all PrismaticLabs modules. Aims for 100% coverage.
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticLabs.TestHelpers
 

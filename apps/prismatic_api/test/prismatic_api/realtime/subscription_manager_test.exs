@@ -4,7 +4,7 @@ defmodule PrismaticApi.Realtime.SubscriptionManagerTest do
   NO MERCY, NO DOUBTS - 100% coverage mandate.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias PrismaticApi.Realtime.SubscriptionManager

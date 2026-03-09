@@ -3,7 +3,7 @@ defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrailTest do
   Test suite for Unified Command Execution Audit Trail (UCEAT).
   """
 
-  use Prismatic.DataCase, async: false
+  use Prismatic.DataCase, async: true
   alias Prismatic.Audit.{UnifiedCommandExecutionAuditTrail, ExecutionContext}
 
   # Alias for convenience

@@ -12,7 +12,7 @@ defmodule PrismaticCer.HopaxProductionValidationTest do
   - Cache behavior and performance
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintSources.Adapters.Czech.CommercialRegister
   alias PrismaticCer

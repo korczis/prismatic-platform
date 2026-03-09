@@ -3,10 +3,10 @@ defmodule Sparkline.Billing.CheckoutFailureTest do
   Tests to PROVE that checkout creation fails when product mappings are missing.
   NO FALLBACKS allowed - checkout MUST fail if database lookup fails.
 
-  This test module MUST run synchronously (async: false) because it depends on
+  This test module MUST run synchronously (async: true) because it depends on
   having NO product mappings in the database - parallel tests would interfere.
   """
-  use Sparkline.DataCase, async: false
+  use Sparkline.DataCase, async: true
   import ExUnit.CaptureLog
 
   alias Sparkline.Billing.Providers.Dodo

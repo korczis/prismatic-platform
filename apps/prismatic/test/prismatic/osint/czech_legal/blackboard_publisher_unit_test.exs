@@ -10,7 +10,7 @@ defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisher.UnitTest do
   - Type conversions
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.OSINT.CzechLegal.BlackboardPublisher
 

@@ -9,7 +9,7 @@ defmodule Prismatic.Integration.MyceliumCoherenceTest do
   - Prismatic.Societies.RepairQueue
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Mycelium.EpistemicGraph.{Node, CoherenceLoop, TemporalDecay, MemoryStore}
   alias Prismatic.Societies.RepairQueue

@@ -11,7 +11,7 @@ defmodule PrismaticAiRouter.PlatformIntegrationTest do
   - Platform startup and shutdown procedures
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   @moduletag :integration
 

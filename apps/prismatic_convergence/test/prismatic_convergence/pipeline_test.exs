@@ -1,5 +1,5 @@
 defmodule PrismaticConvergence.PipelineTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticConvergence.Pipeline
 

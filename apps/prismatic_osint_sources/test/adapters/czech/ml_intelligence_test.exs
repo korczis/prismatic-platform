@@ -12,7 +12,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.MLIntelligenceTest do
   - Edge cases and error conditions
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintSources.Adapters.Czech.MLIntelligence
 

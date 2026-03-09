@@ -1,5 +1,5 @@
 defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisherTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   doctest Prismatic.OSINT.CzechLegal.BlackboardPublisher
 
   alias Prismatic.OSINT.CzechLegal.BlackboardPublisher

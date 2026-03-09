@@ -12,7 +12,7 @@ defmodule Prismatic.MCP.BlackboardTest do
   - Telemetry events
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.MCP.Blackboard
 

@@ -6,7 +6,7 @@ defmodule PrismaticBifurcation.Numerical.MatrixBenchmarkTest do
   operations, and computational patterns to establish baselines
   for linear algebra operations in bifurcation analysis.
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticBifurcation.Numerical.Matrix
 

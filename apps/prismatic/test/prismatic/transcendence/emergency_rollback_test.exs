@@ -1,6 +1,6 @@
 defmodule Prismatic.Transcendence.EmergencyRollbackTest do
   # Performance tests need exclusive access
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Transcendence.EmergencyRollback
 

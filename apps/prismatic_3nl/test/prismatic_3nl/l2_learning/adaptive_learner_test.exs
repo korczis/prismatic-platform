@@ -1,5 +1,5 @@
 defmodule Prismatic3NL.L2Learning.AdaptiveLearnerTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic3NL.L2Learning.AdaptiveLearner
   alias Prismatic3NL.L2Learning.NeuralEngine

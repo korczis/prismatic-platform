@@ -1,5 +1,5 @@
 defmodule PrismaticOsintCore.Infrastructure.RateLimiterTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   # Doctests disabled - module examples in @moduledoc use shorthand module names
   # (e.g., RateLimiter.check_rate_limit instead of PrismaticOsintCore.Infrastructure.RateLimiter.check_rate_limit)

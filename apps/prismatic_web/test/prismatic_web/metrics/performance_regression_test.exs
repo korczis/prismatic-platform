@@ -16,7 +16,7 @@ defmodule PrismaticWeb.Metrics.PerformanceRegressionTest do
       mix test test/prismatic_web/metrics/performance_regression_test.exs --include performance_regression
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.Metrics.Collector
   alias PrismaticWeb.Metrics.HistoryManager

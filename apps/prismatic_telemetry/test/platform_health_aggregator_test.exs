@@ -10,7 +10,7 @@ defmodule PrismaticTelemetry.PlatformHealthAggregatorTest do
   - Alert evaluation
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticTelemetry.PlatformHealthAggregator
 

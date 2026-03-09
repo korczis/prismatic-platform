@@ -10,7 +10,7 @@ defmodule Prismatic.Issues.AutoSyncTest do
   - Telemetry emission
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Issues.AutoSync
 

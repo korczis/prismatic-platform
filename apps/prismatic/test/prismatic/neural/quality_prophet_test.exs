@@ -6,7 +6,7 @@ defmodule Prismatic.Neural.QualityProphetTest do
   and recommendation functionality.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Neural.QualityProphet
 

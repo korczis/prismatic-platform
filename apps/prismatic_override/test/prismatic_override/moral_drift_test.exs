@@ -1,5 +1,5 @@
 defmodule PrismaticOverride.MoralDriftTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOverride.MoralDrift
 

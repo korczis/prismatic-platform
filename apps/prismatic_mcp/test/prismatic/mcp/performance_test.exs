@@ -1,5 +1,5 @@
 defmodule Prismatic.MCP.DiscoveryCachePerformanceTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   @moduletag :performance
   @moduletag timeout: 120_000

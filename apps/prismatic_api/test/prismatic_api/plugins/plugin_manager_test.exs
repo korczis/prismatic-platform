@@ -3,7 +3,7 @@ defmodule PrismaticApi.Plugins.PluginManagerTest do
   Tests for plugin lifecycle management.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticApi.Plugins.PluginManager
 

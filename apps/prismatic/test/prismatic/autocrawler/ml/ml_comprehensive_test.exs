@@ -15,7 +15,7 @@ defmodule Prismatic.AutoCrawler.ML.ComprehensiveMLTest do
       MIX_ENV=test mix test apps/prismatic/test/prismatic/autocrawler/ml/ml_comprehensive_test.exs --cover
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.AutoCrawler.ML.GeneticAlgorithm, as: GA
   alias Prismatic.AutoCrawler.ML.CzechNLPService, as: NLP

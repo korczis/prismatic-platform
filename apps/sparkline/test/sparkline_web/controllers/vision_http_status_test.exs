@@ -7,7 +7,7 @@ defmodule SparklineWeb.Controllers.VisionHttpStatusTest do
   - Proper error metadata in response body
   - No uncaught exceptions causing 500s
   """
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   describe "HTTP status codes - ALWAYS 200 for vision errors" do
     test "resize timeout returns HTTP 200 with error in body", %{conn: conn} do

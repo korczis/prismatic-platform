@@ -15,7 +15,7 @@ defmodule PrismaticWeb.LLM.Integration.AdapterContractComplianceTest do
   across different scenarios and edge cases.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.LLM.Client.Behaviour
   alias PrismaticWeb.LLM.Client.LlamaCPP

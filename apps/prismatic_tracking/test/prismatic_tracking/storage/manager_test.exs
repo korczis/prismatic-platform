@@ -6,7 +6,7 @@ defmodule PrismaticTracking.Storage.ManagerTest do
   data retention cleanup, and statistics.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticTracking.Storage.Manager
 

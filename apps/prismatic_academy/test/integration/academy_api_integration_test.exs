@@ -9,7 +9,7 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
   NO MERCY, NO DOUBTS - Complete API contract validation.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   import PrismaticAcademy.IntegrationHelpers
 

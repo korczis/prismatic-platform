@@ -5,7 +5,7 @@ defmodule AiDrift.Integration.EndToEndValidationTest do
   production deployment.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias AiDrift.{
     Policy,

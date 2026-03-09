@@ -12,7 +12,7 @@ defmodule PrismaticPerimeter.Evidence.ChainOfCustodyTest do
   - Module contract verification
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticPerimeter.Evidence.ChainOfCustody
 

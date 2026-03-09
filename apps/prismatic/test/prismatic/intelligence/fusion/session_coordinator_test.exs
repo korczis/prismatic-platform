@@ -11,7 +11,7 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
   - Resource cleanup and memory management
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Intelligence.Fusion.{SessionCoordinator, WorkflowState, SessionRegistry}
 

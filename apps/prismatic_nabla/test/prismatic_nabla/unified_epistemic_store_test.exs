@@ -1,5 +1,5 @@
 defmodule PrismaticNabla.UnifiedEpistemicStoreTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticNabla.UnifiedEpistemicStore
   alias PrismaticNabla.Types.EpistemicState

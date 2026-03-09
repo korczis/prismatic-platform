@@ -1,5 +1,5 @@
 defmodule Prismatic.Societies.OrchestratorTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use Prismatic.DataCase
 
   alias Prismatic.Societies.Orchestrator

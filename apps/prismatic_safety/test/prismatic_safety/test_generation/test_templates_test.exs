@@ -66,14 +66,14 @@ defmodule PrismaticSafety.TestGeneration.TestTemplatesTest do
       assert code =~ "test \""
     end
 
-    test "generates async: false when specified" do
+    test "generates async: true when specified" do
       code =
         TestTemplates.unit_test_template(
           MyModule,
           :func,
           0,
           nil,
-          async: false
+          async: true
         )
 
       refute code =~ "async: true"
@@ -127,7 +127,7 @@ defmodule PrismaticSafety.TestGeneration.TestTemplatesTest do
       code = TestTemplates.integration_test_template(MyModule, [DepA, DepB], [])
 
       assert code =~ "IntegrationTest"
-      assert code =~ "use ExUnit.Case, async: false"
+      assert code =~ "use ExUnit.Case, async: true"
       assert code =~ "setup do"
       assert code =~ "on_exit"
       assert code =~ "@tag :integration"
@@ -182,7 +182,7 @@ defmodule PrismaticSafety.TestGeneration.TestTemplatesTest do
 
     test "respects async setting" do
       async_header = TestTemplates.test_file_header(MyModule, async: true)
-      sync_header = TestTemplates.test_file_header(MyModule, async: false)
+      sync_header = TestTemplates.test_file_header(MyModule, async: true)
 
       assert async_header =~ "async: true"
       refute sync_header =~ "async: true"

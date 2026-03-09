@@ -5,7 +5,7 @@ defmodule Prismatic.CzechCrawler.RateLimiterTest do
   Tests token bucket algorithm, rate limiting, backoff, and error handling.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.CzechCrawler.RateLimiter
 

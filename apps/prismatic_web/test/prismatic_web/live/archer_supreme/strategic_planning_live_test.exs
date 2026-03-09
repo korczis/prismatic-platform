@@ -6,7 +6,7 @@ defmodule PrismaticWeb.ArcherSupreme.StrategicPlanningLiveTest do
   executive briefing, refresh event handling, and real-time update scheduling.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

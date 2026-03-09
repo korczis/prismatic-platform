@@ -1,5 +1,5 @@
 defmodule PrismaticDeduction.BlackboardAdapterTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticDeduction.BlackboardAdapter
   alias PrismaticDeduction.{Findings, Graph, Claim}

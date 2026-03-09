@@ -1,5 +1,5 @@
 defmodule AiDrift.Enterprise.IntegrationTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias AiDrift.Enterprise.{ComplianceEngine, GovernanceWorkflow, ReportingFramework, PrivacyIntegration}
   alias AiDrift.{Policy, Decision}

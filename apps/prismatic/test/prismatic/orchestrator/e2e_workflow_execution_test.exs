@@ -39,7 +39,7 @@ defmodule Prismatic.Orchestrator.E2EWorkflowExecutionTest do
   Priority: P0 (Production Critical)
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Orchestrator.{
     Artifact,

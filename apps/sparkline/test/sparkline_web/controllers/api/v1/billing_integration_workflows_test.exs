@@ -14,7 +14,7 @@ defmodule SparklineWeb.Api.V1.BillingIntegrationWorkflowsTest do
   to deliver complete business functionality.
   """
 
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
   use ExUnitProperties
 
   import Mox

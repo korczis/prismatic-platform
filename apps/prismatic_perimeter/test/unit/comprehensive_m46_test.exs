@@ -4,7 +4,7 @@ defmodule PrismaticPerimeter.ComprehensiveM46Test do
   Triple verification of all 11 MVP issues.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticPerimeter.Application
   alias PrismaticPerimeter.Exposure.Analyzer

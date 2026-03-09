@@ -3,7 +3,7 @@ defmodule PrismaticMycelialNx.Pipeline.PipelinePropertyTest do
   Property-based tests for the GenStage pipeline components.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias PrismaticMycelialNx.Pipeline.{Producer, Processor, Consumer, Event}

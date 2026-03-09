@@ -1,5 +1,5 @@
 defmodule PrismaticIntelligenceFusion.DdIntegratorTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticIntelligenceFusion.DdIntegrator
 

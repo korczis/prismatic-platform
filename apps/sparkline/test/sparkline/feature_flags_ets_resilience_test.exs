@@ -1,5 +1,5 @@
 defmodule Sparkline.FeatureFlagsETSResilienceTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias Sparkline.FeatureFlags
 
   @moduledoc """

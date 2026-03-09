@@ -15,7 +15,7 @@ defmodule Prismatic.LLM.RouterV2.SafetyControllerTest do
   Tag with @moduletag :integration to skip in fast unit test runs.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.LLM.RouterV2.SafetyController
   alias Prismatic.LLM.RouterV2.Genome

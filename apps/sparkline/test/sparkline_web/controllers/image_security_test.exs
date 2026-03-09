@@ -3,7 +3,7 @@ defmodule SparklineWeb.ImageSecurityTest do
   Comprehensive security tests for image analysis integration.
   Tests all security boundaries and ensures proper error handling.
   """
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   import Mox
   alias Sparkline.Image.Ingestor

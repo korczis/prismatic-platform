@@ -13,7 +13,7 @@ defmodule PrismaticWeb.PromptIdeLiveGatewayIntegrationTest do
   These tests verify REAL integration points, not mocked behavior.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

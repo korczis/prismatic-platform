@@ -6,7 +6,7 @@ defmodule Prismatic.Autonomous.AIADOrchestratorTest do
   and the AIAD ecosystem for agent selection, command execution, and pipeline orchestration.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Autonomous.AIADOrchestrator
 

@@ -12,7 +12,7 @@ defmodule PrismaticPresales.OpportunityScorerTest do
   - Edge cases and boundary conditions
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   doctest PrismaticPresales.OpportunityScorer
 
   alias PrismaticPresales.OpportunityScorer

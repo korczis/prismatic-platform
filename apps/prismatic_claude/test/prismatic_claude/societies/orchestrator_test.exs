@@ -9,7 +9,7 @@ defmodule PrismaticClaude.Societies.OrchestratorTest do
   - Intelligent slot allocation
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticClaude.Societies.Orchestrator
 

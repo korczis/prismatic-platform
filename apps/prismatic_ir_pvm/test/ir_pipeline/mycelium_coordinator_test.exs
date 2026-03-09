@@ -12,7 +12,7 @@ defmodule IRPipeline.MyceliumCoordinatorTest do
   - MCP notification handling
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias IRPipeline.MyceliumCoordinator
 

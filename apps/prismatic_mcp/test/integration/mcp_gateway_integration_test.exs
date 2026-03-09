@@ -5,7 +5,7 @@ defmodule Prismatic.MCP.Integration.GatewayTest do
   These tests require a running Phoenix server with MCP endpoints.
   Run with: mix test --only local_integration
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.MCP.{Client, Discovery}
 

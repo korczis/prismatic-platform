@@ -1,5 +1,5 @@
 defmodule PrismaticLabs.ApplicationTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   describe "child_spec/1" do
     test "returns valid child spec" do

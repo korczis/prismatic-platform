@@ -6,7 +6,7 @@ defmodule PrismaticWeb.DeveloperTools.SdkPlaygroundSecurityTest do
   authentication validation, and secure code generation.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

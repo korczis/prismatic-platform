@@ -12,7 +12,7 @@ defmodule PrismaticWeb.MCPIntegrationTest do
   - MCP-5 (Tools): GET /mcp/tools
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   alias Prismatic.MCP.Exec
   alias Prismatic.MCP.RateLimiter

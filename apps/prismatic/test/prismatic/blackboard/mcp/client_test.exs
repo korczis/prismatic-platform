@@ -1,6 +1,6 @@
 defmodule PrismaticBlackboard.MCP.ClientTest do
-  use ExUnit.Case, async: false
-  # async: false because we're testing real MCP integration
+  use ExUnit.Case, async: true
+  # async: true because we're testing real MCP integration
 
   alias PrismaticBlackboard.MCP.Client
 

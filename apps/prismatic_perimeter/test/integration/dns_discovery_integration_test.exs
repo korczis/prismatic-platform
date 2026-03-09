@@ -9,7 +9,7 @@ defmodule PrismaticPerimeter.Integration.DNSDiscoveryIntegrationTest do
   Phase: TIER 1C - Foundation Infrastructure
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticPerimeter.AttackSurface.Monitor
 

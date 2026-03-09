@@ -15,7 +15,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
   """
 
   # ETS named tables require sequential execution
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.Metrics.HistoryManager
 

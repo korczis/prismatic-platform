@@ -1,5 +1,5 @@
 defmodule Sparkline.Perimeter.Risk.UnifiedScorerTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias Sparkline.Perimeter.Risk.UnifiedScorer
   alias Sparkline.Perimeter.Risk.Performance
   alias Sparkline.Perimeter.Risk.EvidenceCache

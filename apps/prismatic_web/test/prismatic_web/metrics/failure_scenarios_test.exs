@@ -17,7 +17,7 @@ defmodule PrismaticWeb.Metrics.FailureScenariosTest do
       mix test test/prismatic_web/metrics/failure_scenarios_test.exs
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.Metrics.Collector
   alias PrismaticWeb.Metrics.HistoryManager

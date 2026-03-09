@@ -5,7 +5,7 @@ defmodule PrismaticPerimeter.Exposure.AnalyzerPropertyTest do
   Tests exposure analysis with valid domain inputs.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias PrismaticPerimeter.Exposure.Analyzer

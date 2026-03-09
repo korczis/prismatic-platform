@@ -8,7 +8,7 @@ defmodule PrismaticWeb.Labs.ComprehensiveButtonTest do
   across the Labs LiveView system identified by the QA Testing Specialist.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

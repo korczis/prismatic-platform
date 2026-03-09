@@ -1,5 +1,5 @@
 defmodule Sparkline.Vision.ProviderResolverTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Sparkline.Vision.ProviderResolver
 

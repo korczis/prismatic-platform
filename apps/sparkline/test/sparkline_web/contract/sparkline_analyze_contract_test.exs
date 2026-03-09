@@ -19,7 +19,7 @@ defmodule SparklineWeb.Contract.SparklineAnalyzeContractTest do
   These tests MUST hard-fail in CI to prevent contract violations from being deployed.
   """
 
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   import Phoenix.ConnTest
   import ExUnit.CaptureLog

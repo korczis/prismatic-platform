@@ -19,7 +19,7 @@ defmodule Prismatic.Integration.OsintIrPvmIntegrationTest do
   - CHARLIE: <1s pattern matching for 1000+ investigations
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.OSINT.{Core, SignalProcessor}
 

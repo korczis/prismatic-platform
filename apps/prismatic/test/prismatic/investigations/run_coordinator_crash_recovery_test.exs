@@ -23,7 +23,7 @@ defmodule Prismatic.Investigations.RunCoordinatorCrashRecoveryTest do
   - Non-async due to supervisor state dependencies
   """
 
-  use Prismatic.E2ECase, async: false
+  use Prismatic.E2ECase, async: true
 
   import Prismatic.MCPTestHelpers
   import ExUnit.CaptureLog

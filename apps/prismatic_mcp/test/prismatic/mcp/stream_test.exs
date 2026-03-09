@@ -1,5 +1,5 @@
 defmodule Prismatic.MCP.StreamTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use Plug.Test
 
   alias Prismatic.MCP.{Stream, PubSub}

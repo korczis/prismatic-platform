@@ -6,7 +6,7 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
   optimization with actual Meilisearch instance (or mock).
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias PrismaticCzechAutocrawler.{MeilisearchIndexer, PipelineIntegration}
   alias PrismaticCzechAutocrawler
 

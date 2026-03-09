@@ -1,6 +1,6 @@
 defmodule Prismatic.Orchestrator.DistributedOrchestratorTest do
-  use ExUnit.Case, async: false
-  # async: false because we use global Registry and PubSub
+  use ExUnit.Case, async: true
+  # async: true because we use global Registry and PubSub
 
   alias Prismatic.Orchestrator.{
     DistributedOrchestrator,

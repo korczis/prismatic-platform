@@ -10,7 +10,7 @@ defmodule PrismaticOsintNetwork.Discovery.RealWorldTargetsTest do
   They verify that our scanning infrastructure works with actual internet targets.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintNetwork.Discovery.{Masscan, Nmap, HardcoreScanner}
 

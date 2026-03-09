@@ -5,7 +5,7 @@ defmodule PrismaticWeb.E2E.DashboardWorkflowTest do
   Tests complete user workflows across multiple LiveView interactions.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

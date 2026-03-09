@@ -11,7 +11,7 @@ defmodule PrismaticOsintNetwork.Discovery.NmapIntegrationTest do
   - Error handling scenarios
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintNetwork.Discovery.Nmap
 

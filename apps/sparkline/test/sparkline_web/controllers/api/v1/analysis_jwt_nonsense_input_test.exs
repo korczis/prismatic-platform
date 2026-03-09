@@ -6,7 +6,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJwtNonsenseInputTest do
   This test addresses the issue where "blhbhlbkb" and similar nonsense
   input was returning HTTP 200 OK with fake analysis results.
   """
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   import Sparkline.AuthFixtures
   import Sparkline.WorkspaceFixtures

@@ -1,5 +1,5 @@
 defmodule PrismaticWeb.DevTools.PerformanceMonitorTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.DevTools.PerformanceMonitor
 

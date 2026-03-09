@@ -5,7 +5,7 @@ defmodule AiComplianceAuditTest do
   Tests the main API for the 5,000 EUR professional audit offering.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   @moduletag :integration
 

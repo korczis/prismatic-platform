@@ -10,7 +10,7 @@ defmodule SparklineWeb.App.HomeLiveWebSocketTest do
   The fix implements optimistic enablement: assume WebSocket available
   and only show errors if uploads actually fail at runtime.
   """
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
   alias Sparkline.Auth

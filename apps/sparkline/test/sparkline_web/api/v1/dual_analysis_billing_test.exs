@@ -2,7 +2,7 @@ defmodule SparklineWeb.Api.V1.DualAnalysisBillingTest do
   @moduledoc """
   Test that dual analysis endpoint correctly consumes 2 credits.
   """
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   alias Sparkline.Auth.Guardian
   alias Sparkline.Billing.LedgerIntegration

@@ -498,7 +498,7 @@ defmodule PrismaticAcademy.TopicRegistryComprehensiveTest do
     test "concurrent reads don't block each other" do
       # Start multiple concurrent read operations
       tasks =
-        for i <- 1..10 do
+        for _i <- 1..10 do
           Task.async(fn ->
             start_time = System.monotonic_time(:millisecond)
             {:ok, _topics} = TopicRegistry.list_topics()
@@ -587,7 +587,7 @@ defmodule PrismaticAcademy.TopicRegistryComprehensiveTest do
       for query <- invalid_queries do
         result = GenServer.call(TopicRegistry, query)
         # Should handle gracefully
-        assert match?({:error, _} | {:ok, _}, result)
+        assert match?({:error, _}, result) or match?({:ok, _}, result)
       end
 
       # Should still be functional

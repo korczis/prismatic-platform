@@ -10,7 +10,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceBenchmarkTes
   - Memory usage
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintSources.Adapters.Universal.EmailIntelligence
 

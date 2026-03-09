@@ -11,7 +11,7 @@ defmodule PrismaticWeb.Metrics.FutureProofingTest do
   Part of ARCHER SUPREME Wave 4 Extra Mile initiative.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.Metrics.HealthMonitoring
   alias PrismaticWeb.Metrics.MigrationFramework

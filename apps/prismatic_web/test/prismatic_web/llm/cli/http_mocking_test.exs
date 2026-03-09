@@ -5,7 +5,7 @@ defmodule PrismaticWeb.LLM.CLI.HttpMockingTest do
   Uses Bypass to mock HTTP responses from LLM backends.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   import ExUnit.CaptureIO
 

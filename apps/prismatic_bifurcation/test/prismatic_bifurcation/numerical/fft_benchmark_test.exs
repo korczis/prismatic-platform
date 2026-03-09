@@ -6,7 +6,7 @@ defmodule PrismaticBifurcation.Numerical.FFTBenchmarkTest do
   window types, and spectral analysis operations to establish baselines
   for frequency domain analysis in bifurcation detection.
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticBifurcation.Numerical.FFT
 

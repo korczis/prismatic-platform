@@ -11,7 +11,7 @@ defmodule PrismaticAgents.StateMachineTest do
   - History tracking
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticAgents.StateMachine
 

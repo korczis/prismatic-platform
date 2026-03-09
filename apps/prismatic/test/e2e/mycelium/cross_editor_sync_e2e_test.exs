@@ -9,7 +9,7 @@ defmodule Prismatic.E2E.Mycelium.CrossEditorSyncTest do
   - Sync status monitoring
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.AIAD.MycelialBridge
 

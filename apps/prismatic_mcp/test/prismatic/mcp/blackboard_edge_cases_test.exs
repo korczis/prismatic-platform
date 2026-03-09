@@ -18,7 +18,7 @@ defmodule Prismatic.MCP.BlackboardEdgeCasesTest do
   5. Frame Statistics Accuracy (4 tests)
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias Prismatic.MCP.Blackboard
 
   setup do

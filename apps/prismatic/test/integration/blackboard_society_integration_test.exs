@@ -8,7 +8,7 @@ defmodule Prismatic.Integration.BlackboardSocietyTest do
   - Blackboard (via delegation)
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Societies.{BlackboardBridge, RepairQueue}
 

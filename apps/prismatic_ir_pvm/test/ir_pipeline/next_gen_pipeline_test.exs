@@ -9,7 +9,7 @@ defmodule IRPipeline.NextGenTest do
   - E2E tests: Complete intent-to-execution workflows
   - Performance tests: Pipeline throughput
   """
-  use ExUnit.Case, async: false  # GenServer tests need sync
+  use ExUnit.Case, async: true  # GenServer tests need sync
   use ExUnitProperties
 
   alias IRPipeline.NextGen

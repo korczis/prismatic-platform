@@ -6,7 +6,7 @@ defmodule Prismatic.Neural.PatternEngineTest do
   cross-domain discovery, and training functionality.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Neural.PatternEngine
 

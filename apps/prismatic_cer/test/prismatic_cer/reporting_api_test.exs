@@ -11,7 +11,7 @@ defmodule PrismaticCer.ReportingAPITest do
 
   MYCELIAL PATTERN: Uses centralized test fixtures
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use PrismaticCer.Test.Fixtures
 
   alias PrismaticCer.Reporting

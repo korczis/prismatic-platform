@@ -15,7 +15,7 @@ defmodule PrismaticWeb.LLM.Integration.ErrorFlowIntegrationTest do
   These tests verify the REAL error handling pipeline, not mocked behavior.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.LLM.Gateway
 

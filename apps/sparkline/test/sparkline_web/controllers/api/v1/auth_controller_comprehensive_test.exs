@@ -20,7 +20,7 @@ defmodule SparklineWeb.Api.V1.AuthControllerComprehensiveTest do
   ✅ POST /api/v1/auth/request_confirmation
   ✅ GET /api/v1/auth/confirm
   """
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   import Sparkline.AuthFixtures
   import Sparkline.WorkspaceFixtures

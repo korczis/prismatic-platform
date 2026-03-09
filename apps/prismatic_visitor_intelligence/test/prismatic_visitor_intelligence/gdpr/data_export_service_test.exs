@@ -5,7 +5,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportServiceTest do
   Tests the data export functionality with multiple output formats.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticVisitorIntelligence.GDPR.DataExportService
   alias PrismaticVisitorIntelligence.Compliance.ConsentManager

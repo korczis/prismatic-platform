@@ -1,5 +1,5 @@
 defmodule PrismaticClaude.Bridges.IrcBridgeTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   doctest PrismaticClaude.Bridges.IRCBridge
   alias PrismaticClaude.Bridges.IrcBridge
   alias PrismaticClaude.Storage

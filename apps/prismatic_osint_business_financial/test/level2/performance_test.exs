@@ -6,7 +6,7 @@ defmodule PrismaticOsintBusinessFinancial.Level2.PerformanceTest do
   business intelligence operations.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintBusinessFinancial.{
     Domain,

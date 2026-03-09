@@ -9,7 +9,7 @@ defmodule QualityRegressionTest do
   Version: 2.0.0 (AIAD Auto-Evolution)
   Authority: SUPREME - Zero Tolerance Regression Prevention
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   require Logger
 

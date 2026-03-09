@@ -2,7 +2,7 @@ defmodule PrismaticAgents.MyceliumCoordinateTaskTest do
   @moduledoc """
   Tests for the Mycelium coordinate_task implementation.
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticAgents.Mycelium
 

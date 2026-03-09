@@ -3,7 +3,7 @@ defmodule SparklineWeb.ImageFormatsTest do
   Tests for image format validation and handling.
   Ensures only supported formats are accepted and properly processed.
   """
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   import Mox
 

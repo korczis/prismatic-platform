@@ -9,7 +9,7 @@ defmodule PrismaticAcademy.Integration.AcademyLabsIntegrationTest do
   NO MERCY, NO DOUBTS - 100% coverage mandate for integration scenarios.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   import PrismaticAcademy.IntegrationHelpers
 

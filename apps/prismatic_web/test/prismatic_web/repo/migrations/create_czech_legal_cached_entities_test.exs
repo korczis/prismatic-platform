@@ -1,5 +1,5 @@
 defmodule PrismaticWeb.Repo.Migrations.CreateCzechLegalCachedEntitiesTest do
-  use PrismaticWeb.DataCase, async: false
+  use PrismaticWeb.DataCase, async: true
 
   alias PrismaticWeb.Repo
 

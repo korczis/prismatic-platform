@@ -8,7 +8,7 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngineTest do
   DOCTRINE: NO MERCY, NO DOUBTS - Test quality prediction without compromise.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Safety.Prediction.QualityPredictionEngine
 

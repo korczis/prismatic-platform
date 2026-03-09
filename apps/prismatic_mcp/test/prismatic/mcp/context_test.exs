@@ -1,5 +1,5 @@
 defmodule Prismatic.MCP.ContextTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   doctest Prismatic.MCP.Context
   alias Prismatic.MCP.Context
 

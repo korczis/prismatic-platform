@@ -11,7 +11,7 @@ defmodule PrismaticWeb.AdapterManagementLiveTest2 do
   - Dark/light mode functionality
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

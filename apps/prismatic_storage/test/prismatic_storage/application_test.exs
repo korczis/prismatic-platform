@@ -1,5 +1,5 @@
 defmodule PrismaticStorage.ApplicationTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   test "application supervision tree is running" do
     # Application is already started by Mix, so we just verify processes are running

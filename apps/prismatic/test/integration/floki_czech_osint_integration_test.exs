@@ -13,7 +13,7 @@ defmodule FlokiCzechOsintIntegrationTest do
   Authority: Comprehensive integration validation
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   @moduletag :integration
   @moduletag :floki

@@ -1,5 +1,5 @@
 defmodule Prismatic.Mycelium.HelpersTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Mycelium.Helpers
 

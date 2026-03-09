@@ -15,7 +15,7 @@ defmodule Prismatic.OSINT.CzechLegal.E2ETest do
   5. Data Consistency - Cross-agent result integrity
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.OSINT.CzechLegal.BlackboardPublisher
   alias Prismatic.Test.CzechLegalTestHelpers

@@ -13,7 +13,7 @@ defmodule PrismaticApi.Security.JWTManager100PercentTest do
   - GenServer callback coverage
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticApi.Security.JWTManager
 

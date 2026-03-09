@@ -1,5 +1,5 @@
 defmodule PrismaticWeb.DevTools.TestRunnerTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.DevTools.TestRunner
 

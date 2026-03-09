@@ -5,7 +5,7 @@ defmodule PrismaticPerimeterPropertyTest do
   Tests the public API with valid domain inputs.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias PrismaticPerimeter.Test.PropertyGenerators, as: Gen

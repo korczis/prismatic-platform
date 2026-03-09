@@ -1,5 +1,5 @@
 defmodule PrismaticWeb.IntelExportControllerTest do
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   @moduletag :intelligence_export
 

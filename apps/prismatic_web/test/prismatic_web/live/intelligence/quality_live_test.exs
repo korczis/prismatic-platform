@@ -11,7 +11,7 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLiveTest do
   - Performance under load
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

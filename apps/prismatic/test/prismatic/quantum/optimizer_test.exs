@@ -11,7 +11,7 @@ defmodule Prismatic.Quantum.OptimizerTest do
   - Entanglement operations
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Quantum.Optimizer
 

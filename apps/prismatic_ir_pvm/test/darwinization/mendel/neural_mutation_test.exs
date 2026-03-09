@@ -9,7 +9,7 @@ defmodule Darwinization.Mendel.NeuralMutationTest do
   - E2E tests: Full mutation workflows
   - Performance tests: Mutation throughput
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias Darwinization.Mendel.NeuralMutation

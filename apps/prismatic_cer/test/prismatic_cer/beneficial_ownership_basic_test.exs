@@ -3,7 +3,7 @@ defmodule PrismaticCer.BeneficialOwnershipBasicTest do
   Basic tests for BeneficialOwnership module functionality.
   These tests focus on the module logic without external dependencies.
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticCer.BeneficialOwnership
   alias PrismaticCer.Cache

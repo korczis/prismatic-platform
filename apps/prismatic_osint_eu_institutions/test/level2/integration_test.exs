@@ -6,7 +6,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.IntegrationTest do
   cross-module data flow, and end-to-end workflow validation.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintEuInstitutions, as: EUOSINT
   alias PrismaticOsintEuInstitutions.Domain

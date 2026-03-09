@@ -8,7 +8,7 @@ defmodule PrismaticMonteCarlo.EpistemicCalibrationIntegrationTest do
   - PrismaticMonteCarlo.Streaming (real-time calibration)
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticMonteCarlo.EpistemicCalibration
 

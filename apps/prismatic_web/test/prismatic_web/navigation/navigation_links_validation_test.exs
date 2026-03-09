@@ -6,7 +6,7 @@ defmodule PrismaticWeb.Navigation.NavigationLinksValidationTest do
   that can cause timeouts. Focuses on route resolution and basic accessibility.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   # All navigation links that should be accessible
   @navigation_links [

@@ -1,5 +1,5 @@
 defmodule LLM.GPT4ClientTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias LLM.{GPT4Client, Config}
 

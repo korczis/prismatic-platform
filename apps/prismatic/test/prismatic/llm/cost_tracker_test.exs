@@ -12,7 +12,7 @@ defmodule Prismatic.LLM.CostTrackerTest do
   - Export functionality
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.LLM.CostTracker
 

@@ -6,7 +6,7 @@ defmodule PrismaticPerimeterCore.WorkspaceManagerTest do
   and error conditions following the NO MERCY NO DOUBTS doctrine.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticPerimeterCore.{WorkspaceManager, AuditTrail, Telemetry}
 

@@ -1,5 +1,5 @@
 defmodule SparklineWeb.SparklineAnalyzeControllerGatesTest do
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
   import Phoenix.ConnTest
   import Mox
   import SparklineWeb.SparklineApiTestHelpers

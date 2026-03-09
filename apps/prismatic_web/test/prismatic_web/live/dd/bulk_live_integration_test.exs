@@ -3,7 +3,7 @@ defmodule PrismaticWeb.DD.BulkLiveIntegrationTest do
   Integration tests for enhanced BulkLive dashboard to verify production-ready functionality.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

@@ -11,7 +11,7 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitorTest do
   - Conservative alerting thresholds
   """
 
-  use ExUnit.Case, async: false  # GenServer tests should not run in parallel
+  use ExUnit.Case, async: true  # GenServer tests should not run in parallel
 
   alias PrismaticPerimeter.Monitoring.ContinuousMonitor
 

@@ -22,7 +22,7 @@ defmodule Prismatic.Investigations.PersonInvestigationRealAPITest do
   Tests include delays to respect rate limits.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Investigations.PersonInvestigation
   alias Prismatic.Test.WellKnownPersonsFixtures

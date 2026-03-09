@@ -1,5 +1,5 @@
 defmodule PrismaticHealthTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticHealth
   alias PrismaticHealth.{Checker, Config, Telemetry}

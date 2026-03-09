@@ -1,5 +1,5 @@
 defmodule Prismatic.Orchestration.ArtifactTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Orchestration.Artifact
 

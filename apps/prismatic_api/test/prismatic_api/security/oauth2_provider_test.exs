@@ -4,7 +4,7 @@ defmodule PrismaticApi.Security.OAuth2ProviderTest do
   NO MERCY, NO DOUBTS - 100% coverage mandate.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticApi.Security.OAuth2Provider
   alias PrismaticApi.Security.JWTManager

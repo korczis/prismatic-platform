@@ -8,7 +8,7 @@ defmodule PrismaticBifurcation.Mycelial.MycelialNetworkTest do
   ARCHER SUPREME: Testing mycelial intelligence with tactical precision.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticBifurcation.Mycelial.{
     CrossDetectorLearning,

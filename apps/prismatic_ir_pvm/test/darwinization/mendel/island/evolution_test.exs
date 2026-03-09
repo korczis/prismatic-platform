@@ -6,7 +6,7 @@ defmodule Darwinization.Mendel.Island.EvolutionTest do
   and coevolutionary dynamics.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Darwinization.Mendel.Island.Evolution
 

@@ -4,7 +4,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
   Verifies all pages mount, use consistent theming, and respond within performance limits.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

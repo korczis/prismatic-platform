@@ -13,7 +13,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapterTest do
   Status: PRODUCTION-READY
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Orchestration.OSINTOrchestrationAdapter
   alias Prismatic.Orchestration.Session

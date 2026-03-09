@@ -10,7 +10,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLiveTest do
   of missing backend services.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

@@ -10,7 +10,7 @@ defmodule PrismaticSafety.MycelialSafetyBrakeTest do
   Basic unit tests to ensure functions are callable.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Safety.MycelialSafetyBrake
 

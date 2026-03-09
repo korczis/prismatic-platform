@@ -10,7 +10,7 @@ defmodule Prismatic.Healing.WarningSystemEdgeCasesTest do
   - Resource exhaustion scenarios
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   require Logger
 
   alias Prismatic.Healing.{WarningAggregator, HealthIntegration, WarningSupervisor}

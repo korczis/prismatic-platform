@@ -22,7 +22,7 @@ defmodule PrismaticWeb.Navigation.RegressionNavigationTest do
   Each test documents the original issue and ensures it doesn't return.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

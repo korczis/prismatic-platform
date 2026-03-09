@@ -4,7 +4,7 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerVisionParityTest do
   This test confirms that image_url handling works identically in both endpoints.
   """
 
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
   alias Sparkline.TestHelper
 
   alias Sparkline.Billing.LedgerIntegration

@@ -17,7 +17,7 @@ defmodule Prismatic.Formal.ProofGeneratorPropertyTest do
   Approach: NO MOCKS, NO STUBS - Real ETS integration, real GenServer state
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias Prismatic.Formal.ProofGenerator

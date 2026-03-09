@@ -3,7 +3,7 @@ defmodule PrismaticApi.Security.RBACEnforcerTest do
   Tests for Role-Based Access Control enforcement.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticApi.Security.RBACEnforcer
   alias PrismaticApi.Security.AuthorizationError

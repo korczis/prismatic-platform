@@ -9,7 +9,7 @@ defmodule Prismatic.Integration.Mycelium.CrossDomainPropagationTest do
   - Pattern adaptation across domains
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Mycelium.Commander
   alias Prismatic.Mycelium.Propagator

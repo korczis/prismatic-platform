@@ -1,5 +1,5 @@
 defmodule PrismaticBlackboard.CoordinationTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticBlackboard.{Coordination, Memory}
 

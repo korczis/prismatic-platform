@@ -18,7 +18,7 @@ defmodule PrismaticWeb.Navigation.IntegrationNavigationTest do
   and provide a cohesive user experience across the platform.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

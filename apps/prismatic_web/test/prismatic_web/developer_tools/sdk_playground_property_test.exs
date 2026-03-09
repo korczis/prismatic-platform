@@ -6,7 +6,7 @@ defmodule PrismaticWeb.DeveloperTools.SdkPlaygroundPropertyTest do
   round-trip conversions across all SDK Playground components.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use PropCheck
 
   import Phoenix.LiveViewTest

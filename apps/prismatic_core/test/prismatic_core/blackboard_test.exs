@@ -22,7 +22,7 @@ defmodule Prismatic.BlackboardTest do
   - Concurrent access patterns
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias Prismatic.Blackboard
 
   # Setup and teardown for each test

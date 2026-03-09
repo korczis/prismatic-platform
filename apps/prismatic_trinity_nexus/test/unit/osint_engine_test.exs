@@ -1,5 +1,5 @@
 defmodule PrismaticTrinityNexus.OSINTEngineTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticTrinityNexus.OSINTEngine
 

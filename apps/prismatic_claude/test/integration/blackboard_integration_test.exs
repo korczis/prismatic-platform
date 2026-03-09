@@ -10,7 +10,7 @@ defmodule PrismaticClaude.BlackboardIntegrationTest do
   - Stress testing and load scenarios
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticClaude.Blackboard
   alias PrismaticClaude.TaskContext

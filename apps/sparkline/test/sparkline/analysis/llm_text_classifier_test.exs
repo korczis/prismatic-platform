@@ -1,5 +1,5 @@
 defmodule Sparkline.Analysis.LLMTextClassifierTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias Sparkline.Analysis.LLMTextClassifier
 
   describe "classify/1 with LLM disabled (fallback mode)" do

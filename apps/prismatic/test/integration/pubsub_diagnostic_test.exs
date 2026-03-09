@@ -3,7 +3,7 @@ defmodule Integration.PubSubDiagnosticTest do
   Diagnostic test to understand PubSub availability in test environment.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   require Logger
 
   test "PubSub process is available" do

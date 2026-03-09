@@ -19,7 +19,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngineBenchmarkTest do
   - History management performance
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticBifurcation.Supreme.UnifiedEngine
 

@@ -7,7 +7,7 @@ defmodule PrismaticDd.KuzuSyncTest do
   environment KuzuDB may or may not be available depending on NIF loading.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticDd.KuzuSync
   alias PrismaticDd.Entity

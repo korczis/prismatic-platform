@@ -15,7 +15,7 @@ defmodule PrismaticApi.Plugins.PluginManagerComprehensiveTest do
   - Error handling and edge cases
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticApi.Plugins.PluginManager
 

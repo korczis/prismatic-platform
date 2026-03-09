@@ -1,5 +1,5 @@
 defmodule PrismaticNabla.Integration.NablaIntegrationTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticNabla
   alias PrismaticNabla.Types.{EpistemicState, Signal}

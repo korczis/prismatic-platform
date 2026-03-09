@@ -9,7 +9,7 @@ defmodule PrismaticAgents.Runtime.RuntimeIntegrationTest do
   - Integration with existing agent systems
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   require Logger
 
   alias PrismaticAgents.Runtime.{Factory, ExecutionEngine, LifecycleManager}

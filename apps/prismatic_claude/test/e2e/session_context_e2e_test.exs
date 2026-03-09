@@ -9,7 +9,7 @@ defmodule PrismaticClaude.SessionContext.E2ETest do
   - Data integrity across operations
   - Concurrent access patterns
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticClaude.SessionContext.MycelialContext
   alias PrismaticClaude.SessionContext.Compressor.Parser

@@ -12,7 +12,7 @@ defmodule SparklineWeb.Api.V1.AuthEmailDeliveryTest do
   - POST /api/v1/auth/forgot_password → Should send password reset email
   - POST /api/v1/auth/request_confirmation → Should send confirmation email
   """
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   import Sparkline.AuthFixtures
   import Swoosh.TestAssertions

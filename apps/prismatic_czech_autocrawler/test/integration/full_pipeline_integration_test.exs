@@ -6,7 +6,7 @@ defmodule PrismaticCzechAutocrawler.Integration.FullPipelineIntegrationTest do
   L1→L2→L3→Meilisearch pipeline with real data scenarios.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias PrismaticCzechAutocrawler.{PipelineIntegration, MeilisearchIndexer, CommandInterface}
   alias PrismaticCzechAutocrawler
 

@@ -1,5 +1,5 @@
 defmodule PrismaticEmbodiment.TelemetryTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticEmbodiment.Telemetry
 

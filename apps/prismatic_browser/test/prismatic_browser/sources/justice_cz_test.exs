@@ -1,5 +1,5 @@
 defmodule PrismaticBrowser.Sources.JusticeCzTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticBrowser.Sources.JusticeCz
   alias PrismaticBrowser.BrowserPool

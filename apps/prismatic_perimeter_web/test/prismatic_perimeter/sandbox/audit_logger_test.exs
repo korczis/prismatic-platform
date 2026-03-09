@@ -1,5 +1,5 @@
 defmodule PrismaticPerimeterWeb.Sandbox.AuditLoggerTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticPerimeterWeb.Sandbox.AuditLogger
 

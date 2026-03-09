@@ -14,7 +14,7 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsBenchmarkTest do
   Produces HTML reports in test/benchmarks/wavelet/weak_signals_*.html
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticBifurcation.Wavelet.WeakSignals
 

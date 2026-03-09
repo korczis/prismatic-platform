@@ -14,7 +14,7 @@ defmodule PrismaticBifurcation.Wavelet.BifurcationBridgeBenchmarkTest do
   6. generate_decision_support performance
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticBifurcation.Wavelet.BifurcationBridge
   alias PrismaticBifurcation.Wavelet.WeakSignals

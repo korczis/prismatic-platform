@@ -9,7 +9,7 @@ defmodule Prismatic.LLM.RuntimeAdapterPropertyTest do
   Uses custom generators for property testing without external dependencies.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use Prismatic.DataCase
 
   alias Prismatic.LLM.RuntimeAdapter

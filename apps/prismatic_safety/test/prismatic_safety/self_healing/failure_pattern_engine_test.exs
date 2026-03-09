@@ -7,7 +7,7 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngineTest do
   DOCTRINE: NO MERCY, NO DOUBTS - Complete test coverage.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Safety.SelfHealing.FailurePatternEngine
 

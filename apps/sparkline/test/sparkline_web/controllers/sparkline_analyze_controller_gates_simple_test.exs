@@ -4,7 +4,7 @@ defmodule SparklineWeb.SparklineAnalyzeControllerGatesSimpleTest do
   Uses real analysis without mocks.
   """
 
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
   import Phoenix.ConnTest
   import SparklineWeb.SparklineApiTestHelpers
 

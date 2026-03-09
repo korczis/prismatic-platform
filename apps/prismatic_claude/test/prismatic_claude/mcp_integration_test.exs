@@ -13,7 +13,7 @@ defmodule PrismaticClaude.MCPIntegrationTest do
   Priority: P0 (Critical Path)
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias PrismaticClaude.{MCP, TaskContext}
   alias PrismaticClaude.Bridges.MCPBridge
   import ExUnit.CaptureLog

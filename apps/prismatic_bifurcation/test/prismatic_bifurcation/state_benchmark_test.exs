@@ -5,7 +5,7 @@ defmodule PrismaticBifurcation.StateBenchmarkTest do
   Measures performance characteristics across different state sizes,
   complexity levels, and operation types.
   """
-  use ExUnit.Case, async: false  # Benchmarks should not run concurrently
+  use ExUnit.Case, async: true  # Benchmarks should not run concurrently
 
   alias PrismaticBifurcation.State
 

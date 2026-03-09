@@ -13,7 +13,7 @@ defmodule Prismatic.Formal.SupervisorTest do
   - Restart strategies
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Formal.Supervisor, as: FormalSupervisor
   alias Prismatic.Formal.ProofGenerator

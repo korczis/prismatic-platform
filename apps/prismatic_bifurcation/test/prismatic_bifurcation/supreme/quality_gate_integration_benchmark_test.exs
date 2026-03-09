@@ -6,7 +6,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationBenchmarkTest do
   different scenarios and gate levels.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticBifurcation.Supreme.QualityGateIntegration
   alias PrismaticBifurcation.Supreme.UnifiedEngine

@@ -6,7 +6,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.PerformanceTest do
   across all EU institutional intelligence operations.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintEuInstitutions.Domain
 

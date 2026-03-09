@@ -18,7 +18,7 @@ defmodule PrismaticWeb.InvestigationPlatformCompleteE2ETest do
   Coverage: Complete investigation lifecycle
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
   use PrismaticWeb.FeatureCase
 
   import Phoenix.LiveViewTest

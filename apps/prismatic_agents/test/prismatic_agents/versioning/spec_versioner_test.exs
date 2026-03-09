@@ -6,7 +6,7 @@ defmodule PrismaticAgents.Versioning.SpecVersionerTest do
   diff comparison, rollback, and change detection.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticAgents.Versioning.{SpecVersioner, SpecLineage}
 

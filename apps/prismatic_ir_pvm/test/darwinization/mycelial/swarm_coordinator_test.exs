@@ -12,7 +12,7 @@ defmodule Darwinization.Mycelial.SwarmCoordinatorTest do
   concurrent operations, and edge cases.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Darwinization.Mycelial.SwarmCoordinator
   alias Darwinization.Test.IRFixtures

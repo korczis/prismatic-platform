@@ -5,7 +5,7 @@ defmodule Prismatic.Quantum.QuantumRollbackTest do
   Validates instant state restoration with < 100ms target latency.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Quantum.QuantumRollback
 

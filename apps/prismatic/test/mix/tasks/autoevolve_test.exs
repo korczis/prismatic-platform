@@ -5,7 +5,7 @@ defmodule Mix.Tasks.AutoevolveTest do
   ARCHER SUPREME Mission: 100% test coverage for autoevolve tooling.
   NO MERCY, NO DOUBTS - All CLI functionality must be verified.
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   import ExUnit.CaptureIO
 

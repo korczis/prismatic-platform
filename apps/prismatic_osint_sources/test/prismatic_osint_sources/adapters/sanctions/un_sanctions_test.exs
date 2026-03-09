@@ -14,7 +14,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctionsTest do
   CER Law 266/2025 Sb. Compliance Testing - UN Integration
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintSources.Adapters.Sanctions.UNSanctions
 

@@ -6,7 +6,7 @@ defmodule PrismaticWeb.DeveloperTools.CircuitBreakerMonitorGenServerTest do
   plus configuration, reset, and concurrent call handling.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.SdkPlaygroundLive.CircuitBreakerMonitor
 

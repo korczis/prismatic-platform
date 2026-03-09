@@ -19,7 +19,7 @@ defmodule Prismatic.AutoHealingTest do
   Classification: TESTING - ARCHER SUPREME Authority
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.AutoHealing
 

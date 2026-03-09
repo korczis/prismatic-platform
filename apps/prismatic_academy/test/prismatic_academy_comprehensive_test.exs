@@ -658,7 +658,7 @@ defmodule PrismaticAcademyComprehensiveTest do
       invalid_progress = "not a map"
       result = PrismaticAcademy.check_badge_eligibility(@valid_user_id, invalid_progress)
       # Should handle invalid progress gracefully
-      assert match?({:error, _} | {:ok, []}, result)
+      assert match?({:error, _}, result) or match?({:ok, []}, result)
     end
 
     property "progress must be a map" do
@@ -670,7 +670,7 @@ defmodule PrismaticAcademyComprehensiveTest do
             assert match?({:ok, _}, result)
 
           _ ->
-            assert match?({:error, _} | {:ok, []}, result)
+            assert match?({:error, _}, result) or match?({:ok, []}, result)
         end
       end
     end

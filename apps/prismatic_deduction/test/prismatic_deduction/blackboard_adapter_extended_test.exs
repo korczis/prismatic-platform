@@ -10,7 +10,7 @@ defmodule PrismaticDeduction.BlackboardAdapterExtendedTest do
   - Configuration building
   - Direct GenServer handle_call testing for blackboard-available paths
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticDeduction.BlackboardAdapter
   alias PrismaticDeduction.{Findings, Graph, Claim, Relation}
@@ -32,7 +32,7 @@ defmodule PrismaticDeduction.BlackboardAdapterExtendedTest do
 
       pid when is_pid(pid) ->
         # Adapter already running, just return its PID
-        # Note: In async: false mode with individual test restarts,
+        # Note: In async: true mode with individual test restarts,
         # we prefer to reuse the existing adapter rather than risk
         # race conditions with stopping/starting
         pid

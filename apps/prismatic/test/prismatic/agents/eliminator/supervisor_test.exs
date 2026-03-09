@@ -4,7 +4,7 @@ defmodule Prismatic.Agents.Eliminator.SupervisorTest do
   Tests real supervisor behavior without database dependencies.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Agents.Eliminator
   alias Prismatic.Agents.Eliminator.Supervisor, as: EliminatorSupervisor

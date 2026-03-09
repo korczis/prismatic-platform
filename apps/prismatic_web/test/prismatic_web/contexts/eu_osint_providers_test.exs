@@ -10,8 +10,8 @@ defmodule PrismaticWeb.Contexts.EuOsintProvidersTest do
   - Performance optimization
   """
 
-  # Note: async: false required because tests share :eu_osint_providers ETS table
-  use ExUnit.Case, async: false
+  # Note: async: true required because tests share :eu_osint_providers ETS table
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.Contexts.EuOsintProviders
 

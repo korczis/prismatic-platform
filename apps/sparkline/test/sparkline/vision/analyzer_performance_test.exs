@@ -10,7 +10,7 @@ defmodule Sparkline.Vision.AnalyzerPerformanceTest do
   - Resource cleanup
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Sparkline.Vision.{Analyzer, ImagePreflight}
 

@@ -10,7 +10,7 @@ defmodule SparklineWeb.SparklineAnalyzeControllerComprehensiveTest do
   - Edge cases and error scenarios
   """
 
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
   import Phoenix.ConnTest
   import Mox
   import SparklineWeb.SparklineApiTestHelpers

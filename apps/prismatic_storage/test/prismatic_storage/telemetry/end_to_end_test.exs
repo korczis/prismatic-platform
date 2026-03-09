@@ -1,5 +1,5 @@
 defmodule PrismaticStorage.Telemetry.EndToEndTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   # Exclude from standard test runs - end-to-end tests
   @moduletag :slow

@@ -3,7 +3,7 @@ defmodule SparklineWeb.VisionProviderErrorsTest do
   Tests that vision provider errors return appropriate HTTP status codes.
   Uses Mox for mocking instead of the mock library.
   """
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   import Mox
 

@@ -1,5 +1,5 @@
 defmodule Prismatic.Healing.WarningAggregatorTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Healing.WarningAggregator
 

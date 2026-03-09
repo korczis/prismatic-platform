@@ -5,7 +5,7 @@ defmodule PrismaticCompliance.IntegrationTest do
   Tests the complete workflow from target evaluation through to findings retrieval.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   import Mox
 

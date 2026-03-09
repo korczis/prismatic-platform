@@ -11,7 +11,7 @@ defmodule Prismatic.CoordinationOrchestratorE2ETest do
   NOTE: Tests skipped pending OrchestratorCase helper implementation.
   """
 
-  use Prismatic.Test.OrchestratorCase, async: false
+  use Prismatic.Test.OrchestratorCase, async: true
 
   @moduletag :skip
 

@@ -4,7 +4,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLiveTest do
   Tests mount, rendering, event handlers, and real-time updates.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

@@ -1,6 +1,6 @@
 defmodule Prismatic.Transcendence.IntegrityPreservationTest do
   # Integrity preservation requires singleton behavior
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Transcendence.IntegrityPreservation
 

@@ -1,9 +1,9 @@
 defmodule PrismaticSuppression.EthicsMonitorTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticSuppression.EthicsMonitor
 
-  # EthicsMonitor is a named GenServer, so async: false to avoid conflicts.
+  # EthicsMonitor is a named GenServer, so async: true to avoid conflicts.
 
   setup do
     case GenServer.whereis(EthicsMonitor) do

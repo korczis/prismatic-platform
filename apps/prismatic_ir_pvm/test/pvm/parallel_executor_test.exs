@@ -3,7 +3,7 @@ defmodule PVM.ParallelExecutorTest do
   Tests for PVM.ParallelExecutor module.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PVM.{ParallelExecutor, Program, RuntimeETS}
 

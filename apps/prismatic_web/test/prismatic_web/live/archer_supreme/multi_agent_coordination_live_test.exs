@@ -4,7 +4,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLiveTest do
   Tests mount, rendering, agent selection, phase filtering, and coordination.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

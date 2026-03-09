@@ -49,7 +49,7 @@ defmodule Integration.MycelialE2EWorkflowTest do
   4. Full application startup in test environment
   """
 
-  use Prismatic.MycelialCase, async: false
+  use Prismatic.MycelialCase, async: true
 
   # Skip all tests until test environment properly configured
   @moduletag :skip

@@ -10,7 +10,7 @@ defmodule Prismatic.Mycelium.CommanderTest do
   - Network health assessment
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Mycelium.Commander
 

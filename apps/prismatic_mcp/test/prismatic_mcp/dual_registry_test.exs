@@ -10,7 +10,7 @@ defmodule PrismaticMcp.DualRegistryTest do
   5. Failover when one instance goes down
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   require Logger
 
   alias Prismatic.MCP.Discovery

@@ -1,5 +1,5 @@
 defmodule Prismatic.MCP.Tools.BlackboardTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.MCP.Tools.Blackboard, as: BlackboardTools
   alias Prismatic.MCP.Blackboard

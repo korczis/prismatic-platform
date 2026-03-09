@@ -12,7 +12,7 @@ defmodule Prismatic.Mycelium.CrossDomainIntegrationTest do
   pipeline integration.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Mycelium.PatternStreamingPropagator
   alias Prismatic.Mycelium.PatternEncoder

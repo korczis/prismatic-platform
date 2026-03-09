@@ -1,5 +1,5 @@
 defmodule Prismatic.Validation.OrchestratorTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Validation.Orchestrator
 

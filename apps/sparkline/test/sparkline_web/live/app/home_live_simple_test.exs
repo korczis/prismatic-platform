@@ -3,7 +3,7 @@ defmodule SparklineWeb.App.HomeLiveSimpleTest do
   Basic tests for HomeLive functionality focusing on UI validation
   and form behavior without complex analysis mocking.
   """
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
   import Phoenix.LiveViewTest
   alias Sparkline.Auth
 

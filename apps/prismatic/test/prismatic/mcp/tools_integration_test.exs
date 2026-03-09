@@ -1,5 +1,5 @@
 defmodule Prismatic.MCP.ToolsIntegrationTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.MCP.Exec
 

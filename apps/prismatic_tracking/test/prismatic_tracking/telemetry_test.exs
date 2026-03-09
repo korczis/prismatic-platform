@@ -8,7 +8,7 @@ defmodule PrismaticTracking.TelemetryTest do
   Fix: Use function capture &handle_event/4 and detach before attach to handle restarts.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticTracking.Telemetry
 

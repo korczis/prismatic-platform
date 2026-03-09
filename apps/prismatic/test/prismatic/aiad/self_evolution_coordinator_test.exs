@@ -12,7 +12,7 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinatorTest do
   - Mycelial Network Propagation
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.AIAD.SelfEvolutionCoordinator
 

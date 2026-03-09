@@ -13,7 +13,7 @@ defmodule PrismaticIrPvm.Realtime.WorkflowRealtimeTest do
   real-time features. Full LiveView integration tests would be separate.
   """
 
-  use PrismaticIrPvm.DataCase, async: false
+  use PrismaticIrPvm.DataCase, async: true
 
   alias PrismaticIrPvm.{Workflows, WorkflowExecutor, Cache}
   alias PrismaticIrPvm.Stores.ExecutionStore

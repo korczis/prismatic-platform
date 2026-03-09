@@ -6,7 +6,7 @@ defmodule PrismaticWeb.DeveloperTools.WebSocketManagerGenServerTest do
   disconnection. Manages named GenServer lifecycle across tests.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.SdkPlaygroundLive.WebSocketManager
 

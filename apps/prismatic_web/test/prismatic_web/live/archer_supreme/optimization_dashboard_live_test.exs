@@ -6,7 +6,7 @@ defmodule PrismaticWeb.ArcherSupreme.OptimizationDashboardLiveTest do
   and active optimization cards with progress indicators.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

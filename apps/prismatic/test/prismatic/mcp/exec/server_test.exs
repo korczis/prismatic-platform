@@ -7,7 +7,7 @@ defmodule Prismatic.MCP.Exec.ServerTest do
   managing concurrent tool execution, queue prioritization, and resource allocation.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias Prismatic.MCP.Exec.Server
 
   setup do

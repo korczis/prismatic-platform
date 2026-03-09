@@ -1,5 +1,5 @@
 defmodule Prismatic.Mendel.HealthTest do
-  use Prismatic.DataCase, async: false
+  use Prismatic.DataCase, async: true
 
   alias Prismatic.Mendel.Health
 

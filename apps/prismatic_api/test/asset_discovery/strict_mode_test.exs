@@ -8,7 +8,7 @@ defmodule PrismaticApi.AssetDiscovery.StrictModeTest do
   - Single atomic transaction for discovery + assets
   """
 
-  use Prismatic.DataCase, async: false
+  use Prismatic.DataCase, async: true
 
   import Ecto.Query
 

@@ -18,7 +18,7 @@ defmodule PrismaticStorageMeilisearch.Integration.RealBackendTest do
   This is the gold standard for search adapter testing.
   """
 
-  use ExUnit.Case, async: false  # Real backends require sequential execution
+  use ExUnit.Case, async: true  # Real backends require sequential execution
 
   # Note: Contract tests (PrismaticStorageCore.ContractTest) are in a separate
   # test file (unit/meilisearch_adapter_test.exs) to avoid setup conflicts

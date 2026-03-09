@@ -10,7 +10,7 @@ defmodule Prismatic.VisitorIntelligence.BroadwayPropertyTest do
   - Performance characteristics under randomized workloads
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias Prismatic.VisitorIntelligence.Broadway.{

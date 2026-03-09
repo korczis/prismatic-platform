@@ -5,7 +5,7 @@ defmodule SparklineWeb.Controllers.Api.V1.AnalysisJwtImageBypassTest do
   These tests ensure that POST /api/v1/analyze_jwt with image_url and empty/placeholder content
   does NOT return guidance_provided/needs_more_context responses.
   """
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   alias Sparkline.{Accounts, Workspaces}
 

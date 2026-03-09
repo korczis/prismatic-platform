@@ -18,7 +18,7 @@ defmodule PrismaticApi.Types.TypeCacheComprehensiveTest do
   The :ets.info/2 call returns :undefined rather than raising.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias PrismaticApi.Types.TypeCache

@@ -1,5 +1,5 @@
 defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
-  use Prismatic.DataCase, async: false
+  use Prismatic.DataCase, async: true
 
   alias Prismatic.Agents.Validation.WorkflowEngine
   alias Prismatic.Blackboard

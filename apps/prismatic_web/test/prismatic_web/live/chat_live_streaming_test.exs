@@ -9,7 +9,7 @@ defmodule PrismaticWeb.ChatLiveStreamingTest do
   - Hook integration and event handling
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

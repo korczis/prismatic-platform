@@ -14,7 +14,7 @@ defmodule PrismaticWeb.Metrics.CollectorIntegrationTest do
       mix test test/prismatic_web/metrics/collector_integration_test.exs
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.Metrics.Collector
   alias PrismaticWeb.Metrics.HistoryManager

@@ -11,7 +11,7 @@ defmodule Prismatic.Autonomous.DevelopmentEngineTest do
   - Learning and pattern memory
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Autonomous.DevelopmentEngine
   alias Prismatic.Autonomous.DevelopmentEngine.RequirementParser

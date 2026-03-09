@@ -12,7 +12,7 @@ defmodule Prismatic.AutonomousCoordinatorIntegrationTest do
   - SEADF supervision tree integration
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.AutonomousCoordinator
 

@@ -22,7 +22,7 @@ defmodule PrismaticWeb.DD.CaseDetailUIVerificationTest do
   Validation criteria per section documented inline.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

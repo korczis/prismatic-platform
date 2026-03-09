@@ -1,5 +1,5 @@
 defmodule SparklineWeb.Plugs.JWTContractGuardProductionTest do
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
   alias SparklineWeb.Plugs.JWTContractGuard
 
   describe "production environment detection" do

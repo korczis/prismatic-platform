@@ -6,7 +6,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
   zero-downtime evolution system across diverse conditions and edge cases.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias PrismaticCore.ZeroDowntimeEvolution

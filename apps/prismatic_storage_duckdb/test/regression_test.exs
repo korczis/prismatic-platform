@@ -9,7 +9,7 @@ defmodule PrismaticStorageDuckdb.RegressionTest do
   4. Basic adapter functionality works
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticStorageDuckdb.Test.{RealBackends, StorageFactory}
 

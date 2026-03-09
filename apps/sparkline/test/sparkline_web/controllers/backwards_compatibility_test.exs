@@ -3,7 +3,7 @@ defmodule SparklineWeb.BackwardsCompatibilityTest do
   Tests to ensure image analysis integration maintains 100% backwards compatibility.
   Proves that existing text-only behavior is completely unchanged.
   """
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   import Mox
 

@@ -3,7 +3,7 @@ defmodule PrismaticWeb.Contexts.AgentSearchIndexTest do
   Test suite for AgentSearchIndex - ETS-backed agent search functionality.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   alias PrismaticWeb.Contexts.AgentRegistryCache
   alias PrismaticWeb.Contexts.AgentSearchIndex

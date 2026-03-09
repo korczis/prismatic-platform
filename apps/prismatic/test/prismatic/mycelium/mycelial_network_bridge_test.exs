@@ -9,7 +9,7 @@ defmodule Prismatic.Mycelium.MycelialNetworkBridgeTest do
   4. AIAD Bootstrap -> Full Integration
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Mycelium.MycelialNetworkBridge
   alias Prismatic.Mycelium.FrameSchemas

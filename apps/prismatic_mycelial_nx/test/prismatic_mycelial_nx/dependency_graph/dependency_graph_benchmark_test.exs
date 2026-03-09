@@ -5,7 +5,7 @@ defmodule PrismaticMycelialNx.DependencyGraph.BenchmarkTest do
   Overuje performance charakteristiky na ruznych velikostech grafu.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticMycelialNx.DependencyGraph.Benchmark
 

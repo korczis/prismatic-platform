@@ -1,5 +1,5 @@
 defmodule Prismatic.MCP.DiscoveryTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   doctest Prismatic.MCP.Discovery
   alias Prismatic.MCP.Discovery
 

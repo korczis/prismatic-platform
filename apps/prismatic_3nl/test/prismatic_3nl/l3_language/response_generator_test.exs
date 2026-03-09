@@ -1,5 +1,5 @@
 defmodule Prismatic3NL.L3Language.ResponseGeneratorTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic3NL.L3Language.ResponseGenerator
 

@@ -8,7 +8,7 @@ defmodule SparklineWeb.Api.V1.AnalyzeJwtGoldenContractAsyncTest do
 
   Validates exactly 9 Golden fields with proper structure and types for async flow.
   """
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   import Sparkline.AuthFixtures
   import Sparkline.WorkspaceFixtures

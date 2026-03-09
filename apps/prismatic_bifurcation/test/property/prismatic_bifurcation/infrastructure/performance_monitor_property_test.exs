@@ -14,7 +14,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
   NO StreamData.term() usage - all domain-specific generators as mandated.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias PrismaticBifurcation.Infrastructure.PerformanceMonitor

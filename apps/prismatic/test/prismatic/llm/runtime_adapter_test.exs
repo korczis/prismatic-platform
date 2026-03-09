@@ -13,7 +13,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
   - Telemetry emission
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use Prismatic.DataCase
 
   alias Prismatic.LLM.RuntimeAdapter

@@ -1,5 +1,5 @@
 defmodule IRPipeline.BlackboardAdapterTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias IRPipeline.BlackboardAdapter
   alias IR.{Case, Node, Edge}

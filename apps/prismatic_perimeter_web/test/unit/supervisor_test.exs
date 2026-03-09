@@ -3,7 +3,7 @@ defmodule PrismaticPerimeterWeb.SupervisorTest do
   Tests for the hierarchical supervision tree of Prismatic Perimeter.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticPerimeterWeb.Supervisor, as: MainSupervisor
   alias PrismaticPerimeterWeb.Core

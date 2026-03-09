@@ -13,7 +13,7 @@ defmodule PrismaticHawkeyeWeb.RouterInvariantsTest do
   Tests both public and protected route behavior.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use PrismaticHawkeyeWeb.ConnCase
 
   @moduletag :router_invariants

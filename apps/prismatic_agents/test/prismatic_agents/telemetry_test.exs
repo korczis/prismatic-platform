@@ -1,5 +1,5 @@
 defmodule PrismaticAgents.TelemetryTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticAgents.Telemetry
   alias PrismaticAgents.Telemetry.MetricsCollector

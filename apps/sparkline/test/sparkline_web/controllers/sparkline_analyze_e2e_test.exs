@@ -10,7 +10,7 @@ defmodule SparklineWeb.SparklineAnalyzeE2ETest do
   - Metadata structure
   """
 
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
   import Phoenix.ConnTest
 
   alias Sparkline.Test.Fixtures

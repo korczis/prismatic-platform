@@ -3,7 +3,7 @@ defmodule Prismatic.Chaos.Injectors.SemanticDeformTest do
   Tests for SemanticDeform chaos injector.
   Tests semantic assumption perturbations (timezones, locales, units).
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Chaos.Injectors.SemanticDeform
   alias Prismatic.Blackboard

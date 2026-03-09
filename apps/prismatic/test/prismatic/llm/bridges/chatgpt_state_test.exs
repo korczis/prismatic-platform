@@ -9,7 +9,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPTStateTest do
   - Metrics collection
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.LLM.Bridges.ChatGPTState
 

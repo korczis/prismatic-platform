@@ -10,7 +10,7 @@ defmodule PrismaticWeb.VisitorsDashboardE2ETest do
   - Cross-browser compatibility scenarios
   """
 
-  use PrismaticWeb.AcceptanceCase, async: false
+  use PrismaticWeb.AcceptanceCase, async: true
 
   import Wallaby.Browser
   import Wallaby.Query, except: [text: 1]

@@ -12,7 +12,7 @@ defmodule Prismatic.SessionContextIntegrationTest do
   7. Telemetry - Performance monitoring
   """
 
-  use Prismatic.DataCase, async: false
+  use Prismatic.DataCase, async: true
   alias Prismatic.SessionContext
 
   # ============================================================================

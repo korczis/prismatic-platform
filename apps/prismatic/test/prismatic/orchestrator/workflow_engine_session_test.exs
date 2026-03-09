@@ -12,7 +12,7 @@ defmodule Prismatic.Orchestrator.WorkflowEngineSessionTest do
   Total: 13 tests
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Orchestrator.WorkflowEngine
   alias Prismatic.Blackboard

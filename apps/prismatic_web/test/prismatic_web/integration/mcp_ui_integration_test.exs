@@ -7,7 +7,7 @@ defmodule PrismaticWeb.MCPUIIntegrationTest do
   to backend execution and back to UI updates.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

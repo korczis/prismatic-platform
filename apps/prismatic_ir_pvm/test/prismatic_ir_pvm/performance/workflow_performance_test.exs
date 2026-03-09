@@ -12,7 +12,7 @@ defmodule PrismaticIrPvm.Performance.WorkflowPerformanceTest do
   These tests measure actual performance and fail if targets are not met.
   """
 
-  use PrismaticIrPvm.DataCase, async: false
+  use PrismaticIrPvm.DataCase, async: true
 
   alias PrismaticIrPvm.{Workflows, WorkflowExecutor, Cache}
   alias PrismaticIrPvm.Stores.{CaseStore, ExecutionStore}

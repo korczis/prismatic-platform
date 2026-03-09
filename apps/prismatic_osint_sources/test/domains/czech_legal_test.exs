@@ -13,7 +13,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegalTest do
   NO STUBS - All tests use real data and real calls.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintSources.Domains.CzechLegal
 

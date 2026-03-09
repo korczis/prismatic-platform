@@ -13,7 +13,7 @@ defmodule PrismaticCer.VettingHopaxIntegrationTest do
   - Legal issues include court ruling
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticCer.Vetting
   alias PrismaticCer.Cache

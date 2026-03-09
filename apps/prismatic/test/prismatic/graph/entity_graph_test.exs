@@ -1,5 +1,5 @@
 defmodule Prismatic.Graph.EntityGraphTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   doctest Prismatic.Graph.EntityGraph
 
   alias Prismatic.Graph.EntityGraph

@@ -5,7 +5,7 @@ defmodule Prismatic.Mycelium.PatternStreamingPropagatorTest do
   Tests high-throughput pattern propagation through EventStreamingAdapter.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Mycelium.PatternStreamingPropagator
 
@@ -173,7 +173,7 @@ defmodule Prismatic.Mycelium.PatternStreamingPropagatorTest do
     end
 
     test "handles sync mode option", %{osint_raw_data: raw_data} do
-      result = PatternStreamingPropagator.propagate(raw_data, async: false)
+      result = PatternStreamingPropagator.propagate(raw_data, async: true)
 
       case result do
         {:ok, propagation_result} ->

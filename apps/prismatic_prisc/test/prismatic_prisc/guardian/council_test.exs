@@ -9,7 +9,7 @@ defmodule PrismaticPrisc.Guardian.CouncilTest do
   - Session management
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias PrismaticPrisc.Guardian.Council
   alias PrismaticPrisc.Audit.EventStore
   alias PrismaticPrisc.StateMachine

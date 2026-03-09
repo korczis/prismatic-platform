@@ -1,5 +1,5 @@
 defmodule Prismatic.PromptEngine.ResultStoreTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.PromptEngine.ResultStore
 

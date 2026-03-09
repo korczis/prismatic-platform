@@ -3,7 +3,7 @@ defmodule Prismatic.Autonomous.LearningMemoryServerTest do
   Tests for the Learning Memory Server.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Autonomous.LearningMemoryServer
 

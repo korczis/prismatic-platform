@@ -1,5 +1,5 @@
 defmodule PrismaticClaude.SessionContext.ReplayEngineTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticClaude.SessionContext.ReplayEngine
   alias PVM.{Program, Instruction}

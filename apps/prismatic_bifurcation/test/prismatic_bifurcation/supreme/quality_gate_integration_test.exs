@@ -6,7 +6,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationTest do
   override management, and quality enforcement scenarios.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticBifurcation.Supreme.QualityGateIntegration
   alias PrismaticBifurcation.Supreme.UnifiedEngine

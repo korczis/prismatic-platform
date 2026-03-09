@@ -12,7 +12,7 @@ defmodule PrismaticKernel.Core.DecisionEngineTest do
   - Telemetry integration
   - Error handling and edge cases
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticKernel.Core.DecisionEngine
   alias PrismaticKernel.Schemas.DiagnosticResult

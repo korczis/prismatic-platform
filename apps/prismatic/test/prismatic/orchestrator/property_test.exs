@@ -14,7 +14,7 @@ defmodule Prismatic.Orchestrator.PropertyTest do
   Framework: StreamData (built into Elixir)
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias Prismatic.Orchestrator

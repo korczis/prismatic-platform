@@ -1,6 +1,6 @@
 defmodule Prismatic.MCP.AuthTest do
   # Changed to false for RBAC state management
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   doctest Prismatic.MCP.Auth
 
   alias Prismatic.MCP.Auth

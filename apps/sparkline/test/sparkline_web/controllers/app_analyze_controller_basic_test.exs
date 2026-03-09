@@ -1,5 +1,5 @@
 defmodule SparklineWeb.AppAnalyzeControllerBasicTest do
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   describe "POST /app/analyze" do
     test "requires authentication", %{conn: conn} do

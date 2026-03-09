@@ -1,5 +1,5 @@
 defmodule PrismaticWeb.LLM.ChatSessionStreamingTest do
-  use PrismaticWeb.DataCase, async: false
+  use PrismaticWeb.DataCase, async: true
 
   alias PrismaticWeb.Accounts.User
   alias PrismaticWeb.LLM.ChatSession

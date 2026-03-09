@@ -3,7 +3,7 @@ defmodule SparklineWeb.Api.V1.SimpleParityTest do
   Simple test to verify async analysis works and has correct keys.
   """
 
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
   import Sparkline.CanonicalFixtures
   alias Sparkline.Analysis
 

@@ -18,7 +18,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationHelpersTest do
   Total: 19 tests
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

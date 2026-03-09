@@ -11,7 +11,7 @@ defmodule PVM.Scheduler.AdaptiveTest do
   - Integration with base scheduler
   """
 
-  use ExUnit.Case, async: false  # GenServer state requires sequential testing
+  use ExUnit.Case, async: true  # GenServer state requires sequential testing
 
   alias PVM.Scheduler.Adaptive
   alias PVM.{CostModel, Instruction}

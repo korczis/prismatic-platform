@@ -8,7 +8,7 @@ defmodule Prismatic.Evolution.InvariantEngineTest do
   - Telemetry emission
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Evolution.InvariantEngine
   alias Prismatic.Evolution.InvariantEngine.Validators
@@ -305,7 +305,7 @@ defmodule Prismatic.Evolution.EvolutionRateControllerTest do
   Tests for the EvolutionRateController.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Evolution.EvolutionRateController
 

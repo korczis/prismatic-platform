@@ -1,5 +1,5 @@
 defmodule Prismatic3NL.L2Learning.MemoryNetworkTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic3NL.L2Learning.MemoryNetwork
 

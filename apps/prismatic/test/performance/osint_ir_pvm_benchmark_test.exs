@@ -10,7 +10,7 @@ defmodule Prismatic.Performance.OsintIrPvmBenchmarkTest do
   Benchmarks complete integrated system performance.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.OSINT.SignalProcessor
 

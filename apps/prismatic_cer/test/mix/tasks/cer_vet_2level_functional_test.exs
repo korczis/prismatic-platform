@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Cer.Vet2LevelFunctionalTest do
 
   Target: 100% CLI coverage
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   import ExUnit.CaptureIO
 

@@ -151,7 +151,7 @@ defmodule Credo.Check.Regression.UnusedPipeTest do
           data
           |> validate(strict: true)
           |> transform(format: :json)
-          |> store(async: false)
+          |> store(async: true)
         end
       end
       """

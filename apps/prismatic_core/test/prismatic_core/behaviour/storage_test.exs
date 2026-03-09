@@ -1,5 +1,5 @@
 defmodule PrismaticCore.Behaviour.StorageTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticCore.Behaviour.Storage
   alias PrismaticCore.TestHelpers.MockStorageAdapter

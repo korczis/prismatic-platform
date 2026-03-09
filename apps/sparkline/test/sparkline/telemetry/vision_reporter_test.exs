@@ -7,7 +7,7 @@ defmodule Sparkline.Telemetry.VisionReporterTest do
   - handle_info(:report_metrics) crash-proofing
   - GenServer stability under all conditions
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Sparkline.Telemetry.VisionReporter
 

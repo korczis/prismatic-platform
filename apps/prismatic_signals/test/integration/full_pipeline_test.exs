@@ -6,7 +6,7 @@ defmodule PrismaticSignals.FullPipelineTest do
   weak signal detection, turbulence computation, and decision gating.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticSignals.{TestSignals, TestUtils, DecisionBridge}
 

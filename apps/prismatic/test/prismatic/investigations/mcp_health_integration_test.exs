@@ -1,5 +1,5 @@
 defmodule Prismatic.Investigations.MCPHealthIntegrationTest do
-  use Prismatic.DataCase, async: false
+  use Prismatic.DataCase, async: true
 
   alias Prismatic.Investigations
   alias Prismatic.Investigations.RunCoordinator

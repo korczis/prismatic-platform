@@ -21,7 +21,7 @@ defmodule PrismaticClaude.Integration.SessionContextIntegrationTest do
   - Concurrent operations
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticClaude.SessionContext.CompressionPipeline
   alias PrismaticClaude.SessionContext.Compressor

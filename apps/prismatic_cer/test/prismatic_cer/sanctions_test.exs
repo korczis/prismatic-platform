@@ -5,7 +5,7 @@ defmodule PrismaticCer.SanctionsTest do
   ARCHER SUPREME Enhancement: Sanctions screening integration for ICO vetting.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticCer.Sanctions
 

@@ -6,7 +6,7 @@ defmodule PrismaticNabla.Integration.FullPipelineTest do
   Axioms → Evidence → Hypothesis → TrinityGate → Confidence → Prohibitions
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticNabla.{Axioms, Evidence, Hypothesis, TrinityGate, Confidence}
   alias PrismaticNabla.{ProhibitionsEnforcer, FailureHandler, Refusal}

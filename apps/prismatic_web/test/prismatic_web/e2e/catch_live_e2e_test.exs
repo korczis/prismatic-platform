@@ -90,7 +90,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
   - Provider interaction events tracked
   """
 
-  use PrismaticWeb.FeatureCase, async: false
+  use PrismaticWeb.FeatureCase, async: true
 
   import Wallaby.Browser
   import Wallaby.Query, except: [text: 1]

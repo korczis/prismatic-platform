@@ -1,6 +1,6 @@
 defmodule PrismaticBlackboard.Query.ExecutorTest do
-  # async: false - Uses shared ETS tables (:blackboard_hot, :blackboard_warm, etc.)
-  use ExUnit.Case, async: false
+  # async: true - Uses shared ETS tables (:blackboard_hot, :blackboard_warm, etc.)
+  use ExUnit.Case, async: true
 
   alias PrismaticBlackboard.Query.{Builder, Optimizer, Executor}
 

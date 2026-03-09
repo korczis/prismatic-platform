@@ -6,7 +6,7 @@ defmodule PrismaticWeb.LLM.CLI.IntegrationTest do
   rather than just testing data structures.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   import ExUnit.CaptureIO
 

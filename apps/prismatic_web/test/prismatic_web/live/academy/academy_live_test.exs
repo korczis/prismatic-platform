@@ -11,7 +11,7 @@ defmodule PrismaticWeb.Academy.AcademyLiveTest do
   NM/ND Doctrine - 100% coverage, zero compromise.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

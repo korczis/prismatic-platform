@@ -29,7 +29,7 @@ defmodule PrismaticWeb.LLM.OllamaIntegrationTest do
   - `OLLAMA_AVAILABLE` - Set to "true" to run these tests
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.LLM.ProviderManager
 

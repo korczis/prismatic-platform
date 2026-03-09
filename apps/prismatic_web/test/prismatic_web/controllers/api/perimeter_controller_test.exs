@@ -12,7 +12,7 @@ defmodule PrismaticWeb.API.PerimeterControllerTest do
   Uses stub modules for PrismaticPerimeter backend to isolate controller logic.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   alias PrismaticWeb.Test.AuditExporterStub
   alias PrismaticWeb.Test.BreachDetectorStub

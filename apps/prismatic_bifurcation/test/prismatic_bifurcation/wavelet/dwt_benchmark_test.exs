@@ -11,7 +11,7 @@ defmodule PrismaticBifurcation.Wavelet.DWTBenchmarkTest do
   Produces HTML reports in test/benchmarks/wavelet/dwt_*.html
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticBifurcation.Wavelet.DWT
 

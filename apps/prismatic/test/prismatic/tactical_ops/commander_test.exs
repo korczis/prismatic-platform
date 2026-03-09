@@ -6,7 +6,7 @@ defmodule Prismatic.TacticalOps.CommanderTest do
   telemetry collection, and error handling.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   doctest Prismatic.TacticalOps.Commander
 
   alias Prismatic.TacticalOps.Commander

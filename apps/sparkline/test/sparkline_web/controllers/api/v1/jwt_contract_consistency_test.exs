@@ -12,7 +12,7 @@ defmodule SparklineWeb.Api.V1.JWTContractConsistencyTest do
   Includes golden response test for complete JSON contract verification.
   """
 
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   import Sparkline.Factory
   alias Sparkline.Auth

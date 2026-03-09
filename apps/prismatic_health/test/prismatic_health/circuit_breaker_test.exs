@@ -1,5 +1,5 @@
 defmodule PrismaticHealth.CircuitBreakerTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticHealth.CircuitBreaker
 

@@ -8,7 +8,7 @@ defmodule Prismatic.Evolution.HotQuantumEvolutionTest do
   - Integration with safety theorems
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Evolution.HotQuantumEvolution
   alias Prismatic.Quantum.{QuantumRollback, SuperpositionTesting}

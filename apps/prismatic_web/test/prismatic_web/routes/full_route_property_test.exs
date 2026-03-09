@@ -46,7 +46,7 @@ defmodule PrismaticWeb.Routes.FullRoutePropertyTest do
   - E2E Flow Tests: 50+
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
   use PrismaticWeb.ConnCase
 

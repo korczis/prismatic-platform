@@ -16,7 +16,7 @@ defmodule Prismatic.Orchestrator.Contract.SupervisorContractTest do
   Coverage: Supervisor API contract (100%)
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Orchestrator.Supervisor
 

@@ -6,7 +6,7 @@ defmodule PrismaticCompliance.E2ETest do
   workflow from investigation data to compliance findings.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   import Mox
 

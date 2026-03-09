@@ -15,7 +15,7 @@ defmodule PrismaticWeb.Metrics.PropertyBasedTest do
       mix test test/prismatic_web/metrics/property_based_test.exs --include property
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias PrismaticWeb.Metrics.HistoryManager

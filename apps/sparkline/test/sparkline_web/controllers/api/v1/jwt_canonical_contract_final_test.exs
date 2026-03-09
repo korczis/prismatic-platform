@@ -1,5 +1,5 @@
 defmodule SparklineWeb.Controllers.API.V1.JWTCanonicalContractFinalTest do
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   alias Sparkline.Auth
   alias Sparkline.Workspace

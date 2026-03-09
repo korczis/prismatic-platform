@@ -5,7 +5,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationDoctestTest do
   Runs all doctest examples to ensure API documentation stays accurate.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   doctest PrismaticBifurcation.Supreme.QualityGateIntegration
 end

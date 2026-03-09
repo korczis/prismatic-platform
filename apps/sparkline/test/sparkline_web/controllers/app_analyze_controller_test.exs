@@ -1,5 +1,5 @@
 defmodule SparklineWeb.AppAnalyzeControllerTest do
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   import Mox
   import Sparkline.TestHelpers

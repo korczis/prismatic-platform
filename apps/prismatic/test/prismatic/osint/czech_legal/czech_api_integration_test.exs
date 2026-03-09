@@ -14,7 +14,7 @@ defmodule Prismatic.OSINT.CzechLegal.CzechAPIIntegrationTest do
   5. Error Handling - Test error scenarios
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.OSINT.CzechLegal.Clients.ISIR
   alias Prismatic.OSINT.CzechLegal.Clients.CourtCases

@@ -23,7 +23,7 @@ defmodule Prismatic.Investigations.RunCoordinatorMCPTimeoutTest do
   - Non-async due to circuit breaker state
   """
 
-  use Prismatic.E2ECase, async: false
+  use Prismatic.E2ECase, async: true
 
   import Prismatic.MCPTestHelpers
 

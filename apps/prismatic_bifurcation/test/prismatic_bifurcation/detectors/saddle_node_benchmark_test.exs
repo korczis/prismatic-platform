@@ -6,7 +6,7 @@ defmodule PrismaticBifurcation.Detectors.SaddleNodeBenchmarkTest do
   detection parameters, and signal characteristics to establish performance baselines
   for saddle-node bifurcation detection operations.
   """
-  use ExUnit.Case, async: false  # Benchmarks should not run concurrently
+  use ExUnit.Case, async: true  # Benchmarks should not run concurrently
 
   alias PrismaticBifurcation.Detectors.SaddleNode
 

@@ -1,5 +1,5 @@
 defmodule Prismatic.Cache.RedisTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   doctest Prismatic.Cache.Redis
 
   alias Prismatic.Cache.Redis

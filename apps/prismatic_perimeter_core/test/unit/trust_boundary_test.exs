@@ -6,7 +6,7 @@ defmodule PrismaticPerimeterCore.TrustBoundaryTest do
   and trust level enforcement following NMND doctrine.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticPerimeterCore.{TrustBoundary, AuditTrail, Telemetry}
 

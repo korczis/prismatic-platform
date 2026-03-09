@@ -25,7 +25,7 @@ defmodule PrismaticWeb.E2E.SwaggerUITest do
   - Database seeded with test data
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use Wallaby.Feature
 
   import Wallaby.Query

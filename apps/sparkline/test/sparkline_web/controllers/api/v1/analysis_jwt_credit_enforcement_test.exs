@@ -1,5 +1,5 @@
 defmodule SparklineWeb.Api.V1.AnalysisJwtCreditEnforcementTest do
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   alias Sparkline.{Auth, Workspace}
   alias Sparkline.Billing.LedgerIntegration

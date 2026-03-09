@@ -6,7 +6,7 @@ defmodule PrismaticClaude.SymbiosisTest do
   relationships between components as a biological ecosystem.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   doctest PrismaticClaude.Symbiosis
 
   alias PrismaticClaude.Symbiosis

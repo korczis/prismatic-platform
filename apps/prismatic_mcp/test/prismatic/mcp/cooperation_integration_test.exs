@@ -53,7 +53,7 @@ defmodule Prismatic.MCP.CooperationIntegrationTest do
   - In-memory data storage
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias Prismatic.MCP.{Server, Cache, Blackboard, Context}

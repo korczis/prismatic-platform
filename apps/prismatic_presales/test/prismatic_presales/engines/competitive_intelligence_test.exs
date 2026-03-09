@@ -14,7 +14,7 @@ defmodule PrismaticPresales.CompetitiveIntelligenceTest do
   - Risk assessment
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   doctest PrismaticPresales.CompetitiveIntelligence
 
   alias PrismaticPresales.CompetitiveIntelligence

@@ -5,7 +5,7 @@ defmodule PrismaticApi.ExtraMile2.RealtimeTest do
   Tests subscription management and event broadcasting.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticApi.Realtime.SubscriptionManager
 

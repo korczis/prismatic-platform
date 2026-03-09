@@ -17,7 +17,7 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCacheBenchmarkTest do
   | Compress (1KB) | <100us | <500us |
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticMycelialNx.Cache.ComputationalCache
   alias PrismaticMycelialNx.Cache.ComputationalCache.{Compressor, Stats}

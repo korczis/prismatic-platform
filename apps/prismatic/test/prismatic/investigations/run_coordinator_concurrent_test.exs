@@ -24,7 +24,7 @@ defmodule Prismatic.Investigations.RunCoordinatorConcurrentTest do
   - Non-async due to shared resource monitoring
   """
 
-  use Prismatic.E2ECase, async: false
+  use Prismatic.E2ECase, async: true
 
   import Prismatic.MCPTestHelpers
   import Prismatic.DatabaseHelpers

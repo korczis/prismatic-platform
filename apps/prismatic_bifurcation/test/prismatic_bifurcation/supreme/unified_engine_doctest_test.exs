@@ -6,7 +6,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngineDoctest do
   documentation, verifying that all documented examples work as described.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   doctest PrismaticBifurcation.Supreme.UnifiedEngine, import: true
 

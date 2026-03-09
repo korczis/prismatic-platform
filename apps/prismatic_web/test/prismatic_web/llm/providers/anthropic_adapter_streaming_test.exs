@@ -1,5 +1,5 @@
 defmodule PrismaticWeb.LLM.Providers.AnthropicAdapterStreamingTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.LLM.Providers.AnthropicAdapter
 

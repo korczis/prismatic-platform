@@ -1,5 +1,5 @@
 defmodule PrismaticTrinityNexus.AgentOrchestratorTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticTrinityNexus.AgentOrchestrator
 

@@ -12,7 +12,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegalBenchmarkTest do
   - Memory usage under load
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintSources.Domains.CzechLegal
 

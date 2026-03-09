@@ -14,7 +14,7 @@ defmodule Prismatic.SafetyTheoremsTest do
   5. Human Override Preservation (AXIOM)
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias Prismatic.SafetyTheorems.{

@@ -6,7 +6,7 @@ defmodule Prismatic3NLTest do
   to response generation.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic3NL
   alias Prismatic3NL.L3Language.{NLPEngine, ContextManager, IntentClassifier, ResponseGenerator}

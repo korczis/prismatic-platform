@@ -9,7 +9,7 @@ defmodule SparklineWeb.ViralScoreRegressionTest do
   4. Backward compatibility with existing API contracts
   """
 
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   alias Sparkline.Analysis
   alias Sparkline.Analysis.ResponseFormatter

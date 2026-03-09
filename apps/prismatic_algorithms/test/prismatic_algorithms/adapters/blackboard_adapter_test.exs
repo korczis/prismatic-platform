@@ -1,5 +1,5 @@
 defmodule PrismaticAlgorithms.Adapters.BlackboardAdapterTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticAlgorithms.Adapters.BlackboardAdapter
 

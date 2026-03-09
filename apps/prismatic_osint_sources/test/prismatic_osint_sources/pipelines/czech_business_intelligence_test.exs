@@ -12,7 +12,7 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligenceTest do
   - Cache behavior
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintSources.Pipelines.CzechBusinessIntelligence
 

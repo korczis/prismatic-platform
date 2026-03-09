@@ -1,5 +1,5 @@
 defmodule PrismaticClaude.StorageTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   doctest PrismaticClaude.Storage
 
   alias PrismaticClaude.Storage

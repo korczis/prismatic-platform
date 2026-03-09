@@ -6,7 +6,7 @@ defmodule PrismaticPerimeterCore.EvidenceManagerTest do
   chain integrity, and security guarantees following NMND doctrine.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticPerimeterCore.{EvidenceManager, AuditTrail, Telemetry}
 

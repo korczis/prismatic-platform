@@ -11,7 +11,7 @@ defmodule PrismaticMonteCarlo.MycelialTest do
   - Network status and health
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticMonteCarlo.Mycelial
 

@@ -1,5 +1,5 @@
 defmodule Prismatic.VisitorIntelligence.Enrichment.IpinfoClientTest do
-  use Prismatic.DataCase, async: false
+  use Prismatic.DataCase, async: true
 
   alias Prismatic.VisitorIntelligence.Enrichment.IpinfoClient
   alias Prismatic.VisitorIntelligence.Schemas.IpEnrichment

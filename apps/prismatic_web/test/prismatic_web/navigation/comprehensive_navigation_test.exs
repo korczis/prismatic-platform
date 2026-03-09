@@ -48,7 +48,7 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
   - No 404 errors or broken navigation paths
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
   use PropCheck
 
   import Phoenix.LiveViewTest

@@ -13,7 +13,7 @@ defmodule PrismaticBifurcation.Supreme.MCPServicesBenchmarkTest do
   NO MERCY, NO DOUBTS - PHASE 6 FINALE
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticBifurcation.Supreme.MCPServices
   alias PrismaticBifurcation.Supreme.UnifiedEngine

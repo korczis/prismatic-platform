@@ -9,7 +9,7 @@ defmodule PrismaticAcademy.AIContentGeneratorTest do
   named ETS table (:prismatic_academy_content_cache) that is shared state.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticAcademy.AIContentGenerator
   alias PrismaticAcademy.AIContentGenerator.ContentCache
@@ -513,7 +513,7 @@ defmodule PrismaticAcademy.AIContentGenerator.ContentCacheTest do
   These tests are NOT async because they share the named ETS table and GenServer.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticAcademy.AIContentGenerator.ContentCache
 

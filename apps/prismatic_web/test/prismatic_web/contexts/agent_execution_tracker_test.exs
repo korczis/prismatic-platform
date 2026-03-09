@@ -11,7 +11,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionTrackerTest do
   - Uniqueness of execution IDs across calls
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.Contexts.AgentExecutionTracker
 

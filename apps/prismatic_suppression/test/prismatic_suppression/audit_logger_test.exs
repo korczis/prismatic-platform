@@ -1,10 +1,10 @@
 defmodule PrismaticSuppression.AuditLoggerTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticSuppression.AuditLogger
 
   # This module tests the GenServer-based AuditLogger.
-  # Since it uses a named ETS table and named GenServer, we run async: false.
+  # Since it uses a named ETS table and named GenServer, we run async: true.
 
   setup do
     # Ensure the GenServer is running (start if needed)

@@ -14,7 +14,7 @@ defmodule PrismaticCompliance.CrossModuleIntegrationTest do
   - Concurrent operations safety
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   require Logger
 
   alias PrismaticCompliance.{IncidentContext, RiskContext, ComplianceContext}

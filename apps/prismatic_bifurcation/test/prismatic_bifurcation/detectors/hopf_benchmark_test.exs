@@ -6,7 +6,7 @@ defmodule PrismaticBifurcation.Detectors.HopfBenchmarkTest do
   lengths, detector configurations, and mathematical complexity to
   establish baselines for Hopf bifurcation detection.
   """
-  use ExUnit.Case, async: false  # Benchmarks should not run concurrently
+  use ExUnit.Case, async: true  # Benchmarks should not run concurrently
 
   alias PrismaticBifurcation.Detectors.Hopf
 

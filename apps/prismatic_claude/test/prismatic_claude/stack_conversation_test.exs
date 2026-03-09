@@ -21,7 +21,7 @@ defmodule PrismaticClaude.StackConversationTest do
   - Reconstruction Limits
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticClaude.StackConversation
 

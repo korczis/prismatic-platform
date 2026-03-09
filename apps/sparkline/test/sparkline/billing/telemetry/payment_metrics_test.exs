@@ -10,7 +10,7 @@ defmodule Sparkline.Billing.Telemetry.PaymentMetricsTest do
   Fix: Use anonymous function that captures GenServer pid during init/1.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Sparkline.Billing.Telemetry.PaymentMetrics
 

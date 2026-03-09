@@ -3,7 +3,7 @@ defmodule SparklineWeb.ImageLimitsTest do
   Tests for image size, dimension, and resource limits.
   Ensures proper enforcement of all image constraints.
   """
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   import Mox
   alias Sparkline.Image.Ingestor

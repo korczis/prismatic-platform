@@ -12,7 +12,7 @@ defmodule Prismatic.Mycelium.MyceliumE2EWorkflowTest do
   Phase 3: Evolution Cycle - E2E Workflow Testing
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Mycelium.Commander
   alias Prismatic.Mycelium.Coordinator

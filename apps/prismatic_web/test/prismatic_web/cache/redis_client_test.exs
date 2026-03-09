@@ -22,7 +22,7 @@ defmodule PrismaticWeb.Cache.RedisClientTest do
   - ✅ Telemetry events
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.Cache.RedisClient
 

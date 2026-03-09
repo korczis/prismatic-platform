@@ -9,7 +9,7 @@ defmodule Prismatic.Integration.Mycelium.NetworkHealingTest do
   - Recovery monitoring
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Mycelium.Commander
   alias Prismatic.AIAD.MycelialBridge

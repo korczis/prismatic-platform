@@ -6,7 +6,7 @@ defmodule PrismaticWeb.API.CerControllerUploadTest do
   The CER report system uses in-memory structs (PrismaticCer.Report) and ETS caching,
   not Ecto schemas with database persistence.
   """
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   @valid_api_key "test-upload-api-key-12345"
   @upload_endpoint "/api/cer/reports/upload"

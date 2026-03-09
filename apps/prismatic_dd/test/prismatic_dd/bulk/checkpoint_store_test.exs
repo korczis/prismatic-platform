@@ -1,5 +1,5 @@
 defmodule PrismaticDd.Bulk.CheckpointStoreTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticDd.Bulk.CheckpointStore
 

@@ -4,7 +4,7 @@ defmodule PrismaticApi.AI.ChangelogGeneratorTest do
   NO MERCY, NO DOUBTS - 100% coverage mandate.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticApi.AI.ChangelogGenerator
   alias PrismaticApi.Discovery.Registry

@@ -11,7 +11,7 @@ defmodule Prismatic.Prompts.DurableQueueE2ETest do
   - Telemetry and metrics
   """
 
-  use Prismatic.DataCase, async: false
+  use Prismatic.DataCase, async: true
 
   alias Prismatic.Prompts.PromptQueue
   alias Prismatic.Prompts.QueueItem

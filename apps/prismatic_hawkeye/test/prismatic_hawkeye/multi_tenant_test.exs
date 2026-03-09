@@ -11,7 +11,7 @@ defmodule PrismaticHawkeye.MultiTenantTest do
   * GDPR compliance workflows
   """
 
-  use PrismaticHawkeye.DataCase, async: false
+  use PrismaticHawkeye.DataCase, async: true
 
   alias PrismaticHawkeye.MultiTenant
   alias PrismaticHawkeye.MultiTenant.{Tenant, Context, SchemaManager}

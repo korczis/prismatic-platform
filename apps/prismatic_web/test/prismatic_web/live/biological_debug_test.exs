@@ -3,7 +3,7 @@ defmodule PrismaticWeb.BiologicalDebugTest do
   Debug test to verify biological systems are available during test execution.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   test "biological systems GenServers are available" do
     IO.puts("

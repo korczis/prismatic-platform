@@ -9,7 +9,7 @@ defmodule Prismatic.Integration.Mycelium.EvolutionCycleTest do
   - Multi-generation evolution
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Mycelium.Commander
 

@@ -4,7 +4,7 @@ defmodule SparklineWeb.Integration.ApiIntegrationTest do
   Tests end-to-end flows with real database interactions.
   """
 
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
   import Sparkline.Factory
 
   alias Sparkline.{Repo, Auth, Analysis, Billing}

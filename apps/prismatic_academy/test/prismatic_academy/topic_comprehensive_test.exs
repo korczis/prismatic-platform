@@ -7,7 +7,7 @@ defmodule PrismaticAcademy.TopicComprehensiveTest do
   """
 
   # Compile-time tests need sequential execution
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias PrismaticAcademy.Topic

@@ -11,7 +11,7 @@ defmodule PrismaticCer.Integration.E2EFlowTest do
   Authority: ARCHER SUPREME
   Target: Production-ready verification
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticCer.{Screening, Vetting}
 

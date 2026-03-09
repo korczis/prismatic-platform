@@ -16,7 +16,7 @@ defmodule Prismatic.Orchestrator.Contract.SequencerContractTest do
   Coverage: Sequencer API contract (100%)
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Orchestrator.Sequencer
 

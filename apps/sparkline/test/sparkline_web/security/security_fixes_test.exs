@@ -1,5 +1,5 @@
 defmodule SparklineWeb.Security.SecurityFixesTest do
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   alias Sparkline.Billing.Providers.Dodo.WebhookVerification
   alias Sparkline.Billing.Providers.DodoClient

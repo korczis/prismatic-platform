@@ -1,5 +1,5 @@
 defmodule LLM.LocalClientTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias LLM.LocalClient
 

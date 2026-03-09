@@ -13,7 +13,7 @@ defmodule PrismaticVisitorIntelligence.Integration.CoreEngineIntegrationTest do
   Ensures determinism, backwards compatibility, and performance standards.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   import ExUnit.CaptureLog
   alias PrismaticVisitorIntelligence.Core.{
     DistributionSimulator,

@@ -1,5 +1,5 @@
 defmodule PrismaticCore.Utils.ConfigTest do
-  use ExUnit.Case, async: false  # async: false due to Application config modification
+  use ExUnit.Case, async: true  # async: true due to Application config modification
   doctest PrismaticCore.Utils.Config
 
   alias PrismaticCore.Utils.Config

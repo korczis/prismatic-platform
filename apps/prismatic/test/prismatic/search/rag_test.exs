@@ -1,5 +1,5 @@
 defmodule Prismatic.Search.RAGTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Search.RAG
 

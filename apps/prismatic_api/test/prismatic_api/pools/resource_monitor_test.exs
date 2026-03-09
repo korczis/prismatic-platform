@@ -1,5 +1,5 @@
 defmodule PrismaticApi.Pools.ResourceMonitorTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticApi.Pools.ResourceMonitor
 

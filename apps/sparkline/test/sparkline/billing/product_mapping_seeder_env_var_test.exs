@@ -1,5 +1,5 @@
 defmodule Sparkline.Billing.ProductMappingSeederEnvVarTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Sparkline.Billing.ProductMappingSeeder
   alias Sparkline.Billing.ProviderProductMapping

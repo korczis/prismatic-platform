@@ -1,5 +1,5 @@
 defmodule AppIde.Tunnel.AuthTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias AppIde.Tunnel.Auth
 

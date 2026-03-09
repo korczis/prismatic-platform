@@ -1,5 +1,5 @@
 defmodule Prismatic.LLM.RouterV2Test do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use PropCheck
 
   alias Prismatic.LLM.RouterV2

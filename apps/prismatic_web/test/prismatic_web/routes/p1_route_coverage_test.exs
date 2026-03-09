@@ -12,7 +12,7 @@ defmodule PrismaticWeb.Routes.P1RouteCoverageTest do
   while still verifying route existence.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   @moduletag :route_test
   @moduletag :p1_coverage

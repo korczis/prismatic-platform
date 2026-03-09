@@ -1,5 +1,5 @@
 defmodule PrismaticClaude.SessionContext.KnowledgeGraphTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticClaude.SessionContext.KnowledgeGraph
 

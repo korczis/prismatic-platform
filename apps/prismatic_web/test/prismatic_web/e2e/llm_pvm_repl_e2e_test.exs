@@ -8,7 +8,7 @@ defmodule PrismaticWeb.E2E.LlmPvmReplTest do
   Run with: mix test --only e2e
   """
 
-  use PrismaticWeb.FeatureCase, async: false
+  use PrismaticWeb.FeatureCase, async: true
 
   import Ecto.Query
   import Wallaby.Browser

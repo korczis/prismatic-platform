@@ -7,8 +7,8 @@ defmodule PrismaticWeb.API.CerReportsE2ETest do
 
   MYCELIAL PATTERN: Uses centralized test fixtures from PrismaticCer.Test.Fixtures
   """
-  # async: false due to file system operations
-  use PrismaticWeb.ConnCase, async: false
+  # async: true due to file system operations
+  use PrismaticWeb.ConnCase, async: true
   # MYCELIAL: Centralized test data
   use PrismaticCer.Test.Fixtures
 

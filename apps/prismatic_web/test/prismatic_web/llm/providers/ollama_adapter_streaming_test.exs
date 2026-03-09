@@ -1,5 +1,5 @@
 defmodule PrismaticWeb.LLM.Providers.OllamaAdapterStreamingTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.LLM.Providers.OllamaAdapter
 

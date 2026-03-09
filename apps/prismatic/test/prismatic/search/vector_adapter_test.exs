@@ -1,5 +1,5 @@
 defmodule Prismatic.Search.VectorAdapterTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Search.VectorAdapter
   alias Prismatic.Storage.Meilisearch.Adapter, as: MeiliAdapter

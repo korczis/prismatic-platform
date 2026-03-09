@@ -4,7 +4,7 @@ defmodule Sparkline.Billing.DodoProductionIntegrationTest do
   Tests the complete payment flow from checkout to credit application.
   """
 
-  use Sparkline.DataCase, async: false
+  use Sparkline.DataCase, async: true
   import ExUnit.CaptureLog
 
   alias Sparkline.Billing.PaymentIntent

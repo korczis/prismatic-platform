@@ -5,7 +5,7 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpSchedulerTest do
   PLAT-3032: Automated follow-up scheduling implementation.
   """
 
-  use PrismaticWeb.DataCase, async: false
+  use PrismaticWeb.DataCase, async: true
 
   import Ecto.Query
 

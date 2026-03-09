@@ -1,5 +1,5 @@
 defmodule PrismaticTrinityNexus.IntegrationTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticTrinityNexus.{Investigation, OSINTEngine, AIPipeline, AgentOrchestrator}
 

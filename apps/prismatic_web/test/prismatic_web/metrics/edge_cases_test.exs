@@ -16,7 +16,7 @@ defmodule PrismaticWeb.Metrics.EdgeCasesTest do
       mix test test/prismatic_web/metrics/edge_cases_test.exs
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.Metrics.Collector
   alias PrismaticWeb.Metrics.HistoryManager

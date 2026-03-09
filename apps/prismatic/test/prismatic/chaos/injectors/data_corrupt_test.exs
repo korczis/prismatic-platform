@@ -5,7 +5,7 @@ defmodule Prismatic.Chaos.Injectors.DataCorruptTest do
   Tests Blackboard frame mutations with snapshot/rollback capabilities,
   various corruption strategies, and data integrity verification.
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Chaos.Injectors.DataCorrupt
   alias Prismatic.Blackboard

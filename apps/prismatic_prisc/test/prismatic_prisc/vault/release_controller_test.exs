@@ -9,7 +9,7 @@ defmodule PrismaticPrisc.Vault.ReleaseControllerTest do
   - Dry run mode
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias PrismaticPrisc.Vault.{ReleaseController, SecretStorage}
   alias PrismaticPrisc.Audit.EventStore
 

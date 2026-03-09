@@ -6,7 +6,7 @@ defmodule PrismaticClaude.NutrientFlowTest do
   the mycelial network from entry to completion.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticClaude.NutrientFlow
 

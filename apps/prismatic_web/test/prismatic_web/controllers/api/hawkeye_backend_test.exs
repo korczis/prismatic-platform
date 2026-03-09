@@ -6,7 +6,7 @@ defmodule PrismaticWeb.Api.HawkeyeBackendTest do
   Issue #1199: Backend-only test suite for core flows
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Ecto.Query
   import Mox

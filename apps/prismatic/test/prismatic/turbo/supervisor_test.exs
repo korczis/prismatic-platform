@@ -10,7 +10,7 @@ defmodule Prismatic.Turbo.SupervisorTest do
   - Fault tolerance
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Turbo.Supervisor, as: TurboSupervisor
   alias Prismatic.Turbo.Engine

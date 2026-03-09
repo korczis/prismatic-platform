@@ -15,7 +15,7 @@ defmodule PrismaticOsintNetwork.Discovery.FullCoverageBenchmarksTest do
   - HardcoreScanner: 6 public functions (100%)
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintNetwork.Discovery.{Masscan, Nmap, HardcoreScanner}
 

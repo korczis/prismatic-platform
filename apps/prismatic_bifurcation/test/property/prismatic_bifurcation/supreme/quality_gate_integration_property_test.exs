@@ -6,7 +6,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   comprehensive input spaces with sophisticated generators.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias PrismaticBifurcation.Supreme.QualityGateIntegration

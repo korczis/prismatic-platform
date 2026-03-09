@@ -15,7 +15,7 @@ defmodule PrismaticApi.Security.OAuth2ProviderComprehensiveTest do
   - GenServer callback coverage
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticApi.Security.OAuth2Provider
   alias PrismaticApi.Security.JWTManager

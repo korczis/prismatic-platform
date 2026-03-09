@@ -11,7 +11,7 @@ defmodule AIAD.MCPHordeBlackboard.DistributedCoordinatorTest do
   - Horde cluster integration
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias AIAD.MCPHordeBlackboard.DistributedCoordinator
 

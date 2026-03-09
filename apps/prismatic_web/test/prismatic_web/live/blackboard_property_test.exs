@@ -6,7 +6,7 @@ defmodule PrismaticWeb.BlackboardPropertyTest do
   under various conditions.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
   use ExUnitProperties
 
   import Phoenix.LiveViewTest

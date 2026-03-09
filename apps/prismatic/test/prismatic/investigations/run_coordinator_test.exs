@@ -38,7 +38,7 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
      - Closes after successful operation
   """
 
-  use Prismatic.DataCase, async: false
+  use Prismatic.DataCase, async: true
   import Prismatic.InvestigationsFixtures
 
   alias Prismatic.Investigations

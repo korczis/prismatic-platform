@@ -1,5 +1,5 @@
 defmodule PrismaticApi.Monitoring.PerformanceTrackerTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticApi.Monitoring.PerformanceTracker
 

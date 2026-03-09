@@ -1,5 +1,5 @@
 defmodule PrismaticIrPvm.WorkflowExecutorTest do
-  use PrismaticIrPvm.DataCase, async: false
+  use PrismaticIrPvm.DataCase, async: true
 
   alias PrismaticIrPvm.WorkflowExecutor
   alias PrismaticIrPvm.Stores.{CaseStore, ProgramStore, ExecutionStore}

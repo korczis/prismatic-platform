@@ -30,7 +30,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
   - Real file system access
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticCrawler.HttpClient
   alias PrismaticCrawler.InfodeskaJusticeCrawler

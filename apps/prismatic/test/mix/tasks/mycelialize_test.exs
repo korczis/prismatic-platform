@@ -9,7 +9,7 @@ defmodule Mix.Tasks.MycelializeTest do
   - Error handling
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   import ExUnit.CaptureIO
 

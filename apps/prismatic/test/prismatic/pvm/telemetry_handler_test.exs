@@ -3,7 +3,7 @@ defmodule Prismatic.PVM.TelemetryHandlerTest do
   Tests for PVM telemetry event handlers.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.PVM.TelemetryHandler
 

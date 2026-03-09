@@ -6,7 +6,7 @@ defmodule PrismaticIrPvm.MyceliumPropertyTest do
   and domain behaviors of the MyceliumIntegration module.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   import StreamData

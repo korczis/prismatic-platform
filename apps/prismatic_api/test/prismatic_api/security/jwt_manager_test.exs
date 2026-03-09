@@ -3,7 +3,7 @@ defmodule PrismaticApi.Security.JWTManagerTest do
   Tests for JWT token management.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticApi.Security.JWTManager
 

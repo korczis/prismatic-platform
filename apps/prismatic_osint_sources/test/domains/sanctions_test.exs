@@ -1,5 +1,5 @@
 defmodule PrismaticOsintSources.Domains.SanctionsTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintSources.Domains.Sanctions
 

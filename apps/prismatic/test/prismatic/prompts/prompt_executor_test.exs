@@ -1,5 +1,5 @@
 defmodule Prismatic.Prompts.PromptExecutorTest do
-  use Prismatic.DataCase, async: false
+  use Prismatic.DataCase, async: true
 
   alias Prismatic.Prompts.{PromptExecutor, PromptRun, PromptQueue}
   alias Prismatic.Repo

@@ -1,5 +1,5 @@
 defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use PropCheck
 
   # Exclude property tests from standard runs - they timeout

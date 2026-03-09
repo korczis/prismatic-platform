@@ -7,7 +7,7 @@ defmodule Prismatic.Agents.MemoryTest do
   storing agent experiences, learnings, and contextual memory across sessions.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias Prismatic.Agents.Memory
 
   @agent_id "test_agent_001"

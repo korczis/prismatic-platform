@@ -9,7 +9,7 @@ defmodule Prismatic.OSINT.CzechLegal.CzechLegalPropertyTest do
   - Error handling
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use PropCheck
 
   alias Prismatic.OSINT.CzechLegal.BlackboardPublisher

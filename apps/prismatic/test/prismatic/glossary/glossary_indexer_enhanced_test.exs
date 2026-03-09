@@ -3,7 +3,7 @@ defmodule Prismatic.Glossary.GlossaryIndexerEnhancedTest do
   Tests for the enhanced GlossaryIndexer with performance monitoring and production features.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias Prismatic.Glossary.GlossaryIndexer
 
   @moduletag :integration

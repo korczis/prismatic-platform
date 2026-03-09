@@ -14,7 +14,7 @@ defmodule Prismatic.Safety.QualityFloorGuardianTest do
   100% coverage target with Benchee performance tests.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   import ExUnit.CaptureLog
 
   alias Prismatic.Safety.QualityFloorGuardian

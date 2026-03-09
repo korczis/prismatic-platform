@@ -1,5 +1,5 @@
 defmodule Sparkline.Billing.Providers.DodoTest do
-  use Sparkline.DataCase, async: false
+  use Sparkline.DataCase, async: true
 
   alias Sparkline.Billing.Providers.Dodo
   alias Sparkline.{WorkspaceFixtures, AuthFixtures}

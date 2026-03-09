@@ -5,7 +5,7 @@ defmodule Prismatic.OrchestratorDAGBenchmarkTest do
   Demonstrates speedup achieved through parallel job execution.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Orchestrator.{DAGScheduler, Job, Session}
 

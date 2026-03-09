@@ -6,7 +6,7 @@ defmodule Prismatic.Evolution.EvolutionCoordinatorTest do
   and automatic failover capabilities.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Evolution.{EvolutionCoordinator, HotQuantumEvolution}
   alias Prismatic.Quantum.{QuantumRollback, SuperpositionTesting}

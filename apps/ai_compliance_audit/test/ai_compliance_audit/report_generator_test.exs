@@ -1,5 +1,5 @@
 defmodule AiComplianceAudit.ReportGeneratorTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias AiComplianceAudit.ReportGenerator
 

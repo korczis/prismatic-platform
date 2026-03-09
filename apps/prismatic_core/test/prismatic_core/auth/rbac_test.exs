@@ -1,5 +1,5 @@
 defmodule PrismaticCore.Auth.RBACTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   # Doctests removed - RBAC examples require GenServer and feature flags configuration
 
   alias PrismaticCore.Auth.RBAC

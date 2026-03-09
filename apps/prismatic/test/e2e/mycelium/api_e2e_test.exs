@@ -9,7 +9,7 @@ defmodule Prismatic.E2E.Mycelium.ApiTest do
   - Rate limiting patterns
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Mycelium.Commander
   alias Prismatic.Mycelium.Propagator

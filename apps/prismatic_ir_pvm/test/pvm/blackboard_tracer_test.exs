@@ -1,5 +1,5 @@
 defmodule PVM.BlackboardTracerTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PVM.BlackboardTracer
   alias PrismaticBlackboard.MCP.Client, as: MCPClient

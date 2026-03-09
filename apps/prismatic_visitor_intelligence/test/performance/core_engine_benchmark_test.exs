@@ -10,7 +10,7 @@ defmodule PrismaticVisitorIntelligence.Performance.CoreEngineBenchmarkTest do
   - Performance regression detection
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticVisitorIntelligence.Core.{
     DistributionSimulator,

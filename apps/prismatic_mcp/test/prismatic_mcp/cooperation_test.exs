@@ -1,5 +1,5 @@
 defmodule PrismaticMcp.CooperationTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticMcp.Cooperation
   alias PrismaticMcp.Cooperation.{Envelope, Session}

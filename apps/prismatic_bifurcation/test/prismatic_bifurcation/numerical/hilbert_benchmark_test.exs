@@ -10,7 +10,7 @@ defmodule PrismaticBifurcation.Numerical.HilbertBenchmarkTest do
 
   Produces HTML reports in test/benchmarks/numerical/hilbert_*.html
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticBifurcation.Numerical.Hilbert
 

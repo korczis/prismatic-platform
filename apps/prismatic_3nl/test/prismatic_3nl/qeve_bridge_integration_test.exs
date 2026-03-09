@@ -10,7 +10,7 @@ defmodule Prismatic3NL.QeveBridgeIntegrationTest do
   - PrismaticMonteCarlo.EpistemicCalibration (confidence calibration)
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic3NL.QeveBridge
   alias Prismatic3NL.L3Language.{NLPEngine, ContextManager}

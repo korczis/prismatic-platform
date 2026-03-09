@@ -3,7 +3,7 @@ defmodule Prismatic.Autonomous.EvolutionCoordinatorTest do
   Tests for the MENDEL-based Evolution Coordinator.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Autonomous.EvolutionCoordinator
 

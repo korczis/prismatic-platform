@@ -1,5 +1,5 @@
 defmodule PrismaticCore.Utils.LoggingTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   import ExUnit.CaptureLog

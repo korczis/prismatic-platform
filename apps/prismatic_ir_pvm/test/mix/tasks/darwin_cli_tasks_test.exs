@@ -1,5 +1,5 @@
 defmodule Mix.Tasks.DarwinCLITasksTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   import ExUnit.CaptureIO
 
   alias Darwinization.{Storage, Lineage, FitnessStats, DarwinEngine}

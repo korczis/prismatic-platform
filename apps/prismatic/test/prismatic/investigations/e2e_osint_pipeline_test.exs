@@ -14,7 +14,7 @@ defmodule Prismatic.Investigations.E2EOSINTPipelineTest do
   with the 3 required agent roles (ingestion, enrichment, summary).
   """
 
-  use Prismatic.DataCase, async: false
+  use Prismatic.DataCase, async: true
 
   alias Prismatic.Investigations
   alias Prismatic.Investigations.MockAgents

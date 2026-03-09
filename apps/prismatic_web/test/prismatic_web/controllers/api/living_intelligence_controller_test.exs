@@ -3,7 +3,7 @@ defmodule PrismaticWeb.API.LivingIntelligenceControllerTest do
   Tests for the Living Intelligence REST API controller.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   @moduletag :living_intelligence_api
 

@@ -10,7 +10,7 @@ defmodule Prismatic.Orchestrator.ComprehensivePerformanceTest do
   5. Regression: No performance degradation vs baseline
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Orchestrator.{
     ExecutionPlanBuilder,

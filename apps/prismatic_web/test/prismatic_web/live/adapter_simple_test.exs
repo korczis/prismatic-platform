@@ -5,7 +5,7 @@ defmodule PrismaticWeb.AdapterSimpleTest do
   This test suite provides comprehensive coverage while avoiding complex routing issues.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

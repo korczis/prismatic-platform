@@ -9,7 +9,7 @@ defmodule Prismatic.Investigations.OsintEnrichment.JusticeE2ETest do
   but with controlled test data to avoid hitting live services.
   """
 
-  use Prismatic.DataCase, async: false
+  use Prismatic.DataCase, async: true
 
   alias Prismatic.Investigations.OsintEnrichment.Justice
   alias Prismatic.Investigations

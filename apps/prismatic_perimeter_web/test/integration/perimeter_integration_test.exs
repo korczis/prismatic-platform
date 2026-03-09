@@ -8,7 +8,7 @@ defmodule PrismaticPerimeterWeb.IntegrationTest do
   - ThreatIntelligence and Risk modules
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   @moduletag :integration
 

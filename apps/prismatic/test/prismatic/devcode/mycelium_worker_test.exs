@@ -6,7 +6,7 @@ defmodule Prismatic.Devcode.MyceliumWorkerTest do
   task handling, and worker discovery from DevCodeLive.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Devcode.MyceliumWorker
 

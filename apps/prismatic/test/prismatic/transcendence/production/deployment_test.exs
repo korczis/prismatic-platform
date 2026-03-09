@@ -5,7 +5,7 @@ defmodule Prismatic.Transcendence.Production.DeploymentTest do
   """
 
   # Sequential due to ETS table usage
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Transcendence.Production.Deployment
 

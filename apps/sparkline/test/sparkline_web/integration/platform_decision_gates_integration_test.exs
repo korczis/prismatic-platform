@@ -4,7 +4,7 @@ defmodule SparklineWeb.Integration.PlatformDecisionGatesIntegrationTest do
   Tests the complete flow from backend data extraction to UI rendering.
   """
 
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
   import Phoenix.ConnTest
   import Phoenix.Template, only: [render_to_string: 4]
   import Mox

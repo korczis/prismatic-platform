@@ -1,5 +1,5 @@
 defmodule PrismaticCer.ReportUploaderTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias PrismaticCer.ReportUploader
 
   @valid_report %{

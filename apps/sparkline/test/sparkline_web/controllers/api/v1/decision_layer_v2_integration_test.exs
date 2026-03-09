@@ -1,5 +1,5 @@
 defmodule SparklineWeb.Api.V1.DecisionLayerV2IntegrationTest do
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
   import Sparkline.AuthFixtures
   import Sparkline.WorkspaceFixtures
 

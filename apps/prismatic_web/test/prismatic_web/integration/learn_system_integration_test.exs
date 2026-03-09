@@ -11,7 +11,7 @@ defmodule PrismaticWeb.LearnSystemIntegrationTest do
   - Error handling and fallback behavior
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.HTML
   import Phoenix.LiveViewTest

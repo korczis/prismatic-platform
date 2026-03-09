@@ -10,7 +10,7 @@ defmodule Prismatic.Intelligence.Fusion.EngineTest do
   - Multi-source aggregation
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Intelligence.Fusion.Engine
 

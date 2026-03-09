@@ -16,7 +16,7 @@ defmodule PrismaticWeb.LLM.Integration.GatewayAdapterIntegrationTest do
   Uses actual adapter modules with controlled test responses.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.LLM.Gateway
 

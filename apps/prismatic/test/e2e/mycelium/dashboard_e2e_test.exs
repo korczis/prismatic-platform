@@ -9,7 +9,7 @@ defmodule Prismatic.E2E.Mycelium.DashboardTest do
   - Real-time updates
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Mycelium.Commander
   alias Prismatic.AIAD.MycelialBridge

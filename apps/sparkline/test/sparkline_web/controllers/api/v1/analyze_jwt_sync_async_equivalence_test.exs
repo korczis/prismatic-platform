@@ -5,7 +5,7 @@ defmodule SparklineWeb.Api.V1.AnalyzeJwtSyncAsyncEquivalenceTest do
   Tests that sync and async JWT endpoints produce equivalent Golden CORE structures.
   Compares ONLY Golden CORE subset, ignoring expected differences like timestamps.
   """
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   import Sparkline.AuthFixtures
   import Sparkline.WorkspaceFixtures

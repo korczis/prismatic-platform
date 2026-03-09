@@ -7,7 +7,7 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
   """
 
   # GenServer tests need sequential execution
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
   alias PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer
 

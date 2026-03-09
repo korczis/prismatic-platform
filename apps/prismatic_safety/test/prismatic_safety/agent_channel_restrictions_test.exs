@@ -12,7 +12,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
   - Pattern analysis for coordinated attacks
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Safety.AgentChannelRestrictions
   alias Prismatic.Safety.AgentChannelRestrictions.{ChannelToken, Config}

@@ -1,5 +1,5 @@
 defmodule Prismatic.Social.SearchPropertyTest do
-  use Prismatic.DataCase, async: false
+  use Prismatic.DataCase, async: true
   use ExUnitProperties
 
   alias Prismatic.Social.Search

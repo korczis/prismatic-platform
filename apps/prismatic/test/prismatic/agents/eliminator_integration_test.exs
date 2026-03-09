@@ -3,7 +3,7 @@ defmodule Prismatic.Agents.EliminatorIntegrationTest do
   Integration tests for Eliminator agent with full system integration.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Agents.Eliminator
   alias Prismatic.Agents.Eliminator.MCPCoordinator

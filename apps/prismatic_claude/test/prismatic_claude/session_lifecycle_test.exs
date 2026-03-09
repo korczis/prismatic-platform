@@ -10,7 +10,7 @@ defmodule PrismaticClaude.SessionLifecycleTest do
   - ETS-based state persistence
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticClaude.SessionLifecycle
 

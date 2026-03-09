@@ -5,7 +5,7 @@ defmodule Prismatic.NanoPubSubMemorySafetyTest do
   - Queue size limits with automatic eviction
   - Telemetry emission for memory cleanup events
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.NanoPubSub
 

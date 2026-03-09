@@ -7,7 +7,7 @@ defmodule PrismaticWeb.LLM.CLI.BackendAdapterTest do
   - Integration tests with actual local backends (conditionally run)
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.LLM.CLI.BackendAdapter
 

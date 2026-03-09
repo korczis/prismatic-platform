@@ -5,7 +5,7 @@ defmodule PrismaticPerimeterWeb.AttackSurface.CertificateDiscoveryTest do
   Tests certificate discovery, analysis, validation, and compliance mapping.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticPerimeterWeb.AttackSurface.CertificateDiscovery
   alias PrismaticPerimeterWeb.AttackSurface.CTLogClient

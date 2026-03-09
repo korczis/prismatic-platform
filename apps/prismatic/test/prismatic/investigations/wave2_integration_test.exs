@@ -1,5 +1,5 @@
 defmodule Prismatic.Investigations.Wave2IntegrationTest do
-  use Prismatic.DataCase, async: false
+  use Prismatic.DataCase, async: true
 
   alias Prismatic.Investigations
 

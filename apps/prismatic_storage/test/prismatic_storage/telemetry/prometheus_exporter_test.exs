@@ -1,5 +1,5 @@
 defmodule PrismaticStorage.Telemetry.PrometheusExporterTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   doctest PrismaticStorage.Telemetry.PrometheusExporter
 
   @moduletag :slow

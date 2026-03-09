@@ -1,5 +1,5 @@
 defmodule Prismatic.AIAD.SixSigma.EvidenceEmitterTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.AIAD.SixSigma.EvidenceEmitter
 

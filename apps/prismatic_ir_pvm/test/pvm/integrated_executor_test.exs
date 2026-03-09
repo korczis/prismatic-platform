@@ -11,7 +11,7 @@ defmodule PVM.IntegratedExecutorTest do
   Combined Target: 10× performance improvement
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PVM.{IntegratedExecutor, Program, Instruction, Runtime}
 

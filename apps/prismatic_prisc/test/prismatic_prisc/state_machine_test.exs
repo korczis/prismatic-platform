@@ -10,7 +10,7 @@ defmodule PrismaticPrisc.StateMachineTest do
   - Edge cases and error handling
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias PrismaticPrisc.StateMachine
   alias PrismaticPrisc.Audit.EventStore
 

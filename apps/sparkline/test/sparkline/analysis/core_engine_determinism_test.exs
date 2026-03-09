@@ -1,5 +1,5 @@
 defmodule Sparkline.Analysis.CoreEngineDeterminismTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Sparkline.Analysis.CoreEngine
   alias Sparkline.Analysis.CoreContract

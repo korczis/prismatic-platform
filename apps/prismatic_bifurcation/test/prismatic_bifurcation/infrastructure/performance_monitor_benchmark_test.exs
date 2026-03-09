@@ -15,7 +15,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorBenchmarkTest do
   Produces HTML reports in test/benchmarks/infrastructure/
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticBifurcation.Infrastructure.PerformanceMonitor
 

@@ -3,7 +3,7 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkPipelineTest do
   Unit tests for the Network Discovery Pipeline.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticPerimeterWeb.Discovery.NetworkPipeline
 

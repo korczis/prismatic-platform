@@ -3,7 +3,7 @@ defmodule PrismaticPerimeterWeb.Integration.DashboardTest do
   Integration tests for the MVP Dashboard.
   Tests dashboard generation and API functionality.
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticPerimeterWeb.Dashboard.MVPDashboard
   alias PrismaticPerimeterWeb.DashboardAPI

@@ -18,7 +18,7 @@ defmodule PrismaticOsintSources.Integration.OsintRealIntegrationTest do
   Authority: ARCHER SUPREME - Zero Mock Policy
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   require Logger
 

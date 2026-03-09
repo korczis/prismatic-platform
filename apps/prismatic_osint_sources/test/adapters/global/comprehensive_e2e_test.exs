@@ -25,7 +25,7 @@ defmodule PrismaticOsintSources.Adapters.Global.ComprehensiveE2ETest do
   NMND Doctrine: Complete implementation, no stubs, no mocks, production-ready.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintCore.Schemas.Finding
 

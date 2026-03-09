@@ -6,7 +6,7 @@ defmodule PrismaticTracking.Analytics.EngineTest do
   windowed statistics, and top tracker analysis.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticTracking.Analytics.Engine
 

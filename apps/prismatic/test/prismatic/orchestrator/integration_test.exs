@@ -15,7 +15,7 @@ defmodule Prismatic.Orchestrator.IntegrationTest do
   """
 
   # Serial execution for event log consistency
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Orchestrator
   alias Prismatic.Orchestrator.DeterministicUUID

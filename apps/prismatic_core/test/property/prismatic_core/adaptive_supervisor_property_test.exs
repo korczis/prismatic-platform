@@ -7,7 +7,7 @@ defmodule PrismaticCore.AdaptiveSupervisorPropertyTest do
   range of inputs and conditions.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias PrismaticCore.AdaptiveSupervisor

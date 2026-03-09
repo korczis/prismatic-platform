@@ -11,7 +11,7 @@ defmodule Prismatic.Mycelium.EpistemicCascadeSynapseTest do
   - Performance characteristics (10x improvement target)
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Mycelium.EpistemicCascadeSynapse
 

@@ -1,5 +1,5 @@
 defmodule PrismaticStorage.Telemetry.IntegrationTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   # Exclude from standard test runs - integration tests
   @moduletag :slow

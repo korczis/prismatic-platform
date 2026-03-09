@@ -1,5 +1,5 @@
 defmodule PrismaticIntelligenceFusion.TrinityGateVerifierTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticIntelligenceFusion.TrinityGateVerifier
 

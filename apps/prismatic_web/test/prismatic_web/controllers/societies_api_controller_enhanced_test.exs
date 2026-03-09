@@ -14,7 +14,7 @@ defmodule PrismaticWeb.SocietiesApiControllerEnhancedTest do
   - Telemetry verification
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
   use PropCheck
 
   alias Prismatic.Repo

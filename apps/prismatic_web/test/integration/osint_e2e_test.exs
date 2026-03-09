@@ -19,7 +19,7 @@ defmodule PrismaticWeb.Integration.OsintE2ETest do
   - LiveView page rendering and navigation
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

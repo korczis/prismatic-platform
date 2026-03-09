@@ -1,5 +1,5 @@
 defmodule PrismaticWeb.Accounts.AccountLockoutLoadTest do
-  use PrismaticWeb.DataCase, async: false
+  use PrismaticWeb.DataCase, async: true
 
   import PrismaticWeb.AccountsFixtures
 

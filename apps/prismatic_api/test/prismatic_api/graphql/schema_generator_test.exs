@@ -4,7 +4,7 @@ defmodule PrismaticApi.GraphQL.SchemaGeneratorTest do
   NO MERCY, NO DOUBTS - 100% coverage mandate.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticApi.GraphQL.SchemaGenerator
   alias PrismaticApi.Discovery.Registry

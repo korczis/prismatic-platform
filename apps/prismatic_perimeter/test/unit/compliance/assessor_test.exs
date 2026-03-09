@@ -11,7 +11,7 @@ defmodule PrismaticPerimeter.Compliance.AssessorTest do
   - Recommendation generation
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticPerimeter.Compliance.Assessor
 

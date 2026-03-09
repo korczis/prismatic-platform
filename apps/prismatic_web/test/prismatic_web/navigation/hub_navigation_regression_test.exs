@@ -17,7 +17,7 @@ defmodule PrismaticWeb.Navigation.HubNavigationRegressionTest do
   routable paths.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

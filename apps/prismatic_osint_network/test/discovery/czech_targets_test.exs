@@ -10,7 +10,7 @@ defmodule PrismaticOsintNetwork.Discovery.CzechTargetsTest do
   They verify scanning works with Czech-specific infrastructure.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintNetwork.Discovery.{Masscan, Nmap, HardcoreScanner}
 

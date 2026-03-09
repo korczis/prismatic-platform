@@ -15,7 +15,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimizedTest do
   NO MERCY / NO DOUBTS doctrine enforcement.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.Metrics.HistoryManagerOptimized
 

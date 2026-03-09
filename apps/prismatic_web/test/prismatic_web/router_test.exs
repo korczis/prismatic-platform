@@ -1,5 +1,5 @@
 defmodule PrismaticWeb.RouterTest do
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   describe "static routes" do
     test "GET /", %{conn: conn} do

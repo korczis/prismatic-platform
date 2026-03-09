@@ -1,5 +1,5 @@
 defmodule Prismatic.Mycelium.KuzuStoreTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   # Note: doctest disabled - KuzuStore has illustrative examples that
   # aren't meant to be executed (they reference undefined variables)
   # doctest Prismatic.Mycelium.KuzuStore

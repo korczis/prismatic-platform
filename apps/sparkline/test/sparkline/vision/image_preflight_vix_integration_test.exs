@@ -10,7 +10,7 @@ defmodule Sparkline.Vision.ImagePreflightVixIntegrationTest do
   - Error scenarios
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Sparkline.Vision.ImagePreflight
 

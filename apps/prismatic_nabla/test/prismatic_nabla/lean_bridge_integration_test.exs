@@ -10,7 +10,7 @@ defmodule PrismaticNabla.LeanBridgeIntegrationTest do
   - PrismaticLean.Verifier (formal verification - mocked when unavailable)
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticNabla.LeanBridge
   alias PrismaticNabla.Types.EpistemicState

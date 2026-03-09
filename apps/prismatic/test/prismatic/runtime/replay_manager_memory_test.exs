@@ -5,7 +5,7 @@ defmodule Prismatic.Runtime.ReplayManagerMemoryTest do
   - Blackboard archival for event persistence
   - Telemetry emission for rotation events
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Runtime.ReplayManager
 

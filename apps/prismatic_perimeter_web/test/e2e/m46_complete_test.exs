@@ -5,7 +5,7 @@ defmodule PrismaticPerimeterWeb.E2E.M46CompleteTest do
 
   Issue #1309 - E2E workflow tests and performance benchmarks
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   import ExUnit.CaptureLog
 
   alias PrismaticPerimeterWeb

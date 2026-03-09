@@ -3,7 +3,7 @@ defmodule Prismatic.Blackboard.StorageAdapterTest do
   Tests for the Blackboard Storage Adapter.
   """
 
-  use Prismatic.DataCase, async: false
+  use Prismatic.DataCase, async: true
 
   alias Prismatic.Blackboard.StorageAdapter
   alias Prismatic.Blackboard.FrameSchema

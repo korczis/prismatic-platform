@@ -5,7 +5,7 @@ defmodule PrismaticWeb.E2E.QuickCaseCreationTest do
   Tests the full user journey from entering IČO/email to viewing created case.
   """
 
-  use PrismaticWeb.FeatureCase, async: false
+  use PrismaticWeb.FeatureCase, async: true
 
   import Wallaby.Query
 

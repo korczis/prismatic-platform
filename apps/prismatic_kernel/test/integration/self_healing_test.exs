@@ -18,7 +18,7 @@ defmodule Integration.SelfHealingTest do
   5. **LLM API Failure** - Verify fallback to alternative provider
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticKernel.Health.Monitor
   alias PrismaticKernel.Operations.Manager

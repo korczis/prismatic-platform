@@ -9,7 +9,7 @@ defmodule Prismatic.Investigations.MycelialIntegrationTest do
   - Status and health monitoring
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Investigations.MycelialIntegration
 

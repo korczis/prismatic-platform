@@ -7,7 +7,7 @@ defmodule PrismaticWeb.DeveloperTools.SdkPlaygroundE2ETest do
   for comprehensive UI integration without browser automation.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

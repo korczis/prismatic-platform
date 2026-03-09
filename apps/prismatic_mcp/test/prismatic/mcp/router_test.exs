@@ -1,5 +1,5 @@
 defmodule Prismatic.MCP.RouterTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   doctest Prismatic.MCP.Router
 
   alias Prismatic.MCP.{Router, Discovery, Capability}

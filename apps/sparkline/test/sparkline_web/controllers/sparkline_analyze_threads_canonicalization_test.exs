@@ -3,7 +3,7 @@ defmodule SparklineWeb.SparklineAnalyzeThreadsCanonicalizationTest do
   Test that platform="threads" properly canonicalizes to "facebook" in all response fields.
   This ensures zero occurrences of "threads" string in user-facing JSON response.
   """
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   setup do
     # No special setup needed for this test

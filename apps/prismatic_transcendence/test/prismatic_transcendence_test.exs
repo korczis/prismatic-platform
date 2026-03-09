@@ -1,5 +1,5 @@
 defmodule PrismaticTranscendenceTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticTranscendence
 

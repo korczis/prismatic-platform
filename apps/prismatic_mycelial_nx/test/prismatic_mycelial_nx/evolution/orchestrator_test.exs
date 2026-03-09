@@ -9,7 +9,7 @@ defmodule PrismaticMycelialNx.Evolution.OrchestratorTest do
   - Benchmark tests for performance
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias PrismaticMycelialNx.Evolution.{

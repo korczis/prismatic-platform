@@ -1,6 +1,6 @@
 defmodule Prismatic.MCP.ExecPropertyTest do
   # Not async due to telemetry handler registration
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias Prismatic.MCP.Exec

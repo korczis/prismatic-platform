@@ -23,7 +23,7 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorBenchmarkTest do
   10. Configuration Sensitivity
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticBifurcation.Infrastructure.RealtimeValidator
 

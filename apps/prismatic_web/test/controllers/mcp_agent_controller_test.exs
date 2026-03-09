@@ -1,6 +1,6 @@
 defmodule PrismaticWeb.MCPAgentControllerTest do
   use PrismaticWeb.ConnCase
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   import Mox
 

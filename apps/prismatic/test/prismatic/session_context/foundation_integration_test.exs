@@ -29,7 +29,7 @@ defmodule Prismatic.SessionContext.FoundationIntegrationTest do
   """
 
   # Integration tests must be sequential
-  use Prismatic.DataCase, async: false
+  use Prismatic.DataCase, async: true
 
   alias Prismatic.SessionContext
   alias Prismatic.SessionContext.{Store, Cache, IRBridge}

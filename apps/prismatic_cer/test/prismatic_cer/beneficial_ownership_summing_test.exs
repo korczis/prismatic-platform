@@ -14,7 +14,7 @@ defmodule PrismaticCer.BeneficialOwnershipSummingTest do
 
   Created: 2025-12-06 (Ownership Summing Fix Session)
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticCer.Cache
 

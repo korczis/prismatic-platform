@@ -17,7 +17,7 @@ defmodule Prismatic.Mycelium.CommanderComprehensiveTest do
   Target: 50+ comprehensive tests for mycelialize functionality
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Mycelium.Commander
 

@@ -14,7 +14,7 @@ defmodule Prismatic.Mycelium.MyceliumPerformanceTest do
   Phase 3: Evolution Cycle - Performance Testing Infrastructure
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Mycelium.Commander
   alias Prismatic.Mycelium.PatternStreamingPropagator

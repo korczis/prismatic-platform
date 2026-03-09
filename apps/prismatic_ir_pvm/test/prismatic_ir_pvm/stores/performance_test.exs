@@ -1,5 +1,5 @@
 defmodule PrismaticIrPvm.Stores.PerformanceTest do
-  use PrismaticIrPvm.DataCase, async: false
+  use PrismaticIrPvm.DataCase, async: true
 
   alias PrismaticIrPvm.Stores.{CaseStore, ExecutionStore}
   alias PrismaticIrPvm.Schemas.{PVMProgram, Tenant, User}

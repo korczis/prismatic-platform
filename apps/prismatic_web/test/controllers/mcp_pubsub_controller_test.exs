@@ -1,6 +1,6 @@
 defmodule PrismaticWeb.MCPPubSubControllerTest do
   use PrismaticWeb.ConnCase
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   setup do
     # Enable MCP for tests

@@ -12,7 +12,7 @@ defmodule PrismaticWeb.Navigation.ArcherSupremeNavigationTest do
   Mission: Ensure 100% UI coverage, mobile responsiveness, A11y compliance
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

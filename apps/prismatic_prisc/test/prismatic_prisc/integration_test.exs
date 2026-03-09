@@ -5,7 +5,7 @@ defmodule PrismaticPrisc.IntegrationTest do
   Tests complete workflows across multiple components.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticPrisc.StateMachine
   alias PrismaticPrisc.Guardian.Council

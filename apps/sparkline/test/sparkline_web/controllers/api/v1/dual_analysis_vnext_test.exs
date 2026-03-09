@@ -3,7 +3,7 @@ defmodule SparklineWeb.Api.V1.DualAnalysisVnextTest do
   Regression tests for dual analysis vNext with stratified counterfactuals parity.
   """
 
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
   import Sparkline.AuthFixtures
   import Sparkline.WorkspaceFixtures
   alias Sparkline.Billing.CreditLedgerRepository

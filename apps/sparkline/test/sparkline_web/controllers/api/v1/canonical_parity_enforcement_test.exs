@@ -8,7 +8,7 @@ defmodule SparklineWeb.Api.V1.CanonicalParityEnforcementTest do
   NON-NEGOTIABLE: async MUST run the exact same formatting pipeline as sync.
   """
 
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
   import Sparkline.Factory
   alias Sparkline.Analysis
 

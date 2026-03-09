@@ -4,7 +4,7 @@ defmodule PrismaticPerimeter.MVPModulesTest do
   Tests module existence, function exports, and basic functionality.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticPerimeter.Exposure.Analyzer
   alias PrismaticPerimeter.CVE.Inference

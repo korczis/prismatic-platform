@@ -1,5 +1,5 @@
 defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
-  use Prismatic.DataCase, async: false
+  use Prismatic.DataCase, async: true
 
   alias Prismatic.Agents.Validation.ValidationOrchestrator
   alias Prismatic.Blackboard

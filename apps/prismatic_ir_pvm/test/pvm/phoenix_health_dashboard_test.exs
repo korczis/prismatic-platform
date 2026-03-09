@@ -3,7 +3,7 @@ defmodule PVM.PhoenixHealthDashboardTest do
   Tests for PHOENIX RISING Phase 3 Stage 3 Health Dashboard.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PVM.{PhoenixHealthDashboard, IntegratedExecutor, Program, Instruction}
 

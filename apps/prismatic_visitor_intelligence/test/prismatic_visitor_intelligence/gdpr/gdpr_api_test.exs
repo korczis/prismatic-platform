@@ -5,7 +5,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.APITest do
   Tests all GDPR data subject rights: access, erasure, portability, consent management.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticVisitorIntelligence.GDPR.API
   alias PrismaticVisitorIntelligence.GDPR.DataDeletionService

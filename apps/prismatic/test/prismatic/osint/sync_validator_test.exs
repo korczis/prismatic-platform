@@ -1,5 +1,5 @@
 defmodule Prismatic.OSINT.SyncValidatorTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   doctest Prismatic.OSINT.SyncValidator
 
   alias Prismatic.OSINT.SyncValidator

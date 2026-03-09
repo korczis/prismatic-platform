@@ -1,5 +1,5 @@
 defmodule PrismaticAudio.STT.RouterTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticAudio.STT.Router
 

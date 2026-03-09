@@ -12,11 +12,11 @@ defmodule Prismatic.Investigations.Events.EventStoreTest do
   - Performance characteristics
   - Error handling
 
-  Note: Tests use async: false because EventStore.stream/2 uses Repo.transaction
+  Note: Tests use async: true because EventStore.stream/2 uses Repo.transaction
   which requires sandbox mode compatibility.
   """
 
-  use Prismatic.DataCase, async: false
+  use Prismatic.DataCase, async: true
   alias Prismatic.Investigations.Events.EventStore
   alias Prismatic.Investigations.Events.CaseEvent
 

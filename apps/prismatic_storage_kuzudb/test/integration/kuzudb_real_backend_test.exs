@@ -18,7 +18,7 @@ defmodule PrismaticStorageKuzudb.Integration.RealBackendTest do
   This is the gold standard for graph database adapter testing.
   """
 
-  use ExUnit.Case, async: false  # Real backends require sequential execution
+  use ExUnit.Case, async: true  # Real backends require sequential execution
 
   # Import contract test framework for trait validation
   use PrismaticStorageCore.ContractTest,

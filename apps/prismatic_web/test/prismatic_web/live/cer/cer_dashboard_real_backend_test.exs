@@ -9,7 +9,7 @@ defmodule PrismaticWeb.CerDashboardRealBackendTest do
   Authority: ARCHER SUPREME
   Target: 100% real integration coverage
   """
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

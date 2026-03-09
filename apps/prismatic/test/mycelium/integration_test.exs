@@ -10,7 +10,7 @@ defmodule Prismatic.Mycelium.IntegrationTest do
   - Network healing and adaptation
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   require Logger
 
   alias Prismatic.Mycelium

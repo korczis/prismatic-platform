@@ -1,5 +1,5 @@
 defmodule Prismatic.Runtime.CoordinatorPerformanceTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Runtime.{Coordinator, Adapter}
 

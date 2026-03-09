@@ -9,7 +9,7 @@ defmodule PrismaticPrisc.Vault.SecretStorageTest do
   - Integrity verification
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias PrismaticPrisc.Vault.SecretStorage
   alias PrismaticPrisc.Audit.EventStore
 

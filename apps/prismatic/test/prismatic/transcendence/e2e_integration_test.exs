@@ -15,7 +15,7 @@ defmodule Prismatic.Transcendence.E2EIntegrationTest do
   Phase: 4 - Production Deployment Validation
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias Prismatic.Transcendence.MetaEvolutionEngine
   alias Prismatic.Transcendence.MetaEvolutionSafetyBridge
   alias Prismatic.Transcendence.Production.{Monitoring, Alerting, Deployment, Benchmarking}

@@ -6,7 +6,7 @@ defmodule PrismaticClaude.OrganismVitalsTest do
   These are simple "is it alive?" tests rather than complex integration tests.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticClaude.{Blackboard, Mendel, Telemetry, TaskContext}
   alias PrismaticClaude.API.{BlackboardAdapter, Replay, RequestOrchestrator}

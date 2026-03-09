@@ -1,5 +1,5 @@
 defmodule Prismatic.AIAD.BootstrapServiceTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.AIAD.BootstrapService
 

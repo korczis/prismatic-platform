@@ -1,5 +1,5 @@
 defmodule SparklineWeb.Api.V1.Dev.CreditsControllerTest do
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
   import Sparkline.AuthFixtures
   import Sparkline.WorkspaceFixtures
   alias Sparkline.Billing.CreditLedgerRepository

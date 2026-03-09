@@ -10,7 +10,7 @@ defmodule PrismaticSingularityTest do
   - Singularity-Level Metrics and Performance
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   doctest PrismaticSingularity
 
   alias PrismaticSingularity.{

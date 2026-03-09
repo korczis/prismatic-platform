@@ -9,7 +9,7 @@ defmodule Prismatic.AIAD.MycelialBridgeTest do
   - Editor synchronization
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.AIAD.MycelialBridge
 

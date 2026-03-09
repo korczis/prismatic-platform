@@ -14,7 +14,7 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
   ensuring comprehensive coverage and preventing functional regressions.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

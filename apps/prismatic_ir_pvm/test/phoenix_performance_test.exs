@@ -6,7 +6,7 @@ defmodule PhoenixPerformanceTest do
       mix test test/phoenix_performance_test.exs --only performance
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PVM.{IntegratedExecutor, Program, Instruction, Executor}
 

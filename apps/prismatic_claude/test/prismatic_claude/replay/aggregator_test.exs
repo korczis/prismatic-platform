@@ -1,5 +1,5 @@
 defmodule PrismaticClaude.Replay.AggregatorTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticClaude.Replay.Aggregator
   alias PrismaticClaude.Launcher

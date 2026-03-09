@@ -20,7 +20,7 @@ defmodule PrismaticWeb.Metrics.LoadTest do
       mix test test/prismatic_web/metrics/load_test.exs --include load --timeout 300000
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.Metrics.Collector
   alias PrismaticWeb.Metrics.HistoryManager

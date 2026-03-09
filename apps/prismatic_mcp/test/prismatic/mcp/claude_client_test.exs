@@ -1,5 +1,5 @@
 defmodule Prismatic.MCP.ClaudeClientTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.MCP.ClaudeClient
   alias Prismatic.MCP.Blackboard

@@ -6,7 +6,7 @@ defmodule PrismaticCompliance.PropertyTest do
   across different inputs using StreamData.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   import Mox

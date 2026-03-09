@@ -9,7 +9,7 @@ defmodule PrismaticWeb.Live.Hawkeye.HawkeyeRoutesTest do
   For authenticated routes, tests verify that authentication is required.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

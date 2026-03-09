@@ -11,7 +11,7 @@ defmodule Sparkline.Auth.TechnicalRejectRateLimiterTest do
   6. Edge cases
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Sparkline.Auth.TechnicalRejectRateLimiter
 

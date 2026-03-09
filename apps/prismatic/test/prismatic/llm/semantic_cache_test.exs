@@ -12,7 +12,7 @@ defmodule Prismatic.LLM.SemanticCacheTest do
   - Configuration options
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.LLM.SemanticCache
 

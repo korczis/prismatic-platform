@@ -16,7 +16,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
   - DIL compliance properties
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias PrismaticBifurcation.Supreme.UnifiedEngine

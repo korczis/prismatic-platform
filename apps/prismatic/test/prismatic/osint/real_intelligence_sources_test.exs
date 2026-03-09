@@ -6,7 +6,7 @@ defmodule Prismatic.OSINT.RealIntelligenceSourcesTest do
   connected to real OSINT intelligence sources.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.OSINT.RealIntelligenceSources
 

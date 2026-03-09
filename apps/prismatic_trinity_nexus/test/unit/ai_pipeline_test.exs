@@ -1,5 +1,5 @@
 defmodule PrismaticTrinityNexus.AIPipelineTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticTrinityNexus.{AIPipeline, Investigation}
 

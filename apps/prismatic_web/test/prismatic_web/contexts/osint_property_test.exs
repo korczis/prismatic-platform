@@ -10,7 +10,7 @@ defmodule PrismaticWeb.Contexts.OsintPropertyTest do
   - Data integrity guarantees
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias PrismaticWeb.Contexts.Osint

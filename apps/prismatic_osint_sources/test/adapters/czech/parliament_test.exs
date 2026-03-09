@@ -1,5 +1,5 @@
 defmodule PrismaticOsintSources.Adapters.Czech.ParliamentTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintSources.Adapters.Czech.Parliament
   alias PrismaticOsintCore.Behaviours.Source

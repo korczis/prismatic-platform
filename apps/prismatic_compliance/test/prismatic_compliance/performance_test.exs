@@ -6,7 +6,7 @@ defmodule PrismaticCompliance.PerformanceTest do
   under various load conditions.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   import Mox
 

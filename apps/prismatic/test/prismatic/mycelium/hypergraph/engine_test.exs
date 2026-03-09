@@ -6,7 +6,7 @@ defmodule Prismatic.Mycelium.Hypergraph.EngineTest do
   and higher-order intelligence capabilities.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Mycelium.Hypergraph.Engine
 

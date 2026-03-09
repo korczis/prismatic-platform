@@ -9,7 +9,7 @@ defmodule SparklineWeb.Api.V1.WorkspaceHidingTest do
   - No workspace_id query param overrides
   - Multi-tenant security is still maintained
   """
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   alias Sparkline.Auth
   alias Sparkline.Workspace

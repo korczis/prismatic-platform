@@ -1,5 +1,5 @@
 defmodule PrismaticCore.ArcherSupreme.ValidatorTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticCore.ArcherSupreme.{ReportLogger, Validator}
 

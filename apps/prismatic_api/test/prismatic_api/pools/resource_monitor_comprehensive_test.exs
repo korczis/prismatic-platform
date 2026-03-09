@@ -6,7 +6,7 @@ defmodule PrismaticApi.Pools.ResourceMonitorComprehensiveTest do
   emergency GC, telemetry, and edge cases. NO MERCY, NO DOUBTS - 100% COVERAGE MANDATORY.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticApi.Pools.ResourceMonitor
 

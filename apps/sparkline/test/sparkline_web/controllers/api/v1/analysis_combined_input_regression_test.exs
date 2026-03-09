@@ -6,7 +6,7 @@ defmodule SparklineWeb.Api.V1.AnalysisCombinedInputRegressionTest do
   "bad argument in arithmetic expression" in merge_vision_traits function.
   """
 
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
   import SparklineWeb.SparklineApiTestHelpers
 
   @endpoint_path "/api/sparkline/v1/analyze"

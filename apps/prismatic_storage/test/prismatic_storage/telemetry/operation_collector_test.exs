@@ -1,5 +1,5 @@
 defmodule PrismaticStorage.Telemetry.OperationCollectorTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   doctest PrismaticStorage.Telemetry.OperationCollector
   use PropCheck
 

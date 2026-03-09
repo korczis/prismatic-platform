@@ -7,7 +7,7 @@ defmodule Sparkline.StandaloneIsolationTest do
   selective application startup.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias Sparkline.Application
 
   @original_env System.get_env("STANDALONE")

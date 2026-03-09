@@ -11,7 +11,7 @@ defmodule Prismatic.VisitorIntelligence.TelemetryTest do
   - Performance and reliability under load
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias Prismatic.VisitorIntelligence.Telemetry

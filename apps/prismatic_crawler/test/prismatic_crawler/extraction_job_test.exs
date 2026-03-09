@@ -1,5 +1,5 @@
 defmodule PrismaticCrawler.ExtractionJobTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticCrawler.ExtractionJob
 

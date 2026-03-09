@@ -11,7 +11,7 @@ defmodule Mix.Tasks.SessionContext.CompressTest do
   - Edge cases and error handling
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   import ExUnit.CaptureIO
 

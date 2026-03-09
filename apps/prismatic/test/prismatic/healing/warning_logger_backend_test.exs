@@ -11,7 +11,7 @@ defmodule Prismatic.Healing.WarningLoggerBackendTest do
   - Edge cases and error handling
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   require Logger
 
   alias Prismatic.Healing.{WarningLoggerBackend, WarningAggregator}

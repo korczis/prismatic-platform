@@ -11,7 +11,7 @@ defmodule PrismaticBifurcation.Integration.Lean4PrologIntegrationTest do
   ARCHER SUPREME: Deep integration validation with tactical precision.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticBifurcation.Lean4.VerificationBridge
   alias PrismaticBifurcation.Prolog.BifurcationRules

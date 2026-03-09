@@ -3,7 +3,7 @@ defmodule Prismatic.VisitorIntelligence.Broadway.PipelineTest do
   Tests for the HAWKEYE Broadway pipeline.
   """
 
-  use Prismatic.DataCase, async: false
+  use Prismatic.DataCase, async: true
 
   alias Prismatic.VisitorIntelligence.Broadway.Pipeline
   alias Prismatic.VisitorIntelligence

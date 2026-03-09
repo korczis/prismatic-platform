@@ -20,7 +20,7 @@ defmodule PVM.BlackboardPVMBenchmarkTest do
   - Concurrent coordination: >1000 ops/sec
   """
 
-  use ExUnit.Case, async: false  # Benchmarks run sequentially for accuracy
+  use ExUnit.Case, async: true  # Benchmarks run sequentially for accuracy
 
   alias PVM.{Scheduler, Instruction, CostModel}
   alias PVM.Scheduler.Adaptive

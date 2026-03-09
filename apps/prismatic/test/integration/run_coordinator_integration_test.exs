@@ -15,7 +15,7 @@ defmodule Prismatic.Investigations.RunCoordinatorIntegrationTest do
   """
 
   # Not async due to PubSub subscriptions
-  use Prismatic.DataCase, async: false
+  use Prismatic.DataCase, async: true
 
   alias Prismatic.Investigations
   alias Prismatic.Investigations.RunCoordinator

@@ -5,7 +5,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJwtSelfHealingTest do
   Verifies that the endpoint automatically provisions API keys when missing,
   eliminating HTTP 409 errors for users.
   """
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   import Sparkline.AuthFixtures
   import Sparkline.WorkspaceFixtures

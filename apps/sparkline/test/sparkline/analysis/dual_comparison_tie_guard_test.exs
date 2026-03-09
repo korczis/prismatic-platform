@@ -9,7 +9,7 @@ defmodule Sparkline.Analysis.DualComparisonTieGuardTest do
   - Feature flag behavior (enabled vs disabled)
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias Sparkline.Analysis.DualComparisonEngine
 
   # Helper to build mock analysis with specific metric values

@@ -1,5 +1,5 @@
 defmodule PrismaticCore.Telemetry.StorageConsoleLoggerTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticCore.Telemetry.StorageConsoleLogger
 

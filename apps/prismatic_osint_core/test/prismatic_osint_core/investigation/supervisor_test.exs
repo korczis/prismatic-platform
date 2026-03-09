@@ -2,7 +2,7 @@ defmodule PrismaticOsintCore.Investigation.SupervisorTest do
   @moduledoc """
   Tests for the Investigation Supervisor module.
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintCore.Investigation.Supervisor, as: InvestigationSupervisor
 

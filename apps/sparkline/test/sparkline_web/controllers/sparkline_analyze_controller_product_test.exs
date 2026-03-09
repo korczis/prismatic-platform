@@ -4,7 +4,7 @@ defmodule SparklineWeb.SparklineAnalyzeControllerProductTest do
   Validates that the enhanced response format delivers monetizable insights.
   """
 
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
   import Phoenix.ConnTest
   import SparklineWeb.SparklineApiTestHelpers
 

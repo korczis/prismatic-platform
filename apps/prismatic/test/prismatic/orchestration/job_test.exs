@@ -1,5 +1,5 @@
 defmodule Prismatic.Orchestration.JobTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Orchestration.Job
 

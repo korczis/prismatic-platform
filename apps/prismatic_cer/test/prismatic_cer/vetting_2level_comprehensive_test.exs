@@ -12,7 +12,7 @@ defmodule PrismaticCer.Vetting2LevelComprehensiveTest do
 
   Target: 100% code coverage
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticCer.Vetting
 

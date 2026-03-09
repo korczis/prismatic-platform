@@ -11,7 +11,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.BridgeTest do
   - Pattern querying and caching
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticVisitorIntelligence.Mycelial.Bridge
   alias PrismaticVisitorIntelligence.Schemas.{VisitorSession, CompanyProfile}

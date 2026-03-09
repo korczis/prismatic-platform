@@ -1,5 +1,5 @@
 defmodule PrismaticWeb.Contexts.AgentWorkflowExecutorTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.Contexts.AgentExecutionHistory
   alias PrismaticWeb.Contexts.AgentWorkflowExecutor

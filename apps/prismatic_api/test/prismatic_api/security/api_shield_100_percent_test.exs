@@ -13,7 +13,7 @@ defmodule PrismaticApi.Security.APIShield100PercentTest do
   - Telemetry emission
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticApi.Security.APIShield
 

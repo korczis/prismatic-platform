@@ -12,7 +12,7 @@ defmodule PrismaticIrPvm.Acceptance.WorkflowAcceptanceTest do
   These tests validate the complete user experience across all three squad deliverables.
   """
 
-  use PrismaticIrPvm.DataCase, async: false
+  use PrismaticIrPvm.DataCase, async: true
 
   alias PrismaticIrPvm.{Workflows, WorkflowExecutor}
   alias PrismaticIrPvm.Stores.{CaseStore, ExecutionStore}

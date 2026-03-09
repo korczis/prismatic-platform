@@ -6,7 +6,7 @@ defmodule PrismaticPerimeterWeb.Risk.UnifiedScorerTest do
   External service calls may not be available in test environment,
   so valid domain tests verify domain validation passes (not :invalid_domain error).
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticPerimeterWeb.Risk.UnifiedScorer
 

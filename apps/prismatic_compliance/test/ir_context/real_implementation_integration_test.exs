@@ -6,7 +6,7 @@ defmodule PrismaticCompliance.IRContext.RealImplementationIntegrationTest do
   production IR/PVM systems via the Investigations context.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticCompliance.IRContext.RealImplementation
   alias Prismatic.Investigations

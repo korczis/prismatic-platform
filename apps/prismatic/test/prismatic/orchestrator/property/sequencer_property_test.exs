@@ -14,7 +14,7 @@ defmodule Prismatic.Orchestrator.Property.SequencerPropertyTest do
   Coverage: Sequencer module (100%)
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias Prismatic.Orchestrator.Sequencer

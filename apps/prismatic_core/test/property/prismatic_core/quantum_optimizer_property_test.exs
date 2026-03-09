@@ -6,7 +6,7 @@ defmodule PrismaticCore.QuantumOptimizerPropertyTest do
   across diverse problem spaces and parameter configurations.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias PrismaticCore.QuantumOptimizer

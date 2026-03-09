@@ -10,7 +10,7 @@ defmodule PrismaticVisitorIntelligence.Regression.CoreEngineRegressionTest do
   - Edge cases remain handled
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias PrismaticVisitorIntelligence.Core.CoreOrchestrator
 
   @moduletag :regression

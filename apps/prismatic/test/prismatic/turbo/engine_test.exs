@@ -12,7 +12,7 @@ defmodule Prismatic.Turbo.EngineTest do
   - Error handling and timeouts
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Turbo.Engine
 

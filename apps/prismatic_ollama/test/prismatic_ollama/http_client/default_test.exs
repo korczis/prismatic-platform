@@ -1,5 +1,5 @@
 defmodule PrismaticOllama.HttpClient.DefaultTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOllama.HttpClient.Default
 

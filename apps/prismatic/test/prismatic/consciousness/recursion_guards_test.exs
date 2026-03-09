@@ -1,5 +1,5 @@
 defmodule Prismatic.Consciousness.RecursionGuardsTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias Prismatic.Consciousness.RecursionGuards
 
   setup do

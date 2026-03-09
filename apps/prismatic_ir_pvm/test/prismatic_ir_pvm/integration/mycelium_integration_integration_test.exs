@@ -6,7 +6,7 @@ defmodule PrismaticIrPvm.MyceliumIntegrationIntegrationTest do
   conditions with actual supervision trees, telemetry, and error scenarios.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   import ExUnit.CaptureLog

@@ -3,7 +3,7 @@ defmodule Prismatic3NL.CoordinatorTest do
   Tests for the Prismatic3NL.Coordinator module.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic3NL.Coordinator
 

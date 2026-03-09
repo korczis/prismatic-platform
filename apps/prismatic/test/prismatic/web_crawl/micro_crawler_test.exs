@@ -15,7 +15,7 @@ defmodule Prismatic.WebCrawl.MicroCrawlerTest do
   """
 
   # Not async due to HTTP mock server
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.WebCrawl.MicroCrawler
   alias Prismatic.WebFetch.Fetcher

@@ -9,7 +9,7 @@ defmodule PrismaticWeb.Scripts.OsintBatchOperationsTest do
   - Cleanup operations
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.Contexts.Osint
 

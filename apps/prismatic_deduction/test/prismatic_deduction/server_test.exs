@@ -1,5 +1,5 @@
 defmodule PrismaticDeduction.ServerTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticDeduction.Server
   alias PrismaticDeduction.{Graph, Claim, Relation, Findings}

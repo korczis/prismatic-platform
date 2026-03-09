@@ -5,7 +5,7 @@ defmodule Sparkline.Vision.RegressionTest do
   """
 
   # Not async to ensure consistent results
-  use Sparkline.DataCase, async: false
+  use Sparkline.DataCase, async: true
 
   alias Sparkline.Vision.Analyzer
 

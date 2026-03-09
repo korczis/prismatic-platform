@@ -27,7 +27,7 @@ defmodule PrismaticWeb.LLM.CLI.BackendIntegrationTest do
       mix test --only requires_llm_backend --trace
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.LLM.CLI.BackendAdapter
 

@@ -8,7 +8,7 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
   NO MERCY, NO DOUBTS - Complete real-time behavior validation.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   import PrismaticAcademy.IntegrationHelpers
 

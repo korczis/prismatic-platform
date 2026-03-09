@@ -1,5 +1,5 @@
 defmodule Prismatic.VisitorIntelligence.IngestFeatureFlagsTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.VisitorIntelligence.Ingest
   alias Prismatic.FeatureFlags

@@ -27,7 +27,7 @@ defmodule Prismatic.E2E.Investigations.GolfWave2IntegrationTest do
   **Expected Duration**: ~3-5 seconds
   """
 
-  use Prismatic.E2ECase, async: false
+  use Prismatic.E2ECase, async: true
 
   alias Prismatic.E2ECase.InvestigationFactory, as: Factory
   alias Prismatic.Investigations.RunCoordinator

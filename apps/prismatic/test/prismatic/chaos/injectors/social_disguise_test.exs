@@ -3,7 +3,7 @@ defmodule Prismatic.Chaos.Injectors.SocialDisguiseTest do
   Tests for SocialDisguise chaos injector (DEV/TEST ONLY).
   Tests trust manipulation and authority indicators.
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Chaos.Injectors.SocialDisguise
   alias Prismatic.Blackboard

@@ -1,5 +1,5 @@
 defmodule PrismaticWeb.SocietiesLiveComprehensiveTest do
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
   import PrismaticWeb.AccountsFixtures

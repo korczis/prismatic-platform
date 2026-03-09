@@ -11,7 +11,7 @@ defmodule PrismaticBifurcation.Numerical.NumericalBenchmarksTest do
   ARCHER SUPREME: Performance benchmarks with tactical precision.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticBifurcation.Numerical.{
     Matrix,

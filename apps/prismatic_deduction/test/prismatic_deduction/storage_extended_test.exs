@@ -10,7 +10,7 @@ defmodule PrismaticDeduction.StorageExtendedTest do
   - Custom adapter module support
   - Edge cases and error paths
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticDeduction.{Storage, Graph, Claim, Relation}
 

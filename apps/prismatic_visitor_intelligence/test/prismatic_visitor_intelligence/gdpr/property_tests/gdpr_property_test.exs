@@ -6,7 +6,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.PropertyTest do
   across a wide range of inputs.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias PrismaticVisitorIntelligence.Compliance.ConsentManager

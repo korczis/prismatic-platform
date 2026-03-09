@@ -1,5 +1,5 @@
 defmodule PrismaticWebTest.Plugs.VisitorIntelligenceRateLimitTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use Plug.Test
 
   alias Prismatic.FeatureFlags

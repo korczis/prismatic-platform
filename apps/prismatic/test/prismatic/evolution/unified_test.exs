@@ -5,7 +5,7 @@ defmodule Prismatic.Evolution.UnifiedTest do
   ARCHER SUPREME Mission: 100% test coverage for auto/self-evolve tooling.
   NO MERCY, NO DOUBTS - All functionality must be verified.
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Evolution.Unified
 

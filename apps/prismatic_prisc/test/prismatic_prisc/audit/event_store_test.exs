@@ -9,7 +9,7 @@ defmodule PrismaticPrisc.Audit.EventStoreTest do
   - Query operations
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias PrismaticPrisc.Audit.EventStore
 
   setup do

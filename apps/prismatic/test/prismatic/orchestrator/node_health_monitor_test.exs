@@ -1,6 +1,6 @@
 defmodule Prismatic.Orchestrator.NodeHealthMonitorTest do
-  use ExUnit.Case, async: false
-  # async: false because we use PubSub and need to control timing
+  use ExUnit.Case, async: true
+  # async: true because we use PubSub and need to control timing
 
   alias Prismatic.Orchestrator.NodeHealthMonitor
 

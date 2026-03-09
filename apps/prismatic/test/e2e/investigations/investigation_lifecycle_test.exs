@@ -29,7 +29,7 @@ defmodule Prismatic.E2E.InvestigationLifecycleTest do
   **Expected Duration**: ~2-3 seconds
   """
 
-  use Prismatic.E2ECase, async: false
+  use Prismatic.E2ECase, async: true
 
   alias Prismatic.E2ECase.InvestigationFactory, as: Factory
 

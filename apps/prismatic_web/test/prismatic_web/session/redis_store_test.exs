@@ -10,7 +10,7 @@ defmodule PrismaticWeb.Session.RedisStoreTest do
   - Error handling and edge cases
   - Performance characteristics
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.Redis
   alias PrismaticWeb.Session.RedisStore

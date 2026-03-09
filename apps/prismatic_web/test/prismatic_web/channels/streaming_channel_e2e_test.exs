@@ -11,7 +11,7 @@ defmodule PrismaticWeb.StreamingChannelE2ETest do
 
   use PrismaticWeb.ChannelCase
   # Sequential for proper state isolation
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Phoenix.Socket.Message
   alias Phoenix.Socket.Reply

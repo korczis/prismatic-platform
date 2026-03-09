@@ -11,7 +11,7 @@ defmodule Prismatic.Mycelium.PatternPropagatorTest do
   - Performance requirements (<100ms latency, 95%+ success rate)
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Mycelium.PatternPropagator
 

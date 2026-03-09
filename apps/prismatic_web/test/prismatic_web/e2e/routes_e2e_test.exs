@@ -11,7 +11,7 @@ defmodule PrismaticWeb.RoutesTest do
   Routes are organized by category and tested for basic accessibility,
   proper authentication redirects, and correct response formats.
   """
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

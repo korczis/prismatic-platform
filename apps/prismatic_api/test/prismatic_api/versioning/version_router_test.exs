@@ -3,7 +3,7 @@ defmodule PrismaticApi.Versioning.VersionRouterTest do
   Tests for multi-version API routing.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use Plug.Test
 
   alias PrismaticApi.Versioning.VersionRouter

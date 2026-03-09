@@ -6,7 +6,7 @@ defmodule PrismaticPerimeterCore.FullSystemE2ETest do
   simulating real-world usage scenarios following NMND doctrine.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticPerimeterCore.{
     Application,

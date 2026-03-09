@@ -6,7 +6,7 @@ defmodule PrismaticWeb.DeveloperTools.PerformanceTrackerGenServerTest do
   export functionality, and reset behavior.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.SdkPlaygroundLive.PerformanceTracker
 

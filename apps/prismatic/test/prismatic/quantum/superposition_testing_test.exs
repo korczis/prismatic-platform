@@ -5,7 +5,7 @@ defmodule Prismatic.Quantum.SuperpositionTestingTest do
   Validates parallel state validation and optimal collapse capabilities.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Quantum.SuperpositionTesting
 

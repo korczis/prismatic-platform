@@ -5,7 +5,7 @@ defmodule PrismaticWeb.Ops.BackendServicesIntegrationTest do
   Tests CommandBroker, AuditStore, and their integration patterns.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.Ops.AuditStore
   alias PrismaticWeb.Ops.CommandBroker

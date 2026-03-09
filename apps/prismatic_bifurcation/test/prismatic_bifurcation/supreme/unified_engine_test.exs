@@ -7,7 +7,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngineTest do
   NABLA, and AIAD systems.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticBifurcation.Supreme.UnifiedEngine
 

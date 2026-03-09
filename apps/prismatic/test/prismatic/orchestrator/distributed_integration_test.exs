@@ -15,7 +15,7 @@ defmodule Prismatic.Orchestrator.DistributedIntegrationTest do
   4. **End-to-End Job Lifecycle**: Submit → Assign → Execute → Complete
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Orchestrator.{
     DistributedOrchestrator,

@@ -1,5 +1,5 @@
 defmodule PrismaticTrinityNexus.PropertyTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias PrismaticTrinityNexus.Investigation

@@ -10,7 +10,7 @@ defmodule PrismaticOsintNetwork.Discovery.MasscanIntegrationTest do
   - Error handling with real tool failures
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintNetwork.Discovery.Masscan
 

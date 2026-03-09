@@ -9,7 +9,7 @@ defmodule PrismaticWeb.LLM.GatewayStreamingTest do
   - Concurrent streaming
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.LLM.Gateway
 

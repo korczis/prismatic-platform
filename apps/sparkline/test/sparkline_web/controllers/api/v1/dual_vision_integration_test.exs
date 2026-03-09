@@ -1,5 +1,5 @@
 defmodule SparklineWeb.Api.V1.DualVisionIntegrationTest do
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   alias Sparkline.Test.Helpers.{JWTHelper, WorkspaceHelper}
   alias Sparkline.Billing.LedgerIntegration

@@ -11,7 +11,7 @@ defmodule Prismatic.Mycelium.LivingTest do
   - Supervisor
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Mycelium.Living.Introspection
   alias Prismatic.Mycelium.Living.LiveAST

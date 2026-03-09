@@ -4,7 +4,7 @@ defmodule PrismaticApi.Cache.RegistryCacheTest do
   NO MERCY, NO DOUBTS - 100% coverage mandate.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticApi.Cache.RegistryCache
 

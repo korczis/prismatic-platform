@@ -39,7 +39,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterValidationTest 
   - Documents known limitations and edge cases
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintSources.Adapters.Czech.CommercialRegister
   alias PrismaticOsintSources.Test.Fixtures.CzechCompanies

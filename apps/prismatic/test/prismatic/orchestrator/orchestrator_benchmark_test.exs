@@ -29,7 +29,7 @@ defmodule Prismatic.Orchestrator.OrchestratorBenchmarkTest do
   Status: PRODUCTION READY
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Orchestrator.{
     SessionCoordinator,

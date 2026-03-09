@@ -1,5 +1,5 @@
 defmodule Prismatic.ReferenceData.NgaGeonameTest do
-  use Prismatic.DataCase, async: false
+  use Prismatic.DataCase, async: true
   import Ecto.Query
 
   alias Prismatic.Repo

@@ -9,7 +9,7 @@ defmodule PrismaticVisitorIntelligence.Compliance.ConsentManagerTest do
   - Audit trail generation
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticVisitorIntelligence.Compliance.ConsentManager
   alias PrismaticVisitorIntelligence.Cache

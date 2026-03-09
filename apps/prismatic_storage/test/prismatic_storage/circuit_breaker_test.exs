@@ -10,7 +10,7 @@ defmodule PrismaticStorage.CircuitBreakerTest do
   - Telemetry event emission
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   doctest PrismaticStorage.CircuitBreaker
 
   alias PrismaticStorage.CircuitBreaker

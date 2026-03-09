@@ -1,5 +1,5 @@
 defmodule Prismatic.OSINT.CoreTest do
-  use Prismatic.DataCase, async: false
+  use Prismatic.DataCase, async: true
 
   alias Prismatic.OSINT.Core
   alias Prismatic.SessionContext

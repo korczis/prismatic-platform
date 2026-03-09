@@ -6,5 +6,5 @@ defmodule PrismaticWeb.Navigation.NavigationRoutesTest do
   Keep basic route testing where applicable.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 end

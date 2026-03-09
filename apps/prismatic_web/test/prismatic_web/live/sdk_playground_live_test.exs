@@ -19,7 +19,7 @@ defmodule PrismaticWeb.SdkPlaygroundLiveTest do
   Production-ready test suite with comprehensive error scenarios
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

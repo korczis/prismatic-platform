@@ -1,5 +1,5 @@
 defmodule Prismatic.OSINT.GoogleDorksFunctionalTest do
-  use Prismatic.DataCase, async: false
+  use Prismatic.DataCase, async: true
 
   alias Prismatic.OSINT.{GoogleDorks, GoogleDork}
 

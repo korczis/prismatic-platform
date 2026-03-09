@@ -1,5 +1,5 @@
 defmodule PrismaticAcademy.LabsBridgeTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticAcademy.Exercises.{Catalog, Exercise}
   alias PrismaticAcademy.LabsBridge

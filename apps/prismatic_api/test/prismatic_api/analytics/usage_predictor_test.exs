@@ -4,7 +4,7 @@ defmodule PrismaticApi.Analytics.UsagePredictorTest do
   NO MERCY, NO DOUBTS - 100% coverage mandate.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticApi.Analytics.UsagePredictor
 

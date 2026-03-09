@@ -32,7 +32,7 @@ defmodule Prismatic.Mendel.IntegrationTest do
   - Graceful degradation validation
   """
 
-  use Prismatic.MendelCase, async: false
+  use Prismatic.MendelCase, async: true
   @moduletag :integration
   @moduletag :mendel_engine
   @moduletag :mcp_components

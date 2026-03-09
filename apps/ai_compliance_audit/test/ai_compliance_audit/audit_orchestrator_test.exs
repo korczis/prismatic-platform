@@ -11,7 +11,7 @@ defmodule AiComplianceAudit.AuditOrchestratorTest do
   - PrismaticCore.Bifurcation for stability analysis
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias AiComplianceAudit.AuditOrchestrator
 

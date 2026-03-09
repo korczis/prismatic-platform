@@ -9,7 +9,7 @@ defmodule PrismaticSystem.CrashIntelligenceTest do
   No mocks, stubs, or placeholders.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticSystem.CrashIntelligence
   alias PrismaticSystem.Events.SystemEvent

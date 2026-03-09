@@ -13,7 +13,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdnTest do
   CER Law 266/2025 Sb. Compliance Testing - OFAC Integration
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintSources.Adapters.Sanctions.OfacSdn
 

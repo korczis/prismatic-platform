@@ -1,5 +1,5 @@
 defmodule Sparkline.Vision.PerceptionAnthropicIntegrationTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Sparkline.Vision.Perception
   alias Sparkline.Vision.ProviderResolver

@@ -14,7 +14,7 @@ defmodule Darwinization.IntegrationTest do
   and that the system maintains deterministic behavior.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias Darwinization.{Lineage, FitnessStats, FitnessSample, Storage, DarwinEngine, Fitness}
 
   @sample_ir_case %{

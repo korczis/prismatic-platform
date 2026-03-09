@@ -6,7 +6,7 @@ defmodule PrismaticAgents.Versioning.SpecLineageTest do
   and evolution metadata.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticAgents.Versioning.SpecLineage
 

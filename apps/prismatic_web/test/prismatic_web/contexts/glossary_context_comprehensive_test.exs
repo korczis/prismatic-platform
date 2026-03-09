@@ -6,7 +6,7 @@ defmodule PrismaticWeb.Contexts.GlossaryContextComprehensiveTest do
   and integration scenarios.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use PrismaticWeb.ConnCase
 
   import ExUnit.CaptureLog

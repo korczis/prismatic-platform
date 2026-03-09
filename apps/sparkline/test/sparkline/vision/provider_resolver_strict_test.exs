@@ -2,7 +2,7 @@ defmodule Sparkline.Vision.ProviderResolverStrictTest do
   @moduledoc """
   Tests for strict mode enforcement in provider resolver.
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Sparkline.Vision.ProviderResolver
 

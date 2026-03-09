@@ -27,7 +27,7 @@ defmodule PrismaticClaude.Telemetry.MetricsPerformanceTest do
   - Memory: Bounded by sliding window (60 minutes)
   - No process crashes under load
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticClaude.Telemetry.Metrics
 

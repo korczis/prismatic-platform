@@ -1,5 +1,5 @@
 defmodule PrismaticOsintCore.Mycelial.EvolutionEngineTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintCore.Mycelial.EvolutionEngine
 

@@ -14,7 +14,7 @@ defmodule Prismatic.EvoStats.IntegrationTest do
   """
 
   # Not async due to shared system state
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias Prismatic.EvoStats
 
   @moduletag :integration

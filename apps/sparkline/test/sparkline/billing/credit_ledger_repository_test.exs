@@ -1,6 +1,6 @@
 defmodule Sparkline.Billing.CreditLedgerRepositoryTest do
   # Not async due to transaction locks
-  use Sparkline.DataCase, async: false
+  use Sparkline.DataCase, async: true
 
   alias Sparkline.Billing.CreditLedgerRepository
 

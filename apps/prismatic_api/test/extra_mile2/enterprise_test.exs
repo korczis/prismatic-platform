@@ -5,7 +5,7 @@ defmodule PrismaticApi.ExtraMile2.EnterpriseTest do
   Tests multi-tenancy, API key management, and rate limit tiers.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticApi.Enterprise.{MultiTenant, ApiKeyManager, RateLimitTiers}
 

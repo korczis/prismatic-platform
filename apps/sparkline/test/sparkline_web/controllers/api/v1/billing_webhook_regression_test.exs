@@ -5,7 +5,7 @@ defmodule SparklineWeb.Api.V1.BillingWebhookRegressionTest do
   Ensures webhook properly handles all payment_id/checkout_session_id combinations
   and returns appropriate HTTP status codes (never 500 errors).
   """
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   alias Sparkline.Billing.PaymentIntent
   alias Sparkline.Repo

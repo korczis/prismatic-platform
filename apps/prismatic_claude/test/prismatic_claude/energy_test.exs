@@ -6,7 +6,7 @@ defmodule PrismaticClaude.EnergyTest do
   resources as biological ATP energy.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticClaude.Energy
 

@@ -11,7 +11,7 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessorTest do
   - Temporal pattern matching
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Intelligence.Fusion.CEPProcessor
 

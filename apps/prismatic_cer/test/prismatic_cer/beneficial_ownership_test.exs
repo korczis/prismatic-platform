@@ -5,7 +5,7 @@ defmodule PrismaticCer.BeneficialOwnershipTest do
   Integration tests require network access and ETS tables to be initialized.
   Unit tests verify the module's internal logic without external dependencies.
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticCer.BeneficialOwnership
   alias PrismaticCer.Cache

@@ -129,7 +129,7 @@ defmodule PrismaticPropertyIntelligenceTest do
       assert {:ok, properties} =
                PrismaticPropertyIntelligence.crawl_and_update(
                  {:owner, "Tomáš Rašovský", ~D[1969-11-15]},
-                 async: false
+                 async: true
                )
 
       assert is_list(properties)

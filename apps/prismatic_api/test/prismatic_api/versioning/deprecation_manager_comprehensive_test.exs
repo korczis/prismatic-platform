@@ -12,7 +12,7 @@ defmodule PrismaticApi.Versioning.DeprecationManagerComprehensiveTest do
   - Edge cases and error handling
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use Plug.Test
 
   alias PrismaticApi.Versioning.DeprecationManager

@@ -7,7 +7,7 @@ defmodule Prismatic.BlackboardTest do
   sources post insights, agents consume information, and collective intelligence emerges.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias Prismatic.Blackboard
 
   setup do

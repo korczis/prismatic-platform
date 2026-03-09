@@ -21,7 +21,7 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
   """
 
   # Some tests may require database state
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

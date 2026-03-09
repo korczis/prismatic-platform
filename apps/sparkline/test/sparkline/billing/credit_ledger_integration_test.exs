@@ -5,7 +5,7 @@ defmodule Sparkline.Billing.CreditLedgerIntegrationTest do
   Tests real database transactions, foreign key constraints, balance calculations,
   and SQL-level triggers to ensure production-grade reliability.
   """
-  use Sparkline.DataCase, async: false
+  use Sparkline.DataCase, async: true
 
   import Ecto.Query
 

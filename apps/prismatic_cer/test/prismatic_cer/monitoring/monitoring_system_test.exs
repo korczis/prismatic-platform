@@ -3,7 +3,7 @@ defmodule PrismaticCer.Monitoring.MonitoringSystemTest do
   Tests for the complete monitoring system.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticCer.Monitoring
   alias PrismaticCer.Monitoring.{RegistryPoller, WebhookDelivery, AlertAggregator, Health}

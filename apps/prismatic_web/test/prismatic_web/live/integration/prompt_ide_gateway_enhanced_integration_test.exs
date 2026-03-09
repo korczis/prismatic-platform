@@ -16,7 +16,7 @@ defmodule PrismaticWeb.Live.Integration.PromptIdeGatewayEnhancedIntegrationTest 
   UI state verification and telemetry monitoring.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

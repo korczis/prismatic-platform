@@ -3,7 +3,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache.L4PersistenceTest do
   Tests for L4 persistent cache operations.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Formal.Acceleration.TrinityCache.L4Persistence
 

@@ -6,7 +6,7 @@ defmodule PrismaticApi.Monitoring.HealthCheckerComprehensiveTest do
   telemetry, and edge cases. NO MERCY, NO DOUBTS - 100% COVERAGE MANDATORY.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticApi.Monitoring.HealthChecker
 

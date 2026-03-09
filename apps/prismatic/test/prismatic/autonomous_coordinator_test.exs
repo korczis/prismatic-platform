@@ -9,7 +9,7 @@ defmodule Prismatic.AutonomousCoordinatorTest do
   - Creating feedback loops between healing and evolution
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.AutonomousCoordinator
 

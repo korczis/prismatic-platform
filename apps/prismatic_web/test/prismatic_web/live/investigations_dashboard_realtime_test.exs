@@ -8,7 +8,7 @@ defmodule PrismaticWeb.InvestigationsDashboardRealtimeTest do
   **Phase 2.6 - Mission Bravo**
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

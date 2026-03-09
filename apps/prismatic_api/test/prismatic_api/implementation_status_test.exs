@@ -305,7 +305,8 @@ defmodule PrismaticApi.ImplementationStatusTest do
     end
 
     test "perimeter threat_intelligence is implemented" do
-      details = ImplementationStatus.get_implementation_details("perimeter", "threat_intelligence")
+      details =
+        ImplementationStatus.get_implementation_details("perimeter", "threat_intelligence")
 
       assert details.status == :implemented
       assert String.contains?(details.message, "implemented")

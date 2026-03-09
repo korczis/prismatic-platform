@@ -1,5 +1,5 @@
 defmodule PrismaticWeb.KnowledgeApiControllerTest do
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   alias PrismaticStorage.DuckDB.ConnectionPool
 

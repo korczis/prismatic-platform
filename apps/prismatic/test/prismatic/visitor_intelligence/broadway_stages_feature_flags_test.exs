@@ -1,5 +1,5 @@
 defmodule Prismatic.VisitorIntelligence.Broadway.StagesFeatureFlagsTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.VisitorIntelligence.Broadway.Stages
   alias Prismatic.VisitorIntelligence.FeatureControl

@@ -10,7 +10,7 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
   must use other level/kind combos (e.g., :warn/:crash, :error/:crash).
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias PrismaticSystem.StreamBroadcaster

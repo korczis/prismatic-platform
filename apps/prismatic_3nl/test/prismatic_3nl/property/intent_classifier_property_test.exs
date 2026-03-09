@@ -9,7 +9,7 @@ defmodule Prismatic3NL.L3Language.IntentClassifier.PropertyTest do
   - Slot filling: slots are properly filled from entities
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias Prismatic3NL.L3Language.IntentClassifier

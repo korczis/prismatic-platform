@@ -1,5 +1,5 @@
 defmodule PrismaticCore.ArcherSupreme.ReportLoggerTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticCore.ArcherSupreme.ReportLogger
 

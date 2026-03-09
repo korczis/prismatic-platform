@@ -10,7 +10,7 @@ defmodule Prismatic.Integration.BlackboardMyceliumEndToEndTest do
   5. Temporal decay → Knowledge aging
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Mycelium.EpistemicGraph.{Node, CoherenceLoop, TemporalDecay, MemoryStore}
   alias Prismatic.Societies.{BlackboardBridge, RepairQueue}

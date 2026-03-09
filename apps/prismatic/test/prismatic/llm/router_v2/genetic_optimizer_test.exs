@@ -11,7 +11,7 @@ defmodule Prismatic.LLM.RouterV2.GeneticOptimizerTest do
   - Performance reporting integration
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.LLM.RouterV2.GeneticOptimizer
   alias Prismatic.LLM.RouterV2.Genome

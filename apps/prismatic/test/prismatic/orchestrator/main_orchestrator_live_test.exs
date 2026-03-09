@@ -23,7 +23,7 @@ defmodule Prismatic.Orchestrator.MainOrchestratorLiveTest do
   - MYCELIUM: Enhanced with mycelial pattern propagation
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Orchestrator.{
     MainOrchestrator,

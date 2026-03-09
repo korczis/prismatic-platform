@@ -24,7 +24,7 @@ defmodule PrismaticBifurcation.Supreme.MCPServicesTest do
   - Total Coverage: 100% of public API surface
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias PrismaticBifurcation.Supreme.MCPServices

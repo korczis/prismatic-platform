@@ -10,7 +10,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceTest do
   - Error handling and edge cases
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintSources.Adapters.Universal.EmailIntelligence
   alias PrismaticOsintCore.Behaviours.Source

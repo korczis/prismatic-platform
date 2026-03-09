@@ -6,7 +6,7 @@ defmodule PrismaticWeb.ArcherSupreme.OsintDashboardLiveTest do
   and actual rendered content based on the real LiveView implementation.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

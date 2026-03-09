@@ -5,7 +5,7 @@ defmodule SparklineWeb.Api.V1.AnalyzeJwtGoldenContractSyncTest do
   Tests Golden CORE shape compliance for POST /api/v1/analyze_jwt?wait=true
   Validates exactly 9 Golden fields with proper structure and types.
   """
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
 
   import Sparkline.AuthFixtures
   import Sparkline.WorkspaceFixtures

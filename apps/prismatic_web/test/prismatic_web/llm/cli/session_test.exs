@@ -11,7 +11,7 @@ defmodule PrismaticWeb.LLM.CLI.SessionTest do
   - Backend API calls (mocked)
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   import ExUnit.CaptureIO
   import Mox

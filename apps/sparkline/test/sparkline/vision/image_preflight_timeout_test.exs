@@ -8,7 +8,7 @@ defmodule Sparkline.Vision.ImagePreflightTimeoutTest do
   - Returns {:rejected, :resize_timeout, meta} with correct metadata
   - HTTP 200 response validation (never 500)
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Sparkline.Vision.ImagePreflight
 

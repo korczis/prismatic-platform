@@ -8,7 +8,7 @@ defmodule Sparkline.QATeamComprehensiveTest do
   - Feature 10: Continuous Monitoring (CHARLIE Squad)
   """
 
-  use Sparkline.DataCase, async: false
+  use Sparkline.DataCase, async: true
   alias Sparkline.Perimeter.{RiskAssessment, Evidence, Monitoring}
   alias Sparkline.Perimeter.Risk.UnifiedScorer
   alias Sparkline.Perimeter.Evidence.Serializer

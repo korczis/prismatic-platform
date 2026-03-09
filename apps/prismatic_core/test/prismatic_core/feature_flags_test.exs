@@ -1,5 +1,5 @@
 defmodule PrismaticCore.FeatureFlagsTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   # Doctests removed - FeatureFlags examples require GenServer state
 
   alias PrismaticCore.FeatureFlags

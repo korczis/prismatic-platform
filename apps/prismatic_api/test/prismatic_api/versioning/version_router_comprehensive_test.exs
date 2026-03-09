@@ -11,7 +11,7 @@ defmodule PrismaticApi.Versioning.VersionRouterComprehensiveTest do
   - Edge cases and error handling
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use Plug.Test
 
   alias PrismaticApi.Versioning.VersionRouter

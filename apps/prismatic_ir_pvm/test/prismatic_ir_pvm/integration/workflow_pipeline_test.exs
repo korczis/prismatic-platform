@@ -10,7 +10,7 @@ defmodule PrismaticIrPvm.Integration.WorkflowPipelineTest do
   This test suite validates the complete integration of all three squad deliverables.
   """
 
-  use PrismaticIrPvm.DataCase, async: false
+  use PrismaticIrPvm.DataCase, async: true
 
   alias PrismaticIrPvm.{Workflows, WorkflowExecutor}
   alias PrismaticIrPvm.Stores.{CaseStore, ProgramStore, ExecutionStore}

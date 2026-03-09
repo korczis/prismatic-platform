@@ -12,7 +12,7 @@ defmodule Prismatic.MCP.ConnectionPoolTest do
   - Error handling and retries
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.MCP.ConnectionPool
 

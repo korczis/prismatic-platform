@@ -1,5 +1,5 @@
 defmodule PrismaticOsintSources.Adapters.Czech.ISIRTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias PrismaticOsintSources.Adapters.Czech.ISIR
 
   # Initialize ETS table once for all tests

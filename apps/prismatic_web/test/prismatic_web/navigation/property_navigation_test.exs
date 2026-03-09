@@ -22,7 +22,7 @@ defmodule PrismaticWeb.Navigation.PropertyNavigationTest do
   Property tests help discover edge cases that manual testing might miss.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
   use PropCheck
 
   import Phoenix.LiveViewTest

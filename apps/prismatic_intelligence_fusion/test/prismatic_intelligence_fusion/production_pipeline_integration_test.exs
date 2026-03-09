@@ -14,7 +14,7 @@ defmodule PrismaticIntelligenceFusion.ProductionPipelineIntegrationTest do
   - Trinity Gate verification: <100ms
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticIntelligenceFusion
   alias PrismaticIntelligenceFusion.{

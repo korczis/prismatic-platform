@@ -6,8 +6,8 @@ defmodule PrismaticBlackboard.IntegrationTest do
   working together, and full lifecycle scenarios.
   """
 
-  # async: false - Integration tests use shared ETS tables
-  use ExUnit.Case, async: false
+  # async: true - Integration tests use shared ETS tables
+  use ExUnit.Case, async: true
 
   alias PrismaticBlackboard
   alias PrismaticBlackboard.Query.Builder

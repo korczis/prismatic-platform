@@ -1,6 +1,6 @@
 defmodule Prismatic.Orchestrator.EventLoggerTest do
   # File operations need to be synchronized
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   import ExUnit.CaptureLog
 

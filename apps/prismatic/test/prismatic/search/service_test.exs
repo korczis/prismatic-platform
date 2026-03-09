@@ -1,5 +1,5 @@
 defmodule Prismatic.Search.ServiceTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Search.Service
   alias Prismatic.Embeddings.Client, as: EmbeddingsClient

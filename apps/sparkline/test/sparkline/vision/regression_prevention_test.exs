@@ -10,7 +10,7 @@ defmodule Sparkline.Vision.RegressionPreventionTest do
   - Provider errors
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use Plug.Test
 
   alias Sparkline.Vision.{Analyzer, ImagePreflight}

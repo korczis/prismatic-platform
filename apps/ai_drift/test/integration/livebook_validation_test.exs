@@ -3,7 +3,7 @@ defmodule AiDrift.Integration.LivebookValidationTest do
   Validation test for Livebook integration and advanced calibration laboratory.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   @moduletag :livebook_integration
 

@@ -4,7 +4,7 @@ defmodule PrismaticApi.Security.APIShieldTest do
   NO MERCY, NO DOUBTS - 100% coverage mandate.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticApi.Security.APIShield
   alias PrismaticApi.Security.HtmlEncoder

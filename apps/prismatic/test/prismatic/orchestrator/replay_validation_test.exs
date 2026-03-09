@@ -1,5 +1,5 @@
 defmodule Prismatic.Orchestrator.ReplayValidationTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Orchestrator
   alias Prismatic.Orchestrator.{EventLogger, SnapshotManager, DeterministicUUID}

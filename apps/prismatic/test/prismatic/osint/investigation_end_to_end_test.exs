@@ -8,7 +8,7 @@ defmodule Prismatic.OSINT.InvestigationEndToEndTest do
   **Phase 2.6 - Mission Bravo**
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   require Logger
 
   alias Prismatic.OSINT.InvestigationOrchestrator

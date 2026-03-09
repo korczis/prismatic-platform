@@ -6,7 +6,7 @@ defmodule PrismaticApi.Load.ConcurrentRequestsTest do
   without degradation or errors.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Plug.Test
 

@@ -16,7 +16,7 @@ defmodule Prismatic.Orchestrator.PerformanceTest do
   from regular test suite. Use: mix test --only performance
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Orchestrator
 

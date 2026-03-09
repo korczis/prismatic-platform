@@ -1,5 +1,5 @@
 defmodule Prismatic.Orchestrator.BlackboardFramesTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Orchestrator.{BlackboardFrames, Session, Job, Artifact}
 

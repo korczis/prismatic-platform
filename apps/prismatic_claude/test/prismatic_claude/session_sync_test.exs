@@ -13,7 +13,7 @@ defmodule PrismaticClaude.SessionSyncTest do
   - Parallel session detection
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticClaude.SessionSync
 

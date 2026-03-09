@@ -1,5 +1,5 @@
 defmodule PrismaticWeb.OrchestratorHealthControllerTest do
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   alias Prismatic.Orchestrator.EventWriter
   alias Prismatic.Orchestrator.SessionCoordinator

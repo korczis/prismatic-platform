@@ -6,7 +6,7 @@ defmodule Prismatic.SignalBlackboardTest do
   indexing, and OSINT-aware query capabilities for the mycelial intelligence architecture.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.{SignalBlackboard, SessionContext}
   alias Prismatic.Detection.Signal

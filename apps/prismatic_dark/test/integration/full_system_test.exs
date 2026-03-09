@@ -12,7 +12,7 @@ defmodule PrismaticDark.FullSystemTest do
   - Performance under realistic load
   - Error recovery and resilience
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use PrismaticDarkWeb.ConnCase
 
   import Phoenix.LiveViewTest

@@ -5,7 +5,7 @@ defmodule PrismaticCer.TaxAuthorityTest do
   ARCHER SUPREME Enhancement: Czech Tax Authority unreliable payer integration for ICO vetting.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticCer.TaxAuthority
 

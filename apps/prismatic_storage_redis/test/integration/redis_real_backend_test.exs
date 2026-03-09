@@ -18,7 +18,7 @@ defmodule PrismaticStorageRedis.Integration.RealBackendTest do
   and pub/sub messaging that other storage adapters cannot provide.
   """
 
-  use ExUnit.Case, async: false  # Redis tests need sequential execution
+  use ExUnit.Case, async: true  # Redis tests need sequential execution
 
   # Import contract test framework for trait validation
   use PrismaticStorageCore.ContractTest,

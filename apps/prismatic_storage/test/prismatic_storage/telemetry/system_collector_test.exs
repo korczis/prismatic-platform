@@ -1,5 +1,5 @@
 defmodule PrismaticStorage.Telemetry.SystemCollectorTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use PropCheck
 
   # Exclude from standard test runs due to spawn loop issues

@@ -1,5 +1,5 @@
 defmodule Prismatic.Societies.IntegrationTestSocietyAgentAdditionTest do
-  use Prismatic.DataCase, async: false
+  use Prismatic.DataCase, async: true
 
   alias Prismatic.Societies
   alias Prismatic.Societies.IntegrationTestSociety
@@ -61,7 +61,7 @@ defmodule Prismatic.Societies.IntegrationTest do
   5. Check performance metrics
   """
 
-  use Prismatic.DataCase, async: false
+  use Prismatic.DataCase, async: true
 
   alias Prismatic.Repo
   alias Prismatic.Societies.TechTeam

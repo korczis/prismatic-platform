@@ -18,7 +18,7 @@ defmodule Prismatic.Integration.FullCircle3NLAIADGitLabIntegrationTest do
   8. MENDEL Genetic Evolution
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.GitLab.FullCircleIntegration
   alias Prismatic.AIAD.GitLabCoordination

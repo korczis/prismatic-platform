@@ -9,7 +9,7 @@ defmodule PrismaticPerimeterWeb.Discovery.AssetDiscoveryTest do
   - Source health tracking
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticPerimeterWeb.Discovery.AssetDiscovery
 

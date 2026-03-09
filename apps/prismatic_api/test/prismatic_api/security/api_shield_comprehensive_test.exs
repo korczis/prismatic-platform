@@ -18,7 +18,7 @@ defmodule PrismaticApi.Security.APIShieldComprehensiveTest do
   - GenServer callbacks
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticApi.Security.APIShield
   alias PrismaticApi.Security.HtmlEncoder

@@ -1,5 +1,5 @@
 defmodule PrismaticDd.QuickCaseCreationTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticDd.{Case, Session, SessionSupervisor, TargetResolver}
 

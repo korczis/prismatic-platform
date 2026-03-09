@@ -1,6 +1,6 @@
 defmodule Prismatic.Transcendence.SafetyCoordinatorTest do
   # Safety coordinator needs singleton behavior
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Transcendence.SafetyCoordinator
 

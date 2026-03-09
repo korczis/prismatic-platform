@@ -1,5 +1,5 @@
 defmodule AppIde.Security.RateLimiterTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias AppIde.Security.RateLimiter
 

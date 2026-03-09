@@ -8,7 +8,7 @@ defmodule PrismaticWeb.Cer.CerDashboardEnhancedTest do
   3. Comprehensive edge case coverage
   """
 
-  use PrismaticWeb.EnhancedConnCase, async: false
+  use PrismaticWeb.EnhancedConnCase, async: true
 
   import Mox
   import Phoenix.LiveViewTest

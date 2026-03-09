@@ -3,7 +3,7 @@ defmodule Prismatic3NL.L1LogicTest do
   Integration tests for the L1 Logic Layer.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic3NL.L1Logic
 

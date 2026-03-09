@@ -54,7 +54,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeE2ETest do
 
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   require Logger
 
   alias PrismaticCrawler.{

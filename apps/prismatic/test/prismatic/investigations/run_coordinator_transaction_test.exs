@@ -22,7 +22,7 @@ defmodule Prismatic.Investigations.RunCoordinatorTransactionTest do
   - Non-async due to transaction state dependencies
   """
 
-  use Prismatic.E2ECase, async: false
+  use Prismatic.E2ECase, async: true
 
   import Prismatic.DatabaseHelpers
 

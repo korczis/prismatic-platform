@@ -9,7 +9,7 @@ defmodule PrismaticWeb.API.EpistemicEnforcementTest do
   4. HTTP 204 responses include epistemic headers
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   alias PrismaticVisitorIntelligence.Guards.EpistemicGuard
 

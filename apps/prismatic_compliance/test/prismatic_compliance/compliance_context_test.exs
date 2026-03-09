@@ -1,5 +1,5 @@
 defmodule PrismaticCompliance.ComplianceContextTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticCompliance.ComplianceContext
   alias PrismaticCompliance.SharedTypes.{

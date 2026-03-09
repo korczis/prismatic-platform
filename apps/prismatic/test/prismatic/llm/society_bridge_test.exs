@@ -1,5 +1,5 @@
 defmodule Prismatic.LLM.SocietyBridgeTest do
-  use Prismatic.DataCase, async: false
+  use Prismatic.DataCase, async: true
 
   alias Prismatic.LLM.SocietyBridge
   alias Prismatic.Societies.{Orchestrator, Society}

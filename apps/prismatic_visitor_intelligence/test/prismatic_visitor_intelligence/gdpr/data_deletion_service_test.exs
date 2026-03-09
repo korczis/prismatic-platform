@@ -5,7 +5,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionServiceTest do
   Tests the cascade deletion flow across all data stores with audit trail generation.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticVisitorIntelligence.GDPR.DataDeletionService
   alias PrismaticVisitorIntelligence.GDPR.SuppressionList

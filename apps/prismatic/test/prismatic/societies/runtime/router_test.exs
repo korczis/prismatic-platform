@@ -1,5 +1,5 @@
 defmodule Prismatic.Societies.Runtime.RouterTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Societies.Runtime.Router
 

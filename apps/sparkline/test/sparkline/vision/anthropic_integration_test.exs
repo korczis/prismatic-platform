@@ -2,7 +2,7 @@ defmodule Sparkline.Vision.AnthropicIntegrationTest do
   @moduledoc """
   Tests to ensure Anthropic Claude Vision is used when API key is present.
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Sparkline.Vision.ProviderResolver
   alias Sparkline.Vision.Perception

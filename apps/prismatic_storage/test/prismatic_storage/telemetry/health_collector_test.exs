@@ -1,5 +1,5 @@
 defmodule PrismaticStorage.Telemetry.HealthCollectorTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use PropCheck
 
   @moduletag :slow

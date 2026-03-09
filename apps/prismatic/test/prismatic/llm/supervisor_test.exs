@@ -1,5 +1,5 @@
 defmodule Prismatic.LLM.SupervisorTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.LLM.Supervisor
 

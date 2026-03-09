@@ -7,7 +7,7 @@ defmodule Prismatic.Orchestrator.EventStreamingAdapterTest do
   """
 
   # Run synchronously to avoid process registration conflicts
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Orchestrator.{EventStreamingAdapter, EventProducer, EventLoggerConsumer}
 

@@ -10,7 +10,7 @@ defmodule PrismaticDark.EthicsTest do
   - Audit logging functionality
   - Constraint monitoring
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticDark.Ethics
   alias PrismaticDark.Ethics.AuditLogger

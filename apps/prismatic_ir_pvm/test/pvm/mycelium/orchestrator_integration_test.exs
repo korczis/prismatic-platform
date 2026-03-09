@@ -5,7 +5,7 @@ defmodule PVM.Mycelium.OrchestratorIntegrationTest do
   BRAVO-5: Tests distributed execution with AgentSociety, Signals, and ResourceOptimizer.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PVM.Mycelium.Orchestrator
   alias PVM.Program

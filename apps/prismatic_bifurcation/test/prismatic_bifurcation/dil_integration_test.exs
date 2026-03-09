@@ -8,7 +8,7 @@ defmodule PrismaticBifurcation.DILIntegrationTest do
   - All 14 DIL invariants (I1-I14)
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticBifurcation.State
   alias PrismaticBifurcation.DecisionEnvelope

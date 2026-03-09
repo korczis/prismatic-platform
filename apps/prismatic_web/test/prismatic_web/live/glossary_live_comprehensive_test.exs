@@ -6,7 +6,7 @@ defmodule PrismaticWeb.GlossaryLiveComprehensiveTest do
   and user interactions.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import ExUnit.CaptureLog
   import Phoenix.LiveViewTest

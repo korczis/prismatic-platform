@@ -5,7 +5,7 @@ defmodule PrismaticBifurcation.DetectionBenchmarkTest do
   Measures performance characteristics of core detection functions
   across different data sizes and configurations.
   """
-  use ExUnit.Case, async: false  # Benchmarks should not run concurrently
+  use ExUnit.Case, async: true  # Benchmarks should not run concurrently
 
   alias PrismaticBifurcation.Detection
 

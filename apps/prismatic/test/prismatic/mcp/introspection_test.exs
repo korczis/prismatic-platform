@@ -13,7 +13,7 @@ defmodule Prismatic.MCP.IntrospectionTest do
   - Hot reload cache invalidation
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   doctest Prismatic.MCP.Introspection
 
   alias Prismatic.MCP.Introspection

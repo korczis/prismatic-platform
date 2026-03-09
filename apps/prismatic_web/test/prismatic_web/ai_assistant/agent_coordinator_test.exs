@@ -13,7 +13,7 @@ defmodule PrismaticWeb.AIAssistant.AgentCoordinatorTest do
   - Error handling and recovery
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticWeb.AIAssistant.AgentCoordinator
 

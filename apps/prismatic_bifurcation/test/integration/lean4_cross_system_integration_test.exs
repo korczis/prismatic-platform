@@ -11,7 +11,7 @@ defmodule PrismaticBifurcation.Lean4.CrossSystemIntegrationTest do
   Validates Trinity Gate formal necessity layer integration.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticBifurcation.Lean4.VerificationBridge
   alias PrismaticBifurcation.Mathematical.FormalVerification

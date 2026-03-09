@@ -64,7 +64,7 @@ defmodule PrismaticSafety.TestGeneration.TestGeneratorTest do
         {:ok, sync_code} =
           TestGenerator.generate_for_module(path,
             output: :string,
-            async: false
+            async: true
           )
 
         assert async_code =~ "async: true"

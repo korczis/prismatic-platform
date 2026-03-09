@@ -6,7 +6,7 @@ defmodule PrismaticCore.AdaptiveSupervisorBencheeTest do
   revolutionary self-modifying supervision system under various loads.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticCore.AdaptiveSupervisor
 

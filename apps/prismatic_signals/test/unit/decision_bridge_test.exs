@@ -6,7 +6,7 @@ defmodule PrismaticSignals.DecisionBridgeTest do
   consensus requirements, and integration with DecisionEnvelope.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticSignals.{DecisionBridge, TestUtils, Factory}
 

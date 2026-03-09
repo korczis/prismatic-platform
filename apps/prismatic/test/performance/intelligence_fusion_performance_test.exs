@@ -24,7 +24,7 @@ defmodule Prismatic.Performance.IntelligenceFusionPerformanceTest do
   - Cleanup: Complete within 1 second
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   import Prismatic.IntelligenceFusionHelpers
 

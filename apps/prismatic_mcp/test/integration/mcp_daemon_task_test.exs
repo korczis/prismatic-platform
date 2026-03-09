@@ -10,7 +10,7 @@ defmodule Mix.Tasks.Mcp.DaemonTest do
   - Status and health commands
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   import Bitwise
 
   @moduletag :integration

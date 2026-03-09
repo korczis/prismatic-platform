@@ -11,7 +11,7 @@ defmodule SparklineWeb.OpenAPIContractTest do
   - Performance requirements are met
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   import ExUnit.CaptureIO
 
   @critical_schemas [

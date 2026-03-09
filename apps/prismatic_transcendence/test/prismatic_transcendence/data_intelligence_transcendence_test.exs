@@ -10,7 +10,7 @@ defmodule PrismaticTranscendence.DataIntelligenceTranscendenceTest do
   - Data Supremacy (absolute intelligence advantage)
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias PrismaticTranscendence.DataIntelligenceTranscendence
 
   @moduletag :data_intelligence_transcendence

@@ -10,7 +10,7 @@ defmodule Prismatic.VisitorIntelligence.FeatureControlTest do
   - Performance tests: Response time and throughput
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias Prismatic.VisitorIntelligence.FeatureControl

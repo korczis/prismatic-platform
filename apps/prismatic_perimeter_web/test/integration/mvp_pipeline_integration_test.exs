@@ -10,7 +10,7 @@ defmodule PrismaticPerimeterWeb.Integration.MvpPipelineIntegrationTest do
   These tests validate the MVP Phase 3 completion criteria.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   @moduletag :integration
   @moduletag :mvp

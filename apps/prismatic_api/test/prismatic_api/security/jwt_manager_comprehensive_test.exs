@@ -12,7 +12,7 @@ defmodule PrismaticApi.Security.JWTManagerComprehensiveTest do
   - Edge cases and error handling
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticApi.Security.JWTManager
 

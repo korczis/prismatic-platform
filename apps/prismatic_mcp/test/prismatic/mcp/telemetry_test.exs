@@ -1,5 +1,5 @@
 defmodule Prismatic.MCP.TelemetryTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias Prismatic.MCP.Telemetry
 
   setup do

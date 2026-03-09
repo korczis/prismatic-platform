@@ -21,7 +21,7 @@ defmodule PrismaticBifurcation.Numerical.LyapunovBenchmarkTest do
 
   Quality Gate: ARCHER SUPREME DELTA Squad
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticBifurcation.Numerical.Lyapunov
 

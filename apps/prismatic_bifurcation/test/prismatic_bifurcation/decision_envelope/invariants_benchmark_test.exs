@@ -9,7 +9,7 @@ defmodule PrismaticBifurcation.DecisionEnvelope.InvariantsBenchmarkTest do
   - Batch validation (100 envelopes): < 2ms
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticBifurcation.DecisionEnvelope
   alias PrismaticBifurcation.DecisionEnvelope.Invariants

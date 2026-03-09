@@ -25,7 +25,7 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
   6. Error propagation and recovery across system boundaries
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   import Prismatic.IntelligenceFusionHelpers
 

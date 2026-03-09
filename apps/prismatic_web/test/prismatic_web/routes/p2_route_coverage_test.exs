@@ -12,7 +12,7 @@ defmodule PrismaticWeb.Routes.P2RouteCoverageTest do
   P2 routes cover the REST API layer, webhooks, and utility endpoints.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   alias Ecto.Query.CastError
 

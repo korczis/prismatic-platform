@@ -9,7 +9,7 @@ defmodule PrismaticWeb.ButtonExtractorTest do
   - Dropdowns with data-dropdown-toggle
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

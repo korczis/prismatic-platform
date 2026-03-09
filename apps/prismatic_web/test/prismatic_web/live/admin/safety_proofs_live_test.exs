@@ -13,7 +13,7 @@ defmodule PrismaticWeb.Admin.SafetyProofsLiveTest do
   The register_and_log_in_user helper depends on PrismaticWeb.Repo being
   properly initialized with test database.
   """
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

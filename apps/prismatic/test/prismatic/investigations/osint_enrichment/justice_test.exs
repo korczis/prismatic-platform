@@ -1,7 +1,7 @@
 defmodule Prismatic.Investigations.OsintEnrichment.JusticeTest do
   doctest Prismatic.Investigations.OsintEnrichment.Justice
 
-  use Prismatic.DataCase, async: false
+  use Prismatic.DataCase, async: true
 
   alias Prismatic.Investigations.OsintEnrichment.Justice
   alias Prismatic.Registries.JusticeClient

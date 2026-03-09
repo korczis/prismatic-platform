@@ -6,7 +6,7 @@ defmodule SparklineWeb.Api.V1.DodoIntegrationTest do
   POST checkout (package_id) → open Dodo checkout → test payment → webhook received → credits added → analyze consumes credits
   """
 
-  use SparklineWeb.ConnCase, async: false
+  use SparklineWeb.ConnCase, async: true
   import SparklineWeb.SparklineApiTestHelpers
 
   alias Sparkline.Billing.Providers.Dodo.ProductMapping

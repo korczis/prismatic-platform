@@ -6,7 +6,7 @@ defmodule Prismatic.EventEmissionTest do
   Focuses on verifying RuntimeAdapter integration and PubSub event flow.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Runtime.Topics
 

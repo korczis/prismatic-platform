@@ -4,7 +4,7 @@ defmodule Sparkline.Vision.AnalyzerIntegrationTest do
   Tests the full flow from image input through all safety checks to final result.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Sparkline.Vision.Analyzer
   alias Sparkline.Vision.AnalysisResult

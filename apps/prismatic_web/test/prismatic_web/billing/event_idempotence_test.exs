@@ -5,7 +5,7 @@ defmodule PrismaticWeb.Billing.EventIdempotenceTest do
   Validates webhook deduplication, cache behavior, error handling, and cleanup.
   """
 
-  use PrismaticWeb.DataCase, async: false
+  use PrismaticWeb.DataCase, async: true
 
   alias PrismaticWeb.Billing.EventIdempotence
   alias PrismaticWeb.Billing.WebhookEvent

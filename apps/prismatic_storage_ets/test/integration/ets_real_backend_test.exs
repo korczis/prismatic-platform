@@ -19,7 +19,7 @@ defmodule PrismaticStorageEts.Integration.RealBackendTest do
   """
 
   # Real backends require sequential execution
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   # Import contract test framework for trait validation
   use PrismaticStorageCore.ContractTest,

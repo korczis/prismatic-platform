@@ -6,7 +6,7 @@ defmodule PrismaticOsintBusinessFinancial.Level2.IntegrationTest do
   and end-to-end workflow validation.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticOsintBusinessFinancial.{
     Domain,

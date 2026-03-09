@@ -6,7 +6,7 @@ defmodule PrismaticPerimeterCore.TelemetryTest do
   Prometheus export, and real-time monitoring following NMND doctrine.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticPerimeterCore.Telemetry
 

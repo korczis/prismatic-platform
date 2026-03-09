@@ -28,7 +28,7 @@ defmodule Prismatic.Orchestrator.MainOrchestratorE2ETest do
   Status: PRODUCTION READY
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Orchestrator.{
     MainOrchestrator,

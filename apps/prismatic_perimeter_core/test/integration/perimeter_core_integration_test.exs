@@ -6,7 +6,7 @@ defmodule PrismaticPerimeterCore.PerimeterCoreIntegrationTest do
   TrustBoundary, AuditTrail, and Telemetry in realistic workflows following NMND doctrine.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticPerimeterCore.{
     Application,

@@ -17,7 +17,7 @@ defmodule PrismaticBifurcation.Supreme.NABLAPipelineIntegrationBenchmarkTest do
   - Memory efficiency: < 10MB per pipeline execution
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticBifurcation.Supreme.NABLAPipelineIntegration
 

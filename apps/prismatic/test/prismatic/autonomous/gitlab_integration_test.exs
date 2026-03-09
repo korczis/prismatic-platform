@@ -8,7 +8,7 @@ defmodule Prismatic.Autonomous.GitLabIntegrationTest do
   - Session tracking with GitLab issues
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Autonomous.GitLabIntegration
 

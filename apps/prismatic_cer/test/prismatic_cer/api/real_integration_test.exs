@@ -5,7 +5,7 @@ defmodule PrismaticCer.API.RealIntegrationTest do
   Tests against production API at https://prismatic-prod.fly.dev/api/cer
   with real Czech registry data validation.
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   @production_url "https://prismatic-prod.fly.dev"
   @api_base_path "/api/cer"

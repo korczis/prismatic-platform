@@ -10,7 +10,7 @@ defmodule Prismatic.Healing.WarningSystemIntegrationTest do
   5. CLI management tools
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   require Logger
 
   alias Prismatic.Healing.{WarningSupervisor, WarningAggregator, HealthIntegration}

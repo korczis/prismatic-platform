@@ -1,5 +1,5 @@
 defmodule Prismatic.Search.EventHandlerTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Search.{EventHandler, Events}
   alias Prismatic.Embeddings.{Client, Batch}

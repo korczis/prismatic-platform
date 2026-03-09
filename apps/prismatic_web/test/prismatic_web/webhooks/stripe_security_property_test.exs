@@ -16,7 +16,7 @@ defmodule PrismaticWeb.Webhooks.StripeSecurityPropertyTest do
   Coverage: Webhook attack surface security
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use PropCheck
 
   alias PrismaticWeb.Billing.EventIdempotence

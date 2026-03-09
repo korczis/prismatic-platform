@@ -5,7 +5,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapterTest do
   Tests the Investigations → Orchestration mapping functionality and IR/PVM integration.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Orchestration.{OrchestrationAdapter, Session, Job, Artifact}
 

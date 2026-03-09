@@ -1,5 +1,5 @@
 defmodule PrismaticCore.Schema.Storage.AdapterTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticCore.Schema.Storage.Adapter
 

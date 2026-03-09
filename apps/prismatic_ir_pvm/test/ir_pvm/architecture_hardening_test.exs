@@ -13,7 +13,7 @@ defmodule IRPVM.ArchitectureHardeningTest do
   8. Context Manifest Management
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias IRPVM.ArchitectureHardening
 

@@ -1,5 +1,5 @@
 defmodule PrismaticEmbodiment.ApplicationTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   describe "start/2" do
     test "starts the supervision tree and returns {:ok, pid}" do

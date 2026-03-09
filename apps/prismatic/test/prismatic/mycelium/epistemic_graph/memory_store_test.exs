@@ -1,5 +1,5 @@
 defmodule Prismatic.Mycelium.EpistemicGraph.MemoryStoreTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   # Note: doctest disabled - MemoryStore has illustrative examples
   # doctest Prismatic.Mycelium.EpistemicGraph.MemoryStore
 

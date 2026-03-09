@@ -12,7 +12,7 @@ defmodule PrismaticWeb.Telemetry.DashboardMetricsTest do
   - Blackboard persistence
   - Day boundary auto-reset
   """
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   alias PrismaticWeb.Telemetry.DashboardMetrics
 

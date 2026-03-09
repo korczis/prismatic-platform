@@ -10,7 +10,7 @@ defmodule Prismatic.Mendel.EngineTest do
   - Error handling and recovery
   """
 
-  use Prismatic.MendelCase, async: false
+  use Prismatic.MendelCase, async: true
   @moduletag :mendel_engine
 
   alias Prismatic.Mendel

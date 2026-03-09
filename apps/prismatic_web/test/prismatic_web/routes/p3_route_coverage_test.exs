@@ -14,7 +14,7 @@ defmodule PrismaticWeb.Routes.P3RouteCoverageTest do
   admin, auth, and miscellaneous routes.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   alias Ecto.Query.CastError
 

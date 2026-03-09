@@ -12,7 +12,7 @@ defmodule PrismaticDark.SandboxTest do
   - Emergency lockdown procedures
   - Boundary testing and validation
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticDark.Sandbox
   alias PrismaticDark.Sandbox.NetworkIsolation

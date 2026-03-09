@@ -15,7 +15,7 @@ defmodule PrismaticCer.Integration.FrontendBackendIntegrationTest do
   Authority: ARCHER SUPREME
   Target: 100% frontend-backend integration coverage
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticCer.{Screening, Vetting}
 

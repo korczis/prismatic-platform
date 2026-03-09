@@ -10,7 +10,7 @@ defmodule PrismaticStorage.DuckDB.AdapterTest do
   Each test gets an isolated in-memory database via test_helper configuration.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticStorage.DuckDB.Adapter
 

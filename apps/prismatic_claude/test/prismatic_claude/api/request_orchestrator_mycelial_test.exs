@@ -8,7 +8,7 @@ defmodule PrismaticClaude.API.RequestOrchestratorMycelialTest do
   - Error handling
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticClaude.API.RequestOrchestrator
   alias Prismatic.Runtime.Adapter, as: RuntimeAdapter

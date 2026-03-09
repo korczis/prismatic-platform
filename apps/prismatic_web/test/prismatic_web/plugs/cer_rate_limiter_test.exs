@@ -12,7 +12,7 @@ defmodule PrismaticWeb.Plugs.CerRateLimiterTest do
   Implementation: PLAT-13007 parallel mission
   Coverage: Full CerRateLimiter plug functionality
   """
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   alias PrismaticWeb.Plugs.CerRateLimiter
 

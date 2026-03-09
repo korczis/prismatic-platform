@@ -1,5 +1,5 @@
 defmodule Prismatic.Reasoning.EngineTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   doctest Prismatic.Reasoning.Engine
   use PropCheck
 

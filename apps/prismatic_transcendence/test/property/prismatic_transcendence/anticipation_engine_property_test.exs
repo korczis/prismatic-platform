@@ -6,7 +6,7 @@ defmodule PrismaticTranscendence.AnticipationEnginePropertyTest do
   prediction maps matching the GenServer's expected input format.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias PrismaticTranscendence.AnticipationEngine

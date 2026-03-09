@@ -1,5 +1,5 @@
 defmodule Prismatic.Orchestration.Canonical.OrchestratorTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Orchestration.Canonical.Orchestrator
   alias Prismatic.Orchestration.{Session, Job, Artifact}

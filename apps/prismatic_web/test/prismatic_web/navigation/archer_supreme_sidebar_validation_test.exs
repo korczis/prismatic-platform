@@ -26,7 +26,7 @@ defmodule PrismaticWeb.Navigation.ArcherSupremeSidebarValidationTest do
   10. ADMIN (6 links)
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
   use PropCheck
 
   import Phoenix.LiveViewTest

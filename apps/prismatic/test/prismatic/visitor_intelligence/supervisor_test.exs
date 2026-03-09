@@ -9,7 +9,7 @@ defmodule Prismatic.VisitorIntelligence.SupervisorTest do
   - Proper startup order (DLQ before Broadway)
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.VisitorIntelligence.Supervisor, as: VISupervisor
 

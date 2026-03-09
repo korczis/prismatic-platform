@@ -11,7 +11,7 @@ defmodule Prismatic.VisitorIntelligence.BroadwayIntegrationTest do
   - Performance characteristics and throughput validation
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias Prismatic.VisitorIntelligence.{SafeCandidate, IntentExtractor, FeatureControl, Telemetry}

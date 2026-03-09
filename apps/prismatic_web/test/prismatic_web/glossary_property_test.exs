@@ -6,7 +6,7 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
   all glossary operations.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use ExUnitProperties
 
   alias Prismatic.Glossary.GlossaryIndexer

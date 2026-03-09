@@ -10,7 +10,7 @@ defmodule PrismaticAgents.Integration.IntegrationTest do
   - Integration Supervisor lifecycle
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticAgents.Integration
   alias PrismaticAgents.Integration.{EventBus, UnifiedTelemetry, Gateway}

@@ -6,7 +6,7 @@ defmodule PrismaticWeb.Integration.UIFlowIntegrationTest do
   interactions, ensuring the entire user experience works correctly.
   """
 
-  use PrismaticWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: true
 
   import ExUnit.CaptureLog
   import Phoenix.LiveViewTest

@@ -1,5 +1,5 @@
 defmodule Prismatic.MCP.EnforcementTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias Prismatic.MCP.Enforcement
 
   @moduletag :mcp_enforcement

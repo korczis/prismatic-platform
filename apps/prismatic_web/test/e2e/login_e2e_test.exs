@@ -16,7 +16,7 @@ defmodule PrismaticWeb.E2E.LoginTest do
   ARCHER SUPREME - M46 Perimeter Authentication Testing
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use Wallaby.Feature
 
   import Wallaby.Query, except: [text: 1]

@@ -13,7 +13,7 @@ defmodule PrismaticCer.BeneficialOwnershipIntegrationTest do
 
   Run with: mix test --include integration
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PrismaticCer.{BeneficialOwnership, Cache, TaxAuthority}
   alias PrismaticOsintSources.Adapters.Czech.{CNB, ISIR}

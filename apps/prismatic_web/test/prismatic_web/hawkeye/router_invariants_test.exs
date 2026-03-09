@@ -6,7 +6,7 @@ defmodule PrismaticWeb.Hawkeye.RouterInvariantsTest do
   Hard isolation: Tests only greenfield Hawkeye routes.
   """
 
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use PrismaticWeb.ConnCase
 
   @moduletag :router_invariants

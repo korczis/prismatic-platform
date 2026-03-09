@@ -1,5 +1,5 @@
 defmodule Prismatic.Investigations.PersonInvestigationTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Prismatic.Investigations.PersonInvestigation
 
