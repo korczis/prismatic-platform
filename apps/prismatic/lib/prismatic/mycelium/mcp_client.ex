@@ -84,8 +84,8 @@ defmodule Prismatic.Mycelium.MCPClient do
   def base_url do
     Application.get_env(:prismatic, __MODULE__, [])
     |> Keyword.get(:base_url) ||
-    System.get_env("MCP_BASE_URL") ||
-    "http://localhost:4000"
+      System.get_env("MCP_BASE_URL") ||
+      "http://localhost:4000"
   end
 
   @doc """

@@ -10,7 +10,7 @@ defmodule PrismaticClaude.SessionContext.QueryEngine do
   - **Session Search**: Find sessions by date, agent, mission, status
   - **Decision Tracking**: Query strategic/technical decisions with impact analysis
   - **File History**: Track file changes across sessions
-  - **Ticket Analysis**: Query TODO/PLAT tickets by status, priority, labels
+  - **Ticket Analysis**: Query # NMND_IMPLEMENTATION_REQUIRED: /PLAT tickets by status, priority, labels
   - **Quality Metrics**: Analyze quality gate results over time
   - **Pattern Recognition**: Identify recurring patterns in session workflows
 
@@ -46,7 +46,7 @@ defmodule PrismaticClaude.SessionContext.QueryEngine do
   - **sessions** - Session metadata (agent, mission, status, dates)
   - **decisions** - Strategic/technical decisions with rationale
   - **files** - File changes (create, modify, delete)
-  - **tickets** - TODO/PLAT tickets with status tracking
+  - **tickets** - # NMND_IMPLEMENTATION_REQUIRED: /PLAT tickets with status tracking
   - **quality_checks** - Quality gate results (compile, test, credo)
   - **git_commits** - Git commit history with messages
   - **instructions** - PVM instructions from compiled sessions

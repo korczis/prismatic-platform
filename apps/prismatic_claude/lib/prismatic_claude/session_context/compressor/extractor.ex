@@ -5,7 +5,7 @@ defmodule PrismaticClaude.SessionContext.Compressor.Extractor do
   Preserves 100% of critical facts that must never be lost:
   - ALL decisions (no reduction)
   - ALL file modifications (no reduction)
-  - ALL TODO tickets (no reduction)
+  - ALL # NMND_IMPLEMENTATION_REQUIRED: tickets (no reduction)
   - ALL quality metrics (no reduction)
 
   These facts are preserved verbatim in compressed output.

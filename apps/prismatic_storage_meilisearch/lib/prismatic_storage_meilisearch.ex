@@ -637,13 +637,29 @@ defmodule PrismaticStorageMeilisearch do
       method: method,
       url: url,
       headers: client.headers,
-      receive_timeout: client.timeout
+      receive_timeout: client.timeout,
+      retry: :transient,
+      max_retries: 3,
+      retry_delay: fn attempt -> min(500 * :math.pow(2, attempt), 5000) |> round() end
     ]
 
     request_opts = if body, do: Keyword.put(request_opts, :json, body), else: request_opts
     request_opts = if params != %{}, do: Keyword.put(request_opts, :params, params), else: request_opts
 
-    Req.request(request_opts)
+    case Req.request(request_opts) do
+      {:error, %{reason: :econnrefused}} = error ->
+        require Logger
+        Logger.warning("Meilisearch connection refused - service may be starting up", url: url)
+        error
+
+      {:error, %{reason: :timeout}} = error ->
+        require Logger
+        Logger.warning("Meilisearch request timeout", url: url, timeout: client.timeout)
+        error
+
+      result ->
+        result
+    end
   end
 
   defp update_metrics(%__MODULE__{adapter_id: id}, metric_type) do

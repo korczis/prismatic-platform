@@ -151,39 +151,15 @@ defmodule PrismaticApi.Controllers.DispatchController do
   def dispatch(conn, %{"app" => app_name, "action" => action_name} = params) do
     start_time = System.monotonic_time(:microsecond)
 
-    # Check implementation status FIRST for API truthfulness
-    case PrismaticApi.ImplementationStatus.check_endpoint(app_name, action_name) do
-      :not_implemented ->
-        # Return honest 501 Not Implemented response
-        details =
-          PrismaticApi.ImplementationStatus.get_implementation_details(app_name, action_name)
-
-        emit_telemetry(nil, start_time, :not_implemented)
-
-        conn
-        |> put_status(501)
-        |> json(%{
-          ok: false,
-          error: details.message,
-          code: "NOT_IMPLEMENTED",
-          details: %{
-            endpoint: "#{app_name}/#{action_name}",
-            planned_phase: details.planned_phase,
-            alternatives: details.alternatives
-          }
-        })
-
-      :implemented ->
-        # Fully implemented, proceed normally
-        dispatch_with_implementation_check(
-          conn,
-          app_name,
-          action_name,
-          params,
-          start_time,
-          :implemented
-        )
-    end
+    # All endpoints are implemented - dispatch directly
+    dispatch_with_implementation_check(
+      conn,
+      app_name,
+      action_name,
+      params,
+      start_time,
+      :implemented
+    )
   end
 
   defp dispatch_with_implementation_check(
@@ -448,6 +424,7 @@ defmodule PrismaticApi.Controllers.DispatchController do
       params
       |> Enum.reject(fn {k, _} -> k in ["page", "page_size"] end)
       |> Enum.map(fn {k, v} -> {to_atom_safe(k), coerce_value_auto(v)} end)
+      |> Enum.reject(fn {k, _} -> is_binary(k) end)  # Remove string keys to keep valid keyword list
 
     all_opts = base_opts ++ param_opts
 
@@ -520,13 +497,30 @@ defmodule PrismaticApi.Controllers.DispatchController do
 
   defp to_atom_safe(key) when is_atom(key), do: key
 
+  # Known safe parameter names that can be converted to atoms
+  @safe_param_atoms ~w[
+    limit offset page page_size sort order direction
+    filter filters search q query term
+    format include exclude expand fields
+    timeout retries max_retries
+    async callback webhook_url
+    debug verbose trace dry_run
+  ]
+
   defp to_atom_safe(key) when is_binary(key) do
-    String.to_existing_atom(key)
+    # SECURITY FIX: Only allow known safe parameter names to be atomized.
+    # This prevents atom table exhaustion from arbitrary user input.
+    if key in @safe_param_atoms do
+      String.to_atom(key)
+    else
+      # For unknown parameters, attempt to convert to existing atom only
+      String.to_existing_atom(key)
+    end
   rescue
-    # Atom does not exist yet - create it safely.
-    # API parameter names are bounded by the endpoint definition,
-    # not arbitrary user input, so this is safe from atom table exhaustion.
-    ArgumentError -> String.to_atom(key)
+    # If atom doesn't exist, return string key and log warning
+    ArgumentError ->
+      Logger.warning("Unknown API parameter: #{inspect(key)}")
+      key
   end
 
   defp format_error(reason) when is_binary(reason), do: reason

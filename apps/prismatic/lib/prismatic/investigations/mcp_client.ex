@@ -246,6 +246,7 @@ defmodule Prismatic.Investigations.MCPClient do
 
     # Execute HTTP POST
     mcp_url = get_mcp_server_url()
+
     case HTTPoison.post(mcp_url, body, headers, timeout: timeout, recv_timeout: timeout) do
       {:ok, %HTTPoison.Response{status_code: 200, body: response_body}} ->
         duration_ms = System.monotonic_time(:millisecond) - start_time

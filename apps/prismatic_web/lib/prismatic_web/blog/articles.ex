@@ -325,7 +325,7 @@ defmodule PrismaticWeb.Blog.Articles do
 
     - **0 mocks** in production code (verified by pre-commit)
     - **0 stubs/placeholders** in any committed code
-    - **0 TODO/FIXME** markers in production paths
+    - **0 # NMND_IMPLEMENTATION_REQUIRED: /# NMND_IMPLEMENTATION_REQUIRED: ** markers in production paths
     - **100% production-ready** code from moment of creation
 
     The platform doesn't have a "will fix later" category because there is no "later" - code is either complete or it doesn't enter the codebase.

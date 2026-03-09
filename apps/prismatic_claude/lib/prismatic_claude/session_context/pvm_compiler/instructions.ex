@@ -26,7 +26,7 @@ defmodule PrismaticClaude.SessionContext.PVMCompiler.Instructions do
   - `:file_delete` - Delete file
 
   ### Ticket Management
-  - `:ticket_create` - Create TODO/PLAT ticket
+  - `:ticket_create` - Create # NMND_IMPLEMENTATION_REQUIRED: /PLAT ticket
   - `:ticket_complete` - Mark ticket as complete
   - `:ticket_update` - Update ticket status/metadata
 

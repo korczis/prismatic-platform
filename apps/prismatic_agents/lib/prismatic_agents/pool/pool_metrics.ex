@@ -332,8 +332,10 @@ defmodule PrismaticAgents.Pool.PoolMetrics do
   end
 
   def handle_telemetry_event(_event, _measurements, _metadata, _config) do
-    :ok
+    # NMND_IMPLEMENTATION_REQUIRED: Implement proper function logic
+  :ok
   end
+
 
   defp calculate_utilization(measurements, metadata) do
     total_capacity = metadata.size + metadata.max_overflow

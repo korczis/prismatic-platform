@@ -59,6 +59,18 @@ defmodule PrismaticAcademy.Topics.AdvancedThreatHunting do
         "basic-security-monitoring",
         "intro-threat-intelligence",
         "osint-signal-synthesis"
+      ],
+      dd_cases: [
+        "apt-threat-assessment",
+        "insider-threat-investigation",
+        "nation-state-attribution-case",
+        "advanced-persistent-threat-hunting"
+      ],
+      dd_investigation_types: [
+        :threat_assessment,
+        :security_audit,
+        :incident_investigation,
+        :attribution_analysis
       ]
     },
     content_sections: [

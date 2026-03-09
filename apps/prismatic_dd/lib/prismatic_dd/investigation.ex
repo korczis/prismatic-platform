@@ -24,11 +24,20 @@ defmodule PrismaticDd.Investigation do
     PrismaticOsintSources.Adapters.Czech.VerejneZakazky
   ]
 
+  # Person sources expanded based on REDACTED investigation (2026-03):
+  # ARES search by surname finds family businesses, OrRegistry finds director roles,
+  # Rzp finds trade licenses, HlidacStatu/RegistrSmluv find state contract involvement
   @person_sources [
+    PrismaticOsintSources.Adapters.Czech.Ares,
+    PrismaticOsintSources.Adapters.Czech.OrRegistry,
+    PrismaticOsintSources.Adapters.Czech.Isir,
+    PrismaticOsintSources.Adapters.Czech.Rzp,
     PrismaticOsintSources.Adapters.Czech.CourtCases,
     PrismaticOsintSources.Adapters.Czech.Executors,
-    PrismaticOsintSources.Adapters.Czech.Isir,
-    PrismaticOsintSources.Adapters.Czech.InfoDeska
+    PrismaticOsintSources.Adapters.Czech.InfoDeska,
+    PrismaticOsintSources.Adapters.Czech.HlidacStatu,
+    PrismaticOsintSources.Adapters.Czech.RegistrSmluv,
+    PrismaticOsintSources.Adapters.Czech.Cedr
   ]
 
   @type investigation_result :: %{
@@ -57,8 +66,8 @@ defmodule PrismaticDd.Investigation do
   @spec all_sources() :: [%{module: module(), id: String.t(), name: String.t(), category: String.t()}]
   def all_sources do
     [
-      %{module: PrismaticOsintSources.Adapters.Czech.Ares, id: "ares", name: "ARES", category: "Business Registry"},
-      %{module: PrismaticOsintSources.Adapters.Czech.OrRegistry, id: "or_registry", name: "Obchodni Rejstrik", category: "Business Registry"},
+      %{module: PrismaticOsintSources.Adapters.Czech.Ares, id: "ares", name: "ARES", category: "Business Registry", entity_types: [:company, :person]},
+      %{module: PrismaticOsintSources.Adapters.Czech.OrRegistry, id: "or_registry", name: "Obchodni Rejstrik", category: "Business Registry", entity_types: [:company, :person]},
       %{module: PrismaticOsintSources.Adapters.Czech.Isir, id: "isir", name: "ISIR", category: "Insolvency"},
       %{module: PrismaticOsintSources.Adapters.Czech.InfoDeska, id: "infodeska", name: "InfoDeska", category: "Court Bulletins"},
       %{module: PrismaticOsintSources.Adapters.Czech.RegistrSmluv, id: "registr_smluv", name: "Registr Smluv", category: "Contracts"},

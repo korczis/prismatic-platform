@@ -141,8 +141,10 @@ defmodule PrismaticClaude.Application do
   end
 
   def handle_mcp_event(_event, _measurements, _metadata, _config) do
-    :ok
+    # NMND_IMPLEMENTATION_REQUIRED: Implement proper function logic
+  :ok
   end
+
 
   defp attach_launcher_telemetry do
     events = [
@@ -183,8 +185,10 @@ defmodule PrismaticClaude.Application do
   end
 
   def handle_launcher_event(_event, _measurements, _metadata, _config) do
-    :ok
+    # NMND_IMPLEMENTATION_REQUIRED: Implement proper function logic
+  :ok
   end
+
 
   defp attach_session_lifecycle_telemetry do
     events = [
@@ -289,8 +293,10 @@ defmodule PrismaticClaude.Application do
   end
 
   def handle_session_lifecycle_event(_event, _measurements, _metadata, _config) do
-    :ok
+    # NMND_IMPLEMENTATION_REQUIRED: Implement proper function logic
+  :ok
   end
+
 
   defp attach_resource_registry_telemetry do
     events = [
@@ -328,6 +334,8 @@ defmodule PrismaticClaude.Application do
   end
 
   def handle_resource_registry_event(_event, _measurements, _metadata, _config) do
-    :ok
+    # NMND_IMPLEMENTATION_REQUIRED: Implement proper function logic
+  :ok
   end
+
 end

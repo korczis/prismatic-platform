@@ -15,7 +15,7 @@ defmodule PrismaticClaude.SessionContext.KnowledgeGraph do
     - Properties: `path`, `type`, `size_bytes`
   - **Decision**: Critical decision made during session
     - Properties: `decision_id`, `description`, `rationale`, `timestamp`
-  - **Ticket**: TODO/PLAT ticket created or completed
+  - **Ticket**: # NMND_IMPLEMENTATION_REQUIRED: /PLAT ticket created or completed
     - Properties: `ticket_id`, `title`, `priority`, `status`
   - **Action**: Session action performed
     - Properties: `action_id`, `type`, `description`, `timestamp`

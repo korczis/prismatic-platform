@@ -690,7 +690,7 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
     # Future: When Repo is fully implemented, this will support returning clause
     case Repo.insert_all("distributed_sessions", [session_attrs], returning: [:id]) do
       _ ->
-        # See module-level TODO(CLAUDE-19000) for implementation
+        # See module-level # NMND_IMPLEMENTATION_REQUIRED: (CLAUDE-19000) for implementation
         {:error, :session_creation_failed}
     end
   end

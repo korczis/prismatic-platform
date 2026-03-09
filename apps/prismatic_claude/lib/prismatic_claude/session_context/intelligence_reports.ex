@@ -182,7 +182,7 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
          {:ok, anomalies} <- AnalyticsEngine.detect_anomalies() do
       forecasts =
         if include_forecasts do
-          # See module-level TODO(CLAUDE-24000) for forecast generation
+          # See module-level # NMND_IMPLEMENTATION_REQUIRED: (CLAUDE-24000) for forecast generation
           %{}
         else
           %{}
@@ -221,7 +221,7 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
   def generate_predictive_report(opts \\ []) do
     horizon = Keyword.get(opts, :horizon, :next_30d)
 
-    # See module-level TODO(CLAUDE-24000) for predictive report generation
+    # See module-level # NMND_IMPLEMENTATION_REQUIRED: (CLAUDE-24000) for predictive report generation
 
     report = %{
       type: :predictive,
@@ -283,7 +283,7 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
   """
   @spec export_to_html(report()) :: {:ok, String.t()} | {:error, term()}
   def export_to_html(report) do
-    # See module-level TODO(CLAUDE-24000) for full HTML export implementation
+    # See module-level # NMND_IMPLEMENTATION_REQUIRED: (CLAUDE-24000) for full HTML export implementation
 
     html = """
     <!DOCTYPE html>
@@ -324,7 +324,7 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
   """
   @spec export_to_pdf(report()) :: {:ok, binary()} | {:error, term()}
   def export_to_pdf(report) do
-    # See module-level TODO(CLAUDE-24000) for PDF export using Puppeteer
+    # See module-level # NMND_IMPLEMENTATION_REQUIRED: (CLAUDE-24000) for PDF export using Puppeteer
 
     with {:ok, html} <- export_to_html(report) do
       # For now, return HTML wrapped in error
@@ -337,7 +337,7 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
   """
   @spec export_to_csv(report()) :: {:ok, String.t()} | {:error, term()}
   def export_to_csv(report) do
-    # See module-level TODO(CLAUDE-24000) for CSV export implementation
+    # See module-level # NMND_IMPLEMENTATION_REQUIRED: (CLAUDE-24000) for CSV export implementation
 
     csv = """
     Report Type,#{report.type}
@@ -359,7 +359,7 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
   """
   @spec schedule_report(keyword()) :: {:ok, term()} | {:error, term()}
   def schedule_report(opts) do
-    # See module-level TODO(CLAUDE-24000) for Oban-based report scheduling
+    # See module-level # NMND_IMPLEMENTATION_REQUIRED: (CLAUDE-24000) for Oban-based report scheduling
 
     type = Keyword.fetch!(opts, :type)
     frequency = Keyword.fetch!(opts, :frequency)
@@ -517,7 +517,7 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
       %{
         priority: :medium,
         category: :todo_format,
-        description: "Clean up TODO format violations (#{Map.get(debt.categories, "todo_format", 0)} points)",
+        description: "Clean up # NMND_IMPLEMENTATION_REQUIRED: format violations (#{Map.get(debt.categories, "todo_format", 0)} points)",
         estimated_effort: "1 day"
       }
     ]

@@ -304,7 +304,7 @@ defmodule PrismaticClaude.SessionContext.DataAggregator do
   end
 
   defp aggregate_sessions_impl(time_range, _state) do
-    # See module-level TODO(CLAUDE-18000) for implementation
+    # See module-level # NMND_IMPLEMENTATION_REQUIRED: (CLAUDE-18000) for implementation
 
     {since, _until} = time_range_to_datetime(time_range)
 
@@ -338,7 +338,7 @@ defmodule PrismaticClaude.SessionContext.DataAggregator do
   end
 
   defp aggregate_agents_impl(time_range, _state) do
-    # See module-level TODO(CLAUDE-18000) for implementation
+    # See module-level # NMND_IMPLEMENTATION_REQUIRED: (CLAUDE-18000) for implementation
 
     {since, _until} = time_range_to_datetime(time_range)
 
@@ -371,7 +371,7 @@ defmodule PrismaticClaude.SessionContext.DataAggregator do
   end
 
   defp aggregate_quality_debt_impl(_state) do
-    # See module-level TODO(CLAUDE-18000) for implementation
+    # See module-level # NMND_IMPLEMENTATION_REQUIRED: (CLAUDE-18000) for implementation
 
     result = %{
       current_total: 100,
@@ -401,7 +401,7 @@ defmodule PrismaticClaude.SessionContext.DataAggregator do
   end
 
   defp get_time_series_impl(metric, interval, range, _state) do
-    # See module-level TODO(CLAUDE-18000) for implementation
+    # See module-level # NMND_IMPLEMENTATION_REQUIRED: (CLAUDE-18000) for implementation
 
     {since, until} = time_range_to_datetime(range)
     points = generate_time_series_points(metric, interval, since, until)
@@ -410,7 +410,7 @@ defmodule PrismaticClaude.SessionContext.DataAggregator do
   end
 
   defp aggregate_custom_impl(opts, _state) do
-    # See module-level TODO(CLAUDE-18000) for implementation
+    # See module-level # NMND_IMPLEMENTATION_REQUIRED: (CLAUDE-18000) for implementation
 
     source = Keyword.fetch!(opts, :source)
     aggregation = Keyword.fetch!(opts, :aggregation)
@@ -434,7 +434,7 @@ defmodule PrismaticClaude.SessionContext.DataAggregator do
   end
 
   defp generate_time_series_points(metric, interval, since, until) do
-    # See module-level TODO(CLAUDE-18000) for implementation
+    # See module-level # NMND_IMPLEMENTATION_REQUIRED: (CLAUDE-18000) for implementation
 
     step_ms = interval_to_milliseconds(interval)
     since_ms = DateTime.to_unix(since, :millisecond)

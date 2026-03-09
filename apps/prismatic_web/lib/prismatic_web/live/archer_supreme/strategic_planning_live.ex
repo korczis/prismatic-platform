@@ -60,7 +60,7 @@ defmodule PrismaticWeb.ArcherSupreme.StrategicPlanningLive do
   defp fetch_intelligence_package do
     %{
       reconnaissance_data: %{
-        findings: ["15 compilation warnings", "2 critical errors", "5 TODO violations"],
+        findings: ["15 compilation warnings", "2 critical errors", "5 # NMND_IMPLEMENTATION_REQUIRED: violations"],
         complexity_rating: :medium,
         confidence: 0.92
       },
@@ -68,7 +68,7 @@ defmodule PrismaticWeb.ArcherSupreme.StrategicPlanningLive do
         recommendations: [
           "Fix high-impact warnings first",
           "Address critical errors immediately",
-          "Convert TODOs to tickets"
+          "Convert # NMND_IMPLEMENTATION_REQUIRED: s to tickets"
         ],
         confidence: 0.88
       },

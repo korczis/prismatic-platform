@@ -1128,7 +1128,7 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
       {:performance, "Performance"},
       {:regression_prevention, "Regression Prevention"},
       {:timing_patterns, "Timing Patterns"},
-      {:todo_management, "TODO Management"},
+      {:todo_management, "# NMND_IMPLEMENTATION_REQUIRED: Management"},
       {:typespec_coverage, "Typespec Coverage"},
       {:unsafe_map_access, "Unsafe Map Access"}
     ]

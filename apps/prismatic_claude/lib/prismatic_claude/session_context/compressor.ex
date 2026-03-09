@@ -5,7 +5,7 @@ defmodule PrismaticClaude.SessionContext.Compressor do
   Compresses verbose session markdown files while preserving 100% of critical facts:
   - Decisions (preserved completely)
   - File modifications (preserved completely)
-  - TODO tickets (preserved completely)
+  - # NMND_IMPLEMENTATION_REQUIRED: tickets (preserved completely)
   - Quality metrics (preserved completely)
   - Actions (reduced 80% verbosity)
   - Context (reduced 90% verbosity)

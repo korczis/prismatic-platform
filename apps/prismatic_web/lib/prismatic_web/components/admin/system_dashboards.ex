@@ -1141,7 +1141,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           trend="up"
         />
         <.metric_card
-          title="TODO Count"
+          title="# NMND_IMPLEMENTATION_REQUIRED: Count"
           value={@todo_metrics.total_todos}
           icon="hero-clipboard-document-check"
           color={if @todo_metrics.total_todos < 50, do: "green", else: "orange"}
@@ -1177,10 +1177,10 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
               description="Non-BIF function calls in guards"
             />
             <.quality_gate_status
-              name="TODO Management"
+              name="# NMND_IMPLEMENTATION_REQUIRED: Management"
               status={@static_analysis.todo_status}
               violations={@static_analysis.todo_violations}
-              description="TODOs without ticket references"
+              description="# NMND_IMPLEMENTATION_REQUIRED: s without ticket references"
             />
             <.quality_gate_status
               name="Regression Prevention"

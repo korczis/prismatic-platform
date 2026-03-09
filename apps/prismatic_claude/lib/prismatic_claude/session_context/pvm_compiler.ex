@@ -21,7 +21,7 @@ defmodule PrismaticClaude.SessionContext.PVMCompiler do
   Unlike general IR compilation, session compilation includes:
   - Session lifecycle markers (session_start, session_end)
   - File change tracking with diffs
-  - TODO/PLAT ticket integration
+  - # NMND_IMPLEMENTATION_REQUIRED: /PLAT ticket integration
   - Quality gate checkpoints (compilation, tests, credo)
   - Git commit/push sequencing
   - Multi-agent squad coordination

@@ -110,18 +110,79 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
   @doc """
   Get interconnections for a given term.
 
-  Currently returns empty list as interconnections system is not fully implemented.
+  Returns interconnections based on related terms, shared domains, and cross-references.
 
   ## Examples
 
       iex> get_term_interconnections("actor-model")
-      []
+      [
+        %{
+          target_id: "genserver",
+          relationship_type: "related",
+          strength: 0.9,
+          direction: "bidirectional"
+        }
+      ]
   """
   @spec get_term_interconnections(String.t()) :: [map()]
-  def get_term_interconnections(_slug) do
-    # TODO: Implement interconnections system
-    # This would return a list of interconnected terms with relationship types
-    []
+  def get_term_interconnections(slug) do
+    case get_term_by_slug(slug) do
+      {:ok, term} ->
+        interconnections = []
+
+        # 1. Related terms interconnections
+        related_interconnections =
+          get_related_terms(slug)
+          |> Enum.map(fn related_term ->
+            %{
+              target_id: related_term.id,
+              target_title: related_term.title,
+              relationship_type: "related",
+              strength: 0.8,
+              direction: "bidirectional"
+            }
+          end)
+
+        # 2. Domain-based interconnections (same domain terms)
+        domain_interconnections =
+          if term.domain do
+            get_terms_by_domain(term.domain)
+            |> Enum.reject(fn t -> t.id == slug end)
+            |> Enum.take(5) # Limit to prevent overcrowding
+            |> Enum.map(fn domain_term ->
+              %{
+                target_id: domain_term.id,
+                target_title: domain_term.title,
+                relationship_type: "domain",
+                strength: 0.5,
+                direction: "bidirectional"
+              }
+            end)
+          else
+            []
+          end
+
+        # 3. Academy topic interconnections
+        academy_interconnections =
+          find_related_academy_topics(slug)
+          |> Enum.map(fn topic ->
+            %{
+              target_id: "academy:#{topic.slug}",
+              target_title: "#{topic.title} (Academy)",
+              relationship_type: "academy",
+              strength: 0.6,
+              direction: "unidirectional"
+            }
+          end)
+
+        # Combine all interconnections and remove duplicates
+        (interconnections ++ related_interconnections ++ domain_interconnections ++ academy_interconnections)
+        |> Enum.uniq_by(& &1.target_id)
+        |> Enum.take(20) # Limit total interconnections for performance
+
+      {:error, :not_found} ->
+        []
+    end
   end
 
   @doc """

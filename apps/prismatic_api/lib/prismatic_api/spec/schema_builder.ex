@@ -104,13 +104,6 @@ defmodule PrismaticApi.Spec.SchemaBuilder do
   def build_responses(%EndpointDef{return_spec: return_spec} = endpoint) do
     success_schema = build_success_schema(return_spec, endpoint)
 
-    # Check if this endpoint is actually implemented
-    impl_status =
-      PrismaticApi.ImplementationStatus.check_endpoint(
-        endpoint.app_name,
-        endpoint.action_name
-      )
-
     # Enhanced error responses for Intelligence Fusion endpoints
     error_responses =
       case endpoint.app_name do
@@ -169,12 +162,7 @@ defmodule PrismaticApi.Spec.SchemaBuilder do
         }
       })
 
-    # If endpoint is not implemented, emphasize the 501 response
-    if impl_status == :not_implemented do
-      Map.put(base_responses, :default, base_responses[501])
-    else
-      base_responses
-    end
+    base_responses
   end
 
   @doc """

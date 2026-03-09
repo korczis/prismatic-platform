@@ -101,20 +101,22 @@ defmodule Prismatic.LLM.Client.OpenAI do
     case Prismatic.LLM.Clients.OpenAI.run(model, prompt, Keyword.put(opts, :stream, stream_fn)) do
       {:ok, _full_response, _usage} ->
         # Create a stream that yields the chunks
-        stream = Stream.unfold(:start, fn
-          :start ->
-            receive do
-              {:chunk, chunk} -> {chunk, :continue}
-            after
-              100 -> nil
-            end
-          :continue ->
-            receive do
-              {:chunk, chunk} -> {chunk, :continue}
-            after
-              100 -> nil
-            end
-        end)
+        stream =
+          Stream.unfold(:start, fn
+            :start ->
+              receive do
+                {:chunk, chunk} -> {chunk, :continue}
+              after
+                100 -> nil
+              end
+
+            :continue ->
+              receive do
+                {:chunk, chunk} -> {chunk, :continue}
+              after
+                100 -> nil
+              end
+          end)
 
         {:ok, stream}
 
@@ -140,7 +142,8 @@ defmodule Prismatic.LLM.Client.OpenAI do
   """
   @spec embed(String.t() | list(String.t()), keyword()) :: {:error, term()}
   def embed(_text, _opts \\ []) do
-    {:error, "OpenAI embeddings not implemented in facade layer - use Prismatic.LLM.Clients.OpenAI directly if needed"}
+    {:error,
+     "OpenAI embeddings not implemented in facade layer - use Prismatic.LLM.Clients.OpenAI directly if needed"}
   end
 
   @doc """

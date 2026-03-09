@@ -81,19 +81,24 @@ defmodule PrismaticWeb.API.AcademyController do
   defp get_topic_connections(topic_slug) do
     # Try to use real Academy InterconnectionEngine if available
     if Code.ensure_loaded?(PrismaticAcademy.InterconnectionEngine) do
-      case PrismaticAcademy.InterconnectionEngine.get_connections(:topic, topic_slug) do
-        {:ok, connections} when is_list(connections) ->
-          # Take up to 7 connections for mini-graph visualization
-          {:ok, Enum.take(connections, 7)}
+      try do
+        case PrismaticAcademy.InterconnectionEngine.get_connections(:topic, topic_slug) do
+          {:ok, connections} when is_list(connections) ->
+            # Take up to 7 connections for mini-graph visualization
+            {:ok, Enum.take(connections, 7)}
 
-        connections when is_list(connections) ->
-          {:ok, Enum.take(connections, 7)}
+          connections when is_list(connections) ->
+            {:ok, Enum.take(connections, 7)}
 
-        _ ->
-          {:error, :not_found}
+          _ ->
+            {:error, :not_found}
+        end
+      rescue
+        _error -> {:error, :module_not_loaded}
+      catch
+        :exit, _reason -> {:error, :module_not_loaded}
       end
     else
-      # Fallback if Academy module not available
       {:error, :module_not_loaded}
     end
   end
@@ -234,26 +239,34 @@ defmodule PrismaticWeb.API.AcademyController do
   defp get_all_interconnections(topic_slug) do
     # Try to use real Academy InterconnectionEngine if available
     if Code.ensure_loaded?(PrismaticAcademy.InterconnectionEngine) do
-      if topic_slug do
-        # Get connections for specific topic
-        case PrismaticAcademy.InterconnectionEngine.get_connections(:topic, topic_slug) do
-          {:ok, connections} when is_list(connections) -> {:ok, connections}
-          connections when is_list(connections) -> {:ok, connections}
-          _ -> {:error, :not_found}
-        end
-      else
-        # Get aggregated interconnections from TopicRegistry
-        if Code.ensure_loaded?(PrismaticAcademy.TopicRegistry) do
-          case PrismaticAcademy.TopicRegistry.get_statistics() do
-            {:ok, stats} ->
-              # Extract sample interconnections from statistics
-              interconnections = Map.get(stats, :interconnections, [])
-              {:ok, Enum.take(interconnections, 10)}
-            _ -> {:error, :no_statistics}
+      try do
+        if topic_slug do
+          # Get connections for specific topic
+          case PrismaticAcademy.InterconnectionEngine.get_connections(:topic, topic_slug) do
+            {:ok, connections} when is_list(connections) -> {:ok, connections}
+            connections when is_list(connections) -> {:ok, connections}
+            _ -> {:error, :not_found}
           end
         else
-          {:error, :module_not_loaded}
+          # Get aggregated interconnections from TopicRegistry
+          if Code.ensure_loaded?(PrismaticAcademy.TopicRegistry) do
+            case PrismaticAcademy.TopicRegistry.get_statistics() do
+              {:ok, stats} ->
+                # Extract sample interconnections from statistics
+                interconnections = Map.get(stats, :interconnections, [])
+                {:ok, Enum.take(interconnections, 10)}
+
+              _ ->
+                {:error, :no_statistics}
+            end
+          else
+            {:error, :module_not_loaded}
+          end
         end
+      rescue
+        _error -> {:error, :module_not_loaded}
+      catch
+        :exit, _reason -> {:error, :module_not_loaded}
       end
     else
       {:error, :module_not_loaded}
@@ -261,24 +274,30 @@ defmodule PrismaticWeb.API.AcademyController do
   end
 
   defp get_user_recommendations(user_id) do
-    cond do
-      Code.ensure_loaded?(PrismaticAcademy) ->
-        case PrismaticAcademy.get_recommendations(user_id) do
-          {:ok, recommendations} -> {:ok, recommendations}
-          recommendations when is_list(recommendations) -> {:ok, recommendations}
-          _ -> {:error, :no_recommendations}
-        end
+    try do
+      cond do
+        Code.ensure_loaded?(PrismaticAcademy) ->
+          case PrismaticAcademy.get_recommendations(user_id) do
+            {:ok, recommendations} -> {:ok, recommendations}
+            recommendations when is_list(recommendations) -> {:ok, recommendations}
+            _ -> {:error, :no_recommendations}
+          end
 
-      Code.ensure_loaded?(PrismaticAcademy.InterconnectionEngine) ->
-        case PrismaticAcademy.InterconnectionEngine.get_recommendations(user_id, %{}) do
-          {:ok, recommendations} when is_list(recommendations) -> {:ok, recommendations}
-          recommendations when is_list(recommendations) -> {:ok, recommendations}
-          _ -> {:error, :no_recommendations}
-        end
+        Code.ensure_loaded?(PrismaticAcademy.InterconnectionEngine) ->
+          case PrismaticAcademy.InterconnectionEngine.get_recommendations(user_id, %{}) do
+            {:ok, recommendations} when is_list(recommendations) -> {:ok, recommendations}
+            recommendations when is_list(recommendations) -> {:ok, recommendations}
+            _ -> {:error, :no_recommendations}
+          end
 
       true ->
         {:error, :module_not_loaded}
     end
+  rescue
+    _error -> {:error, :module_not_loaded}
+  catch
+    :exit, _reason -> {:error, :module_not_loaded}
+  end
   end
 
   defp format_interconnections(interconnections) do

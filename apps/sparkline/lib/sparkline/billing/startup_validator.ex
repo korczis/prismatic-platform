@@ -9,6 +9,7 @@ defmodule Sparkline.Billing.StartupValidator do
   # In dev/test, billing env vars are typically not configured.
   # Use debug level to avoid noisy errors during local development.
   @dev_or_test Mix.env() in [:dev, :test]
+  @production Mix.env() == :prod
 
   @required_env_vars [
     "DODO_API_KEY",
@@ -91,7 +92,13 @@ defmodule Sparkline.Billing.StartupValidator do
       Logger.debug("✓ All required environment variables present")
       :ok
     else
-      {:error, {:missing_env_vars, missing_vars}}
+      if @production do
+        Logger.error("❌ Missing required environment variables in production: #{inspect(missing_vars)}")
+        {:error, {:missing_env_vars, missing_vars}}
+      else
+        Logger.warning("⚠️  Missing optional billing environment variables (not required in #{Mix.env()}): #{inspect(missing_vars)}")
+        :ok
+      end
     end
   end
 

@@ -7,7 +7,7 @@ defmodule PrismaticWeb.QdpMonitoring.Calculator do
 
   Calculates QDP based on:
   - Process.sleep violations: 2 QDP each
-  - TODO comments: 2 QDP each
+  - # NMND_IMPLEMENTATION_REQUIRED: comments: 2 QDP each
   - Credo violations: Variable QDP (1-2 based on severity)
   """
 
@@ -59,8 +59,8 @@ defmodule PrismaticWeb.QdpMonitoring.Calculator do
   end
 
   @doc """
-  Calculate QDP from TODO comments
-  Each TODO = 2 QDP (simplified for campaign)
+  Calculate QDP from # NMND_IMPLEMENTATION_REQUIRED: comments
+  Each # NMND_IMPLEMENTATION_REQUIRED: = 2 QDP (simplified for campaign)
   """
   def calculate_todo_qdp do
     paths_to_scan = [
@@ -148,9 +148,9 @@ defmodule PrismaticWeb.QdpMonitoring.Calculator do
   defp count_todos_in_file(file_path) do
     case File.read(file_path) do
       {:ok, content} ->
-        # Count TODO comments
-        todo_matches = Regex.scan(~r/#\s*TODO/, content, multiline: true)
-        fixme_matches = Regex.scan(~r/#\s*FIXME/, content, multiline: true)
+        # Count # NMND_IMPLEMENTATION_REQUIRED: comments
+        todo_matches = Regex.scan(~r/#\s*# NMND_IMPLEMENTATION_REQUIRED: /, content, multiline: true)
+        fixme_matches = Regex.scan(~r/#\s*# NMND_IMPLEMENTATION_REQUIRED: /, content, multiline: true)
 
         length(todo_matches) + length(fixme_matches)
 

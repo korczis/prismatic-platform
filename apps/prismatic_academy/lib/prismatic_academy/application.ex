@@ -19,7 +19,9 @@ defmodule PrismaticAcademy.Application do
       # Academy session manager
       PrismaticAcademy.SessionManager,
       # Academy telemetry
-      PrismaticAcademy.Telemetry
+      PrismaticAcademy.Telemetry,
+      # Unified progress tracker for Academy-DD integration
+      PrismaticAcademy.UnifiedProgressTracker
     ]
 
     # See https://hexdocs.pm/elixir/Supervisor.html

@@ -91,32 +91,41 @@ defmodule Prismatic.LLM.Client.LMStudio do
     }
 
     # Create the stream using Task.async_stream for non-blocking operation
-    stream = Task.async_stream([1], fn _ ->
-      case Req.post("#{base_url()}/v1/chat/completions",
-             json: body,
-             receive_timeout: 120_000,
-             retry: false
-           ) do
-        {:ok, %{status: 200} = response} ->
-          # For now, return the full response as a single chunk
-          # This could be enhanced to parse SSE streaming later
-          content = get_in(response.body, ["choices", Access.at(0), "message", "content"]) || ""
-          {:ok, content}
+    stream =
+      Task.async_stream(
+        [1],
+        fn _ ->
+          case Req.post("#{base_url()}/v1/chat/completions",
+                 json: body,
+                 receive_timeout: 120_000,
+                 retry: false
+               ) do
+            {:ok, %{status: 200} = response} ->
+              # For now, return the full response as a single chunk
+              # This could be enhanced to parse SSE streaming later
+              content =
+                get_in(response.body, ["choices", Access.at(0), "message", "content"]) || ""
 
-        {:ok, %{status: status, body: error_body}} ->
-          {:error, {:http_error, status, error_body}}
+              {:ok, content}
 
-        {:error, reason} ->
-          {:error, reason}
-      end
-    end, max_concurrency: 1, timeout: 125_000)
+            {:ok, %{status: status, body: error_body}} ->
+              {:error, {:http_error, status, error_body}}
+
+            {:error, reason} ->
+              {:error, reason}
+          end
+        end,
+        max_concurrency: 1,
+        timeout: 125_000
+      )
 
     # Transform the task stream to yield text chunks
-    text_stream = Stream.map(stream, fn
-      {:ok, {:ok, content}} -> content
-      {:ok, {:error, reason}} -> raise "Stream error: #{inspect(reason)}"
-      {:exit, reason} -> raise "Stream exit: #{inspect(reason)}"
-    end)
+    text_stream =
+      Stream.map(stream, fn
+        {:ok, {:ok, content}} -> content
+        {:ok, {:error, reason}} -> raise "Stream error: #{inspect(reason)}"
+        {:exit, reason} -> raise "Stream exit: #{inspect(reason)}"
+      end)
 
     {:ok, text_stream}
   end
@@ -127,16 +136,18 @@ defmodule Prismatic.LLM.Client.LMStudio do
   Uses the `/v1/embeddings` endpoint which may or may not be available depending
   on the model loaded in LM Studio.
   """
-  @spec embed(String.t() | list(String.t()), keyword()) :: {:ok, [float()] | [[float()]]} | {:error, term()}
+  @spec embed(String.t() | list(String.t()), keyword()) ::
+          {:ok, [float()] | [[float()]]} | {:error, term()}
   def embed(text, opts \\ []) do
     model = Keyword.get(opts, :model, "text-embedding-ada-002")
 
     # Prepare input - can be string or list
-    input = case text do
-      texts when is_list(texts) -> texts
-      single_text when is_binary(single_text) -> single_text
-      _ -> to_string(text)
-    end
+    input =
+      case text do
+        texts when is_list(texts) -> texts
+        single_text when is_binary(single_text) -> single_text
+        _ -> to_string(text)
+      end
 
     body = %{
       "model" => model,
@@ -153,15 +164,17 @@ defmodule Prismatic.LLM.Client.LMStudio do
 
         if embeddings do
           # Extract embedding vectors
-          vectors = Enum.map(embeddings, fn embedding ->
-            Map.get(embedding, "embedding", [])
-          end)
+          vectors =
+            Enum.map(embeddings, fn embedding ->
+              Map.get(embedding, "embedding", [])
+            end)
 
           # Return single vector for string input, list of vectors for list input
-          result = case text do
-            _ when is_list(text) -> vectors
-            _ -> List.first(vectors, [])
-          end
+          result =
+            case text do
+              _ when is_list(text) -> vectors
+              _ -> List.first(vectors, [])
+            end
 
           {:ok, result}
         else
@@ -169,7 +182,8 @@ defmodule Prismatic.LLM.Client.LMStudio do
         end
 
       {:ok, %{status: 404}} ->
-        {:error, "Embeddings endpoint not available - ensure LM Studio has an embedding model loaded"}
+        {:error,
+         "Embeddings endpoint not available - ensure LM Studio has an embedding model loaded"}
 
       {:ok, %{status: status, body: error_body}} ->
         {:error, {:http_error, status, error_body}}

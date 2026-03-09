@@ -14,8 +14,8 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.NodeTypes do
   - `:action` - Action taken during session (code change, command execution)
   - `:decision` - Strategic or technical decision made
   - `:file_change` - File creation, modification, or deletion
-  - `:ticket_create` - TODO/PLAT ticket creation
-  - `:ticket_complete` - TODO/PLAT ticket completion
+  - `:ticket_create` - # NMND_IMPLEMENTATION_REQUIRED: /PLAT ticket creation
+  - `:ticket_complete` - # NMND_IMPLEMENTATION_REQUIRED: /PLAT ticket completion
   - `:quality_check` - Quality gate validation (compilation, tests, credo)
   - `:git_commit` - Git commit operation
   - `:git_push` - Git push operation

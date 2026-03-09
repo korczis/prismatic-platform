@@ -104,18 +104,26 @@ defmodule PrismaticWeb.DD.CaseStore do
 
     with :ok <- File.mkdir_p(case_dir) do
       now = DateTime.to_iso8601(DateTime.utc_now())
+      subject_type = attrs[:subject_type] || attrs["subject_type"] || "company"
 
       metadata = %{
         id: case_id,
         name: attrs[:name] || attrs["name"] || "New Case",
         subject: attrs[:subject] || attrs["subject"] || "",
-        subject_type: attrs[:subject_type] || attrs["subject_type"] || "company",
+        subject_type: subject_type,
         status: "active",
         risk_level: "unknown",
         created_at: now,
         updated_at: now,
-        tags: attrs[:tags] || attrs["tags"] || []
+        tags: attrs[:tags] || attrs["tags"] || [],
+        entity_ids: [],
+        investigation_scope: attrs[:investigation_scope] || attrs["investigation_scope"] || %{}
       }
+
+      # Create subdirectories for structured investigation output
+      for subdir <- ~w(findings reports evidence network) do
+        File.mkdir_p!(Path.join(case_dir, subdir))
+      end
 
       # Write metadata
       write_metadata(case_dir, metadata)
@@ -128,9 +136,14 @@ defmodule PrismaticWeb.DD.CaseStore do
       agents_content = generate_agents(metadata)
       File.write!(Path.join(case_dir, "AGENTS.md"), agents_content)
 
-      # Write initial CLAUDE.md
+      # Write initial CLAUDE.md (type-specific)
       claude_content = generate_claude(metadata)
       File.write!(Path.join(case_dir, "CLAUDE.md"), claude_content)
+
+      # Write initial investigation plan report
+      plan_content = generate_initial_plan(metadata)
+      plan_file = "#{Date.to_iso8601(Date.utc_today())}-initial-report.md"
+      File.write!(Path.join([case_dir, "reports", plan_file]), plan_content)
 
       {:ok, metadata}
     end
@@ -184,6 +197,117 @@ defmodule PrismaticWeb.DD.CaseStore do
       :ok
     else
       {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Save a finding report to the case's findings/ directory.
+  """
+  @spec save_finding(String.t(), String.t(), String.t()) :: :ok | {:error, term()}
+  def save_finding(case_id, filename, content) do
+    case_dir = Path.join(cases_dir(), case_id)
+    findings_dir = Path.join(case_dir, "findings")
+
+    if File.dir?(case_dir) do
+      File.mkdir_p!(findings_dir)
+      File.write!(Path.join(findings_dir, filename), content)
+      touch_updated_at(case_id)
+      :ok
+    else
+      {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Save a report to the case's reports/ directory.
+  """
+  @spec save_report(String.t(), String.t(), String.t()) :: :ok | {:error, term()}
+  def save_report(case_id, filename, content) do
+    case_dir = Path.join(cases_dir(), case_id)
+    reports_dir = Path.join(case_dir, "reports")
+
+    if File.dir?(case_dir) do
+      File.mkdir_p!(reports_dir)
+      File.write!(Path.join(reports_dir, filename), content)
+      touch_updated_at(case_id)
+      :ok
+    else
+      {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Save a network relationship file to the case's network/ directory.
+  """
+  @spec save_network(String.t(), String.t(), String.t()) :: :ok | {:error, term()}
+  def save_network(case_id, filename, content) do
+    case_dir = Path.join(cases_dir(), case_id)
+    network_dir = Path.join(case_dir, "network")
+
+    if File.dir?(case_dir) do
+      File.mkdir_p!(network_dir)
+      File.write!(Path.join(network_dir, filename), content)
+      touch_updated_at(case_id)
+      :ok
+    else
+      {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Save structured findings as JSON for programmatic access.
+  """
+  @spec save_findings_json(String.t(), [map()]) :: :ok | {:error, term()}
+  def save_findings_json(case_id, findings) do
+    case_dir = Path.join(cases_dir(), case_id)
+    findings_dir = Path.join(case_dir, "findings")
+
+    if File.dir?(case_dir) do
+      File.mkdir_p!(findings_dir)
+      content = Jason.encode!(findings, pretty: true)
+      File.write!(Path.join(findings_dir, "findings.json"), content)
+      touch_updated_at(case_id)
+      :ok
+    else
+      {:error, :not_found}
+    end
+  end
+
+  @doc """
+  List all findings files for a case.
+  """
+  @spec list_findings(String.t()) :: {:ok, [String.t()]} | {:error, term()}
+  def list_findings(case_id) do
+    findings_dir = Path.join([cases_dir(), case_id, "findings"])
+
+    case File.ls(findings_dir) do
+      {:ok, files} -> {:ok, Enum.sort(files)}
+      {:error, :enoent} -> {:ok, []}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  @doc """
+  List all report files for a case.
+  """
+  @spec list_reports(String.t()) :: {:ok, [String.t()]} | {:error, term()}
+  def list_reports(case_id) do
+    reports_dir = Path.join([cases_dir(), case_id, "reports"])
+
+    case File.ls(reports_dir) do
+      {:ok, files} -> {:ok, Enum.sort(files)}
+      {:error, :enoent} -> {:ok, []}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  defp touch_updated_at(case_id) do
+    case_dir = Path.join(cases_dir(), case_id)
+    metadata = load_case_metadata(case_id)
+
+    if metadata do
+      updated = Map.put(metadata, :updated_at, DateTime.to_iso8601(DateTime.utc_now()))
+      write_metadata(case_dir, updated)
     end
   end
 
@@ -308,6 +432,95 @@ defmodule PrismaticWeb.DD.CaseStore do
     """
   end
 
+  defp generate_claude(%{subject_type: "person"} = metadata) do
+    scope = metadata[:investigation_scope] || %{}
+    region = scope[:location] || scope["location"] || "N/A"
+    birth_year = scope[:birth_year] || scope["birth_year"] || "N/A"
+
+    """
+    # CLAUDE.md - Due Diligence Instructions
+
+    ## Case Context
+
+    **Subject**: #{metadata.subject}
+    **Type**: #{metadata.subject_type} (natural person)
+    **Case ID**: #{metadata.id}
+
+    ## Investigation Scope
+
+    - Identity verification via Czech public registries
+    - Company registration and legal status (owner/director/stakeholder roles)
+    - Financial performance of associated companies (if available)
+    - Key personnel and ownership structure of associated entities
+    - Network relationships and affiliations
+    - Insolvency and court proceedings history
+    - Sanctions and PEP screening
+    - Property ownership in #{region} region
+    - Risk indicators and red flags
+
+    ## Data Sources
+
+    ### Czech Sources (Priority)
+    - Czech Business Registry (ARES) - search by surname + region #{region}
+    - Justice.cz (Sbirka listin, Obchodni rejstrik) - company filings
+    - ISIR (Insolvency Registry) - active/historical proceedings
+    - RZP (Trade License Registry) - trade licenses
+    - Registr smluv - state contracts involvement
+    - CEDR - subsidies
+    - Hlidac Statu - state contracts
+    - Katastr nemovitosti (CUZK) - property records (CAPTCHA-protected, manual)
+
+    ### Sanctions & PEP
+    - EU Sanctions List
+    - OFAC SDN List
+    - UN Sanctions List
+    - OpenSanctions PEP database
+
+    ### Media & Reputation
+    - Czech news sources
+    - LinkedIn professional profile
+    - Regional media (#{region})
+
+    ## Output Requirements
+
+    1. Update README.md with all findings progressively
+    2. Create network relationship diagrams (Mermaid) in network/
+    3. Store source-specific findings in findings/
+    4. Generate dated reports in reports/
+    5. Generate risk assessment matrix with scoring
+    6. Provide actionable recommendations
+    7. Document all source URLs and timestamps
+
+    ## Investigation Protocol
+
+    1. Start with ARES search for surname businesses in #{region}
+    2. Check Justice.cz for subject in company director/shareholder roles
+    3. Check ISIR for insolvency records
+    4. Check RZP for trade licenses
+    5. Screen against all sanctions lists
+    6. Map company ownership/directorship network
+    7. Search Hlidac Statu for state contract involvement
+    8. Search news/media for mentions
+    9. Compile comprehensive risk assessment
+    10. Generate network relationship diagram
+
+    ## Key Search Queries
+
+    ```
+    ARES: surname from subject, region #{region}
+    Justice.cz: full name from subject
+    ISIR: full name + birth year #{birth_year}
+    Sanctions: full name
+    Hlidac Statu: full name + associated ICOs
+    ```
+
+    ---
+
+    _Last updated: #{metadata.created_at}_
+
+    """
+  end
+
   defp generate_claude(metadata) do
     """
     # CLAUDE.md - Due Diligence Instructions
@@ -316,6 +529,7 @@ defmodule PrismaticWeb.DD.CaseStore do
 
     **Subject**: #{metadata.subject}
     **Type**: #{metadata.subject_type}
+    **Case ID**: #{metadata.id}
 
     ## Investigation Scope
 
@@ -337,9 +551,11 @@ defmodule PrismaticWeb.DD.CaseStore do
     ## Output Requirements
 
     1. Update README.md with findings
-    2. Create Mermaid diagrams for network relationships
-    3. Generate risk assessment matrix
-    4. Provide actionable recommendations
+    2. Store source-specific findings in findings/
+    3. Generate dated reports in reports/
+    4. Create Mermaid diagrams for network relationships in network/
+    5. Generate risk assessment matrix
+    6. Provide actionable recommendations
 
     ## Investigation Protocol
 
@@ -354,6 +570,99 @@ defmodule PrismaticWeb.DD.CaseStore do
 
     _Last updated: #{metadata.created_at}_
 
+    """
+  end
+
+  defp generate_initial_plan(metadata) do
+    scope = metadata[:investigation_scope] || %{}
+    region = scope[:location] || scope["location"]
+    birth_year = scope[:birth_year] || scope["birth_year"]
+
+    sources =
+      case metadata.subject_type do
+        "person" ->
+          [
+            {"ARES", "Czech Business Registry", "PENDING"},
+            {"Justice.cz", "Commercial Register", "PENDING"},
+            {"ISIR", "Insolvency Registry", "PENDING"},
+            {"RZP", "Trade License Registry", "PENDING"},
+            {"Registr smluv", "State Contracts", "PENDING"},
+            {"CEDR", "Subsidies", "PENDING"},
+            {"CUZK", "Land Registry", "PENDING (CAPTCHA)"},
+            {"Hlidac Statu", "Government Watch", "PENDING"},
+            {"EU Sanctions", "Sanctions", "PENDING"},
+            {"OFAC SDN", "Sanctions", "PENDING"},
+            {"UN Sanctions", "Sanctions", "PENDING"}
+          ]
+
+        _ ->
+          [
+            {"ARES", "Czech Business Registry", "PENDING"},
+            {"Justice.cz", "Commercial Register", "PENDING"},
+            {"ISIR", "Insolvency Registry", "PENDING"},
+            {"Hlidac Statu", "Government Watch", "PENDING"},
+            {"Verejne zakazky", "Public Procurement", "PENDING"},
+            {"EU Sanctions", "Sanctions", "PENDING"}
+          ]
+      end
+
+    sources_table =
+      sources
+      |> Enum.with_index(1)
+      |> Enum.map(fn {{name, cat, status}, idx} ->
+        "| #{idx} | #{name} | #{cat} | #{status} |"
+      end)
+      |> Enum.join("\n")
+
+    """
+    # Initial Investigation Report
+
+    **Case**: #{metadata.name}
+    **Subject**: #{metadata.subject}
+    **Type**: #{metadata.subject_type}
+    **Date**: #{Date.to_iso8601(Date.utc_today())}
+    #{if region, do: "**Region**: #{region}", else: ""}
+    #{if birth_year, do: "**Birth Year**: #{birth_year}", else: ""}
+
+    ---
+
+    ## Investigation Plan
+
+    ### Phase 1: Registry Scan (Critical Sources)
+    - ARES business registry search
+    - Justice.cz commercial register
+    - ISIR insolvency check
+
+    ### Phase 2: Extended Sources
+    - RZP trade licenses
+    - State contracts (Registr smluv + Hlidac Statu)
+    - Subsidies (CEDR)
+
+    ### Phase 3: Sanctions & PEP
+    - EU Sanctions screening
+    - OFAC SDN screening
+    - UN Sanctions screening
+
+    ### Phase 4: Network Expansion
+    - Identify related entities from Phase 1-2 results
+    - Investigate company directors/owners
+    - Map family/business relationships
+
+    ### Phase 5: Report Generation
+    - Risk assessment matrix
+    - Network relationship diagram
+    - Comprehensive OSINT report
+
+    ## Data Sources
+
+    | # | Source | Category | Status |
+    |---|--------|----------|--------|
+    #{sources_table}
+
+    ---
+
+    _Generated: #{Date.to_iso8601(Date.utc_today())}_
+    _Case ID: #{metadata.id}_
     """
   end
 end

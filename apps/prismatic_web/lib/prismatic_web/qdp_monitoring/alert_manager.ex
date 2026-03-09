@@ -119,7 +119,7 @@ defmodule PrismaticWeb.QdpMonitoring.AlertManager do
         id: generate_alert_id(),
         type: "prevention_failure",
         severity: "medium",
-        message: "Prevention failure: #{new_todos} new TODO comments added",
+        message: "Prevention failure: #{new_todos} new # NMND_IMPLEMENTATION_REQUIRED: comments added",
         timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         data: %{
           new_violations: new_todos,
@@ -168,7 +168,7 @@ defmodule PrismaticWeb.QdpMonitoring.AlertManager do
         id: generate_alert_id(),
         type: "category_spike",
         severity: "medium",
-        message: "TODO QDP spike: +#{increase} QDP",
+        message: "# NMND_IMPLEMENTATION_REQUIRED: QDP spike: +#{increase} QDP",
         timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         data: %{
           category: "todo",

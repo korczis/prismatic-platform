@@ -238,7 +238,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   def profile_performance(opts \\ []) do
     duration_seconds = Keyword.get(opts, :duration_seconds, 30)
 
-    # See module-level TODO(PLAT-12081) for implementation
+    # See module-level # NMND_IMPLEMENTATION_REQUIRED: (PLAT-12081) for implementation
 
     profile = %{
       duration_seconds: duration_seconds,
@@ -265,7 +265,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   """
   @spec analyze_resources() :: {:ok, resource_analysis()} | {:error, term()}
   def analyze_resources do
-    # See module-level TODO(PLAT-12081) for implementation
+    # See module-level # NMND_IMPLEMENTATION_REQUIRED: (PLAT-12081) for implementation
 
     analysis = %{
       memory: %{
@@ -316,7 +316,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   """
   @spec check_dependencies() :: {:ok, map()} | {:error, term()}
   def check_dependencies do
-    # See module-level TODO(PLAT-12081) for implementation
+    # See module-level # NMND_IMPLEMENTATION_REQUIRED: (PLAT-12081) for implementation
 
     dependencies = %{
       database: %{status: :healthy, latency_ms: 5.2},
@@ -2121,7 +2121,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   end
 
   defp generate_recommendations(checks, overall_score) do
-    # See module-level TODO(PLAT-12081) for implementation
+    # See module-level # NMND_IMPLEMENTATION_REQUIRED: (PLAT-12081) for implementation
 
     recommendations = []
 

@@ -122,6 +122,13 @@ defmodule PrismaticWeb do
     end
   end
 
+  @spec view() :: term()
+  def view do
+    quote do
+      use Phoenix.Component
+    end
+  end
+
   @doc """
   When used, dispatch to the appropriate controller/view/etc.
   """

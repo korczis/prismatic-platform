@@ -81,23 +81,23 @@ defmodule PrismaticWeb.GlossaryTermLive do
       
     <!-- Structured Data for SEO -->
       <script type="application/ld+json">
-        {
-          "@context": "https://schema.org",
-          "@type": "DefinedTerm",
-          "name": "<%= @term.title %>",
-          "description": "<%= @term.description %>",
-          "inDefinedTermSet": {
-            "@type": "DefinedTermSet",
-            "name": "Prismatic Platform Glossary",
-            "description": "Comprehensive terminology and concepts for the Prismatic Platform"
+        <%= Jason.encode!(%{
+          "@context" => "https://schema.org",
+          "@type" => "DefinedTerm",
+          "name" => @term.title,
+          "description" => @term.description,
+          "inDefinedTermSet" => %{
+            "@type" => "DefinedTermSet",
+            "name" => "Prismatic Platform Glossary",
+            "description" => "Comprehensive terminology and concepts for the Prismatic Platform"
           },
-          "url": "<%= url(PrismaticWeb.Endpoint, ~p"/glossary/#{@term.id}") %>",
-          "dateModified": "<%= @term.date_updated %>",
-          "publisher": {
-            "@type": "Organization",
-            "name": "Prismatic Platform"
+          "url" => url(PrismaticWeb.Endpoint, ~p"/glossary/#{@term.id}"),
+          "dateModified" => to_string(@term.date_updated),
+          "publisher" => %{
+            "@type" => "Organization",
+            "name" => "Prismatic Platform"
           }
-        }
+        }) %>
       </script>
       
     <!-- Main Content -->
@@ -540,12 +540,26 @@ defmodule PrismaticWeb.GlossaryTermLive do
   end
 
   defp generate_usage_trends do
+    # Generate real analytics from glossary data
+    all_terms = GlossaryContext.list_glossary_terms()
+
+    # Group terms by domain for trend analysis
+    domain_counts =
+      all_terms
+      |> Enum.group_by(& &1.domain)
+      |> Enum.map(fn {domain, terms} -> {domain, length(terms)} end)
+      |> Enum.sort_by(fn {_, count} -> count end, :desc)
+      |> Enum.take(6)
+
+    labels = Enum.map(domain_counts, fn {domain, _} -> String.capitalize(domain) end)
+    data = Enum.map(domain_counts, fn {_, count} -> count end)
+
     %{
-      labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+      labels: labels,
       datasets: [
         %{
-          label: "Views",
-          data: [42, 58, 35, 67, 51, 73],
+          label: "Terms by Domain",
+          data: data,
           borderColor: "rgb(99, 102, 241)",
           backgroundColor: "rgba(99, 102, 241, 0.2)",
           tension: 0.3
@@ -555,11 +569,40 @@ defmodule PrismaticWeb.GlossaryTermLive do
   end
 
   defp generate_complexity_distribution do
+    # Generate real complexity distribution from glossary data
+    all_terms = GlossaryContext.list_glossary_terms()
+
+    complexity_counts =
+      all_terms
+      |> Enum.group_by(& &1.complexity)
+      |> Enum.map(fn {complexity, terms} ->
+        {complexity || "unknown", length(terms)}
+      end)
+      |> Enum.into(%{})
+
+    # Ensure all complexity levels are represented
+    default_complexities = %{
+      "beginner" => 0,
+      "intermediate" => 0,
+      "advanced" => 0,
+      "expert" => 0
+    }
+
+    final_counts = Map.merge(default_complexities, complexity_counts)
+
+    labels = ["Beginner", "Intermediate", "Advanced", "Expert"]
+    data = [
+      Map.get(final_counts, "beginner", 0),
+      Map.get(final_counts, "intermediate", 0),
+      Map.get(final_counts, "advanced", 0),
+      Map.get(final_counts, "expert", 0)
+    ]
+
     %{
-      labels: ["Beginner", "Intermediate", "Advanced", "Expert"],
+      labels: labels,
       datasets: [
         %{
-          data: [30, 40, 25, 5],
+          data: data,
           backgroundColor: [
             "rgba(34, 197, 94, 0.8)",
             "rgba(59, 130, 246, 0.8)",

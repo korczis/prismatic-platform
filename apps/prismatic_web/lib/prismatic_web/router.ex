@@ -1172,6 +1172,7 @@ defmodule PrismaticWeb.Router do
       live "/academy/learn/:type/:slug", Academy.LearnLive, :show
       live "/academy/hover-demo", AcademyHoverDemoLive, :index
       live "/academy/integration", Academy.IntegrationLive, :index
+      live "/academy/p5-demo", Academy.P5DemoLive, :index
 
       # Power Graph - Knowledge Intelligence Graph (OSINT + KuzuDB)
       live "/power-graph", PowerGraph.KnowledgeGraphLive, :index

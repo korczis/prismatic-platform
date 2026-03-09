@@ -83,12 +83,16 @@ defmodule PrismaticWeb.Endpoint do
     plug Tidewave
   end
 
-  # Code reloading can be explicitly enabled under the
-  # :code_reloader configuration of your endpoint.
+  # HOTEL SQUAD: Optimized development reloading for <2s hot reload performance
   if code_reloading? do
-    socket "/phoenix/live_reload/socket", Phoenix.LiveReloader.Socket
+    # Live reload socket with optimized settings
+    socket "/phoenix/live_reload/socket", Phoenix.LiveReloader.Socket,
+      websocket: [timeout: 45_000, compress: true],
+      longpoll: false
+
+    # Optimized plug order for faster reloading
+    plug Phoenix.CodeReloader, recompile_on_change: [:deps, :force_deps]
     plug Phoenix.LiveReloader
-    plug Phoenix.CodeReloader
     plug Phoenix.Ecto.CheckRepoStatus, otp_app: :prismatic_web
   end
 

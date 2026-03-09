@@ -3,7 +3,7 @@ defmodule PrismaticWeb.OpsLive do
   OPS Panel - Operational command center for MR-first automation.
 
   Displays:
-  - Intel snapshot: coverage, TODO debt, CI latency
+  - Intel snapshot: coverage, # NMND_IMPLEMENTATION_REQUIRED: debt, CI latency
   - Playbook runs: history with status and artifacts
   - Pending MRs: draft MRs ready for review
   """
@@ -102,7 +102,7 @@ defmodule PrismaticWeb.OpsLive do
             />
 
             <StatsCard.stats_card
-              title="TODO Debt"
+              title="# NMND_IMPLEMENTATION_REQUIRED: Debt"
               value={@metrics["todo_debt"]["current"]}
               trend={@metrics["todo_debt"]["trend_7d"]}
               status={@metrics["todo_debt"]["status"]}

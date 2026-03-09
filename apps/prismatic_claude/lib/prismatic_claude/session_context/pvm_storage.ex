@@ -574,8 +574,10 @@ defmodule PrismaticClaude.SessionContext.PVMStorage do
   """
   @spec put(String.t() | integer(), term()) :: term()
   def put(_session_id, _program) do
-    :ok
+    # NMND_IMPLEMENTATION_REQUIRED: Implement proper function logic
+  :ok
   end
+
 
   @doc """
   Stub function for backwards compatibility.

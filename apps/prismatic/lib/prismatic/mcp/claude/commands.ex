@@ -279,11 +279,65 @@ defmodule Prismatic.MCP.Claude.Commands do
 
   defp scan_command_files do
     # Use GitTrees for O(1) indexed lookup instead of O(n) filesystem traversal
-    {:ok, files} = PrismaticCore.GitTrees.list_files(@commands_path, extension: ".md")
+    case PrismaticCore.GitTrees.list_files(@commands_path, extension: ".md") do
+      {:ok, files} ->
+        Logger.info("Loading #{length(files)} command files from #{@commands_path}")
 
-    files
-    |> Enum.map(&extract_command_metadata/1)
-    |> Enum.reject(&is_nil/1)
+        files
+        |> Enum.map(&extract_command_metadata/1)
+        |> Enum.reject(&is_nil/1)
+
+      {:error, reason} ->
+        Logger.warning("GitTrees failed to load commands, falling back to filesystem scan: #{inspect(reason)}")
+        fallback_scan_command_files()
+    end
+  end
+
+  defp fallback_scan_command_files do
+    case File.ls(@commands_path) do
+      {:ok, entries} ->
+        command_files =
+          entries
+          |> Enum.filter(&String.ends_with?(&1, ".md"))
+          |> Enum.map(&Path.join(@commands_path, &1))
+          |> scan_directories_recursive()
+
+        Logger.info("Fallback scan loaded #{length(command_files)} command files")
+
+        command_files
+        |> Enum.map(&extract_command_metadata/1)
+        |> Enum.reject(&is_nil/1)
+
+      {:error, :enoent} ->
+        Logger.warning("Commands directory #{@commands_path} not found, creating empty command list")
+        []
+
+      {:error, reason} ->
+        Logger.error("Failed to scan commands directory #{@commands_path}: #{inspect(reason)}")
+        []
+    end
+  end
+
+  defp scan_directories_recursive(paths) do
+    paths
+    |> Enum.flat_map(fn path ->
+      case File.stat(path) do
+        {:ok, %{type: :directory}} ->
+          case File.ls(path) do
+            {:ok, entries} ->
+              entries
+              |> Enum.map(&Path.join(path, &1))
+              |> scan_directories_recursive()
+
+            _ -> []
+          end
+
+        {:ok, %{type: :regular}} ->
+          if String.ends_with?(path, ".md"), do: [path], else: []
+
+        _ -> []
+      end
+    end)
   end
 
   defp extract_command_metadata(file_path) do

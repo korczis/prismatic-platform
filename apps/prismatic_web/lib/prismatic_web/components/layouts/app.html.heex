@@ -94,11 +94,11 @@
       </SC.sidebar_dropdown>
 
       <SC.sidebar_link
-        href="/hub/archer-supreme/crisis-management"
-        icon="hero-exclamation-triangle"
-        page_atoms={[:crisis_management]}
+        href="/hub/crisis/simulation-lab"
+        icon="hero-academic-cap"
+        page_atoms={[:crisis_simulation_lab]}
       >
-        Crisis Management
+        Simulation Lab
       </SC.sidebar_link>
 
       <SC.sidebar_link href="/labs" icon="hero-beaker" page_atoms={[:labs]}>
@@ -121,7 +121,6 @@
         href_prefixes={["/hub/perimeter"]}
         page_atoms={[:perimeter, :perimeter_assets, :perimeter_compliance, :perimeter_easm]}
       >
-        <SC.sidebar_sublink href="/hub/perimeter/assets" page_atoms={[:perimeter_assets]}>Dashboard</SC.sidebar_sublink>
         <SC.sidebar_sublink href="/hub/perimeter/assets" page_atoms={[:perimeter_assets]}>Assets</SC.sidebar_sublink>
         <SC.sidebar_sublink href="/hub/perimeter/compliance" page_atoms={[:perimeter_compliance]}>
           Compliance
@@ -166,9 +165,6 @@
     <SC.sidebar_section title="Tools">
       <SC.sidebar_link href="/hub/llm" icon="hero-chat-bubble-left-right" page_atoms={[:llm]}>
         LLM Hub
-      </SC.sidebar_link>
-      <SC.sidebar_link href="/hub/prompts" icon="hero-command-line" page_atoms={[:prompts]}>
-        Prompts
       </SC.sidebar_link>
       <SC.sidebar_link
         href="/hub/ide-revamped"

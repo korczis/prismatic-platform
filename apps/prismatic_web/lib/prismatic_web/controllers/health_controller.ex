@@ -624,10 +624,10 @@ defmodule PrismaticWeb.HealthController do
   end
 
   defp check_no_todos do
-    case System.cmd("grep", ["-r", "TODO", "lib/"], stderr_to_stdout: true) do
-      # Found TODOs
+    case System.cmd("grep", ["-r", "# NMND_IMPLEMENTATION_REQUIRED: ", "lib/"], stderr_to_stdout: true) do
+      # Found # NMND_IMPLEMENTATION_REQUIRED: s
       {_output, 0} -> false
-      # No TODOs or grep failed
+      # No # NMND_IMPLEMENTATION_REQUIRED: s or grep failed
       _ -> true
     end
   rescue

@@ -102,6 +102,31 @@ defmodule PrismaticApi.Router do
     get "/asset-discovery/:id", PrismaticApi.Controllers.AssetDiscoveryController, :show
   end
 
+  # Real-time Glossary Chart.js Integration Endpoints
+  scope "/api/v1" do
+    pipe_through [:api, :authenticated]
+
+    # Quality metrics endpoints for Chart.js visualizations
+    get "/quality/mutations_real", PrismaticApi.Controllers.QualityController, :mutations_real
+    get "/quality/coverage_real", PrismaticApi.Controllers.QualityController, :coverage_real
+    get "/quality/dna_evolution", PrismaticApi.Controllers.QualityController, :dna_evolution
+
+    # DD entity graph endpoints for network visualizations
+    get "/dd/entities_graph_live", PrismaticApi.Controllers.DdController, :entities_graph_live
+    get "/dd/pipeline_status", PrismaticApi.Controllers.DdController, :pipeline_status
+    get "/dd/search_entities", PrismaticApi.Controllers.DdController, :search_entities
+
+    # Telemetry performance endpoints for real-time metrics
+    get "/telemetry/performance_live", PrismaticApi.Controllers.TelemetryController, :performance_live
+    get "/telemetry/health_metrics", PrismaticApi.Controllers.TelemetryController, :health_metrics
+    get "/telemetry/liveview_metrics", PrismaticApi.Controllers.TelemetryController, :liveview_metrics
+
+    # Evolution SEADF fitness endpoints for evolution tracking
+    get "/evolution/fitness_current", PrismaticApi.Controllers.EvolutionController, :fitness_current
+    get "/evolution/system_status", PrismaticApi.Controllers.EvolutionController, :system_status
+    get "/evolution/components", PrismaticApi.Controllers.EvolutionController, :components
+  end
+
   # Auto-discovered endpoints (auth required)
   scope "/api/v1" do
     pipe_through [:api, :authenticated]

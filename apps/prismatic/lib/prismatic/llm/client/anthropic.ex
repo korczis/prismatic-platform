@@ -105,20 +105,22 @@ defmodule Prismatic.LLM.Client.Anthropic do
     case Prismatic.LLM.Clients.Claude.run(model, prompt, Keyword.put(opts, :stream, stream_fn)) do
       {:ok, _full_response, _usage} ->
         # Create a stream that yields the chunks
-        stream = Stream.unfold(:start, fn
-          :start ->
-            receive do
-              {:chunk, chunk} -> {chunk, :continue}
-            after
-              100 -> nil
-            end
-          :continue ->
-            receive do
-              {:chunk, chunk} -> {chunk, :continue}
-            after
-              100 -> nil
-            end
-        end)
+        stream =
+          Stream.unfold(:start, fn
+            :start ->
+              receive do
+                {:chunk, chunk} -> {chunk, :continue}
+              after
+                100 -> nil
+              end
+
+            :continue ->
+              receive do
+                {:chunk, chunk} -> {chunk, :continue}
+              after
+                100 -> nil
+              end
+          end)
 
         {:ok, stream}
 

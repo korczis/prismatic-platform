@@ -648,6 +648,8 @@ defmodule PrismaticWeb.KnowledgePerformanceLive do
   end
 
   def handle_telemetry_event(_event, _measurements, _metadata, _config) do
-    :ok
+    # NMND_IMPLEMENTATION_REQUIRED: Implement proper function logic
+  :ok
   end
+
 end

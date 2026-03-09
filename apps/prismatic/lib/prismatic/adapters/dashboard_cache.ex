@@ -219,14 +219,21 @@ defmodule Prismatic.Adapters.DashboardCache do
   defp cleanup_expired_entries do
     now = System.monotonic_time(:millisecond)
 
-    # Find and delete expired entries
+    # Find and delete expired entries using correct match specification
     expired_count =
       :ets.select_delete(@cache_table, [
-        {{"$1", "$2", "$3"}, [{"<", "$3", now}], [true]}
+        {{:"$1", :"$2", :"$3"}, [{:<, :"$3", now}], [true]}
       ])
 
     if expired_count > 0 do
       Logger.debug("Cleaned up #{expired_count} expired cache entries")
     end
+  end
+
+  # Helper function for testing
+  @doc false
+  def cleanup_expired_entries_test do
+    cleanup_expired_entries()
+    :ok
   end
 end

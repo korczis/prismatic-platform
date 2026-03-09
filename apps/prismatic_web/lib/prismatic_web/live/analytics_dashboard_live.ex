@@ -420,7 +420,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
       <table>
         <tr><th>Metric</th><th>Value</th></tr>
         <tr><td>Total QDP</td><td>#{Map.get(quality_debt, :total_qdp, 0)}</td></tr>
-        <tr><td>TODOs</td><td>#{Map.get(quality_debt, :todo_count, 0)}</td></tr>
+        <tr><td># NMND_IMPLEMENTATION_REQUIRED: s</td><td>#{Map.get(quality_debt, :todo_count, 0)}</td></tr>
         <tr><td>Credo Violations</td><td>#{Map.get(quality_debt, :credo_violations, 0)}</td></tr>
         <tr><td>Quality Score</td><td>#{Map.get(quality_debt, :quality_score, 0)}/100</td></tr>
       </table>
@@ -490,7 +490,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
     Quality Debt
     Metric,Value
     Total QDP,#{Map.get(quality_debt, :total_qdp, 0)}
-    TODOs,#{Map.get(quality_debt, :todo_count, 0)}
+    # NMND_IMPLEMENTATION_REQUIRED: s,#{Map.get(quality_debt, :todo_count, 0)}
     Credo Violations,#{Map.get(quality_debt, :credo_violations, 0)}
     Quality Score,#{Map.get(quality_debt, :quality_score, 0)}
     """

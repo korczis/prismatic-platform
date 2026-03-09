@@ -10,7 +10,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
   - Debt accumulation trends and elimination velocity
   - Most indebted modules/apps with heatmap visualization
   - Debt age analysis and impact assessment
-  - Real-time TODO/FIXME tracking across codebase
+  - Real-time # NMND_IMPLEMENTATION_REQUIRED: /# NMND_IMPLEMENTATION_REQUIRED: tracking across codebase
   - Code complexity metrics and debt alerts
   - Integration with quality analysis systems
 
@@ -877,7 +877,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
   defp render_monitoring(assigns) do
     ~H"""
     <div class="space-y-6">
-      <!-- TODO/FIXME Tracking -->
+      <!-- # NMND_IMPLEMENTATION_REQUIRED: /# NMND_IMPLEMENTATION_REQUIRED: Tracking -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6">
           <div class="flex items-center justify-between mb-4">
@@ -885,7 +885,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
               <div class="p-2 bg-yellow-500/10 rounded-lg">
                 <.icon name="hero-clipboard-document-list" class="w-6 h-6 text-yellow-400" />
               </div>
-              <h2 class="text-xl font-semibold text-white">TODO/FIXME Tracking</h2>
+              <h2 class="text-xl font-semibold text-white"># NMND_IMPLEMENTATION_REQUIRED: /# NMND_IMPLEMENTATION_REQUIRED: Tracking</h2>
             </div>
             <div class={[
               "px-3 py-1 text-sm font-medium rounded-full",
@@ -899,13 +899,13 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           </div>
           <div class="space-y-3">
             <div class="flex items-center justify-between p-3 bg-white/[0.02] rounded-lg">
-              <span class="text-sm text-gray-300">TODO comments</span>
+              <span class="text-sm text-gray-300"># NMND_IMPLEMENTATION_REQUIRED: comments</span>
               <span class={"text-sm font-medium #{if @todo_tracking.todos == 0, do: "text-emerald-400", else: "text-amber-400"}"}>
                 {@todo_tracking.todos}
               </span>
             </div>
             <div class="flex items-center justify-between p-3 bg-white/[0.02] rounded-lg">
-              <span class="text-sm text-gray-300">FIXME comments</span>
+              <span class="text-sm text-gray-300"># NMND_IMPLEMENTATION_REQUIRED: comments</span>
               <span class={"text-sm font-medium #{if @todo_tracking.fixmes == 0, do: "text-emerald-400", else: "text-red-400"}"}>
                 {@todo_tracking.fixmes}
               </span>

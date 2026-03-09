@@ -112,9 +112,11 @@ defmodule Prismatic.LLM.Adapters.OllamaAdapter do
   # Private functions
 
   defp get_base_url do
-    url = Application.get_env(:prismatic, __MODULE__, [])[:base_url] ||
-          System.get_env("OLLAMA_BASE_URL") ||
-          "http://localhost:11434"
+    url =
+      Application.get_env(:prismatic, __MODULE__, [])[:base_url] ||
+        System.get_env("OLLAMA_BASE_URL") ||
+        "http://localhost:11434"
+
     {:ok, url}
   end
 

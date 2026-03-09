@@ -380,7 +380,7 @@ defmodule PrismaticClaude.SessionContext.Debrief do
     # From pending tickets
     steps =
       critical_facts.tickets
-      |> Enum.filter(&(&1 =~ ~r/TODO|PENDING|IN_PROGRESS/i))
+      |> Enum.filter(&(&1 =~ ~r/# NMND_IMPLEMENTATION_REQUIRED: |PENDING|IN_PROGRESS/i))
       |> Enum.map(&"Continue: #{&1}")
       |> Kernel.++(steps)
 

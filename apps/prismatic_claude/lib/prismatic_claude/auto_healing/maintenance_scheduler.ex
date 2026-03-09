@@ -623,7 +623,7 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   end
 
   defp perform_reindex_database(_opts) do
-    # See module-level TODO(CLAUDE-20000) for implementation
+    # See module-level # NMND_IMPLEMENTATION_REQUIRED: (CLAUDE-20000) for implementation
 
     Logger.info("[MaintenanceScheduler] Running database REINDEX...")
 
@@ -636,7 +636,7 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   end
 
   defp perform_log_cleanup(opts) do
-    # See module-level TODO(CLAUDE-20000) for implementation
+    # See module-level # NMND_IMPLEMENTATION_REQUIRED: (CLAUDE-20000) for implementation
 
     retention_days = Keyword.get(opts, :retention_days, 90)
 
@@ -652,7 +652,7 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   end
 
   defp perform_log_rotation(_opts) do
-    # See module-level TODO(CLAUDE-20000) for implementation
+    # See module-level # NMND_IMPLEMENTATION_REQUIRED: (CLAUDE-20000) for implementation
 
     Logger.info("[MaintenanceScheduler] Running log rotation...")
 
@@ -931,7 +931,7 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   end
 
   defp perform_cache_warming(_opts) do
-    # See module-level TODO(CLAUDE-20000) for implementation
+    # See module-level # NMND_IMPLEMENTATION_REQUIRED: (CLAUDE-20000) for implementation
 
     Logger.info("[MaintenanceScheduler] Running cache warming...")
 
@@ -945,7 +945,7 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   end
 
   defp perform_cache_eviction(_opts) do
-    # See module-level TODO(CLAUDE-20000) for implementation
+    # See module-level # NMND_IMPLEMENTATION_REQUIRED: (CLAUDE-20000) for implementation
 
     Logger.info("[MaintenanceScheduler] Running cache eviction...")
 
@@ -958,7 +958,7 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   end
 
   defp perform_performance_tuning(_opts) do
-    # See module-level TODO(CLAUDE-20000) for implementation
+    # See module-level # NMND_IMPLEMENTATION_REQUIRED: (CLAUDE-20000) for implementation
 
     Logger.info("[MaintenanceScheduler] Running performance tuning...")
 

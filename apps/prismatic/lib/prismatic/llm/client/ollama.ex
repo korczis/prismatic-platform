@@ -55,23 +55,29 @@ defmodule Prismatic.LLM.Client.Ollama do
     end
 
     # Use the Ollama bridge's streaming capability via PrismaticOllama
-    case Prismatic.LLM.Bridges.OllamaBridge.stream(prompt, stream_fn, Keyword.put(opts, :model, model)) do
+    case Prismatic.LLM.Bridges.OllamaBridge.stream(
+           prompt,
+           stream_fn,
+           Keyword.put(opts, :model, model)
+         ) do
       {:ok, _full_response} ->
         # Create a stream that yields the chunks
-        stream = Stream.unfold(:start, fn
-          :start ->
-            receive do
-              {:chunk, chunk} -> {chunk, :continue}
-            after
-              100 -> nil
-            end
-          :continue ->
-            receive do
-              {:chunk, chunk} -> {chunk, :continue}
-            after
-              100 -> nil
-            end
-        end)
+        stream =
+          Stream.unfold(:start, fn
+            :start ->
+              receive do
+                {:chunk, chunk} -> {chunk, :continue}
+              after
+                100 -> nil
+              end
+
+            :continue ->
+              receive do
+                {:chunk, chunk} -> {chunk, :continue}
+              after
+                100 -> nil
+              end
+          end)
 
         {:ok, stream}
 

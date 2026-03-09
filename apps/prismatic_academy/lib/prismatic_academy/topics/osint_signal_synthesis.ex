@@ -54,6 +54,16 @@ defmodule PrismaticAcademy.Topics.OSINTSignalSynthesis do
       ],
       prerequisites: [
         "basic-whois-analysis"
+      ],
+      dd_cases: [
+        "person-investigation-conflicting-sources",
+        "domain-threat-assessment",
+        "multi-source-entity-correlation"
+      ],
+      dd_investigation_types: [
+        :person_investigation,
+        :domain_investigation,
+        :threat_assessment
       ]
     },
     content_sections: [

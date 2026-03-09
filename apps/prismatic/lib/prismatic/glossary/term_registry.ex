@@ -399,9 +399,106 @@ defmodule Prismatic.Glossary.TermRegistry do
   end
 
   defp normalize_config(config) when is_map(config) do
-    # Ensure both atom and string keys work
-    config
+    # Convert all keys to atoms for consistent access
+    atomized_config =
+      config
+      |> Enum.map(fn
+        {key, value} when is_binary(key) ->
+          try do
+            {String.to_existing_atom(key), value}
+          rescue
+            ArgumentError -> {key, value}
+          end
+        {key, value} -> {key, value}
+      end)
+      |> Enum.into(%{})
+
+    # Apply normalization rules with default values
+    %{
+      slug: get_field(atomized_config, :slug, get_field(atomized_config, :id, "unknown")),
+      title: get_field(atomized_config, :title, ""),
+      description: get_field(atomized_config, :description, ""),
+      category: normalize_category(get_field(atomized_config, :category, "general")),
+      domain: get_field(atomized_config, :domain, "general"),
+      complexity: normalize_complexity(get_field(atomized_config, :complexity, "intermediate")),
+      tags: normalize_tags(get_field(atomized_config, :tags, [])),
+      related_terms: normalize_related_terms(get_field(atomized_config, :related_terms, [])),
+      beam_related: normalize_boolean(get_field(atomized_config, :beam_related, false)),
+      security_relevant: normalize_boolean(get_field(atomized_config, :security_relevant, false)),
+      date_created: normalize_date(get_field(atomized_config, :date_created, "")),
+      date_updated: normalize_date(get_field(atomized_config, :date_updated, "")),
+      indexed_at: normalize_date(get_field(atomized_config, :indexed_at, "")),
+      content_length: normalize_integer(get_field(atomized_config, :content_length, 0)),
+      weight: normalize_weight(get_field(atomized_config, :weight, 50))
+    }
   end
+
+  defp normalize_category(category) when is_binary(category) do
+    String.downcase(String.trim(category))
+  end
+  defp normalize_category(_), do: "general"
+
+  defp normalize_complexity(complexity) when is_binary(complexity) do
+    normalized = String.downcase(String.trim(complexity))
+    if normalized in ~w[beginner intermediate advanced expert], do: normalized, else: "intermediate"
+  end
+  defp normalize_complexity(_), do: "intermediate"
+
+  defp normalize_tags(tags) when is_list(tags) do
+    tags
+    |> Enum.filter(&is_binary/1)
+    |> Enum.map(&String.trim/1)
+    |> Enum.reject(&(&1 == ""))
+    |> Enum.uniq()
+  end
+  defp normalize_tags(_), do: []
+
+  defp normalize_related_terms(terms) when is_list(terms) do
+    terms
+    |> Enum.filter(&is_binary/1)
+    |> Enum.map(&String.trim/1)
+    |> Enum.reject(&(&1 == ""))
+    |> Enum.uniq()
+  end
+  defp normalize_related_terms(_), do: []
+
+  defp normalize_boolean(true), do: true
+  defp normalize_boolean(false), do: false
+  defp normalize_boolean("true"), do: true
+  defp normalize_boolean("false"), do: false
+  defp normalize_boolean(_), do: false
+
+  defp normalize_date(date) when is_binary(date) and date != "" do
+    # Validate ISO8601 date format
+    case Date.from_iso8601(date) do
+      {:ok, _} -> date
+      {:error, _} ->
+        # Try to parse as datetime and extract date
+        case DateTime.from_iso8601(date) do
+          {:ok, dt, _} -> Date.to_iso8601(DateTime.to_date(dt))
+          {:error, _} -> ""
+        end
+    end
+  end
+  defp normalize_date(_), do: ""
+
+  defp normalize_integer(value) when is_integer(value) and value >= 0, do: value
+  defp normalize_integer(value) when is_binary(value) do
+    case Integer.parse(value) do
+      {int, ""} when int >= 0 -> int
+      _ -> 0
+    end
+  end
+  defp normalize_integer(_), do: 0
+
+  defp normalize_weight(weight) when is_integer(weight) and weight >= 0 and weight <= 100, do: weight
+  defp normalize_weight(weight) when is_binary(weight) do
+    case Integer.parse(weight) do
+      {int, ""} when int >= 0 and int <= 100 -> int
+      _ -> 50
+    end
+  end
+  defp normalize_weight(_), do: 50
 
   defp get_slug(config) do
     Map.get(config, :slug) || Map.get(config, "slug") || Map.get(config, "id") || "unknown"

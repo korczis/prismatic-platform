@@ -322,7 +322,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
                   {@current_qdp.todo}
                 </div>
                 <div class="text-sm text-yellow-500 text-yellow-300">
-                  TODO QDP
+                  # NMND_IMPLEMENTATION_REQUIRED: QDP
                 </div>
                 <div class="text-xs text-gray-500 mt-1">
                   {@current_qdp.todo_count} comments × 2 QDP
@@ -405,7 +405,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
               <div class="flex items-center">
                 <div class="flex-shrink-0 w-4 h-4 bg-gray-300 rounded-full"></div>
                 <div class="ml-4">
-                  <div class="font-medium text-gray-500">Phase 3: TODO Cleanup</div>
+                  <div class="font-medium text-gray-500">Phase 3: # NMND_IMPLEMENTATION_REQUIRED: Cleanup</div>
                   <div class="text-sm text-gray-400">Week 4 - Pending</div>
                 </div>
               </div>

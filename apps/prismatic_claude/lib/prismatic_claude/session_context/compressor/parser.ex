@@ -7,7 +7,7 @@ defmodule PrismaticClaude.SessionContext.Compressor.Parser do
   - Actions/Steps
   - Decisions
   - Files Modified
-  - TODO Tickets
+  - # NMND_IMPLEMENTATION_REQUIRED: Tickets
   - Quality Metrics
   - Deliverables
   - Next Steps
@@ -67,7 +67,7 @@ defmodule PrismaticClaude.SessionContext.Compressor.Parser do
         tickets: extract_tickets(markdown),
         metrics: extract_metrics(markdown),
         deliverables: extract_list_items(markdown, ~r/##\s*(Deliverables|Key Deliverables)/i),
-        next_steps: extract_list_items(markdown, ~r/##\s*(Next Steps|TODO|Remaining Work)/i),
+        next_steps: extract_list_items(markdown, ~r/##\s*(Next Steps|# NMND_IMPLEMENTATION_REQUIRED: |Remaining Work)/i),
         raw_sections: extract_all_sections(markdown)
       }
 
@@ -202,13 +202,13 @@ defmodule PrismaticClaude.SessionContext.Compressor.Parser do
 
   @spec extract_tickets(String.t()) :: [String.t()]
   defp extract_tickets(markdown) do
-    # Look for TODO tickets section
-    tickets_section = extract_list_items(markdown, ~r/##\s*(TODO\s*Tickets|Tickets Created|Outstanding\s*TODOs)/i)
+    # Look for # NMND_IMPLEMENTATION_REQUIRED: tickets section
+    tickets_section = extract_list_items(markdown, ~r/##\s*(# NMND_IMPLEMENTATION_REQUIRED: \s*Tickets|Tickets Created|Outstanding\s*TODOs)/i)
 
     # Look for ticket references in text
     ticket_patterns = [
       ~r/PLAT-\d+/,
-      ~r/TODO\(([A-Z]+-\d+)\)/,
+      ~r/# NMND_IMPLEMENTATION_REQUIRED: \(([A-Z]+-\d+)\)/,
       ~r/\[([A-Z]+-\d+)\]/
     ]
 
@@ -247,11 +247,11 @@ defmodule PrismaticClaude.SessionContext.Compressor.Parser do
       _ -> metrics
     end
 
-    # Extract TODO count (various formats: "TODO Count: 13", "TODOs: 13", "TODO: 13")
-    metrics = case Regex.run(~r/TODO\s*Count:?\s*(\d+)/i, markdown) do
+    # Extract # NMND_IMPLEMENTATION_REQUIRED: count (various formats: "TODO Count: 13", "TODOs: 13", "TODO: 13")
+    metrics = case Regex.run(~r/# NMND_IMPLEMENTATION_REQUIRED: \s*Count:?\s*(\d+)/i, markdown) do
       [_, count] -> Map.put(metrics, :todo_count, String.to_integer(count))
       _ ->
-        case Regex.run(~r/TODOs?:?\s*(\d+)/i, markdown) do
+        case Regex.run(~r/# NMND_IMPLEMENTATION_REQUIRED: s?:?\s*(\d+)/i, markdown) do
           [_, count] -> Map.put(metrics, :todo_count, String.to_integer(count))
           _ -> metrics
         end

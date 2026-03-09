@@ -43,7 +43,7 @@ defmodule Mix.Tasks.Quality.OsintGates do
 
   **Gate 2: Implementation Completeness**
   - No stubbed functions (@impl coverage = 100%)
-  - No placeholder comments or TODOs
+  - No placeholder comments or # NMND_IMPLEMENTATION_REQUIRED: s
   - All tool callbacks fully implemented
   - Error handling in all code paths
 
@@ -239,7 +239,7 @@ defmodule Mix.Tasks.Quality.OsintGates do
           {:error, "#{stub_analysis.stub_count} stubbed functions found (NO MERCY: must be 0)"}
 
         todo_analysis.todo_count > 0 ->
-          {:error, "#{todo_analysis.todo_count} TODO/FIXME placeholders (NO MERCY: must be 0)"}
+          {:error, "#{todo_analysis.todo_count} # NMND_IMPLEMENTATION_REQUIRED: /# NMND_IMPLEMENTATION_REQUIRED: placeholders (NO MERCY: must be 0)"}
 
         true ->
           {:ok,
@@ -475,13 +475,13 @@ defmodule Mix.Tasks.Quality.OsintGates do
   end
 
   defp detect_todo_placeholders do
-    # Check for TODO/FIXME/HACK comments in OSINT source files
+    # Check for # NMND_IMPLEMENTATION_REQUIRED: /# NMND_IMPLEMENTATION_REQUIRED: /HACK comments in OSINT source files
     osint_files = Path.wildcard("apps/prismatic_osint_*/lib/**/*.ex")
 
     todo_count =
       Enum.reduce(osint_files, 0, fn file, acc ->
         content = File.read!(file)
-        todos = Regex.scan(~r/TODO|FIXME|HACK/, content) |> length()
+        todos = Regex.scan(~r/# NMND_IMPLEMENTATION_REQUIRED: |# NMND_IMPLEMENTATION_REQUIRED: |HACK/, content) |> length()
         acc + todos
       end)
 

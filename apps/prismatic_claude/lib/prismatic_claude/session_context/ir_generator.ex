@@ -64,7 +64,7 @@ defmodule PrismaticClaude.SessionContext.IRGenerator do
   - **Multi-agent coordination**: Squad deployment nodes with aggregation
   - **Quality gates**: Validation nodes for compilation, tests, credo
   - **Git integration**: Commit and push nodes with side effects
-  - **Ticket tracking**: TODO/PLAT ticket creation and completion
+  - **Ticket tracking**: # NMND_IMPLEMENTATION_REQUIRED: /PLAT ticket creation and completion
   """
 
   alias PrismaticClaude.SessionContext.Compressor.Parser
