@@ -39,6 +39,9 @@ import './prismatic-code';
 // Academy interactive components
 import './academy_components';
 import './academy_dashboard';
+// Academy P5.js creative visualizations
+import './academy_p5_visualizations';
+import './academy_p5_components';
 
 // Enterprise landing page hooks
 import { RiskGauge, CounterAnimation } from './hooks/enterprise_landing_hooks';

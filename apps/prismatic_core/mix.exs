@@ -13,7 +13,16 @@ defmodule PrismaticCore.MixProject do
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
-      deps: deps()
+      deps: deps(),
+      # NMND: NO MERCY test coverage enforcement
+test_coverage: [
+  tool: ExCoveralls,
+  minimum_coverage: 100,
+  output: "cover",
+  html_output: "cover",
+  export: "none",
+  fail_on_minimum: true
+],
     ]
   end
 
@@ -64,6 +73,7 @@ defmodule PrismaticCore.MixProject do
       # Documentation and testing
       {:ex_doc, "~> 0.31", only: :dev, runtime: false},
       {:stream_data, "~> 1.1", only: [:test, :dev]},
+      {:excoveralls, "~> 0.18", only: :test},
 
       # Code quality (required for custom Credo checks)
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false}
@@ -73,6 +83,11 @@ defmodule PrismaticCore.MixProject do
   # Aliases are shortcuts or tasks specific to the current project.
   defp aliases do
     [
+      # NMND: Coverage enforcement aliases
+"test.coverage": ["coveralls.html --warnings-as-errors"],
+"test.coverage.detail": ["coveralls.detail --warnings-as-errors"],
+"test.enforce": ["test --cover --warnings-as-errors", "coveralls"],
+
       setup: ["deps.get"],
       test: ["test"]
     ]

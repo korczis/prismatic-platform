@@ -12,7 +12,16 @@ defmodule PrismaticStorageCore.MixProject do
       elixir: "~> 1.17",
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
-      deps: deps()
+      deps: deps(),
+      # NMND: NO MERCY test coverage enforcement
+      test_coverage: [
+  tool: ExCoveralls,
+  minimum_coverage: 100,
+  output: "cover",
+  html_output: "cover",
+  export: "none",
+  fail_on_minimum: true
+],
     ]
   end
 
@@ -37,6 +46,7 @@ defmodule PrismaticStorageCore.MixProject do
 
       # Testing dependencies
       {:stream_data, "~> 1.1", only: [:test, :dev]},
+      {:excoveralls, "~> 0.18", only: :test},
       {:propcheck, "~> 1.4", only: :test},
 
       # Documentation generation

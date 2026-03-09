@@ -61,28 +61,39 @@ config :logger,
     [level_lower_than: :debug]
   ]
 
+# Hot reload optimizations
+config :phoenix, :code_reloader,
+  # Faster recompilation
+  recompile_on_change: true,
+  # Optimized file watching
+  polling: false
+
 # ARCHER SUPREME FIX: Explicitly configure LiveReloader to use Prismatic.PubSub
 # This prevents "unknown registry: Prismatic.PubSub" errors during development
 config :phoenix, :live_reloader_pubsub_server, Prismatic.PubSub
 
+# HOTEL SQUAD: Optimized Phoenix configuration for <2s hot reload
 # Initialize plugs at runtime for faster development compilation
 config :phoenix, :plug_init_mode, :runtime
 
-# Set a higher stacktrace during development. Avoid configuring such
-# in production as building large stacktraces may be expensive.
-config :phoenix, :stacktrace_depth, 20
+# Development-optimized stacktrace depth (reduced for performance)
+config :phoenix, :stacktrace_depth, 15
 
+# HOTEL SQUAD: Optimized LiveView configuration for <2s hot reload
 config :phoenix_live_view,
-  # Include debug annotations and locations in rendered markup.
-  # Changing this configuration will require mix clean and a full recompile.
+  # Include debug annotations but optimized for performance
   debug_heex_annotations: true,
   debug_attributes: true,
-  # ✨ Enable expensive runtime checks in development for better debugging
-  enable_expensive_runtime_checks: true,
+  # Disable expensive runtime checks for faster development
+  enable_expensive_runtime_checks: false,
   # Enterprise LiveView optimizations
   signing_salt: "prismatic_live_view_salt",
-  # Optimize for real-time performance
-  live_socket_id: &"live_socket:#{&1}"
+  # Optimize for real-time performance and hot reload
+  live_socket_id: &"live_socket:#{&1}",
+  # Development-optimized settings
+  reload_timeout: 1000,
+  # Faster LiveView reconnection
+  reconnect_timeout: 500
 
 # ============================================================================
 # EMAIL CONFIGURATION (DEVELOPMENT)
@@ -377,19 +388,27 @@ config :prismatic_visitor_intelligence, :ipinfo,
 # watchers to your application. For example, we can use it
 # to bundle .js and .css sources.
 config :prismatic_web, PrismaticWeb.Endpoint,
-  # Enterprise-optimized HTTP configuration
+  # Enterprise-optimized HTTP configuration with development server acceleration
   http: [
     ip: {127, 0, 0, 1},
-    port: String.to_integer(System.get_env("PORT") || "4000")
+    port: String.to_integer(System.get_env("PORT") || "4000"),
+    # Enable HTTP/2 for faster asset delivery
+    protocol_options: [max_frame_size: 16_777_216]
   ],
   check_origin: false,
-  code_reloader: false,
+  # HOTEL SQUAD: Enable code reloader for <2s hot reload performance
+  code_reloader: true,
   debug_errors: true,
   secret_key_base: "***REMOVED***",
+  # Optimized asset watchers with faster compilation
   watchers: [
-    esbuild: {Esbuild, :install_and_run, [:prismatic_web, ~w(--sourcemap=inline --watch)]},
-    tailwind: {Tailwind, :install_and_run, [:prismatic_web, ~w(--watch)]}
-  ]
+    esbuild: {Esbuild, :install_and_run, [:prismatic_web, ~w(--sourcemap=inline --watch --splitting)]},
+    tailwind: {Tailwind, :install_and_run, [:prismatic_web, ~w(--watch --poll)]}
+  ],
+  # Development server optimizations
+  reloadable_compilers: [:gettext, :elixir, :app],
+  # Faster recompilation with incremental mode
+  reloadable_apps: [:prismatic_web, :prismatic]
 
 # ============================================================================
 # CHAOS ENGINEERING - DEVELOPMENT ENVIRONMENT
@@ -420,15 +439,29 @@ config :prismatic_web, PrismaticWeb.Endpoint,
 # configured to run both http and https servers on
 # different ports.
 
-# Watch static and templates for browser reloading.
+# HOTEL SQUAD: Optimized file watching for <2s hot reload performance
 config :prismatic_web, PrismaticWeb.Endpoint,
   live_reload: [
     web_console_logger: true,
+    # Optimized patterns for faster file watching
     patterns: [
-      ~r"priv/static/(?!uploads/).*(js|css|png|jpeg|jpg|gif|svg)$",
-      ~r"priv/gettext/.*(po)$",
-      ~r"lib/prismatic_web/(?:controllers|live|components|router)/?.*\.(ex|heex)$"
-    ]
+      # Asset files with optimized regex
+      ~r"priv/static/(?!uploads/).*\.(js|css|png|jpeg|jpg|gif|svg)$"i,
+      # Gettext files
+      ~r"priv/gettext/.*\.po$"i,
+      # Core LiveView and template files (prioritized)
+      ~r"lib/prismatic_web/live/.*\.(ex|heex)$"i,
+      ~r"lib/prismatic_web/components/.*\.(ex|heex)$"i,
+      ~r"lib/prismatic_web/controllers/.*\.ex$"i,
+      # Router and core files
+      ~r"lib/prismatic_web/router\.ex$"i,
+      # Cross-app LiveView files for umbrella hot reload
+      ~r"apps/.*/lib/.*/live/.*\.(ex|heex)$"i,
+      ~r"apps/.*/lib/.*/components/.*\.(ex|heex)$"i
+    ],
+    # Optimized reload settings
+    reload_timeout: 1000,
+    iframe_attrs: %{style: "display: none;"}
   ]
 
 # Sparkline database configuration
@@ -465,7 +498,11 @@ config :sparkline, Sparkline.Repo,
     #   debug_errors: true,
     #   code_reloader: false,
     #   check_origin: false,
+    # Disable dev plugs for AI Drift standalone mode (performance optimization)
     #   watchers: []
+    # config :app_ai_drift_web,
+    #   enable_dev_plugs: false
+
     tcp_keepalives_count: "3"
   ]
 
@@ -476,10 +513,6 @@ if System.get_env("STANDALONE") == "true" do
 
   config :sparkline, SparklineWeb.Endpoint, server: false
 end
-
-# Disable dev plugs for AI Drift standalone mode (performance optimization)
-# config :app_ai_drift_web,
-#   enable_dev_plugs: false
 
 # AppIde development configuration
 config :app_ide, AppIdeWeb.Endpoint,
@@ -496,12 +529,22 @@ config :app_ide,
 
 config :pdf_generator, raise_on_missing_wkhtmltopdf_binary: false
 
-# PrismaticApi development endpoint
+# HOTEL SQUAD: Optimized PrismaticApi development endpoint
 config :prismatic_api, PrismaticApi.Endpoint,
-  http: [ip: {127, 0, 0, 1}, port: 4004],
+  http: [
+    ip: {127, 0, 0, 1},
+    port: 4004,
+    # Development server optimizations
+    protocol_options: [max_frame_size: 8_777_216, idle_timeout: 60_000]
+  ],
   check_origin: false,
+  # Enable hot reload for API development
+  code_reloader: true,
   debug_errors: true,
-  secret_key_base: "prismatic-api-dev-secret-key-base-must-be-at-least-64-bytes-long-for-phoenix-security"
+  secret_key_base: "prismatic-api-dev-secret-key-base-must-be-at-least-64-bytes-long-for-phoenix-security",
+  # API-specific development settings
+  server: true,
+  reloadable_compilers: [:elixir, :app]
 
 # PRISMATIC PERIMETER ENDPOINT CONFIGURATION (DEVELOPMENT)
 # Primary Perimeter endpoint (business logic)
@@ -705,14 +748,23 @@ config :sparkline, Sparkline.Repo,
 # ============================================================================
 # SPARKLINE WEB ENDPOINT CONFIGURATION (DEVELOPMENT)
 # ============================================================================
+# HOTEL SQUAD: Optimized Sparkline development endpoint
 config :sparkline, SparklineWeb.Endpoint,
   adapter: Bandit.PhoenixAdapter,
-  http: [ip: {127, 0, 0, 1}, port: 4002],
+  http: [
+    ip: {127, 0, 0, 1},
+    port: 4002,
+    # Development performance optimizations
+    protocol_options: [max_frame_size: 8_777_216, idle_timeout: 60_000]
+  ],
   check_origin: false,
-  code_reloader: false,
+  # Enable hot reload for Sparkline development
+  code_reloader: true,
   debug_errors: true,
   secret_key_base: "sparkline_dev_secret_base_***REMOVED***",
-  server: true
+  server: true,
+  # Development-specific settings
+  reloadable_compilers: [:elixir, :app]
 
 # ============================================================================
 # STRIPE DEVELOPMENT CONFIGURATION (TEST MODE)

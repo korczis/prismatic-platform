@@ -14,6 +14,15 @@ defmodule PrismaticPerimeterWeb.MixProject do
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
       deps: deps(),
+      # NMND: NO MERCY test coverage enforcement
+test_coverage: [
+  tool: ExCoveralls,
+  minimum_coverage: 100,
+  output: "cover",
+  html_output: "cover",
+  export: "none",
+  fail_on_minimum: true
+],
       description: "External Attack Surface Management Web Interface for Prismatic Platform",
       docs: [
         main: "PrismaticPerimeterWeb",
@@ -80,6 +89,7 @@ defmodule PrismaticPerimeterWeb.MixProject do
 
       # Testing
       {:stream_data, "~> 1.0", only: [:test, :dev]},
+      {:excoveralls, "~> 0.18", only: :test},
       {:mox, "~> 1.0", only: :test},
 
       # Benchmarking
@@ -90,6 +100,11 @@ defmodule PrismaticPerimeterWeb.MixProject do
 
   defp aliases do
     [
+      # NMND: Coverage enforcement aliases
+"test.coverage": ["coveralls.html --warnings-as-errors"],
+"test.coverage.detail": ["coveralls.detail --warnings-as-errors"],
+"test.enforce": ["test --cover --warnings-as-errors", "coveralls"],
+
       setup: ["deps.get"],
       test: ["test"]
     ]

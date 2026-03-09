@@ -13,7 +13,16 @@ defmodule PrismaticHawkeye.MixProject do
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
-      deps: deps()
+      deps: deps(),
+      # NMND: NO MERCY test coverage enforcement
+test_coverage: [
+  tool: ExCoveralls,
+  minimum_coverage: 100,
+  output: "cover",
+  html_output: "cover",
+  export: "none",
+  fail_on_minimum: true
+],
     ]
   end
 
@@ -44,6 +53,11 @@ defmodule PrismaticHawkeye.MixProject do
 
   defp aliases do
     [
+      # NMND: Coverage enforcement aliases
+"test.coverage": ["coveralls.html --warnings-as-errors"],
+"test.coverage.detail": ["coveralls.detail --warnings-as-errors"],
+"test.enforce": ["test --cover --warnings-as-errors", "coveralls"],
+
       # Ecto shortcuts
       "ecto.setup": ["ecto.create", "ecto.migrate", "run priv/repo/seeds.exs"],
       "ecto.reset": ["ecto.drop", "ecto.setup"],

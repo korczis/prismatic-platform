@@ -35,9 +35,52 @@ defmodule CredoTestHelper do
   """
   @spec to_source_file(String.t(), String.t()) :: Credo.SourceFile.t()
   def to_source_file(code, filename \\ "test_module.ex") do
-    case Credo.SourceFile.parse(code, filename) do
-      %Credo.SourceFile{} = source_file -> source_file
-      {:error, reason} -> raise "Failed to parse code: #{inspect(reason)}"
+    %Credo.SourceFile{} = Credo.SourceFile.parse(code, filename)
+  end
+
+  @doc """
+  Creates a Credo SourceFile from code with a specific file path.
+  """
+  @spec create_source_with_path(String.t(), String.t()) :: Credo.SourceFile.t()
+  def create_source_with_path(code, path) do
+    to_source_file(code, path)
+  end
+
+  @doc """
+  Asserts that running the given check on code produces no issues.
+  """
+  @spec refute_issue(module(), String.t(), keyword()) :: :ok
+  def refute_issue(check_module, code, params \\ []) do
+    issues = run_check(check_module, code, params)
+
+    if issues != [] do
+      raise ExUnit.AssertionError,
+        message: "Expected no issues, but got #{length(issues)}: #{inspect(issues)}"
     end
+
+    :ok
+  end
+
+  @doc """
+  Asserts that running the given check on code produces an issue at the specified line.
+  """
+  @spec assert_issue_at_line(module(), String.t(), pos_integer(), keyword()) :: :ok
+  def assert_issue_at_line(check_module, code, expected_line, params \\ []) do
+    issues = run_check(check_module, code, params)
+
+    matching =
+      Enum.find(issues, fn issue ->
+        Map.get(issue, :line_no) == expected_line
+      end)
+
+    if is_nil(matching) do
+      lines = Enum.map(issues, &Map.get(&1, :line_no))
+
+      raise ExUnit.AssertionError,
+        message:
+          "Expected issue at line #{expected_line}, but found issues at lines: #{inspect(lines)}"
+    end
+
+    :ok
   end
 end

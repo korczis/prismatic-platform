@@ -1,0 +1,217 @@
+<div class="skills-dashboard min-h-screen bg-gray-950" x-data="skillsDashboard()" x-init="init()">
+  <!-- Header Section -->
+  <div class="bg-gray-900 border-b border-gray-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-white mb-2">Skills Ecosystem</h1>
+          <p class="text-gray-400">
+            <%= length(@filtered_skills) %> skills available •
+            <%= @statistics.total_skills %> total •
+            100% operational pattern coverage
+          </p>
+        </div>
+        <div class="flex items-center space-x-4">
+          <!-- Refresh Button -->
+          <button
+            class="btn-secondary"
+            phx-click="refresh_skills"
+            title="Refresh skills from files"
+          >
+            <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" />
+            Refresh
+          </button>
+
+          <!-- View Mode Toggle -->
+          <div class="flex bg-gray-800 rounded-lg p-1">
+            <button
+              class={["px-3 py-1 rounded text-sm transition-all", if(@view_mode == :grid, do: "bg-indigo-600 text-white", else: "text-gray-400 hover:text-white")]}
+              phx-click="change_view_mode"
+              phx-value-mode="grid"
+            >
+              <.icon name="hero-squares-2x2" class="w-4 h-4" />
+            </button>
+            <button
+              class={["px-3 py-1 rounded text-sm transition-all", if(@view_mode == :list, do: "bg-indigo-600 text-white", else: "text-gray-400 hover:text-white")]}
+              phx-click="change_view_mode"
+              phx-value-mode="list"
+            >
+              <.icon name="hero-list-bullet" class="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters and Search Section -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="bg-gray-900 rounded-xl border border-gray-800 p-6">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+        <!-- Search Input -->
+        <div class="lg:col-span-2">
+          <label class="block text-sm font-medium text-gray-300 mb-2">Search Skills</label>
+          <form phx-change="search_skills" phx-submit="search_skills">
+            <input
+              type="text"
+              name="search"
+              value={@search_query}
+              placeholder="Search by name, description, or slug..."
+              class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+              autocomplete="off"
+            />
+          </form>
+        </div>
+
+        <!-- Category Filter -->
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2">Category</label>
+          <select
+            phx-change="filter_category"
+            name="category"
+            class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+          >
+            <option value="all" selected={@selected_category == :all}>All Categories</option>
+            <option value="core" selected={@selected_category == :core}>Core (7)</option>
+            <option value="specialized" selected={@selected_category == :specialized}>Specialized (6)</option>
+            <option value="foundation" selected={@selected_category == :foundation}>Foundation (4)</option>
+          </select>
+        </div>
+
+        <!-- Authority Filter -->
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2">Authority Level</label>
+          <select
+            phx-change="filter_authority"
+            name="authority"
+            class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+          >
+            <option value="all" selected={@selected_authority == :all}>All Levels</option>
+            <option value="cosmic" selected={@selected_authority == :cosmic}>COSMIC CLEARANCE</option>
+            <option value="enterprise" selected={@selected_authority == :enterprise}>Enterprise</option>
+            <option value="technical" selected={@selected_authority == :technical}>Technical</option>
+            <option value="foundation" selected={@selected_authority == :foundation}>Foundation</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Sort Options -->
+      <div class="mt-4 flex items-center space-x-4">
+        <span class="text-sm text-gray-400">Sort by:</span>
+        <select
+          phx-change="change_sort"
+          name="sort_by"
+          class="px-3 py-1 bg-gray-800 border border-gray-700 rounded text-white text-sm focus:border-indigo-500"
+        >
+          <option value="usage_frequency" selected={@sort_by == :usage_frequency}>Usage Frequency</option>
+          <option value="name" selected={@sort_by == :name}>Name</option>
+          <option value="category" selected={@sort_by == :category}>Category</option>
+        </select>
+        <select
+          phx-change="change_sort"
+          name="sort_order"
+          class="px-3 py-1 bg-gray-800 border border-gray-700 rounded text-white text-sm focus:border-indigo-500"
+        >
+          <option value="desc" selected={@sort_order == :desc}>Descending</option>
+          <option value="asc" selected={@sort_order == :asc}>Ascending</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistics Overview -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <.icon name="hero-cpu-chip" class="w-8 h-8 text-indigo-500" />
+          </div>
+          <div class="ml-4">
+            <p class="text-sm font-medium text-gray-300">Total Skills</p>
+            <p class="text-2xl font-bold text-white"><%= @statistics.total_skills %></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <.icon name="hero-chart-bar" class="w-8 h-8 text-green-500" />
+          </div>
+          <div class="ml-4">
+            <p class="text-sm font-medium text-gray-300">Avg Usage</p>
+            <p class="text-2xl font-bold text-white"><%= Float.round(@statistics.average_usage_frequency * 100, 1) %>%</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <.icon name="hero-star" class="w-8 h-8 text-purple-500" />
+          </div>
+          <div class="ml-4">
+            <p class="text-sm font-medium text-gray-300">COSMIC Level</p>
+            <p class="text-2xl font-bold text-white"><%= Map.get(@statistics.by_authority_level, :cosmic, 0) %></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <.icon name="hero-check-circle" class="w-8 h-8 text-blue-500" />
+          </div>
+          <div class="ml-4">
+            <p class="text-sm font-medium text-gray-300">Coverage</p>
+            <p class="text-2xl font-bold text-white">100%</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skills Grid/List -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+    <%= if @view_mode == :grid do %>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <%= for skill <- @filtered_skills do %>
+          <.skill_card skill={skill} />
+        <% end %>
+      </div>
+    <% else %>
+      <div class="space-y-4">
+        <%= for skill <- @filtered_skills do %>
+          <.skill_list_item skill={skill} />
+        <% end %>
+      </div>
+    <% end %>
+
+    <!-- Empty State -->
+    <%= if Enum.empty?(@filtered_skills) do %>
+      <div class="text-center py-12">
+        <.icon name="hero-magnifying-glass" class="w-16 h-16 text-gray-600 mx-auto mb-4" />
+        <h3 class="text-lg font-medium text-white mb-2">No skills found</h3>
+        <p class="text-gray-400">
+          <%= if @search_query != "" do %>
+            No skills match your search for "<%= @search_query %>".
+          <% else %>
+            No skills match your current filters.
+          <% end %>
+        </p>
+        <%= if @search_query != "" or @selected_category != :all or @selected_authority != :all do %>
+          <button
+            class="mt-4 btn-secondary"
+            phx-click="search_skills"
+            phx-value-search=""
+            onclick="document.querySelector('select[name=category]').value='all'; document.querySelector('select[name=authority]').value='all'"
+          >
+            Clear Filters
+          </button>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>
+

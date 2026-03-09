@@ -11,7 +11,16 @@ defmodule PrismaticDeduction.MixProject do
       lockfile: "../../mix.lock",
       elixir: "~> 1.16",
       start_permanent: Mix.env() == :prod,
-      deps: deps()
+      deps: deps(),
+      # NMND: NO MERCY test coverage enforcement
+test_coverage: [
+  tool: ExCoveralls,
+  minimum_coverage: 100,
+  output: "cover",
+  html_output: "cover",
+  export: "none",
+  fail_on_minimum: true
+],
     ]
   end
 
@@ -27,6 +36,7 @@ defmodule PrismaticDeduction.MixProject do
   defp deps do
     [
       {:stream_data, "~> 1.0", only: [:test]},
+      {:excoveralls, "~> 0.18", only: :test},
       {:benchee, "~> 1.3", only: [:dev, :test]},
       {:benchee_html, "~> 1.0", only: [:dev, :test]},
       {:benchee_json, "~> 1.0", only: [:dev, :test]}

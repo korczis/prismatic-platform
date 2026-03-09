@@ -261,6 +261,10 @@ defmodule PrismaticWeb.Router do
       live "/labs/experiment/compliance-simulator", Labs.ExperimentLive, :show, as: :compliance_simulator_experiment
       live "/labs/experiment/:id", Labs.ExperimentLive, :show
 
+      # Advanced Data Analysis Lab - enhanced table features
+      live "/labs/data-analysis", Labs.DataAnalysisLive, :index
+      live "/labs/data-analysis/:preset", Labs.DataAnalysisLive, :index
+
       # Visitor Intelligence Demo - specific routes MUST come before wildcard /labs/:id
       live "/labs/visitor-intelligence/demo", Labs.VisitorIntelligenceDemoLive, :index
       live "/labs/visitor-intelligence/detail/:visitor_id", Labs.VisitorIntelligenceDetailLive, :show

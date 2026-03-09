@@ -98,6 +98,14 @@ import HawkeyeCharts, {
   IntentGauge,
   SessionTimelineChart
 } from './hooks/hawkeye-charts.js';
+// Advanced Table System for Labs
+import {
+  AdvancedTable,
+  DataChart,
+  DataGrid,
+  TableExport,
+  TableCollaboration
+} from './hooks/advanced_table_hooks.js';
 import VisitorTimelineChart from './hooks/visitor_timeline_chart.js';
 import {
   FitnessEvolutionChart,
@@ -134,12 +142,30 @@ const {
 import { MonacoEditor } from './hooks/monaco_editor.js';
 import { IdeWorkspace } from './ide/workspace';
 import { PlatformHealthChart } from './hooks/platform-health-chart.js';
+// Academy P5.js visualization hooks
+import AcademyP5HooksModule from './hooks/academy_p5_hooks.js';
+
+const {
+  AcademySignalSynthesisHook,
+  AcademyNetworkAnalysisHook,
+  AcademyDataFlowHook,
+  AcademyLearningProgressHook,
+  AcademyP5GenericHook,
+  AcademyP5ManagerHook
+} = AcademyP5HooksModule;
 
 const Hooks = {
   DDChart,
   MonacoEditor,
   IdeWorkspace,
   PlatformHealthChart,
+  // Academy P5.js Visualization Hooks
+  AcademySignalSynthesisHook,
+  AcademyNetworkAnalysisHook,
+  AcademyDataFlowHook,
+  AcademyLearningProgressHook,
+  AcademyP5GenericHook,
+  AcademyP5ManagerHook,
   ContextMenuTrigger: {
     mounted() {
       this.el.addEventListener("contextmenu", (e) => {
@@ -3622,6 +3648,13 @@ Hooks.HawkeyePieChart = HawkeyePieChart;
 Hooks.HawkeyeDoughnutChart = HawkeyeDoughnutChart;
 Hooks.IntentGauge = IntentGauge;
 Hooks.SessionTimelineChart = SessionTimelineChart;
+
+// Advanced Table System Hooks - Labs Data Analysis with enhanced features
+Hooks.AdvancedTable = AdvancedTable;
+Hooks.DataChart = DataChart;
+Hooks.DataGrid = DataGrid;
+Hooks.TableExport = TableExport;
+Hooks.TableCollaboration = TableCollaboration;
 
 // Billing Usage Chart Hook - Real-time billing metrics visualization
 Hooks.UsageChart = {

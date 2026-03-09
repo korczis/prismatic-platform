@@ -11,6 +11,7 @@
 @import './prismatic-code-themes.css';
 @import './alpine_components.css';
 @import './glossary_hover.css';
+@import './advanced_table.css';
 
 /* Animations for HAWKEYE expandable panels */
 @keyframes slideDown {

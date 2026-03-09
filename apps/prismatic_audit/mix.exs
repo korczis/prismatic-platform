@@ -14,6 +14,15 @@ defmodule PrismaticAudit.MixProject do
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
       deps: deps(),
+      # NMND: NO MERCY test coverage enforcement
+test_coverage: [
+  tool: ExCoveralls,
+  minimum_coverage: 100,
+  output: "cover",
+  html_output: "cover",
+  export: "none",
+  fail_on_minimum: true
+],
       description: """
       Prismatic Audit Trail System - Ecto change tracking and versioning.
       Absorbed from paper_trail patterns with native Prismatic integration.
@@ -42,6 +51,11 @@ defmodule PrismaticAudit.MixProject do
 
   defp aliases do
     [
+      # NMND: Coverage enforcement aliases
+"test.coverage": ["coveralls.html --warnings-as-errors"],
+"test.coverage.detail": ["coveralls.detail --warnings-as-errors"],
+"test.enforce": ["test --cover --warnings-as-errors", "coveralls"],
+
       "ecto.setup": ["ecto.create", "ecto.migrate"],
       "ecto.reset": ["ecto.drop", "ecto.setup"]
     ]

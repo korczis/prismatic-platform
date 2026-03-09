@@ -1,0 +1,567 @@
+/**
+ * Advanced Table System Styles for Prismatic Labs
+ *
+ * Comprehensive styling for advanced table features:
+ * - Virtual scrolling optimization
+ * - Column resizing and reordering
+ * - Inline editing with validation
+ * - Export functionality
+ * - Real-time collaboration
+ * - Mobile-responsive design
+ * - Accessibility features
+ */
+
+/* Base Table Container */
+.advanced-table-container {
+  @apply bg-gray-900 border border-gray-700 rounded-lg overflow-hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-feature-settings: 'tnum' 1; /* Tabular numbers for better alignment */
+}
+
+/* Table Controls */
+.table-controls {
+  @apply bg-gray-800 border-b border-gray-700 p-4;
+}
+
+/* Search Input */
+.table-search {
+  @apply bg-gray-700 border border-gray-600 text-white rounded-lg px-4 py-2 pl-10 w-64;
+  @apply focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors;
+}
+
+.table-search::placeholder {
+  @apply text-gray-400;
+}
+
+/* View Mode Buttons */
+.btn-group {
+  @apply inline-flex rounded-lg border border-gray-600 overflow-hidden;
+}
+
+.view-btn {
+  @apply px-3 py-2 bg-gray-700 text-gray-300 hover:bg-gray-600 hover:text-white;
+  @apply border-r border-gray-600 last:border-r-0 transition-all duration-200;
+}
+
+.view-btn.active {
+  @apply bg-blue-600 text-white;
+}
+
+/* Table Wrapper */
+.table-wrapper {
+  @apply relative overflow-auto;
+  scrollbar-width: thin;
+  scrollbar-color: #4B5563 #1F2937;
+}
+
+.table-wrapper::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.table-wrapper::-webkit-scrollbar-track {
+  @apply bg-gray-800;
+}
+
+.table-wrapper::-webkit-scrollbar-thumb {
+  @apply bg-gray-600 rounded-md;
+}
+
+.table-wrapper::-webkit-scrollbar-thumb:hover {
+  @apply bg-gray-500;
+}
+
+/* Advanced Table */
+.advanced-table {
+  @apply w-full border-collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Table Header */
+.table-header {
+  @apply sticky top-0 bg-gray-800 z-10 border-b border-gray-700;
+}
+
+.column-header {
+  @apply relative p-3 text-left border-r border-gray-700 cursor-pointer;
+  @apply hover:bg-gray-700 transition-colors duration-200;
+  user-select: none;
+}
+
+.column-header.sortable {
+  @apply cursor-pointer;
+}
+
+.column-title {
+  @apply font-medium text-gray-200;
+}
+
+.column-actions {
+  @apply flex items-center space-x-1;
+}
+
+.sort-indicator {
+  @apply transition-transform duration-200;
+}
+
+.filter-btn {
+  @apply p-1 rounded hover:bg-gray-600 transition-colors;
+}
+
+.filter-input {
+  @apply mt-2;
+}
+
+.filter-input input {
+  @apply w-full bg-gray-700 border border-gray-600 rounded px-2 py-1 text-sm;
+  @apply text-white placeholder-gray-400 focus:ring-1 focus:ring-blue-500;
+}
+
+/* Column Resizing */
+.column-resize-handle {
+  @apply absolute right-0 top-0 w-1 h-full bg-blue-400 opacity-0;
+  @apply hover:opacity-100 cursor-col-resize transition-opacity;
+}
+
+.column-header:hover .column-resize-handle {
+  @apply opacity-100;
+}
+
+/* Table Body */
+.table-body {
+  @apply bg-gray-900;
+}
+
+.table-row {
+  @apply border-b border-gray-800 hover:bg-gray-800 transition-colors duration-200;
+}
+
+.table-row.selected {
+  @apply bg-blue-900 bg-opacity-30;
+}
+
+.table-row.error {
+  @apply bg-red-900 bg-opacity-20;
+}
+
+/* Table Cells */
+.table-cell {
+  @apply p-3 border-r border-gray-700 text-sm text-gray-300;
+  @apply whitespace-nowrap overflow-hidden text-ellipsis;
+}
+
+.table-cell.editable-cell {
+  @apply cursor-pointer hover:bg-gray-700 transition-colors;
+}
+
+.table-cell.editing {
+  @apply p-0;
+}
+
+.table-cell.has-error {
+  @apply bg-red-900 bg-opacity-20 border-red-700;
+}
+
+/* Select Cell */
+.select-cell {
+  @apply w-12 p-3 border-r border-gray-700;
+}
+
+.select-all-header {
+  @apply w-12 p-3 text-left border-r border-gray-700;
+}
+
+/* Cell Content */
+.cell-content {
+  @apply min-h-0;
+}
+
+.cell-error {
+  @apply text-red-400 text-xs mt-1;
+}
+
+/* Inline Editing */
+.cell-editor {
+  @apply w-full h-full bg-gray-700 border border-blue-500 text-white px-2 py-1;
+  @apply focus:outline-none focus:ring-2 focus:ring-blue-500;
+}
+
+/* Virtual Scrolling */
+.virtual-spacer {
+  @apply bg-gray-900;
+}
+
+/* Loading States */
+.loading-indicator {
+  @apply absolute inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center;
+  @apply backdrop-blur-sm;
+}
+
+.no-data-state {
+  @apply absolute inset-0 flex flex-col items-center justify-center text-gray-400;
+}
+
+/* Export Dropdown */
+.export-dropdown {
+  @apply relative;
+}
+
+.export-menu {
+  @apply absolute right-0 top-full mt-2 w-48 bg-gray-800 border border-gray-700;
+  @apply rounded-lg shadow-lg z-20;
+  animation: slideDown 0.2s ease-out;
+}
+
+.export-option {
+  @apply w-full text-left px-4 py-3 hover:bg-gray-700 flex items-center space-x-2;
+  @apply text-sm text-gray-200 transition-colors first:rounded-t-lg last:rounded-b-lg;
+}
+
+/* Table Footer */
+.table-footer {
+  @apply bg-gray-800 border-t border-gray-700 p-4;
+}
+
+/* Pagination */
+.pagination {
+  @apply flex items-center space-x-2;
+}
+
+.page-btn {
+  @apply px-3 py-2 text-sm bg-gray-700 text-gray-300 rounded;
+  @apply hover:bg-gray-600 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed;
+  @apply transition-colors duration-200;
+}
+
+.pagination-info {
+  @apply text-sm text-gray-400;
+}
+
+/* Page Size Selector */
+.page-size select {
+  @apply bg-gray-700 border border-gray-600 text-white rounded px-2 py-1 text-sm;
+  @apply focus:ring-1 focus:ring-blue-500;
+}
+
+/* Performance Stats */
+.performance-stats {
+  @apply text-sm text-gray-400;
+}
+
+/* Buttons */
+.btn {
+  @apply px-4 py-2 rounded font-medium transition-all duration-200;
+  @apply focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-900;
+}
+
+.btn-primary {
+  @apply bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500;
+}
+
+.btn-secondary {
+  @apply bg-gray-700 text-gray-200 hover:bg-gray-600 focus:ring-gray-500;
+}
+
+.btn-sm {
+  @apply px-3 py-1 text-sm;
+}
+
+/* Column Customization Modal */
+.columns-modal {
+  @apply fixed inset-0 bg-black bg-opacity-50 z-50 flex items-start justify-center pt-20;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.modal-content {
+  @apply bg-gray-800 rounded-lg shadow-xl max-w-md w-full mx-4 border border-gray-700;
+  animation: slideUp 0.3s ease-out;
+}
+
+.modal-header {
+  @apply p-4 border-b border-gray-700;
+}
+
+.modal-body {
+  @apply p-4 max-h-96 overflow-y-auto;
+}
+
+.modal-footer {
+  @apply p-4 border-t border-gray-700 flex justify-end space-x-2;
+}
+
+/* Column List */
+.columns-list {
+  @apply space-y-2;
+}
+
+.column-item {
+  @apply flex items-center justify-between p-3 bg-gray-700 rounded border border-gray-600;
+  @apply hover:bg-gray-650 transition-colors;
+}
+
+.column-drag-handle {
+  @apply cursor-move text-gray-500 hover:text-gray-300;
+}
+
+/* Grid View */
+.grid-container {
+  @apply grid gap-4 p-6;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+
+.grid-card {
+  @apply bg-gray-800 border border-gray-700 rounded-lg p-4 hover:bg-gray-750;
+  @apply transition-all duration-200 cursor-pointer;
+}
+
+.grid-card:hover {
+  @apply transform translate-y-0.5 shadow-lg;
+}
+
+.grid-card.selected {
+  @apply ring-2 ring-blue-500;
+}
+
+/* Chart Container */
+.chart-container {
+  @apply relative p-6;
+}
+
+#chart-canvas {
+  @apply max-w-full max-h-full;
+}
+
+/* Collaboration Features */
+.collaboration-cursor {
+  @apply absolute pointer-events-none z-50 transition-all duration-100;
+}
+
+.collaboration-selection {
+  @apply border-2 border-opacity-60;
+}
+
+/* Keyboard Shortcuts Help */
+.shortcuts-help {
+  @apply fixed bottom-4 right-4 bg-gray-800 border border-gray-700 rounded-lg p-4 text-sm;
+  @apply shadow-lg z-40;
+  animation: slideIn 0.3s ease-out;
+}
+
+.shortcuts-help kbd {
+  @apply bg-gray-700 px-2 py-1 rounded text-xs font-mono;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .advanced-table-container {
+    @apply text-sm;
+  }
+
+  .table-controls {
+    @apply p-3;
+  }
+
+  .table-controls .flex {
+    @apply flex-col space-y-4;
+  }
+
+  .table-search {
+    @apply w-full;
+  }
+
+  .table-cell {
+    @apply p-2;
+  }
+
+  .btn {
+    @apply px-3 py-1 text-sm;
+  }
+
+  .export-menu {
+    @apply w-40;
+  }
+
+  /* Hide non-essential columns on mobile */
+  .table-cell.hide-mobile {
+    @apply hidden;
+  }
+
+  .column-header.hide-mobile {
+    @apply hidden;
+  }
+}
+
+@media (max-width: 640px) {
+  .grid-container {
+    @apply grid-cols-1;
+  }
+
+  .table-footer {
+    @apply flex-col space-y-4;
+  }
+
+  .table-footer > div {
+    @apply justify-center;
+  }
+}
+
+/* Animations */
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Focus Management for Accessibility */
+.advanced-table-container:focus-within .table-cell {
+  @apply focus:ring-2 focus:ring-blue-500 focus:outline-none;
+}
+
+/* High Contrast Mode Support */
+@media (prefers-contrast: high) {
+  .table-cell {
+    @apply border-gray-500;
+  }
+
+  .column-header {
+    @apply border-gray-500;
+  }
+
+  .btn-primary {
+    @apply bg-blue-700 border border-blue-500;
+  }
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  .table-row,
+  .table-cell,
+  .btn,
+  .view-btn,
+  .export-option {
+    transition: none;
+  }
+
+  .modal-content,
+  .export-menu,
+  .shortcuts-help {
+    animation: none;
+  }
+}
+
+/* Print Styles */
+@media print {
+  .advanced-table-container {
+    @apply bg-white text-black;
+  }
+
+  .table-controls,
+  .table-footer,
+  .export-dropdown,
+  .shortcuts-help,
+  .btn {
+    @apply hidden;
+  }
+
+  .table-cell,
+  .column-header {
+    @apply border-black bg-white text-black;
+  }
+
+  .table-row:nth-child(even) {
+    @apply bg-gray-100;
+  }
+}
+
+/* Utility Classes */
+.table-info {
+  @apply text-sm text-gray-400;
+}
+
+.table-success {
+  @apply text-green-400;
+}
+
+.table-warning {
+  @apply text-yellow-400;
+}
+
+.table-error {
+  @apply text-red-400;
+}
+
+.truncate-cell {
+  @apply whitespace-nowrap overflow-hidden text-ellipsis;
+}
+
+.wrap-cell {
+  @apply whitespace-normal break-words;
+}
+
+/* Theme Variables */
+:root {
+  --table-bg-primary: theme('colors.gray.900');
+  --table-bg-secondary: theme('colors.gray.800');
+  --table-border: theme('colors.gray.700');
+  --table-text-primary: theme('colors.gray.100');
+  --table-text-secondary: theme('colors.gray.300');
+  --table-text-muted: theme('colors.gray.400');
+  --table-accent: theme('colors.blue.500');
+}
+
+/* Custom Properties for Dynamic Styling */
+.advanced-table {
+  --row-height: 48px;
+  --header-height: 56px;
+  --border-width: 1px;
+}
+
+/* Performance Optimizations */
+.table-wrapper {
+  contain: layout style paint;
+  will-change: scroll-position;
+}
+
+.table-row {
+  contain: layout style;
+}
+
+.virtual-spacer {
+  contain: size layout style;
+}

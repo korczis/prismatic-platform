@@ -11,7 +11,16 @@ defmodule PrismaticCzechAutocrawler.MixProject do
       lockfile: "../../mix.lock",
       elixir: "~> 1.19",
       start_permanent: Mix.env() == :prod,
-      deps: deps()
+      deps: deps(),
+      # NMND: NO MERCY test coverage enforcement
+test_coverage: [
+  tool: ExCoveralls,
+  minimum_coverage: 100,
+  output: "cover",
+  html_output: "cover",
+  export: "none",
+  fail_on_minimum: true
+],
     ]
   end
 
@@ -44,6 +53,7 @@ defmodule PrismaticCzechAutocrawler.MixProject do
       # Testing and benchmarking
       {:benchee, "~> 1.3", only: [:dev, :test]},
       {:stream_data, "~> 1.0", only: [:test]},
+      {:excoveralls, "~> 0.18", only: :test},
       {:bypass, "~> 2.1", only: [:test]},
 
       # Umbrella dependencies

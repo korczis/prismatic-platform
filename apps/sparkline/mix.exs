@@ -14,6 +14,15 @@ defmodule Sparkline.MixProject do
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
       deps: deps(),
+      # NMND: NO MERCY test coverage enforcement
+test_coverage: [
+  tool: ExCoveralls,
+  minimum_coverage: 100,
+  output: "cover",
+  html_output: "cover",
+  export: "none",
+  fail_on_minimum: true
+],
       compilers: Mix.compilers(),
       releases: releases()
     ]
@@ -101,6 +110,7 @@ defmodule Sparkline.MixProject do
       {:faker, "~> 0.18", only: :test},
       {:mox, "~> 1.1", only: :test},
       {:stream_data, "~> 1.1", only: [:test, :dev]},
+      {:excoveralls, "~> 0.18", only: :test},
       {:bypass, "~> 2.1", only: :test},
       {:assertions, "~> 0.20", only: :test},
       {:wallaby, "~> 0.30", only: :test, runtime: false},

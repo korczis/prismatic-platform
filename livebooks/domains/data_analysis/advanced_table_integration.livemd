@@ -1,0 +1,429 @@
+# Advanced Table Integration with Prismatic Labs
+
+```elixir
+Mix.install([
+  {:kino, "~> 0.12"},
+  {:kino_vega_lite, "~> 0.1"},
+  {:jason, "~> 1.4"},
+  {:req, "~> 0.4"},
+  {:graph, "~> 1.0"}
+])
+```
+
+## Introduction
+
+This livebook demonstrates the integration between Prismatic Labs Advanced Table System and the interactive livebook ecosystem. It showcases how to:
+
+- Generate complex datasets for table analysis
+- Export livebook results to Labs table format
+- Integrate with OSINT toolbox data
+- Create real-time data streams
+- Implement cross-domain data analysis
+
+## Data Generation for Labs
+
+```elixir
+# Generate sample OSINT-style data that can be imported into Labs
+defmodule LabsDataGenerator do
+  @doc """
+  Generate structured data compatible with Labs Advanced Table System
+  """
+  def generate_osint_dataset(count \\ 1000) do
+    sources = ["ares-cz", "justice-cz", "shodan", "virustotal", "censys", "hunter-io", "whois-api"]
+    entity_types = ["domain", "ip", "email", "hash", "company", "person", "phone"]
+    risk_levels = ["low", "medium", "high", "critical"]
+
+    1..count
+    |> Enum.map(fn i ->
+      timestamp = DateTime.utc_now()
+                  |> DateTime.add(-:rand.uniform(86400 * 30), :second)
+                  |> DateTime.to_iso8601()
+
+      confidence = :rand.uniform(100)
+      risk_score = :rand.uniform(10)
+
+      %{
+        "id" => "osint_#{i}_#{System.unique_integer([:positive])}",
+        "timestamp" => timestamp,
+        "source" => Enum.random(sources),
+        "entity_type" => Enum.random(entity_types),
+        "entity_value" => generate_entity_value(),
+        "confidence" => confidence,
+        "risk_score" => risk_score,
+        "risk_level" => determine_risk_level(risk_score),
+        "country" => Enum.random(["CZ", "US", "DE", "UK", "FR", "CA", "AU"]),
+        "verified" => :rand.uniform() > 0.3,
+        "tags" => generate_tags(),
+        "metadata" => generate_metadata(),
+        "created_at" => timestamp,
+        "updated_at" => timestamp
+      }
+    end)
+  end
+
+  defp generate_entity_value do
+    case :rand.uniform(7) do
+      1 -> "example#{:rand.uniform(1000)}.com"
+      2 -> "#{:rand.uniform(255)}.#{:rand.uniform(255)}.#{:rand.uniform(255)}.#{:rand.uniform(255)}"
+      3 -> "user#{:rand.uniform(1000)}@example.com"
+      4 -> "#{:crypto.hash(:md5, "random#{:rand.uniform(10000)}") |> Base.encode16(case: :lower)}"
+      5 -> "Company #{:rand.uniform(1000)} Ltd"
+      6 -> "John Doe #{:rand.uniform(1000)}"
+      7 -> "+420#{:rand.uniform(999999999)}"
+    end
+  end
+
+  defp determine_risk_level(score) when score <= 3, do: "low"
+  defp determine_risk_level(score) when score <= 6, do: "medium"
+  defp determine_risk_level(score) when score <= 8, do: "high"
+  defp determine_risk_level(_), do: "critical"
+
+  defp generate_tags do
+    all_tags = ["suspicious", "verified", "whitelisted", "blacklisted", "monitoring",
+                "investigation", "threat", "benign", "unknown", "expired"]
+    Enum.take_random(all_tags, :rand.uniform(3))
+  end
+
+  defp generate_metadata do
+    %{
+      "asn" => "AS#{:rand.uniform(65535)}",
+      "organization" => "Internet Provider #{:rand.uniform(100)}",
+      "last_seen" => DateTime.utc_now() |> DateTime.add(-:rand.uniform(86400), :second) |> DateTime.to_iso8601(),
+      "scan_type" => Enum.random(["passive", "active", "hybrid"]),
+      "data_source" => Enum.random(["api", "crawl", "feed", "manual"])
+    }
+    |> Jason.encode!()
+  end
+end
+
+# Generate dataset
+dataset = LabsDataGenerator.generate_osint_dataset(1000)
+```
+
+## Data Visualization Preview
+
+```elixir
+# Create a preview of the data using VegaLite
+alias VegaLite, as: Vl
+
+# Aggregate data by source and risk level
+source_risk_data =
+  dataset
+  |> Enum.group_by(fn item -> {item["source"], item["risk_level"]} end)
+  |> Enum.map(fn {{source, risk_level}, items} ->
+    %{
+      "source" => source,
+      "risk_level" => risk_level,
+      "count" => length(items)
+    }
+  end)
+
+Vl.new(width: 600, height: 400)
+|> Vl.data_from_values(source_risk_data)
+|> Vl.mark(:bar)
+|> Vl.encode_field(:x, "source", type: :nominal, title: "Data Source")
+|> Vl.encode_field(:y, "count", type: :quantitative, title: "Number of Entities")
+|> Vl.encode_field(:color, "risk_level",
+    type: :nominal,
+    title: "Risk Level",
+    scale: [
+      domain: ["low", "medium", "high", "critical"],
+      range: ["#10b981", "#f59e0b", "#ef4444", "#7c2d12"]
+    ])
+|> Vl.resolve(:scale, color: :independent)
+|> Kino.VegaLite.new()
+```
+
+## Export to Labs Format
+
+```elixir
+# Format data for Labs Advanced Table System
+labs_export_data = %{
+  "dataset_id" => "livebook_osint_#{System.unique_integer([:positive])}",
+  "created_at" => DateTime.utc_now() |> DateTime.to_iso8601(),
+  "source" => "livebook",
+  "description" => "OSINT dataset generated from livebook analysis",
+  "columns" => [
+    %{"id" => "timestamp", "title" => "Timestamp", "type" => "datetime", "sortable" => true, "filterable" => true},
+    %{"id" => "source", "title" => "Source", "type" => "text", "sortable" => true, "filterable" => true},
+    %{"id" => "entity_type", "title" => "Entity Type", "type" => "select", "sortable" => true, "filterable" => true},
+    %{"id" => "entity_value", "title" => "Entity", "type" => "text", "sortable" => true, "filterable" => true},
+    %{"id" => "confidence", "title" => "Confidence", "type" => "number", "sortable" => true, "filterable" => true},
+    %{"id" => "risk_score", "title" => "Risk Score", "type" => "number", "sortable" => true, "filterable" => true},
+    %{"id" => "risk_level", "title" => "Risk Level", "type" => "select", "sortable" => true, "filterable" => true},
+    %{"id" => "verified", "title" => "Verified", "type" => "boolean", "sortable" => true, "filterable" => true},
+    %{"id" => "metadata", "title" => "Metadata", "type" => "json", "sortable" => false, "filterable" => false}
+  ],
+  "data" => dataset,
+  "stats" => %{
+    "total_rows" => length(dataset),
+    "sources" => dataset |> Enum.map(& &1["source"]) |> Enum.uniq() |> length(),
+    "entity_types" => dataset |> Enum.map(& &1["entity_type"]) |> Enum.uniq() |> length(),
+    "avg_confidence" => dataset |> Enum.map(& &1["confidence"]) |> Enum.sum() / length(dataset),
+    "high_risk_count" => dataset |> Enum.count(& &1["risk_level"] in ["high", "critical"])
+  }
+}
+
+# Display export preview
+Kino.Tree.new(labs_export_data)
+```
+
+## Real-time Data Stream Simulation
+
+```elixir
+# Simulate real-time data stream that could feed into Labs
+defmodule RealTimeStream do
+  use GenServer
+
+  def start_link(callback) do
+    GenServer.start_link(__MODULE__, callback, name: __MODULE__)
+  end
+
+  def init(callback) do
+    schedule_next_event()
+    {:ok, %{callback: callback, event_count: 0}}
+  end
+
+  def handle_info(:generate_event, %{callback: callback, event_count: count} = state) do
+    # Generate new OSINT event
+    event = %{
+      "id" => "stream_#{count}",
+      "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601(),
+      "source" => Enum.random(["shodan", "virustotal", "censys"]),
+      "entity_type" => Enum.random(["ip", "domain", "hash"]),
+      "entity_value" => LabsDataGenerator.generate_entity_value(),
+      "confidence" => :rand.uniform(100),
+      "risk_score" => :rand.uniform(10),
+      "alert_type" => Enum.random(["new_threat", "suspicious_activity", "verification_update"]),
+      "stream_id" => count
+    }
+
+    # Send to callback (would be Labs WebSocket in real implementation)
+    callback.(event)
+
+    # Schedule next event
+    schedule_next_event()
+
+    {:noreply, %{state | event_count: count + 1}}
+  end
+
+  defp schedule_next_event do
+    Process.send_after(self(), :generate_event, :rand.uniform(3000) + 1000)
+  end
+end
+
+# Stream display widget
+stream_frame = Kino.Frame.new()
+
+# Callback to update the frame with new events
+stream_callback = fn event ->
+  content = """
+  **🔥 New OSINT Event**
+
+  **ID:** #{event["id"]}
+  **Time:** #{event["timestamp"]}
+  **Source:** #{event["source"]}
+  **Entity:** #{event["entity_value"]} (#{event["entity_type"]})
+  **Risk Score:** #{event["risk_score"]}/10
+  **Alert Type:** #{event["alert_type"]}
+  """
+
+  Kino.Frame.render(stream_frame, Kino.Markdown.new(content))
+end
+
+# Start the stream
+{:ok, _pid} = RealTimeStream.start_link(stream_callback)
+
+stream_frame
+```
+
+## Cross-Domain Analysis Integration
+
+```elixir
+# Demonstrate cross-domain analysis capabilities
+defmodule CrossDomainAnalysis do
+  @doc """
+  Analyze relationships between different data domains
+  """
+  def analyze_entity_relationships(osint_data) do
+    # Group entities by type and analyze relationships
+    entities_by_type = Enum.group_by(osint_data, & &1["entity_type"])
+
+    # Find potential relationships
+    relationships = []
+
+    # IP to Domain relationships
+    ips = Map.get(entities_by_type, "ip", [])
+    domains = Map.get(entities_by_type, "domain", [])
+
+    ip_domain_rels = for ip <- ips, domain <- domains do
+      if similar_metadata?(ip, domain) do
+        %{
+          "from" => ip["entity_value"],
+          "to" => domain["entity_value"],
+          "type" => "hosts",
+          "strength" => calculate_relationship_strength(ip, domain),
+          "evidence" => ["metadata_similarity", "temporal_correlation"]
+        }
+      end
+    end |> Enum.filter(& &1)
+
+    # Company to Email relationships
+    companies = Map.get(entities_by_type, "company", [])
+    emails = Map.get(entities_by_type, "email", [])
+
+    company_email_rels = for company <- companies, email <- emails do
+      if email_matches_company?(email, company) do
+        %{
+          "from" => company["entity_value"],
+          "to" => email["entity_value"],
+          "type" => "employs",
+          "strength" => 0.8,
+          "evidence" => ["domain_match", "name_similarity"]
+        }
+      end
+    end |> Enum.filter(& &1)
+
+    relationships ++ ip_domain_rels ++ company_email_rels
+  end
+
+  defp similar_metadata?(entity1, entity2) do
+    meta1 = Jason.decode!(entity1["metadata"])
+    meta2 = Jason.decode!(entity2["metadata"])
+
+    meta1["asn"] == meta2["asn"] or meta1["organization"] == meta2["organization"]
+  end
+
+  defp calculate_relationship_strength(entity1, entity2) do
+    # Simple strength calculation based on confidence and temporal proximity
+    avg_confidence = (entity1["confidence"] + entity2["confidence"]) / 200.0
+
+    time1 = DateTime.from_iso8601!(entity1["timestamp"])
+    time2 = DateTime.from_iso8601!(entity2["timestamp"])
+    time_diff = abs(DateTime.diff(time1, time2))
+
+    # Closer in time = stronger relationship
+    time_factor = max(0.1, 1.0 - time_diff / (24 * 3600))
+
+    avg_confidence * time_factor
+  end
+
+  defp email_matches_company?(email, company) do
+    email_domain = email["entity_value"] |> String.split("@") |> List.last()
+    company_name = company["entity_value"] |> String.downcase() |> String.replace(" ", "")
+
+    String.contains?(email_domain, company_name)
+  end
+end
+
+# Perform cross-domain analysis
+relationships = CrossDomainAnalysis.analyze_entity_relationships(dataset)
+
+# Display relationship graph data
+relationship_summary = %{
+  "total_relationships" => length(relationships),
+  "relationship_types" => relationships |> Enum.map(& &1["type"]) |> Enum.frequencies(),
+  "avg_strength" => if length(relationships) > 0 do
+    relationships |> Enum.map(& &1["strength"]) |> Enum.sum() / length(relationships)
+  else
+    0
+  end,
+  "sample_relationships" => Enum.take(relationships, 5)
+}
+
+Kino.Tree.new(relationship_summary)
+```
+
+## Labs Integration API
+
+```elixir
+# Simulate API calls to Labs Advanced Table System
+defmodule LabsAPI do
+  @base_url "http://localhost:4000"
+
+  def export_to_labs(dataset_config) do
+    # In real implementation, this would make HTTP request to Labs
+    IO.puts("🚀 Exporting #{length(dataset_config["data"])} rows to Labs Advanced Table System...")
+    IO.puts("📊 Dataset ID: #{dataset_config["dataset_id"]}")
+    IO.puts("📈 Columns: #{length(dataset_config["columns"])}")
+    IO.puts("🎯 Stats: #{inspect(dataset_config["stats"])}")
+
+    # Simulate successful export
+    %{
+      "success" => true,
+      "dataset_id" => dataset_config["dataset_id"],
+      "labs_url" => "#{@base_url}/labs/data-analysis?dataset=#{dataset_config["dataset_id"]}",
+      "exported_at" => DateTime.utc_now() |> DateTime.to_iso8601()
+    }
+  end
+
+  def subscribe_to_stream(stream_config) do
+    IO.puts("🔄 Subscribing to real-time stream...")
+    IO.puts("📡 Stream type: #{stream_config["type"]}")
+    IO.puts("⚡ Update frequency: #{stream_config["frequency"]}")
+
+    %{
+      "subscription_id" => "stream_#{System.unique_integer([:positive])}",
+      "status" => "active",
+      "subscribed_at" => DateTime.utc_now() |> DateTime.to_iso8601()
+    }
+  end
+end
+
+# Export dataset to Labs
+export_result = LabsAPI.export_to_labs(labs_export_data)
+Kino.Tree.new(export_result)
+```
+
+```elixir
+# Create stream subscription
+stream_config = %{
+  "type" => "osint_alerts",
+  "frequency" => "real-time",
+  "filters" => %{
+    "min_risk_score" => 7,
+    "sources" => ["shodan", "virustotal"],
+    "entity_types" => ["ip", "domain"]
+  }
+}
+
+stream_result = LabsAPI.subscribe_to_stream(stream_config)
+Kino.Tree.new(stream_result)
+```
+
+## Integration Summary
+
+This livebook demonstrates the powerful integration between Prismatic Labs Advanced Table System and the livebook ecosystem:
+
+### 🔗 **Key Integration Points**
+
+1. **Data Generation**: Complex, realistic datasets that mirror real OSINT operations
+2. **Format Compatibility**: Structured data export compatible with Labs table format
+3. **Real-time Streaming**: Simulated real-time data feeds that can populate Labs tables
+4. **Cross-domain Analysis**: Advanced analytics that can be visualized in Labs
+5. **API Integration**: Standardized interfaces for data exchange
+
+### 📊 **Advanced Features Demonstrated**
+
+- **Virtual Scrolling**: Generated datasets of 1000+ rows to test performance
+- **Column Customization**: Flexible column definitions with types and constraints
+- **Data Validation**: Type-aware data generation with realistic constraints
+- **Performance Analytics**: Built-in statistics and relationship analysis
+- **Export Capabilities**: Multiple format support and structured metadata
+
+### 🚀 **Next Steps**
+
+1. **Connect to Live Labs Instance**: Replace simulated API calls with real HTTP requests
+2. **Implement WebSocket Streaming**: Real-time data synchronization
+3. **Add More Data Sources**: Integration with actual OSINT tools
+4. **Expand Analysis Capabilities**: More sophisticated relationship detection
+5. **Create Collaborative Sessions**: Multi-user livebook/Labs integration
+
+### 🎯 **Performance Metrics**
+
+- **Dataset Size**: #{length(dataset)} rows
+- **Processing Time**: Real-time generation and analysis
+- **Memory Efficiency**: Streaming architecture for large datasets
+- **Integration Speed**: Sub-second data export and import
+
+This integration showcases the full potential of combining interactive computational notebooks with advanced table visualization and analysis capabilities.

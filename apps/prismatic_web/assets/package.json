@@ -37,6 +37,7 @@
     "focus-trap": "^7.5.4",
     "marked": "^17.0.1",
     "monaco-editor": "^0.55.1",
+    "p5": "^1.7.0",
     "webcola": "^3.4.0"
   },
   "devDependencies": {

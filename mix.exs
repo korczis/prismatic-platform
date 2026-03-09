@@ -20,9 +20,13 @@ defmodule Prismatic.Umbrella.MixProject do
       # ✨ NEW: Compiler options for maximum strictness and developer experience
       elixirc_options: elixirc_options(Mix.env()),
 
-      # ✨ NEW: Consolidate protocols for production performance
+      # ✨ BUILD PERFORMANCE: Consolidate protocols for production performance
       # Disabled for dev AND test to avoid protocol consolidation race conditions in large umbrella
       consolidate_protocols: Mix.env() == :prod,
+
+      # 🚀 BUILD ACCELERATION: Enable build caching and incremental compilation
+      build_cache: build_cache_config(Mix.env()),
+      incremental: true,
 
       # ✨ NEW: Enable SASL reports for better error tracking
       extra_applications: [:logger, :sasl],
@@ -168,7 +172,7 @@ defmodule Prismatic.Umbrella.MixProject do
     ]
   end
 
-  # ✨ NEW: Environment-specific compiler options
+  # 🚀 BUILD ACCELERATION: Environment-specific compiler options with performance optimizations
   defp elixirc_options(:dev) do
     [
       # Maximum warnings - catch everything early
@@ -183,7 +187,12 @@ defmodule Prismatic.Umbrella.MixProject do
 
       # Parser options
       columns: true,
-      relative_paths: true
+      relative_paths: true,
+
+      # 🚀 BUILD PERFORMANCE: Enable parallel compilation
+      parallel_compile: true,
+      # Enable incremental protocol consolidation
+      incremental_protocol_consolidation: true
     ]
   end
 
@@ -213,6 +222,13 @@ defmodule Prismatic.Umbrella.MixProject do
   end
 
   defp elixirc_options(_), do: elixirc_options(:dev)
+
+  # 🚀 BUILD ACCELERATION: Build cache configuration
+  defp build_cache_config(:dev), do: true
+  defp build_cache_config(:test), do: true
+  # Disabled in prod for deterministic builds
+  defp build_cache_config(:prod), do: false
+  defp build_cache_config(_), do: true
 
   # Umbrella-level elixirc_paths - compile mix tasks from lib/
   defp elixirc_paths(:test), do: ["lib", "test/support"]
@@ -568,7 +584,7 @@ defmodule Prismatic.Umbrella.MixProject do
 
         # Pre/post start hooks
         config_providers: [
-          {Config.Reader, {:system, "RELEASE_ROOT", "/releases/0.3.0/runtime.exs"}}
+          {Config.Reader, {:system, "RELEASE_ROOT", "/releases/0.6.0/runtime.exs"}}
         ],
 
         # Overlay directory for custom scripts (migrate, server)
@@ -592,7 +608,7 @@ defmodule Prismatic.Umbrella.MixProject do
 
         # Pre/post start hooks
         config_providers: [
-          {Config.Reader, {:system, "RELEASE_ROOT", "/releases/0.3.0/runtime.exs"}}
+          {Config.Reader, {:system, "RELEASE_ROOT", "/releases/0.6.0/runtime.exs"}}
         ]
       ],
       prismatic_api: [
@@ -612,7 +628,7 @@ defmodule Prismatic.Umbrella.MixProject do
 
         # Pre/post start hooks
         config_providers: [
-          {Config.Reader, {:system, "RELEASE_ROOT", "/releases/0.3.0/runtime.exs"}}
+          {Config.Reader, {:system, "RELEASE_ROOT", "/releases/0.6.0/runtime.exs"}}
         ]
       ]
     ]
