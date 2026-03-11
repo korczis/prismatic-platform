@@ -13,6 +13,20 @@ defmodule PrismaticWeb.Labs.ShowLive do
 
   use PrismaticWeb, :live_view
 
+  # Memory Safety: Whitelist for session status atom conversion
+  @known_session_statuses %{
+    "active" => :active,
+    "running" => :running,
+    "completed" => :completed,
+    "failed" => :failed,
+    "paused" => :paused,
+    "stopped" => :stopped,
+    "pending" => :pending,
+    "cancelled" => :cancelled,
+    "error" => :error,
+    "initializing" => :initializing
+  }
+
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(%{"id" => lab_id}, _session, socket) do
@@ -455,7 +469,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
           domain: config["domain"],
           model_type: session.lab_type,
           priority: config["priority"],
-          status: String.to_atom(session.status),
+          status: Map.get(@known_session_statuses, session.status, :unknown),
           created_at: session.inserted_at
         }
 

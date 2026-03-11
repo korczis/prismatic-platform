@@ -53,7 +53,18 @@ defmodule Mix.Tasks.Api.Version.Check do
 
     version = Keyword.get(opts, :against, "v1")
     strict_mode = Keyword.get(opts, :strict, false)
-    format = Keyword.get(opts, :format, "text") |> String.to_atom()
+    # Memory Safety: Whitelist-validated format conversion
+    format_str = Keyword.get(opts, :format, "text")
+
+    format =
+      case format_str do
+        "text" -> :text
+        "json" -> :json
+        "table" -> :table
+        other ->
+          Mix.shell().info("Unknown format #{inspect(other)}, defaulting to :text")
+          :text
+      end
 
     Mix.shell().info("API Version Check")
     Mix.shell().info("=================")

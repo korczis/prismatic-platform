@@ -19,6 +19,19 @@ defmodule PrismaticWeb.Labs.IndexLive do
 
   require Logger
 
+  # Memory Safety: Whitelist for tile function name atom conversion
+  @known_tile_functions %{
+    "epistemic_ping" => :epistemic_ping,
+    "llm_trace" => :llm_trace,
+    "visitor_intelligence" => :visitor_intelligence,
+    "meilisearch_query" => :meilisearch_query,
+    "system_health" => :system_health,
+    "blackboard_peek" => :blackboard_peek,
+    "entity_signal" => :entity_signal,
+    "tenant_quota" => :tenant_quota,
+    "replay_proof" => :replay_proof
+  }
+
   # Tile states
   @tile_states %{
     epistemic: %{loading: false, result: nil, error: nil},
@@ -1602,7 +1615,8 @@ defmodule PrismaticWeb.Labs.IndexLive do
   end
 
   defp mobile_function_form(assigns) do
-    tile_state = Map.get(assigns.tiles, String.to_atom(assigns.function), %{loading: false})
+    function_atom = Map.get(@known_tile_functions, assigns.function, :unknown)
+    tile_state = Map.get(assigns.tiles, function_atom, %{loading: false})
     assigns = Map.put(assigns, :tile_state, tile_state)
 
     ~H"""

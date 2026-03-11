@@ -29,6 +29,53 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
   alias PrismaticSystem.PersistentStore
   alias PrismaticSystem.StreamBroadcaster
 
+  # Memory Safety: Whitelists for user-input to atom conversion
+  @known_levels %{
+    "all" => :all,
+    "critical" => :critical,
+    "error" => :error,
+    "warning" => :warning,
+    "info" => :info,
+    "debug" => :debug
+  }
+
+  @known_kinds %{
+    "all" => :all,
+    "crash" => :crash,
+    "error" => :error,
+    "timeout" => :timeout,
+    "overload" => :overload,
+    "connection" => :connection,
+    "system" => :system,
+    "application" => :application
+  }
+
+  @known_classifications %{
+    "all" => :all,
+    "transient" => :transient,
+    "persistent" => :persistent,
+    "recurring" => :recurring,
+    "novel" => :novel,
+    "critical" => :critical,
+    "infrastructure" => :infrastructure
+  }
+
+  @known_view_modes %{
+    "timeline" => :timeline,
+    "grid" => :grid,
+    "table" => :table,
+    "compact" => :compact
+  }
+
+  @known_recovery_actions %{
+    "restart" => :restart,
+    "reset" => :reset,
+    "isolate" => :isolate,
+    "escalate" => :escalate,
+    "retry" => :retry,
+    "skip" => :skip
+  }
+
   require Logger
 
   @impl Phoenix.LiveView
@@ -90,19 +137,19 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
 
   @impl Phoenix.LiveView
   def handle_event("filter_level", %{"level" => level}, socket) do
-    filter_level = if level == "all", do: :all, else: String.to_atom(level)
+    filter_level = Map.get(@known_levels, level, :all)
     socket = assign(socket, filter_level: filter_level, current_page: 1)
     {:noreply, apply_filters(socket)}
   end
 
   def handle_event("filter_kind", %{"kind" => kind}, socket) do
-    filter_kind = if kind == "all", do: :all, else: String.to_atom(kind)
+    filter_kind = Map.get(@known_kinds, kind, :all)
     socket = assign(socket, filter_kind: filter_kind, current_page: 1)
     {:noreply, apply_filters(socket)}
   end
 
   def handle_event("filter_classification", %{"classification" => classification}, socket) do
-    filter_classification = if classification == "all", do: :all, else: String.to_atom(classification)
+    filter_classification = Map.get(@known_classifications, classification, :all)
     socket = assign(socket, filter_classification: filter_classification, current_page: 1)
     {:noreply, apply_filters(socket)}
   end
@@ -143,7 +190,7 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
   end
 
   def handle_event("change_view_mode", %{"mode" => mode}, socket) do
-    view_mode = String.to_atom(mode)
+    view_mode = Map.get(@known_view_modes, mode, :timeline)
     socket = assign(socket, view_mode: view_mode)
     {:noreply, socket}
   end
@@ -160,7 +207,7 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
     # Execute recovery action
     case AutoHeal.recover(
            event_id,
-           String.to_atom(action),
+           Map.get(@known_recovery_actions, action, :restart),
            parse_recovery_target(target),
            "web_ui_user",
            "Manual recovery from monitoring dashboard"
@@ -618,7 +665,14 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
   end
 
   defp maybe_assign(socket, key, value) when key in [:filter_level, :filter_kind, :filter_classification] do
-    atom_value = if value == "all", do: :all, else: String.to_atom(value)
+    whitelist =
+      case key do
+        :filter_level -> @known_levels
+        :filter_kind -> @known_kinds
+        :filter_classification -> @known_classifications
+      end
+
+    atom_value = Map.get(whitelist, value, :all)
     assign(socket, key, atom_value)
   end
 

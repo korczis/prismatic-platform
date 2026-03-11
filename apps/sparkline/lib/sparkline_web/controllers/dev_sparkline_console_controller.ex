@@ -24,6 +24,23 @@ defmodule SparklineWeb.DevSparklineConsoleController do
 
   require Logger
 
+  # Memory Safety: Whitelist-validated platform atom conversion
+  # Prevents unbounded atom creation from user input (String.to_atom vulnerability)
+  @known_platforms %{
+    "linkedin" => :linkedin,
+    "twitter" => :twitter,
+    "x" => :x,
+    "facebook" => :facebook,
+    "instagram" => :instagram,
+    "tiktok" => :tiktok,
+    "youtube" => :youtube,
+    "reddit" => :reddit,
+    "threads" => :threads,
+    "bluesky" => :bluesky,
+    "mastodon" => :mastodon,
+    "generic" => :generic
+  }
+
   # Enforce dev gates on every action
   plug :enforce_dev_gates
 
@@ -201,7 +218,9 @@ defmodule SparklineWeb.DevSparklineConsoleController do
       # Map params to correct field names
       content = params["content"] || ""
       # Default platform if not provided
-      platform = params["platform"] || "linkedin"
+      platform_str = params["platform"] || "linkedin"
+      # Memory Safety: Whitelist-validated atom conversion (prevents atom table exhaustion)
+      platform = Map.get(@known_platforms, platform_str, :generic)
 
       # Handle image upload if present - using unified Limits module
       {image_data, image_warning} =
@@ -271,7 +290,7 @@ defmodule SparklineWeb.DevSparklineConsoleController do
               # Use Vision.Analyzer for image analysis
               case Sparkline.Vision.Analyzer.analyze(image_data,
                      base_epistemic_confidence: 0.75,
-                     platform: String.to_atom(platform),
+                     platform: platform,
                      epistemic_context: %{
                        caption: content,
                        sources: ["user_upload"]

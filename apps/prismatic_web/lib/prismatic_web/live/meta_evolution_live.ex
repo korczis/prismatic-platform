@@ -40,6 +40,15 @@ defmodule PrismaticWeb.MetaEvolutionLive do
   alias Prismatic.MetaEvolution.PredictiveQuality
   alias Prismatic.MetaEvolution.SafetyArchitecture
 
+  # SECURITY: Memory safety whitelist for evolution targets
+  @known_evolution_targets %{
+    "autonomous" => :autonomous,
+    "quality" => :quality,
+    "performance" => :performance,
+    "security" => :security,
+    "architecture" => :architecture
+  }
+
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
@@ -96,7 +105,13 @@ defmodule PrismaticWeb.MetaEvolutionLive do
 
   @impl true
   def handle_event("trigger_evolution", %{"target" => target}, socket) do
-    target_atom = String.to_atom(target)
+    target_atom = Map.get(@known_evolution_targets, target)
+
+    if target_atom == nil do
+      Logger.warning("Unknown evolution target attempted: #{inspect(target)}")
+      socket = put_flash(socket, :error, "Unknown evolution target: #{target}")
+      {:noreply, socket}
+    else
 
     case target_atom do
       :autonomous ->
@@ -125,6 +140,7 @@ defmodule PrismaticWeb.MetaEvolutionLive do
     end
 
     {:noreply, socket}
+    end
   end
 
   @impl true

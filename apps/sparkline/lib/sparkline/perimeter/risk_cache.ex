@@ -12,8 +12,19 @@ defmodule Sparkline.Perimeter.RiskCache do
 
   alias Sparkline.Perimeter.RiskAssessment
 
+  require Logger
+
   # Default TTL: 15 minutes
   @default_ttl to_timeout(minute: 15)
+
+  # Memory Safety: Whitelist for trend atom conversion from database values
+  @known_trends %{
+    "improving" => :improving,
+    "declining" => :declining,
+    "stable" => :stable,
+    "volatile" => :volatile,
+    "unknown" => :unknown
+  }
 
   # Cache key prefixes
   @assessment_prefix "assessment:"
@@ -180,9 +191,17 @@ defmodule Sparkline.Perimeter.RiskCache do
         # Cache the assessment
         put_assessment(workspace_id, domain, Map.from_struct(assessment))
 
-        # Cache the trend if available
+        # Cache the trend if available (Memory Safety: whitelist-validated)
         if assessment.trend do
-          put_trend(workspace_id, domain, String.to_atom(assessment.trend))
+          case Map.get(@known_trends, assessment.trend) do
+            nil ->
+              Logger.warning(
+                "[RiskCache] Unknown trend value #{inspect(assessment.trend)} for #{domain}, skipping cache"
+              )
+
+            trend_atom ->
+              put_trend(workspace_id, domain, trend_atom)
+          end
         end
 
       {:error, :not_found} ->

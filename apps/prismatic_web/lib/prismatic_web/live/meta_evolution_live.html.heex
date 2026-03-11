@@ -112,29 +112,6 @@
   <!-- Main Content -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <%= if @current_section == "evolution" do %>
-      <.evolution_section evolution_status={@evolution_status} />
-    <% end %>
-
-    <%= if @current_section == "trinity" do %>
-      <.trinity_section trinity_status={@trinity_status} />
-    <% end %>
-
-    <%= if @current_section == "safety" do %>
-      <.safety_section safety_status={@safety_status} />
-    <% end %>
-
-    <%= if @current_section == "predictions" do %>
-      <.predictions_section prediction_status={@prediction_status} />
-    <% end %>
-
-    <%= if @current_section == "metrics" do %>
-      <.metrics_section evolution_metrics={@evolution_metrics} />
-    <% end %>
-  </div>
-</div>
-
-<!-- Evolution Status Section -->
-<.function_component name="evolution_section" evolution_status="">
   <div class="space-y-8">
     <!-- Current Evolution Status -->
     <div class="bg-gray-800 rounded-lg p-6">
@@ -359,10 +336,9 @@
       </div>
     <% end %>
   </div>
-</.function_component>
+    <% end %>
 
-<!-- Trinity Gates Section -->
-<.function_component name="trinity_section" trinity_status="">
+    <%= if @current_section == "trinity" do %>
   <div class="space-y-8">
     <!-- Trinity Gates Overview -->
     <div class="bg-gray-800 rounded-lg p-6">
@@ -586,19 +562,18 @@
             <div class="bg-gray-700 rounded-lg p-4">
               <div class="flex items-center justify-between">
                 <div class="flex items-center space-x-3">
-                  <% severity_color = case violation.severity do %>
-                  <% :critical -> "text-red-400" %>
-                  <% :high -> "text-orange-400" %>
-                  <% :medium -> "text-yellow-400" %>
-                  <% :low -> "text-green-400" %>
-                  <% end %>
-                  <div class={["text-2xl", severity_color]}>
-                    <%= case violation.severity do %>
-                    <% :critical -> "🔴" %>
-                    <% :high -> "🟠" %>
-                    <% :medium -> "🟡" %>
-                    <% :low -> "🟢" %>
-                    <% end %>
+                  <div class={["text-2xl", case violation.severity do
+                    :critical -> "text-red-400"
+                    :high -> "text-orange-400"
+                    :medium -> "text-yellow-400"
+                    _ -> "text-green-400"
+                  end]}>
+                    <%= case violation.severity do
+                      :critical -> "🔴"
+                      :high -> "🟠"
+                      :medium -> "🟡"
+                      _ -> "🟢"
+                    end %>
                   </div>
                   <div>
                     <p class="text-white font-medium"><%= violation.description %></p>

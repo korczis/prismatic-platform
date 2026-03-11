@@ -729,7 +729,7 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
   defp parse_provider("assembly_ai"), do: :assembly_ai
   defp parse_provider("whisper_local"), do: :whisper_local
   defp parse_provider(provider) when is_atom(provider), do: provider
-  defp parse_provider(provider) when is_binary(provider), do: String.to_atom(provider)
+  # SECURITY FIX: Removed unsafe String.to_atom fallback - all valid cases handled explicitly above
   defp parse_provider(_), do: :unknown
 
   defp update_aggregate_stats(socket, transcription) do

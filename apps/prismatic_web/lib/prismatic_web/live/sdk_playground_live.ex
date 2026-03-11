@@ -75,6 +75,13 @@ defmodule PrismaticWeb.SdkPlaygroundLive do
 
   require Logger
 
+  # SECURITY: Memory safety whitelist for authentication methods
+  @known_auth_methods %{
+    "bearer" => :bearer,
+    "api_key" => :api_key,
+    "oauth" => :oauth
+  }
+
   @impl true
   @spec mount(map(), map(), Socket.t()) :: {:ok, Socket.t()}
   def mount(_params, _session, socket) do
@@ -185,7 +192,13 @@ defmodule PrismaticWeb.SdkPlaygroundLive do
 
   # Authentication Events
   def handle_event("update_auth_method", %{"method" => method}, socket) do
-    auth_config = %{socket.assigns.auth_config | method: String.to_atom(method)}
+    auth_method = Map.get(@known_auth_methods, method, :bearer)
+
+    if auth_method == :bearer and method != "bearer" do
+      Logger.warning("Unknown authentication method attempted: #{inspect(method)}")
+    end
+
+    auth_config = %{socket.assigns.auth_config | method: auth_method}
     {:noreply, assign(socket, :auth_config, auth_config)}
   end
 

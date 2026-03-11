@@ -14,6 +14,9 @@ defmodule Sparkline.Analysis.ViralityScorerConfig do
   @default_version :v1
   @available_versions [:v1, :v2]
 
+  # Memory Safety: Whitelist for env var to atom conversion
+  @version_whitelist %{"v1" => :v1, "v2" => :v2}
+
   # Monitoring thresholds from RFC
   # 15% systematic format preference triggers deprecation
   @format_bias_threshold 0.15
@@ -43,9 +46,18 @@ defmodule Sparkline.Analysis.ViralityScorerConfig do
 
       # Environment variable
       version = System.get_env("VIRALITY_SCORER_VERSION") ->
-        version
-        |> String.to_atom()
-        |> validate_version()
+        # Memory Safety: Whitelist lookup instead of String.to_atom
+        case Map.get(@version_whitelist, version) do
+          nil ->
+            Logger.warning(
+              "[ViralityScorerConfig] Unknown version #{inspect(version)} from env, defaulting to #{@default_version}"
+            )
+
+            @default_version
+
+          atom_version ->
+            validate_version(atom_version)
+        end
 
       # Default
       true ->

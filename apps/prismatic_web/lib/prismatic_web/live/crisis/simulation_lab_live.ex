@@ -31,6 +31,23 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
 
   require Logger
 
+  # SECURITY: Memory safety whitelists for scenario types and difficulties
+  @known_scenario_types %{
+    "hostage_negotiation" => :hostage_negotiation,
+    "suicide_intervention" => :suicide_intervention,
+    "active_shooter" => :active_shooter,
+    "emergency_response" => :emergency_response,
+    "chemical_incident" => :chemical_incident,
+    "natural_disaster" => :natural_disaster
+  }
+
+  @known_difficulties %{
+    "beginner" => :beginner,
+    "intermediate" => :intermediate,
+    "advanced" => :advanced,
+    "expert" => :expert
+  }
+
   # FALLBACK: Used only when the database has no active templates.
   # Primary source is Crisis.list_templates(is_active: true) loaded in mount/3.
   @scenario_types %{
@@ -140,12 +157,12 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
           Enum.reduce(db_templates, %{}, fn template, acc ->
             # Normalize slug/type by replacing hyphens with underscores
             normalized_type = String.replace(template.scenario_type || "", "-", "_")
-            key = String.to_atom(normalized_type)
+            key = Map.get(@known_scenario_types, normalized_type, :unknown)
 
             Map.put(acc, key, %{
               id: template.id,
               name: template.name,
-              difficulty: String.to_atom(template.difficulty || "intermediate"),
+              difficulty: Map.get(@known_difficulties, template.difficulty || "intermediate", :intermediate),
               duration: template.duration_minutes || 30,
               description:
                 (template.briefing || "")
