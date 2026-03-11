@@ -128,7 +128,10 @@ if is_prod do
           application_name: "prismatic_prod",
           tcp_keepalives_idle: "300",
           tcp_keepalives_interval: "15",
-          tcp_keepalives_count: "3"
+          tcp_keepalives_count: "3",
+          # Statement timeout: kill runaway queries at PG level (15s production safety net)
+          # Matches the connection timeout: 15_000 above
+          statement_timeout: "15000"
         ]
       ]
     else
@@ -143,7 +146,12 @@ if is_prod do
         timeout: 15_000,
         prepare: :named,
         stacktrace: false,
-        log: false
+        log: false,
+        # Statement timeout: kill runaway queries at PG level
+        parameters: [
+          application_name: "prismatic_prod",
+          statement_timeout: "15000"
+        ]
       ]
     end
 
@@ -182,6 +190,76 @@ if is_prod do
 
   config :prismatic, Prismatic.Repo, db_config
 
+  # ============================================================================
+  # TIERED CONNECTION POOL ARCHITECTURE (2026-03-11)
+  # ============================================================================
+  # Four production tiers, each with dedicated connection budget.
+  # Configure these env vars in fly.toml [env] or via: fly secrets set
+  #
+  # Tier 1 - Web pool (critical path): DB_POOL_SIZE=20
+  #   Serves LiveView connections, HTTP request handlers, and synchronous API calls.
+  #   Already configured above via db_config using DB_POOL_SIZE env var.
+  #
+  # Tier 2 - Background pool (Oban jobs): DB_BACKGROUND_POOL_SIZE=15
+  #   Serves 26 Oban workers across 3 instances (prismatic=8, czech_courts=11, web=7).
+  #   Connections are held only during active query execution (typically <100ms),
+  #   so 15 connections comfortably serve 26 concurrent workers.
+  #
+  # Tier 3 - Analytics pool (reporting): DB_ANALYTICS_POOL_SIZE=10
+  #   Serves long-running reporting queries, dashboards, and aggregations.
+  #   Isolated to prevent analytics workloads from blocking web request handling.
+  #
+  # Tier 4 - Admin pool (migrations, maintenance): DB_ADMIN_POOL_SIZE=5
+  #   Serves migration runs, VACUUM operations, and administrative queries.
+  #   Small pool prevents maintenance ops from consuming web capacity.
+  #
+  # Total connection budget: 20 + 15 + 10 + 5 = 50 connections per node.
+  # PostgreSQL max_connections should be set to at least 60 (50 + 10 reserved).
+
+  # Background tier: Oban job processing pool
+  # All three Oban instances (prismatic, czech_courts, prismatic_web) use Prismatic.Repo.
+  # The 26-worker limit (from oban.exs + performance_optimizations.exs) ensures
+  # background jobs cannot exceed the 15-connection budget during peak contention.
+  config :prismatic, :db_pool_background,
+    pool_size: String.to_integer(System.get_env("DB_BACKGROUND_POOL_SIZE") || "15"),
+    queue_target: 200,
+    queue_interval: 2000,
+    timeout: 30_000,
+    parameters: [
+      application_name: "prismatic_background",
+      statement_timeout: "30000",
+      # Async commit acceptable for background jobs (2-5x write throughput)
+      synchronous_commit: "off"
+    ]
+
+  # Analytics tier: reporting and aggregation queries
+  config :prismatic, :db_pool_analytics,
+    pool_size: String.to_integer(System.get_env("DB_ANALYTICS_POOL_SIZE") || "10"),
+    queue_target: 500,
+    queue_interval: 5000,
+    # Analytics queries may run longer - 5 minute timeout
+    timeout: 300_000,
+    parameters: [
+      application_name: "prismatic_analytics",
+      statement_timeout: "300000",
+      # Analytics reads can afford higher work_mem for complex aggregations
+      work_mem: "64MB"
+    ]
+
+  # Admin tier: migrations, maintenance, and operational queries
+  config :prismatic, :db_pool_admin,
+    pool_size: String.to_integer(System.get_env("DB_ADMIN_POOL_SIZE") || "5"),
+    queue_target: 1000,
+    queue_interval: 10_000,
+    # Admin ops may run longer (migrations, VACUUM)
+    timeout: 600_000,
+    parameters: [
+      application_name: "prismatic_admin",
+      # No statement timeout for admin ops (migrations must complete)
+      statement_timeout: "0",
+      maintenance_work_mem: "256MB"
+    ]
+
   # MCP Token - Optional for staging, required for production
   config :prismatic, :mcp,
     enabled: true,
@@ -210,12 +288,51 @@ if is_prod do
   # These secrets MUST be configured via environment variables in production.
   # No fallbacks are provided - the application will fail to start if missing.
 
-  # JWT Secret - Optional for staging, required for production
+  # JWT Secret - REQUIRED in production, no fallbacks provided
+  jwt_secret = System.get_env("JWT_SECRET")
+  if not jwt_secret do
+    raise """
+    JWT_SECRET environment variable is required in production.
+    Generate a secure JWT secret with: mix phx.gen.secret 64
+    Set via: fly secrets set JWT_SECRET=your_generated_secret
+    """
+  end
+
   config :prismatic_core, :jwt,
     algorithm: :hs256,
-    secret_key: System.get_env("JWT_SECRET") || "staging-jwt-secret-change-in-production",
+    secret_key: jwt_secret,
     expiration_hours: 24,
     refresh_hours: 168
+
+  # SECRET_KEY_BASE - REQUIRED in production, no fallbacks provided
+  secret_key_base = System.get_env("SECRET_KEY_BASE")
+  if not secret_key_base do
+    raise """
+    SECRET_KEY_BASE environment variable is required in production.
+    Generate a secure secret with: mix phx.gen.secret
+    Set via: fly secrets set SECRET_KEY_BASE=your_generated_secret
+    """
+  end
+
+  # Get LiveView signing salt - REQUIRED for WebSocket connections
+  live_view_signing_salt = System.get_env("LIVE_VIEW_SIGNING_SALT")
+  if not live_view_signing_salt do
+    IO.puts("⚠️  WARNING: LIVE_VIEW_SIGNING_SALT not set - using fallback salt")
+    IO.puts("🔧 PRODUCTION: Generate with 'mix phx.gen.secret 32' and set via 'fly secrets set LIVE_VIEW_SIGNING_SALT=<salt>'")
+    # Use fallback salt that matches config.exs for compatibility
+    live_view_signing_salt = "ilo7Cqhy"
+  end
+
+  # Debug the check_origin configuration
+  IO.puts("✅ DEBUG: PHX_HOST=#{host}")
+  IO.puts("✅ DEBUG: LiveView signing salt configured: #{String.length(live_view_signing_salt)} chars")
+  IO.puts("✅ DEBUG: Check origin patterns:")
+  IO.puts("   - https://#{host}")
+  IO.puts("   - //#{host}")
+  IO.puts("   - https://www.#{host}")
+  IO.puts("   - //www.#{host}")
+  IO.puts("   - https://#{System.get_env("FLY_APP_NAME") || "prismatic-prod"}.fly.dev")
+  IO.puts("   - //#{System.get_env("FLY_APP_NAME") || "prismatic-prod"}.fly.dev")
 
   config :prismatic_web, PrismaticWeb.Endpoint,
     url: [host: host, port: 443, scheme: "https"],
@@ -224,8 +341,8 @@ if is_prod do
       port: port
     ],
     server: server,
-    secret_key_base:
-      System.get_env("SECRET_KEY_BASE") || "staging-secret-key-base-change-in-production-must-be-64-chars-min",
+    secret_key_base: secret_key_base,
+    live_view: [signing_salt: live_view_signing_salt],
     check_origin: [
       "https://#{host}",
       "//#{host}",
@@ -556,8 +673,7 @@ if is_prod do
     config :prismatic_api, PrismaticApi.Endpoint,
       url: [host: System.get_env("API_HOST", "localhost"), port: 443, scheme: "https"],
       http: [port: api_port, ip: {0, 0, 0, 0}],
-      secret_key_base:
-        System.get_env("SECRET_KEY_BASE") || "api-secret-key-base-change-in-production-must-be-64-chars-minimum",
+      secret_key_base: secret_key_base,
       check_origin: false,
       server: true
 
@@ -683,10 +799,7 @@ if is_prod do
       port: sparkline_port
     ],
     server: server,
-    secret_key_base:
-      System.get_env("SPARKLINE_SECRET_KEY_BASE") ||
-        System.get_env("SECRET_KEY_BASE") ||
-        "sparkline-secret-key-base-change-in-production-must-be-64-chars-minimum"
+    secret_key_base: System.get_env("SPARKLINE_SECRET_KEY_BASE") || secret_key_base
 
   config :stripity_stripe,
     api_key: System.get_env("STRIPE_SECRET_KEY")

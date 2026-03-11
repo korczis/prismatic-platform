@@ -23,8 +23,11 @@ import Chart from 'chart.js/auto';
  */
 export const TermAnalyticsChart = {
   mounted() {
-    if (!Chart) {
-      this.el.innerHTML = '<div class="text-center p-4 text-gray-400">Charts unavailable</div>';
+    // Try multiple ways to access Chart.js for maximum compatibility
+    const ChartJS = window.Chart || Chart;
+    if (!ChartJS) {
+      this.el.textContent = 'Charts unavailable - Chart.js not loaded';
+      this.el.className = 'text-center p-4 text-gray-400';
       return;
     }
 
@@ -33,19 +36,21 @@ export const TermAnalyticsChart = {
       const chartData = this.el.dataset.chartData;
 
       if (!chartData || chartData === '{}') {
-        this.el.innerHTML = '<div class="text-center p-4 text-gray-400">No data available</div>';
+        this.el.textContent = 'No data available';
+        this.el.className = 'text-center p-4 text-gray-400';
         return;
       }
 
       const parsedData = JSON.parse(chartData);
 
       if (!parsedData.labels && !parsedData.datasets) {
-        this.el.innerHTML = '<div class="text-center p-4 text-gray-400">Invalid chart data</div>';
+        this.el.textContent = 'Invalid chart data';
+        this.el.className = 'text-center p-4 text-gray-400';
         return;
       }
 
       const config = this.getChartConfig(chartType, parsedData);
-      this.chart = new Chart(this.el.getContext('2d'), config);
+      this.chart = new ChartJS(this.el.getContext('2d'), config);
 
       this.handleResize = () => {
         if (this.chart) {
@@ -55,7 +60,8 @@ export const TermAnalyticsChart = {
 
       window.addEventListener('resize', this.handleResize);
     } catch (_error) {
-      this.el.innerHTML = '<div class="text-center p-4 text-gray-400">Chart unavailable</div>';
+      this.el.textContent = 'Chart unavailable';
+      this.el.className = 'text-center p-4 text-gray-400';
     }
   },
 
@@ -221,7 +227,8 @@ export const InterconnectionsNetwork = {
     // d3 loaded dynamically by app.js - resolve from window at call time
     const d3 = window.d3;
     if (!d3) {
-      this.el.innerHTML = '<div class="text-center p-4 text-gray-400">Network visualization unavailable</div>';
+      this.el.textContent = 'Network visualization unavailable';
+      this.el.className = 'text-center p-4 text-gray-400';
       return;
     }
 
@@ -230,14 +237,16 @@ export const InterconnectionsNetwork = {
       const currentTerm = this.el.dataset.currentTerm;
 
       if (!interconnectionsData || interconnectionsData === '[]') {
-        this.el.innerHTML = '<div class="text-center p-4 text-gray-400">No connections to display</div>';
+        this.el.textContent = 'No connections to display';
+        this.el.className = 'text-center p-4 text-gray-400';
         return;
       }
 
       const interconnections = JSON.parse(interconnectionsData);
 
       if (!Array.isArray(interconnections) || interconnections.length === 0) {
-        this.el.innerHTML = '<div class="text-center p-4 text-gray-400">No connections to display</div>';
+        this.el.textContent = 'No connections to display';
+        this.el.className = 'text-center p-4 text-gray-400';
         return;
       }
 
@@ -376,7 +385,8 @@ export const InterconnectionsNetwork = {
       this.nodes = nodes;
       this.links = links;
     } catch (_error) {
-      this.el.innerHTML = '<div class="text-center p-4 text-gray-400">Network visualization unavailable</div>';
+      this.el.textContent = 'Network visualization unavailable';
+      this.el.className = 'text-center p-4 text-gray-400';
     }
   },
 
