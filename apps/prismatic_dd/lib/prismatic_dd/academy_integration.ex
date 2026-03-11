@@ -1254,19 +1254,21 @@ defmodule PrismaticDd.AcademyIntegration do
     Map.put(topic, :immediate_relevance, max(0.1, min(1.0, final_relevance)))
   end
   defp has_mixed_entity_types?(entities), do: length(Enum.map(entities, & &1.type) |> Enum.uniq()) > 2
+  @spec has_international_entities?(list()) :: boolean()
   defp has_international_entities?(entities) do
     Enum.any?(entities, fn entity ->
       # Check for international indicators in entity data
       entity_data = Map.get(entity, :attributes, %{})
 
-      # Look for international indicators in entity data
-      checks = [
+      # Collect check results and test for any truthy value
+      # Using Enum.any?/1 avoids typing violation with strict boolean `or`
+      # operator when check functions may return literal false
+      [
         check_foreign_identifiers(entity_data),
         check_foreign_addresses(entity_data),
         check_foreign_jurisdiction(entity_data)
       ]
-
-      Enum.any?(checks)
+      |> Enum.any?(fn x -> x end)
     end)
   end
   defp get_required_capabilities_for_challenge(:scale_complexity), do: [:data_management, :pattern_recognition]

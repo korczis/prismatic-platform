@@ -203,6 +203,5 @@ defmodule PrismaticWeb.API.AuthController do
   end
 
   defp classify_auth_error(reason) when is_atom(reason), do: Atom.to_string(reason)
-  defp classify_auth_error(%{message: msg}) when is_binary(msg), do: "validation_error"
   defp classify_auth_error(_reason), do: "unknown_auth_error"
 end

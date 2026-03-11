@@ -9,6 +9,10 @@ defmodule PrismaticSDK.MixProject do
     [
       app: :prismatic_sdk,
       version: @version,
+      build_path: "../../_build",
+      config_path: "../../config/config.exs",
+      deps_path: "../../deps",
+      lockfile: "../../mix.lock",
       elixir: "~> 1.17",
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
@@ -63,7 +67,10 @@ defmodule PrismaticSDK.MixProject do
       # Use standard dependencies already in platform
       {:jason, "~> 1.4"},
       {:finch, "~> 0.16"},
-      {:telemetry, "~> 1.2"}
+      {:telemetry, "~> 1.2"},
+
+      # Test dependencies
+      {:bypass, "~> 2.1", only: :test}
     ]
   end
 
