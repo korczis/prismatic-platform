@@ -456,7 +456,7 @@ defmodule PrismaticAiEvolution.Core.LanguageModel do
     end
   end
 
-  defp handle_request_or_cache(request, cached_response, state) when is_map(cached_response) do
+  defp handle_request_or_cache(_request, cached_response, _state) when is_map(cached_response) do
     # Return cached response
     {:ok, cached_response}
   end

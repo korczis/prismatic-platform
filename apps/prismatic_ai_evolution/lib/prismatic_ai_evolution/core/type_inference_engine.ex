@@ -564,9 +564,9 @@ defmodule PrismaticAiEvolution.Core.TypeInferenceEngine do
     :crypto.hash(:sha256, content) |> Base.encode16(case: :lower)
   end
 
-  defp cache_inference(function_ref, opts, inference, state) do
+  defp cache_inference(function_ref, opts, _inference, state) do
     if state.config.cache_enabled do
-      cache_key = generate_cache_key(function_ref, opts)
+      _cache_key = generate_cache_key(function_ref, opts)
       # In a real implementation, this would update the GenServer state
       # For now, we'll just log the caching action
       Logger.debug("Caching type inference for #{inspect(function_ref)}")
@@ -606,7 +606,7 @@ defmodule PrismaticAiEvolution.Core.TypeInferenceEngine do
   # Placeholder implementations for complex logic
   # These would be fully implemented in a production system
 
-  defp get_module_functions(module, _opts) do
+  defp get_module_functions(_module, _opts) do
     # Get list of functions in module for analysis
     {:ok, []}
   end

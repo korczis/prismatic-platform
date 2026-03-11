@@ -478,17 +478,17 @@ defmodule PrismaticAiEvolution do
     {:ok, %{}}
   end
 
-  defp run_testing_analysis(target, opts) do
+  defp run_testing_analysis(_target, _opts) do
     # Run comprehensive testing analysis across target
     {:ok, %{}}
   end
 
-  defp run_optimization_analysis(target, opts) do
+  defp run_optimization_analysis(_target, _opts) do
     # Run optimization analysis across target
     {:ok, %{}}
   end
 
-  defp generate_enhancement_summary(type_results, quality_results, test_results, optimization_results) do
+  defp generate_enhancement_summary(_type_results, _quality_results, _test_results, _optimization_results) do
     # Generate unified summary of all enhancement opportunities
     {:ok, %{
       total_recommendations: 0,

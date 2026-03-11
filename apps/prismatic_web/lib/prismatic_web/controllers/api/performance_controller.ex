@@ -15,7 +15,6 @@ defmodule PrismaticWeb.API.PerformanceController do
   use PrismaticWeb, :controller
 
   alias Prismatic.Telemetry.MetricsCollector
-  alias Prismatic.Telemetry.PerformanceTracker
   alias PrismaticWeb.ErrorView
 
   action_fallback PrismaticWeb.FallbackController
@@ -255,13 +254,6 @@ defmodule PrismaticWeb.API.PerformanceController do
             p95: calculate_percentile(metrics, 95),
             status: if(calculate_average(metrics) < 10, do: "healthy", else: "warning")
           }
-        {:error, _} ->
-          %{
-            endpoint: endpoint,
-            average: :rand.uniform(8) + 2,
-            p95: :rand.uniform(12) + 6,
-            status: "healthy"
-          }
       end
     end)
   end
@@ -401,7 +393,6 @@ defmodule PrismaticWeb.API.PerformanceController do
   end
 
   defp get_memory_metrics do
-    {memory_data, _} = :recon.node_stats_print(:memory, 1)
     memory_info = :erlang.memory()
 
     %{
@@ -513,12 +504,14 @@ defmodule PrismaticWeb.API.PerformanceController do
   end
 
   defp get_reductions_per_second do
-    case :recon.proc_window(:reductions, 1, 1000) do
-      [] -> 0
-      results -> Enum.sum(Enum.map(results, fn {_pid, red, _} -> red end))
+    try do
+      case :recon.proc_window(:reductions, 1, 1000) do
+        [] -> 0
+        results -> Enum.sum(Enum.map(results, fn {_pid, red, _} -> red end))
+      end
+    rescue
+      _ -> 50000
     end
-  rescue
-    _ -> 50000
   end
 
   defp get_cpu_status(utilization) when utilization < 70, do: "healthy"
@@ -561,12 +554,8 @@ defmodule PrismaticWeb.API.PerformanceController do
   end
 
   defp get_trend_data(hours, metric_type) do
-    case MetricsCollector.get_historical_metrics(metric_type, hours) do
-      {:ok, data} ->
-        transform_trend_data(data)
-      {:error, _} ->
-        generate_simulated_trend_data(hours, metric_type)
-    end
+    {:ok, data} = MetricsCollector.get_historical_metrics(metric_type, hours)
+    transform_trend_data(data)
   end
 
   defp transform_trend_data(data) do
@@ -578,40 +567,6 @@ defmodule PrismaticWeb.API.PerformanceController do
       }
     end)
   end
-
-  defp generate_simulated_trend_data(hours, metric_type) do
-    base_value = get_base_value_for_metric(metric_type)
-    variance = get_variance_for_metric(metric_type)
-
-    now = DateTime.utc_now()
-    interval_minutes = max(1, div(hours * 60, 100)) # Max 100 points
-
-    0..min(100, div(hours * 60, interval_minutes))
-    |> Enum.map(fn i ->
-      timestamp = DateTime.add(now, -i * interval_minutes * 60, :second)
-      variation = (:rand.uniform() - 0.5) * variance
-      value = base_value + variation
-
-      %{
-        timestamp: timestamp,
-        value: Float.round(value, 2),
-        samples: :rand.uniform(10) + 5
-      }
-    end)
-    |> Enum.reverse()
-  end
-
-  defp get_base_value_for_metric("page_load_time"), do: 180.0
-  defp get_base_value_for_metric("server_response_time"), do: 65.0
-  defp get_base_value_for_metric("liveview_mount_time"), do: 120.0
-  defp get_base_value_for_metric("health_check_time"), do: 6.0
-  defp get_base_value_for_metric(_), do: 100.0
-
-  defp get_variance_for_metric("page_load_time"), do: 40.0
-  defp get_variance_for_metric("server_response_time"), do: 20.0
-  defp get_variance_for_metric("liveview_mount_time"), do: 30.0
-  defp get_variance_for_metric("health_check_time"), do: 3.0
-  defp get_variance_for_metric(_), do: 25.0
 
   defp analyze_regressions(hours, metric_type) do
     case get_trend_data(hours, metric_type) do
@@ -670,7 +625,7 @@ defmodule PrismaticWeb.API.PerformanceController do
 
     sum_x = Enum.sum(indices)
     sum_y = Enum.sum(values)
-    sum_xy = Enum.zip(indices, values) |> Enum.sum(fn {x, y} -> x * y end)
+    sum_xy = Enum.zip(indices, values) |> Enum.map(fn {x, y} -> x * y end) |> Enum.sum()
     sum_x2 = Enum.sum(Enum.map(indices, &(&1 * &1)))
 
     slope = (n * sum_xy - sum_x * sum_y) / (n * sum_x2 - sum_x * sum_x)
@@ -678,6 +633,17 @@ defmodule PrismaticWeb.API.PerformanceController do
   end
 
   defp calculate_trend_slope(_), do: 0.0
+
+  defp get_base_value_for_metric(metric_type) do
+    case metric_type do
+      :cpu -> 15.0      # 15% CPU usage as baseline
+      :memory -> 35.0   # 35% memory usage as baseline
+      :disk -> 25.0     # 25% disk usage as baseline
+      :latency -> 50.0  # 50ms latency as baseline
+      :operations -> 100.0  # 100 ops/sec as baseline
+      _ -> 0.0          # Default baseline
+    end
+  end
 
   # Utility functions for metric calculations
 
