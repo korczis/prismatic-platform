@@ -42,20 +42,20 @@ defmodule PrismaticAcademy.Templates.P5VisualizationExamples do
       <div x-data="p5VisualizationControls"
            data-visualization-id="signal-synthesis-p5"
            data-visualization-type="signal-synthesis"
-           :class="getControlsClass()"
+           x-bind:class="getControlsClass()"
            class="mt-4">
 
         <!-- Control Tabs -->
         <div class="p5-control-tabs">
-          <button :class="getTabClass('general')"
+          <button x-bind:class="getTabClass('general')"
                   @click="switchTab('general')">
             General
           </button>
-          <button :class="getTabClass('visual')"
+          <button x-bind:class="getTabClass('visual')"
                   @click="switchTab('visual')">
             Visual
           </button>
-          <button :class="getTabClass('interaction')"
+          <button x-bind:class="getTabClass('interaction')"
                   @click="switchTab('interaction')">
             Interaction
           </button>
@@ -103,10 +103,10 @@ defmodule PrismaticAcademy.Templates.P5VisualizationExamples do
             <div class="p5-color-scheme-grid">
               <template x-for="scheme in getColorSchemes()">
                 <div class="p5-color-preview"
-                     :style="`background: ${scheme.preview}`"
-                     :class="{ 'selected': settings.colorScheme === scheme.value }"
+                     x-bind:style="`background: ${scheme.preview}`"
+                     x-bind:class="{ 'selected': settings.colorScheme === scheme.value }"
                      @click="updateSetting('colorScheme', scheme.value)"
-                     :title="scheme.label">
+                     x-bind:title="scheme.label">
                 </div>
               </template>
             </div>
@@ -180,7 +180,7 @@ defmodule PrismaticAcademy.Templates.P5VisualizationExamples do
           <h3 class="text-sm font-semibold text-gray-200 mb-3">Signal Matrix</h3>
           <template x-for="signal in signals">
             <div class="flex items-center justify-between py-2 px-3 mb-2 rounded"
-                 :class="getSignalColor(signal.assessment)"
+                 x-bind:class="getSignalColor(signal.assessment)"
                  @click="selectSignal(signal)">
               <span class="font-medium" x-text="signal.name"></span>
               <span class="text-xs" x-text="signal.confidence + '%'"></span>
@@ -193,14 +193,14 @@ defmodule PrismaticAcademy.Templates.P5VisualizationExamples do
           <h3 class="text-sm font-semibold text-gray-200 mb-3">Confidence Evolution</h3>
           <div class="relative w-full h-4 bg-gray-700 rounded-full mb-2">
             <div class="absolute left-0 top-0 h-full bg-gradient-to-r from-blue-500 to-blue-400 rounded-full transition-all confidence-bar"
-                 :style="`width: ${getProgressWidth()}`">
+                 x-bind:style="`width: ${getProgressWidth()}`">
             </div>
             <div class="absolute top-0 h-full w-1 bg-yellow-400 rounded-full"
-                 :style="`left: ${getTargetPosition()}`">
+                 x-bind:style="`left: ${getTargetPosition()}`">
             </div>
           </div>
           <div class="flex justify-between text-xs text-gray-400">
-            <span>Current: <span :class="getConfidenceColor()" x-text="currentConfidence + '%'"></span></span>
+            <span>Current: <span x-bind:class="getConfidenceColor()" x-text="currentConfidence + '%'"></span></span>
             <span>Target: <span class="text-yellow-400" x-text="target + '%'"></span></span>
           </div>
         </div>
@@ -237,7 +237,7 @@ defmodule PrismaticAcademy.Templates.P5VisualizationExamples do
       <div x-data="p5VisualizationControls"
            data-visualization-id="network-analysis-p5"
            data-visualization-type="network-analysis"
-           :class="getControlsClass()"
+           x-bind:class="getControlsClass()"
            class="mt-4">
 
         <!-- Zoom and Pan Controls -->
@@ -327,7 +327,7 @@ defmodule PrismaticAcademy.Templates.P5VisualizationExamples do
       <div x-data="p5VisualizationControls"
            data-visualization-id="learning-progress-p5"
            data-visualization-type="learning-progress"
-           :class="getControlsClass()"
+           x-bind:class="getControlsClass()"
            class="mt-4">
 
         <!-- Progress Overview -->
@@ -437,7 +437,7 @@ defmodule PrismaticAcademy.Templates.P5VisualizationExamples do
       <div x-data="p5VisualizationControls"
            data-visualization-id="data-flow-p5"
            data-visualization-type="data-flow"
-           :class="getControlsClass()"
+           x-bind:class="getControlsClass()"
            class="mt-4">
 
         <!-- Flow Status and Controls -->
@@ -543,17 +543,17 @@ defmodule PrismaticAcademy.Templates.P5VisualizationExamples do
 
   def p5_visualization_manager(assigns) do
     ~H"""
-    <div x-data="p5VisualizationManager"
+    <div id="p5-visualization-manager"
+         x-data="p5VisualizationManager"
          phx-hook="AcademyP5ManagerHook"
          class={["p5-visualization-manager", @class]}>
-
       <!-- Global Performance Monitor -->
       <div class="bg-gray-800/50 backdrop-blur-sm border border-gray-700 rounded-lg p-3 mb-4">
         <div class="flex justify-between items-center">
           <h3 class="text-sm font-semibold text-gray-200">P5.js Visualization Manager</h3>
           <div class="flex items-center gap-3 text-xs text-gray-400">
             <span>Active: <span class="text-blue-400" x-text="activeVisualizations.size"></span></span>
-            <span>FPS: <span :class="getAverageFrameRate() > 30 ? 'text-green-400' : 'text-red-400'" x-text="getAverageFrameRate().toFixed(1)"></span></span>
+            <span>FPS: <span x-bind:class="getAverageFrameRate() > 30 ? 'text-green-400' : 'text-red-400'" x-text="getAverageFrameRate().toFixed(1)"></span></span>
             <span>Memory: <span class="text-yellow-400" x-text="memoryUsage + 'MB'"></span></span>
           </div>
         </div>

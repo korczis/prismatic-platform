@@ -1,4 +1,4 @@
-defmodule PrismaticWebWeb.Academy.P5DemoLive do
+defmodule PrismaticWeb.Academy.P5DemoLive do
   @moduledoc """
   Academy P5.js Visualization Demo LiveView
 
@@ -7,8 +7,8 @@ defmodule PrismaticWebWeb.Academy.P5DemoLive do
   data updates and Alpine.js component integration.
   """
 
-  use PrismaticWebWeb, :live_view
-  use PrismaticAcademy.Templates.P5VisualizationExamples
+  use PrismaticWeb, :live_view
+  import PrismaticAcademy.Templates.P5VisualizationExamples
 
   @impl true
   def mount(_params, _session, socket) do
