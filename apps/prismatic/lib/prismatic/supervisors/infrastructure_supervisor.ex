@@ -184,8 +184,7 @@ defmodule Prismatic.Supervisors.InfrastructureSupervisor do
           Prismatic.ReferenceData.Loader
         ]
 
-    # Dashboard Cache (ETS-based caching for dashboard performance)
-    children = children ++ [Prismatic.Adapters.DashboardCache]
+    # Dashboard Cache is started by Storage.Supervisor (not duplicated here)
 
     # AIAD Bootstrap Service (non-blocking, async loading)
     children = children ++ [Prismatic.AIAD.BootstrapService]

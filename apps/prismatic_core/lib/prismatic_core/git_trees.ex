@@ -186,7 +186,11 @@ defmodule PrismaticCore.GitTrees do
     |> then(fn p -> if p == "", do: ".", else: p <> "/" end)
   end
 
-  defp apply_filters(files, opts) do
+  defp apply_filters(files, opts) when is_list(opts) do
+    apply_filters(files, Map.new(opts))
+  end
+
+  defp apply_filters(files, opts) when is_map(opts) do
     files
     |> maybe_filter_extension(Map.get(opts, :extension))
     |> maybe_filter_extensions(Map.get(opts, :extensions))
