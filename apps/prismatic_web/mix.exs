@@ -62,6 +62,7 @@ test_coverage: [
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
       {:telemetry_ui, "~> 4.0"},
+      {:recon, "~> 2.5", only: [:dev, :test]},
       {:gettext, "~> 0.26"},
       {:prismatic_core, in_umbrella: true},
       {:prismatic_patterns, in_umbrella: true},
