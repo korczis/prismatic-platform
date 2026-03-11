@@ -5,6 +5,7 @@ defmodule Prismatic.Storage.Supervisor do
   This supervisor manages all storage-related GenServer processes with proper
   fault tolerance and restart strategies. It supervises:
 
+  - **DashboardCache**: High-performance ETS-based caching for dashboard data
   - **Analytics**: Storage analytics and metrics aggregation
   - **MetricsCollector**: Real-time metrics collection
   - **TelemetrySupervisor**: Sub-supervisor for telemetry processes
@@ -14,17 +15,20 @@ defmodule Prismatic.Storage.Supervisor do
   ## Supervision Strategy
 
   Uses `:one_for_one` strategy with **ordered startup**:
-  1. Analytics, MetricsCollector can start in parallel
-  2. TelemetrySupervisor starts last
+  1. DashboardCache starts first (required by dashboard)
+  2. Analytics, MetricsCollector can start in parallel
+  3. TelemetrySupervisor starts last
 
   ## Restart Strategies
 
+  - **DashboardCache**: `:permanent` - Always restart (dashboard data critical)
   - **Analytics**: `:permanent` - Always restart (business intelligence)
   - **MetricsCollector**: `:permanent` - Always restart (monitoring)
   - **TelemetrySupervisor**: `:permanent` - Always restart (contains telemetry processes)
 
   ## State Recovery
 
+  - **DashboardCache**: ETS table recreated on restart (cache warmup required)
   - **Analytics**: Reloads historical metrics from Blackboard
   - **MetricsCollector**: Current metrics are ephemeral (acceptable loss)
 
@@ -90,7 +94,16 @@ defmodule Prismatic.Storage.Supervisor do
     children = [
       # Note: Registry is managed by PrismaticStorage.Application
 
-      # 1. Analytics - Business intelligence metrics
+      # 1. DashboardCache - High-performance ETS-based caching for dashboard data
+      %{
+        id: Prismatic.Adapters.DashboardCache,
+        start: {Prismatic.Adapters.DashboardCache, :start_link, [[]]},
+        restart: :permanent,
+        shutdown: 5000,
+        type: :worker
+      },
+
+      # 2. Analytics - Business intelligence metrics
       %{
         id: PrismaticStorage.Analytics,
         start: {PrismaticStorage.Analytics, :start_link, [[]]},
@@ -99,7 +112,7 @@ defmodule Prismatic.Storage.Supervisor do
         type: :worker
       },
 
-      # 2. MetricsCollector - Real-time metrics
+      # 3. MetricsCollector - Real-time metrics
       %{
         id: PrismaticStorage.MetricsCollector,
         start: {PrismaticStorage.MetricsCollector, :start_link, [[]]},
@@ -108,7 +121,7 @@ defmodule Prismatic.Storage.Supervisor do
         type: :worker
       },
 
-      # 3. TelemetrySupervisor - Sub-supervisor for telemetry processes
+      # 4. TelemetrySupervisor - Sub-supervisor for telemetry processes
       {Prismatic.Storage.TelemetrySupervisor, []}
     ]
 
@@ -166,6 +179,7 @@ defmodule Prismatic.Storage.Supervisor do
 
         child_name =
           case id do
+            Prismatic.Adapters.DashboardCache -> :dashboard_cache
             PrismaticStorage.Analytics -> :analytics
             PrismaticStorage.MetricsCollector -> :metrics_collector
             Prismatic.Storage.TelemetrySupervisor -> :telemetry_supervisor

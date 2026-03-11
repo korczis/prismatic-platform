@@ -753,9 +753,7 @@ config :sparkline, SparklineWeb.Endpoint,
   adapter: Bandit.PhoenixAdapter,
   http: [
     ip: {127, 0, 0, 1},
-    port: 4002,
-    # Development performance optimizations
-    protocol_options: [max_frame_size: 8_777_216, idle_timeout: 60_000]
+    port: 4002
   ],
   check_origin: false,
   # Enable hot reload for Sparkline development
