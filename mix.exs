@@ -154,6 +154,9 @@ defmodule Prismatic.Umbrella.MixProject do
       {:mix_audit, "~> 2.1", only: [:dev, :test], runtime: false},
       {:sobelow, "~> 0.13", only: [:dev, :test], runtime: false},
 
+      # HTML sanitization for XSS prevention (CRITICAL SECURITY FIX)
+      {:html_sanitize_ex, "~> 1.4"},
+
       # ✨ NEW: Performance monitoring and profiling
       {:benchee, "~> 1.3", only: [:dev, :test], runtime: false},
       {:benchee_html, "~> 1.0", only: [:dev, :test], runtime: false},

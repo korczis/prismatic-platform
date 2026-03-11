@@ -35,7 +35,6 @@ defmodule PrismaticPerimeterCore.AuditTrail do
   """
 
   use GenServer
-  @behaviour GenServer
 
   require Logger
 

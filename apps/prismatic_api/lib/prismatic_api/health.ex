@@ -325,14 +325,71 @@ defmodule PrismaticApi.Health do
     }
   end
 
+  # CRITICAL PERFORMANCE FIX: O(1) health check operations
+  # Pre-computed counters in ETS for sub-10ms health checks
+
+  @health_endpoints_counter_table :prismatic_api_health_counters
+  @app_endpoints_counter_table :prismatic_api_app_counters
+
   defp count_health_endpoints do
-    {:ok, endpoints} = health_endpoints()
-    length(endpoints)
+    # O(1) lookup from ETS cache
+    case :ets.whereis(@health_endpoints_counter_table) do
+      :undefined ->
+        # Fallback to direct calculation and cache result
+        {:ok, endpoints} = health_endpoints()
+        count = length(endpoints)
+        ensure_health_counter_table()
+        :ets.insert(@health_endpoints_counter_table, {:total_health_endpoints, count})
+        count
+
+      _table ->
+        case :ets.lookup(@health_endpoints_counter_table, :total_health_endpoints) do
+          [{:total_health_endpoints, count}] -> count
+          [] -> 0
+        end
+    end
   end
 
   defp count_app_endpoints(app_name) do
     app_str = to_string(app_name) |> String.replace("Elixir.", "")
+    app_key = String.to_atom("app_count_#{app_str}")
 
+    # O(1) lookup from ETS cache
+    case :ets.whereis(@app_endpoints_counter_table) do
+      :undefined ->
+        # Calculate and cache on first access
+        count = calculate_and_cache_app_count(app_str, app_key)
+        count
+
+      _table ->
+        case :ets.lookup(@app_endpoints_counter_table, app_key) do
+          [{^app_key, count}] -> count
+          [] -> calculate_and_cache_app_count(app_str, app_key)
+        end
+    end
+  end
+
+  # Helper functions for ETS-based caching
+  defp ensure_health_counter_table do
+    case :ets.whereis(@health_endpoints_counter_table) do
+      :undefined ->
+        :ets.new(@health_endpoints_counter_table, [:named_table, :public, :set, read_concurrency: true])
+      _table ->
+        :ok
+    end
+  end
+
+  defp ensure_app_counter_table do
+    case :ets.whereis(@app_endpoints_counter_table) do
+      :undefined ->
+        :ets.new(@app_endpoints_counter_table, [:named_table, :public, :set, read_concurrency: true])
+      _table ->
+        :ok
+    end
+  end
+
+  defp calculate_and_cache_app_count(app_str, app_key) do
+    # Only called on cache miss - expensive operation
     endpoints =
       if Code.ensure_loaded?(PrismaticApi.Discovery.Registry) and
            function_exported?(PrismaticApi.Discovery.Registry, :all_endpoints, 0) do
@@ -341,9 +398,31 @@ defmodule PrismaticApi.Health do
         []
       end
 
-    Enum.count(endpoints, fn endpoint ->
+    count = Enum.count(endpoints, fn endpoint ->
       String.contains?(endpoint.app || "", app_str)
     end)
+
+    # Cache the result for future O(1) lookups
+    ensure_app_counter_table()
+    :ets.insert(@app_endpoints_counter_table, {app_key, count})
+    count
+  end
+
+  # Function to invalidate caches when registry changes
+  @doc """
+  Invalidates health check caches when endpoints are added/removed.
+  Should be called by the Registry when endpoints change.
+  """
+  def invalidate_health_caches do
+    case :ets.whereis(@health_endpoints_counter_table) do
+      :undefined -> :ok
+      table -> :ets.delete_all_objects(table)
+    end
+
+    case :ets.whereis(@app_endpoints_counter_table) do
+      :undefined -> :ok
+      table -> :ets.delete_all_objects(table)
+    end
   end
 
   defp determine_app_tier(app_name) do

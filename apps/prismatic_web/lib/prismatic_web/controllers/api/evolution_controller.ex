@@ -839,7 +839,7 @@ defmodule PrismaticWeb.API.EvolutionController do
     # Subscribe to evolution events
     Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "evolution:updates")
 
-    spawn(fn ->
+    Task.Supervisor.start_child(PrismaticWeb.LLM.TaskSupervisor, fn ->
       Stream.iterate(0, &(&1 + 1))
       |> Stream.each(fn _count ->
         receive do

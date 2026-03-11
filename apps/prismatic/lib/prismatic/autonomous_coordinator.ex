@@ -103,7 +103,6 @@ defmodule Prismatic.AutonomousCoordinator do
   """
 
   use GenServer
-  @behaviour GenServer
   require Logger
 
   alias Prismatic.Autonomous.GitLabIntegration

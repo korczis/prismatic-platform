@@ -574,7 +574,7 @@ defmodule PrismaticWeb.API.DdController do
     # Subscribe to DD pipeline events for real-time updates
     Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "dd:pipeline")
 
-    spawn(fn ->
+    Task.Supervisor.start_child(PrismaticWeb.LLM.TaskSupervisor, fn ->
       Stream.iterate(0, &(&1 + 1))
       |> Stream.each(fn _count ->
         receive do

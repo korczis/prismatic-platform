@@ -76,46 +76,57 @@ defmodule PrismaticWeb.Types.ApiResponseTypes do
   # ---------------------------------------------------------------------------
 
   defmodule ApiResponse do
+    @enforce_keys [:status, :metadata, :version]
     defstruct [:status, :data, :error, :metadata, :version]
   end
 
   defmodule ApiError do
+    @enforce_keys [:code, :message, :timestamp]
     defstruct [:code, :message, :details, :field, :documentation_url, :request_id, :timestamp]
   end
 
   defmodule ApiMetadata do
+    @enforce_keys [:request_id, :timestamp, :api_version]
     defstruct [:request_id, :timestamp, :execution_time_ms, :cache_status, :rate_limit, :api_version, :deprecation_warning, :debug_info]
   end
 
   defmodule RateLimitInfo do
+    @enforce_keys [:remaining, :limit, :reset_at]
     defstruct [:remaining, :limit, :reset_at, :retry_after]
   end
 
   defmodule PaginationMeta do
+    @enforce_keys [:page, :per_page, :total_count, :total_pages, :has_next, :has_prev]
     defstruct [:page, :per_page, :total_count, :total_pages, :has_next, :has_prev, :next_page, :prev_page]
   end
 
   defmodule GlossarySearchResponse do
+    @enforce_keys [:terms, :pagination]
     defstruct [:terms, :pagination, :search_metadata, :aggregations]
   end
 
   defmodule GlossaryTermResponse do
+    @enforce_keys [:term]
     defstruct [:term, :related_terms, :interconnections, :usage_statistics]
   end
 
   defmodule HoverCardResponse do
+    @enforce_keys [:title, :slug]
     defstruct [:title, :description, :domain, :complexity, :slug, :preview_available, :related_count]
   end
 
   defmodule ChartDataResponse do
+    @enforce_keys [:chart_data, :data_source, :last_updated]
     defstruct [:chart_data, :data_source, :last_updated, :cache_duration, :performance_metrics]
   end
 
   defmodule BulkOperationResponse do
+    @enforce_keys [:operation_id, :status, :processed_count, :success_count, :error_count]
     defstruct [:operation_id, :status, :processed_count, :success_count, :error_count, :errors, :results, :estimated_completion]
   end
 
   defmodule ExportResponse do
+    @enforce_keys [:export_id, :format, :status]
     defstruct [:export_id, :format, :status, :download_url, :expires_at, :file_size, :record_count]
   end
 

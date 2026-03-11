@@ -81,7 +81,6 @@ defmodule PrismaticCore.Memory.EtsManager do
   require Logger
 
   alias PrismaticCore.Memory.EtsTable
-  alias PrismaticCore.Memory.MemoryMonitor
 
   @registry_table :ets_manager_registry
   @lru_table :ets_manager_lru
@@ -660,13 +659,15 @@ defmodule PrismaticCore.Memory.EtsManager do
   defp calculate_memory_stats(state) do
     tables = list_tables_internal()
 
-    total_memory =
+    total_ets_memory =
       tables
       |> Enum.map(& &1.memory_bytes)
       |> Enum.sum()
 
-    system_memory = MemoryMonitor.system_memory_usage()
-    memory_pressure = system_memory.used_percentage
+    # Calculate memory pressure directly using BEAM memory info
+    total_system_memory = :erlang.memory(:total)
+    process_memory = :erlang.memory(:processes)
+    memory_pressure = (process_memory / total_system_memory) * 100.0
 
     largest_tables =
       tables
@@ -675,7 +676,7 @@ defmodule PrismaticCore.Memory.EtsManager do
 
     %{
       total_tables: length(tables),
-      total_memory_bytes: total_memory,
+      total_memory_bytes: total_ets_memory,
       memory_pressure: memory_pressure,
       largest_tables: largest_tables,
       expired_entries: count_expired_entries(),

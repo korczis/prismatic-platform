@@ -11,6 +11,8 @@ defmodule PrismaticApi.Plugs.ParamCoercion do
 
   @behaviour Plug
 
+  require Logger
+
   alias PrismaticApi.Discovery.{Registry, EndpointDef}
 
   @type coercion_result :: {:ok, [term()]} | {:error, String.t()}
@@ -269,12 +271,16 @@ defmodule PrismaticApi.Plugs.ParamCoercion do
   defp to_atom_safe(key) when is_atom(key), do: key
 
   defp to_atom_safe(key) when is_binary(key) do
-    String.to_existing_atom(key)
-  rescue
-    # Atom does not exist yet - create it safely.
-    # API parameter names are bounded by the endpoint definition,
-    # not arbitrary user input, so this is safe from atom table exhaustion.
-    ArgumentError -> String.to_atom(key)
+    try do
+      String.to_existing_atom(key)
+    rescue
+      ArgumentError ->
+        # CRITICAL SECURITY FIX: NEVER create atoms from user input
+        # User input CAN reach this code path through malicious API requests
+        # Return safe default to prevent atom table exhaustion attacks
+        Logger.warning("Rejected unknown parameter atom creation (security): #{inspect(key)}")
+        :invalid_parameter
+    end
   end
 
   # Fallback for arity-based argument building when param_specs is empty

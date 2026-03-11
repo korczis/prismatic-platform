@@ -499,30 +499,16 @@ defmodule PrismaticApi.Controllers.DispatchController do
 
   defp to_atom_safe(key) when is_atom(key), do: key
 
-  # Known safe parameter names that can be converted to atoms
-  @safe_param_atoms ~w[
-    limit offset page page_size sort order direction
-    filter filters search q query term
-    format include exclude expand fields
-    timeout retries max_retries
-    async callback webhook_url
-    debug verbose trace dry_run
-  ]
-
   defp to_atom_safe(key) when is_binary(key) do
-    # SECURITY FIX: Only allow known safe parameter names to be atomized.
-    # This prevents atom table exhaustion from arbitrary user input.
-    if key in @safe_param_atoms do
-      String.to_atom(key)
-    else
-      # For unknown parameters, attempt to convert to existing atom only
-      try do
-        String.to_existing_atom(key)
-      rescue
-        ArgumentError ->
-          Logger.warning("Unknown API parameter: #{inspect(key)}")
-          key
-      end
+    # CRITICAL SECURITY FIX: NEVER create new atoms from user input
+    # This prevents atom table exhaustion attacks that can crash the BEAM VM
+    try do
+      String.to_existing_atom(key)
+    rescue
+      ArgumentError ->
+        Logger.warning("Rejected unknown API parameter (security): #{inspect(key)}")
+        # Return safe default - never create atoms from user input
+        :invalid_parameter
     end
   end
 

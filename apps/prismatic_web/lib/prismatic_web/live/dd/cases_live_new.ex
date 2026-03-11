@@ -13,6 +13,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
   use PrismaticWeb, :live_view
 
+  require Logger
+
   alias PrismaticDd.Case
   alias PrismaticDd.Graph.Relationship
 
@@ -2478,7 +2480,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                           prose-headings:text-white prose-p:text-gray-300 prose-a:text-blue-400
                           prose-strong:text-white prose-code:text-emerald-400
                           prose-li:text-gray-300 prose-blockquote:border-blue-500 prose-blockquote:text-gray-400">
-                {raw(render_markdown(@case_data.notes))}
+                {render_markdown_safe(@case_data.notes)}
               </div>
             <% else %>
               <div class="text-center py-6">
@@ -4067,6 +4069,31 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
         "<pre>#{escaped_content}</pre>"
     end
+  end
+
+  # CRITICAL SECURITY FIX: XSS-safe markdown rendering
+  # Sanitizes HTML output to prevent stored XSS attacks
+  defp render_markdown_safe(nil), do: Phoenix.HTML.raw("")
+  defp render_markdown_safe(""), do: Phoenix.HTML.raw("")
+
+  defp render_markdown_safe(content) do
+    # First render markdown to HTML using existing function
+    html = render_markdown(content)
+
+    # Then sanitize the HTML to prevent XSS attacks
+    # Allow safe markdown elements: headings, paragraphs, lists, code, links, emphasis
+    safe_html = HtmlSanitizeEx.markdown_html(html)
+
+    # Return as safe HTML (Phoenix won't double-escape)
+    Phoenix.HTML.raw(safe_html)
+  rescue
+    error ->
+      Logger.error("Markdown sanitization failed: #{inspect(error)}")
+      # Fallback to plain text if sanitization fails
+      content
+      |> Phoenix.HTML.html_escape()
+      |> Phoenix.HTML.safe_to_string()
+      |> Phoenix.HTML.raw()
   end
 
   @valid_tabs ~w(overview entities graph readme agents timeline)a

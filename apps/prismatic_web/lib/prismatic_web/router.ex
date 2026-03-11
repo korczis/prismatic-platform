@@ -597,6 +597,11 @@ defmodule PrismaticWeb.Router do
       # Intelligence Fusion MVP - Unified OSINT → DD → Academy workflow orchestration
       live "/intelligence/fusion", Intelligence.FusionLive, :index
 
+      # ARCHER SUPREME COSMIC CLEARANCE - Meta-Evolution Dashboard
+      # Generation 20 Meta-Evolution System with Trinity Gate validation
+      live "/meta-evolution", MetaEvolutionLive, :index
+      live "/meta-evolution/:section", MetaEvolutionLive, :index
+
       # Intelligence Investigation Dashboard - Investigation case management
       live "/intelligence/investigation", Intelligence.InvestigationLive
       live "/intelligence/investigation/:case_id", Intelligence.InvestigationLive

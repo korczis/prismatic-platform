@@ -655,11 +655,24 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
     assign(socket, :performance_stats, stats)
   end
 
-  defp update_table_settings(socket, key, value) do
-    current = socket.assigns.table_settings
-    updated = Map.put(current, String.to_atom(key), value)
-    assign(socket, :table_settings, updated)
+  @valid_table_setting_keys ~w(
+    page_size current_page sort_column sort_direction
+    virtual_scrolling enable_edit enable_export
+    enable_collaboration mobile_responsive
+  )
+
+  defp update_table_settings(socket, key, value) when is_binary(key) do
+    if key in @valid_table_setting_keys do
+      current = socket.assigns.table_settings
+      updated = Map.put(current, String.to_existing_atom(key), value)
+      assign(socket, :table_settings, updated)
+    else
+      Logger.warning("Invalid table setting key attempted: #{inspect(key)}")
+      socket
+    end
   end
+
+  defp update_table_settings(socket, _key, _value), do: socket
 
   defp update_chart_config(socket, viz_type) do
     config = socket.assigns.chart_config
