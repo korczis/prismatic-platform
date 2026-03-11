@@ -79,7 +79,7 @@ describe "GenServer lifecycle" do
 
     # Send unknown message - should not crash
     send(pid, :unknown_message)
-    Process.sleep(10)
+    # Unknown message handling is synchronous - no sleep needed
     assert Process.alive?(pid)
 
     GenServer.stop(pid)

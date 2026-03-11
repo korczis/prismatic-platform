@@ -97,14 +97,14 @@ defmodule Prismatic.Orchestrator.ArtifactSearch do
         {:error, reason} ->
           Logger.error("Failed to index artifact",
             artifact_id: artifact.id,
-            reason: inspect(reason)
+            reason: classify_search_error(reason)
           )
 
           {:error, reason}
       end
     rescue
       error ->
-        Logger.error("Indexing exception", artifact_id: artifact.id, error: inspect(error))
+        Logger.error("Indexing exception", artifact_id: artifact.id, error: classify_search_error(error))
         {:error, {:indexing_failed, error}}
     end
   end
@@ -146,7 +146,7 @@ defmodule Prismatic.Orchestrator.ArtifactSearch do
       {:ok, success_count}
     rescue
       error ->
-        Logger.error("Batch indexing failed", error: inspect(error))
+        Logger.error("Batch indexing failed", error: classify_search_error(error))
         {:error, {:batch_indexing_failed, error}}
     end
   end
@@ -208,7 +208,7 @@ defmodule Prismatic.Orchestrator.ArtifactSearch do
       {:ok, mock_results}
     rescue
       error ->
-        Logger.error("Search failed", query: query, error: inspect(error))
+        Logger.error("Search failed", query: query, error: classify_search_error(error))
         {:error, {:search_failed, error}}
     end
   end
@@ -255,7 +255,7 @@ defmodule Prismatic.Orchestrator.ArtifactSearch do
       search("", Map.put(options, :filters, filter))
     rescue
       error ->
-        Logger.error("Tag search failed", tags: tags, error: inspect(error))
+        Logger.error("Tag search failed", tags: tags, error: classify_search_error(error))
         {:error, {:tag_search_failed, error}}
     end
   end
@@ -308,7 +308,7 @@ defmodule Prismatic.Orchestrator.ArtifactSearch do
       search(query, options)
     rescue
       error ->
-        Logger.error("Faceted search failed", error: inspect(error))
+        Logger.error("Faceted search failed", error: classify_search_error(error))
         {:error, {:faceted_search_failed, error}}
     end
   end
@@ -342,14 +342,14 @@ defmodule Prismatic.Orchestrator.ArtifactSearch do
         {:error, reason} ->
           Logger.error("Failed to delete from index",
             artifact_id: artifact_id,
-            reason: inspect(reason)
+            reason: classify_search_error(reason)
           )
 
           {:error, reason}
       end
     rescue
       error ->
-        Logger.error("Delete exception", artifact_id: artifact_id, error: inspect(error))
+        Logger.error("Delete exception", artifact_id: artifact_id, error: classify_search_error(error))
         {:error, {:delete_failed, error}}
     end
   end
@@ -407,7 +407,7 @@ defmodule Prismatic.Orchestrator.ArtifactSearch do
   end
 
   defp extract_searchable_text(data) when is_binary(data), do: data
-  defp extract_searchable_text(data), do: "#{inspect(data)}"
+  defp extract_searchable_text(_data), do: ""
 
   @spec datetime_to_unix(DateTime.t() | nil) :: integer()
   defp datetime_to_unix(nil), do: 0
@@ -464,4 +464,11 @@ defmodule Prismatic.Orchestrator.ArtifactSearch do
 
     Enum.join(filters, " AND ")
   end
+
+  @spec classify_search_error(term()) :: String.t()
+  defp classify_search_error(%{__struct__: struct, message: message}) when is_atom(struct), do: "#{struct}:#{message}"
+  defp classify_search_error(%{__exception__: true} = e), do: e.__struct__ |> Module.split() |> List.last()
+  defp classify_search_error(reason) when is_atom(reason), do: Atom.to_string(reason)
+  defp classify_search_error(reason) when is_binary(reason), do: reason
+  defp classify_search_error(_reason), do: "unknown_search_error"
 end

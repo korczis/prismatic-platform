@@ -331,7 +331,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
         {:hit, :l2, Jason.decode!(json)}
 
       {:error, reason} ->
-        Logger.warning("Redis GET failed: #{inspect(reason)}")
+        Logger.warning("Redis GET failed: #{classify_cache_error(reason)}")
 
         # Attempt failover if cluster is configured
         case attempt_redis_failover(cache_key, :get, [cache_key]) do
@@ -340,7 +340,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
             {:hit, :l2, data}
 
           {:error, failover_reason} ->
-            Logger.error("Redis failover failed: #{inspect(failover_reason)}")
+            Logger.error("Redis failover failed: #{classify_cache_error(failover_reason)}")
 
             :telemetry.execute(
               [:prismatic_web, :cache, :redis_failover_failed],
@@ -353,7 +353,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
     end
   rescue
     error ->
-      Logger.error("L2 cache get failed: #{inspect(error)}")
+      Logger.error("L2 cache get failed: #{classify_cache_error(error)}")
       {:miss, :l2}
   end
 
@@ -370,7 +370,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
         :ok
 
       {:error, reason} ->
-        Logger.warning("Redis SETEX failed: #{inspect(reason)}")
+        Logger.warning("Redis SETEX failed: #{classify_cache_error(reason)}")
 
         # Attempt failover
         case attempt_redis_failover(cache_key, :setex, [cache_key, ttl_seconds, json]) do
@@ -379,7 +379,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
             :ok
 
           {:error, failover_reason} ->
-            Logger.error("Redis failover write failed: #{inspect(failover_reason)}")
+            Logger.error("Redis failover write failed: #{classify_cache_error(failover_reason)}")
 
             :telemetry.execute(
               [:prismatic_web, :cache, :redis_failover_failed],
@@ -392,7 +392,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
     end
   rescue
     error ->
-      Logger.warning("L2 cache put failed: #{inspect(error)}")
+      Logger.warning("L2 cache put failed: #{classify_cache_error(error)}")
       :ok
   end
 
@@ -712,7 +712,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
     end
   rescue
     error ->
-      Logger.error("mock_redis_get failed: #{inspect(error)}")
+      Logger.error("mock_redis_get failed: #{classify_cache_error(error)}")
       {:error, :operation_failed}
   end
 
@@ -738,7 +738,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
     end
   rescue
     error ->
-      Logger.error("mock_redis_setex failed: #{inspect(error)}")
+      Logger.error("mock_redis_setex failed: #{classify_cache_error(error)}")
       {:error, :operation_failed}
   end
 
@@ -865,4 +865,11 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
         {:ok, "OK"}
     end
   end
+
+  @spec classify_cache_error(term()) :: String.t()
+  defp classify_cache_error(%{__struct__: struct, message: message}) when is_atom(struct), do: "#{struct}:#{message}"
+  defp classify_cache_error(%{__exception__: true} = e), do: e.__struct__ |> Module.split() |> List.last()
+  defp classify_cache_error(reason) when is_atom(reason), do: Atom.to_string(reason)
+  defp classify_cache_error(reason) when is_binary(reason), do: reason
+  defp classify_cache_error(_reason), do: "unknown_cache_error"
 end
