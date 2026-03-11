@@ -195,6 +195,7 @@ just test              # Full test suite + coverage
 | **[📋 Agent Registry](.claude/AGENT_REGISTRY.md)** | 535-agent catalog with search | `.claude/` |
 | **[⚡ Command Registry](.claude/COMMAND_REGISTRY.md)** | 219 commands with usage patterns | `.claude/` |
 | **[🔍 Knowledge Index](.claude/KNOWLEDGE_INDEX.md)** | 21,001+ document cross-reference | `.claude/` |
+| **[📊 Architecture Graphs](.claude/graphs/)** | AIAD/Claude infrastructure visualizations | `.claude/graphs/` |
 | **[📋 AIAD Standard](.aiad/README.md)** | AI-Assisted Development protocols | `.aiad/` |
 | **[📝 Session Context](.claude/session-context/)** | Complete operational history | `.claude/session-context/` |
 | **[🔄 Workflows](.claude/workflows/)** | 83 workflows (46 Claude + 37 AIAD) | `.claude/workflows/` |

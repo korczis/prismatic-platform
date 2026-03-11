@@ -902,10 +902,23 @@ living_evolution_components:
 
 ---
 
+## Architecture Visualizations (2026-03-11)
+
+**Location**: `.claude/graphs/` | **Guide**: [Graphs README](../claude/graphs/README.md)
+
+| Graph | Description |
+|-------|-------------|
+| **[AIAD-Claude Architecture](../.claude/graphs/aiad-claude-architecture.mmd)** | Core architecture overview of `.aiad/` and `.claude/` infrastructure |
+| **[AIAD-Claude Complete](../.claude/graphs/aiad-claude-complete-architecture.mmd)** | Comprehensive 130+ component, 50+ relationship architecture diagram |
+
+**Covers**: Registry Core, 282 Agents, 138 Commands, Quality System, Logic Engine, Doctrine, Meta-Evolution, Modular Modules, 200+ Skills, Knowledge Management, Intelligence Operations, Workflow Orchestration, Specialized Systems
+
+---
+
 **Built with precision. Designed for portability. Proven with 9.4x efficiency.**
 
-*Last Updated: 2025-11-29*
-*Version: 1.1.0*
+*Last Updated: 2026-03-11*
+*Version: 3.4.0*
 *Status: Production Ready (Living Evolution Methodology)*
 
 ---
