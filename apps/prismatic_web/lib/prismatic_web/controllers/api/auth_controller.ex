@@ -78,7 +78,7 @@ defmodule PrismaticWeb.API.AuthController do
         |> json(%{error: "Invalid credentials"})
 
       {:error, reason} ->
-        Logger.error("API login error: #{inspect(reason)}")
+        Logger.error("API login error: #{classify_auth_error(reason)}")
 
         conn
         |> put_status(:unauthorized)
@@ -134,7 +134,7 @@ defmodule PrismaticWeb.API.AuthController do
         })
 
       {:error, reason} ->
-        Logger.warning("API token refresh failed: #{inspect(reason)}")
+        Logger.warning("API token refresh failed: #{classify_auth_error(reason)}")
 
         conn
         |> put_status(:unauthorized)
@@ -201,4 +201,8 @@ defmodule PrismaticWeb.API.AuthController do
       # Fallback expiration
       DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(3600, :second)
   end
+
+  defp classify_auth_error(reason) when is_atom(reason), do: Atom.to_string(reason)
+  defp classify_auth_error(%{message: msg}) when is_binary(msg), do: "validation_error"
+  defp classify_auth_error(_reason), do: "unknown_auth_error"
 end

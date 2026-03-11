@@ -54,7 +54,7 @@ defmodule PrismaticWeb.API.LivingIntelligenceController do
         |> json(%{
           ok: false,
           error: "Living Intelligence unavailable",
-          reason: inspect(reason)
+          reason: classify_service_error(reason)
         })
     end
   end
@@ -400,4 +400,9 @@ defmodule PrismaticWeb.API.LivingIntelligenceController do
 
   defp safe_serialize_key(key) when is_atom(key), do: to_string(key)
   defp safe_serialize_key(key), do: key
+
+  defp classify_service_error(%DBConnection.ConnectionError{}), do: "database_unavailable"
+  defp classify_service_error(%{__exception__: true}), do: "service_error"
+  defp classify_service_error(reason) when is_atom(reason), do: Atom.to_string(reason)
+  defp classify_service_error(_reason), do: "internal_error"
 end

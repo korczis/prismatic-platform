@@ -526,7 +526,7 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
   def handle_info({:agent_intervention_needed, agent_id}, state) do
     # Handle specific agent intervention
     {:ok, intervention_result} = perform_agent_intervention(agent_id, state.managed_agents)
-    Logger.info("Intervention completed for agent #{agent_id}: #{intervention_result}")
+    Logger.info("Intervention completed for agent #{agent_id}: #{inspect(intervention_result)}")
 
     {:noreply, state}
   end

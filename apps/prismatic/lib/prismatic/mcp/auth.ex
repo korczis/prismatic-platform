@@ -162,7 +162,7 @@ defmodule Prismatic.MCP.Auth do
         {:error, :invalid_signature}
 
       {:error, reason} ->
-        Logger.warning("JWT validation failed: #{inspect(reason)}")
+        Logger.warning("JWT validation failed: #{classify_auth_error(reason)}")
         {:error, :invalid_token}
     end
   end
@@ -186,4 +186,8 @@ defmodule Prismatic.MCP.Auth do
     # (including inherited from roles and role hierarchy)
     RBAC.get_user_permissions(user_id)
   end
+
+  defp classify_auth_error(reason) when is_atom(reason), do: Atom.to_string(reason)
+  defp classify_auth_error(%{message: msg}) when is_binary(msg), do: "validation_error"
+  defp classify_auth_error(_reason), do: "unknown_auth_error"
 end
