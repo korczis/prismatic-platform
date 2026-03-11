@@ -389,7 +389,11 @@ defmodule PrismaticCrisisIntelligence.MetricsCollector do
 
   @impl true
   def handle_info(msg, state) do
-    Logger.debug("MetricsCollector received unexpected message: #{inspect(msg)}")
+    Logger.debug("MetricsCollector received unexpected message: #{classify_metrics_msg(msg)}")
     {:noreply, state}
   end
+
+  defp classify_metrics_msg(msg) when is_atom(msg), do: Atom.to_string(msg)
+  defp classify_metrics_msg(msg) when is_tuple(msg), do: "tuple_arity_#{tuple_size(msg)}"
+  defp classify_metrics_msg(_), do: "unknown_msg"
 end

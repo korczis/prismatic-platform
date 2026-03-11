@@ -112,7 +112,7 @@ defmodule Prismatic.Investigations.MCPClient do
         error
 
       {:error, reason} = error ->
-        Logger.error("MCP request validation failed: #{inspect(reason)}")
+        Logger.error("MCP request validation failed: #{classify_mcp_error(reason)}")
         error
     end
   end
@@ -146,7 +146,7 @@ defmodule Prismatic.Investigations.MCPClient do
         {:error, {:http_error, code}}
 
       {:error, %HTTPoison.Error{reason: reason}} ->
-        Logger.error("MCP health check failed: #{inspect(reason)}")
+        Logger.error("MCP health check failed: #{classify_mcp_error(reason)}")
         {:error, classify_error(reason)}
     end
   end
@@ -269,12 +269,12 @@ defmodule Prismatic.Investigations.MCPClient do
             {:ok, response}
 
           {:error, reason} = error ->
-            Logger.error("MCP response parsing failed: #{inspect(reason)}")
+            Logger.error("MCP response parsing failed: #{classify_mcp_error(reason)}")
             error
         end
 
       {:ok, %HTTPoison.Response{status_code: code, body: body}} ->
-        Logger.error("MCP HTTP error: code=#{code}, body=#{inspect(body)}")
+        Logger.error("MCP HTTP error: code=#{code}, body_bytes=#{if is_binary(body), do: byte_size(body), else: 0}")
 
         error = {:http_error, code}
 
@@ -293,7 +293,7 @@ defmodule Prismatic.Investigations.MCPClient do
       {:error, %HTTPoison.Error{reason: reason}} ->
         classified_error = classify_error(reason)
 
-        Logger.error("MCP request failed: #{inspect(classified_error)}")
+        Logger.error("MCP request failed: #{classify_mcp_error(classified_error)}")
 
         # Record failure for circuit breaker
         GenServer.cast(@circuit_breaker_name, {:failure, classified_error})
@@ -381,4 +381,17 @@ defmodule Prismatic.Investigations.MCPClient do
     # Exponential backoff: 1s, 2s, 4s
     :math.pow(2, @max_retries - retries_left) |> round() |> :timer.seconds()
   end
+
+  @spec classify_mcp_error(term()) :: String.t()
+  defp classify_mcp_error(:timeout), do: "timeout"
+  defp classify_mcp_error(:connection_refused), do: "connection_refused"
+  defp classify_mcp_error(:invalid_response), do: "invalid_response"
+  defp classify_mcp_error(:server_error), do: "server_error"
+  defp classify_mcp_error(:circuit_open), do: "circuit_open"
+  defp classify_mcp_error({:http_error, code}), do: "http_error_#{code}"
+  defp classify_mcp_error({:network_error, _}), do: "network_error"
+  defp classify_mcp_error({:json_decode_error, _}), do: "json_decode_error"
+  defp classify_mcp_error({:missing_required_fields, _}), do: "missing_required_fields"
+  defp classify_mcp_error(reason) when is_atom(reason), do: Atom.to_string(reason)
+  defp classify_mcp_error(_), do: "unknown_mcp_error"
 end

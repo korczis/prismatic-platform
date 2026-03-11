@@ -70,7 +70,7 @@ defmodule PrismaticWeb.Billing.WebhookHandler do
     end
   rescue
     error ->
-      Logger.error("Failed to handle subscription.created: #{inspect(error)}")
+      Logger.error("Failed to handle subscription.created: #{classify_webhook_error(error)}")
       {:error, error}
   end
 
@@ -90,7 +90,7 @@ defmodule PrismaticWeb.Billing.WebhookHandler do
     end
   rescue
     error ->
-      Logger.error("Failed to handle subscription.updated: #{inspect(error)}")
+      Logger.error("Failed to handle subscription.updated: #{classify_webhook_error(error)}")
       {:error, error}
   end
 
@@ -116,7 +116,7 @@ defmodule PrismaticWeb.Billing.WebhookHandler do
     end
   rescue
     error ->
-      Logger.error("Failed to handle subscription.deleted: #{inspect(error)}")
+      Logger.error("Failed to handle subscription.deleted: #{classify_webhook_error(error)}")
       {:error, error}
   end
 
@@ -160,7 +160,7 @@ defmodule PrismaticWeb.Billing.WebhookHandler do
     :ok
   rescue
     error ->
-      Logger.error("Failed to handle payment_succeeded: #{inspect(error)}")
+      Logger.error("Failed to handle payment_succeeded: #{classify_webhook_error(error)}")
       {:error, error}
   end
 
@@ -211,7 +211,7 @@ defmodule PrismaticWeb.Billing.WebhookHandler do
     :ok
   rescue
     error ->
-      Logger.error("Failed to handle payment_failed: #{inspect(error)}")
+      Logger.error("Failed to handle payment_failed: #{classify_webhook_error(error)}")
       {:error, error}
   end
 
@@ -243,7 +243,7 @@ defmodule PrismaticWeb.Billing.WebhookHandler do
     end
   rescue
     error ->
-      Logger.error("Failed to handle customer.updated: #{inspect(error)}")
+      Logger.error("Failed to handle customer.updated: #{classify_webhook_error(error)}")
       {:error, error}
   end
 
@@ -284,7 +284,7 @@ defmodule PrismaticWeb.Billing.WebhookHandler do
         :ok
 
       {:error, changeset} ->
-        Logger.error("Failed to update subscription: #{inspect(changeset)}")
+        Logger.error("Failed to update subscription: #{classify_webhook_error(changeset)}")
         {:error, changeset}
     end
   end
@@ -316,4 +316,11 @@ defmodule PrismaticWeb.Billing.WebhookHandler do
         {:error, :duplicate}
     end
   end
+
+  defp classify_webhook_error(%Ecto.Changeset{}), do: "changeset_validation_error"
+  defp classify_webhook_error(%{__exception__: true} = e), do: e.__struct__ |> Module.split() |> List.last()
+  defp classify_webhook_error(:not_found), do: "not_found"
+  defp classify_webhook_error(:duplicate_event), do: "duplicate_event"
+  defp classify_webhook_error(reason) when is_atom(reason), do: Atom.to_string(reason)
+  defp classify_webhook_error(_), do: "webhook_processing_error"
 end

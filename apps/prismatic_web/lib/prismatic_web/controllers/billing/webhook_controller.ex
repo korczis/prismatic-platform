@@ -63,7 +63,7 @@ defmodule PrismaticWeb.Billing.WebhookController do
         |> json(%{error: "Missing signature"})
 
       {:error, reason} ->
-        Logger.error("Webhook processing failed: #{inspect(reason)}")
+        Logger.error("Webhook processing failed: #{classify_webhook_error(reason)}")
 
         conn
         |> put_status(:internal_server_error)
@@ -99,7 +99,7 @@ defmodule PrismaticWeb.Billing.WebhookController do
         {:ok, event}
 
       {:error, reason} ->
-        Logger.warning("Stripe webhook signature verification failed: #{inspect(reason)}")
+        Logger.warning("Stripe webhook signature verification failed: #{classify_webhook_error(reason)}")
         {:error, :invalid_signature}
     end
   end
@@ -111,4 +111,11 @@ defmodule PrismaticWeb.Billing.WebhookController do
       System.get_env("STRIPE_WEBHOOK_SECRET") ||
       raise "Stripe webhook secret not configured"
   end
+
+  defp classify_webhook_error(:invalid_signature), do: "invalid_signature"
+  defp classify_webhook_error(:missing_signature), do: "missing_signature"
+  defp classify_webhook_error(:missing_raw_body), do: "missing_raw_body"
+  defp classify_webhook_error(:duplicate_event), do: "duplicate_event"
+  defp classify_webhook_error(reason) when is_atom(reason), do: Atom.to_string(reason)
+  defp classify_webhook_error(_), do: "processing_error"
 end

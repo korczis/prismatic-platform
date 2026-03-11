@@ -51,7 +51,7 @@ defmodule PrismaticWeb.Plugs.InputValidator do
     |> sanitize_inputs()
   rescue
     error ->
-      Logger.error("Input validation error: #{inspect(error)}")
+      Logger.error("Input validation error: #{if is_exception(error), do: Exception.message(error), else: "validation_failed"}")
 
       conn
       |> put_status(:bad_request)
@@ -271,21 +271,22 @@ defmodule PrismaticWeb.Plugs.InputValidator do
 
   defp contains_malicious_content?(value) when is_binary(value) do
     malicious_patterns = [
-      # SQL injection patterns
-      ~r/(\b(SELECT|INSERT|UPDATE|DELETE|DROP|CREATE|ALTER|EXEC|UNION|SCRIPT)\b)/i,
+      # SQL injection: require SQL keyword + operator pattern (not bare keywords)
+      ~r/(\b(SELECT|INSERT|UPDATE|DELETE|DROP|ALTER)\b\s+(INTO|FROM|TABLE|DATABASE|ALL)\b)/i,
+      ~r/\bUNION\s+(ALL\s+)?SELECT\b/i,
+      ~r/\bEXEC(\s+|\()/i,
+      ~r/;\s*(DROP|DELETE|UPDATE|INSERT|ALTER)\b/i,
       # XSS patterns
       ~r/<script[\s\S]*?>[\s\S]*?<\/script>/i,
       ~r/javascript:/i,
-      ~r/on\w+\s*=/i,
+      ~r/on(load|error|click|mouseover|focus|blur)\s*=/i,
       # Path traversal patterns
       ~r/\.\.\//,
       ~r/\.\.\\/,
-      # Command injection patterns
-      ~r/[;&|`$()]/,
-      # LDAP injection patterns
-      ~r/[()=*&|!]/,
-      # NoSQL injection patterns
-      ~r/\$\w+/,
+      # Command injection: backticks and $() subshells (not bare semicolons/parens)
+      ~r/`[^`]+`/,
+      ~r/\$\([^)]+\)/,
+      ~r/\|\s*\w+/,
       # Template injection patterns
       ~r/\{\{.*\}\}/,
       ~r/\{%.*%\}/

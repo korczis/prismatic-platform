@@ -212,7 +212,7 @@ defmodule Prismatic.Orchestrator.SessionManager do
         {:ok, %{}}
 
       {:error, reason} ->
-        Logger.error("SessionManager: Failed to create ETS table: #{inspect(reason)}")
+        Logger.error("SessionManager: Failed to create ETS table: #{classify_session_error(reason)}")
         {:stop, reason}
     end
   end
@@ -254,7 +254,7 @@ defmodule Prismatic.Orchestrator.SessionManager do
       {:reply, {:ok, session}, state}
     rescue
       error ->
-        Logger.error("Failed to create session: #{inspect(error)}")
+        Logger.error("Failed to create session: #{classify_session_error(error)}")
         {:reply, {:error, error}, state}
     end
   end
@@ -385,7 +385,7 @@ defmodule Prismatic.Orchestrator.SessionManager do
           :session_failed,
           "session",
           session_id,
-          %{error: inspect(error)}
+          %{error: classify_session_error(error)}
         )
 
         {:reply, :ok, state}
@@ -436,4 +436,8 @@ defmodule Prismatic.Orchestrator.SessionManager do
     # ETS table will be cleaned up automatically
     :ok
   end
+
+  defp classify_session_error(%{__exception__: true} = e), do: e.__struct__ |> Module.split() |> List.last()
+  defp classify_session_error(reason) when is_atom(reason), do: Atom.to_string(reason)
+  defp classify_session_error(_), do: "session_error"
 end

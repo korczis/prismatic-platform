@@ -44,21 +44,22 @@ defmodule PrismaticWeb.Plugs.McpAuth do
   @impl true
   def init(opts), do: opts
 
+  # Compile-time environment check - cannot be spoofed at runtime
+  @env Mix.env()
+
   @impl true
   @spec call(term(), term()) :: term()
   def call(conn, _opts) do
     config = Application.get_env(:prismatic_web, __MODULE__, [])
 
-    env = System.get_env("MIX_ENV") || "dev"
-
     cond do
-      # Emergency bypass (DANGEROUS - only for debugging)
-      System.get_env("MCP_AUTH_BYPASS") == "true" ->
+      # Emergency bypass (DANGEROUS - only for debugging, dev/test only)
+      @env in [:dev, :test] and System.get_env("MCP_AUTH_BYPASS") == "true" ->
         Logger.warning("[McpAuth] BYPASS ENABLED - All MCP requests allowed (INSECURE)")
         conn
 
       # Development mode bypass for localhost
-      Map.get(config, :bypass_in_dev) && env == "dev" && localhost?(conn) ->
+      Map.get(config, :bypass_in_dev) && @env == :dev && localhost?(conn) ->
         Logger.debug("[McpAuth] Development mode - Localhost allowed")
         conn
 

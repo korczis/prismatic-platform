@@ -84,7 +84,7 @@ defmodule Prismatic.Catch.Jobs.IngestEvidenceJob do
         :ok
 
       {:error, reason} = error ->
-        Logger.error("Evidence ingestion failed: #{evidence_id} - #{inspect(reason)}")
+        Logger.error("Evidence ingestion failed: #{evidence_id} - #{classify_job_error(reason)}")
         error
     end
   end
@@ -144,7 +144,7 @@ defmodule Prismatic.Catch.Jobs.IngestEvidenceJob do
         {:error, {:http_error, status}}
 
       {:error, reason} ->
-        Logger.error("Failed to fetch URL #{url}: #{inspect(reason)}")
+        Logger.error("Failed to fetch URL #{url}: #{classify_job_error(reason)}")
         {:error, {:fetch_failed, reason}}
     end
   end
@@ -201,12 +201,12 @@ defmodule Prismatic.Catch.Jobs.IngestEvidenceJob do
             {:error, :no_text_extracted}
 
           {:error, reason} ->
-            Logger.error("OCR extraction failed for #{file_key}: #{inspect(reason)}")
+            Logger.error("OCR extraction failed for #{file_key}: #{classify_job_error(reason)}")
             {:error, :extraction_failed}
         end
 
       {:error, reason} ->
-        Logger.error("Failed to resolve file path for #{file_key}: #{inspect(reason)}")
+        Logger.error("Failed to resolve file path for #{file_key}: #{classify_job_error(reason)}")
         {:error, :file_not_found}
     end
   end
@@ -230,12 +230,12 @@ defmodule Prismatic.Catch.Jobs.IngestEvidenceJob do
             {:error, :no_text_extracted}
 
           {:error, reason} ->
-            Logger.error("Document extraction failed for #{file_key}: #{inspect(reason)}")
+            Logger.error("Document extraction failed for #{file_key}: #{classify_job_error(reason)}")
             {:error, :extraction_failed}
         end
 
       {:error, reason} ->
-        Logger.error("Failed to resolve file path for #{file_key}: #{inspect(reason)}")
+        Logger.error("Failed to resolve file path for #{file_key}: #{classify_job_error(reason)}")
         {:error, :file_not_found}
     end
   end
@@ -254,7 +254,7 @@ defmodule Prismatic.Catch.Jobs.IngestEvidenceJob do
         {:ok, updated}
 
       {:error, changeset} ->
-        Logger.error("Failed to save extracted text: #{inspect(changeset.errors)}")
+        Logger.error("Failed to save extracted text: changeset_errors=#{length(changeset.errors)}")
         {:error, :save_failed}
     end
   end
@@ -283,4 +283,8 @@ defmodule Prismatic.Catch.Jobs.IngestEvidenceJob do
       {:error, :file_not_found}
     end
   end
+
+  defp classify_job_error(%{__exception__: true} = e), do: e.__struct__ |> Module.split() |> List.last()
+  defp classify_job_error(reason) when is_atom(reason), do: Atom.to_string(reason)
+  defp classify_job_error(_), do: "job_error"
 end

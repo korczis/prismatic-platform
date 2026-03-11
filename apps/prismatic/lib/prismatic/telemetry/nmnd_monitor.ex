@@ -70,7 +70,8 @@ defmodule Prismatic.Telemetry.NmndMonitor do
       violations_count: length(state.violations),
       last_scan: state.last_scan,
       scan_in_progress: state.scan_in_progress,
-      status: if(state.compliance_score >= 95.0, do: :compliant, else: :violations_detected)
+      status: if(state.compliance_score >= 95.0, do: :compliant, else: :violations_detected),
+      trend: :stable
     }
     {:reply, status, state}
   end
@@ -159,7 +160,8 @@ defmodule Prismatic.Telemetry.NmndMonitor do
       violations_count: 0,
       last_scan: nil,
       scan_in_progress: false,
-      status: :compliant
+      status: :compliant,
+      trend: :stable
     }
   end
 

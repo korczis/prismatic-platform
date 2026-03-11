@@ -504,6 +504,15 @@ defmodule PrismaticWeb.NmndDashboardLive do
     """
   end
 
+  defp compliance_score(%{nmnd_status: nil} = assigns) do
+    ~H"""
+    <div class="bg-white rounded-lg shadow p-6">
+      <h2 class="text-xl font-semibold text-gray-900 mb-4">Compliance Score</h2>
+      <p class="text-gray-500">Loading...</p>
+    </div>
+    """
+  end
+
   defp compliance_score(assigns) do
     ~H"""
     <div class="bg-white rounded-lg shadow p-6">

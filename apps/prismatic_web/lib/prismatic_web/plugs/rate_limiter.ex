@@ -101,21 +101,16 @@ defmodule PrismaticWeb.Plugs.RateLimiter do
   end
 
   defp get_client_ip(conn) do
-    # Handle various proxy headers for accurate IP detection
-    headers_to_check = [
-      "x-forwarded-for",
-      "x-real-ip",
-      # Cloudflare
-      "cf-connecting-ip",
-      "x-client-ip"
-    ]
-
-    Enum.find_value(headers_to_check, fn header ->
-      case get_req_header(conn, header) do
-        [ip | _] when ip != "" -> ip
-        _ -> nil
-      end
-    end) || to_string(:inet_parse.ntoa(conn.remote_ip))
+    # Use conn.remote_ip which is set by the reverse proxy or direct connection.
+    # For trusted proxy setups, use Plug.Conn.RemoteIp or configure
+    # :remote_ip in your endpoint. Do NOT trust x-forwarded-for directly
+    # as the leftmost IP is attacker-controlled.
+    #
+    # Trusted single-hop headers (set by known infrastructure, not forwarded):
+    case get_req_header(conn, "cf-connecting-ip") do
+      [ip] when ip != "" -> ip
+      _ -> to_string(:inet_parse.ntoa(conn.remote_ip))
+    end
   end
 
   defp check_rate_limit(client_id, current_time, opts) do

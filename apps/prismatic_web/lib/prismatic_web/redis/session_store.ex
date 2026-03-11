@@ -96,7 +96,7 @@ defmodule PrismaticWeb.Redis.SessionStore do
           {sid, session_data}
 
         {:error, reason} ->
-          Logger.error("Failed to load session #{sid}: #{inspect(reason)}")
+          Logger.error("Failed to load session: #{classify_session_error(reason)}")
           {nil, %{}}
       end
 
@@ -126,7 +126,7 @@ defmodule PrismaticWeb.Redis.SessionStore do
           sid
 
         {:error, reason} ->
-          Logger.error("Failed to create session: #{inspect(reason)}")
+          Logger.error("Failed to create session: #{classify_session_error(reason)}")
           nil
       end
 
@@ -153,7 +153,7 @@ defmodule PrismaticWeb.Redis.SessionStore do
           sid
 
         {:error, reason} ->
-          Logger.error("Failed to update session #{sid}: #{inspect(reason)}")
+          Logger.error("Failed to update session: #{classify_session_error(reason)}")
           nil
       end
 
@@ -312,4 +312,8 @@ defmodule PrismaticWeb.Redis.SessionStore do
       metadata
     )
   end
+
+  defp classify_session_error(%{__exception__: true} = e), do: e.__struct__ |> Module.split() |> List.last()
+  defp classify_session_error(reason) when is_atom(reason), do: Atom.to_string(reason)
+  defp classify_session_error(_), do: "session_store_error"
 end

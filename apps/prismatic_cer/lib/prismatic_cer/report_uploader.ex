@@ -90,7 +90,7 @@ defmodule PrismaticCer.ReportUploader do
       {:ok, response}
     else
       {:error, reason} = error ->
-        Logger.warning("[CER][ReportUploader] Upload failed: #{inspect(reason)}")
+        Logger.warning("[CER][ReportUploader] Upload failed: #{classify_upload_error(reason)}")
         error
     end
   end
@@ -161,13 +161,13 @@ defmodule PrismaticCer.ReportUploader do
 
       {:ok, %{status: status, body: response_body}} ->
         Logger.warning(
-          "[CER][ReportUploader] Upload failed with status #{status}: #{inspect(response_body)}"
+          "[CER][ReportUploader] Upload failed with status #{status}: body_bytes=#{if is_binary(response_body), do: byte_size(response_body), else: 0}"
         )
 
         {:error, {:http_error, status, response_body}}
 
       {:error, exception} ->
-        Logger.warning("[CER][ReportUploader] HTTP request failed: #{inspect(exception)}")
+        Logger.warning("[CER][ReportUploader] HTTP request failed: #{classify_upload_error(exception)}")
         {:error, {:request_failed, exception}}
     end
   end
@@ -202,4 +202,8 @@ defmodule PrismaticCer.ReportUploader do
   def get_url do
     System.get_env("CER_UPLOAD_URL") || @default_upload_url
   end
+
+  defp classify_upload_error(%{__exception__: true} = e), do: e.__struct__ |> Module.split() |> List.last()
+  defp classify_upload_error(reason) when is_atom(reason), do: Atom.to_string(reason)
+  defp classify_upload_error(_), do: "upload_error"
 end

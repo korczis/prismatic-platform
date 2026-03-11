@@ -48,14 +48,16 @@ defmodule PrismaticWeb.Plugs.OrchestrationAuth do
   @impl true
   def init(opts), do: opts
 
+  # Compile-time environment check - cannot be spoofed at runtime
+  @env Mix.env()
+
   @impl true
   @spec call(term(), term()) :: term()
   def call(conn, _opts) do
     config = Application.get_env(:prismatic_web, __MODULE__, [])
-    env = System.get_env("MIX_ENV") || "dev"
 
     # Development mode bypass for localhost
-    if Map.get(config, :bypass_in_dev) && env == "dev" && localhost?(conn) do
+    if Map.get(config, :bypass_in_dev) && @env == :dev && localhost?(conn) do
       Logger.debug("[OrchestrationAuth] Development mode - Localhost allowed")
       audit_request(conn, "dev_bypass", :allowed)
       conn

@@ -169,10 +169,8 @@ defmodule PrismaticWeb.Plugs.CORS do
   end
 
   defp get_default_origins do
-    env = System.get_env("MIX_ENV") || "dev"
-
-    case env do
-      "prod" ->
+    case Mix.env() do
+      :prod ->
         # Production: derive origins from environment variables
         fly_app = System.get_env("FLY_APP_NAME", "prismatic-prod")
         phx_host = System.get_env("PHX_HOST")
@@ -202,7 +200,7 @@ defmodule PrismaticWeb.Plugs.CORS do
           host -> ["https://#{host}", "//#{host}" | prod_origins]
         end
 
-      "test" ->
+      :test ->
         ["http://localhost:4002", "http://127.0.0.1:4002"]
 
       _ ->
