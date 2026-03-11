@@ -104,7 +104,7 @@ defmodule Stripe.Session do
             {:ok, session}
 
           {:error, %Stripe.Error{} = error} ->
-            Logger.error("Stripe API error creating session: #{inspect(error)}")
+            Logger.error("Stripe API error creating session: #{error.code}")
 
             :telemetry.execute(
               [:prismatic_web, :stripe, :session, :create, :error],
@@ -115,7 +115,7 @@ defmodule Stripe.Session do
             {:error, {:api_error, error.code, error.message}}
 
           {:error, reason} ->
-            Logger.error("Unexpected error creating Stripe session: #{inspect(reason)}")
+            Logger.error("Unexpected error creating Stripe session: #{classify_stripe_error(reason)}")
 
             :telemetry.execute(
               [:prismatic_web, :stripe, :session, :create, :error],
@@ -127,7 +127,7 @@ defmodule Stripe.Session do
         end
       rescue
         e ->
-          Logger.error("Exception creating Stripe session: #{inspect(e)}")
+          Logger.error("Exception creating Stripe session: #{classify_stripe_error(e)}")
           {:error, :internal_error}
       end
     else
@@ -169,12 +169,12 @@ defmodule Stripe.Session do
             {:error, {:api_error, error.code, error.message}}
 
           {:error, reason} ->
-            Logger.error("Error retrieving Stripe session #{session_id}: #{inspect(reason)}")
+            Logger.error("Error retrieving Stripe session #{session_id}: #{classify_stripe_error(reason)}")
             {:error, reason}
         end
       rescue
         e ->
-          Logger.error("Exception retrieving Stripe session #{session_id}: #{inspect(e)}")
+          Logger.error("Exception retrieving Stripe session #{session_id}: #{classify_stripe_error(e)}")
           {:error, :internal_error}
       end
     else
@@ -218,12 +218,12 @@ defmodule Stripe.Session do
             {:error, {:api_error, error.code, error.message}}
 
           {:error, reason} ->
-            Logger.error("Error listing Stripe sessions: #{inspect(reason)}")
+            Logger.error("Error listing Stripe sessions: #{classify_stripe_error(reason)}")
             {:error, reason}
         end
       rescue
         e ->
-          Logger.error("Exception listing Stripe sessions: #{inspect(e)}")
+          Logger.error("Exception listing Stripe sessions: #{classify_stripe_error(e)}")
           {:error, :internal_error}
       end
     else
@@ -273,12 +273,12 @@ defmodule Stripe.Session do
             {:error, {:api_error, error.code, error.message}}
 
           {:error, reason} ->
-            Logger.error("Error expiring Stripe session #{session_id}: #{inspect(reason)}")
+            Logger.error("Error expiring Stripe session #{session_id}: #{classify_stripe_error(reason)}")
             {:error, reason}
         end
       rescue
         e ->
-          Logger.error("Exception expiring Stripe session #{session_id}: #{inspect(e)}")
+          Logger.error("Exception expiring Stripe session #{session_id}: #{classify_stripe_error(e)}")
           {:error, :internal_error}
       end
     else
@@ -293,4 +293,9 @@ defmodule Stripe.Session do
     api_key = Application.get_env(:stripity_stripe, :api_key)
     api_key != nil && api_key != {:system, "STRIPE_SECRET_KEY"}
   end
+
+  defp classify_stripe_error(%{__struct__: struct, code: code}) when is_atom(struct), do: "stripe_api_error:#{code}"
+  defp classify_stripe_error(%{__exception__: true} = e), do: e.__struct__ |> Module.split() |> List.last()
+  defp classify_stripe_error(reason) when is_atom(reason), do: Atom.to_string(reason)
+  defp classify_stripe_error(_reason), do: "unknown_stripe_error"
 end

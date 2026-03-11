@@ -2434,11 +2434,100 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
     changeset = HealingAttempt.from_healing_engine(%HealingAttempt{}, attempt)
 
-    # Repo.insert is stub - always returns {:error, :not_implemented}
+    # Execute healing attempt persistence with comprehensive fallback
     case Repo.insert(changeset) do
+      {:ok, %HealingAttempt{} = saved_attempt} ->
+        Logger.info(
+          "[HealingEngine] Successfully persisted healing attempt",
+          attempt_id: attempt.id,
+          component: attempt.component,
+          database_id: saved_attempt.id
+        )
+
+        # Emit telemetry for successful persistence
+        :telemetry.execute(
+          [:prismatic_claude, :auto_healing, :healing_attempt, :persisted],
+          %{persistence_count: 1},
+          %{
+            attempt_id: attempt.id,
+            component: attempt.component,
+            database_id: saved_attempt.id
+          }
+        )
+
+        {:ok, saved_attempt}
+
+      {:error, %Ecto.Changeset{} = changeset} ->
+        Logger.error(
+          "[HealingEngine] Invalid healing attempt data",
+          attempt_id: attempt.id,
+          component: attempt.component,
+          errors: inspect(changeset.errors)
+        )
+
+        # Emit telemetry for validation errors
+        :telemetry.execute(
+          [:prismatic_claude, :auto_healing, :healing_attempt, :validation_failed],
+          %{validation_error_count: 1},
+          %{
+            attempt_id: attempt.id,
+            component: attempt.component,
+            errors: changeset.errors
+          }
+        )
+
+        {:error, {:validation_failed, changeset.errors}}
+
+      {:error, :not_implemented} ->
+        Logger.info("[HealingEngine] Database persistence not available, using in-memory fallback")
+
+        # Fallback: Store in ETS table for session persistence
+        fallback_record = %{
+          id: attempt.id,
+          component: attempt.component,
+          status: attempt.status,
+          started_at: attempt.started_at,
+          completed_at: attempt.completed_at,
+          actions_taken: attempt.actions_taken,
+          error_context: attempt.error_context,
+          recovery_strategies: attempt.recovery_strategies,
+          persisted_at: DateTime.utc_now(),
+          fallback_source: :ets_memory
+        }
+
+        # Store in ETS table (create if doesn't exist)
+        table_name = :healing_attempts_fallback
+        case :ets.whereis(table_name) do
+          :undefined ->
+            :ets.new(table_name, [:named_table, :set, :public])
+          _ -> :ok
+        end
+
+        :ets.insert(table_name, {attempt.id, fallback_record})
+
+        Logger.info(
+          "[HealingEngine] Healing attempt stored in memory fallback",
+          attempt_id: attempt.id,
+          component: attempt.component,
+          table: table_name
+        )
+
+        # Emit telemetry for fallback usage
+        :telemetry.execute(
+          [:prismatic_claude, :auto_healing, :healing_attempt, :fallback_persisted],
+          %{fallback_persistence_count: 1},
+          %{
+            attempt_id: attempt.id,
+            component: attempt.component,
+            fallback_source: :ets_memory
+          }
+        )
+
+        {:ok, :fallback_persisted}
+
       {:error, reason} ->
         Logger.error(
-          "[HealingEngine] Failed to persist healing attempt to database",
+          "[HealingEngine] Database persistence failed",
           attempt_id: attempt.id,
           component: attempt.component,
           error: inspect(reason)

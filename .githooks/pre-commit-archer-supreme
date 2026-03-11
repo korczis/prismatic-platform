@@ -98,8 +98,17 @@ done
 if [ $VIOLATIONS -eq 0 ]; then
     echo -e "\n${GREEN}✅ ARCHER SUPREME: No shortcuts detected${NC}"
     echo -e "${GREEN}✅ All code meets production standards${NC}"
-    echo -e "${GREEN}✅ Commit approved${NC}"
-    exit 0
+
+    # Execute NMND SUPREME enforcement
+    echo -e "\n${BLUE}🏹 Executing NMND SUPREME enforcement...${NC}"
+    if .githooks/pre-commit-nmnd-supreme; then
+        echo -e "${GREEN}✅ NMND SUPREME: ABSOLUTE COMPLIANCE verified${NC}"
+        echo -e "${GREEN}✅ Commit approved by ARCHER SUPREME + NMND SUPREME authority${NC}"
+        exit 0
+    else
+        echo -e "${RED}❌ NMND SUPREME enforcement failed${NC}"
+        exit 1
+    fi
 else
     echo -e "\n${RED}❌ ARCHER SUPREME ENFORCEMENT FAILED${NC}"
     echo -e "${RED}Total violations: $VIOLATIONS${NC}"
@@ -110,6 +119,7 @@ else
     echo -e "${YELLOW}  4. Ensure all code is production-ready${NC}"
     echo -e "\n${YELLOW}💡 For automated scanning: mix archer.scan_shortcuts${NC}"
     echo -e "${YELLOW}💡 For compliance check: mix archer.compliance_check${NC}"
+    echo -e "${YELLOW}💡 For NMND validation: mix nmnd.validate${NC}"
     echo -e "\n${BOLD}${RED}ARCHER SUPREME AUTHORITY: COSMIC CLEARANCE${NC}"
     echo -e "${BOLD}${RED}NO SHORTCUTS ALLOWED UNDER ANY CIRCUMSTANCES${NC}"
     exit 1
