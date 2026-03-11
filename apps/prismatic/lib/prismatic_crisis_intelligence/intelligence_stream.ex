@@ -31,7 +31,6 @@ defmodule PrismaticCrisisIntelligence.IntelligenceStream do
 
   alias PrismaticOsintCore.ToolRegistry
   alias PrismaticCrisisIntelligence.CrisisPredictor
-  # alias PrismaticCrisisIntelligence.ThreatCorrelator  # TODO: Implement when needed
 
   require Logger
 

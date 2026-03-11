@@ -32,7 +32,6 @@ defmodule PrismaticCrisisIntelligence.CrisisPredictor do
   use GenServer
 
   alias PrismaticPowerGraph
-  # alias PrismaticCrisisIntelligence.ThreatCorrelator  # TODO: Implement when needed
 
   require Logger
 
