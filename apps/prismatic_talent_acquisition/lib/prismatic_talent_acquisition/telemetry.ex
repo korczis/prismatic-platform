@@ -49,44 +49,44 @@ defmodule PrismaticTalentAcquisition.Telemetry do
 
   defp handle_candidate_discovered(measurements, metadata) do
     Logger.info("Candidate discovered",
-      candidate_id: metadata[:candidate_id],
-      source: metadata[:source],
-      discovery_time_ms: measurements[:duration]
+      candidate_id: Map.get(metadata, :candidate_id),
+      source: Map.get(metadata, :source),
+      discovery_time_ms: Map.get(measurements, :duration)
     )
   end
 
   defp handle_candidate_assessed(measurements, metadata) do
     Logger.info("Candidate assessed",
-      candidate_id: metadata[:candidate_id],
-      role_id: metadata[:role_id],
-      score: measurements[:score],
-      assessment_time_ms: measurements[:duration]
+      candidate_id: Map.get(metadata, :candidate_id),
+      role_id: Map.get(metadata, :role_id),
+      score: Map.get(measurements, :score),
+      assessment_time_ms: Map.get(measurements, :duration)
     )
   end
 
   defp handle_bias_detected(measurements, metadata) do
     Logger.warning("Bias detected in assessment",
-      type: metadata[:bias_type],
-      severity: measurements[:severity],
-      candidate_id: metadata[:candidate_id],
-      corrective_action: metadata[:action]
+      type: Map.get(metadata, :bias_type),
+      severity: Map.get(measurements, :severity),
+      candidate_id: Map.get(metadata, :candidate_id),
+      corrective_action: Map.get(metadata, :action)
     )
   end
 
   defp handle_pipeline_updated(measurements, metadata) do
     Logger.info("Pipeline updated",
-      pipeline_id: metadata[:pipeline_id],
-      stage: metadata[:stage],
-      candidate_count: measurements[:candidate_count],
-      update_time_ms: measurements[:duration]
+      pipeline_id: Map.get(metadata, :pipeline_id),
+      stage: Map.get(metadata, :stage),
+      candidate_count: Map.get(measurements, :candidate_count),
+      update_time_ms: Map.get(measurements, :duration)
     )
   end
 
   defp handle_intelligence_refreshed(measurements, metadata) do
     Logger.info("Intelligence refreshed",
-      source: metadata[:source],
-      insights_count: measurements[:insights_count],
-      refresh_time_ms: measurements[:duration]
+      source: Map.get(metadata, :source),
+      insights_count: Map.get(measurements, :insights_count),
+      refresh_time_ms: Map.get(measurements, :duration)
     )
   end
 end

@@ -89,25 +89,25 @@ defmodule Mix.Tasks.Integration.Map do
 
   defp execute_command(opts) do
     cond do
-      opts[:rescan] ->
+      Map.get(opts, :rescan) ->
         handle_rescan(opts)
 
-      opts[:full] ->
+      Map.get(opts, :full) ->
         handle_full_map(opts)
 
-      opts[:cycles] ->
+      Map.get(opts, :cycles) ->
         handle_cycles(opts)
 
-      opts[:hotspots] ->
+      Map.get(opts, :hotspots) ->
         handle_hotspots(opts)
 
-      opts[:impact] ->
-        handle_impact(opts[:impact], opts)
+      Map.get(opts, :impact) ->
+        handle_impact(Map.get(opts, :impact), opts)
 
-      opts[:health] ->
+      Map.get(opts, :health) ->
         handle_health(opts)
 
-      opts[:graphql] ->
+      Map.get(opts, :graphql) ->
         handle_graphql(opts)
 
       true ->
@@ -118,7 +118,7 @@ defmodule Mix.Tasks.Integration.Map do
   defp handle_status(opts) do
     {:ok, status} = CrossAppIntegrationMapper.get_status()
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       status
       |> Jason.encode!(pretty: true)
       |> Mix.shell().info()
@@ -137,7 +137,7 @@ defmodule Mix.Tasks.Integration.Map do
 
       print_table(table_data)
 
-      unless opts[:quiet] do
+      unless Map.get(opts, :quiet) do
         Mix.shell().info("")
 
         Mix.shell().info(
@@ -150,7 +150,7 @@ defmodule Mix.Tasks.Integration.Map do
   defp handle_full_map(opts) do
     {:ok, map} = CrossAppIntegrationMapper.get_integration_map()
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       map
       |> Jason.encode!(pretty: true)
       |> Mix.shell().info()
@@ -199,7 +199,7 @@ defmodule Mix.Tasks.Integration.Map do
   defp handle_cycles(opts) do
     {:ok, cycles} = CrossAppIntegrationMapper.detect_circular_dependencies()
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       %{circular_dependencies: cycles, count: length(cycles)}
       |> Jason.encode!(pretty: true)
       |> Mix.shell().info()
@@ -232,7 +232,7 @@ defmodule Mix.Tasks.Integration.Map do
   defp handle_hotspots(opts) do
     {:ok, hotspots} = CrossAppIntegrationMapper.get_coupling_hotspots()
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       %{coupling_hotspots: hotspots, count: length(hotspots)}
       |> Jason.encode!(pretty: true)
       |> Mix.shell().info()
@@ -273,7 +273,7 @@ defmodule Mix.Tasks.Integration.Map do
     app_atom = String.to_atom(app_name)
     {:ok, impact} = CrossAppIntegrationMapper.analyze_impact(app_atom)
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       impact
       |> Jason.encode!(pretty: true)
       |> Mix.shell().info()
@@ -314,7 +314,7 @@ defmodule Mix.Tasks.Integration.Map do
   defp handle_health(opts) do
     {:ok, report} = CrossAppIntegrationMapper.generate_health_report()
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       report
       |> Map.update!(:generated_at, &DateTime.to_iso8601/1)
       |> Jason.encode!(pretty: true)
@@ -368,12 +368,12 @@ defmodule Mix.Tasks.Integration.Map do
     {:ok, export} = CrossAppIntegrationMapper.export_for_graphql()
 
     export
-    |> Jason.encode!(pretty: not opts[:quiet])
+    |> Jason.encode!(pretty: not Map.get(opts, :quiet))
     |> Mix.shell().info()
   end
 
   defp handle_rescan(opts) do
-    unless opts[:quiet] do
+    unless Map.get(opts, :quiet) do
       Mix.shell().info("Triggering rescan...")
     end
 
@@ -385,7 +385,7 @@ defmodule Mix.Tasks.Integration.Map do
       2000 -> :ok
     end
 
-    unless opts[:quiet] do
+    unless Map.get(opts, :quiet) do
       Mix.shell().info("#{color(:green)}Rescan complete.#{color(:reset)}")
     end
 

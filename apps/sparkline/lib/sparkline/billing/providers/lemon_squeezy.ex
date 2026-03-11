@@ -742,7 +742,7 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
         type: "usage-records",
         attributes: %{
           subscription_item_id: String.to_integer(subscription_item_id),
-          quantity: usage_data["quantity"] || usage_data[:quantity] || 1
+          quantity: usage_data["quantity"] || Map.get(usage_data, :quantity, 1)
         }
       }
 

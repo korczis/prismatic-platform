@@ -123,16 +123,16 @@ defmodule Mix.Tasks.Hawkeye.Demo do
       )
 
     cond do
-      opts[:help] ->
+      Map.get(opts, :help) ->
         show_help()
 
-      opts[:clean] ->
+      Map.get(opts, :clean) ->
         clean_demo_data()
 
-      opts[:account_only] ->
+      Map.get(opts, :account_only) ->
         create_demo_account()
 
-      opts[:data_only] ->
+      Map.get(opts, :data_only) ->
         populate_demo_data()
 
       true ->

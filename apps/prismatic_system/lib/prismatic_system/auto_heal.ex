@@ -467,7 +467,7 @@ defmodule PrismaticSystem.AutoHeal do
     :erlang.garbage_collect()
     memory_after = :erlang.memory()
 
-    freed = memory_before[:total] - memory_after[:total]
+    freed = Map.get(memory_before, :total) - Map.get(memory_after, :total)
 
     ["Forced garbage collection, freed #{freed} bytes of memory"]
   end

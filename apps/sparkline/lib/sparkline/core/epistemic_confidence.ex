@@ -181,22 +181,22 @@ defmodule Sparkline.Core.EpistemicConfidence do
     # Length appropriateness
     length_score =
       cond do
-        features[:length] < 20 -> 0.2
-        features[:length] > 5000 -> 0.4
-        features[:length] >= 100 and features[:length] <= 1000 -> 1.0
+        Map.get(features, :length) < 20 -> 0.2
+        Map.get(features, :length) > 5000 -> 0.4
+        Map.get(features, :length) >= 100 and Map.get(features, :length) <= 1000 -> 1.0
         true -> 0.7
       end
 
     scores = [length_score | scores]
 
     # Paragraph structure
-    paragraph_score = if features[:has_paragraphs], do: 1.0, else: 0.5
+    paragraph_score = if Map.get(features, :has_paragraphs), do: 1.0, else: 0.5
     scores = [paragraph_score | scores]
 
     # Sentence variety
     sentence_score =
-      if features[:avg_sentence_length] && features[:avg_sentence_length] > 5 &&
-           features[:avg_sentence_length] < 25, do: 1.0, else: 0.6
+      if Map.get(features, :avg_sentence_length) && Map.get(features, :avg_sentence_length) > 5 &&
+           Map.get(features, :avg_sentence_length) < 25, do: 1.0, else: 0.6
 
     scores = [sentence_score | scores]
 
@@ -212,9 +212,9 @@ defmodule Sparkline.Core.EpistemicConfidence do
     # Presence of numbers/data
     data_score =
       cond do
-        features[:numbers_count] && features[:numbers_count] > 5 -> 1.0
-        features[:numbers_count] && features[:numbers_count] > 2 -> 0.8
-        features[:numbers_count] && features[:numbers_count] > 0 -> 0.6
+        Map.get(features, :numbers_count) && Map.get(features, :numbers_count) > 5 -> 1.0
+        Map.get(features, :numbers_count) && Map.get(features, :numbers_count) > 2 -> 0.8
+        Map.get(features, :numbers_count) && Map.get(features, :numbers_count) > 0 -> 0.6
         true -> 0.3
       end
 
@@ -223,15 +223,15 @@ defmodule Sparkline.Core.EpistemicConfidence do
     # Links and references
     link_score =
       cond do
-        features[:link_count] && features[:link_count] > 3 -> 0.9
-        features[:link_count] && features[:link_count] > 0 -> 0.7
+        Map.get(features, :link_count) && Map.get(features, :link_count) > 3 -> 0.9
+        Map.get(features, :link_count) && Map.get(features, :link_count) > 0 -> 0.7
         true -> 0.4
       end
 
     scores = [link_score | scores]
 
     # Specificity (opposite of vagueness)
-    specificity_score = if features[:contains_specific_claims], do: 1.0, else: 0.5
+    specificity_score = if Map.get(features, :contains_specific_claims), do: 1.0, else: 0.5
     scores = [specificity_score | scores]
 
     score_count = Enum.count(scores)
@@ -241,10 +241,10 @@ defmodule Sparkline.Core.EpistemicConfidence do
   # Assess actionability of content
   defp assess_actionability(features) do
     action_indicators = [
-      features[:has_call_to_action],
-      features[:contains_how_to],
-      features[:has_numbered_list],
-      features[:contains_imperatives]
+      Map.get(features, :has_call_to_action),
+      Map.get(features, :contains_how_to),
+      Map.get(features, :has_numbered_list),
+      Map.get(features, :contains_imperatives)
     ]
 
     action_count = Enum.count(action_indicators, & &1)
@@ -263,12 +263,12 @@ defmodule Sparkline.Core.EpistemicConfidence do
 
     # Emotional resonance
     emotion_score =
-      if features[:emotion_words] && features[:emotion_words] > 0, do: 0.9, else: 0.4
+      if Map.get(features, :emotion_words) && Map.get(features, :emotion_words) > 0, do: 0.9, else: 0.4
 
     scores = [emotion_score | scores]
 
     # Question presence
-    question_score = if features[:has_question], do: 0.8, else: 0.5
+    question_score = if Map.get(features, :has_question), do: 0.8, else: 0.5
     scores = [question_score | scores]
 
     # Hashtag optimization
@@ -284,7 +284,7 @@ defmodule Sparkline.Core.EpistemicConfidence do
     scores = [hashtag_score | scores]
 
     # Hook quality
-    hook_score = if features[:strong_opening], do: 1.0, else: 0.5
+    hook_score = if Map.get(features, :strong_opening), do: 1.0, else: 0.5
     scores = [hook_score | scores]
 
     score_count = Enum.count(scores)
@@ -349,8 +349,8 @@ defmodule Sparkline.Core.EpistemicConfidence do
     # Check for data quality issues
     quality_penalty =
       cond do
-        features[:length] == 0 -> 0.5
-        features[:content] == "" -> 0.5
+        Map.get(features, :length) == 0 -> 0.5
+        Map.get(features, :content) == "" -> 0.5
         true -> 0.0
       end
 
@@ -371,8 +371,8 @@ defmodule Sparkline.Core.EpistemicConfidence do
     # Check for unusual feature combinations
     unusual_score =
       cond do
-        features[:length] && features[:length] > 10000 -> 0.3
-        features[:length] && features[:length] < 10 -> 0.3
+        Map.get(features, :length) && Map.get(features, :length) > 10000 -> 0.3
+        Map.get(features, :length) && Map.get(features, :length) < 10 -> 0.3
         Enum.count(features[:hashtags] || []) > 30 -> 0.3
         true -> 0.0
       end
@@ -418,7 +418,7 @@ defmodule Sparkline.Core.EpistemicConfidence do
 
     # Platform-specific warnings
     warnings =
-      case context[:platform] do
+      case Map.get(context, :platform) do
         p when p not in ["x", "twitter", "linkedin", "instagram", "tiktok", "threads"] ->
           ["Platform '#{p}' has limited training data - predictions may vary" | warnings]
 
@@ -495,7 +495,7 @@ defmodule Sparkline.Core.EpistemicConfidence do
         missing =
           if Enum.empty?(features[:hashtags] || []), do: ["hashtags" | missing], else: missing
 
-        missing = if features[:length] < 50, do: ["more detail" | missing], else: missing
+        missing = if Map.get(features, :length) < 50, do: ["more detail" | missing], else: missing
 
         missing =
           if not Map.get(features, :has_call_to_action, false),

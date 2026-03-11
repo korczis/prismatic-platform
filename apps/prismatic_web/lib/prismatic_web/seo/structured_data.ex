@@ -16,8 +16,8 @@ defmodule PrismaticWeb.SEO.StructuredData do
     filter_nil_values(%{
       "@context" => "https://schema.org",
       "@type" => "Article",
-      "headline" => attrs[:title],
-      "description" => attrs[:description],
+      "headline" => Map.get(attrs, :title),
+      "description" => Map.get(attrs, :description),
       "author" => %{"@type" => "Person", "name" => attrs[:author] || "Prismatic Platform"},
       "publisher" => %{
         "@type" => "Organization",
@@ -26,8 +26,8 @@ defmodule PrismaticWeb.SEO.StructuredData do
       },
       "datePublished" => attrs[:published_at] || DateTime.to_iso8601(DateTime.utc_now()),
       "dateModified" => attrs[:updated_at] || DateTime.to_iso8601(DateTime.utc_now()),
-      "url" => attrs[:url],
-      "image" => attrs[:image]
+      "url" => Map.get(attrs, :url),
+      "image" => Map.get(attrs, :image)
     })
   end
 
@@ -36,19 +36,19 @@ defmodule PrismaticWeb.SEO.StructuredData do
     filter_nil_values(%{
       "@context" => "https://schema.org",
       "@type" => "Course",
-      "name" => attrs[:title],
-      "description" => attrs[:description],
+      "name" => Map.get(attrs, :title),
+      "description" => Map.get(attrs, :description),
       "provider" => %{
         "@type" => "Organization",
         "name" => "Prismatic Academy",
         "url" => attrs[:provider_url] || "/academy"
       },
-      "courseCode" => attrs[:code],
+      "courseCode" => Map.get(attrs, :code),
       "educationalLevel" => attrs[:level] || "intermediate",
-      "timeRequired" => attrs[:duration],
-      "coursePrerequisites" => attrs[:prerequisites],
+      "timeRequired" => Map.get(attrs, :duration),
+      "coursePrerequisites" => Map.get(attrs, :prerequisites),
       "learningResourceType" => attrs[:type] || "Interactive Course",
-      "url" => attrs[:url]
+      "url" => Map.get(attrs, :url)
     })
   end
 
@@ -61,8 +61,8 @@ defmodule PrismaticWeb.SEO.StructuredData do
         %{
           "@type" => "ListItem",
           "position" => position,
-          "name" => item[:name],
-          "item" => item[:url]
+          "name" => Map.get(item, :name),
+          "item" => Map.get(item, :url)
         }
       end)
 
@@ -81,7 +81,7 @@ defmodule PrismaticWeb.SEO.StructuredData do
       "name" => attrs[:name] || "Prismatic Platform",
       "description" => attrs[:description] || "Advanced intelligence platform with comprehensive OSINT capabilities",
       "url" => attrs[:url] || "https://korczis.github.io/prismatic-promo",
-      "logo" => attrs[:logo],
+      "logo" => Map.get(attrs, :logo),
       "contactPoint" => %{
         "@type" => "ContactPoint",
         "contactType" => "technical support",
@@ -97,11 +97,11 @@ defmodule PrismaticWeb.SEO.StructuredData do
     filter_nil_values(%{
       "@context" => "https://schema.org",
       "@type" => "Person",
-      "name" => attrs[:name],
-      "description" => attrs[:description],
-      "url" => attrs[:url],
-      "image" => attrs[:image],
-      "jobTitle" => attrs[:job_title],
+      "name" => Map.get(attrs, :name),
+      "description" => Map.get(attrs, :description),
+      "url" => Map.get(attrs, :url),
+      "image" => Map.get(attrs, :image),
+      "jobTitle" => Map.get(attrs, :job_title),
       "worksFor" => attrs[:organization] && %{"@type" => "Organization", "name" => attrs[:organization]},
       "sameAs" => attrs[:social_links] || []
     })
@@ -113,10 +113,10 @@ defmodule PrismaticWeb.SEO.StructuredData do
       Enum.map(questions, fn q ->
         %{
           "@type" => "Question",
-          "name" => q[:question],
+          "name" => Map.get(q, :question),
           "acceptedAnswer" => %{
             "@type" => "Answer",
-            "text" => q[:answer]
+            "text" => Map.get(q, :answer)
           }
         }
       end)
@@ -133,14 +133,14 @@ defmodule PrismaticWeb.SEO.StructuredData do
     filter_nil_values(%{
       "@context" => "https://schema.org",
       "@type" => "SoftwareApplication",
-      "name" => attrs[:name],
-      "description" => attrs[:description],
-      "url" => attrs[:url],
+      "name" => Map.get(attrs, :name),
+      "description" => Map.get(attrs, :description),
+      "url" => Map.get(attrs, :url),
       "applicationCategory" => attrs[:category] || "Intelligence Platform",
       "operatingSystem" => attrs[:os] || "Cross-platform",
-      "softwareVersion" => attrs[:version],
+      "softwareVersion" => Map.get(attrs, :version),
       "offers" =>
-        attrs[:pricing] &&
+        Map.get(attrs, :pricing) &&
           %{
             "@type" => "Offer",
             "price" => attrs[:pricing][:price],

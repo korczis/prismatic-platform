@@ -70,8 +70,8 @@ defmodule Mix.Tasks.Pack.Estimate do
 
   defp determine_mode(opts) do
     cond do
-      opts[:fast] -> "fast (~50MB)"
-      opts[:full] -> "full (~400MB)"
+      Map.get(opts, :fast) -> "fast (~50MB)"
+      Map.get(opts, :full) -> "full (~400MB)"
       opts[:focus] -> "focused (#{opts[:focus]})"
       true -> "standard (~250MB)"
     end
@@ -160,7 +160,7 @@ defmodule Mix.Tasks.Pack.Estimate do
     ]
 
     full_additions =
-      if opts[:full] do
+      if Map.get(opts, :full) do
         [
           "apps/*/test/**/*.exs",
           "docs/**/*",
@@ -171,7 +171,7 @@ defmodule Mix.Tasks.Pack.Estimate do
       end
 
     garden_additions =
-      if opts[:garden] do
+      if Map.get(opts, :garden) do
         ["garden/**/*"]
       else
         []
@@ -190,7 +190,7 @@ defmodule Mix.Tasks.Pack.Estimate do
     ]
 
     fast_exclusions =
-      if opts[:fast] do
+      if Map.get(opts, :fast) do
         [".git", "docs", "test"]
       else
         []

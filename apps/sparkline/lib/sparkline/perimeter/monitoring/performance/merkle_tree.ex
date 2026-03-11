@@ -130,8 +130,8 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.MerkleTree do
     tree = build(data["leaves"] || data[:leaves] || [])
 
     # Verify checksum if present
-    if data["checksum"] || data[:checksum] do
-      stored_checksum = data["checksum"] || data[:checksum]
+    if data["checksum"] || Map.get(data, :checksum) do
+      stored_checksum = data["checksum"] || Map.get(data, :checksum)
       computed_checksum = compute_checksum(tree)
 
       if stored_checksum == computed_checksum do

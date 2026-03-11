@@ -1,0 +1,403 @@
+name: Production Health Monitoring
+
+on:
+  schedule:
+    # Run every 5 minutes during business hours
+    - cron: '*/5 8-18 * * 1-5'  # Monday to Friday, 8 AM to 6 PM UTC
+    # Run every 15 minutes outside business hours
+    - cron: '*/15 0-7,19-23 * * 1-5'  # Monday to Friday, off-hours
+    - cron: '*/15 * * * 0,6'  # Weekends, every 15 minutes
+
+  push:
+    branches: [ main ]
+    paths:
+      - 'apps/prismatic_web/lib/prismatic_web/live/investigations/**'
+      - 'apps/prismatic_web/lib/prismatic_web/live/academy/**'
+      - 'apps/prismatic_academy/**'
+      - 'apps/prismatic/**'
+
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'apps/prismatic_web/lib/prismatic_web/live/investigations/**'
+      - 'apps/prismatic_web/lib/prismatic_web/live/academy/**'
+      - 'apps/prismatic_academy/**'
+      - 'apps/prismatic/**'
+
+  workflow_dispatch:
+    inputs:
+      component:
+        description: 'Component to monitor'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - osint
+          - academy
+          - platform
+      threshold:
+        description: 'Alert threshold'
+        required: false
+        default: 'medium'
+        type: choice
+        options:
+          - low
+          - medium
+          - high
+          - critical
+
+env:
+  MIX_ENV: test
+  DATABASE_URL: postgres://postgres:postgres@localhost:5432/prismatic_test
+
+jobs:
+  production-health-check:
+    name: Production Health Monitoring
+    runs-on: ubuntu-latest
+
+    # Only run on main branch or for manual dispatch
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: prismatic_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Elixir
+      uses: erlef/setup-beam@v1
+      with:
+        elixir-version: '1.16'
+        otp-version: '26'
+
+    - name: Cache dependencies
+      uses: actions/cache@v3
+      with:
+        path: |
+          deps
+          _build
+        key: ${{ runner.os }}-mix-${{ hashFiles('**/mix.lock') }}
+        restore-keys: |
+          ${{ runner.os }}-mix-
+
+    - name: Install dependencies
+      run: |
+        mix deps.get
+        mix deps.compile
+
+    - name: Setup database
+      run: |
+        mix ecto.setup
+
+    - name: Compile application
+      run: mix compile --warnings-as-errors
+
+    - name: Run OSINT Health Check
+      id: osint-health
+      env:
+        COMPONENT: osint
+        THRESHOLD: medium
+      run: |
+        mix monitor.production_health --once --component "$COMPONENT" --json > osint_health.json
+        echo "osint_status=$(cat osint_health.json | jq -r '.overall_status')" >> $GITHUB_OUTPUT
+      continue-on-error: true
+
+    - name: Run Academy Health Check
+      id: academy-health
+      env:
+        COMPONENT: academy
+        THRESHOLD: medium
+      run: |
+        mix monitor.production_health --once --component "$COMPONENT" --json > academy_health.json
+        echo "academy_status=$(cat academy_health.json | jq -r '.overall_status')" >> $GITHUB_OUTPUT
+      continue-on-error: true
+
+    - name: Run Platform Health Check
+      id: platform-health
+      env:
+        COMPONENT: platform
+        THRESHOLD: medium
+      run: |
+        mix monitor.production_health --once --component "$COMPONENT" --json > platform_health.json
+        echo "platform_status=$(cat platform_health.json | jq -r '.overall_status')" >> $GITHUB_OUTPUT
+      continue-on-error: true
+
+    - name: Run Full Health Check
+      id: full-health
+      env:
+        COMPONENT_INPUT: ${{ github.event.inputs.component }}
+        THRESHOLD_INPUT: ${{ github.event.inputs.threshold }}
+      run: |
+        # Set component and threshold based on inputs or defaults
+        COMPONENT="${COMPONENT_INPUT:-all}"
+        THRESHOLD="${THRESHOLD_INPUT:-medium}"
+
+        if [ "$COMPONENT" = "all" ]; then
+          mix monitor.production_health --once --threshold "$THRESHOLD" --json > full_health.json
+        else
+          mix monitor.production_health --once --component "$COMPONENT" --threshold "$THRESHOLD" --json > full_health.json
+        fi
+
+        echo "overall_status=$(cat full_health.json | jq -r '.overall_status')" >> $GITHUB_OUTPUT
+        echo "timestamp=$(cat full_health.json | jq -r '.timestamp')" >> $GITHUB_OUTPUT
+      continue-on-error: true
+
+    - name: Upload Health Reports
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: health-reports-${{ github.run_id }}
+        path: |
+          *_health.json
+
+    - name: Generate Health Summary
+      if: always()
+      env:
+        OSINT_STATUS: ${{ steps.osint-health.outputs.osint_status }}
+        ACADEMY_STATUS: ${{ steps.academy-health.outputs.academy_status }}
+        PLATFORM_STATUS: ${{ steps.platform-health.outputs.platform_status }}
+        OVERALL_STATUS: ${{ steps.full-health.outputs.overall_status }}
+        EVENT_NAME: ${{ github.event_name }}
+      run: |
+        echo "# 🔍 Production Health Monitoring Report" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "**Timestamp:** $(date -u +"%Y-%m-%d %H:%M:%S UTC")" >> $GITHUB_STEP_SUMMARY
+        echo "**Trigger:** $EVENT_NAME" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+
+        echo "## Component Status" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+
+        # Function to format status with emoji
+        format_status() {
+          case "$1" in
+            "healthy") echo "✅ HEALTHY" ;;
+            "degraded") echo "🟡 DEGRADED" ;;
+            "warning") echo "⚠️ WARNING" ;;
+            "critical") echo "❌ CRITICAL" ;;
+            *) echo "❓ UNKNOWN" ;;
+          esac
+        }
+
+        echo "| Component | Status |" >> $GITHUB_STEP_SUMMARY
+        echo "|-----------|--------|" >> $GITHUB_STEP_SUMMARY
+        echo "| OSINT Investigations | $(format_status "$OSINT_STATUS") |" >> $GITHUB_STEP_SUMMARY
+        echo "| Academy P5.js | $(format_status "$ACADEMY_STATUS") |" >> $GITHUB_STEP_SUMMARY
+        echo "| Platform Health | $(format_status "$PLATFORM_STATUS") |" >> $GITHUB_STEP_SUMMARY
+        echo "| **Overall** | **$(format_status "$OVERALL_STATUS")** |" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+
+        # Add detailed metrics if available
+        if [ -f "full_health.json" ]; then
+          echo "## Detailed Metrics" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          # OSINT Metrics
+          if jq -e '.components.osint' full_health.json > /dev/null 2>&1; then
+            echo "### 🔎 OSINT Investigations" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "- **Database Queries:** $(jq -r '.components.osint.metrics.query_time' full_health.json)ms" >> $GITHUB_STEP_SUMMARY
+            echo "- **Page Load Time:** $(jq -r '.components.osint.metrics.page_load_time' full_health.json)ms" >> $GITHUB_STEP_SUMMARY
+            echo "- **Index Efficiency:** $(jq -r '.components.osint.metrics.index_efficiency' full_health.json)%" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          # Academy Metrics
+          if jq -e '.components.academy' full_health.json > /dev/null 2>&1; then
+            echo "### 🎨 Academy P5.js" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "- **Render Time:** $(jq -r '.components.academy.metrics.render_time' full_health.json)ms" >> $GITHUB_STEP_SUMMARY
+            echo "- **JavaScript Errors:** $(jq -r '.components.academy.metrics.js_errors' full_health.json)" >> $GITHUB_STEP_SUMMARY
+            echo "- **Data Load Time:** $(jq -r '.components.academy.metrics.data_load_time' full_health.json)ms" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          # Platform Metrics
+          if jq -e '.components.platform' full_health.json > /dev/null 2>&1; then
+            echo "### 🖥️ Platform Health" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "- **Response Time:** $(jq -r '.components.platform.metrics.response_time' full_health.json)ms" >> $GITHUB_STEP_SUMMARY
+            echo "- **Database Health:** $(jq -r '.components.platform.metrics.database_health' full_health.json)" >> $GITHUB_STEP_SUMMARY
+            echo "- **Memory Usage:** $(jq -r '.components.platform.metrics.memory_usage' full_health.json)%" >> $GITHUB_STEP_SUMMARY
+            echo "- **CPU Usage:** $(jq -r '.components.platform.metrics.cpu_usage' full_health.json)%" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+          fi
+        fi
+
+        echo "## Performance Thresholds (NO MERCY Doctrine)" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "- Page Load Time: < 250ms" >> $GITHUB_STEP_SUMMARY
+        echo "- Database Queries: < 50ms" >> $GITHUB_STEP_SUMMARY
+        echo "- P5.js Rendering: < 150ms" >> $GITHUB_STEP_SUMMARY
+        echo "- API Response: < 100ms" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+
+        # Add monitoring dashboard link
+        echo "## 🔗 Links" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "- [Production Health Dashboard](/monitoring/production-health)" >> $GITHUB_STEP_SUMMARY
+        echo "- [System Monitoring](/system/monitoring)" >> $GITHUB_STEP_SUMMARY
+        echo "- [Telemetry Dashboard](/hub/telemetry/dashboard)" >> $GITHUB_STEP_SUMMARY
+
+    - name: Comment on PR
+      if: github.event_name == 'pull_request' && always()
+      uses: actions/github-script@v7
+      env:
+        OSINT_STATUS: ${{ steps.osint-health.outputs.osint_status }}
+        ACADEMY_STATUS: ${{ steps.academy-health.outputs.academy_status }}
+        PLATFORM_STATUS: ${{ steps.platform-health.outputs.platform_status }}
+        OVERALL_STATUS: ${{ steps.full-health.outputs.overall_status }}
+      with:
+        script: |
+          // Function to format status with emoji
+          function formatStatus(status) {
+            switch(status) {
+              case 'healthy': return '✅ HEALTHY';
+              case 'degraded': return '🟡 DEGRADED';
+              case 'warning': return '⚠️ WARNING';
+              case 'critical': return '❌ CRITICAL';
+              default: return '❓ UNKNOWN';
+            }
+          }
+
+          const osintStatus = process.env.OSINT_STATUS;
+          const academyStatus = process.env.ACADEMY_STATUS;
+          const platformStatus = process.env.PLATFORM_STATUS;
+          const overallStatus = process.env.OVERALL_STATUS;
+
+          let comment = `## 🔍 Production Health Check Results\n\n`;
+          comment += `**Overall Status:** ${formatStatus(overallStatus)}\n\n`;
+          comment += `| Component | Status |\n`;
+          comment += `|-----------|--------|\n`;
+          comment += `| OSINT Investigations | ${formatStatus(osintStatus)} |\n`;
+          comment += `| Academy P5.js | ${formatStatus(academyStatus)} |\n`;
+          comment += `| Platform Health | ${formatStatus(platformStatus)} |\n\n`;
+
+          if (overallStatus === 'critical' || overallStatus === 'warning') {
+            comment += `⚠️ **Performance regressions detected!** Please review the changes and ensure they meet the NO MERCY performance thresholds.\n\n`;
+          }
+
+          comment += `**Performance Thresholds:**\n`;
+          comment += `- Page Load Time: < 250ms\n`;
+          comment += `- Database Queries: < 50ms\n`;
+          comment += `- P5.js Rendering: < 150ms\n\n`;
+
+          comment += `[View detailed monitoring dashboard](/monitoring/production-health)\n`;
+
+          github.rest.issues.createComment({
+            issue_number: context.issue.number,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: comment
+          });
+
+    - name: Create Issue on Critical Failure
+      if: steps.full-health.outputs.overall_status == 'critical' && github.ref == 'refs/heads/main'
+      uses: actions/github-script@v7
+      env:
+        OSINT_STATUS: ${{ steps.osint-health.outputs.osint_status }}
+        ACADEMY_STATUS: ${{ steps.academy-health.outputs.academy_status }}
+        PLATFORM_STATUS: ${{ steps.platform-health.outputs.platform_status }}
+        EVENT_NAME: ${{ github.event_name }}
+      with:
+        script: |
+          const currentDate = new Date().toISOString().split('T')[0];
+          const title = `🚨 Critical Production Health Issue Detected - ${currentDate}`;
+
+          const body = `## 🚨 Critical Production Health Alert
+
+          A critical production health issue has been detected during automated monitoring.
+
+          **Timestamp:** ${new Date().toUTCString()}
+          **Trigger:** ${process.env.EVENT_NAME}
+          **Overall Status:** ❌ CRITICAL
+
+          ### Component Status
+          - **OSINT Investigations:** ${process.env.OSINT_STATUS}
+          - **Academy P5.js:** ${process.env.ACADEMY_STATUS}
+          - **Platform Health:** ${process.env.PLATFORM_STATUS}
+
+          ### Immediate Actions Required
+          1. Check the [Production Health Dashboard](/monitoring/production-health)
+          2. Review application logs for errors
+          3. Verify database performance and connections
+          4. Monitor resource utilization (CPU, memory)
+          5. Consider rollback if recent deployment caused the issue
+
+          ### Performance Thresholds (NO MERCY Doctrine)
+          - Page Load Time: < 250ms
+          - Database Queries: < 50ms
+          - P5.js Rendering: < 150ms
+          - API Response: < 100ms
+
+          ### Links
+          - [Monitoring Dashboard](/monitoring/production-health)
+          - [System Health](/system/monitoring)
+          - [Telemetry Dashboard](/hub/telemetry/dashboard)
+          - [Database Performance](/database/performance)
+
+          **This issue was automatically created by the production health monitoring system.**
+          `;
+
+          await github.rest.issues.create({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            title: title,
+            body: body,
+            labels: ['bug', 'critical', 'production', 'monitoring', 'auto-generated']
+          });
+
+    - name: Fail on Critical Issues
+      if: steps.full-health.outputs.overall_status == 'critical'
+      env:
+        OVERALL_STATUS: ${{ steps.full-health.outputs.overall_status }}
+        OSINT_STATUS: ${{ steps.osint-health.outputs.osint_status }}
+        ACADEMY_STATUS: ${{ steps.academy-health.outputs.academy_status }}
+        PLATFORM_STATUS: ${{ steps.platform-health.outputs.platform_status }}
+      run: |
+        echo "❌ Critical production health issues detected!"
+        echo "Overall status: $OVERALL_STATUS"
+        echo ""
+        echo "Component statuses:"
+        echo "- OSINT: $OSINT_STATUS"
+        echo "- Academy: $ACADEMY_STATUS"
+        echo "- Platform: $PLATFORM_STATUS"
+        echo ""
+        echo "Please review the monitoring dashboard and address critical issues."
+        exit 1
+
+    - name: Send Slack Alert on Critical Issues
+      if: steps.full-health.outputs.overall_status == 'critical' && github.ref == 'refs/heads/main'
+      uses: 8398a7/action-slack@v3
+      env:
+        SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        OSINT_STATUS: ${{ steps.osint-health.outputs.osint_status }}
+        ACADEMY_STATUS: ${{ steps.academy-health.outputs.academy_status }}
+        PLATFORM_STATUS: ${{ steps.platform-health.outputs.platform_status }}
+      with:
+        status: failure
+        text: |
+          🚨 **Critical Production Health Alert**
+
+          Overall Status: ❌ CRITICAL
+
+          Components:
+          • OSINT: ${{ env.OSINT_STATUS }}
+          • Academy: ${{ env.ACADEMY_STATUS }}
+          • Platform: ${{ env.PLATFORM_STATUS }}
+
+          <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|View Details>
+      continue-on-error: true

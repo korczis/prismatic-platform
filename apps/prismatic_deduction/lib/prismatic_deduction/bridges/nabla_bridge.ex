@@ -423,7 +423,7 @@ defmodule PrismaticDeduction.Bridges.NablaBridge do
       id: generate_nabla_id(),
       type: type,
       source_a: data.source_id,
-      source_b: data.target_id || data[:conflict_id],
+      source_b: data.target_id || Map.get(data, :conflict_id),
       severity: data.severity,
       confidence_a: 0.8,
       confidence_b: 0.8,

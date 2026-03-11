@@ -63,7 +63,7 @@ defmodule Sparkline.PlatformIntelligence.Builder do
   def build(analysis_result, request_params)
       when is_map(analysis_result) and is_map(request_params) do
     # Normalize platform to string (SECURITY: no atom creation)
-    platform = normalize_platform_id(request_params[:platform]) || "x"
+    platform = normalize_platform_id(Map.get(request_params, :platform)) || "x"
 
     # Get both platform_gates and platform_decision_gates from analysis_result (handles both atom and string keys)
     platform_gates =
@@ -85,24 +85,24 @@ defmodule Sparkline.PlatformIntelligence.Builder do
         # Shape: %{platforms: %{...}, summary: %{...}, metadata: %{...}}
         Map.has_key?(platform_decision_gates, :platforms) &&
             Map.has_key?(platform_decision_gates, :summary) ->
-          {platform_decision_gates[:platforms], platform_decision_gates[:summary], true,
+          {Map.get(platform_decision_gates, :platforms), Map.get(platform_decision_gates, :summary), true,
            "decision_gates"}
 
         # Priority 2: Check for gates/gates_summary shape (alternative naming)
         # Shape: %{gates: %{...}, gates_summary: %{...}}
         Map.has_key?(platform_decision_gates, :gates) &&
             Map.has_key?(platform_decision_gates, :gates_summary) ->
-          {platform_decision_gates[:gates], platform_decision_gates[:gates_summary], true,
+          {Map.get(platform_decision_gates, :gates), Map.get(platform_decision_gates, :gates_summary), true,
            "decision_gates"}
 
         # Priority 3: Check for real gates in platform_gates (backward compatibility)
         # Shape: %{platforms: %{...}, summary: %{...}, metadata: %{...}}
         Map.has_key?(platform_gates, :platforms) && Map.has_key?(platform_gates, :summary) ->
-          {platform_gates[:platforms], platform_gates[:summary], true, "decision_gates"}
+          {Map.get(platform_gates, :platforms), Map.get(platform_gates, :summary), true, "decision_gates"}
 
         # Priority 4: Check for gates/gates_summary in platform_gates
         Map.has_key?(platform_gates, :gates) && Map.has_key?(platform_gates, :gates_summary) ->
-          {platform_gates[:gates], platform_gates[:gates_summary], true, "decision_gates"}
+          {Map.get(platform_gates, :gates), Map.get(platform_gates, :gates_summary), true, "decision_gates"}
 
         # Priority 5: Legacy gates in platform_gates
         # Shape: %{platform_scores: %{...}, cross_posting_strategy: %{...}}
@@ -125,8 +125,8 @@ defmodule Sparkline.PlatformIntelligence.Builder do
     # DELTA FIX: Use real gates best_platform if available, otherwise fall back to legacy
     # Only use real gates best_platform when we have valid gate_summary with actual platform
     optimal_from_gates =
-      if gates_available and is_map(gate_summary) and gate_summary[:best_platform] do
-        normalize_platform_id(gate_summary[:best_platform])
+      if gates_available and is_map(gate_summary) and Map.get(gate_summary, :best_platform) do
+        normalize_platform_id(Map.get(gate_summary, :best_platform))
       else
         normalize_platform_id(get_in(platform_gates, [:primary_platform])) || platform
       end
@@ -160,14 +160,14 @@ defmodule Sparkline.PlatformIntelligence.Builder do
           %{
             # Use optimal_from_gates to ensure consistency
             "best_platform" => optimal_from_gates,
-            "best_platform_probability" => gate_summary[:best_platform_probability],
-            "average_gate_probability" => gate_summary[:average_gate_probability],
-            "viral_potential_detected" => gate_summary[:viral_potential_detected],
+            "best_platform_probability" => Map.get(gate_summary, :best_platform_probability),
+            "average_gate_probability" => Map.get(gate_summary, :average_gate_probability),
+            "viral_potential_detected" => Map.get(gate_summary, :viral_potential_detected),
             # NEW: Expose viral detection threshold for transparency
             # Threshold used in platform_gates.ex line 267
             "viral_detection_threshold" => 0.1,
             "recommended_platforms" =>
-              normalize_recommended_platforms(gate_summary[:recommended_platforms])
+              normalize_recommended_platforms(Map.get(gate_summary, :recommended_platforms))
           }
         else
           # Empty summary when no real gates available
@@ -275,20 +275,20 @@ defmodule Sparkline.PlatformIntelligence.Builder do
   # Uses string-based lookup to avoid atom exhaustion attacks
   defp extract_platform_specific_edits(platform_gates, platform_string)
        when is_binary(platform_string) do
-    edits_map = platform_gates[:platform_specific_edits]
+    edits_map = Map.get(platform_gates, :platform_specific_edits)
 
     if is_map(edits_map) do
       # Try to find the edits using known platform atoms
       # This is safe because we're not creating atoms from user input
       platform_edits =
         case platform_string do
-          "x" -> edits_map[:x]
+          "x" -> Map.get(edits_map, :x)
           # twitter fallback to x
-          "twitter" -> edits_map[:twitter] || edits_map[:x]
-          "linkedin" -> edits_map[:linkedin]
-          "facebook" -> edits_map[:facebook]
-          "instagram" -> edits_map[:instagram]
-          "tiktok" -> edits_map[:tiktok]
+          "twitter" -> edits_map[:twitter] || Map.get(edits_map, :x)
+          "linkedin" -> Map.get(edits_map, :linkedin)
+          "facebook" -> Map.get(edits_map, :facebook)
+          "instagram" -> Map.get(edits_map, :instagram)
+          "tiktok" -> Map.get(edits_map, :tiktok)
           _ -> nil
         end
 
@@ -310,7 +310,7 @@ defmodule Sparkline.PlatformIntelligence.Builder do
     # Cross posting strategy has specific structure we want to preserve
     # Only normalize timing_delays platform keys to strings for JSON safety
     timing_delays =
-      case sanitized[:timing_delays] do
+      case Map.get(sanitized, :timing_delays) do
         delays when is_map(delays) ->
           delays
           |> Enum.map(fn {platform, delay} ->
@@ -327,7 +327,7 @@ defmodule Sparkline.PlatformIntelligence.Builder do
 
     result =
       if Map.has_key?(sanitized, :recommended_order),
-        do: Map.put(result, :recommended_order, sanitized[:recommended_order]),
+        do: Map.put(result, :recommended_order, Map.get(sanitized, :recommended_order)),
         else: result
 
     result =
@@ -350,9 +350,9 @@ defmodule Sparkline.PlatformIntelligence.Builder do
   # Sanitize cross-posting strategy to prevent duplicate platform recommendations
   # Ensures primary != secondary != tertiary by finding next best alternatives from platform_scores
   defp sanitize_cross_posting_strategy(strategy, platform_scores) when is_map(strategy) do
-    primary = strategy[:primary]
-    secondary = strategy[:secondary]
-    tertiary = strategy[:tertiary]
+    primary = Map.get(strategy, :primary)
+    secondary = Map.get(strategy, :secondary)
+    tertiary = Map.get(strategy, :tertiary)
 
     # Get sorted list of platforms by score (descending)
     sorted_platforms =
@@ -399,19 +399,19 @@ defmodule Sparkline.PlatformIntelligence.Builder do
   # Extract platform-specific rules applied (SECURITY: no atom creation)
   defp extract_platform_rules(platform_string, analysis_result) when is_binary(platform_string) do
     # Look for platform-specific analysis or features
-    features_map = analysis_result[:features]
+    features_map = Map.get(analysis_result, :features)
 
     if is_map(features_map) do
       # Use known platform atoms without creating new ones
       platform_features =
         case platform_string do
-          "x" -> features_map[:x]
+          "x" -> Map.get(features_map, :x)
           # twitter fallback to x
-          "twitter" -> features_map[:twitter] || features_map[:x]
-          "linkedin" -> features_map[:linkedin]
-          "facebook" -> features_map[:facebook]
-          "instagram" -> features_map[:instagram]
-          "tiktok" -> features_map[:tiktok]
+          "twitter" -> features_map[:twitter] || Map.get(features_map, :x)
+          "linkedin" -> Map.get(features_map, :linkedin)
+          "facebook" -> Map.get(features_map, :facebook)
+          "instagram" -> Map.get(features_map, :instagram)
+          "tiktok" -> Map.get(features_map, :tiktok)
           _ -> nil
         end
 

@@ -289,7 +289,7 @@ defmodule PrismaticAnalytics.Telemetry do
 
   # Analytics Collector Event Handlers
   def handle_collector_events(_event_name, measurements, metadata, _config) do
-    component = metadata[:component] || :analytics_collector
+    component = Map.get(metadata, :component, :analytics_collector)
 
     # Track events ingested
     if Map.has_key?(measurements, :events_ingested) do
@@ -311,7 +311,7 @@ defmodule PrismaticAnalytics.Telemetry do
   end
 
   def handle_collector_performance(_event_name, measurements, metadata, _config) do
-    component = metadata[:component] || :analytics_collector
+    component = Map.get(metadata, :component, :analytics_collector)
 
     # Track buffer usage
     if Map.has_key?(measurements, :buffer_usage) do
@@ -343,8 +343,8 @@ defmodule PrismaticAnalytics.Telemetry do
 
   # Stream Processor Event Handlers
   def handle_stream_events(_event_name, measurements, metadata, _config) do
-    component = metadata[:component] || :stream_processor
-    strategy = metadata[:strategy] || :unknown
+    component = Map.get(metadata, :component, :stream_processor)
+    strategy = Map.get(metadata, :strategy, :unknown)
 
     if Map.has_key?(measurements, :events_processed) do
       :telemetry.execute(
@@ -356,7 +356,7 @@ defmodule PrismaticAnalytics.Telemetry do
   end
 
   def handle_stream_performance(_event_name, measurements, metadata, _config) do
-    component = metadata[:component] || :stream_processor
+    component = Map.get(metadata, :component, :stream_processor)
 
     # Track throughput
     if Map.has_key?(measurements, :throughput_eps) do
@@ -388,8 +388,8 @@ defmodule PrismaticAnalytics.Telemetry do
 
   # Predictive Engine Event Handlers
   def handle_predictive_prediction(_event_name, measurements, metadata, _config) do
-    component = metadata[:component] || :predictive_engine
-    model_type = metadata[:model_type] || :unknown
+    component = Map.get(metadata, :component, :predictive_engine)
+    model_type = Map.get(metadata, :model_type, :unknown)
 
     if Map.has_key?(measurements, :prediction_count) do
       :telemetry.execute(
@@ -409,7 +409,7 @@ defmodule PrismaticAnalytics.Telemetry do
   end
 
   def handle_predictive_performance(_event_name, measurements, metadata, _config) do
-    component = metadata[:component] || :predictive_engine
+    component = Map.get(metadata, :component, :predictive_engine)
 
     # Track overall model performance
     if Map.has_key?(measurements, :average_accuracy) do
@@ -431,8 +431,8 @@ defmodule PrismaticAnalytics.Telemetry do
   end
 
   def handle_predictive_model(_event_name, measurements, metadata, _config) do
-    component = metadata[:component] || :predictive_engine
-    model = metadata[:model] || :unknown
+    component = Map.get(metadata, :component, :predictive_engine)
+    model = Map.get(metadata, :model, :unknown)
 
     # Track per-model accuracy
     if Map.has_key?(measurements, :accuracy) do
@@ -455,8 +455,8 @@ defmodule PrismaticAnalytics.Telemetry do
 
   # BI Dashboard Event Handlers
   def handle_dashboard_request(_event_name, measurements, metadata, _config) do
-    component = metadata[:component] || :bi_dashboard
-    dashboard_type = metadata[:dashboard_type] || :unknown
+    component = Map.get(metadata, :component, :bi_dashboard)
+    dashboard_type = Map.get(metadata, :dashboard_type, :unknown)
 
     if Map.has_key?(measurements, :request_count) do
       :telemetry.execute(
@@ -476,7 +476,7 @@ defmodule PrismaticAnalytics.Telemetry do
   end
 
   def handle_dashboard_performance(_event_name, measurements, metadata, _config) do
-    component = metadata[:component] || :bi_dashboard
+    component = Map.get(metadata, :component, :bi_dashboard)
 
     # Track cache hit rate
     if Map.has_key?(measurements, :cache_hit_rate) do
@@ -499,9 +499,9 @@ defmodule PrismaticAnalytics.Telemetry do
 
   # Reporting Engine Event Handlers
   def handle_reporting_report(_event_name, measurements, metadata, _config) do
-    component = metadata[:component] || :reporting_engine
-    report_type = metadata[:report_type] || :unknown
-    period = metadata[:period] || :unknown
+    component = Map.get(metadata, :component, :reporting_engine)
+    report_type = Map.get(metadata, :report_type, :unknown)
+    period = Map.get(metadata, :period, :unknown)
 
     if Map.has_key?(measurements, :reports_generated) do
       :telemetry.execute(
@@ -521,8 +521,8 @@ defmodule PrismaticAnalytics.Telemetry do
   end
 
   def handle_reporting_alert(_event_name, measurements, metadata, _config) do
-    component = metadata[:component] || :reporting_engine
-    severity = metadata[:severity] || :unknown
+    component = Map.get(metadata, :component, :reporting_engine)
+    severity = Map.get(metadata, :severity, :unknown)
 
     if Map.has_key?(measurements, :alerts_triggered) do
       :telemetry.execute(

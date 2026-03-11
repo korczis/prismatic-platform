@@ -188,9 +188,9 @@ defmodule PrismaticCore.GitTrees do
 
   defp apply_filters(files, opts) do
     files
-    |> maybe_filter_extension(opts[:extension])
-    |> maybe_filter_extensions(opts[:extensions])
-    |> maybe_filter_pattern(opts[:pattern])
+    |> maybe_filter_extension(Map.get(opts, :extension))
+    |> maybe_filter_extensions(Map.get(opts, :extensions))
+    |> maybe_filter_pattern(Map.get(opts, :pattern))
   end
 
   defp maybe_filter_extension(files, nil), do: files
@@ -257,7 +257,7 @@ defmodule PrismaticCore.GitTrees do
 
   defp fallback_list_files(path, opts) do
     ext = opts[:extension] || "*"
-    exts = opts[:extensions]
+    exts = Map.get(opts, :extensions)
 
     pattern =
       if exts do
@@ -271,7 +271,7 @@ defmodule PrismaticCore.GitTrees do
       |> Path.wildcard()
 
     filtered =
-      case opts[:pattern] do
+      case Map.get(opts, :pattern) do
         nil -> files
         pattern when is_binary(pattern) -> Enum.filter(files, &String.contains?(&1, pattern))
         %Regex{} = regex -> Enum.filter(files, &Regex.match?(regex, &1))

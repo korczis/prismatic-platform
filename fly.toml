@@ -19,7 +19,7 @@ primary_region = 'fra'
 # secondary_regions = ['ams', 'lhr']
 
 [build]
-  dockerfile = 'Dockerfile'
+  dockerfile = 'Dockerfile'  # Canonical production build -- see Dockerfile.blue-green for deprecation notice
   [build.args]
     MIX_ENV = "prod"
     NODE_ENV = "production"

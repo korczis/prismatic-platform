@@ -80,13 +80,13 @@ defmodule Mix.Tasks.Prismatic.Osint.Bootstrap do
     {opts, _, _} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
 
     cond do
-      opts[:help] ->
+      Map.get(opts, :help) ->
         show_help()
 
-      opts[:status] ->
+      Map.get(opts, :status) ->
         show_status()
 
-      opts[:clean] ->
+      Map.get(opts, :clean) ->
         clean_cache()
 
       true ->
@@ -102,13 +102,13 @@ defmodule Mix.Tasks.Prismatic.Osint.Bootstrap do
       opts
       |> maybe_add_category()
       |> maybe_add_tools()
-      |> Keyword.put(:dry_run, opts[:dry_run] || false)
-      |> Keyword.put(:verbose, opts[:verbose] || false)
-      |> Keyword.put(:parallel, opts[:parallel] || false)
+      |> Keyword.put(:dry_run, Map.get(opts, :dry_run, false))
+      |> Keyword.put(:verbose, Map.get(opts, :verbose, false))
+      |> Keyword.put(:parallel, Map.get(opts, :parallel, false))
 
     {:ok, summary} = Engine.bootstrap(engine_opts)
 
-    print_summary(summary, opts[:dry_run] || false)
+    print_summary(summary, Map.get(opts, :dry_run, false))
 
     if summary.manual_required > 0 do
       print_manual_hints()

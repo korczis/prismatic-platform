@@ -152,7 +152,7 @@ defmodule Sparkline.Billing do
       workspace_id: workspace.id,
       subscription_id: subscription && subscription.id,
       event_type: event_type,
-      quantity: metadata[:quantity] || 1,
+      quantity: Map.get(metadata, :quantity, 1),
       unit_cost: calculate_unit_cost(event_type, subscription),
       metadata: metadata,
       timestamp: DateTime.utc_now()
@@ -233,7 +233,7 @@ defmodule Sparkline.Billing do
           # Will be set by record_usage logic
           subscription_id: nil,
           event_type: event_type,
-          quantity: metadata[:quantity] || 1,
+          quantity: Map.get(metadata, :quantity, 1),
           # Will be calculated by record_usage logic
           unit_cost: 0,
           metadata: metadata,
@@ -516,7 +516,7 @@ defmodule Sparkline.Billing do
          {:ok, result} <- provider_module.process_webhook(payload, signature) do
       Logger.info("Webhook processed",
         provider: provider_key,
-        event_type: result[:event_type]
+        event_type: Map.get(result, :event_type)
       )
 
       {:ok, result}

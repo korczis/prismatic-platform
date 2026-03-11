@@ -45,7 +45,7 @@ defmodule Mix.Tasks.Stats do
 
     stats = collect_statistics(opts)
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       output_json(stats)
     else
       output_human(stats, opts)
@@ -61,7 +61,7 @@ defmodule Mix.Tasks.Stats do
     aiad_stats = count_aiad_components()
 
     app_breakdown =
-      if opts[:by_app] do
+      if Map.get(opts, :by_app) do
         apps
         |> Enum.map(fn app ->
           {app, count_app_stats(app)}
@@ -223,7 +223,7 @@ defmodule Mix.Tasks.Stats do
     IO.puts("  Policies:   #{stats.aiad.policies}")
     IO.puts("")
 
-    if opts[:by_app] && map_size(stats.by_app) > 0 do
+    if Map.get(opts, :by_app) && map_size(stats.by_app) > 0 do
       IO.puts("\e[1m📱 BY APPLICATION\e[0m")
       IO.puts("")
 
@@ -241,7 +241,7 @@ defmodule Mix.Tasks.Stats do
       IO.puts("")
     end
 
-    unless opts[:summary] do
+    unless Map.get(opts, :summary) do
       IO.puts("\e[1m📈 RATIOS\e[0m")
       IO.puts("")
 

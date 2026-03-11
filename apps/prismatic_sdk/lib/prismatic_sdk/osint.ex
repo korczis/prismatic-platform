@@ -125,12 +125,12 @@ defmodule PrismaticSDK.OSINT do
           {:ok, investigation_result()} | {:error, term()}
   def investigate(client, target, opts \\ []) do
     params = %{target: target}
-    |> maybe_put(:sources, opts[:sources])
-    |> maybe_put(:max_sources, opts[:max_sources])
-    |> maybe_put(:timeout, opts[:timeout])
-    |> maybe_put(:parallel, opts[:parallel])
-    |> maybe_put(:categories, opts[:categories])
-    |> maybe_put(:min_confidence, opts[:min_confidence])
+    |> maybe_put(:sources, Map.get(opts, :sources))
+    |> maybe_put(:max_sources, Map.get(opts, :max_sources))
+    |> maybe_put(:timeout, Map.get(opts, :timeout))
+    |> maybe_put(:parallel, Map.get(opts, :parallel))
+    |> maybe_put(:categories, Map.get(opts, :categories))
+    |> maybe_put(:min_confidence, Map.get(opts, :min_confidence))
 
     case Client.post(client, "/api/v1/osint/investigate", params) do
       {:ok, response} -> {:ok, parse_investigation_result(response)}
@@ -168,9 +168,9 @@ defmodule PrismaticSDK.OSINT do
   @spec list_investigations(client(), keyword()) :: {:ok, [map()]} | {:error, term()}
   def list_investigations(client, opts \\ []) do
     params = %{}
-    |> maybe_put(:limit, opts[:limit])
-    |> maybe_put(:status, opts[:status])
-    |> maybe_put(:target, opts[:target])
+    |> maybe_put(:limit, Map.get(opts, :limit))
+    |> maybe_put(:status, Map.get(opts, :status))
+    |> maybe_put(:target, Map.get(opts, :target))
 
     case Client.get(client, "/api/v1/osint/investigations", params) do
       {:ok, %{"investigations" => investigations}} -> {:ok, investigations}
@@ -277,8 +277,8 @@ defmodule PrismaticSDK.OSINT do
   @spec list_sources(client(), keyword()) :: {:ok, [map()]} | {:error, term()}
   def list_sources(client, opts \\ []) do
     params = %{}
-    |> maybe_put(:category, opts[:category])
-    |> maybe_put(:active_only, opts[:active_only])
+    |> maybe_put(:category, Map.get(opts, :category))
+    |> maybe_put(:active_only, Map.get(opts, :active_only))
 
     case Client.get(client, "/api/v1/osint/sources", params) do
       {:ok, %{"sources" => sources}} -> {:ok, sources}

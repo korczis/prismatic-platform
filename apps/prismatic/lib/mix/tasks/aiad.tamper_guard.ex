@@ -101,25 +101,25 @@ defmodule Mix.Tasks.Aiad.TamperGuard do
       )
 
     cond do
-      opts[:help] ->
+      Map.get(opts, :help) ->
         print_help()
 
-      opts[:verify] ->
+      Map.get(opts, :verify) ->
         run_verify(opts)
 
-      opts[:generate] ->
+      Map.get(opts, :generate) ->
         run_generate(opts)
 
-      opts[:check] ->
-        run_check(opts[:check], opts)
+      Map.get(opts, :check) ->
+        run_check(Map.get(opts, :check), opts)
 
-      opts[:pre_commit] ->
+      Map.get(opts, :pre_commit) ->
         run_pre_commit(opts)
 
-      opts[:list] ->
+      Map.get(opts, :list) ->
         run_list(opts)
 
-      opts[:evidence] ->
+      Map.get(opts, :evidence) ->
         run_evidence(opts)
 
       true ->
@@ -133,7 +133,7 @@ defmodule Mix.Tasks.Aiad.TamperGuard do
   # ===========================================================================
 
   defp run_verify(opts) do
-    verbose = opts[:verbose] || false
+    verbose = Map.get(opts, :verbose, false)
     output_format = opts[:output] || "text"
 
     IO.puts("")
@@ -161,7 +161,7 @@ defmodule Mix.Tasks.Aiad.TamperGuard do
   end
 
   defp run_generate(opts) do
-    force = opts[:force] || false
+    force = Map.get(opts, :force, false)
 
     IO.puts("")
     IO.puts("========================================")
@@ -193,7 +193,7 @@ defmodule Mix.Tasks.Aiad.TamperGuard do
   end
 
   defp run_check(file_path, opts) do
-    verbose = opts[:verbose] || false
+    verbose = Map.get(opts, :verbose, false)
 
     IO.puts("")
     IO.puts("Checking file: #{file_path}")
@@ -262,7 +262,7 @@ defmodule Mix.Tasks.Aiad.TamperGuard do
   end
 
   defp run_evidence(opts) do
-    verbose = opts[:verbose] || false
+    verbose = Map.get(opts, :verbose, false)
 
     IO.puts("")
     IO.puts("========================================")

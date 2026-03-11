@@ -314,12 +314,12 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegration do
   def pre_commit_check(commit_context) do
     context = %{
       operation: :commit,
-      agent_id: commit_context[:author],
+      agent_id: Map.get(commit_context, :author),
       affected_files: commit_context[:files] || [],
-      test_coverage: commit_context[:test_coverage],
-      compilation_warnings: commit_context[:warnings] || 0,
-      credo_issues: commit_context[:credo_issues] || 0,
-      dialyzer_warnings: commit_context[:dialyzer_warnings] || 0
+      test_coverage: Map.get(commit_context, :test_coverage),
+      compilation_warnings: Map.get(commit_context, :warnings, 0),
+      credo_issues: Map.get(commit_context, :credo_issues, 0),
+      dialyzer_warnings: Map.get(commit_context, :dialyzer_warnings, 0)
     }
 
     case check_gate(:commit, context) do
@@ -382,9 +382,9 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegration do
 
     context = %{
       operation: operation,
-      agent_id: pipeline_context[:triggered_by],
+      agent_id: Map.get(pipeline_context, :triggered_by),
       affected_files: pipeline_context[:changed_files] || [],
-      test_coverage: pipeline_context[:coverage],
+      test_coverage: Map.get(pipeline_context, :coverage),
       compilation_warnings: 0,
       credo_issues: 0,
       dialyzer_warnings: 0
@@ -457,12 +457,12 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegration do
   def merge_gate_check(mr_context) do
     context = %{
       operation: :merge,
-      agent_id: mr_context[:author],
+      agent_id: Map.get(mr_context, :author),
       affected_files: mr_context[:changed_files] || [],
-      test_coverage: mr_context[:coverage],
-      compilation_warnings: mr_context[:warnings] || 0,
-      credo_issues: mr_context[:credo_issues] || 0,
-      dialyzer_warnings: mr_context[:dialyzer_warnings] || 0
+      test_coverage: Map.get(mr_context, :coverage),
+      compilation_warnings: Map.get(mr_context, :warnings, 0),
+      credo_issues: Map.get(mr_context, :credo_issues, 0),
+      dialyzer_warnings: Map.get(mr_context, :dialyzer_warnings, 0)
     }
 
     # Additional checks for merges
@@ -539,7 +539,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegration do
     significant_operations = [:deploy, :merge, :major_refactor]
 
     cond do
-      operation in significant_operations and not context[:approval_obtained] ->
+      operation in significant_operations and not Map.get(context, :approval_obtained) ->
         {:pass_with_conditions,
          [
            "L2 WARNING state requires additional approval for #{operation}",
@@ -611,7 +611,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegration do
   # ============================================================================
 
   defp check_review_status(mr_context) do
-    if mr_context[:approved] do
+    if Map.get(mr_context, :approved) do
       :ok
     else
       {:fail, "MR requires approval"}
@@ -619,7 +619,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegration do
   end
 
   defp check_ci_status(mr_context) do
-    if mr_context[:ci_passed] do
+    if Map.get(mr_context, :ci_passed) do
       :ok
     else
       {:fail, "CI pipeline not passed"}
@@ -627,7 +627,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegration do
   end
 
   defp check_conflict_status(mr_context) do
-    if mr_context[:has_conflicts] do
+    if Map.get(mr_context, :has_conflicts) do
       {:fail, "Merge conflicts exist"}
     else
       :ok

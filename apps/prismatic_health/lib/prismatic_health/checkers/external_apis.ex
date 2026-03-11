@@ -339,7 +339,7 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
     }
 
     # Add authentication if configured
-    case endpoint[:auth] do
+    case Map.get(endpoint, :auth) do
       nil -> request_config
       auth -> add_authentication(request_config, auth)
     end
@@ -352,13 +352,13 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
     }
 
     # Add custom headers from endpoint config
-    custom_headers = endpoint[:headers] || %{}
+    custom_headers = Map.get(endpoint, :headers, %{})
 
     Map.merge(base_headers, custom_headers)
   end
 
   defp add_authentication(request_config, auth) do
-    case auth[:type] do
+    case Map.get(auth, :type) do
       :bearer ->
         headers = Map.put(request_config.headers, "Authorization", "Bearer #{auth[:token]}")
         Map.put(request_config, :headers, headers)
@@ -372,7 +372,7 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
 
       :api_key ->
         api_key_header = auth[:api_key_header] || "X-API-Key"
-        headers = Map.put(request_config.headers, api_key_header, auth[:api_key])
+        headers = Map.put(request_config.headers, api_key_header, Map.get(auth, :api_key))
         Map.put(request_config, :headers, headers)
 
       _ ->
@@ -483,7 +483,7 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
     validations = []
 
     # Validate HTTP status code
-    expected_status = endpoint[:expected_status] || 200
+    expected_status = Map.get(endpoint, :expected_status, 200)
     status_valid = response.status_code == expected_status
 
     validations = [
@@ -492,7 +492,7 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
     ]
 
     # Validate response body content if specified
-    validations = case endpoint[:expected_body_contains] do
+    validations = case Map.get(endpoint, :expected_body_contains) do
       nil ->
         validations
 
@@ -603,7 +603,7 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
     # Check for slow endpoints
     slow_endpoints = endpoint_results
     |> Enum.filter(fn {_name, result} ->
-      case result[:response_time_ms] do
+      case Map.get(result, :response_time_ms) do
         ms when is_number(ms) -> ms > @default_warning_response_time_ms
         _ -> false
       end
@@ -619,7 +619,7 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
     # Check for SSL certificate issues
     ssl_issues = endpoint_results
     |> Enum.filter(fn {_name, result} ->
-      case result[:ssl_info] do
+      case Map.get(result, :ssl_info) do
         %{valid: false} -> true
         %{expires_in_days: days} when days < 30 -> true
         _ -> false

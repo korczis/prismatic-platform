@@ -78,7 +78,7 @@ defmodule Mix.Tasks.SpecCoverage do
         ]
       )
 
-    if options[:help] do
+    if Map.get(options, :help) do
       show_help()
       System.stop(0)
     end

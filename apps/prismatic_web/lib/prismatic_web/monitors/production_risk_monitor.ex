@@ -133,7 +133,7 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
     updated_incidents = limit_incidents_history([incident | state.phantom_vet_incidents], hours: 1)
 
     # Check if threshold is exceeded
-    if length(updated_incidents) >= @risk_thresholds.phantom_vet_incidents do
+    state = if length(updated_incidents) >= @risk_thresholds.phantom_vet_incidents do
       maybe_send_alert(
         :phantom_vet_threshold_exceeded,
         %{
@@ -142,6 +142,8 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
         },
         state
       )
+    else
+      state
     end
 
     new_state = %{state | phantom_vet_incidents: updated_incidents}
@@ -160,7 +162,7 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
     }
 
     # Alert on status changes
-    if previous_status != status and previous_status != :unknown do
+    state = if previous_status != status and previous_status != :unknown do
       maybe_send_alert(
         :cr_service_status_change,
         %{
@@ -170,10 +172,12 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
         },
         state
       )
+    else
+      state
     end
 
     # Check for prolonged downtime
-    if status in [:unavailable, :degraded] do
+    state = if status in [:unavailable, :degraded] do
       downtime = calculate_downtime(state.cr_service_status, timestamp)
 
       if downtime > @risk_thresholds.cr_service_downtime do
@@ -185,7 +189,11 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
           },
           state
         )
+      else
+        state
       end
+    else
+      state
     end
 
     new_state = %{state | cr_service_status: updated_status}
@@ -216,7 +224,7 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
       end
 
     # Alert on consecutive failures
-    if failure_streak >= @risk_thresholds.test_failures do
+    state = if failure_streak >= @risk_thresholds.test_failures do
       maybe_send_alert(
         :test_suite_instability,
         %{
@@ -225,6 +233,8 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
         },
         state
       )
+    else
+      state
     end
 
     updated_metrics = %{
@@ -249,7 +259,7 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
     # Keep last 100 coverage reports
 
     # Check for significant coverage drop
-    if not Enum.empty?(state.coverage_history) do
+    state = if not Enum.empty?(state.coverage_history) do
       previous_coverage = hd(state.coverage_history).coverage_percent
       drop = previous_coverage - coverage_percent
 
@@ -263,7 +273,11 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
           },
           state
         )
+      else
+        state
       end
+    else
+      state
     end
 
     new_state = %{state | coverage_history: updated_history}
@@ -388,12 +402,39 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
   defp get_alert_severity(_), do: :low
 
   defp maybe_send_external_alert(alert) do
-    # Placeholder for external alerting integration
-    # Could integrate with Slack, PagerDuty, email, etc.
     if alert.severity in [:critical, :high] do
-      Logger.info("Would send external alert for: #{alert.type}")
+      severity = map_to_alerting_severity(alert.severity)
+      title = "Production Alert: #{alert.type}"
+      opts = [
+        details: alert.data,
+        component: to_string(alert.type)
+      ]
+
+      case Process.whereis(Prismatic.Production.Alerting) do
+        nil ->
+          Logger.warning("[ProductionRiskMonitor] Alerting service not available, alert suppressed: #{alert.type}")
+
+        _pid ->
+          try do
+            case Prismatic.Production.Alerting.send_alert(severity, title, opts) do
+              :ok ->
+                Logger.info("[ProductionRiskMonitor] External alert dispatched: #{alert.type}")
+
+              {:error, reason} ->
+                Logger.error("[ProductionRiskMonitor] External alert failed: #{inspect(reason)}")
+            end
+          catch
+            :exit, {:timeout, _} ->
+              Logger.error("[ProductionRiskMonitor] Alert delivery timed out: #{alert.type}")
+          end
+      end
     end
   end
+
+  defp map_to_alerting_severity(:critical), do: :critical
+  defp map_to_alerting_severity(:high), do: :critical
+  defp map_to_alerting_severity(:medium), do: :warning
+  defp map_to_alerting_severity(:low), do: :info
 
   defp build_risk_dashboard(state) do
     %{

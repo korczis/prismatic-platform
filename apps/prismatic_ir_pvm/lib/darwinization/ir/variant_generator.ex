@@ -144,7 +144,7 @@ defmodule Darwinization.IR.VariantGenerator do
     random_state = initialize_random_state(Map.get(opts, :seed))
 
     # Generate requested number of variants
-    {variants, _final_state} = Enum.reduce(1..opts[:count], {[], random_state}, fn i, {acc, state} ->
+    {variants, _final_state} = Enum.reduce(1..Map.get(opts, :count), {[], random_state}, fn i, {acc, state} ->
       {variant_result, new_state} = generate_single_variant(ir_case, opts, state, i)
 
       case variant_result do

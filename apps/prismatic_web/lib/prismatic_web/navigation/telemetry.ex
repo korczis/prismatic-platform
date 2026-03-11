@@ -63,11 +63,11 @@ defmodule PrismaticWeb.Navigation.Telemetry do
       destination_route: destination_route,
       user_id: get_user_id(user),
       timestamp: DateTime.utc_now(),
-      session_id: metadata[:session_id],
-      source: metadata[:source],
-      section: metadata[:section],
-      user_agent: metadata[:user_agent],
-      ip_address: metadata[:ip_address]
+      session_id: Map.get(metadata, :session_id),
+      source: Map.get(metadata, :source),
+      section: Map.get(metadata, :section),
+      user_agent: Map.get(metadata, :user_agent),
+      ip_address: Map.get(metadata, :ip_address)
     }
 
     emit_telemetry([:prismatic_web, :navigation, :click], event_data, metadata)
@@ -97,11 +97,11 @@ defmodule PrismaticWeb.Navigation.Telemetry do
       current_route: current_route,
       user_id: get_user_id(user),
       timestamp: DateTime.utc_now(),
-      session_id: metadata[:session_id],
-      referrer: metadata[:referrer],
-      navigation_method: metadata[:navigation_method],
-      load_time_ms: metadata[:load_time_ms],
-      user_agent: metadata[:user_agent]
+      session_id: Map.get(metadata, :session_id),
+      referrer: Map.get(metadata, :referrer),
+      navigation_method: Map.get(metadata, :navigation_method),
+      load_time_ms: Map.get(metadata, :load_time_ms),
+      user_agent: Map.get(metadata, :user_agent)
     }
 
     emit_telemetry([:prismatic_web, :navigation, :page_view], event_data, metadata)
@@ -131,9 +131,9 @@ defmodule PrismaticWeb.Navigation.Telemetry do
       is_open: is_open,
       user_id: get_user_id(user),
       timestamp: DateTime.utc_now(),
-      session_id: metadata[:session_id],
-      interaction_method: metadata[:interaction_method],
-      viewport_size: metadata[:viewport_size]
+      session_id: Map.get(metadata, :session_id),
+      interaction_method: Map.get(metadata, :interaction_method),
+      viewport_size: Map.get(metadata, :viewport_size)
     }
 
     emit_telemetry([:prismatic_web, :navigation, :dropdown_toggle], event_data, metadata)
@@ -162,15 +162,15 @@ defmodule PrismaticWeb.Navigation.Telemetry do
     event_data = %{
       route: route,
       timestamp: DateTime.utc_now(),
-      route_load_time: performance_data[:route_load_time],
-      dom_ready_time: performance_data[:dom_ready_time],
-      navigation_type: performance_data[:navigation_type],
-      connection_type: performance_data[:connection_type]
+      route_load_time: Map.get(performance_data, :route_load_time),
+      dom_ready_time: Map.get(performance_data, :dom_ready_time),
+      navigation_type: Map.get(performance_data, :navigation_type),
+      connection_type: Map.get(performance_data, :connection_type)
     }
 
     emit_telemetry([:prismatic_web, :navigation, :performance], event_data, performance_data)
 
-    if performance_data[:route_load_time] && performance_data[:route_load_time] > 250 do
+    if Map.get(performance_data, :route_load_time) && Map.get(performance_data, :route_load_time) > 250 do
       Logger.warning(
         "[NavigationTelemetry] Slow navigation detected: #{route} (#{performance_data[:route_load_time]}ms)"
       )
@@ -199,10 +199,10 @@ defmodule PrismaticWeb.Navigation.Telemetry do
     event_data = %{
       route: route,
       timestamp: DateTime.utc_now(),
-      error_type: error_data[:error_type],
-      error_message: error_data[:error_message],
-      referrer: error_data[:referrer],
-      user_action: error_data[:user_action]
+      error_type: Map.get(error_data, :error_type),
+      error_message: Map.get(error_data, :error_message),
+      referrer: Map.get(error_data, :referrer),
+      user_action: Map.get(error_data, :user_action)
     }
 
     emit_telemetry([:prismatic_web, :navigation, :error], event_data, error_data)
@@ -402,7 +402,7 @@ defmodule PrismaticWeb.Navigation.Telemetry do
   end
 
   defp handle_performance_event(measurements, _metadata) do
-    load_time = measurements[:route_load_time]
+    load_time = Map.get(measurements, :route_load_time)
 
     if load_time && load_time > 500 do
       # Alert on very slow navigation

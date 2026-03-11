@@ -232,7 +232,7 @@ defmodule PrismaticEvil.DarkEpistemic.EpistemicClosure do
 
   defp detect_closure_type(:filter_bubble, content, depth) do
     text = extract_text(content)
-    metadata = content[:metadata] || %{}
+    metadata = Map.get(content, :metadata, %{})
 
     patterns = []
 

@@ -56,7 +56,7 @@ defmodule Mix.Tasks.Security.IpLeakageScan do
   def run(args) do
     {opts, _remaining_args} = OptionParser.parse!(args, switches: @switches, aliases: @aliases)
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       print_help()
       System.halt(0)
     end
@@ -67,14 +67,14 @@ defmodule Mix.Tasks.Security.IpLeakageScan do
     repo_path = File.cwd!()
 
     scan_opts = [
-      staged_only: opts[:staged_only] || false,
-      include_low_severity: opts[:include_low] || false,
-      confidence_threshold: opts[:confidence_threshold] || 0.7
+      staged_only: Map.get(opts, :staged_only, false),
+      include_low_severity: Map.get(opts, :include_low, false),
+      confidence_threshold: Map.get(opts, :confidence_threshold, 0.7)
     ]
 
     case IPLeakageScanner.scan_repository(repo_path, scan_opts) do
       {:ok, result} ->
-        if opts[:json] do
+        if Map.get(opts, :json) do
           output_json(result)
         else
           output_human_readable(result)

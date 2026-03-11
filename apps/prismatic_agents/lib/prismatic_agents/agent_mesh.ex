@@ -734,7 +734,7 @@ defmodule PrismaticAgents.AgentMesh do
   defp validate_and_build_message(opts) do
     with {:ok, from_agent} <- validate_required_opt(:from_agent, opts),
          {:ok, to_agent} <- validate_required_opt(:to_agent, opts),
-         {:ok, message_type} <- validate_message_type(opts[:message_type]),
+         {:ok, message_type} <- validate_message_type(Map.get(opts, :message_type)),
          {:ok, payload} <- validate_required_opt(:payload, opts) do
 
       message = %{
@@ -744,8 +744,8 @@ defmodule PrismaticAgents.AgentMesh do
         message_type: message_type,
         payload: payload,
         timestamp: DateTime.utc_now(),
-        formation_id: opts[:formation_id],
-        ttl: opts[:ttl] || 300,
+        formation_id: Map.get(opts, :formation_id),
+        ttl: Map.get(opts, :ttl, 300),
         route_history: []
       }
 
@@ -768,7 +768,7 @@ defmodule PrismaticAgents.AgentMesh do
   defp validate_message_type(type), do: {:error, {:invalid_message_type, type}}
 
   defp determine_formation(opts) do
-    case opts[:formation_id] do
+    case Map.get(opts, :formation_id) do
       nil ->
         # Try to determine from agent registry
         {:error, :formation_id_required}

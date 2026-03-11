@@ -216,8 +216,8 @@ defmodule PrismaticTelemetry.Application do
   @spec dispatch_performance_metrics() :: :ok
   def dispatch_performance_metrics do
     memory = :erlang.memory()
-    total_memory = memory[:total]
-    system_memory = memory[:system]
+    total_memory = Map.get(memory, :total)
+    system_memory = Map.get(memory, :system)
 
     # Calculate CPU usage approximation from run queue
     run_queue = :erlang.statistics(:run_queue)

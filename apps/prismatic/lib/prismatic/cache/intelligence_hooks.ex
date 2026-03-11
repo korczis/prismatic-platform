@@ -362,8 +362,8 @@ defmodule Prismatic.Cache.IntelligenceHooks do
 
   @doc false
   def handle_event(event, measurements, metadata, config) do
-    cache_type = config[:cache_type]
-    hit = config[:hit]
+    cache_type = Map.get(config, :cache_type)
+    hit = Map.get(config, :hit)
 
     # Extract cache key from metadata
     key = extract_key(cache_type, metadata)

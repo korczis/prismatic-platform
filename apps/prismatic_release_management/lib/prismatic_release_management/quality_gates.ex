@@ -889,7 +889,7 @@ defmodule PrismaticReleaseManagement.QualityGates do
   defp check_memory_usage do
     # Check current memory usage
     memory_info = :erlang.memory()
-    total_memory = memory_info[:total]
+    total_memory = Map.get(memory_info, :total)
 
     # Score based on memory usage (under 100MB = 1.0, linear degradation)
     score = max(0.0, 1.0 - (total_memory - 100_000_000) / 400_000_000)

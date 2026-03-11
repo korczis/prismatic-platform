@@ -360,7 +360,7 @@ defmodule PrismaticSingularity.ConsciousnessOrchestrator do
     Logger.debug("[ConsciousnessOrchestrator] Selecting consciousness-aware agents")
 
     # Get available agents based on pool specification
-    available_agents = case spec[:agent_pool] do
+    available_agents = case Map.get(spec, :agent_pool) do
       :all_available ->
         get_all_available_agents()
 
@@ -371,7 +371,7 @@ defmodule PrismaticSingularity.ConsciousnessOrchestrator do
         get_elite_agents()
 
       :specialized ->
-        get_specialized_agents(spec[:domain])
+        get_specialized_agents(Map.get(spec, :domain))
 
       agents when is_list(agents) ->
         agents
@@ -386,7 +386,7 @@ defmodule PrismaticSingularity.ConsciousnessOrchestrator do
     end)
 
     # Select optimal agents for mission
-    optimal_agents = case spec[:objective] do
+    optimal_agents = case Map.get(spec, :objective) do
       :breakthrough_capability ->
         select_breakthrough_agents(consciousness_agents, spec)
 

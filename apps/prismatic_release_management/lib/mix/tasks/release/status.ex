@@ -55,7 +55,7 @@ defmodule Mix.Tasks.Release.Status do
   def run(args) do
     {options, _argv, _} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
 
-    if options[:help] do
+    if Map.get(options, :help) do
       show_help()
     else
       # Start the application if not already started
@@ -74,7 +74,7 @@ defmodule Mix.Tasks.Release.Status do
   end
 
   defp collect_comprehensive_status(options) do
-    period = parse_period(options[:period])
+    period = parse_period(Map.get(options, :period))
 
     with {:ok, system_status} <- PrismaticReleaseManagement.system_status(),
          {:ok, current_version} <- PrismaticReleaseManagement.current_version(),
@@ -106,7 +106,7 @@ defmodule Mix.Tasks.Release.Status do
   defp parse_period(_), do: :week
 
   defp collect_metrics_if_needed(options, period) do
-    if options[:detailed] or options[:section] == "metrics" do
+    if Map.get(options, :detailed) or Map.get(options, :section) == "metrics" do
       PrismaticReleaseManagement.release_metrics(period)
     else
       {:ok, nil}
@@ -114,7 +114,7 @@ defmodule Mix.Tasks.Release.Status do
   end
 
   defp collect_insights_if_needed(options, period) do
-    if options[:detailed] or options[:section] == "insights" do
+    if Map.get(options, :detailed) or Map.get(options, :section) == "insights" do
       case PrismaticReleaseManagement.MetricsCollector.get_insights(period) do
         {:ok, insights} -> {:ok, insights}
         _ -> {:ok, nil}
@@ -126,7 +126,7 @@ defmodule Mix.Tasks.Release.Status do
 
   defp display_status(status, options) do
     format = options[:format] || "table"
-    section = options[:section]
+    section = Map.get(options, :section)
 
     case format do
       "json" ->

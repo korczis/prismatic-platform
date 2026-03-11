@@ -306,7 +306,7 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
     :telemetry.execute(
       [:prismatic_quality, :performance, :system_metrics],
       %{
-        total_memory: memory[:total],
+        total_memory: Map.get(memory, :total),
         process_count: process_count,
         scheduler_utilization: scheduler_usage
       },
@@ -462,7 +462,7 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
 
   defp update_running_statistics(event, measurements, metadata) do
     # Update running averages and percentiles
-    stat_key = {event, metadata[:component] || :unknown}
+    stat_key = {event, Map.get(metadata, :component, :unknown)}
     timestamp = System.system_time(:millisecond)
 
     case :ets.lookup(:performance_metrics, {:stats, stat_key}) do
@@ -472,16 +472,16 @@ defmodule PrismaticQualityIntelligence.PerformanceTelemetry do
           {:stats, stat_key},
           %{
             count: 1,
-            sum: measurements.duration || measurements[:duration] || 0,
-            min: measurements.duration || measurements[:duration] || 0,
-            max: measurements.duration || measurements[:duration] || 0,
+            sum: measurements.duration || Map.get(measurements, :duration, 0),
+            min: measurements.duration || Map.get(measurements, :duration, 0),
+            max: measurements.duration || Map.get(measurements, :duration, 0),
             last_updated: timestamp
           }
         })
 
       [{_, stats}] ->
         # Update existing statistics
-        duration = measurements.duration || measurements[:duration] || 0
+        duration = measurements.duration || Map.get(measurements, :duration, 0)
 
         updated_stats = %{
           count: stats.count + 1,

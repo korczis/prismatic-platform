@@ -377,10 +377,10 @@ defmodule PrismaticApi.Monitoring.DashboardData do
 
     %{
       memory: %{
-        total_mb: (memory[:total] / 1_048_576) |> Float.round(2),
-        processes_mb: (memory[:processes] / 1_048_576) |> Float.round(2),
-        ets_mb: (memory[:ets] / 1_048_576) |> Float.round(2),
-        binary_mb: (memory[:binary] / 1_048_576) |> Float.round(2)
+        total_mb: (Map.get(memory, :total) / 1_048_576) |> Float.round(2),
+        processes_mb: (Map.get(memory, :processes) / 1_048_576) |> Float.round(2),
+        ets_mb: (Map.get(memory, :ets) / 1_048_576) |> Float.round(2),
+        binary_mb: (Map.get(memory, :binary) / 1_048_576) |> Float.round(2)
       },
       processes: %{
         count: :erlang.system_info(:process_count),

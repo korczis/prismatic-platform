@@ -23,7 +23,7 @@ defmodule SparklineWeb.Plugs.QuotaEnforcer do
   require Logger
 
   def init(opts) do
-    unless opts[:event_type] do
+    unless Map.get(opts, :event_type) do
       raise ArgumentError, "QuotaEnforcer requires :event_type option"
     end
 
@@ -32,10 +32,10 @@ defmodule SparklineWeb.Plugs.QuotaEnforcer do
 
   def call(conn, opts) do
     # Skip if condition is met
-    if opts[:skip_if] && opts[:skip_if].(conn) do
+    if Map.get(opts, :skip_if) && Map.get(opts, :skip_if).(conn) do
       conn
     else
-      enforce_quota(conn, opts[:event_type])
+      enforce_quota(conn, Map.get(opts, :event_type))
     end
   end
 

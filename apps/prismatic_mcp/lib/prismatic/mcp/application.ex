@@ -117,7 +117,7 @@ defmodule Prismatic.MCP.Application do
           {Prismatic.MCP.Claude46Capabilities, []},
 
           # Semantic Router - ML-based agent selection with hybrid 4-factor scoring
-          {Prismatic.MCP.SemanticRouter, []},
+          {Prismatic.MCP.SemanticRouter, %{strategy: :hybrid}},
 
           # === Background Services (Sync/Coop Enhancement) ===
 

@@ -176,7 +176,7 @@ defmodule PrismaticPerimeterWeb.AttackSurface.RealScanner do
         certificates: get_in(collected, [:certs, :certificates]) || [],
         cloud_resources: get_in(collected, [:cloud, :resources]) || []
       },
-      services: collected[:services] || %{},
+      services: Map.get(collected, :services, %{}),
       vulnerabilities: collect_vulnerabilities(collected),
       risk_indicators: collect_risk_indicators(collected),
       metadata: Map.put(surface.metadata, :sources_queried, [
@@ -353,10 +353,10 @@ defmodule PrismaticPerimeterWeb.AttackSurface.RealScanner do
     vulnerabilities = []
 
     # Check for common DNS misconfigurations
-    dns_vulns = check_dns_vulnerabilities(collected_data[:domains])
+    dns_vulns = check_dns_vulnerabilities(Map.get(collected_data, :domains))
 
     # Check for certificate issues
-    cert_vulns = check_certificate_vulnerabilities(collected_data[:certs])
+    cert_vulns = check_certificate_vulnerabilities(Map.get(collected_data, :certs))
 
     vulnerabilities ++ dns_vulns ++ cert_vulns
   end
@@ -366,10 +366,10 @@ defmodule PrismaticPerimeterWeb.AttackSurface.RealScanner do
     indicators = []
 
     # DNS security indicators
-    dns_indicators = check_dns_security_indicators(collected_data[:domains])
+    dns_indicators = check_dns_security_indicators(Map.get(collected_data, :domains))
 
     # Service exposure indicators
-    service_indicators = check_service_exposure_indicators(collected_data[:services])
+    service_indicators = check_service_exposure_indicators(Map.get(collected_data, :services))
 
     indicators ++ dns_indicators ++ service_indicators
   end
@@ -594,7 +594,7 @@ defmodule PrismaticPerimeterWeb.AttackSurface.RealScanner do
   @spec check_dns_security_indicators(map() | nil) :: list(map())
   defp check_dns_security_indicators(nil), do: []
   defp check_dns_security_indicators(domain_data) do
-    dns_records = domain_data[:dns_records] || %{}
+    dns_records = Map.get(domain_data, :dns_records, %{})
     txt_records = dns_records[:txt] || []
 
     []

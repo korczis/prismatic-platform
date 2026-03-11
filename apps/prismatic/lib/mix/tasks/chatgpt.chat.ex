@@ -66,10 +66,10 @@ defmodule Mix.Tasks.Chatgpt.Chat do
     prompt = Enum.join(remaining, " ")
 
     cond do
-      opts[:interactive] ->
+      Map.get(opts, :interactive) ->
         run_interactive(opts)
 
-      opts[:estimate] && prompt != "" ->
+      Map.get(opts, :estimate) && prompt != "" ->
         estimate_cost(prompt, opts)
 
       prompt != "" ->
@@ -88,7 +88,7 @@ defmodule Mix.Tasks.Chatgpt.Chat do
     IO.puts("\n#{IO.ANSI.cyan()}🤖 ChatGPT#{IO.ANSI.reset()}")
     IO.puts("#{IO.ANSI.faint()}Model: #{opts[:model] || "gpt-4o"}#{IO.ANSI.reset()}\n")
 
-    if opts[:stream] do
+    if Map.get(opts, :stream) do
       run_streaming(prompt, chat_opts, opts)
     else
       run_normal(prompt, chat_opts, opts)
@@ -102,7 +102,7 @@ defmodule Mix.Tasks.Chatgpt.Chat do
       {:ok, result} ->
         IO.puts(result.response)
 
-        if opts[:verbose] do
+        if Map.get(opts, :verbose) do
           print_metadata(result)
         end
 
@@ -122,7 +122,7 @@ defmodule Mix.Tasks.Chatgpt.Chat do
       {:ok, _text, usage} ->
         IO.puts("\n")
 
-        if opts[:verbose] do
+        if Map.get(opts, :verbose) do
           IO.puts("\n#{IO.ANSI.faint()}Tokens: #{usage.total_tokens}#{IO.ANSI.reset()}")
         end
 
@@ -188,7 +188,7 @@ defmodule Mix.Tasks.Chatgpt.Chat do
   defp estimate_cost(prompt, opts) do
     # Rough token estimation: ~4 chars per token
     estimated_input_tokens = div(String.length(prompt), 4)
-    estimated_output_tokens = opts[:max_tokens] || 4096
+    estimated_output_tokens = Map.get(opts, :max_tokens, 4096)
 
     model = opts[:model] || "gpt-4o"
 

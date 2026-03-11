@@ -84,13 +84,13 @@ defmodule Mix.Tasks.Ollama.Chat do
     prompt = Enum.join(remaining, " ")
 
     cond do
-      opts[:health] ->
+      Map.get(opts, :health) ->
         check_health()
 
-      opts[:list_models] ->
+      Map.get(opts, :list_models) ->
         list_models()
 
-      opts[:interactive] ->
+      Map.get(opts, :interactive) ->
         run_interactive(opts)
 
       prompt != "" ->
@@ -147,7 +147,7 @@ defmodule Mix.Tasks.Ollama.Chat do
     IO.puts("\n#{IO.ANSI.cyan()}🦙 Ollama#{IO.ANSI.reset()}")
     IO.puts("#{IO.ANSI.faint()}Model: #{model}#{IO.ANSI.reset()}\n")
 
-    if opts[:stream] do
+    if Map.get(opts, :stream) do
       run_streaming(prompt, opts)
     else
       run_normal(prompt, opts)
@@ -167,7 +167,7 @@ defmodule Mix.Tasks.Ollama.Chat do
         content = extract_content(response_body)
         IO.puts(content)
 
-        if opts[:verbose] do
+        if Map.get(opts, :verbose) do
           print_metadata(response_body, model, latency_ms)
         end
 
@@ -233,7 +233,7 @@ defmodule Mix.Tasks.Ollama.Chat do
 
     IO.puts("#{IO.ANSI.faint()}Model: #{model}#{IO.ANSI.reset()}\n")
 
-    system_prompt = opts[:system]
+    system_prompt = Map.get(opts, :system)
     initial_messages = if system_prompt, do: [%{role: "system", content: system_prompt}], else: []
 
     interactive_loop(initial_messages, opts)
@@ -248,7 +248,7 @@ defmodule Mix.Tasks.Ollama.Chat do
 
       "clear" ->
         IO.puts("#{IO.ANSI.yellow()}Conversation cleared.#{IO.ANSI.reset()}\n")
-        system_prompt = opts[:system]
+        system_prompt = Map.get(opts, :system)
 
         initial_messages =
           if system_prompt, do: [%{role: "system", content: system_prompt}], else: []
@@ -327,7 +327,7 @@ defmodule Mix.Tasks.Ollama.Chat do
   end
 
   defp prepare_messages(prompt, opts) do
-    system_prompt = opts[:system]
+    system_prompt = Map.get(opts, :system)
 
     if system_prompt do
       [
@@ -340,7 +340,7 @@ defmodule Mix.Tasks.Ollama.Chat do
   end
 
   defp prepare_prompt_text(prompt, opts) do
-    system_prompt = opts[:system]
+    system_prompt = Map.get(opts, :system)
 
     if system_prompt do
       "#{system_prompt}\n\nUser: #{prompt}\n\nAssistant:"

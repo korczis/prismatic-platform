@@ -334,10 +334,10 @@ defmodule PrismaticLiveIntelligence.LiveOrchestrator do
 
   defp cleanup_session(session) do
     # Cancel timeout
-    if session[:timeout_ref], do: Process.cancel_timer(session.timeout_ref)
+    if Map.get(session, :timeout_ref), do: Process.cancel_timer(session.timeout_ref)
 
     # Stop stream monitoring
-    Enum.each(session[:stream_refs] || %{}, fn {_type, %{pid: pid, ref: ref}} ->
+    Enum.each(Map.get(session, :stream_refs, %{}), fn {_type, %{pid: pid, ref: ref}} ->
       Process.demonitor(ref)
       if Process.alive?(pid) do
         PrismaticLiveIntelligence.IntelligenceStream.stop_monitoring(pid)

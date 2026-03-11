@@ -294,7 +294,7 @@ defmodule PrismaticEvil.DarkEpistemic.KnowledgeSuppression do
   end
 
   defp detect_suppression_type(:shadow_banning, content, depth) do
-    metadata = content[:metadata] || %{}
+    metadata = Map.get(content, :metadata, %{})
 
     if has_shadow_ban_indicators?(metadata) do
       [
@@ -320,7 +320,7 @@ defmodule PrismaticEvil.DarkEpistemic.KnowledgeSuppression do
 
   defp detect_suppression_type(:deplatforming, content, depth) do
     text = extract_text(content)
-    metadata = content[:metadata] || %{}
+    metadata = Map.get(content, :metadata, %{})
 
     if has_deplatforming_indicators?(text, metadata) do
       [
@@ -346,7 +346,7 @@ defmodule PrismaticEvil.DarkEpistemic.KnowledgeSuppression do
 
   defp detect_suppression_type(:information_flooding, content, depth) do
     text = extract_text(content)
-    metadata = content[:metadata] || %{}
+    metadata = Map.get(content, :metadata, %{})
 
     patterns = []
 

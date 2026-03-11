@@ -157,12 +157,12 @@ defmodule Sparkline.Billing.SubscriptionRepository do
           id: Ecto.UUID.generate(),
           workspace_id: event.workspace_id,
           event_type: event.event_type,
-          quantity: event[:quantity] || 1,
+          quantity: Map.get(event, :quantity, 1),
           timestamp: event[:timestamp] || timestamp,
-          metadata: event[:metadata] || %{},
-          subscription_id: event[:subscription_id],
-          user_id: event[:user_id],
-          api_key_id: event[:api_key_id],
+          metadata: Map.get(event, :metadata, %{}),
+          subscription_id: Map.get(event, :subscription_id),
+          user_id: Map.get(event, :user_id),
+          api_key_id: Map.get(event, :api_key_id),
           inserted_at: timestamp
         }
       end)

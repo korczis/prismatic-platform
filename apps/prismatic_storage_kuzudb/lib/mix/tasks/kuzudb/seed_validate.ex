@@ -51,7 +51,7 @@ defmodule Mix.Tasks.Kuzudb.Seed.Validate do
 
     dataset = parse_dataset(opts[:dataset] || "czech")
     version = parse_version(opts[:version] || "v1")
-    verbose = opts[:verbose] || false
+    verbose = Map.get(opts, :verbose, false)
 
     display_validation_header(dataset, version)
 

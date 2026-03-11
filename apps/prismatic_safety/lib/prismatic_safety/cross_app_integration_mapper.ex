@@ -1155,8 +1155,8 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
         totalEdges: length(dependencies),
         circularDependencies: length(cycles),
         couplingHotspots: length(hotspots),
-        averageCoupling: metrics[:average_coupling] || 0.0,
-        dependencyDensity: metrics[:dependency_density] || 0.0
+        averageCoupling: Map.get(metrics, :average_coupling, 0.0),
+        dependencyDensity: Map.get(metrics, :dependency_density, 0.0)
       },
       healthStatus:
         cond do

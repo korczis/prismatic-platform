@@ -336,10 +336,10 @@ defmodule PrismaticAcademy.GlossaryIntegration do
 
     # Filter by user level if specified
     filtered_recommendations =
-      if options[:user_level] do
+      if Map.get(options, :user_level) do
         filter_terms_by_level(
           %{primary: primary_terms, secondary: secondary_terms, advanced: advanced_terms},
-          options[:user_level]
+          Map.get(options, :user_level)
         )
       else
         %{primary: primary_terms, secondary: secondary_terms, advanced: advanced_terms}
@@ -588,9 +588,9 @@ defmodule PrismaticAcademy.GlossaryIntegration do
 
   defp determine_user_complexity_level(_user_id, _topic_slug, progress_data) do
     # Analyze user's previous performance and progress to determine appropriate complexity level
-    completion_rate = progress_data[:completion_rate] || 0
-    evidence_quality = progress_data[:evidence_quality] || 0.5
-    time_efficiency = progress_data[:time_efficiency] || 0.5
+    completion_rate = Map.get(progress_data, :completion_rate, 0)
+    evidence_quality = Map.get(progress_data, :evidence_quality, 0.5)
+    time_efficiency = Map.get(progress_data, :time_efficiency, 0.5)
 
     composite_score = completion_rate * 0.4 + evidence_quality * 0.3 + time_efficiency * 0.3
 
@@ -654,7 +654,7 @@ defmodule PrismaticAcademy.GlossaryIntegration do
   end
 
   defp calculate_disclosed_terms(term_hierarchy, user_level, progress_data) do
-    completion_percentage = progress_data[:completion_percentage] || 0
+    completion_percentage = Map.get(progress_data, :completion_percentage, 0)
 
     disclosed = %{
       # Always available
@@ -1013,7 +1013,7 @@ defmodule PrismaticAcademy.GlossaryIntegration do
     else
       total =
         Enum.reduce(terms, 0, fn {_term, data}, acc ->
-          acc + (data[:comprehension_level] || 0.0)
+          acc + (Map.get(data, :comprehension_level, 0.0))
         end)
 
       total / map_size(terms)
@@ -1022,7 +1022,7 @@ defmodule PrismaticAcademy.GlossaryIntegration do
 
   defp count_terms_needing_review(terms) do
     Enum.count(terms, fn {_term, data} ->
-      data[:review_needed] || false
+      Map.get(data, :review_needed, false)
     end)
   end
 

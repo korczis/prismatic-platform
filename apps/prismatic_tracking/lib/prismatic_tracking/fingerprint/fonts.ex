@@ -115,13 +115,13 @@ defmodule PrismaticTracking.Fingerprint.Fonts do
   def detect_spoofing(fonts_data) do
     cond do
       # No fonts detected is suspicious (should at least have fallback fonts)
-      fonts_data[:font_count] == 0 -> true
+      Map.get(fonts_data, :font_count) == 0 -> true
 
       # Exactly matching all test fonts is suspicious
-      fonts_data[:font_count] == length(@test_fonts) -> true
+      Map.get(fonts_data, :font_count) == length(@test_fonts) -> true
 
       # Very few fonts on a desktop OS is suspicious
-      is_list(fonts_data[:installed_fonts]) and length(fonts_data[:installed_fonts]) < 3 -> true
+      is_list(Map.get(fonts_data, :installed_fonts)) and length(Map.get(fonts_data, :installed_fonts)) < 3 -> true
 
       true -> false
     end

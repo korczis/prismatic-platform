@@ -120,7 +120,7 @@ defmodule PrismaticWeb.AgentDiscovery do
     |> score_relevance(context)
     |> rank_agents()
     |> apply_filters(opts)
-    |> limit_results(opts[:limit] || 10)
+    |> limit_results(Map.get(opts, :limit, 10))
   end
 
   @doc """
@@ -180,7 +180,7 @@ defmodule PrismaticWeb.AgentDiscovery do
         true -> 3
       end
     end)
-    |> limit_results(opts[:limit] || 20)
+    |> limit_results(Map.get(opts, :limit, 20))
   end
 
   @doc """
@@ -213,7 +213,7 @@ defmodule PrismaticWeb.AgentDiscovery do
       # Rank by number of matching capabilities (more = more relevant)
       -Enum.count(agent.capabilities, &(&1 in target_capabilities))
     end)
-    |> limit_results(opts[:limit] || 20)
+    |> limit_results(Map.get(opts, :limit, 20))
   end
 
   @doc """
@@ -634,9 +634,9 @@ defmodule PrismaticWeb.AgentDiscovery do
 
   defp apply_filters(agents, opts) do
     agents
-    |> maybe_filter_by_category(opts[:category])
-    |> maybe_filter_by_execution_time(opts[:max_execution_time])
-    |> maybe_filter_by_confidence(opts[:min_confidence])
+    |> maybe_filter_by_category(Map.get(opts, :category))
+    |> maybe_filter_by_execution_time(Map.get(opts, :max_execution_time))
+    |> maybe_filter_by_confidence(Map.get(opts, :min_confidence))
   end
 
   defp maybe_filter_by_category(agents, nil), do: agents

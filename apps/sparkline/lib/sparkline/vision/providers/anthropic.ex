@@ -96,7 +96,7 @@ defmodule Sparkline.Vision.Providers.Anthropic do
 
     %{
       model: @vision_model,
-      max_tokens: opts[:max_tokens] || 1024,
+      max_tokens: Map.get(opts, :max_tokens, 1024),
       messages: [
         %{
           role: "user",
@@ -116,7 +116,7 @@ defmodule Sparkline.Vision.Providers.Anthropic do
           ]
         }
       ],
-      temperature: opts[:temperature] || 0.7
+      temperature: Map.get(opts, :temperature, 0.7)
     }
   end
 
@@ -125,7 +125,7 @@ defmodule Sparkline.Vision.Providers.Anthropic do
 
     %{
       model: @vision_model,
-      max_tokens: opts[:max_tokens] || 1024,
+      max_tokens: Map.get(opts, :max_tokens, 1024),
       messages: [
         %{
           role: "user",
@@ -144,7 +144,7 @@ defmodule Sparkline.Vision.Providers.Anthropic do
           ]
         }
       ],
-      temperature: opts[:temperature] || 0.7
+      temperature: Map.get(opts, :temperature, 0.7)
     }
   end
 
@@ -393,7 +393,7 @@ defmodule Sparkline.Vision.Providers.Anthropic do
           %{
             text: String.trim(line),
             bbox: %{x: 0, y: index * 20, width: 100, height: 20},
-            confidence: raw_result[:confidence] || 0.85
+            confidence: Map.get(raw_result, :confidence, 0.85)
           }
         end)
         |> Enum.filter(fn region -> region.text != "" end)
@@ -402,14 +402,14 @@ defmodule Sparkline.Vision.Providers.Anthropic do
       end
 
     # Calculate OCR confidence from vision confidence
-    ocr_confidence = calculate_ocr_confidence(raw_result[:confidence])
+    ocr_confidence = calculate_ocr_confidence(Map.get(raw_result, :confidence))
 
     standardized = %{
       scene_description: raw_result[:scene_description] || "",
       extracted_text: extracted_text,
       text_regions: text_regions,
       ocr_confidence: ocr_confidence,
-      vision_confidence: raw_result[:confidence] || 0.85,
+      vision_confidence: Map.get(raw_result, :confidence, 0.85),
       warnings: build_warnings(raw_result),
       # ENFORCEMENT: Always set provider as :anthropic (atom)
       provider: :anthropic,
@@ -421,19 +421,19 @@ defmodule Sparkline.Vision.Providers.Anthropic do
           %{
             action: "vision_analysis",
             provider: "anthropic",
-            cost: raw_result[:cost] || 0.0,
+            cost: Map.get(raw_result, :cost, 0.0),
             timestamp: DateTime.utc_now()
           }
         ]
       },
       metadata:
         Map.merge(
-          raw_result[:metadata] || %{},
+          Map.get(raw_result, :metadata, %{}),
           %{
             objects_detected: raw_result[:objects_detected] || [],
             has_extracted_text: extracted_text != "",
             text_regions_count: Enum.count(text_regions),
-            budget_used: raw_result[:cost] || 0.0,
+            budget_used: Map.get(raw_result, :cost, 0.0),
             # ENFORCEMENT: Add provider metadata
             vision_provider: "anthropic"
           }
@@ -459,7 +459,7 @@ defmodule Sparkline.Vision.Providers.Anthropic do
 
     # Add warning if low confidence
     warnings =
-      if raw_result[:confidence] && raw_result[:confidence] < 0.7 do
+      if Map.get(raw_result, :confidence) && Map.get(raw_result, :confidence) < 0.7 do
         ["Low confidence analysis: #{Float.round(raw_result[:confidence], 2)}" | warnings]
       else
         warnings
@@ -467,7 +467,7 @@ defmodule Sparkline.Vision.Providers.Anthropic do
 
     # Add warning if no text extracted
     warnings =
-      if !raw_result[:text_summary] || raw_result[:text_summary] == "" do
+      if !raw_result[:text_summary] || Map.get(raw_result, :text_summary) == "" do
         ["No text extracted from image" | warnings]
       else
         warnings

@@ -376,7 +376,7 @@ defmodule Sparkline.Perimeter.Risk.Performance do
   @doc false
   def handle_telemetry_event(_event_name, measurements, metadata, _config) do
     # Log telemetry events for debugging
-    if metadata[:debug] do
+    if Map.get(metadata, :debug) do
       Logger.debug("Telemetry event: #{inspect(measurements)}, metadata: #{inspect(metadata)}")
     end
   end

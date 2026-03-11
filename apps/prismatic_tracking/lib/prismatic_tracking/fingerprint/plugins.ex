@@ -89,13 +89,13 @@ defmodule PrismaticTracking.Fingerprint.Plugins do
   def detect_spoofing(plugins_data) do
     cond do
       # Java enabled but no plugins is suspicious in modern browsers
-      plugins_data[:java_enabled] == true and plugins_data[:plugin_count] == 0 -> true
+      Map.get(plugins_data, :java_enabled) == true and Map.get(plugins_data, :plugin_count) == 0 -> true
 
       # Flash enabled is suspicious (deprecated)
-      plugins_data[:flash_enabled] == true -> true
+      Map.get(plugins_data, :flash_enabled) == true -> true
 
       # Extremely high plugin count is suspicious
-      is_integer(plugins_data[:plugin_count]) and plugins_data[:plugin_count] > 50 -> true
+      is_integer(Map.get(plugins_data, :plugin_count)) and Map.get(plugins_data, :plugin_count) > 50 -> true
 
       true -> false
     end

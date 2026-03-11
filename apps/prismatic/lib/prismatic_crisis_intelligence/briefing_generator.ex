@@ -561,7 +561,7 @@ defmodule PrismaticCrisisIntelligence.BriefingGenerator do
       key_findings: extract_key_findings(intelligence_synthesis),
       recommendations: recommendations,
       risk_assessment: risk_assessment,
-      timeline: briefing_data[:timeline] || %{},
+      timeline: Map.get(briefing_data, :timeline, %{}),
       next_steps: generate_next_steps(recommendations),
       stakeholder_actions: generate_stakeholder_actions(briefing_data, recommendations),
       technical_details: generate_technical_details(intelligence_synthesis, options),

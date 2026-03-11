@@ -404,9 +404,9 @@ defmodule PrismaticBifurcation.Supreme.AIADIntegration do
     Logger.debug("[AIADIntegration] Notifying agent #{agent_id}")
 
     # Use callback if provided
-    if config[:callback] do
+    if Map.get(config, :callback) do
       try do
-        config[:callback].(notification)
+        Map.get(config, :callback).(notification)
       rescue
         e ->
           Logger.warning(
@@ -535,7 +535,7 @@ defmodule PrismaticBifurcation.Supreme.AIADIntegration do
   # ============================================================================
 
   defp determine_response_strategy(event) do
-    case event[:severity] || :medium do
+    case Map.get(event, :severity, :medium) do
       :critical ->
         %{
           type: :defensive,

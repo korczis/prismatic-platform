@@ -165,7 +165,7 @@ defmodule Mix.Tasks.Test.Adapters.Credentials do
       end)
 
     # Output results
-    if opts[:json] do
+    if Map.get(opts, :json) do
       output_json(results)
     else
       output_table(results)
@@ -179,13 +179,13 @@ defmodule Mix.Tasks.Test.Adapters.Credentials do
     @credential_map
     |> Enum.filter(fn {adapter, config} ->
       category_match =
-        case opts[:category] do
+        case Map.get(opts, :category) do
           nil -> true
           cat -> to_string(config.category) == cat
         end
 
       adapter_match =
-        case opts[:adapter] do
+        case Map.get(opts, :adapter) do
           nil -> true
           a -> to_string(adapter) == a
         end

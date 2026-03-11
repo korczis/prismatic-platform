@@ -261,7 +261,7 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
     result = RoleHypothesisEngine.infer_role(candidate.behavioral_data)
 
     # RoleEngine returns a map with primary_role field
-    if result[:primary_role] do
+    if Map.get(result, :primary_role) do
       inferred_role = Map.get(result.primary_role, :role, "Unknown")
       confidence_score = Map.get(result.primary_role, :confidence, 0.5)
 
@@ -403,7 +403,7 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
     years_score = calculate_years_score(
       Map.get(experience, :years, 0),
       Map.get(required, :min_years, 0),
-      Map.get(required, :ideal_years, required[:min_years] || 5)
+      Map.get(required, :ideal_years, Map.get(required, :min_years, 5))
     )
 
     # Calculate domain expertise score

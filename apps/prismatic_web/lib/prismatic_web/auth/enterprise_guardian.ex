@@ -86,7 +86,7 @@ defmodule PrismaticWeb.Auth.EnterpriseGuardian do
     claims = %{
       tenant_id: tenant_id,
       scopes: opts[:scopes] || [],
-      token_name: opts[:name],
+      token_name: Map.get(opts, :name),
       token_type: "api",
       aud: "prismatic_api"
     }
@@ -212,7 +212,7 @@ defmodule PrismaticWeb.Auth.EnterpriseGuardian do
 
   defp build_session_claims(user, opts) do
     %{
-      tenant_id: opts[:tenant_id],
+      tenant_id: Map.get(opts, :tenant_id),
       session_id: opts[:session_id] || generate_session_id(),
       roles: opts[:roles] || get_user_roles(user),
       permissions: opts[:permissions] || get_user_permissions(user),

@@ -125,7 +125,7 @@ defmodule Mix.Tasks.Cache.Smart do
   def run(args) do
     {opts, _, _} = OptionParser.parse(args, switches: @switches)
 
-    unless opts[:json] do
+    unless Map.get(opts, :json) do
       IO.puts("")
       IO.puts("\e[1;36m🧹 SMART CACHE CLEANUP\e[0m")
       IO.puts("\e[90m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\e[0m")
@@ -135,12 +135,12 @@ defmodule Mix.Tasks.Cache.Smart do
     # Analyze current cache state
     analysis = analyze_caches(opts)
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       IO.puts(Jason.encode!(analysis, pretty: true))
     else
       output_analysis(analysis, opts)
 
-      if opts[:execute] || opts[:dry_run] do
+      if opts[:execute] || Map.get(opts, :dry_run) do
         perform_cleanup(analysis, opts)
       else
         IO.puts("")
@@ -152,7 +152,7 @@ defmodule Mix.Tasks.Cache.Smart do
   end
 
   defp analyze_caches(opts) do
-    force = opts[:force] || false
+    force = Map.get(opts, :force, false)
 
     targets =
       @cleanup_targets
@@ -257,7 +257,7 @@ defmodule Mix.Tasks.Cache.Smart do
   defp should_clean?(target, size, stale, opts) do
     cond do
       # Always recommend if aggressive mode
-      opts[:aggressive] && size > 0 -> true
+      Map.get(opts, :aggressive) && size > 0 -> true
       # Skip if doesn't exist or empty
       size == 0 -> false
       # High priority stale targets
@@ -332,7 +332,7 @@ defmodule Mix.Tasks.Cache.Smart do
   end
 
   defp do_cleanup(targets_to_clean, opts) do
-    dry_run = opts[:dry_run] || false
+    dry_run = Map.get(opts, :dry_run, false)
 
     IO.puts("")
 

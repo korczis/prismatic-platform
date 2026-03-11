@@ -128,7 +128,7 @@ defmodule PrismaticManipulation.Variants.Black do
         authorized_at: DateTime.utc_now(),
         expires_at: DateTime.add(DateTime.utc_now(), 7200, :second),
         constraints: constraints_for(operation),
-        authorization: context[:authorization],
+        authorization: Map.get(context, :authorization),
         audit_id: generate_audit_id(),
         chain_of_custody_id: generate_coc_id()
       }}
@@ -151,12 +151,12 @@ defmodule PrismaticManipulation.Variants.Black do
     # Add forensic metadata and chain-of-custody
     processed = %{
       result
-      | metadata: Map.merge(result[:metadata] || %{}, %{
+      | metadata: Map.merge(Map.get(result, :metadata, %{}), %{
           variant: :black,
           forensic_context: true,
           incident_id: context[:authorization][:incident_id],
-          audit_id: context[:audit_id],
-          chain_of_custody_id: context[:chain_of_custody_id],
+          audit_id: Map.get(context, :audit_id),
+          chain_of_custody_id: Map.get(context, :chain_of_custody_id),
           processed_at: DateTime.utc_now(),
           evidence_hash: hash_evidence(result)
         })
@@ -194,19 +194,19 @@ defmodule PrismaticManipulation.Variants.Black do
 
       evidence = %{
         id: generate_evidence_id(),
-        incident_id: incident[:id],
+        incident_id: Map.get(incident, :id),
         chain_of_custody: %{
           id: coc_id,
-          custodian: authorization[:collector_id],
+          custodian: Map.get(authorization, :collector_id),
           created_at: DateTime.utc_now(),
           transfers: [],
           items: Enum.map(hashed_items, & &1.hash)
         },
         evidence_items: hashed_items,
         collection_metadata: %{
-          collected_by: authorization[:collector_id],
+          collected_by: Map.get(authorization, :collector_id),
           collected_at: DateTime.utc_now(),
-          legal_basis: authorization[:legal_basis],
+          legal_basis: Map.get(authorization, :legal_basis),
           collection_method: "automated_forensic_collection",
           integrity_verified: true
         },
@@ -245,7 +245,7 @@ defmodule PrismaticManipulation.Variants.Black do
         hunt_metadata: %{
           started_at: DateTime.utc_now(),
           techniques_searched: query[:techniques] || [],
-          depth: opts[:depth] || :standard
+          depth: Map.get(opts, :depth, :standard)
         }
       }
 
@@ -265,7 +265,7 @@ defmodule PrismaticManipulation.Variants.Black do
          {:ok, analysis} <- Analysis.Engine.analyze(content, opts) do
       forensic = %{
         id: generate_forensic_id(),
-        incident_id: context[:incident_id],
+        incident_id: Map.get(context, :incident_id),
         content_hash: hash_content(content),
         detection_results: detection,
         deep_analysis: analysis,
@@ -303,7 +303,7 @@ defmodule PrismaticManipulation.Variants.Black do
 
     attribution = %{
       id: generate_attribution_id(),
-      evidence_id: evidence[:id],
+      evidence_id: Map.get(evidence, :id),
       potential_sources: sources,
       confidence: confidence,
       attribution_basis: %{
@@ -348,7 +348,7 @@ defmodule PrismaticManipulation.Variants.Black do
     # Add timeline metadata
     timeline_data = %{
       id: generate_timeline_id(),
-      evidence_id: evidence[:id],
+      evidence_id: Map.get(evidence, :id),
       events: timeline,
       summary: summarize_timeline(timeline),
       gaps: identify_timeline_gaps(timeline),
@@ -370,7 +370,7 @@ defmodule PrismaticManipulation.Variants.Black do
   def generate_report(incident, evidence, analysis, opts \\ []) do
     report = %{
       id: generate_report_id(),
-      incident_id: incident[:id],
+      incident_id: Map.get(incident, :id),
       classification: :confidential,
 
       executive_summary: build_executive_summary(incident, evidence, analysis),
@@ -417,7 +417,7 @@ defmodule PrismaticManipulation.Variants.Black do
         },
         %{
           title: "Evidence Chain of Custody",
-          content: evidence[:chain_of_custody]
+          content: Map.get(evidence, :chain_of_custody)
         }
       ],
 
@@ -447,7 +447,7 @@ defmodule PrismaticManipulation.Variants.Black do
   end
 
   defp validate_authorization(context) do
-    auth = context[:authorization]
+    auth = Map.get(context, :authorization)
 
     cond do
       is_nil(auth) ->
@@ -456,8 +456,8 @@ defmodule PrismaticManipulation.Variants.Black do
       not has_required_fields?(auth) ->
         {:error, {:missing_authorization_fields, missing_fields(auth)}}
 
-      not valid_authorization_type?(auth[:type]) ->
-        {:error, {:invalid_authorization_type, auth[:type]}}
+      not valid_authorization_type?(Map.get(auth, :type)) ->
+        {:error, {:invalid_authorization_type, Map.get(auth, :type)}}
 
       true ->
         :ok
@@ -531,7 +531,7 @@ defmodule PrismaticManipulation.Variants.Black do
   end
 
   defp validate_collector_authorization(auth) do
-    if auth[:collector_id] do
+    if Map.get(auth, :collector_id) do
       :ok
     else
       {:error, :collector_id_required}
@@ -543,7 +543,7 @@ defmodule PrismaticManipulation.Variants.Black do
   # ============================================================================
 
   defp validate_incident(incident) do
-    if incident[:id] do
+    if Map.get(incident, :id) do
       :ok
     else
       {:error, :incident_id_required}
@@ -561,9 +561,9 @@ defmodule PrismaticManipulation.Variants.Black do
       %{
         type: :metadata,
         data: %{
-          reported_at: incident[:reported_at],
-          source: incident[:source],
-          initial_classification: incident[:classification]
+          reported_at: Map.get(incident, :reported_at),
+          source: Map.get(incident, :source),
+          initial_classification: Map.get(incident, :classification)
         },
         collected_at: DateTime.utc_now()
       }
@@ -588,7 +588,7 @@ defmodule PrismaticManipulation.Variants.Black do
   end
 
   defp calculate_retention_policy(incident) do
-    case incident[:severity] do
+    case Map.get(incident, :severity) do
       :critical -> %{years: 10, legal_hold: true}
       :high -> %{years: 7, legal_hold: true}
       :medium -> %{years: 5, legal_hold: false}
@@ -601,7 +601,7 @@ defmodule PrismaticManipulation.Variants.Black do
   # ============================================================================
 
   defp validate_hunt_query(query) do
-    if query[:techniques] || query[:patterns] || query[:indicators] do
+    if query[:techniques] || query[:patterns] || Map.get(query, :indicators) do
       :ok
     else
       {:error, :invalid_hunt_query}
@@ -611,7 +611,7 @@ defmodule PrismaticManipulation.Variants.Black do
   defp hunt_source(source, query, opts) do
     # Simulated hunt - in production would scan actual content
     %{
-      source_id: source[:id],
+      source_id: Map.get(source, :id),
       matches: simulate_hunt_matches(query),
       indicators_found: simulate_indicators(query, opts)
     }
@@ -682,7 +682,7 @@ defmodule PrismaticManipulation.Variants.Black do
       categories_involved: detection.technique_matches
                             |> Enum.map(& &1.category)
                             |> Enum.uniq(),
-      analysis_depth: analysis[:depth] || :standard,
+      analysis_depth: Map.get(analysis, :depth, :standard),
       key_indicators: extract_key_indicators(detection)
     }
   end
@@ -763,7 +763,7 @@ defmodule PrismaticManipulation.Variants.Black do
       }
     ]
 
-    confidence = if fingerprint[:sophistication] == :high, do: 0.4, else: 0.2
+    confidence = if Map.get(fingerprint, :sophistication) == :high, do: 0.4, else: 0.2
 
     {sources, confidence}
   end
@@ -800,7 +800,7 @@ defmodule PrismaticManipulation.Variants.Black do
         timestamp: d[:timestamp] || DateTime.utc_now(),
         type: :manipulation_detected,
         description: "Manipulation detected: #{d[:primary_technique] && d[:primary_technique].name}",
-        confidence: d[:confidence],
+        confidence: Map.get(d, :confidence),
         source: :detection
       }
     end)
@@ -873,9 +873,9 @@ defmodule PrismaticManipulation.Variants.Black do
 
   defp build_incident_overview(incident) do
     %{
-      incident_id: incident[:id],
-      reported_at: incident[:reported_at],
-      severity: incident[:severity],
+      incident_id: Map.get(incident, :id),
+      reported_at: Map.get(incident, :reported_at),
+      severity: Map.get(incident, :severity),
       description: incident[:description] || "No description provided"
     }
   end
@@ -897,7 +897,7 @@ defmodule PrismaticManipulation.Variants.Black do
       manipulation_detected: analysis[:detection][:detected],
       confidence: analysis[:detection][:confidence],
       primary_technique: analysis[:detection][:primary_technique],
-      depth: analysis[:depth]
+      depth: Map.get(analysis, :depth)
     }
   end
 
@@ -906,8 +906,8 @@ defmodule PrismaticManipulation.Variants.Black do
     |> Enum.map(fn m ->
       %{
         technique: m[:technique][:name],
-        category: m[:category],
-        confidence: m[:confidence]
+        category: Map.get(m, :category),
+        confidence: Map.get(m, :confidence)
       }
     end)
   end
@@ -966,7 +966,7 @@ defmodule PrismaticManipulation.Variants.Black do
       detection_engine_version: "1.0.0",
       techniques_checked: Core.Taxonomy.list_techniques() |> length(),
       categories_analyzed: [:cognitive, :emotional, :social, :informational, :technical],
-      analysis_depth: analysis[:depth]
+      analysis_depth: Map.get(analysis, :depth)
     }
   end
 

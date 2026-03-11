@@ -131,7 +131,7 @@ defmodule Mix.Tasks.MonteCarlo.Benchmark do
   def run(args) do
     {opts, _, _} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       Mix.shell().info(@moduledoc)
       :ok
     else
@@ -140,13 +140,13 @@ defmodule Mix.Tasks.MonteCarlo.Benchmark do
 
       # Handle different modes
       cond do
-        opts[:ci] ->
+        Map.get(opts, :ci) ->
           run_ci_mode(opts)
 
-        opts[:save_baseline] ->
+        Map.get(opts, :save_baseline) ->
           run_save_baseline(opts)
 
-        opts[:memory_profile] ->
+        Map.get(opts, :memory_profile) ->
           run_memory_profile(opts)
 
         true ->
@@ -166,7 +166,7 @@ defmodule Mix.Tasks.MonteCarlo.Benchmark do
     benchmark_opts = build_benchmark_opts(opts)
 
     # Run benchmarks
-    case opts[:category] do
+    case Map.get(opts, :category) do
       nil ->
         {:ok, results} = Benchmark.run_all(benchmark_opts)
         output_results(results, opts)
@@ -194,12 +194,12 @@ defmodule Mix.Tasks.MonteCarlo.Benchmark do
     Mix.shell().info("Running in CI mode...")
 
     ci_opts = [
-      regression_threshold: opts[:threshold] || 0.20,
-      fail_on_regression: opts[:fail_on_regression] || false,
+      regression_threshold: Map.get(opts, :threshold, 0.20),
+      fail_on_regression: Map.get(opts, :fail_on_regression, false),
       output_format: parse_format(opts[:format] || "console"),
       output_path: opts[:output] || "priv/benchmarks",
-      warmup: opts[:warmup] || 1,
-      time: opts[:time] || 3
+      warmup: Map.get(opts, :warmup, 1),
+      time: Map.get(opts, :time, 3)
     ]
 
     {:ok, result} = CI.run_ci_pipeline(ci_opts)
@@ -216,7 +216,7 @@ defmodule Mix.Tasks.MonteCarlo.Benchmark do
         Mix.shell().error("\nCI Pipeline: FAILED")
         Mix.shell().error("#{length(result.regressions)} critical regressions")
 
-        if opts[:fail_on_regression] do
+        if Map.get(opts, :fail_on_regression) do
           System.halt(1)
         end
     end
@@ -277,19 +277,19 @@ defmodule Mix.Tasks.MonteCarlo.Benchmark do
 
   defp build_benchmark_opts(opts) do
     base_opts =
-      if opts[:quick] do
+      if Map.get(opts, :quick) do
         [warmup: 1, time: 2, memory_time: 1]
       else
         [
-          warmup: opts[:warmup] || 2,
-          time: opts[:time] || 5,
-          memory_time: opts[:memory_time] || 2
+          warmup: Map.get(opts, :warmup, 2),
+          time: Map.get(opts, :time, 5),
+          memory_time: Map.get(opts, :memory_time, 2)
         ]
       end
 
     base_opts
-    |> Keyword.put(:compare_baseline, opts[:compare_baseline] || false)
-    |> Keyword.put(:baseline_path, opts[:baseline_path])
+    |> Keyword.put(:compare_baseline, Map.get(opts, :compare_baseline, false))
+    |> Keyword.put(:baseline_path, Map.get(opts, :baseline_path))
     |> Keyword.put(:save, false)
   end
 

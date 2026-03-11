@@ -433,7 +433,7 @@ defmodule PrismaticWeb.DD.CaseStore do
   end
 
   defp generate_claude(%{subject_type: "person"} = metadata) do
-    scope = metadata[:investigation_scope] || %{}
+    scope = Map.get(metadata, :investigation_scope, %{})
     region = scope[:location] || scope["location"] || "N/A"
     birth_year = scope[:birth_year] || scope["birth_year"] || "N/A"
 
@@ -574,7 +574,7 @@ defmodule PrismaticWeb.DD.CaseStore do
   end
 
   defp generate_initial_plan(metadata) do
-    scope = metadata[:investigation_scope] || %{}
+    scope = Map.get(metadata, :investigation_scope, %{})
     region = scope[:location] || scope["location"]
     birth_year = scope[:birth_year] || scope["birth_year"]
 

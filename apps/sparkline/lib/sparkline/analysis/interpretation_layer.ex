@@ -181,29 +181,29 @@ defmodule Sparkline.Analysis.InterpretationLayer do
       raise ArgumentError, "Input must be a map"
     end
 
-    unless input[:decision] in [:approve, :reject, :review] do
+    unless Map.get(input, :decision) in [:approve, :reject, :review] do
       raise ArgumentError, "Decision must be :approve, :reject, or :review"
     end
 
-    unless is_float(input[:confidence]) and input[:confidence] >= 0.0 and
-             input[:confidence] <= 1.0 do
+    unless is_float(Map.get(input, :confidence)) and Map.get(input, :confidence) >= 0.0 and
+             Map.get(input, :confidence) <= 1.0 do
       raise ArgumentError, "Confidence must be a float between 0.0 and 1.0"
     end
 
-    unless is_atom(input[:platform]) do
+    unless is_atom(Map.get(input, :platform)) do
       raise ArgumentError, "Platform must be an atom"
     end
 
-    unless is_list(input[:failure_reasons]) do
+    unless is_list(Map.get(input, :failure_reasons)) do
       raise ArgumentError, "Failure reasons must be a list"
     end
 
-    Enum.each(input[:failure_reasons], fn reason ->
-      unless is_map(reason) and is_atom(reason[:code]) and is_float(reason[:confidence]) do
+    Enum.each(Map.get(input, :failure_reasons), fn reason ->
+      unless is_map(reason) and is_atom(Map.get(reason, :code)) and is_float(Map.get(reason, :confidence)) do
         raise ArgumentError, "Each failure reason must have :code (atom) and :confidence (float)"
       end
 
-      unless Map.has_key?(@failure_codes, reason[:code]) do
+      unless Map.has_key?(@failure_codes, Map.get(reason, :code)) do
         raise ArgumentError, "Unknown failure reason code: #{reason[:code]}"
       end
     end)

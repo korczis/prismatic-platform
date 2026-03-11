@@ -294,7 +294,7 @@ defmodule PrismaticHawkeye.MultiTenant do
     with {:ok, tenant} <- create_tenant(params),
          {:ok, admin_user} <- create_admin_user(tenant.id, params),
          {:ok, api_key} <- generate_api_key(tenant.id),
-         {:ok, quotas} <- initialize_resource_quotas(tenant.id, params[:plan]) do
+         {:ok, quotas} <- initialize_resource_quotas(tenant.id, Map.get(params, :plan)) do
       result = %{
         tenant: tenant,
         admin_user: admin_user,
@@ -381,7 +381,7 @@ defmodule PrismaticHawkeye.MultiTenant do
 
     admin = %{
       id: generate_id("user"),
-      email: params[:admin_email],
+      email: Map.get(params, :admin_email),
       tenant_id: tenant_id,
       role: :admin
     }

@@ -121,6 +121,7 @@ defmodule PrismaticWeb.Types.ApiResponseTypes do
 
   # Current API version (semantic versioning)
   @api_version "1.2.0"
+  @dev_or_test_env Mix.env() in [:dev, :test]
 
   # Standard error codes for consistent error handling
   @error_codes %{
@@ -642,7 +643,7 @@ defmodule PrismaticWeb.Types.ApiResponseTypes do
       rate_limit: Keyword.get(opts, :rate_limit),
       api_version: @api_version,
       deprecation_warning: Keyword.get(opts, :deprecation_warning),
-      debug_info: (if Mix.env() in [:dev, :test], do: Keyword.get(opts, :debug_info), else: nil)
+      debug_info: (if @dev_or_test_env, do: Keyword.get(opts, :debug_info), else: nil)
     }
   end
 

@@ -233,7 +233,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.Benchmarks do
   ## Examples
 
       all_stats = Benchmarks.get_all_stats()
-      IO.inspect(all_stats[:chat_completion])
+      IO.inspect(Map.get(all_stats, :chat_completion))
   """
   @spec get_all_stats(keyword()) :: %{benchmark_id() => stats()}
   def get_all_stats(opts \\ []) do

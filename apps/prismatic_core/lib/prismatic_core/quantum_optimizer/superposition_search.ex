@@ -118,7 +118,7 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearch do
     optimization_result = %{
       solution: solution_data.solution,
       objective_value: objective_value,
-      iterations: options[:max_iterations], # Would track actual iterations
+      iterations: Map.get(options, :max_iterations), # Would track actual iterations
       convergence_time: total_time,
       confidence: solution_data.confidence,
       quantum_advantage: quantum_advantage,
@@ -133,9 +133,9 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearch do
   end
 
   defp evolution_loop(state, hamiltonian, problem, options) do
-    max_iterations = options[:max_iterations]
-    measurement_freq = options[:measurement_frequency]
-    convergence_threshold = options[:convergence_threshold]
+    max_iterations = Map.get(options, :max_iterations)
+    measurement_freq = Map.get(options, :measurement_frequency)
+    convergence_threshold = Map.get(options, :convergence_threshold)
 
     Enum.reduce_while(1..max_iterations, state, fn iteration, current_state ->
       # Apply quantum time evolution step
@@ -143,7 +143,7 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearch do
       {:ok, evolved_state} = QuantumState.evolve(current_state, hamiltonian, time_step)
 
       # Apply amplitude amplification if enabled
-      amplified_state = if options[:amplitude_amplification] do
+      amplified_state = if Map.get(options, :amplitude_amplification) do
         apply_amplitude_amplification(evolved_state, problem.objective_function)
       else
         evolved_state
@@ -152,7 +152,7 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearch do
       # Apply quantum interference strategy
       interfered_state = apply_interference_strategy(
         amplified_state,
-        options[:interference_strategy],
+        Map.get(options, :interference_strategy),
         problem.objective_function
       )
 

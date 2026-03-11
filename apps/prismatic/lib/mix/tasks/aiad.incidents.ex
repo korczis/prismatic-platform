@@ -65,7 +65,7 @@ defmodule Mix.Tasks.Aiad.Incidents do
         ]
       )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       Mix.shell().info(@moduledoc)
     else
       command = List.first(args) || "list"
@@ -81,7 +81,7 @@ defmodule Mix.Tasks.Aiad.Incidents do
       {:ok, incidents} ->
         format = opts[:format] || "table"
         output = format_incidents(incidents, format)
-        output_result(output, opts[:output])
+        output_result(output, Map.get(opts, :output))
 
       {:error, reason} ->
         Mix.shell().error("Failed to list incidents: #{inspect(reason)}")
@@ -96,7 +96,7 @@ defmodule Mix.Tasks.Aiad.Incidents do
           {:ok, incident} ->
             format = opts[:format] || "json"
             output = format_incident_details(incident, format)
-            output_result(output, opts[:output])
+            output_result(output, Map.get(opts, :output))
 
           {:error, :not_found} ->
             Mix.shell().error("Incident not found: #{incident_id}")
@@ -117,7 +117,7 @@ defmodule Mix.Tasks.Aiad.Incidents do
     case IncidentTracker.get_statistics() do
       {:ok, stats} ->
         output = format_statistics(stats, opts[:format] || "table")
-        output_result(output, opts[:output])
+        output_result(output, Map.get(opts, :output))
 
       {:error, reason} ->
         Mix.shell().error("Failed to get statistics: #{inspect(reason)}")
@@ -128,7 +128,7 @@ defmodule Mix.Tasks.Aiad.Incidents do
   defp run_command("summary", _args, opts) do
     case IncidentTracker.generate_ci_summary() do
       {:ok, summary} ->
-        output_result(summary, opts[:output])
+        output_result(summary, Map.get(opts, :output))
 
       {:error, reason} ->
         Mix.shell().error("Failed to generate summary: #{inspect(reason)}")
@@ -137,7 +137,7 @@ defmodule Mix.Tasks.Aiad.Incidents do
   end
 
   defp run_command("clean", _args, opts) do
-    older_than = opts[:older_than] || 30
+    older_than = Map.get(opts, :older_than, 30)
 
     Mix.shell().info("Cleaning incidents older than #{older_than} days...")
 
@@ -184,28 +184,28 @@ defmodule Mix.Tasks.Aiad.Incidents do
   # ===========================================================================
 
   defp build_list_opts(opts) do
-    list_opts = [limit: opts[:limit] || 20]
+    list_opts = [limit: Map.get(opts, :limit, 20)]
 
     list_opts =
-      if opts[:type] do
-        type = String.to_existing_atom(opts[:type])
+      if Map.get(opts, :type) do
+        type = String.to_existing_atom(Map.get(opts, :type))
         Keyword.put(list_opts, :type, type)
       else
         list_opts
       end
 
     list_opts =
-      if opts[:severity] do
-        severity = String.to_existing_atom(opts[:severity])
+      if Map.get(opts, :severity) do
+        severity = String.to_existing_atom(Map.get(opts, :severity))
         Keyword.put(list_opts, :severity, severity)
       else
         list_opts
       end
 
-    if opts[:since] do
+    if Map.get(opts, :since) do
       since =
         DateTime.utc_now()
-        |> DateTime.add(-opts[:since] * 24 * 3600, :second)
+        |> DateTime.add(-Map.get(opts, :since) * 24 * 3600, :second)
 
       Keyword.put(list_opts, :since, since)
     else

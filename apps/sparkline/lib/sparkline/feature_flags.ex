@@ -267,9 +267,9 @@ defmodule Sparkline.FeatureFlags do
   defp check_flag_enabled?(%{enabled: true} = config, context) do
     cond do
       # Check if user is in allowed list
-      user_allowed?(config, context[:user_id]) -> true
+      user_allowed?(config, Map.get(context, :user_id)) -> true
       # Check if workspace is in allowed list
-      workspace_allowed?(config, context[:workspace_id]) -> true
+      workspace_allowed?(config, Map.get(context, :workspace_id)) -> true
       # Check rollout percentage
       in_rollout_percentage?(config, context) -> true
       # Default to disabled
@@ -295,7 +295,7 @@ defmodule Sparkline.FeatureFlags do
 
   defp in_rollout_percentage?(%{rollout_percentage: percentage}, context) do
     # Use consistent hashing based on user or workspace ID
-    identifier = context[:user_id] || context[:workspace_id] || :rand.uniform()
+    identifier = context[:user_id] || Map.get(context, :workspace_id, :rand).uniform()
 
     hash = :erlang.phash2(identifier, 100)
     hash < percentage

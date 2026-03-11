@@ -1,0 +1,262 @@
+#!/bin/bash
+set -euo pipefail
+
+# Pre-commit hook: NMND SUPREME ENFORCEMENT
+# Authority: ABSOLUTE COMPLIANCE REQUIRED
+# This hook provides the most comprehensive NMND pattern detection on the platform
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+BOLD='\033[1m'
+PURPLE='\033[0;35m'
+NC='\033[0m' # No Color
+
+echo -e "${PURPLE}⚡ NMND SUPREME ENFORCEMENT${NC}"
+echo -e "${PURPLE}Authority: ABSOLUTE COMPLIANCE REQUIRED${NC}"
+echo -e "${PURPLE}Doctrine: NO MERCY, NO DOUBTS${NC}"
+
+VIOLATIONS=0
+VIOLATION_DETAILS=()
+
+# Enhanced whitelist for enforcement infrastructure
+WHITELIST_PATTERN="(lib/mix/tasks/(quality|archer|forbidden|nmnd)|\.githooks/|\.gitlab-ci/scripts/|test/.*_test\.exs|\.aiad/agents/)"
+
+# Phase 1: Critical NMND Pattern Detection
+echo -e "\n${BOLD}Phase 1: Critical NMND Pattern Detection...${NC}"
+
+# 1.1 :not_implemented atom detection
+echo -e "${BLUE}  Scanning for :not_implemented atoms...${NC}"
+if git diff --cached --name-only | grep "^lib/.*\.ex$" | grep -v -E "$WHITELIST_PATTERN" | xargs grep -Hn ":not_implemented" 2>/dev/null; then
+    echo -e "${RED}❌ NMND SUPREME VIOLATION: :not_implemented atoms detected!${NC}"
+    VIOLATION_DETAILS+=("Critical: :not_implemented atoms found in production code")
+    VIOLATIONS=$((VIOLATIONS + 1))
+fi
+
+# 1.2 raise "not implemented" patterns
+echo -e "${BLUE}  Checking for 'raise not implemented' patterns...${NC}"
+if git diff --cached --name-only | grep "^lib/.*\.ex$" | grep -v -E "$WHITELIST_PATTERN" | xargs grep -Hn -i "raise.*[\"'].*not.*implement" 2>/dev/null; then
+    echo -e "${RED}❌ NMND SUPREME VIOLATION: 'raise not implemented' patterns detected!${NC}"
+    VIOLATION_DETAILS+=("Critical: Unimplemented function raises found")
+    VIOLATIONS=$((VIOLATIONS + 1))
+fi
+
+# 1.3 def function_name, do: :not_implemented
+echo -e "${BLUE}  Scanning for function stub patterns...${NC}"
+if git diff --cached --name-only | grep "^lib/.*\.ex$" | grep -v -E "$WHITELIST_PATTERN" | xargs grep -Hn -E "def\s+\w+.*,\s*do:\s*:not_implemented" 2>/dev/null; then
+    echo -e "${RED}❌ NMND SUPREME VIOLATION: Function stub patterns detected!${NC}"
+    VIOLATION_DETAILS+=("Critical: Function stubs with :not_implemented found")
+    VIOLATIONS=$((VIOLATIONS + 1))
+fi
+
+# Phase 2: Placeholder and Stub Detection
+echo -e "\n${BOLD}Phase 2: Advanced Placeholder Detection...${NC}"
+
+# 2.1 TODO/FIXME/XXX markers
+echo -e "${BLUE}  Checking for TODO/FIXME/XXX markers...${NC}"
+if git diff --cached --name-only | grep "^lib/.*\.ex$" | grep -v -E "$WHITELIST_PATTERN" | xargs grep -Hn -E "(TODO|FIXME|XXX|HACK|WORKAROUND)" 2>/dev/null; then
+    echo -e "${RED}❌ NMND SUPREME VIOLATION: TODO/FIXME/XXX markers detected!${NC}"
+    VIOLATION_DETAILS+=("High: Development markers in production code")
+    VIOLATIONS=$((VIOLATIONS + 1))
+fi
+
+# 2.2 Placeholder text patterns
+echo -e "${BLUE}  Scanning for placeholder text patterns...${NC}"
+PLACEHOLDER_PATTERNS=(
+    "placeholder"
+    "stub"
+    "mock.*implementation"
+    "temporary.*implementation"
+    "naive.*implementation"
+    "quick.*dirty"
+    "hardcoded"
+    "hard-coded"
+    "hard coded"
+    "# PLACEHOLDER"
+    "# STUB"
+    "# MOCK"
+    "# TEMPORARY"
+    "# NAIVE"
+)
+
+for pattern in "${PLACEHOLDER_PATTERNS[@]}"; do
+    if git diff --cached --name-only | grep "^lib/.*\.ex$" | grep -v -E "$WHITELIST_PATTERN" | xargs grep -Hn -i "$pattern" 2>/dev/null; then
+        echo -e "${RED}❌ NMND SUPREME VIOLATION: Pattern '$pattern' detected!${NC}"
+        VIOLATION_DETAILS+=("Medium: Placeholder pattern '$pattern' found")
+        VIOLATIONS=$((VIOLATIONS + 1))
+    fi
+done
+
+# Phase 3: Incomplete Implementation Detection
+echo -e "\n${BOLD}Phase 3: Incomplete Implementation Detection...${NC}"
+
+# 3.1 Empty function bodies
+echo -e "${BLUE}  Checking for empty function implementations...${NC}"
+if git diff --cached --name-only | grep "^lib/.*\.ex$" | grep -v -E "$WHITELIST_PATTERN" | xargs grep -Hn -E "def\s+\w+.*,\s*do:\s*$" 2>/dev/null; then
+    echo -e "${RED}❌ NMND SUPREME VIOLATION: Empty function implementations detected!${NC}"
+    VIOLATION_DETAILS+=("Critical: Functions with no implementation")
+    VIOLATIONS=$((VIOLATIONS + 1))
+fi
+
+# 3.2 Functions that only return nil
+echo -e "${BLUE}  Scanning for nil-only functions...${NC}"
+if git diff --cached --name-only | grep "^lib/.*\.ex$" | grep -v -E "$WHITELIST_PATTERN" | xargs grep -Hn -E "def\s+\w+.*,\s*do:\s*nil" 2>/dev/null; then
+    echo -e "${RED}❌ NMND SUPREME VIOLATION: Nil-only function implementations detected!${NC}"
+    VIOLATION_DETAILS+=("High: Functions returning only nil")
+    VIOLATIONS=$((VIOLATIONS + 1))
+fi
+
+# 3.3 Functions with only {:error, :not_implemented}
+echo -e "${BLUE}  Checking for not_implemented error patterns...${NC}"
+if git diff --cached --name-only | grep "^lib/.*\.ex$" | grep -v -E "$WHITELIST_PATTERN" | xargs grep -Hn -E "\\{:error,\\s*:not_implemented\\}" 2>/dev/null; then
+    echo -e "${RED}❌ NMND SUPREME VIOLATION: Not implemented error patterns detected!${NC}"
+    VIOLATION_DETAILS+=("Critical: Functions returning {:error, :not_implemented}")
+    VIOLATIONS=$((VIOLATIONS + 1))
+fi
+
+# Phase 4: Mock and Test Leakage Detection
+echo -e "\n${BOLD}Phase 4: Mock and Test Leakage Detection...${NC}"
+
+# 4.1 Mox.defmock in production code
+echo -e "${BLUE}  Checking for Mox usage in production code...${NC}"
+if git diff --cached --name-only | grep "^lib/.*\.ex$" | grep -v -E "$WHITELIST_PATTERN" | xargs grep -Hn "Mox\." 2>/dev/null; then
+    echo -e "${RED}❌ NMND SUPREME VIOLATION: Mox usage detected in production code!${NC}"
+    VIOLATION_DETAILS+=("Critical: Test mocks in production code")
+    VIOLATIONS=$((VIOLATIONS + 1))
+fi
+
+# 4.2 ExUnit or test-related imports
+echo -e "${BLUE}  Scanning for test imports in production code...${NC}"
+if git diff --cached --name-only | grep "^lib/.*\.ex$" | grep -v -E "$WHITELIST_PATTERN" | xargs grep -Hn -E "(use ExUnit|import ExUnit|@tag)" 2>/dev/null; then
+    echo -e "${RED}❌ NMND SUPREME VIOLATION: Test code leakage detected!${NC}"
+    VIOLATION_DETAILS+=("High: Test imports in production code")
+    VIOLATIONS=$((VIOLATIONS + 1))
+fi
+
+# Phase 5: Configuration and Environment Hardcoding
+echo -e "\n${BOLD}Phase 5: Configuration Hardcoding Detection...${NC}"
+
+# 5.1 Localhost and IP hardcoding
+echo -e "${BLUE}  Checking for hardcoded localhost/IPs...${NC}"
+if git diff --cached --name-only | grep "^lib/.*\.ex$" | grep -v -E "$WHITELIST_PATTERN" | xargs grep -Hn -E "(localhost|127\.0\.0\.1|192\.168\.|10\.0\.)" 2>/dev/null | grep -v -E "(config|test)"; then
+    echo -e "${RED}❌ NMND SUPREME VIOLATION: Hardcoded localhost/IPs detected!${NC}"
+    VIOLATION_DETAILS+=("Medium: Hardcoded network addresses")
+    VIOLATIONS=$((VIOLATIONS + 1))
+fi
+
+# 5.2 Hardcoded credentials or secrets
+echo -e "${BLUE}  Scanning for hardcoded credentials...${NC}"
+CREDENTIAL_PATTERNS=(
+    "password.*=.*[\"'][^\"']{3,}[\"']"
+    "api_key.*=.*[\"'][^\"']{8,}[\"']"
+    "secret.*=.*[\"'][^\"']{6,}[\"']"
+    "token.*=.*[\"'][^\"']{10,}[\"']"
+)
+
+for pattern in "${CREDENTIAL_PATTERNS[@]}"; do
+    if git diff --cached --name-only | grep "^lib/.*\.ex$" | grep -v -E "$WHITELIST_PATTERN" | xargs grep -Hn -i -E "$pattern" 2>/dev/null; then
+        echo -e "${RED}❌ NMND SUPREME VIOLATION: Hardcoded credentials pattern detected!${NC}"
+        VIOLATION_DETAILS+=("Critical: Hardcoded credentials/secrets")
+        VIOLATIONS=$((VIOLATIONS + 1))
+    fi
+done
+
+# Phase 6: Process.sleep and Synchronous Anti-patterns
+echo -e "\n${BOLD}Phase 6: Process.sleep and Anti-pattern Detection...${NC}"
+
+# 6.1 Process.sleep usage (anti-pattern in most cases)
+echo -e "${BLUE}  Checking for Process.sleep usage...${NC}"
+if git diff --cached --name-only | grep "^lib/.*\.ex$" | grep -v -E "$WHITELIST_PATTERN" | xargs grep -Hn "Process\.sleep" 2>/dev/null; then
+    echo -e "${RED}❌ NMND SUPREME VIOLATION: Process.sleep detected!${NC}"
+    VIOLATION_DETAILS+=("High: Process.sleep usage (usually anti-pattern)")
+    VIOLATIONS=$((VIOLATIONS + 1))
+fi
+
+# 6.2 String.to_atom with dynamic input (security risk)
+echo -e "${BLUE}  Scanning for unsafe String.to_atom usage...${NC}"
+if git diff --cached --name-only | grep "^lib/.*\.ex$" | grep -v -E "$WHITELIST_PATTERN" | xargs grep -Hn "String\.to_atom" 2>/dev/null; then
+    echo -e "${RED}❌ NMND SUPREME VIOLATION: String.to_atom usage detected!${NC}"
+    VIOLATION_DETAILS+=("High: String.to_atom (potential security risk)")
+    VIOLATIONS=$((VIOLATIONS + 1))
+fi
+
+# Phase 7: Documentation and Type Safety
+echo -e "\n${BOLD}Phase 7: Documentation and Type Safety Validation...${NC}"
+
+# 7.1 Public functions without @doc
+echo -e "${BLUE}  Checking for undocumented public functions...${NC}"
+UNDOCUMENTED_COUNT=0
+while IFS= read -r file; do
+    if [[ -f "$file" ]]; then
+        # Look for public functions without @doc (simplified check)
+        if grep -q "def [a-z]" "$file" && ! grep -q "@doc" "$file"; then
+            echo -e "${YELLOW}Warning: $file may have undocumented public functions${NC}"
+            UNDOCUMENTED_COUNT=$((UNDOCUMENTED_COUNT + 1))
+        fi
+    fi
+done < <(git diff --cached --name-only | grep "^lib/.*\.ex$" | grep -v -E "$WHITELIST_PATTERN")
+
+if [ $UNDOCUMENTED_COUNT -gt 0 ]; then
+    echo -e "${YELLOW}⚠️ NMND WARNING: $UNDOCUMENTED_COUNT files may have undocumented functions${NC}"
+    VIOLATION_DETAILS+=("Warning: Potentially undocumented public functions")
+fi
+
+# 7.2 Functions without @spec (type specifications)
+echo -e "${BLUE}  Checking for functions without @spec...${NC}"
+UNTYPED_COUNT=0
+while IFS= read -r file; do
+    if [[ -f "$file" ]]; then
+        # Look for public functions without @spec (simplified check)
+        if grep -q "def [a-z]" "$file" && ! grep -q "@spec" "$file"; then
+            UNTYPED_COUNT=$((UNTYPED_COUNT + 1))
+        fi
+    fi
+done < <(git diff --cached --name-only | grep "^lib/.*\.ex$" | grep -v -E "$WHITELIST_PATTERN")
+
+if [ $UNTYPED_COUNT -gt 0 ]; then
+    echo -e "${YELLOW}⚠️ NMND WARNING: $UNTYPED_COUNT files may have untyped functions${NC}"
+    VIOLATION_DETAILS+=("Warning: Potentially untyped functions")
+fi
+
+# Summary and Results
+echo -e "\n${BOLD}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+echo -e "${BOLD}NMND SUPREME ENFORCEMENT RESULTS${NC}"
+echo -e "${BOLD}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+
+if [ $VIOLATIONS -eq 0 ]; then
+    echo -e "\n${GREEN}✅ NMND SUPREME: NO VIOLATIONS DETECTED${NC}"
+    echo -e "${GREEN}✅ All code meets ABSOLUTE COMPLIANCE standards${NC}"
+    echo -e "${GREEN}✅ NO MERCY, NO DOUBTS doctrine satisfied${NC}"
+    echo -e "${GREEN}✅ Commit approved by NMND SUPREME authority${NC}"
+    exit 0
+else
+    echo -e "\n${RED}❌ NMND SUPREME ENFORCEMENT FAILED${NC}"
+    echo -e "${RED}Total violations: $VIOLATIONS${NC}"
+
+    echo -e "\n${BOLD}${RED}VIOLATION DETAILS:${NC}"
+    for detail in "${VIOLATION_DETAILS[@]}"; do
+        echo -e "${RED}  • $detail${NC}"
+    done
+
+    echo -e "\n${YELLOW}🛠️ NMND REMEDIATION ACTIONS:${NC}"
+    echo -e "${YELLOW}  1. Implement ALL functions completely (no stubs/placeholders)${NC}"
+    echo -e "${YELLOW}  2. Remove all TODO/FIXME/XXX markers${NC}"
+    echo -e "${YELLOW}  3. Replace hardcoded values with configuration${NC}"
+    echo -e "${YELLOW}  4. Remove test code from production modules${NC}"
+    echo -e "${YELLOW}  5. Add proper error handling (not :not_implemented)${NC}"
+    echo -e "${YELLOW}  6. Use Application.get_env or System.get_env for config${NC}"
+    echo -e "${YELLOW}  7. Replace Process.sleep with proper async patterns${NC}"
+    echo -e "${YELLOW}  8. Use String.to_existing_atom for safety${NC}"
+
+    echo -e "\n${YELLOW}💡 NMND COMPLIANCE TOOLS:${NC}"
+    echo -e "${YELLOW}  mix nmnd.validate              # Comprehensive NMND scanning${NC}"
+    echo -e "${YELLOW}  mix nmnd.fix                   # Automated violation fixing${NC}"
+    echo -e "${YELLOW}  mix nmnd.report               # Detailed violation report${NC}"
+    echo -e "${YELLOW}  mix archer.compliance_check    # Legacy compliance check${NC}"
+
+    echo -e "\n${BOLD}${RED}NMND SUPREME AUTHORITY: ABSOLUTE COMPLIANCE REQUIRED${NC}"
+    echo -e "${BOLD}${RED}NO MERCY, NO DOUBTS - ZERO TOLERANCE ENFORCEMENT${NC}"
+    echo -e "${BOLD}${RED}COMMIT BLOCKED UNTIL ALL VIOLATIONS RESOLVED${NC}"
+    exit 1
+fi

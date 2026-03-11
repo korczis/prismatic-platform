@@ -112,7 +112,7 @@ defmodule Sparkline.Analysis.DecisionBrief do
   end
 
   defp format_platform_section(result) do
-    gates = result[:platform_gates] || %{}
+    gates = Map.get(result, :platform_gates, %{})
     user_platform = gates[:user_requested_platform] || gates[:primary_platform] || "x"
     optimal_platform = gates[:optimal_platform] || user_platform
 
@@ -149,8 +149,8 @@ defmodule Sparkline.Analysis.DecisionBrief do
     strengths = []
 
     # Check viral probability
-    dist = result[:distribution_simulation] || %{}
-    viral_prob = dist[:viral_probability] || 0
+    dist = Map.get(result, :distribution_simulation, %{})
+    viral_prob = Map.get(dist, :viral_probability, 0)
 
     strengths =
       if viral_prob > 0.3 do
@@ -160,12 +160,12 @@ defmodule Sparkline.Analysis.DecisionBrief do
       end
 
     # Check platform fit
-    gates = result[:platform_gates] || %{}
+    gates = Map.get(result, :platform_gates, %{})
 
     strengths =
-      if gates[:platform_scores] do
+      if Map.get(gates, :platform_scores) do
         {best_platform, best_score} =
-          gates[:platform_scores]
+          Map.get(gates, :platform_scores)
           |> Enum.max_by(fn {_p, s} -> s end, fn -> {"", 0} end)
 
         if best_score > 0.7 do
@@ -178,17 +178,17 @@ defmodule Sparkline.Analysis.DecisionBrief do
       end
 
     # Check audience resonance
-    audience = result[:audience_resonance] || %{}
+    audience = Map.get(result, :audience_resonance, %{})
 
     strengths =
-      if audience[:primary_archetype] do
+      if Map.get(audience, :primary_archetype) do
         ["Resonates with #{audience[:primary_archetype]} audience" | strengths]
       else
         strengths
       end
 
     # Check features
-    features = result[:features] || %{}
+    features = Map.get(result, :features, %{})
 
     strengths =
       if Enum.any?(features[:engagement_triggers] || []) do
@@ -238,11 +238,11 @@ defmodule Sparkline.Analysis.DecisionBrief do
       end
 
     # Platform mismatch
-    gates = result[:platform_gates] || %{}
-    user_platform = gates[:user_requested_platform]
+    gates = Map.get(result, :platform_gates, %{})
+    user_platform = Map.get(gates, :user_requested_platform)
 
     limitations =
-      if user_platform && gates[:platform_scores] do
+      if user_platform && Map.get(gates, :platform_scores) do
         user_score = gates[:platform_scores][user_platform] || 0.5
 
         # Wave 4 fix: Only label as poor if score is below 0.35
@@ -259,7 +259,7 @@ defmodule Sparkline.Analysis.DecisionBrief do
       end
 
     # Missing features
-    features = result[:features] || %{}
+    features = Map.get(result, :features, %{})
 
     # Wave 4 fix: Platform-specific content length thresholds
     platform = gates[:user_requested_platform] || gates[:primary_platform] || "x"
@@ -277,7 +277,7 @@ defmodule Sparkline.Analysis.DecisionBrief do
       end
 
     limitations =
-      if features[:word_count] && features[:word_count] < content_threshold do
+      if Map.get(features, :word_count) && Map.get(features, :word_count) < content_threshold do
         case platform do
           "instagram" ->
             [
@@ -348,14 +348,14 @@ defmodule Sparkline.Analysis.DecisionBrief do
   end
 
   defp extract_improvements(result) do
-    counterfactuals = result[:counterfactuals] || %{}
+    counterfactuals = Map.get(result, :counterfactuals, %{})
     scenarios = counterfactuals[:scenarios] || []
 
     scenarios
     |> Enum.map(fn scenario ->
       desc = scenario[:description] || "Optimize content"
       # Properly format improvement percentage
-      improvement = scenario[:predicted_improvement] || 0
+      improvement = Map.get(scenario, :predicted_improvement, 0)
       impact_str = format_improvement_percentage(improvement)
       %{text: desc, uplift: impact_str}
     end)
@@ -363,8 +363,8 @@ defmodule Sparkline.Analysis.DecisionBrief do
   end
 
   defp format_viral_odds(result) do
-    dist = result[:distribution_simulation] || %{}
-    viral_prob = dist[:viral_probability] || 0.1
+    dist = Map.get(result, :distribution_simulation, %{})
+    viral_prob = Map.get(dist, :viral_probability, 0.1)
 
     # Convert to percentage range
     min_pct = max(Float.round(viral_prob * 100 * 0.8, 0), 1)
@@ -381,9 +381,9 @@ defmodule Sparkline.Analysis.DecisionBrief do
   end
 
   defp format_emoji_note(result) do
-    emoji_signal = result[:emoji_signal]
+    emoji_signal = Map.get(result, :emoji_signal)
 
-    if emoji_signal && emoji_signal[:detected] do
+    if emoji_signal && Map.get(emoji_signal, :detected) do
       "Emoji note:\n#{emoji_signal[:effect_summary]}"
     else
       nil
@@ -391,10 +391,10 @@ defmodule Sparkline.Analysis.DecisionBrief do
   end
 
   defp extract_emoji_note(result) do
-    emoji_signal = result[:emoji_signal]
+    emoji_signal = Map.get(result, :emoji_signal)
 
-    if emoji_signal && emoji_signal[:detected] do
-      emoji_signal[:effect_summary]
+    if emoji_signal && Map.get(emoji_signal, :detected) do
+      Map.get(emoji_signal, :effect_summary)
     else
       nil
     end
@@ -403,23 +403,23 @@ defmodule Sparkline.Analysis.DecisionBrief do
   # Consistency enforcement
   defp ensure_consistency(result) do
     score = get_confidence_score(result)
-    recommendations = result[:recommendations] || %{}
+    recommendations = Map.get(result, :recommendations, %{})
 
     # Safely extract epistemic data (handle case where it's not a map)
     epistemic =
-      case result[:epistemic] do
+      case Map.get(result, :epistemic) do
         map when is_map(map) -> map
         _ -> %{}
       end
 
-    epistemic_recommendation = epistemic[:recommendation] || %{}
+    epistemic_recommendation = Map.get(epistemic, :recommendation, %{})
 
     # SINGLE SOURCE-OF-TRUTH: Use verdict-based logic
     verdict = determine_verdict_from_confidence(score)
     confidence_should_post = verdict_to_should_post(verdict)
 
     # Check for epistemic vs confidence gate conflicts
-    epistemic_should_post = epistemic_recommendation[:should_post]
+    epistemic_should_post = Map.get(epistemic_recommendation, :should_post)
 
     gate_info =
       if epistemic_should_post != nil and epistemic_should_post != confidence_should_post do
@@ -429,7 +429,7 @@ defmodule Sparkline.Analysis.DecisionBrief do
             confidence_gate: %{verdict: verdict, should_post: confidence_should_post},
             epistemic_gate: %{
               should_post: epistemic_should_post,
-              confidence: epistemic[:confidence]
+              confidence: Map.get(epistemic, :confidence)
             }
           }
         }

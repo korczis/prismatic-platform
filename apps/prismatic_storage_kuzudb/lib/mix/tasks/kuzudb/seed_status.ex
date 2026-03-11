@@ -49,7 +49,7 @@ defmodule Mix.Tasks.Kuzudb.Seed.Status do
     {opts, [], []} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
 
     db_path = opts[:db_path] || "priv/kuzudb"
-    verbose = opts[:verbose] || false
+    verbose = Map.get(opts, :verbose, false)
 
     case PrismaticStorageKuzudb.new(db_path: db_path) do
       {:ok, adapter} ->

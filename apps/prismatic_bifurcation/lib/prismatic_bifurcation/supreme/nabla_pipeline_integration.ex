@@ -286,7 +286,7 @@ defmodule PrismaticBifurcation.Supreme.NABLAPipelineIntegration do
   defp process_level(:l3_emotional_modulation, state, detection, _context) do
     # L3: Emotional/urgency modulation
     urgency =
-      case detection[:bifurcation_type] do
+      case Map.get(detection, :bifurcation_type) do
         :crisis -> 1.0
         :codimension2 -> 0.9
         :hopf -> 0.6
@@ -357,7 +357,7 @@ defmodule PrismaticBifurcation.Supreme.NABLAPipelineIntegration do
     # L5: Social context inference
     # How would other agents interpret this?
     agent_perspectives =
-      context[:known_agents]
+      Map.get(context, :known_agents)
       |> Kernel.||([])
       |> Enum.map(fn agent ->
         %{
@@ -425,10 +425,10 @@ defmodule PrismaticBifurcation.Supreme.NABLAPipelineIntegration do
     # L8: Ethical considerations
     ethical_concerns =
       cond do
-        detection[:bifurcation_type] == :crisis ->
+        Map.get(detection, :bifurcation_type) == :crisis ->
           [:potential_harm, :decision_under_uncertainty, :responsibility_diffusion]
 
-        detection[:confidence] && detection[:confidence] < 0.5 ->
+        Map.get(detection, :confidence) && Map.get(detection, :confidence) < 0.5 ->
           [:epistemic_humility_required, :premature_action_risk]
 
         true ->
@@ -621,19 +621,19 @@ defmodule PrismaticBifurcation.Supreme.NABLAPipelineIntegration do
       current_level: :l0_raw_perception,
       beliefs: [],
       contradictions: [],
-      confidence: detection[:confidence] || 0.0,
+      confidence: Map.get(detection, :confidence, 0.0),
       axiom_status: %{},
       timestamps: [DateTime.utc_now()],
-      provenance: [{:source, :detection}, {:type, detection[:bifurcation_type]}]
+      provenance: [{:source, :detection}, {:type, Map.get(detection, :bifurcation_type)}]
     }
   end
 
   defp extract_raw_signals(detection) do
     [
-      {:type, detection[:bifurcation_type]},
-      {:confidence, detection[:confidence]},
-      {:eigenvalues, detection[:eigenvalues]},
-      {:indicators, detection[:indicators]}
+      {:type, Map.get(detection, :bifurcation_type)},
+      {:confidence, Map.get(detection, :confidence)},
+      {:eigenvalues, Map.get(detection, :eigenvalues)},
+      {:indicators, Map.get(detection, :indicators)}
     ]
     |> Enum.filter(fn {_k, v} -> v != nil end)
   end
@@ -716,8 +716,8 @@ defmodule PrismaticBifurcation.Supreme.NABLAPipelineIntegration do
 
   defp check_philosophical_override(_state, detection, _context) do
     # Check if philosophical principles require override
-    detection[:bifurcation_type] == :crisis and
-      (detection[:confidence] || 0) < 0.6
+    Map.get(detection, :bifurcation_type) == :crisis and
+      (Map.get(detection, :confidence, 0)) < 0.6
   end
 
   defp perform_formal_validation(_state, _detection) do

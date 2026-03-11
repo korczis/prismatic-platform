@@ -250,7 +250,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
           <div class="flex items-center gap-4 text-sm text-gray-400">
             <span>
               Showing
-              <%= if assigns[:filtered_cases] && assigns[:pagination] do %>
+              <%= if Map.get(assigns, :filtered_cases) && Map.get(assigns, :pagination) do %>
                 {(@pagination.page - 1) * @pagination.per_page + 1}-{min(
                   @pagination.page * @pagination.per_page,
                   @pagination.total_count
@@ -286,7 +286,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
         </div>
         
     <!-- Interactive Topic Grid with Alpine.js Integration -->
-        <%= if assigns[:filtered_cases] && Enum.empty?(@filtered_cases) do %>
+        <%= if Map.get(assigns, :filtered_cases) && Enum.empty?(@filtered_cases) do %>
           <div class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
             <svg
               class="mx-auto h-12 w-12 text-gray-400"
@@ -395,7 +395,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
           </div>
           
     <!-- Pagination -->
-          <%= if assigns[:pagination] && @pagination.total_pages > 1 do %>
+          <%= if Map.get(assigns, :pagination) && @pagination.total_pages > 1 do %>
             <div class="flex items-center justify-between">
               <div class="text-sm text-gray-400">
                 Page {@pagination.page} of {@pagination.total_pages} ({@pagination.total_count} total cases)

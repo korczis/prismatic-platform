@@ -80,9 +80,9 @@ defmodule PrismaticSystem.Events.SystemEvent do
       node: Node.self(),
       level: level,
       kind: :log,
-      source: metadata[:module],
-      pid: metadata[:pid],
-      function: metadata[:function],
+      source: Map.get(metadata, :module),
+      pid: Map.get(metadata, :pid),
+      function: Map.get(metadata, :function),
       message: format_message(msg),
       metadata: metadata,
       should_stream: should_stream_level?(level),
@@ -166,7 +166,7 @@ defmodule PrismaticSystem.Events.SystemEvent do
       node: Node.self(),
       level: determine_telemetry_level(event_name, measurements),
       kind: :telemetry,
-      source: metadata[:module],
+      source: Map.get(metadata, :module),
       message: format_telemetry_message(event_name, measurements),
       metadata:
         Map.merge(metadata, %{

@@ -32,9 +32,9 @@ defmodule Mix.Tasks.Lean4.IntegrationTest do
       ]
     )
 
-    quick = opts[:quick] || false
-    trinity_only = opts[:trinity] || false
-    verbose = opts[:verbose] || false
+    quick = Map.get(opts, :quick, false)
+    trinity_only = Map.get(opts, :trinity, false)
+    verbose = Map.get(opts, :verbose, false)
 
     Logger.info("Starting Lean4 verification system integration test...")
 

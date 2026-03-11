@@ -284,10 +284,10 @@ defmodule PrismaticWeb.GraphQL.Intelligence.DataSource do
     health_score = compute_system_health_score(results)
 
     overview = %{
-      quality_prediction: results[:quality_prediction],
-      quality_guardian: results[:quality_guardian],
-      self_healing: results[:self_healing],
-      failure_engine: results[:failure_engine],
+      quality_prediction: Map.get(results, :quality_prediction),
+      quality_guardian: Map.get(results, :quality_guardian),
+      self_healing: Map.get(results, :self_healing),
+      failure_engine: Map.get(results, :failure_engine),
       system_health_score: health_score,
       active_alerts_count: active_alerts,
       timestamp: DateTime.to_iso8601(DateTime.utc_now())
@@ -364,20 +364,20 @@ defmodule PrismaticWeb.GraphQL.Intelligence.DataSource do
   @spec compute_active_alerts(map()) :: non_neg_integer()
   defp compute_active_alerts(results) do
     guardian_alerts =
-      case results[:quality_guardian] do
+      case Map.get(results, :quality_guardian) do
         %{alert_count: count} when is_integer(count) -> count
         %{predictive_alerts: alerts} when is_list(alerts) -> length(alerts)
         _ -> 0
       end
 
     prediction_alerts =
-      case results[:quality_prediction] do
+      case Map.get(results, :quality_prediction) do
         %{current_alert_level: level} when level in [:warning, :critical, :emergency] -> 1
         _ -> 0
       end
 
     healing_alerts =
-      case results[:self_healing] do
+      case Map.get(results, :self_healing) do
         %{pending_issues: issues} when is_list(issues) -> length(issues)
         _ -> 0
       end
@@ -388,10 +388,10 @@ defmodule PrismaticWeb.GraphQL.Intelligence.DataSource do
   @spec compute_system_health_score(map()) :: float()
   defp compute_system_health_score(results) do
     scores = [
-      extract_health_score(results[:quality_prediction], :prediction),
-      extract_health_score(results[:quality_guardian], :guardian),
-      extract_health_score(results[:self_healing], :healing),
-      extract_health_score(results[:failure_engine], :failure)
+      extract_health_score(Map.get(results, :quality_prediction), :prediction),
+      extract_health_score(Map.get(results, :quality_guardian), :guardian),
+      extract_health_score(Map.get(results, :self_healing), :healing),
+      extract_health_score(Map.get(results, :failure_engine), :failure)
     ]
 
     valid_scores = Enum.filter(scores, &(not is_nil(&1)))

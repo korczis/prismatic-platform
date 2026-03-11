@@ -643,7 +643,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
   end
 
   defp perform_formal_verification(detection, context, state) do
-    if state.lean4_enabled and context[:require_formal_verification] != false do
+    if state.lean4_enabled and Map.get(context, :require_formal_verification) != false do
       case detection.bifurcation_type do
         :none ->
           %{verified: true, theorems_proved: [], proof_status: :trivial}
@@ -675,7 +675,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
   end
 
   defp perform_prolog_reasoning(detection, context, state) do
-    if state.prolog_rules_pid && context[:require_prolog_reasoning] != false do
+    if state.prolog_rules_pid && Map.get(context, :require_prolog_reasoning) != false do
       # Classify using Prolog rules
       classification =
         case BifurcationRules.classify_bifurcation(state.prolog_rules_pid, detection) do
@@ -901,7 +901,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
          %{frame_id: context[:frame_id]}}
 
       # NABLA axiom violations in current context
-      context[:axiom_violations] && context[:axiom_violations] != [] ->
+      Map.get(context, :axiom_violations) && Map.get(context, :axiom_violations) != [] ->
         {:hard_stop, "NABLA axiom violations require resolution",
          %{violations: context[:axiom_violations]}}
 
@@ -1210,11 +1210,11 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
       evidence: evidence,
       uncertainty_sources: uncertainty_sources,
       metadata: %{
-        context_source: context[:source],
-        session_id: context[:session_id],
-        frame_id: context[:frame_id],
-        agent_id: context[:agent_id],
-        epistemic_level: context[:epistemic_level]
+        context_source: Map.get(context, :source),
+        session_id: Map.get(context, :session_id),
+        frame_id: Map.get(context, :frame_id),
+        agent_id: Map.get(context, :agent_id),
+        epistemic_level: Map.get(context, :epistemic_level)
       }
     )
 

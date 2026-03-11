@@ -55,18 +55,18 @@ defmodule Mix.Tasks.Quality.Debt do
 
     display_results(result, duration, opts)
 
-    if opts[:recommendations], do: display_recommendations(result)
+    if Map.get(opts, :recommendations), do: display_recommendations(result)
 
-    exit_code = calculate_exit_code(result, opts[:threshold] || 0.7)
+    exit_code = calculate_exit_code(result, Map.get(opts, :threshold, 0.7))
     if exit_code != 0, do: exit({:shutdown, exit_code})
   end
 
   defp run_analysis(opts) do
     cond do
-      opts[:trend] -> analyze_trend()
-      opts[:check_commit] -> check_commit()
-      opts[:module] -> analyze_module(opts[:module])
-      opts[:full] -> full_scan()
+      Map.get(opts, :trend) -> analyze_trend()
+      Map.get(opts, :check_commit) -> check_commit()
+      Map.get(opts, :module) -> analyze_module(Map.get(opts, :module))
+      Map.get(opts, :full) -> full_scan()
       true -> quick_scan()
     end
   end
@@ -379,7 +379,7 @@ defmodule Mix.Tasks.Quality.Debt do
         )
       end
 
-      if opts[:verbose] && Map.has_key?(result, :top_debt_files) do
+      if Map.get(opts, :verbose) && Map.has_key?(result, :top_debt_files) do
         Mix.shell().info("\nTop Debt Files:")
 
         Enum.each(result.top_debt_files, fn f ->

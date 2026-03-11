@@ -1,0 +1,383 @@
+# =============================================================================
+# Supply Chain Security Pipeline - Prismatic Platform
+# =============================================================================
+#
+# Comprehensive supply chain security with multiple validation layers:
+# - SBOM generation (CycloneDX + SPDX)
+# - Vulnerability scanning (OSV API + CVSS threshold)
+# - License compliance (GPL/AGPL blocking)
+# - Drift monitoring (unauthorized changes)
+# - Quality gate enforcement
+#
+# ARCHER SUPREME ENFORCEMENT - NO COMPROMISE ON SUPPLY CHAIN SECURITY
+# =============================================================================
+
+# =============================================================================
+# Supply Chain Security Stage Configuration
+# =============================================================================
+
+.supply_chain_base: &supply_chain_base
+  extends: .base_job
+  stage: security
+  image: registry.gitlab.com/prismatic-platform/ci:elixir-1.16-otp-26
+  variables:
+    MIX_ENV: "prod"
+    SUPPLY_CHAIN_THRESHOLD: "7.0"
+    SUPPLY_CHAIN_REPORT_DIR: "supply_chain_reports"
+  before_script:
+    - mix local.hex --force
+    - mix local.rebar --force
+    - mix deps.get --only prod
+    - mkdir -p $SUPPLY_CHAIN_REPORT_DIR
+  artifacts:
+    expire_in: 1 week
+    when: always
+    reports:
+      cyclonedx: supply_chain_reports/*.sbom.json
+      spdx: supply_chain_reports/*.spdx.json
+    paths:
+      - supply_chain_reports/
+      - priv/supply_chain_*
+
+# =============================================================================
+# Job 1: SBOM Generation (Software Bill of Materials)
+# =============================================================================
+
+supply_chain:sbom:
+  <<: *supply_chain_base
+  script:
+    - echo "🔍 GENERATING SOFTWARE BILL OF MATERIALS"
+    - echo "========================================="
+
+    # Generate CycloneDX SBOM
+    - echo "📦 Generating CycloneDX SBOM..."
+    - mix supply_chain.sbom --format cyclonedx --output $SUPPLY_CHAIN_REPORT_DIR/cyclonedx.sbom.json --pretty
+
+    # Generate SPDX SBOM
+    - echo "📜 Generating SPDX SBOM..."
+    - mix supply_chain.sbom --format spdx --output $SUPPLY_CHAIN_REPORT_DIR/spdx.sbom.json --pretty
+
+    # Generate dependency graph for visualization
+    - echo "📊 Generating dependency analysis..."
+    - mix deps.tree --format dot > $SUPPLY_CHAIN_REPORT_DIR/dependency_tree.dot
+
+    # Extract key metrics
+    - echo "📈 Extracting SBOM metrics..."
+    - |
+      cat > $SUPPLY_CHAIN_REPORT_DIR/sbom_metrics.json << EOF
+      {
+        "generated_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+        "pipeline_id": "$CI_PIPELINE_ID",
+        "commit_sha": "$CI_COMMIT_SHA",
+        "total_components": $(jq '.components | length' $SUPPLY_CHAIN_REPORT_DIR/cyclonedx.sbom.json),
+        "total_vulnerabilities": $(jq '.vulnerabilities | length' $SUPPLY_CHAIN_REPORT_DIR/cyclonedx.sbom.json),
+        "formats_generated": ["cyclonedx", "spdx"]
+      }
+      EOF
+
+    - echo "✅ SBOM generation complete"
+  coverage: '/Total components: (\d+)/'
+
+# =============================================================================
+# Job 2: Security Audit (CVE + License + Typosquatting)
+# =============================================================================
+
+supply_chain:audit:
+  <<: *supply_chain_base
+  script:
+    - echo "🔒 COMPREHENSIVE SUPPLY CHAIN SECURITY AUDIT"
+    - echo "============================================="
+
+    # Run comprehensive audit with JSON output
+    - echo "🔍 Running security audit..."
+    - |
+      mix supply_chain.audit \
+        --threshold $SUPPLY_CHAIN_THRESHOLD \
+        --json \
+        --typosquatting-distance 3 \
+        --block-licenses "GPL-3.0,AGPL-3.0,GPL-2.0,AGPL-1.0" \
+        > $SUPPLY_CHAIN_REPORT_DIR/security_audit.json
+
+    # Extract critical findings
+    - echo "📊 Processing audit results..."
+    - |
+      jq -r '
+        "🚨 AUDIT SUMMARY:",
+        "================",
+        "Total dependencies: " + (.total_dependencies | tostring),
+        "CVSS threshold: " + (.threshold | tostring),
+        "High-severity vulnerabilities: " + (.summary.high_severity_count | tostring),
+        "License violations: " + (.summary.license_violation_count | tostring),
+        "Typosquatting candidates: " + (.summary.typosquatting_count | tostring),
+        "Overall status: " + .summary.overall_status
+      ' $SUPPLY_CHAIN_REPORT_DIR/security_audit.json
+
+    # Fail if critical issues found
+    - |
+      OVERALL_STATUS=$(jq -r '.summary.overall_status' $SUPPLY_CHAIN_REPORT_DIR/security_audit.json)
+      if [ "$OVERALL_STATUS" != "PASS" ]; then
+        echo "❌ CRITICAL SECURITY ISSUES DETECTED"
+        echo "Blocking deployment due to supply chain security violations"
+        exit 1
+      fi
+
+    - echo "✅ Security audit PASSED"
+  allow_failure: false
+  coverage: '/High-severity vulnerabilities: (\d+)/'
+
+# =============================================================================
+# Job 3: Node.js Security Audit (Frontend Dependencies)
+# =============================================================================
+
+supply_chain:npm_audit:
+  <<: *supply_chain_base
+  image: node:18-alpine
+  before_script:
+    - apk add --no-cache git
+    - cd apps/prismatic_academy/assets && npm ci
+    - cd ../../../apps/prismatic_web/assets && npm ci
+    - cd ../../..
+  script:
+    - echo "🔍 NODE.JS DEPENDENCY SECURITY AUDIT"
+    - echo "===================================="
+
+    # Audit Academy assets
+    - echo "🎓 Auditing Academy assets..."
+    - cd apps/prismatic_academy/assets
+    - npm audit --audit-level=high --json > ../../../$SUPPLY_CHAIN_REPORT_DIR/academy_npm_audit.json || true
+    - cd ../../..
+
+    # Audit Web assets
+    - echo "🌐 Auditing Web assets..."
+    - cd apps/prismatic_web/assets
+    - npm audit --audit-level=high --json > ../../../$SUPPLY_CHAIN_REPORT_DIR/web_npm_audit.json || true
+    - cd ../../..
+
+    # Process and summarize results
+    - echo "📊 Processing npm audit results..."
+    - |
+      cat > $SUPPLY_CHAIN_REPORT_DIR/npm_audit_summary.json << EOF
+      {
+        "generated_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+        "academy_audit": $(cat $SUPPLY_CHAIN_REPORT_DIR/academy_npm_audit.json),
+        "web_audit": $(cat $SUPPLY_CHAIN_REPORT_DIR/web_npm_audit.json),
+        "summary": {
+          "total_vulnerabilities": $((
+            $(jq '.metadata.vulnerabilities.total // 0' $SUPPLY_CHAIN_REPORT_DIR/academy_npm_audit.json) +
+            $(jq '.metadata.vulnerabilities.total // 0' $SUPPLY_CHAIN_REPORT_DIR/web_npm_audit.json)
+          )),
+          "high_severity": $((
+            $(jq '.metadata.vulnerabilities.high // 0' $SUPPLY_CHAIN_REPORT_DIR/academy_npm_audit.json) +
+            $(jq '.metadata.vulnerabilities.high // 0' $SUPPLY_CHAIN_REPORT_DIR/web_npm_audit.json)
+          )),
+          "critical_severity": $((
+            $(jq '.metadata.vulnerabilities.critical // 0' $SUPPLY_CHAIN_REPORT_DIR/academy_npm_audit.json) +
+            $(jq '.metadata.vulnerabilities.critical // 0' $SUPPLY_CHAIN_REPORT_DIR/web_npm_audit.json)
+          ))
+        }
+      }
+      EOF
+
+    # Check for critical issues
+    - |
+      CRITICAL_COUNT=$(jq '.summary.critical_severity' $SUPPLY_CHAIN_REPORT_DIR/npm_audit_summary.json)
+      HIGH_COUNT=$(jq '.summary.high_severity' $SUPPLY_CHAIN_REPORT_DIR/npm_audit_summary.json)
+
+      echo "📊 NPM Audit Results:"
+      echo "  Critical: $CRITICAL_COUNT"
+      echo "  High: $HIGH_COUNT"
+
+      if [ "$CRITICAL_COUNT" -gt 0 ]; then
+        echo "❌ CRITICAL Node.js vulnerabilities detected"
+        exit 1
+      elif [ "$HIGH_COUNT" -gt 5 ]; then
+        echo "⚠️  HIGH-severity Node.js vulnerabilities detected (limit: 5)"
+        exit 1
+      fi
+
+    - echo "✅ Node.js dependency audit PASSED"
+  coverage: '/Critical: (\d+)/'
+
+# =============================================================================
+# Job 4: Drift Monitoring (Change Detection)
+# =============================================================================
+
+supply_chain:drift:
+  <<: *supply_chain_base
+  script:
+    - echo "📊 SUPPLY CHAIN DRIFT MONITORING"
+    - echo "================================="
+
+    # Check if baseline exists in cache/artifacts
+    - |
+      if [ ! -f "priv/supply_chain_baseline.json" ]; then
+        echo "📋 No baseline found, creating initial baseline..."
+        mix supply_chain.monitor --baseline
+      else
+        echo "🔍 Baseline exists, checking for drift..."
+      fi
+
+    # Run drift detection with report generation
+    - echo "🔄 Analyzing dependency drift..."
+    - mix supply_chain.monitor --report > $SUPPLY_CHAIN_REPORT_DIR/drift_analysis.log 2>&1 || DRIFT_EXIT_CODE=$?
+
+    # Copy drift files to reports
+    - cp priv/supply_chain_drift_report.json $SUPPLY_CHAIN_REPORT_DIR/ 2>/dev/null || true
+    - cp priv/supply_chain_baseline.json $SUPPLY_CHAIN_REPORT_DIR/ 2>/dev/null || true
+    - cp priv/supply_chain_drift.log $SUPPLY_CHAIN_REPORT_DIR/ 2>/dev/null || true
+
+    # Process drift results
+    - |
+      if [ -f "$SUPPLY_CHAIN_REPORT_DIR/drift_analysis.log" ]; then
+        echo "📊 Drift Analysis Results:"
+        tail -20 $SUPPLY_CHAIN_REPORT_DIR/drift_analysis.log
+      fi
+
+    # Handle drift detection results
+    - |
+      DRIFT_EXIT_CODE=${DRIFT_EXIT_CODE:-0}
+      case $DRIFT_EXIT_CODE in
+        0)
+          echo "✅ No significant drift detected"
+          ;;
+        1)
+          echo "⚠️  High-risk drift detected (non-blocking in CI)"
+          ;;
+        2)
+          echo "⚠️  Unauthorized dependency changes detected"
+          ;;
+        3)
+          echo "⚠️  License violations in new dependencies"
+          ;;
+        *)
+          echo "ℹ️  Drift monitoring completed with exit code: $DRIFT_EXIT_CODE"
+          ;;
+      esac
+
+    - echo "✅ Drift monitoring complete"
+  allow_failure: true  # Non-blocking for CI, but logged for security review
+
+# =============================================================================
+# Job 5: Supply Chain Security Gate (Final Validation)
+# =============================================================================
+
+supply_chain:gate:
+  <<: *supply_chain_base
+  dependencies:
+    - supply_chain:sbom
+    - supply_chain:audit
+    - supply_chain:npm_audit
+    - supply_chain:drift
+  script:
+    - echo "🏆 SUPPLY CHAIN SECURITY GATE"
+    - echo "============================="
+
+    # Validate all security artifacts are present
+    - echo "📋 Validating security artifacts..."
+    - |
+      REQUIRED_FILES=(
+        "$SUPPLY_CHAIN_REPORT_DIR/cyclonedx.sbom.json"
+        "$SUPPLY_CHAIN_REPORT_DIR/spdx.sbom.json"
+        "$SUPPLY_CHAIN_REPORT_DIR/security_audit.json"
+        "$SUPPLY_CHAIN_REPORT_DIR/npm_audit_summary.json"
+      )
+
+      for file in "${REQUIRED_FILES[@]}"; do
+        if [ ! -f "$file" ]; then
+          echo "❌ Missing required security artifact: $file"
+          exit 1
+        else
+          echo "✅ Found: $file"
+        fi
+      done
+
+    # Generate consolidated security report
+    - echo "📄 Generating consolidated security report..."
+    - |
+      cat > $SUPPLY_CHAIN_REPORT_DIR/security_gate_report.json << EOF
+      {
+        "generated_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+        "pipeline_id": "$CI_PIPELINE_ID",
+        "commit_sha": "$CI_COMMIT_SHA",
+        "branch": "$CI_COMMIT_REF_NAME",
+        "security_status": "PASSED",
+        "sbom_generated": true,
+        "elixir_audit": $(cat $SUPPLY_CHAIN_REPORT_DIR/security_audit.json),
+        "nodejs_audit": $(cat $SUPPLY_CHAIN_REPORT_DIR/npm_audit_summary.json),
+        "artifacts": {
+          "cyclonedx_sbom": "$SUPPLY_CHAIN_REPORT_DIR/cyclonedx.sbom.json",
+          "spdx_sbom": "$SUPPLY_CHAIN_REPORT_DIR/spdx.sbom.json",
+          "security_audit": "$SUPPLY_CHAIN_REPORT_DIR/security_audit.json",
+          "npm_audit": "$SUPPLY_CHAIN_REPORT_DIR/npm_audit_summary.json",
+          "drift_report": "$SUPPLY_CHAIN_REPORT_DIR/drift_analysis.log"
+        },
+        "compliance": {
+          "cvss_threshold": "$SUPPLY_CHAIN_THRESHOLD",
+          "blocked_licenses": ["GPL-3.0", "AGPL-3.0", "GPL-2.0", "AGPL-1.0"],
+          "typosquatting_protection": true,
+          "sbom_standards": ["CycloneDX-1.4", "SPDX-2.3"]
+        }
+      }
+      EOF
+
+    # Final security validation
+    - echo "🔒 Final security validation..."
+    - |
+      ELIXIR_STATUS=$(jq -r '.summary.overall_status' $SUPPLY_CHAIN_REPORT_DIR/security_audit.json)
+      NODEJS_CRITICAL=$(jq '.summary.critical_severity' $SUPPLY_CHAIN_REPORT_DIR/npm_audit_summary.json)
+
+      if [ "$ELIXIR_STATUS" != "PASS" ]; then
+        echo "❌ Elixir dependency security audit failed"
+        exit 1
+      fi
+
+      if [ "$NODEJS_CRITICAL" -gt 0 ]; then
+        echo "❌ Critical Node.js vulnerabilities detected"
+        exit 1
+      fi
+
+    - echo "✅ ALL SUPPLY CHAIN SECURITY CHECKS PASSED"
+    - echo ""
+    - echo "🏆 SECURITY GATE: APPROVED"
+    - echo "🔒 Supply chain integrity validated"
+    - echo "📦 SBOM artifacts generated"
+    - echo "🛡️  Zero critical vulnerabilities"
+    - echo "⚖️  License compliance verified"
+    - echo ""
+    - echo "✅ READY FOR DEPLOYMENT"
+
+  allow_failure: false  # Blocking gate - must pass for deployment
+
+# =============================================================================
+# Rules and Conditions
+# =============================================================================
+
+# Only run supply chain security on:
+# - Main branch pushes
+# - Merge requests to main
+# - Manual triggers
+# - Scheduled security scans
+
+.supply_chain_rules: &supply_chain_rules
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_MERGE_REQUEST_TARGET_BRANCH == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    - if: '$FORCE_SUPPLY_CHAIN_SCAN == "true"'
+
+# Apply rules to all supply chain jobs
+supply_chain:sbom:
+  <<: *supply_chain_rules
+
+supply_chain:audit:
+  <<: *supply_chain_rules
+
+supply_chain:npm_audit:
+  <<: *supply_chain_rules
+
+supply_chain:drift:
+  <<: *supply_chain_rules
+
+supply_chain:gate:
+  <<: *supply_chain_rules

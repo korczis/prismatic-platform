@@ -635,10 +635,10 @@ defmodule PrismaticMycelialNx.Pipeline.Consumer.Pool do
     counts = Supervisor.count_children(pool)
 
     %{
-      workers: counts[:workers],
-      active: counts[:active],
-      supervisors: counts[:supervisors],
-      specs: counts[:specs]
+      workers: Map.get(counts, :workers),
+      active: Map.get(counts, :active),
+      supervisors: Map.get(counts, :supervisors),
+      specs: Map.get(counts, :specs)
     }
   end
 

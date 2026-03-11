@@ -180,11 +180,11 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.BloomFilter do
   Deserializes a filter from storage.
   """
   def deserialize(data) do
-    binary_data = Base.decode64!(data["data"] || data[:data])
-    size = data["size"] || data[:size]
-    hash_count = data["hash_count"] || data[:hash_count]
-    element_count = data["element_count"] || data[:element_count]
-    error_rate = data["error_rate"] || data[:error_rate]
+    binary_data = Base.decode64!(data["data"] || Map.get(data, :data))
+    size = data["size"] || Map.get(data, :size)
+    hash_count = data["hash_count"] || Map.get(data, :hash_count)
+    element_count = data["element_count"] || Map.get(data, :element_count)
+    error_rate = data["error_rate"] || Map.get(data, :error_rate)
 
     # Recreate atomics array
     array_size = div(size, 64) + 1

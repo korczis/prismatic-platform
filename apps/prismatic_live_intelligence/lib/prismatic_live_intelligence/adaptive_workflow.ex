@@ -290,7 +290,7 @@ defmodule PrismaticLiveIntelligence.AdaptiveWorkflow do
   end
 
   defp event_matches_condition?(event, condition) do
-    type_matches = event[:type] == condition[:type]
+    type_matches = Map.get(event, :type) == Map.get(condition, :type)
 
     if type_matches do
       # Check additional conditions
@@ -565,7 +565,7 @@ defmodule PrismaticLiveIntelligence.AdaptiveWorkflow do
 
   defp execute_academy_case_step(_session_id, step) do
     # Simulate Academy case creation
-    case_type = step[:type] || :investigation
+    case_type = Map.get(step, :type, :investigation)
 
     %{
       action: step.action,
@@ -577,7 +577,7 @@ defmodule PrismaticLiveIntelligence.AdaptiveWorkflow do
 
   defp execute_market_analysis_step(_session_id, step) do
     # Simulate market analysis
-    scope = step[:scope] || :standard
+    scope = Map.get(step, :scope, :standard)
 
     %{
       action: step.action,
@@ -669,7 +669,7 @@ defmodule PrismaticLiveIntelligence.AdaptiveWorkflow do
   end
 
   defp calculate_workflow_priority(trigger_event, triggers) do
-    base_priority = case trigger_event[:severity] || trigger_event[:impact] do
+    base_priority = case trigger_event[:severity] || Map.get(trigger_event, :impact) do
       :critical -> 1.0
       :high -> 0.8
       :medium -> 0.6
@@ -899,9 +899,9 @@ defmodule PrismaticLiveIntelligence.AdaptiveWorkflow do
 
   defp extract_entity_identifier(event) do
     cond do
-      event[:entity] && event[:entity][:identifier] -> event.entity.identifier
-      event[:result] && event[:result][:query] -> event.result.query
-      event[:data] && event[:data][:entity] -> event.data.entity
+      Map.get(event, :entity) && event[:entity][:identifier] -> event.entity.identifier
+      Map.get(event, :result) && event[:result][:query] -> event.result.query
+      Map.get(event, :data) && event[:data][:entity] -> event.data.entity
       true -> nil
     end
   end

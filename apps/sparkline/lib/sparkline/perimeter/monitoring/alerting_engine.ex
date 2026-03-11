@@ -56,7 +56,7 @@ defmodule Sparkline.Perimeter.Monitoring.AlertingEngine do
   # Private functions
 
   defp alert_worthy?(change) do
-    change[:severity] in [:critical, :high, :medium]
+    Map.get(change, :severity) in [:critical, :high, :medium]
   end
 
   defp build_alert(change) do

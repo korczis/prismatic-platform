@@ -498,14 +498,14 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.EurLex do
       source: :eur_lex,
       source_id: result.celex_number,
       title: result.title,
-      url: result[:url],
+      url: Map.get(result, :url),
       data: %{
         celex_number: result.celex_number,
         doc_type: result.doc_type,
-        published_date: result[:published_date],
-        language: result[:language],
-        in_force: result[:in_force],
-        oj_reference: result[:oj_reference]
+        published_date: Map.get(result, :published_date),
+        language: Map.get(result, :language),
+        in_force: Map.get(result, :in_force),
+        oj_reference: Map.get(result, :oj_reference)
       },
       confidence: 1.0,
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second),

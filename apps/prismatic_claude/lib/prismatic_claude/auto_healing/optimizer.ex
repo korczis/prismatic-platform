@@ -1687,7 +1687,7 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
           # Fallback: Estimate query performance from system metrics
           process_count = length(Process.list())
           memory_usage = :erlang.memory()
-          total_memory_mb = memory_usage[:total] / (1024 * 1024)
+          total_memory_mb = Map.get(memory_usage, :total) / (1024 * 1024)
 
           # Estimate query volume based on system activity
           estimated_queries = case {process_count, total_memory_mb} do

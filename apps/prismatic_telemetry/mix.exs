@@ -53,7 +53,7 @@ defmodule PrismaticTelemetry.MixProject do
       {:phoenix_live_view, "~> 1.0"},
 
       # Enhanced monitoring dependencies (conditional for compatibility)
-      # {:telemetry_metrics_prometheus, "~> 1.2"},
+      {:telemetry_metrics_prometheus_core, "~> 1.2"},
       # {:phoenix_live_dashboard, "~> 0.8"},
       # {:plug_cowboy, "~> 2.7"},
 

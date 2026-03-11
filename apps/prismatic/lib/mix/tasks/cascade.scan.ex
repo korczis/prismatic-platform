@@ -71,7 +71,7 @@ defmodule Mix.Tasks.Cascade.Scan do
   def run(args) do
     {opts, _, _} = OptionParser.parse(args, switches: @switches)
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       Mix.shell().info(@moduledoc)
     else
       Application.ensure_all_started(:prismatic)
@@ -118,8 +118,8 @@ defmodule Mix.Tasks.Cascade.Scan do
 
   defp filter_results(results, opts) do
     results
-    |> maybe_filter_critical(opts[:critical])
-    |> maybe_filter_fixable(opts[:fixable])
+    |> maybe_filter_critical(Map.get(opts, :critical))
+    |> maybe_filter_fixable(Map.get(opts, :fixable))
   end
 
   defp maybe_filter_critical(results, true),
@@ -133,7 +133,7 @@ defmodule Mix.Tasks.Cascade.Scan do
   defp output_results(results, format, opts) do
     content = format_results(results, format, opts)
 
-    case opts[:output] do
+    case Map.get(opts, :output) do
       nil ->
         Mix.shell().info(content)
 
@@ -153,7 +153,7 @@ defmodule Mix.Tasks.Cascade.Scan do
   end
 
   defp format_results(results, "text", opts) do
-    if opts[:summary] do
+    if Map.get(opts, :summary) do
       format_summary(Scanner.summary(results))
     else
       Scanner.format_report(results)

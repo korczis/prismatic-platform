@@ -173,13 +173,13 @@ defmodule PrismaticSDK.Auth do
   def authenticate(client, params) do
     body = %{
       grant_type: "password",
-      username: params[:username] || params[:email],
-      password: params[:password]
+      username: params[:username] || Map.get(params, :email),
+      password: Map.get(params, :password)
     }
 
     # Add MFA code if provided
-    body = if params[:mfa_code] do
-      Map.put(body, :mfa_code, params[:mfa_code])
+    body = if Map.get(params, :mfa_code) do
+      Map.put(body, :mfa_code, Map.get(params, :mfa_code))
     else
       body
     end

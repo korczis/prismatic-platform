@@ -215,7 +215,7 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob do
     else
       {:error, reason} ->
         Logger.warning("Invalid configuration for #{config[:perimeter_id]}: #{inspect(reason)}")
-        {:error, {config[:perimeter_id], reason}}
+        {:error, {Map.get(config, :perimeter_id), reason}}
     end
   end
 

@@ -149,9 +149,9 @@ defmodule PrismaticWeb.Auth.SSOProvider do
 
   defp resolve_tenant(user_info, opts) do
     cond do
-      opts[:tenant_id] ->
+      Map.get(opts, :tenant_id) ->
         # Explicit tenant specified
-        case Tenants.get_tenant(opts[:tenant_id]) do
+        case Tenants.get_tenant(Map.get(opts, :tenant_id)) do
           nil -> {:error, :tenant_not_found}
           tenant -> {:ok, tenant}
         end

@@ -74,12 +74,12 @@ defmodule Mix.Tasks.Benchmark.Gate do
     # Start application
     Mix.Task.run("app.start", ["--no-start"])
 
-    unless opts[:json] do
+    unless Map.get(opts, :json) do
       print_header()
     end
 
     # Get scenarios for category
-    scenarios = get_scenarios(opts[:category])
+    scenarios = get_scenarios(Map.get(opts, :category))
 
     if Enum.empty?(scenarios) do
       IO.puts("\e[33mNo benchmarks found for category: #{opts[:category]}\e[0m")
@@ -87,13 +87,13 @@ defmodule Mix.Tasks.Benchmark.Gate do
     end
 
     # Run benchmarks
-    unless opts[:json] do
+    unless Map.get(opts, :json) do
       IO.puts("\n\e[1mRunning #{map_size(scenarios)} benchmark scenarios...\e[0m\n")
     end
 
     case Prismatic.AIAD.BencheeIntegration.run(scenarios, time: 5, warmup: 1) do
       {:error, :benchee_not_available} ->
-        unless opts[:json] do
+        unless Map.get(opts, :json) do
           IO.puts("\n\e[31mError: Benchee library not available for benchmark execution\e[0m")
         else
           IO.puts(Jason.encode!(%{error: "benchee_not_available"}))
@@ -102,7 +102,7 @@ defmodule Mix.Tasks.Benchmark.Gate do
         System.halt(2)
 
       {:error, reason} ->
-        unless opts[:json] do
+        unless Map.get(opts, :json) do
           IO.puts("\n\e[31mError: Failed to run benchmarks: #{inspect(reason)}\e[0m")
         else
           IO.puts(Jason.encode!(%{error: "benchmark_run_failed", reason: inspect(reason)}))
@@ -116,14 +116,14 @@ defmodule Mix.Tasks.Benchmark.Gate do
 
         # Check regressions
         regression_status =
-          if opts[:skip_baseline] do
+          if Map.get(opts, :skip_baseline) do
             :ok
           else
             check_regressions(suite, opts)
           end
 
         # Output results
-        if opts[:json] do
+        if Map.get(opts, :json) do
           output_json(suite, budget_status, regression_status)
         else
           output_console(suite, budget_status, regression_status, opts)
@@ -132,7 +132,7 @@ defmodule Mix.Tasks.Benchmark.Gate do
         # Exit with appropriate code
         case {budget_status, regression_status} do
           {:ok, :ok} ->
-            unless opts[:json] do
+            unless Map.get(opts, :json) do
               IO.puts("\n\e[32m[PASS] All performance gates passed.\e[0m")
             end
 
@@ -184,7 +184,7 @@ defmodule Mix.Tasks.Benchmark.Gate do
   end
 
   defp check_regressions(_suite, opts) do
-    if opts[:skip_baseline] do
+    if Map.get(opts, :skip_baseline) do
       :ok
     else
       case Prismatic.AIAD.BencheeIntegration.load_baseline() do
@@ -240,7 +240,7 @@ defmodule Mix.Tasks.Benchmark.Gate do
     IO.puts("  Budget Status: #{format_status(budget_status)}")
     IO.puts("  Regression Status: #{format_status(regression_status)}")
 
-    if opts[:verbose] do
+    if Map.get(opts, :verbose) do
       IO.puts("\n\e[1mDetailed Statistics:\e[0m")
 
       Enum.each(suite.scenarios, fn scenario ->

@@ -40,7 +40,7 @@ defmodule Sparkline.Vision.Perception do
   @spec perceive(binary(), keyword()) :: {:ok, PerceptionResult.t()} | {:error, term()}
   def perceive(image_data, opts \\ []) when is_binary(image_data) do
     with :ok <- Limits.validate_image(image_data) |> handle_limit_validation(),
-         :ok <- validate_budget(opts[:budget_limit]),
+         :ok <- validate_budget(Map.get(opts, :budget_limit)),
          {:ok, perception_state} <- initialize_perception(image_data, opts),
          {:ok, perception_state} <- maybe_run_ocr(perception_state),
          {:ok, perception_state} <- maybe_run_vision_llm(perception_state),
@@ -75,8 +75,8 @@ defmodule Sparkline.Vision.Perception do
     image_size = byte_size(image_data)
 
     ocr_cost =
-      if opts[:ocr_enabled] != false do
-        estimate_ocr_cost(opts[:ocr_provider] || :tesseract, image_size)
+      if Map.get(opts, :ocr_enabled) != false do
+        estimate_ocr_cost(Map.get(opts, :ocr_provider, :tesseract), image_size)
       else
         0.0
       end
@@ -91,7 +91,7 @@ defmodule Sparkline.Vision.Perception do
 
       :anthropic ->
         vision_cost =
-          if opts[:vision_enabled] != false do
+          if Map.get(opts, :vision_enabled) != false do
             estimate_vision_cost(:anthropic, image_size)
           else
             0.0
@@ -127,7 +127,7 @@ defmodule Sparkline.Vision.Perception do
   end
 
   defp maybe_run_ocr(%{opts: opts} = state) do
-    if opts[:ocr_enabled] != false do
+    if Map.get(opts, :ocr_enabled) != false do
       run_ocr(state)
     else
       {:ok, state}
@@ -135,7 +135,7 @@ defmodule Sparkline.Vision.Perception do
   end
 
   defp run_ocr(%{image_data: image_data, opts: opts} = state) do
-    provider = opts[:ocr_provider] || :tesseract
+    provider = Map.get(opts, :ocr_provider, :tesseract)
 
     case perform_ocr(provider, image_data, opts) do
       {:ok, ocr_result} ->
@@ -143,12 +143,12 @@ defmodule Sparkline.Vision.Perception do
          %{
            state
            | ocr_result: ocr_result,
-             costs: Map.put(state.costs, :ocr, ensure_decimal(ocr_result[:cost], "0.0"))
+             costs: Map.put(state.costs, :ocr, ensure_decimal(Map.get(ocr_result, :cost), "0.0"))
          }}
 
       {:error, reason} ->
         # OCR failure is non-fatal if vision LLM is enabled
-        if opts[:vision_enabled] != false do
+        if Map.get(opts, :vision_enabled) != false do
           Logger.warning("OCR failed, continuing with vision LLM: #{inspect(reason)}")
           {:ok, %{state | ocr_result: %{error: reason, confidence: 0.0}}}
         else
@@ -187,7 +187,7 @@ defmodule Sparkline.Vision.Perception do
   end
 
   defp maybe_run_vision_llm(%{opts: opts} = state) do
-    if opts[:vision_enabled] != false do
+    if Map.get(opts, :vision_enabled) != false do
       run_vision_llm(state)
     else
       {:ok, state}
@@ -213,7 +213,7 @@ defmodule Sparkline.Vision.Perception do
     # ENFORCEMENT: Assert provider is Anthropic
     # Check budget before making expensive API call
     budget_check =
-      if opts[:budget_limit] do
+      if Map.get(opts, :budget_limit) do
         # Better size checking for URLs vs binary data
         size_to_check =
           if is_binary(image_data) && String.starts_with?(image_data, ["http://", "https://"]) do
@@ -230,13 +230,13 @@ defmodule Sparkline.Vision.Perception do
         current_total =
           Decimal.add(ensure_decimal(ocr_cost, "0.0"), Decimal.from_float(estimated_cost))
 
-        budget_limit_decimal = ensure_decimal(opts[:budget_limit], "999.99")
+        budget_limit_decimal = ensure_decimal(Map.get(opts, :budget_limit), "999.99")
 
         if Decimal.compare(current_total, budget_limit_decimal) == :gt do
           {:error,
            {:budget_exceeded,
             %{
-              limit: opts[:budget_limit],
+              limit: Map.get(opts, :budget_limit),
               estimated: Decimal.to_float(current_total)
             }}}
         else
@@ -255,7 +255,7 @@ defmodule Sparkline.Vision.Perception do
              %{
                state
                | vision_result: vision_result,
-                 costs: Map.put(state.costs, :vision, ensure_decimal(vision_result[:cost], "0.0"))
+                 costs: Map.put(state.costs, :vision, ensure_decimal(Map.get(vision_result, :cost), "0.0"))
              }}
 
           {:error, :missing_api_key} ->

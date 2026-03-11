@@ -152,7 +152,7 @@ defmodule AiDrift.Calibrator do
   def create_enterprise(config) do
     with {:ok, validated_config} <- validate_enterprise_config(config),
          {:ok, calibrator} <- build_enterprise_calibrator(validated_config) do
-      if validated_config[:cost_model_engine] do
+      if Map.get(validated_config, :cost_model_engine) do
         Logger.debug("Enterprise calibrator created with audit trail support")
       end
       {:ok, calibrator}
@@ -184,7 +184,7 @@ defmodule AiDrift.Calibrator do
          {:ok, params} <- train(scores, labels, method, options),
          {:ok, quality} <- assess_calibration_quality_enterprise(calibrator, scores, labels, params),
          {:ok, updated_calibrator} <- update_calibrator_after_training(calibrator, params, quality, start_time) do
-      if calibrator[:cost_model_engine] do
+      if Map.get(calibrator, :cost_model_engine) do
         Logger.debug("Enterprise calibrator training recorded in audit trail")
       end
       {:ok, updated_calibrator}
@@ -240,7 +240,7 @@ defmodule AiDrift.Calibrator do
     with {:ok, probabilities} <- calibrate_batch(calibrator, scores),
          {:ok, threshold} <- CostModelEngine.derive_threshold(calibrator.cost_model_engine, probabilities),
          {:ok, decisions} <- build_enterprise_decisions(scores, probabilities, threshold, calibrator, options) do
-      if calibrator[:cost_model_engine] do
+      if Map.get(calibrator, :cost_model_engine) do
         Logger.debug("Enterprise decisions recorded in audit trail")
       end
       {:ok, decisions}
@@ -277,7 +277,7 @@ defmodule AiDrift.Calibrator do
         refinement: refinement
       }
 
-      if calibrator[:cost_model_engine] do
+      if Map.get(calibrator, :cost_model_engine) do
         Logger.debug("Enterprise quality assessment recorded in audit trail")
       end
       {:ok, quality}
@@ -307,7 +307,7 @@ defmodule AiDrift.Calibrator do
       id: generate_id(),
       method: config.method,
       params: nil,
-      cost_model_engine: config[:cost_model_engine],
+      cost_model_engine: Map.get(config, :cost_model_engine),
       quality_metrics: nil,
       training_data_hash: nil,
       created_at: DateTime.utc_now(),
@@ -394,7 +394,7 @@ defmodule AiDrift.Calibrator do
         # Use consistent threshold for decision
         decision = probability >= actual_threshold
 
-        case calibrator[:cost_model_engine] do
+        case Map.get(calibrator, :cost_model_engine) do
           nil ->
             %{
               score: score,

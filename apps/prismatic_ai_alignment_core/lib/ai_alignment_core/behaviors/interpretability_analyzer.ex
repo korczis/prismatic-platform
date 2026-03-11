@@ -76,7 +76,7 @@ defmodule PrismaticAiAlignmentCore.Behaviors.InterpretabilityAnalyzer do
   Receives the subject to analyze, options, and current state.
   Must return a standard `GenServer.handle_call/3` reply tuple.
   This callback is optional; if not implemented, feature importance
-  calls return `{:error, {:optional_callback, callback_name, module}}`.
+  calls return `{:error, :not_implemented}`.
   """
   @callback handle_feature_analysis(subject :: term(), opts :: keyword(), state :: term()) ::
               {:reply, term(), term()} | {:noreply, term()}
@@ -87,6 +87,7 @@ defmodule PrismaticAiAlignmentCore.Behaviors.InterpretabilityAnalyzer do
   defmacro __using__(_opts) do
     quote do
       use GenServer
+  @behaviour GenServer
       @behaviour PrismaticAiAlignmentCore.Behaviors.InterpretabilityAnalyzer
 
       @doc """
@@ -121,8 +122,7 @@ defmodule PrismaticAiAlignmentCore.Behaviors.InterpretabilityAnalyzer do
         if function_exported?(__MODULE__, :handle_feature_analysis, 3) do
           handle_feature_analysis(subject, opts, state)
         else
-          # NMND DOCTRINE: Descriptive response for optional callback
-          {:reply, {:error, {:optional_callback, :handle_feature_analysis, __MODULE__}}, state}
+          {:reply, {:error, :not_implemented}, state}
         end
       end
 
@@ -140,8 +140,8 @@ defmodule PrismaticAiAlignmentCore.Behaviors.InterpretabilityAnalyzer do
       Compute feature importance for a subject.
 
       Sends a synchronous `{:features, subject, opts}` call to the analyzer.
-      Returns `{:error, {:optional_callback, :handle_feature_analysis, module}}`
-      if `handle_feature_analysis/3` is not defined.
+      Returns `{:error, :not_implemented}` if `handle_feature_analysis/3`
+      is not defined.
       """
       @spec feature_importance(GenServer.server(), term(), keyword()) :: term()
       def feature_importance(server \\ __MODULE__, subject, opts \\ []) do

@@ -199,9 +199,9 @@ defmodule PrismaticOsintSources.Benchmark.Runner do
     # Placeholder for actual percentile calculation
     # Would integrate with Benchee's statistics module
     %{
-      p50: data[:average_ms] || 0,
-      p95: (data[:average_ms] || 0) * 1.5,
-      p99: (data[:average_ms] || 0) * 2.0,
+      p50: Map.get(data, :average_ms, 0),
+      p95: (Map.get(data, :average_ms, 0)) * 1.5,
+      p99: (Map.get(data, :average_ms, 0)) * 2.0,
       timestamp: DateTime.utc_now()
     }
   end

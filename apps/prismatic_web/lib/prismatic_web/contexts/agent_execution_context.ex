@@ -137,9 +137,9 @@ defmodule PrismaticWeb.Contexts.AgentExecutionContext do
   def validate(context) do
     errors =
       []
-      |> validate_target(context[:target])
-      |> validate_scope(context[:scope])
-      |> validate_constraints(context[:constraints])
+      |> validate_target(Map.get(context, :target))
+      |> validate_scope(Map.get(context, :scope))
+      |> validate_constraints(Map.get(context, :constraints))
 
     case errors do
       [] -> :ok

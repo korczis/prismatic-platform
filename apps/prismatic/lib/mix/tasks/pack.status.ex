@@ -42,10 +42,10 @@ defmodule Mix.Tasks.Pack.Status do
         ]
       )
 
-    limit = opts[:limit] || 5
+    limit = Map.get(opts, :limit, 5)
     dir = opts[:dir] || "."
-    json_output = opts[:json] || false
-    verbose = opts[:verbose] || false
+    json_output = Map.get(opts, :json, false)
+    verbose = Map.get(opts, :verbose, false)
 
     archives = find_archives(dir, limit)
 

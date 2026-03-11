@@ -110,7 +110,7 @@ defmodule Mix.Tasks.Quality.Parallel do
 
   defp run_compilation(opts) do
     args =
-      if opts[:fix] do
+      if Map.get(opts, :fix) do
         ["compile", "--force"]
       else
         ["compile", "--force", "--warnings-as-errors"]
@@ -135,7 +135,7 @@ defmodule Mix.Tasks.Quality.Parallel do
 
   defp run_credo(opts) do
     args =
-      if opts[:fix] do
+      if Map.get(opts, :fix) do
         ["credo", "--strict"]
       else
         ["credo", "--strict"]
@@ -164,7 +164,7 @@ defmodule Mix.Tasks.Quality.Parallel do
 
   defp run_formatter(opts) do
     args =
-      if opts[:fix] do
+      if Map.get(opts, :fix) do
         ["format"]
       else
         ["format", "--check-formatted"]
@@ -175,7 +175,7 @@ defmodule Mix.Tasks.Quality.Parallel do
         {:ok, "Properly formatted"}
 
       {_output, _} ->
-        if opts[:fix] do
+        if Map.get(opts, :fix) do
           {:ok, "Fixed formatting"}
         else
           {:error, "Formatting issues"}
@@ -236,7 +236,7 @@ defmodule Mix.Tasks.Quality.Parallel do
   end
 
   defp output_results(results, total_duration, opts) do
-    if opts[:json] do
+    if Map.get(opts, :json) do
       output_json(results, total_duration)
     else
       output_human(results, total_duration)

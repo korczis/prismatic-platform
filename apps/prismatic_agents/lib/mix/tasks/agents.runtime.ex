@@ -72,14 +72,14 @@ defmodule Mix.Tasks.Agents.Runtime do
       help: :boolean
     ]) do
       {opts, [command | rest], []} ->
-        if opts[:help] do
+        if Map.get(opts, :help) do
           print_help()
         else
           execute_command(command, rest, opts)
         end
 
       {opts, [], []} ->
-        if opts[:help] do
+        if Map.get(opts, :help) do
           print_help()
         else
           execute_command("status", [], opts)
@@ -150,7 +150,7 @@ defmodule Mix.Tasks.Agents.Runtime do
             print_status_table(status)
         end
 
-        if opts[:watch] do
+        if Map.get(opts, :watch) do
           Mix.shell().info("\nWatching runtime status (press Ctrl+C to exit)...")
           watch_runtime_status(opts)
         end

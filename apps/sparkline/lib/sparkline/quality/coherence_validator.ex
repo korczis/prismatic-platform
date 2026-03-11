@@ -54,7 +54,7 @@ defmodule Sparkline.Quality.CoherenceValidator do
     platform_analyses = get_in(analysis_result, [:platform_gates, :platform_analyses]) || %{}
 
     Enum.reduce(platform_analyses, contradictions, fn {platform, analysis}, acc ->
-      score = analysis[:total_score] || 0.0
+      score = Map.get(analysis, :total_score, 0.0)
       reasoning = analysis[:reasoning] || ""
 
       cond do
@@ -149,7 +149,7 @@ defmodule Sparkline.Quality.CoherenceValidator do
 
   # RULE 4: Confidence labels must match numeric confidence bands
   defp check_confidence_band_coherence(contradictions, analysis_result) do
-    confidence_score = analysis_result[:confidence_score] || 0.0
+    confidence_score = Map.get(analysis_result, :confidence_score, 0.0)
 
     # Check various places where confidence might be described
     confidence_descriptions = extract_confidence_descriptions(analysis_result)
@@ -268,12 +268,12 @@ defmodule Sparkline.Quality.CoherenceValidator do
       get_in(analysis_result, [:verdict]) ||
         get_in(analysis_result, [:decision_brief, :verdict]) || ""
 
-    platform_lens = algorithmic_lens[:platform_lens] || %{}
+    platform_lens = Map.get(algorithmic_lens, :platform_lens, %{})
 
     if String.downcase(verdict) == "do not post" do
       violating_platforms =
         Enum.filter(platform_lens, fn {_platform, lens_data} ->
-          lens_data[:risk] == :low
+          Map.get(lens_data, :risk) == :low
         end)
 
       Enum.reduce(violating_platforms, contradictions, fn {platform, lens_data}, acc ->
@@ -297,8 +297,8 @@ defmodule Sparkline.Quality.CoherenceValidator do
   # RULE 7B: High divergence must have explicit disclaimer
   # If divergence_band = :high, disclaimer must contain warning language
   defp check_rule_7b_high_divergence_disclaimer(contradictions, algorithmic_lens) do
-    summary = algorithmic_lens[:summary] || %{}
-    divergence_band = summary[:divergence_band]
+    summary = Map.get(algorithmic_lens, :summary, %{})
+    divergence_band = Map.get(summary, :divergence_band)
     disclaimer = summary[:disclaimer] || ""
 
     if divergence_band == :high do
@@ -336,7 +336,7 @@ defmodule Sparkline.Quality.CoherenceValidator do
   # RULE 7C: Algorithm factors must be explainable
   # Every algorithm_factor must have non-empty type, reason, and strength 0.0-1.0
   defp check_rule_7c_explainable_factors(contradictions, algorithmic_lens) do
-    platform_lens = algorithmic_lens[:platform_lens] || %{}
+    platform_lens = Map.get(algorithmic_lens, :platform_lens, %{})
 
     # Collect all algorithm factors from all platforms
     all_factors =
@@ -347,7 +347,7 @@ defmodule Sparkline.Quality.CoherenceValidator do
     Enum.reduce(all_factors, contradictions, fn factor, acc ->
       type = factor[:type] || ""
       reason = factor[:reason] || ""
-      strength = factor[:strength]
+      strength = Map.get(factor, :strength)
 
       issues = []
 
@@ -406,7 +406,7 @@ defmodule Sparkline.Quality.CoherenceValidator do
   # RULE 7D: Epistemic conflicts must reference thresholds
   # All epistemic_conflicts must include specific threshold values
   defp check_rule_7d_threshold_references(contradictions, algorithmic_lens) do
-    platform_lens = algorithmic_lens[:platform_lens] || %{}
+    platform_lens = Map.get(algorithmic_lens, :platform_lens, %{})
 
     # Collect all epistemic conflicts from all platforms
     all_conflicts =
@@ -478,7 +478,7 @@ defmodule Sparkline.Quality.CoherenceValidator do
   defp check_rule_7e_reach_platform_alignment(contradictions, analysis_result, algorithmic_lens) do
     # Check platform_scores from platform_gates structure
     platform_scores = get_in(analysis_result, [:platform_gates, :platform_scores]) || %{}
-    platform_lens = algorithmic_lens[:platform_lens] || %{}
+    platform_lens = Map.get(algorithmic_lens, :platform_lens, %{})
 
     Enum.reduce(platform_scores, contradictions, fn {platform, platform_score}, acc ->
       reach_score = get_in(platform_lens, [platform, :reach_score]) || 0.0

@@ -317,7 +317,7 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
               <div class="flex items-start space-x-3">
                 <div class={[
                   "flex-shrink-0 w-2 h-2 rounded-full mt-2",
-                  event_color(event[:type] || :unknown)
+                  event_color(Map.get(event, :type, :unknown))
                 ]}>
                 </div>
                 <div class="flex-1 min-w-0">
@@ -325,7 +325,7 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
                     {event_description(event)}
                   </p>
                   <p class="text-xs text-gray-400">
-                    {format_relative_time(event[:timestamp] || 0)}
+                    {format_relative_time(Map.get(event, :timestamp, 0))}
                   </p>
                 </div>
               </div>
@@ -362,22 +362,22 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
                       </h4>
                       <span class={[
                         "ml-2 px-2 py-1 text-xs font-medium rounded-full",
-                        severity_class(incident[:severity] || incident[:response_level])
+                        severity_class(incident[:severity] || Map.get(incident, :response_level))
                       ]}>
-                        {severity_label(incident[:severity] || incident[:response_level])}
+                        {severity_label(incident[:severity] || Map.get(incident, :response_level))}
                       </span>
                     </div>
                     <p class="text-sm text-gray-400 mt-1">
                       {incident_description(incident)}
                     </p>
                     <div class="mt-2 text-xs text-gray-500">
-                      Incident ID: {incident[:id]} • {format_timestamp(incident[:timestamp])}
+                      Incident ID: {Map.get(incident, :id)} • {format_timestamp(Map.get(incident, :timestamp))}
                     </div>
                   </div>
                   <div class="flex-shrink-0 ml-4">
                     <button
                       phx-click="resolve_incident"
-                      phx-value-incident_id={incident[:id]}
+                      phx-value-incident_id={Map.get(incident, :id)}
                       phx-value-notes="Resolved from dashboard"
                       class="px-3 py-1 text-sm bg-green-600 hover:bg-green-700 text-white rounded-md"
                     >
@@ -409,13 +409,13 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
                 <div class="flex items-center space-x-3">
                   <div class={[
                     "w-3 h-3 rounded-full",
-                    event_color(event[:type] || :unknown)
+                    event_color(Map.get(event, :type, :unknown))
                   ]}>
                   </div>
                   <div>
                     <span class="text-sm text-white">{event_description(event)}</span>
                     <div class="text-xs text-gray-400">
-                      {format_timestamp(event[:timestamp] || 0)}
+                      {format_timestamp(Map.get(event, :timestamp, 0))}
                     </div>
                   </div>
                 </div>
@@ -515,7 +515,7 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
     |> assign(:active_incidents, active_incidents)
     |> assign(:recent_events, recent_events)
     |> assign(:blocked_ips, blocked_ips)
-    |> assign(:security_score, security_data[:security_score] || 100)
+    |> assign(:security_score, Map.get(security_data, :security_score, 100))
     |> assign(:threat_level, determine_threat_level(security_data, active_incidents))
     |> assign(:last_refresh, DateTime.utc_now())
   rescue
@@ -545,7 +545,7 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
     current_score = socket.assigns.security_score
 
     new_score =
-      case event[:severity] || event[:type] do
+      case event[:severity] || Map.get(event, :type) do
         :critical -> max(0, current_score - 20)
         :high -> max(0, current_score - 10)
         :medium -> max(0, current_score - 3)
@@ -558,7 +558,7 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
 
   defp maybe_update_threat_level(socket, event) do
     current_level = socket.assigns.threat_level
-    event_severity = event[:severity] || :low
+    event_severity = Map.get(event, :severity, :low)
 
     new_level =
       case {current_level, event_severity} do
@@ -573,7 +573,7 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
 
   defp update_incident_in_list(incidents, updated_incident) do
     Enum.map(incidents, fn incident ->
-      if incident[:id] == updated_incident[:id] do
+      if Map.get(incident, :id) == Map.get(updated_incident, :id) do
         updated_incident
       else
         incident
@@ -626,7 +626,7 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
   defp event_color(_), do: "bg-blue-500"
 
   defp event_description(event) do
-    case event[:type] do
+    case Map.get(event, :type) do
       :failed_login -> "Failed login attempt from #{event[:metadata][:ip] || "unknown IP"}"
       :injection_attempt -> "Injection attempt detected (#{event[:metadata][:type] || "unknown"})"
       :privilege_escalation_attempt -> "Privilege escalation attempt by user #{event[:metadata][:user_id] || "unknown"}"
@@ -637,7 +637,7 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
   end
 
   defp incident_title(incident) do
-    case incident[:type] do
+    case Map.get(incident, :type) do
       :brute_force_attack ->
         "Brute Force Attack"
 

@@ -14,7 +14,7 @@ defmodule PrismaticCore.MonteCarlo.PropertyGenerators do
   property "uniform samples are bounded" do
     check all params <- uniform_params() do
       sample = MonteCarlo.sample(:uniform, params)
-      assert sample >= params[:min] and sample <= params[:max]
+      assert sample >= Map.get(params, :min) and sample <= Map.get(params, :max)
     end
   end
   ```

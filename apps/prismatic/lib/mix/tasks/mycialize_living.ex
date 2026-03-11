@@ -156,16 +156,16 @@ defmodule Mix.Tasks.MycializeLiving do
     Mix.Task.run("app.start")
 
     cond do
-      opts[:status] ->
+      Map.get(opts, :status) ->
         show_status(opts)
 
-      opts[:stats] ->
+      Map.get(opts, :stats) ->
         show_stats(opts)
 
-      opts[:continuous] ->
+      Map.get(opts, :continuous) ->
         enable_continuous(opts)
 
-      opts[:cycle] ->
+      Map.get(opts, :cycle) ->
         run_living_cycle(opts)
 
       true ->
@@ -176,7 +176,7 @@ defmodule Mix.Tasks.MycializeLiving do
   defp show_status(opts) do
     state = LivingIntelligence.get_consciousness_state()
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       IO.puts(Jason.encode!(state, pretty: true))
     else
       print_header("LIVING MYCELIAL INTELLIGENCE - CONSCIOUSNESS STATE")
@@ -214,7 +214,7 @@ defmodule Mix.Tasks.MycializeLiving do
   defp show_stats(opts) do
     stats = LivingIntelligence.get_stats()
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       IO.puts(Jason.encode!(stats, pretty: true))
     else
       print_header("LIVING MYCELIAL INTELLIGENCE - STATISTICS")
@@ -242,7 +242,7 @@ defmodule Mix.Tasks.MycializeLiving do
   end
 
   defp enable_continuous(opts) do
-    interval = parse_interval(opts[:interval])
+    interval = parse_interval(Map.get(opts, :interval))
 
     LivingIntelligence.enable_continuous_mode(interval: interval)
 
@@ -271,7 +271,7 @@ defmodule Mix.Tasks.MycializeLiving do
 
     case LivingIntelligence.run_living_cycle(execution_opts) do
       {:ok, result} ->
-        if opts[:json] do
+        if Map.get(opts, :json) do
           IO.puts(Jason.encode!(result, pretty: true))
         else
           print_cycle_result(result)
@@ -296,7 +296,7 @@ defmodule Mix.Tasks.MycializeLiving do
 
     case LivingIntelligence.execute(action, execution_opts) do
       {:ok, result} ->
-        if opts[:json] do
+        if Map.get(opts, :json) do
           IO.puts(Jason.encode!(result, pretty: true))
         else
           print_execution_result(result)
@@ -313,50 +313,50 @@ defmodule Mix.Tasks.MycializeLiving do
     base_opts = []
 
     base_opts =
-      if opts[:introspect] do
-        Keyword.put(base_opts, :introspect, parse_mode(opts[:introspect]))
+      if Map.get(opts, :introspect) do
+        Keyword.put(base_opts, :introspect, parse_mode(Map.get(opts, :introspect)))
       else
         base_opts
       end
 
     base_opts =
-      if opts[:ast] do
-        Keyword.put(base_opts, :ast, parse_mode(opts[:ast]))
+      if Map.get(opts, :ast) do
+        Keyword.put(base_opts, :ast, parse_mode(Map.get(opts, :ast)))
       else
         base_opts
       end
 
     base_opts =
-      if opts[:self_evolve] do
-        Keyword.put(base_opts, :self_evolve, parse_mode(opts[:self_evolve]))
+      if Map.get(opts, :self_evolve) do
+        Keyword.put(base_opts, :self_evolve, parse_mode(Map.get(opts, :self_evolve)))
       else
         base_opts
       end
 
     base_opts =
-      if opts[:agents] do
-        Keyword.put(base_opts, :agents, parse_mode(opts[:agents]))
+      if Map.get(opts, :agents) do
+        Keyword.put(base_opts, :agents, parse_mode(Map.get(opts, :agents)))
       else
         base_opts
       end
 
     base_opts =
-      if opts[:mendel] do
-        Keyword.put(base_opts, :mendel, parse_mode(opts[:mendel]))
+      if Map.get(opts, :mendel) do
+        Keyword.put(base_opts, :mendel, parse_mode(Map.get(opts, :mendel)))
       else
         base_opts
       end
 
     base_opts =
-      if opts[:lean4] do
-        Keyword.put(base_opts, :lean4, parse_mode(opts[:lean4]))
+      if Map.get(opts, :lean4) do
+        Keyword.put(base_opts, :lean4, parse_mode(Map.get(opts, :lean4)))
       else
         base_opts
       end
 
     base_opts =
-      if opts[:prolog] do
-        Keyword.put(base_opts, :prolog, parse_mode(opts[:prolog]))
+      if Map.get(opts, :prolog) do
+        Keyword.put(base_opts, :prolog, parse_mode(Map.get(opts, :prolog)))
       else
         base_opts
       end

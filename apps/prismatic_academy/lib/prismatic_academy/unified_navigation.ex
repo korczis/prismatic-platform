@@ -253,7 +253,7 @@ defmodule PrismaticAcademy.UnifiedNavigation do
       current_resource: nil,
       context_stack: [],
       breadcrumbs: [],
-      flow_preferences: options[:flow_preferences] || %{},
+      flow_preferences: Map.get(options, :flow_preferences, %{}),
       adaptive_routing: Map.get(options, :adaptive_routing, true),
       context_preservation: Map.get(options, :context_preservation, true)
     }
@@ -265,10 +265,10 @@ defmodule PrismaticAcademy.UnifiedNavigation do
     learning_context = %{
       user_id: user_id,
       learning_objectives: options[:learning_objectives] || [],
-      preferred_difficulty: options[:preferred_difficulty] || :intermediate,
-      learning_style: options[:learning_style] || :balanced,
+      preferred_difficulty: Map.get(options, :preferred_difficulty, :intermediate),
+      learning_style: Map.get(options, :learning_style, :balanced),
       domain_interests: options[:domain_interests] || [],
-      time_constraints: options[:time_constraints] || %{},
+      time_constraints: Map.get(options, :time_constraints, %{}),
       accessibility_needs: options[:accessibility_needs] || []
     }
 
@@ -354,7 +354,7 @@ defmodule PrismaticAcademy.UnifiedNavigation do
     }
 
     # Adjust weights based on user options
-    Map.merge(base_weights, options[:preference_weights] || %{})
+    Map.merge(base_weights, Map.get(options, :preference_weights, %{}))
   end
 
   defp initialize_adaptation_parameters do

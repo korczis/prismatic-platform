@@ -60,7 +60,7 @@ defmodule Mix.Tasks.NoMercy do
         ]
       )
 
-    if options[:help] do
+    if Map.get(options, :help) do
       show_help()
       System.stop(0)
     end
@@ -79,7 +79,7 @@ defmodule Mix.Tasks.NoMercy do
     }
 
     results =
-      unless options[:benchmark_only] do
+      unless Map.get(options, :benchmark_only) do
         results
         |> run_quality_gates()
         |> run_compilation_check()
@@ -90,7 +90,7 @@ defmodule Mix.Tasks.NoMercy do
       end
 
     results =
-      unless options[:coverage_only] do
+      unless Map.get(options, :coverage_only) do
         run_benchmarks(results, options)
       else
         results
@@ -177,7 +177,7 @@ defmodule Mix.Tasks.NoMercy do
   defp check_coverage_percentage(options) do
     try do
       # Generate coverage JSON report
-      case Mix.Task.run("coveralls.json", if(options[:verbose], do: [], else: ["--quiet"])) do
+      case Mix.Task.run("coveralls.json", if(Map.get(options, :verbose), do: [], else: ["--quiet"])) do
         :ok ->
           # Read coverage from JSON file
           case File.read("cover/excoveralls.json") do
@@ -277,14 +277,14 @@ defmodule Mix.Tasks.NoMercy do
         ]
 
         benchmark_args =
-          if options[:quick] do
+          if Map.get(options, :quick) do
             benchmark_args ++ ["--quick"]
           else
             benchmark_args
           end
 
         benchmark_args =
-          if options[:html] do
+          if Map.get(options, :html) do
             benchmark_args ++ ["--html"]
           else
             benchmark_args ++ ["--html-only=false"]
@@ -299,7 +299,7 @@ defmodule Mix.Tasks.NoMercy do
           {output, _exit_code} ->
             File.cd!(original_dir)
 
-            if options[:verbose] do
+            if Map.get(options, :verbose) do
               Mix.shell().error("Benchmark output: #{output}")
             end
 
@@ -347,7 +347,7 @@ defmodule Mix.Tasks.NoMercy do
       Mix.shell().info("   NO MERCY MODE requirements satisfied")
       Mix.shell().info("   Quality Score: 100/100 (LEGENDARY PERFECTION)")
 
-      if options[:verbose] do
+      if Map.get(options, :verbose) do
         Mix.shell().info("\n💡 Achievement Unlocked:")
         Mix.shell().info("   🏆 NO MERCY MODE Master")
         Mix.shell().info("   🎯 100% Coverage Champion")

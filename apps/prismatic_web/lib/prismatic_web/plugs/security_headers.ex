@@ -49,16 +49,16 @@ defmodule PrismaticWeb.Plugs.SecurityHeaders do
   @spec call(term(), term()) :: term()
   @impl true
   def call(conn, opts) do
-    csp = if opts[:csp_enabled], do: csp_header()
+    csp = if Map.get(opts, :csp_enabled), do: csp_header()
 
     conn
     |> maybe_put_header("content-security-policy", csp)
-    |> maybe_put_header("strict-transport-security", opts[:hsts_header])
+    |> maybe_put_header("strict-transport-security", Map.get(opts, :hsts_header))
     |> put_resp_header("x-frame-options", "SAMEORIGIN")
     |> put_resp_header("x-content-type-options", "nosniff")
     |> put_resp_header("x-xss-protection", "1; mode=block")
     |> put_resp_header("referrer-policy", "strict-origin-when-cross-origin")
-    |> put_resp_header("permissions-policy", opts[:permissions_policy])
+    |> put_resp_header("permissions-policy", Map.get(opts, :permissions_policy))
   end
 
   defp maybe_put_header(conn, _name, nil), do: conn

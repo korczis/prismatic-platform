@@ -57,7 +57,7 @@ defmodule PrismaticTestVersioning.Cache do
   @spec put_version(String.t(), map()) :: :ok
   def put_version(version, fixtures) do
     # Store manifest
-    :ets.insert(@ets_table, {{version, :manifest}, fixtures[:manifest]})
+    :ets.insert(@ets_table, {{version, :manifest}, Map.get(fixtures, :manifest)})
 
     # Store individual fixtures by type
     Enum.each([:queries, :responses, :scenarios], fn type ->

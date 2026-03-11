@@ -60,14 +60,14 @@ defmodule Mix.Tasks.Todo.Audit do
     scan_opts = []
 
     scan_opts =
-      if paths = opts[:paths] do
+      if paths = Map.get(opts, :paths) do
         Keyword.put(scan_opts, :paths, String.split(paths, ","))
       else
         scan_opts
       end
 
     scan_opts =
-      if opts[:parallel] == false do
+      if Map.get(opts, :parallel) == false do
         Keyword.put(scan_opts, :parallel, false)
       else
         scan_opts

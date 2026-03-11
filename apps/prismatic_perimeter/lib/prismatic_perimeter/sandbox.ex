@@ -242,7 +242,7 @@ defmodule PrismaticPerimeter.Sandbox do
 
     %IsolationStatus{
       isolation_level: network_status[:mode] || @default_isolation_level,
-      network_isolated: network_status[:lockdown] == false,
+      network_isolated: Map.get(network_status, :lockdown) == false,
       resource_monitored: is_map(resource_status),
       violations_detected: Map.get(resource_status, :limit_breaches, 0),
       last_check: DateTime.utc_now(),

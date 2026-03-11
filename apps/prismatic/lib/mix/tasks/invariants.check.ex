@@ -87,18 +87,18 @@ defmodule Mix.Tasks.Invariants.Check do
 
     result =
       cond do
-        opts[:status] ->
+        Map.get(opts, :status) ->
           show_status(opts)
 
-        opts[:quick] ->
+        Map.get(opts, :quick) ->
           run_quick_check(opts)
 
-        opts[:invariant] ->
-          run_single_invariant(opts[:invariant], opts)
+        Map.get(opts, :invariant) ->
+          run_single_invariant(Map.get(opts, :invariant), opts)
 
-        opts[:level] ->
+        Map.get(opts, :level) ->
           # Safe level atom conversion to prevent atom table exhaustion
-          level_atom = safe_level_atom(opts[:level])
+          level_atom = safe_level_atom(Map.get(opts, :level))
           run_level_check(level_atom, opts)
 
         true ->
@@ -225,7 +225,7 @@ defmodule Mix.Tasks.Invariants.Check do
 
   defp validate_level(level, opts) do
     invariants = get_invariants_for_level(level)
-    skip_list = parse_skip_list(opts[:skip])
+    skip_list = parse_skip_list(Map.get(opts, :skip))
 
     print_level_header(level, opts)
 
@@ -431,7 +431,7 @@ defmodule Mix.Tasks.Invariants.Check do
   # Output formatting
 
   defp print_header(title, opts) do
-    if opts[:format] != "json" do
+    if Map.get(opts, :format) != "json" do
       Mix.shell().info("")
       Mix.shell().info("=" |> String.duplicate(70))
       Mix.shell().info("  #{title}")
@@ -441,7 +441,7 @@ defmodule Mix.Tasks.Invariants.Check do
   end
 
   defp print_level_header(level, opts) do
-    if opts[:format] != "json" do
+    if Map.get(opts, :format) != "json" do
       description =
         case level do
           :L0 -> "Existential (KILL_SWITCH on violation)"
@@ -457,22 +457,22 @@ defmodule Mix.Tasks.Invariants.Check do
   end
 
   defp print_line(text, opts) do
-    if opts[:format] != "json" do
+    if Map.get(opts, :format) != "json" do
       Mix.shell().info("  #{text}")
     end
   end
 
   defp print_separator(opts) do
-    if opts[:format] != "json" do
+    if Map.get(opts, :format) != "json" do
       Mix.shell().info("")
     end
   end
 
   defp print_invariant_result(result, invariant, opts) do
-    if opts[:format] == "json" do
+    if Map.get(opts, :format) == "json" do
       print_json_result(result, invariant)
     else
-      print_text_result(result, invariant, opts[:verbose])
+      print_text_result(result, invariant, Map.get(opts, :verbose))
     end
   end
 
@@ -524,7 +524,7 @@ defmodule Mix.Tasks.Invariants.Check do
   end
 
   defp print_summary(results, duration_ms, opts) do
-    if opts[:format] == "json" do
+    if Map.get(opts, :format) == "json" do
       print_json_summary(results, duration_ms)
     else
       print_text_summary(results, duration_ms)
@@ -586,7 +586,7 @@ defmodule Mix.Tasks.Invariants.Check do
   end
 
   defp print_error(message, opts) do
-    if opts[:format] == "json" do
+    if Map.get(opts, :format) == "json" do
       Mix.shell().info(Jason.encode!(%{error: message}))
     else
       Mix.shell().error("ERROR: #{message}")

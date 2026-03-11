@@ -89,7 +89,7 @@ defmodule PrismaticWeb.BifurcationDashboardLive do
 
     # Update alerts if significant
     alerts =
-      if event[:severity] in [:critical, :high] do
+      if Map.get(event, :severity) in [:critical, :high] do
         alert = format_alert(event)
         Enum.take([alert | socket.assigns.alerts], 10)
       else
@@ -545,11 +545,11 @@ defmodule PrismaticWeb.BifurcationDashboardLive do
   defp format_detection_event(event) do
     %{
       id: "det_#{:erlang.unique_integer([:positive])}",
-      type: event[:bifurcation_type] || :unknown,
-      confidence: event[:confidence] || 0.0,
-      severity: event[:severity] || :low,
-      stack_action: event[:stack_action] || :continue,
-      veto_decision: event[:veto_decision],
+      type: Map.get(event, :bifurcation_type, :unknown),
+      confidence: Map.get(event, :confidence, 0.0),
+      severity: Map.get(event, :severity, :low),
+      stack_action: Map.get(event, :stack_action, :continue),
+      veto_decision: Map.get(event, :veto_decision),
       recommended_actions: event[:recommended_actions] || [],
       timestamp: event[:timestamp] || DateTime.utc_now()
     }
@@ -570,8 +570,8 @@ defmodule PrismaticWeb.BifurcationDashboardLive do
 
   defp format_alert(event) do
     %{
-      type: event[:type] || :detection,
-      severity: event[:severity] || :low,
+      type: Map.get(event, :type, :detection),
+      severity: Map.get(event, :severity, :low),
       message: event[:message] || "Bifurcation event detected",
       timestamp: event[:timestamp] || DateTime.utc_now()
     }

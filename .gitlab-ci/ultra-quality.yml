@@ -143,7 +143,105 @@ quality:scheduled:
   timeout: 20 minutes
 
 # -----------------------------------------------------------------------------
-# Unified Credo+NMND Enforcement (NEW)
+# NMND SUPREME ENFORCEMENT (LAYER 3 - CI/CD INTEGRATION)
+# -----------------------------------------------------------------------------
+nmnd:quality:gate:
+  stage: quality
+  extends: .ultra_quality_base
+  script:
+    - echo "⚡ NMND SUPREME Quality Gate - Zero Tolerance Enforcement"
+    - .gitlab-ci/scripts/nmnd-quality-gate.sh validate enforce
+  artifacts:
+    reports:
+      junit: .aiad/evidence/nmnd_junit.xml
+      dotenv: .aiad/evidence/nmnd_metrics.env
+    paths:
+      - .aiad/evidence/nmnd_quality_gate.json
+      - .aiad/evidence/nmnd_metrics.env
+      - .aiad/reports/nmnd_report.html
+      - .aiad/reports/nmnd_report.md
+    when: always
+    expire_in: 7 days
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  allow_failure: false  # NMND violations BLOCK the pipeline
+  timeout: 15 minutes
+
+# NMND Comprehensive Analysis (with Reporting)
+nmnd:comprehensive:
+  stage: quality
+  extends: .ultra_quality_base
+  script:
+    - echo "📊 NMND Comprehensive Analysis with Full Reporting"
+    - .gitlab-ci/scripts/nmnd-quality-gate.sh report warn
+  artifacts:
+    paths:
+      - .aiad/evidence/
+      - .aiad/reports/
+    when: always
+    expire_in: 30 days
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+  allow_failure: true  # Comprehensive analysis for metrics
+  timeout: 20 minutes
+
+# NMND Auto-Fix (Development branches only)
+nmnd:autofix:
+  stage: quality
+  extends: .ultra_quality_base
+  script:
+    - echo "🔧 NMND Automated Fixing - Safe Transformations Only"
+    - .gitlab-ci/scripts/nmnd-quality-gate.sh fix warn
+    - |
+      if git diff --quiet; then
+        echo "No fixes applied"
+      else
+        echo "Fixes applied, creating commit"
+        git config user.email "ci@prismatic-platform.com"
+        git config user.name "NMND Auto-Fix Bot"
+        git add -A
+        git commit -m "fix: apply NMND automated fixes
+
+        Co-Authored-By: NMND Auto-Fix Bot <ci@prismatic-platform.com>"
+        git push origin HEAD:$CI_COMMIT_REF_NAME
+      fi
+  artifacts:
+    paths:
+      - .aiad/evidence/
+      - .nmnd_backup/
+    when: always
+    expire_in: 7 days
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME != $CI_DEFAULT_BRANCH'
+      when: manual
+  allow_failure: true
+  timeout: 10 minutes
+
+# NMND Metrics Collection (for monitoring dashboards)
+nmnd:metrics:
+  stage: quality
+  extends: .ultra_quality_base
+  script:
+    - echo "📈 NMND Metrics Collection for Monitoring Dashboards"
+    - .gitlab-ci/scripts/nmnd-quality-gate.sh metrics detect
+  artifacts:
+    reports:
+      dotenv: .aiad/evidence/nmnd_metrics.env
+    paths:
+      - .aiad/evidence/nmnd_metrics.txt
+      - .aiad/evidence/nmnd_extended_metrics.json
+    when: always
+    expire_in: 30 days
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  allow_failure: true
+  timeout: 10 minutes
+
+# -----------------------------------------------------------------------------
+# Unified Credo+NMND Enforcement (ENHANCED)
 # -----------------------------------------------------------------------------
 credo:nmnd:enforcement:
   stage: quality

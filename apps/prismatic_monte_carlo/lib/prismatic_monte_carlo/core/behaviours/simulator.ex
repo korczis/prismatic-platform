@@ -37,9 +37,9 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Simulator do
 
     @impl true
     def validate_params(params) do
-      with :ok <- validate_positive(params[:initial_value], :initial_value),
-           :ok <- validate_positive(params[:volatility], :volatility),
-           :ok <- validate_number(params[:drift], :drift) do
+      with :ok <- validate_positive(Map.get(params, :initial_value), :initial_value),
+           :ok <- validate_positive(Map.get(params, :volatility), :volatility),
+           :ok <- validate_number(Map.get(params, :drift), :drift) do
         :ok
       end
     end

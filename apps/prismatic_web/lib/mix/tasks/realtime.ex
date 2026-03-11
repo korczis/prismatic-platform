@@ -86,7 +86,7 @@ defmodule Mix.Tasks.Realtime do
   def run(args) do
     {opts, commands} = OptionParser.parse!(args, switches: @switches, aliases: @aliases)
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       print_help()
     else
       # Start the application if not already started

@@ -1026,7 +1026,7 @@ defmodule Sparkline.Core.CounterfactualEngine do
     cond do
       Enum.any?(content_features[:urls] || []) -> "link_share"
       Enum.count(content_features[:hashtags] || []) > 5 -> "discovery"
-      content_features[:word_count] > 100 -> "long_form"
+      Map.get(content_features, :word_count) > 100 -> "long_form"
       String.contains?(content_features[:content] || "", "?") -> "engagement"
       true -> "general"
     end
@@ -1054,10 +1054,10 @@ defmodule Sparkline.Core.CounterfactualEngine do
 
   defp detect_content_format(content_features) do
     cond do
-      content_features[:has_video] -> "video"
-      content_features[:has_images] && content_features[:image_count] > 1 -> "carousel"
-      content_features[:has_images] -> "image"
-      content_features[:word_count] > 280 -> "long_form"
+      Map.get(content_features, :has_video) -> "video"
+      Map.get(content_features, :has_images) && Map.get(content_features, :image_count) > 1 -> "carousel"
+      Map.get(content_features, :has_images) -> "image"
+      Map.get(content_features, :word_count) > 280 -> "long_form"
       true -> "text"
     end
   end
@@ -1127,8 +1127,8 @@ defmodule Sparkline.Core.CounterfactualEngine do
 
   defp determine_best_cta_type(content_features) do
     cond do
-      content_features[:has_urls] -> "clear_action"
-      content_features[:word_count] > 100 -> "benefit_focused"
+      Map.get(content_features, :has_urls) -> "clear_action"
+      Map.get(content_features, :word_count) > 100 -> "benefit_focused"
       Enum.count(content_features[:hashtags] || []) > 3 -> "social_proof"
       true -> "question_cta"
     end

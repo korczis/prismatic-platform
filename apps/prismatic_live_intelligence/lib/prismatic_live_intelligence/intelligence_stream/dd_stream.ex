@@ -230,7 +230,7 @@ defmodule PrismaticLiveIntelligence.IntelligenceStream.DDStream do
     )
 
     # Send to session-specific topic
-    if event[:session_id] do
+    if Map.get(event, :session_id) do
       Phoenix.PubSub.broadcast!(
         PrismaticWeb.PubSub,
         "live_intelligence:session:#{event.session_id}",

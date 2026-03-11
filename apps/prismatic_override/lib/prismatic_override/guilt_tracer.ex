@@ -262,9 +262,9 @@ defmodule PrismaticOverride.GuiltTracer do
 
   defp extract_content(structure) do
     [
-      structure[:justifications] |> Enum.join(" "),
-      structure[:blame_statements] |> Enum.join(" "),
-      structure[:actions] |> Enum.map(&to_string/1) |> Enum.join(" ")
+      Map.get(structure, :justifications) |> Enum.join(" "),
+      Map.get(structure, :blame_statements) |> Enum.join(" "),
+      Map.get(structure, :actions) |> Enum.map(&to_string/1) |> Enum.join(" ")
     ]
     |> Enum.join(" ")
     |> String.downcase()

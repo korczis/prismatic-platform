@@ -263,7 +263,7 @@ defmodule PrismaticPerimeter.Audit.Exporter do
       {:error, reason} ->
         Logger.warning("Secure audit export failed", [
           workspace_id: workspace_id,
-          user_id: security_opts[:user_id],
+          user_id: Map.get(security_opts, :user_id),
           reason: reason
         ])
         {:reply, {:error, reason}, state}

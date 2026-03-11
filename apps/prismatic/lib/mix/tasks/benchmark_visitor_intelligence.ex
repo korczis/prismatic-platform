@@ -112,7 +112,7 @@ defmodule Mix.Tasks.Benchmark.VisitorIntelligence do
     # Configure Benchee options
     benchee_config = configure_benchee(opts)
 
-    case opts[:component] do
+    case Map.get(opts, :component) do
       "safe_candidate" ->
         benchmark_safe_candidate(benchee_config)
 
@@ -129,7 +129,7 @@ defmodule Mix.Tasks.Benchmark.VisitorIntelligence do
         benchmark_broadway_pipeline(benchee_config)
 
       nil ->
-        benchmark_all_components(benchee_config, opts[:load_test] || false)
+        benchmark_all_components(benchee_config, Map.get(opts, :load_test, false))
 
       unknown ->
         Mix.shell().error("Unknown component: #{unknown}")
@@ -161,9 +161,9 @@ defmodule Mix.Tasks.Benchmark.VisitorIntelligence do
   defp configure_benchee(opts) do
     base_config = [
       # 10 seconds per benchmark
-      time: opts[:time] || 10,
-      memory_time: if(opts[:memory], do: 5, else: 0),
-      reduction_time: if(opts[:reduction_count], do: 5, else: 0),
+      time: Map.get(opts, :time, 10),
+      memory_time: if(Map.get(opts, :memory), do: 5, else: 0),
+      reduction_time: if(Map.get(opts, :reduction_count), do: 5, else: 0),
       print: [
         benchmarking: true,
         configuration: true,
@@ -172,15 +172,15 @@ defmodule Mix.Tasks.Benchmark.VisitorIntelligence do
       formatters: get_formatters(opts)
     ]
 
-    if opts[:output] do
-      Keyword.put(base_config, :save, opts[:output])
+    if Map.get(opts, :output) do
+      Keyword.put(base_config, :save, Map.get(opts, :output))
     else
       base_config
     end
   end
 
   defp get_formatters(opts) do
-    case opts[:format] do
+    case Map.get(opts, :format) do
       "json" -> [Benchee.Formatters.JSON]
       "csv" -> [Benchee.Formatters.CSV]
       "html" -> [Benchee.Formatters.HTML]

@@ -34,7 +34,7 @@ defmodule PrismaticTranscendenceEngine.TranscendenceMonitor do
 
   defp collect_health_metrics do
     memory = :erlang.memory()
-    total_mb = memory[:total] / 1_048_576
+    total_mb = Map.get(memory, :total) / 1_048_576
 
     %{
       overall_status: :healthy,

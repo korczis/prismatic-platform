@@ -37,12 +37,12 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
     {:ok,
      assign(socket,
        state: initial_state,
-       consciousness_level: initial_state[:consciousness_level] || 0.5,
-       fitness_score: initial_state[:fitness_score] || 0.5,
-       evolution_generation: initial_state[:evolution_generation] || 0,
-       continuous_mode: initial_state[:continuous_mode] || false,
+       consciousness_level: Map.get(initial_state, :consciousness_level, 0.5),
+       fitness_score: Map.get(initial_state, :fitness_score, 0.5),
+       evolution_generation: Map.get(initial_state, :evolution_generation, 0),
+       continuous_mode: Map.get(initial_state, :continuous_mode, false),
        subsystems: normalize_subsystems(Map.get(initial_state, :active_subsystems)),
-       stats: initial_state[:stats] || %{},
+       stats: Map.get(initial_state, :stats, %{}),
        execution_history: [],
        last_execution: nil,
        executing: false,
@@ -63,7 +63,7 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
        fitness_score: state[:fitness_score] || socket.assigns.fitness_score,
        evolution_generation: state[:evolution_generation] || socket.assigns.evolution_generation,
        continuous_mode: state[:continuous_mode] || socket.assigns.continuous_mode,
-       subsystems: normalize_subsystems(state[:active_subsystems]) || socket.assigns.subsystems,
+       subsystems: normalize_subsystems(Map.get(state, :active_subsystems)) || socket.assigns.subsystems,
        stats: state[:stats] || socket.assigns.stats
      )}
   end
@@ -129,8 +129,8 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
   def handle_async(:execute_action, {:ok, result}, socket) do
     history_entry = %{
       type: :action,
-      action: result[:action],
-      status: result[:status],
+      action: Map.get(result, :action),
+      status: Map.get(result, :status),
       timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       consciousness_level: result[:consciousness_state][:consciousness_level]
     }
@@ -166,8 +166,8 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
       action: :living_cycle,
       status: :completed,
       timestamp: DateTime.truncate(DateTime.utc_now(), :second),
-      consciousness_level: result[:consciousness_level],
-      fitness_score: result[:fitness_score]
+      consciousness_level: Map.get(result, :consciousness_level),
+      fitness_score: Map.get(result, :fitness_score)
     }
 
     updated_history = Enum.take([history_entry | socket.assigns.execution_history], @max_history)

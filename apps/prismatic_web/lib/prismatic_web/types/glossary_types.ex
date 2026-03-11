@@ -149,21 +149,6 @@ defmodule PrismaticWeb.Types.GlossaryTypes do
     defstruct [:formats, :filename_template, :include_metadata, :max_rows]
   end
 
-  defmodule ApiResponse do
-    @enforce_keys [:status, :data, :error, :metadata, :version]
-    defstruct [:status, :data, :error, :metadata, :version]
-  end
-
-  defmodule ApiError do
-    @enforce_keys [:code, :message, :details, :field]
-    defstruct [:code, :message, :details, :field]
-  end
-
-  defmodule ApiMetadata do
-    @enforce_keys [:request_id, :timestamp, :execution_time_ms, :cache_status, :rate_limit]
-    defstruct [:request_id, :timestamp, :execution_time_ms, :cache_status, :rate_limit]
-  end
-
   defmodule GlossarySocketState do
     @enforce_keys [:terms, :current_term, :expanded_term_id, :search_state, :view_state, :pagination_state, :loading_state, :error_state]
     defstruct [:terms, :current_term, :expanded_term_id, :search_state, :view_state, :pagination_state, :loading_state, :error_state]
@@ -470,47 +455,6 @@ defmodule PrismaticWeb.Types.GlossaryTypes do
           filename_template: String.t(),
           include_metadata: boolean(),
           max_rows: pos_integer()
-        }
-
-  # ---------------------------------------------------------------------------
-  # API Response Types
-  # ---------------------------------------------------------------------------
-
-  @typedoc """
-  Standard API response envelope with versioning.
-
-  Invariants:
-  - Status must be success | error
-  - Version must be semver format
-  - Errors must have proper error structure
-  """
-  @type api_response(data) :: %__MODULE__.ApiResponse{
-          status: :success | :error,
-          data: data | nil,
-          error: api_error() | nil,
-          metadata: api_metadata(),
-          version: String.t()
-        }
-
-  @typedoc """
-  Structured API error.
-  """
-  @type api_error :: %__MODULE__.ApiError{
-          code: String.t(),
-          message: String.t(),
-          details: map() | nil,
-          field: String.t() | nil
-        }
-
-  @typedoc """
-  API response metadata.
-  """
-  @type api_metadata :: %__MODULE__.ApiMetadata{
-          request_id: String.t(),
-          timestamp: DateTime.t(),
-          execution_time_ms: non_neg_integer(),
-          cache_status: :hit | :miss | :bypass,
-          rate_limit: rate_limit_info() | nil
         }
 
   # ---------------------------------------------------------------------------

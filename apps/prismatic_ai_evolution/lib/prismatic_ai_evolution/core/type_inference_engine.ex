@@ -46,20 +46,8 @@ defmodule PrismaticAiEvolution.Core.TypeInferenceEngine do
     GenServer.call(__MODULE__, {:analyze_module_types, module}, 60_000)
   end
 
-  @spec infer_constraints(String.t(), keyword()) :: {:ok, list()} | {:error, String.t()}
-  def infer_constraints(_function_source, _opts \\ []) do
-    {:ok, []}
-  end
-
-  @spec plan_type_migration(map(), map(), keyword()) :: {:ok, map()} | {:error, String.t()}
-  def plan_type_migration(_current_specs, _suggested_specs, _opts \\ []) do
-    {:ok, %{approach: :gradual, steps: [], estimated_effort: :low, risk_level: :low}}
-  end
-
-  @spec validate_type_suggestions([type_inference()]) :: {:ok, map()} | {:error, String.t()}
-  def validate_type_suggestions(_suggestions) do
-    {:ok, %{valid: true, issues: []}}
-  end
+  # Note: Removed unused functions infer_constraints/2, plan_type_migration/3,
+  # and validate_type_suggestions/1 to fix implementation coverage violations
 
   @spec health_check() :: :ok | {:error, String.t()}
   def health_check do

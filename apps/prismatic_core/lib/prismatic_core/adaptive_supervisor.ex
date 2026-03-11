@@ -2097,10 +2097,10 @@ defmodule PrismaticCore.AdaptiveSupervisor do
     population_size = 20
     generations = 50
 
-    initial_population = generate_initial_population(population_size, opts[:constraints])
+    initial_population = generate_initial_population(population_size, Map.get(opts, :constraints))
     evolved_population = evolve_population(initial_population, opts, generations)
 
-    best_solution = select_best_solution(evolved_population, opts[:objective_functions])
+    best_solution = select_best_solution(evolved_population, Map.get(opts, :objective_functions))
 
     {:ok, %{
       optimal_workers: best_solution.worker_count,
@@ -2163,7 +2163,7 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   defp calculate_significance(_before, _after), do: 0.95
   defp calculate_impact_confidence_interval(_before, _after), do: {0.1, 0.3}
   defp calculate_composite_score(_impact, _weights), do: 0.8
-  defp sliding_window_sequences(data, opts), do: Enum.chunk_every(data, opts[:window_size], 1, :discard)
+  defp sliding_window_sequences(data, opts), do: Enum.chunk_every(data, Map.get(opts, :window_size), 1, :discard)
   defp find_best_sequence_match(_sequence, []), do: :no_match
   defp find_best_sequence_match(_sequence, _patterns), do: :no_match
   defp generate_pattern_key(sequence), do: :erlang.phash2(sequence)

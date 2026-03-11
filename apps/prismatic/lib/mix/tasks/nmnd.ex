@@ -129,7 +129,7 @@ defmodule Mix.Tasks.Nmnd do
   def run(args) do
     {options, _, _} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
 
-    if options[:help] do
+    if Map.get(options, :help) do
       Mix.shell().info(@moduledoc)
     else
       execute_scan(options)
@@ -138,9 +138,9 @@ defmodule Mix.Tasks.Nmnd do
 
   defp execute_scan(options) do
     scope = options[:scope] || "."
-    severity = parse_severity(options[:severity])
-    report_format = parse_report(options[:report])
-    ci_mode = options[:ci] || false
+    severity = parse_severity(Map.get(options, :severity))
+    report_format = parse_report(Map.get(options, :report))
+    ci_mode = Map.get(options, :ci, false)
     concurrency = options[:concurrent] || System.schedulers_online()
 
     start_time = System.monotonic_time(:millisecond)
@@ -165,8 +165,8 @@ defmodule Mix.Tasks.Nmnd do
 
     generate_report(violations, files, duration, report_format, ci_mode)
 
-    if options[:fix] do
-      handle_fixes(violations, options[:preview] || false)
+    if Map.get(options, :fix) do
+      handle_fixes(violations, Map.get(options, :preview, false))
     end
 
     if ci_mode do

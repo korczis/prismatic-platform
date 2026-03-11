@@ -772,7 +772,7 @@ defmodule PrismaticAnalytics.AnomalyDetector do
 
       # Group anomalies by index/position and vote
       all_anomalies
-      |> Enum.group_by(fn anomaly -> anomaly[:index] || anomaly[:data_point] end)
+      |> Enum.group_by(fn anomaly -> anomaly[:index] || Map.get(anomaly, :data_point) end)
       |> Enum.filter(fn {_key, anomaly_group} ->
         # Require at least 2 methods to agree
         length(anomaly_group) >= 2
@@ -1031,7 +1031,7 @@ defmodule PrismaticAnalytics.AnomalyDetector do
   defp maybe_filter_by_category(anomalies, nil), do: anomalies
   defp maybe_filter_by_category(anomalies, category) do
     Enum.filter(anomalies, fn anomaly ->
-      anomaly[:category] == category
+      Map.get(anomaly, :category) == category
     end)
   end
 
@@ -1103,7 +1103,7 @@ defmodule PrismaticAnalytics.AnomalyDetector do
   end
 
   defp get_avg_detection_time(performance_metrics) do
-    case performance_metrics[:detection_times] do
+    case Map.get(performance_metrics, :detection_times) do
       nil -> 0.0
       [] -> 0.0
       times -> Enum.sum(times) / length(times)

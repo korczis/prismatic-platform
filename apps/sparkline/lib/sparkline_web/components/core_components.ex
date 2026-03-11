@@ -102,7 +102,7 @@ defmodule SparklineWeb.CoreComponents do
         ["btn", Map.fetch!(variants, variant)]
       end)
 
-    if rest[:href] || rest[:navigate] || rest[:patch] do
+    if rest[:href] || rest[:navigate] || Map.get(rest, :patch) do
       ~H"""
       <.link class={@class} {@rest}>
         {render_slot(@inner_block)}
@@ -364,7 +364,7 @@ defmodule SparklineWeb.CoreComponents do
     <table class="table table-zebra">
       <thead>
         <tr>
-          <th :for={col <- @col}>{col[:label]}</th>
+          <th :for={col <- @col}>{Map.get(col, :label)}</th>
           <th :if={@action != []}>
             <span class="sr-only">{gettext("Actions")}</span>
           </th>
@@ -483,7 +483,7 @@ defmodule SparklineWeb.CoreComponents do
     # dynamically, so we need to translate them by calling Gettext
     # with our gettext backend as first argument. Translations are
     # available in the errors.po file (as we use the "errors" domain).
-    if count = opts[:count] do
+    if count = Map.get(opts, :count) do
       Gettext.dngettext(SparklineWeb.Gettext, "errors", msg, msg, count, opts)
     else
       Gettext.dgettext(SparklineWeb.Gettext, "errors", msg, opts)

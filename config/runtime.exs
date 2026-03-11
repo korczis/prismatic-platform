@@ -315,24 +315,44 @@ if is_prod do
   end
 
   # Get LiveView signing salt - REQUIRED for WebSocket connections
-  live_view_signing_salt = System.get_env("LIVE_VIEW_SIGNING_SALT")
-  if not live_view_signing_salt do
-    IO.puts("⚠️  WARNING: LIVE_VIEW_SIGNING_SALT not set - using fallback salt")
-    IO.puts("🔧 PRODUCTION: Generate with 'mix phx.gen.secret 32' and set via 'fly secrets set LIVE_VIEW_SIGNING_SALT=<salt>'")
-    # Use fallback salt that matches config.exs for compatibility
-    live_view_signing_salt = "ilo7Cqhy"
+  live_view_signing_salt =
+    System.get_env("LIVE_VIEW_SIGNING_SALT") ||
+      raise """
+      LIVE_VIEW_SIGNING_SALT environment variable is required in production.
+      Generate with: mix phx.gen.secret 32
+      Set via: fly secrets set LIVE_VIEW_SIGNING_SALT=your_generated_salt
+      """
+
+  # Build secure check_origin patterns without hardcoded app names
+  build_check_origin_patterns = fn host ->
+    base_patterns = [
+      "https://#{host}",
+      "https://www.#{host}",
+      "wss://#{host}",
+      "wss://www.#{host}"
+    ]
+
+    fly_patterns =
+      case System.get_env("FLY_APP_NAME") do
+        nil -> []
+        app -> [
+          "https://#{app}.fly.dev",
+          "wss://#{app}.fly.dev"
+        ]
+      end
+
+    base_patterns ++ fly_patterns
   end
 
-  # Debug the check_origin configuration
-  IO.puts("✅ DEBUG: PHX_HOST=#{host}")
-  IO.puts("✅ DEBUG: LiveView signing salt configured: #{String.length(live_view_signing_salt)} chars")
-  IO.puts("✅ DEBUG: Check origin patterns:")
-  IO.puts("   - https://#{host}")
-  IO.puts("   - //#{host}")
-  IO.puts("   - https://www.#{host}")
-  IO.puts("   - //www.#{host}")
-  IO.puts("   - https://#{System.get_env("FLY_APP_NAME") || "prismatic-prod"}.fly.dev")
-  IO.puts("   - //#{System.get_env("FLY_APP_NAME") || "prismatic-prod"}.fly.dev")
+  # Debug the check_origin configuration (development only)
+  if not is_prod do
+    IO.puts("DEBUG: PHX_HOST=#{host}")
+    IO.puts("DEBUG: LiveView signing salt configured: #{String.length(live_view_signing_salt)} chars")
+    IO.puts("DEBUG: Check origin patterns:")
+    for pattern <- build_check_origin_patterns.(host) do
+      IO.puts("   - #{pattern}")
+    end
+  end
 
   config :prismatic_web, PrismaticWeb.Endpoint,
     url: [host: host, port: 443, scheme: "https"],
@@ -343,14 +363,7 @@ if is_prod do
     server: server,
     secret_key_base: secret_key_base,
     live_view: [signing_salt: live_view_signing_salt],
-    check_origin: [
-      "https://#{host}",
-      "//#{host}",
-      "https://www.#{host}",
-      "//www.#{host}",
-      "https://" <> (System.get_env("FLY_APP_NAME") || "prismatic-prod") <> ".fly.dev",
-      "//" <> (System.get_env("FLY_APP_NAME") || "prismatic-prod") <> ".fly.dev"
-    ]
+    check_origin: build_check_origin_patterns.(host)
 
   # ============================================================================
   # LLM PROVIDER CONFIGURATION

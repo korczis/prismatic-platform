@@ -158,27 +158,37 @@ if config_env() == :test do
 end
 
 if config_env() == :prod do
-  # config :app_ai_drift, Oban,
-  #   queues: [
-  #     default: [limit: 15],
-  #     maintenance: [limit: 8],
-  #     critical: [limit: 25]
-  #   ]
+  # ============================================================================
+  # PRODUCTION OBAN WORKER REDUCTION (tiered-pool-architecture, 2026-03-11)
+  # ============================================================================
+  # Total workers reduced from 85 to 26 to operate within the background pool.
+  # Reduction plan per instance:
+  #   prismatic app (perf_opts):     17→8   (discovery=2, extraction=4, processing=2)
+  #   prismatic_czech_courts:        45→11  (priority=2, crawler=2, articles=5, places=2)
+  #   prismatic_web:                 23→7   (gray_ops=1, strategic=2, ops=2, playbooks=2)
+  # Grand total: 8 + 11 + 7 = 26 workers
 
-  # Production gets more aggressive concurrency
   config :prismatic_czech_courts, Oban,
     queues: [
-      crawler_priority: [limit: 5],
-      crawler: [limit: 10],
-      article_processing: [limit: 20],
-      place_processing: [limit: 10]
+      # Full crawls - time-sensitive, capped to prevent DB saturation during bursts
+      crawler_priority: [limit: 2],
+      # Incremental crawls and category updates
+      crawler: [limit: 2],
+      # Article processing and enrichment - highest volume queue, largest reduction
+      article_processing: [limit: 5],
+      # Place and location data processing
+      place_processing: [limit: 2]
     ]
 
   config :prismatic_web, Oban,
     queues: [
-      gray_ops: [limit: 3],
-      strategic_ops: [limit: 5],
-      operations: [limit: 10],
-      playbooks: [limit: 5]
+      # Gray ops: medium-risk tactical operations requiring operator approval
+      gray_ops: [limit: 1],
+      # Strategic ops: long-term campaign coordination
+      strategic_ops: [limit: 2],
+      # General operation execution
+      operations: [limit: 2],
+      # Playbook execution
+      playbooks: [limit: 2]
     ]
 end

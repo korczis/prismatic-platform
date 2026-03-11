@@ -274,7 +274,7 @@ defmodule PrismaticLiveIntelligence.IntelligenceStream.SecurityStream do
     )
 
     # Send to session-specific topic
-    if event[:session_id] do
+    if Map.get(event, :session_id) do
       Phoenix.PubSub.broadcast!(
         PrismaticWeb.PubSub,
         "live_intelligence:session:#{event.session_id}",
@@ -283,7 +283,7 @@ defmodule PrismaticLiveIntelligence.IntelligenceStream.SecurityStream do
     end
 
     # High severity events get global broadcast
-    if event[:severity] in [:high, :critical] do
+    if Map.get(event, :severity) in [:high, :critical] do
       Phoenix.PubSub.broadcast!(
         PrismaticWeb.PubSub,
         "security:threat:alert",
@@ -519,7 +519,7 @@ defmodule PrismaticLiveIntelligence.IntelligenceStream.SecurityStream do
 
   defp extract_indicators_from_events(events) do
     Enum.flat_map(events, fn event ->
-      case event[:type] do
+      case Map.get(event, :type) do
         :malware_detection ->
           [%{type: :malware, family: event.malware_family, timestamp: event.timestamp}]
 

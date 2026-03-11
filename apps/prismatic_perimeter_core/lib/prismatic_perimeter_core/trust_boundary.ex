@@ -360,7 +360,7 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
         execution_time: execution_time,
         result: result,
         opts: opts,
-        trust_level: opts[:trust_level] || :untrusted
+        trust_level: Map.get(opts, :trust_level, :untrusted)
       })
 
       # Telemetry
@@ -663,7 +663,7 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
   ## Private Functions
 
   defp execute_with_security(_workspace_id, fun, opts, _state) do
-    trust_level = opts[:trust_level] || :untrusted
+    trust_level = Map.get(opts, :trust_level, :untrusted)
     resource_limits = get_resource_limits(trust_level, opts)
 
     # Security pre-checks
@@ -723,7 +723,7 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
   defp get_resource_limits(trust_level, opts) do
     base_limits = @resource_limits[trust_level]
 
-    custom_limits = opts[:resource_limits] || %{}
+    custom_limits = Map.get(opts, :resource_limits, %{})
 
     Map.merge(base_limits, custom_limits)
   end

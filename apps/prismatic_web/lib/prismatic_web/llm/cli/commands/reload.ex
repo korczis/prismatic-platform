@@ -192,10 +192,10 @@ defmodule PrismaticWeb.LLM.CLI.Commands.Reload do
 
   defp validate_option_combinations(options) do
     cond do
-      options[:dry_run] and options[:force] ->
+      Map.get(options, :dry_run) and Map.get(options, :force) ->
         {:error, {:conflicting_options, "--dry-run and --force cannot be used together"}}
 
-      options[:timeout] < 5 or options[:timeout] > 300 ->
+      Map.get(options, :timeout) < 5 or Map.get(options, :timeout) > 300 ->
         {:error, {:invalid_timeout, "Timeout must be between 5 and 300 seconds"}}
 
       true ->
@@ -215,7 +215,7 @@ defmodule PrismaticWeb.LLM.CLI.Commands.Reload do
   end
 
   defp perform_pre_reload_validation(options, components, context) do
-    if options[:force] do
+    if Map.get(options, :force) do
       Logger.info("Skipping pre-reload validation (--force flag)")
       {:ok, %{status: :skipped}}
     else
@@ -238,7 +238,7 @@ defmodule PrismaticWeb.LLM.CLI.Commands.Reload do
   # ============================================================================
 
   defp execute_reload_operation(options, components, context) do
-    if options[:dry_run] do
+    if Map.get(options, :dry_run) do
       execute_dry_run(options, components, context)
     else
       execute_actual_reload(options, components, context)
@@ -268,7 +268,7 @@ defmodule PrismaticWeb.LLM.CLI.Commands.Reload do
   end
 
   defp execute_actual_reload(options, components, context) do
-    if !options[:force] do
+    if !Map.get(options, :force) do
       log_to_context(context, "⚠️  **STARTING HOT-RELOAD** - This will update the live system")
     end
 
@@ -278,7 +278,7 @@ defmodule PrismaticWeb.LLM.CLI.Commands.Reload do
     component_list = if :all in components, do: [:aiad, :mcp, :config, :trinity], else: components
     log_to_context(context, "📦 Components: #{Enum.join(component_list, ", ")}")
 
-    if options[:verbose] do
+    if Map.get(options, :verbose) do
       log_to_context(context, "🔧 Options: #{format_options(options)}")
     end
 
@@ -305,7 +305,7 @@ defmodule PrismaticWeb.LLM.CLI.Commands.Reload do
   # ============================================================================
 
   defp format_success_response(result, options, context) do
-    if options[:dry_run] do
+    if Map.get(options, :dry_run) do
       format_dry_run_response(result, context)
     else
       format_reload_success_response(result, options, context)
@@ -401,10 +401,10 @@ defmodule PrismaticWeb.LLM.CLI.Commands.Reload do
 
   defp convert_to_reload_options(options, components) do
     [
-      preserve_state: options[:preserve_state],
-      reset_circuits: options[:reset_circuits],
-      timeout: options[:timeout],
-      dry_run: options[:dry_run],
+      preserve_state: Map.get(options, :preserve_state),
+      reset_circuits: Map.get(options, :reset_circuits),
+      timeout: Map.get(options, :timeout),
+      dry_run: Map.get(options, :dry_run),
       components: components
     ]
   end

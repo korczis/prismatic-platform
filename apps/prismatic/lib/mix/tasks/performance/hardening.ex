@@ -119,10 +119,10 @@ defmodule Mix.Tasks.Performance.Hardening do
 
   defp determine_operation_mode(opts) do
     cond do
-      opts[:status] -> {:status}
-      opts[:benchmark] -> {:benchmark}
-      opts[:emergency] -> {:emergency}
-      opts[:component] -> {:component, String.to_atom(opts[:component])}
+      Map.get(opts, :status) -> {:status}
+      Map.get(opts, :benchmark) -> {:benchmark}
+      Map.get(opts, :emergency) -> {:emergency}
+      Map.get(opts, :component) -> {:component, String.to_atom(Map.get(opts, :component))}
       true -> {:full_hardening}
     end
   end
@@ -195,7 +195,7 @@ defmodule Mix.Tasks.Performance.Hardening do
         Mix.shell().error("  • #{violation}")
       end
 
-      if opts[:verbose] do
+      if Map.get(opts, :verbose) do
         Mix.shell().info("")
         Mix.shell().info("🔧 Recommended Actions:")
         recommendations = generate_performance_recommendations(violations)
@@ -235,8 +235,8 @@ defmodule Mix.Tasks.Performance.Hardening do
     display_benchmark_results(benchmark_results, opts)
 
     # Generate benchmark report
-    if opts[:output] do
-      generate_benchmark_report(benchmark_results, benchmark_duration, opts[:output])
+    if Map.get(opts, :output) do
+      generate_benchmark_report(benchmark_results, benchmark_duration, Map.get(opts, :output))
     end
 
     # Check for violations
@@ -263,7 +263,7 @@ defmodule Mix.Tasks.Performance.Hardening do
     Mix.shell().info("🚨 Emergency Performance Optimization - NO MERCY MODE")
     Mix.shell().info("=" <> String.duplicate("=", 55))
 
-    if not opts[:force] do
+    if not Map.get(opts, :force) do
       confirmation =
         Mix.shell().yes?(
           "⚠️  Emergency optimization may temporarily impact system performance. Continue?"
@@ -321,11 +321,11 @@ defmodule Mix.Tasks.Performance.Hardening do
 
         Mix.shell().info("✅ #{component} optimization completed in #{component_duration}ms")
 
-        if opts[:verbose] do
+        if Map.get(opts, :verbose) do
           display_component_optimization_details(component, result)
         end
 
-        if result[:total_improvement] && result[:total_improvement] > 0 do
+        if Map.get(result, :total_improvement) && Map.get(result, :total_improvement) > 0 do
           Mix.shell().info(
             "📈 Performance improvement: #{Float.round(result[:total_improvement], 1)}%"
           )
@@ -382,7 +382,7 @@ defmodule Mix.Tasks.Performance.Hardening do
     display_hardening_summary(baseline_metrics, final_metrics, hardening_duration, opts)
 
     # Generate comprehensive report
-    if opts[:output] do
+    if Map.get(opts, :output) do
       generate_hardening_report(
         %{
           baseline: baseline_metrics,
@@ -392,7 +392,7 @@ defmodule Mix.Tasks.Performance.Hardening do
           telemetry_results: telemetry_results,
           duration: hardening_duration
         },
-        opts[:output]
+        Map.get(opts, :output)
       )
     end
   end
@@ -422,7 +422,7 @@ defmodule Mix.Tasks.Performance.Hardening do
     postgres_result = optimize_postgresql_queries()
     results = Map.put(results, :postgres, postgres_result)
 
-    if opts[:verbose] do
+    if Map.get(opts, :verbose) do
       display_critical_path_details(results)
     end
 
@@ -454,7 +454,7 @@ defmodule Mix.Tasks.Performance.Hardening do
     dna_result = create_quality_dna_tracking()
     results = Map.put(results, :dna_tracking, dna_result)
 
-    if opts[:verbose] do
+    if Map.get(opts, :verbose) do
       display_guardian_enhancement_details(results)
     end
 
@@ -486,7 +486,7 @@ defmodule Mix.Tasks.Performance.Hardening do
     leak_detection_result = add_memory_leak_detection()
     results = Map.put(results, :memory_leak_detection, leak_detection_result)
 
-    if opts[:verbose] do
+    if Map.get(opts, :verbose) do
       display_telemetry_infrastructure_details(results)
     end
 
@@ -854,7 +854,7 @@ defmodule Mix.Tasks.Performance.Hardening do
           "#{status} #{component}: avg #{Float.round(result.average, 1)}ms (#{result.count} samples)"
         )
 
-        if opts[:verbose] do
+        if Map.get(opts, :verbose) do
           Mix.shell().info(
             "    Min: #{result.min}ms | Max: #{result.max}ms | P95: #{Float.round(result.p95, 1)}ms"
           )
@@ -885,7 +885,7 @@ defmodule Mix.Tasks.Performance.Hardening do
     for {optimization, result} <- results do
       Mix.shell().info("✅ #{optimization}: completed")
 
-      if opts[:verbose] and is_map(result) do
+      if Map.get(opts, :verbose) and is_map(result) do
         if Map.has_key?(result, :memory_freed_mb) do
           Mix.shell().info("    Memory freed: #{result.memory_freed_mb}MB")
         end
@@ -1022,7 +1022,7 @@ defmodule Mix.Tasks.Performance.Hardening do
   ## Display Functions
 
   defp display_baseline_metrics(metrics, opts) do
-    if opts[:verbose] do
+    if Map.get(opts, :verbose) do
       Mix.shell().info("  📊 Page Loads: #{metrics.page_load_ms}ms")
       Mix.shell().info("  📊 LiveView Mounts: #{metrics.liveview_mount_ms}ms")
       Mix.shell().info("  📊 API Responses: #{metrics.api_response_ms}ms")
@@ -1036,7 +1036,7 @@ defmodule Mix.Tasks.Performance.Hardening do
     Mix.shell().info("    🎯 Critical Path Optimizations:")
 
     for {component, result} <- results do
-      improvement = result[:estimated_improvement] || 0
+      improvement = Map.get(result, :estimated_improvement, 0)
       Mix.shell().info("      • #{component}: #{improvement}% improvement")
     end
   end
@@ -1045,7 +1045,7 @@ defmodule Mix.Tasks.Performance.Hardening do
     Mix.shell().info("    🛡️  Guardian Enhancements:")
 
     for {component, result} <- results do
-      improvement = result[:estimated_improvement] || 0
+      improvement = Map.get(result, :estimated_improvement, 0)
       Mix.shell().info("      • #{component}: #{improvement}% improvement")
     end
   end
@@ -1054,7 +1054,7 @@ defmodule Mix.Tasks.Performance.Hardening do
     Mix.shell().info("    📡 Telemetry Infrastructure:")
 
     for {component, result} <- results do
-      improvement = result[:estimated_improvement] || 0
+      improvement = Map.get(result, :estimated_improvement, 0)
       Mix.shell().info("      • #{component}: #{improvement}% improvement")
     end
   end
@@ -1197,7 +1197,7 @@ defmodule Mix.Tasks.Performance.Hardening do
   defp format_optimization_results_for_report(results) do
     results
     |> Enum.map(fn {component, result} ->
-      improvement = result[:estimated_improvement] || 0
+      improvement = Map.get(result, :estimated_improvement, 0)
       "- **#{component}**: #{improvement}% improvement"
     end)
     |> Enum.join("\n")

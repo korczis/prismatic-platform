@@ -37,12 +37,12 @@ defmodule Mix.Tasks.Lean4.Repair do
       ]
     )
 
-    auto = opts[:auto] || false
-    dry_run = opts[:dry_run] || false
+    auto = Map.get(opts, :auto, false)
+    dry_run = Map.get(opts, :dry_run, false)
     fix_namespaces = opts[:fix_namespaces] || auto
     complete_proofs = opts[:complete_proofs] || auto
-    verbose = opts[:verbose] || false
-    backup = opts[:backup] || true
+    verbose = Map.get(opts, :verbose, false)
+    backup = Map.get(opts, :backup, true)
 
     priv_path = Application.app_dir(:prismatic_lean4, "priv")
     verification_path = Path.join([priv_path, "deduction_verification"])

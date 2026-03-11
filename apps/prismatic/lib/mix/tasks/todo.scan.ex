@@ -50,7 +50,7 @@ defmodule Mix.Tasks.Todo.Scan do
   def run(args) do
     {opts, _, _} = OptionParser.parse(args, switches: @switches)
 
-    unless opts[:json] do
+    unless Map.get(opts, :json) do
       IO.puts("")
       IO.puts("\e[1;35m📝 TODO SCANNER\e[0m")
       IO.puts("\e[90m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\e[0m")
@@ -76,10 +76,10 @@ defmodule Mix.Tasks.Todo.Scan do
       timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
     }
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       IO.puts(Jason.encode!(output, pretty: true))
     else
-      if opts[:stats] do
+      if Map.get(opts, :stats) do
         output_stats_only(output)
       else
         output_todos(output, opts)
@@ -200,10 +200,10 @@ defmodule Mix.Tasks.Todo.Scan do
 
   defp filter_todos(todos, opts) do
     todos
-    |> filter_by_type(opts[:type])
-    |> filter_by_author(opts[:author])
-    |> filter_by_priority(opts[:priority])
-    |> maybe_limit(opts[:limit])
+    |> filter_by_type(Map.get(opts, :type))
+    |> filter_by_author(Map.get(opts, :author))
+    |> filter_by_priority(Map.get(opts, :priority))
+    |> maybe_limit(Map.get(opts, :limit))
   end
 
   defp filter_by_type(todos, nil), do: todos
@@ -297,7 +297,7 @@ defmodule Mix.Tasks.Todo.Scan do
       IO.puts("\e[1m📋 ALL ITEMS\e[0m")
       IO.puts("")
 
-      limit = opts[:limit] || 30
+      limit = Map.get(opts, :limit, 30)
 
       Enum.take(normal, limit)
       |> Enum.each(&output_todo(&1, opts))
@@ -337,7 +337,7 @@ defmodule Mix.Tasks.Todo.Scan do
 
     IO.puts("  #{priority_icon} \e[#{type_color}m#{todo.type}\e[0m #{truncate(todo.text, 60)}")
 
-    if opts[:verbose] do
+    if Map.get(opts, :verbose) do
       IO.puts("     \e[90m#{short_path}:#{todo.line}\e[0m")
     else
       IO.puts("     \e[90m#{short_path}:#{todo.line}\e[0m")

@@ -209,14 +209,14 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegration do
 
       # 1D parameter sweep
       iex> grid = %{mu: {-1.0, 1.0, 10}}
-      iex> system_fn = fn params -> mu = params[:mu]; [[mu, -1.0], [1.0, mu]] end
+      iex> system_fn = fn params -> mu = Map.get(params, :mu); [[mu, -1.0], [1.0, mu]] end
       iex> {:ok, result} = PrismaticBifurcation.Mathematical.NxIntegration.parallel_stability_analysis(grid, system_fn, backend: :binary)
       iex> result.total_points == 10
       true
 
       # 2D parameter grid
       iex> grid = %{mu: {-0.5, 0.5, 5}, beta: {0.0, 1.0, 5}}
-      iex> system_fn = fn params -> mu = params[:mu]; beta = params[:beta]; [[mu, -beta], [beta, mu]] end
+      iex> system_fn = fn params -> mu = Map.get(params, :mu); beta = Map.get(params, :beta); [[mu, -beta], [beta, mu]] end
       iex> {:ok, result} = PrismaticBifurcation.Mathematical.NxIntegration.parallel_stability_analysis(grid, system_fn, backend: :binary)
       iex> result.total_points == 25 and result.stability_map.dimensions == 2
       true
@@ -376,7 +376,7 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegration do
       true
 
       # Parametric system
-      iex> system_fn = fn point, params -> [x, y] = point; mu = params[:mu]; [mu * x, -y] end
+      iex> system_fn = fn point, params -> [x, y] = point; mu = Map.get(params, :mu); [mu * x, -y] end
       iex> {:ok, jacobian} = PrismaticBifurcation.Mathematical.NxIntegration.compute_jacobian_tensor(system_fn, [1.0, 1.0], %{mu: 0.5}, backend: :binary)
       iex> vals = Nx.to_flat_list(jacobian)
       iex> abs(Enum.at(vals, 0) - 0.5) < 0.01
@@ -423,13 +423,13 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegration do
   ## Examples
 
       # Generate stability diagram for parameter space
-      iex> system_fn = fn params -> mu = params[:mu]; beta = params[:beta]; [[mu, -beta], [beta, mu]] end
+      iex> system_fn = fn params -> mu = Map.get(params, :mu); beta = Map.get(params, :beta); [[mu, -beta], [beta, mu]] end
       iex> {:ok, result} = PrismaticBifurcation.Mathematical.NxIntegration.create_stability_diagram(system_fn, %{mu: {-1.0, 1.0}, beta: {0.0, 2.0}}, resolution: 10, backend: :binary)
       iex> Nx.shape(result.diagram) == {10, 10}
       true
 
       # Verify parameter metadata
-      iex> system_fn = fn params -> mu = params[:mu]; beta = params[:beta]; [[mu, 0.0], [0.0, -beta]] end
+      iex> system_fn = fn params -> mu = Map.get(params, :mu); beta = Map.get(params, :beta); [[mu, 0.0], [0.0, -beta]] end
       iex> {:ok, result} = PrismaticBifurcation.Mathematical.NxIntegration.create_stability_diagram(system_fn, %{mu: {-1.0, 1.0}, beta: {0.0, 1.0}}, resolution: 5, backend: :binary)
       iex> result.resolution == 5 and is_atom(result.p1_name) and is_atom(result.p2_name)
       true

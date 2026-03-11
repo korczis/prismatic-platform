@@ -1,0 +1,398 @@
+#!/bin/bash
+set -euo pipefail
+
+# GitLab CI: NMND Quality Gate Script
+# Authority: ABSOLUTE COMPLIANCE REQUIRED
+# This script enforces NMND compliance in GitLab CI/CD pipelines
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+PURPLE='\033[0;35m'
+BOLD='\033[1m'
+NC='\033[0m' # No Color
+
+echo -e "${PURPLE}⚡ NMND QUALITY GATE${NC}"
+echo -e "${PURPLE}Authority: ABSOLUTE COMPLIANCE REQUIRED${NC}"
+echo -e "${PURPLE}Environment: GitLab CI/CD${NC}"
+
+# Configuration
+ARTIFACTS_DIR="${CI_PROJECT_DIR}/.aiad/evidence"
+REPORTS_DIR="${CI_PROJECT_DIR}/.aiad/reports"
+NMND_REPORT="${ARTIFACTS_DIR}/nmnd_quality_gate.json"
+JUNIT_REPORT="${ARTIFACTS_DIR}/nmnd_junit.xml"
+METRICS_FILE="${ARTIFACTS_DIR}/nmnd_metrics.env"
+
+# Create directories
+mkdir -p "$ARTIFACTS_DIR"
+mkdir -p "$REPORTS_DIR"
+
+# Parse command line arguments
+MODE="${1:-validate}"  # validate, fix, report, metrics
+ACTION="${2:-enforce}" # enforce, warn, detect
+
+echo -e "\n${BOLD}Configuration:${NC}"
+echo -e "  Mode: $MODE"
+echo -e "  Action: $ACTION"
+echo -e "  Pipeline: ${CI_PIPELINE_SOURCE:-manual}"
+echo -e "  Branch: ${CI_COMMIT_REF_NAME:-unknown}"
+echo -e "  MR: ${CI_MERGE_REQUEST_IID:-none}"
+
+# ============================================================================
+# NMND Validation Phase
+# ============================================================================
+
+validate_nmnd_compliance() {
+    echo -e "\n${BOLD}🔍 NMND COMPLIANCE VALIDATION${NC}"
+    echo -e "${BOLD}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+
+    # Run comprehensive NMND validation
+    echo -e "${BLUE}Running NMND validation suite...${NC}"
+
+    if mix nmnd.validate --json --report "$NMND_REPORT"; then
+        echo -e "${GREEN}✅ NMND validation completed${NC}"
+    else
+        echo -e "${RED}❌ NMND validation failed${NC}"
+        return 1
+    fi
+
+    # Parse results
+    if [[ -f "$NMND_REPORT" ]]; then
+        TOTAL_VIOLATIONS=$(jq -r '.total_violations' "$NMND_REPORT" 2>/dev/null || echo "0")
+        CRITICAL_VIOLATIONS=$(jq -r '.severity_counts.critical' "$NMND_REPORT" 2>/dev/null || echo "0")
+        HIGH_VIOLATIONS=$(jq -r '.severity_counts.high' "$NMND_REPORT" 2>/dev/null || echo "0")
+        MEDIUM_VIOLATIONS=$(jq -r '.severity_counts.medium' "$NMND_REPORT" 2>/dev/null || echo "0")
+        COMPLIANCE_STATUS=$(jq -r '.compliance_status[0]' "$NMND_REPORT" 2>/dev/null || echo "unknown")
+    else
+        echo -e "${RED}❌ NMND report not generated${NC}"
+        TOTAL_VIOLATIONS="unknown"
+        CRITICAL_VIOLATIONS="unknown"
+        HIGH_VIOLATIONS="unknown"
+        MEDIUM_VIOLATIONS="unknown"
+        COMPLIANCE_STATUS="unknown"
+    fi
+
+    echo -e "\n${BOLD}📊 VALIDATION RESULTS:${NC}"
+    echo -e "  Total violations: $TOTAL_VIOLATIONS"
+    echo -e "  Critical: $CRITICAL_VIOLATIONS"
+    echo -e "  High: $HIGH_VIOLATIONS"
+    echo -e "  Medium: $MEDIUM_VIOLATIONS"
+    echo -e "  Status: $COMPLIANCE_STATUS"
+
+    # Export metrics for GitLab CI
+    cat > "$METRICS_FILE" << EOF
+NMND_TOTAL_VIOLATIONS=$TOTAL_VIOLATIONS
+NMND_CRITICAL_VIOLATIONS=$CRITICAL_VIOLATIONS
+NMND_HIGH_VIOLATIONS=$HIGH_VIOLATIONS
+NMND_MEDIUM_VIOLATIONS=$MEDIUM_VIOLATIONS
+NMND_COMPLIANCE_STATUS=$COMPLIANCE_STATUS
+NMND_VALIDATION_TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+EOF
+
+    # Generate JUnit report for GitLab
+    generate_junit_report
+
+    # Determine gate status
+    determine_gate_status "$ACTION"
+}
+
+# ============================================================================
+# NMND Fixing Phase
+# ============================================================================
+
+fix_nmnd_violations() {
+    echo -e "\n${BOLD}🔧 NMND AUTOMATED FIXING${NC}"
+    echo -e "${BOLD}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+
+    # Run automated fixing
+    echo -e "${BLUE}Running NMND automated fixes...${NC}"
+
+    if mix nmnd.fix --no-backup --verbose; then
+        echo -e "${GREEN}✅ NMND fixes applied${NC}"
+
+        # Re-validate after fixes
+        echo -e "${BLUE}Re-validating after fixes...${NC}"
+        validate_nmnd_compliance
+    else
+        echo -e "${RED}❌ NMND fixing failed${NC}"
+        return 1
+    fi
+}
+
+# ============================================================================
+# NMND Reporting Phase
+# ============================================================================
+
+generate_nmnd_report() {
+    echo -e "\n${BOLD}📊 NMND COMPREHENSIVE REPORTING${NC}"
+    echo -e "${BOLD}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+
+    # Generate HTML report for GitLab Pages
+    HTML_REPORT="$REPORTS_DIR/nmnd_report.html"
+
+    if mix nmnd.report --format html --output "$HTML_REPORT" --include-files --include-metrics; then
+        echo -e "${GREEN}✅ HTML report generated: $HTML_REPORT${NC}"
+    else
+        echo -e "${YELLOW}⚠️ HTML report generation failed${NC}"
+    fi
+
+    # Generate Markdown report for MR comments
+    MARKDOWN_REPORT="$REPORTS_DIR/nmnd_report.md"
+
+    if mix nmnd.report --format markdown --output "$MARKDOWN_REPORT"; then
+        echo -e "${GREEN}✅ Markdown report generated: $MARKDOWN_REPORT${NC}"
+
+        # Post MR comment if in MR context
+        if [[ -n "${CI_MERGE_REQUEST_IID:-}" ]]; then
+            post_mr_comment "$MARKDOWN_REPORT"
+        fi
+    else
+        echo -e "${YELLOW}⚠️ Markdown report generation failed${NC}"
+    fi
+
+    # Generate Prometheus metrics
+    PROMETHEUS_REPORT="$ARTIFACTS_DIR/nmnd_metrics.txt"
+
+    if mix nmnd.report --format prometheus --output "$PROMETHEUS_REPORT"; then
+        echo -e "${GREEN}✅ Prometheus metrics generated: $PROMETHEUS_REPORT${NC}"
+    else
+        echo -e "${YELLOW}⚠️ Prometheus metrics generation failed${NC}"
+    fi
+}
+
+# ============================================================================
+# GitLab Integration Functions
+# ============================================================================
+
+generate_junit_report() {
+    local junit_file="$JUNIT_REPORT"
+
+    cat > "$junit_file" << EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="NMND Compliance" tests="1" failures="$([ "$CRITICAL_VIOLATIONS" -gt 0 ] && echo 1 || echo 0)" errors="0" time="0">
+    <testcase name="NMND Quality Gate" classname="NMND.Compliance">
+$(if [ "$CRITICAL_VIOLATIONS" -gt 0 ]; then
+cat << EOT
+      <failure message="Critical NMND violations detected">
+        Critical violations: $CRITICAL_VIOLATIONS
+        High violations: $HIGH_VIOLATIONS
+        Medium violations: $MEDIUM_VIOLATIONS
+        Total violations: $TOTAL_VIOLATIONS
+
+        NMND compliance status: $COMPLIANCE_STATUS
+
+        Action required: Fix all critical violations before deployment.
+      </failure>
+EOT
+fi)
+    </testcase>
+  </testsuite>
+</testsuites>
+EOF
+
+    echo -e "${GREEN}✅ JUnit report generated: $junit_file${NC}"
+}
+
+post_mr_comment() {
+    local markdown_file="$1"
+
+    if [[ ! -f "$markdown_file" ]]; then
+        echo -e "${YELLOW}⚠️ Markdown report not found for MR comment${NC}"
+        return
+    fi
+
+    # Check if GitLab API token is available
+    if [[ -z "${GITLAB_TOKEN:-}" ]]; then
+        echo -e "${YELLOW}⚠️ GITLAB_TOKEN not available, skipping MR comment${NC}"
+        return
+    fi
+
+    # Prepare comment body
+    local comment_body
+    comment_body=$(cat << EOF
+## 🛡️ NMND Quality Gate Report
+
+**Pipeline:** [$CI_PIPELINE_ID]($CI_PIPELINE_URL)
+**Commit:** [\`${CI_COMMIT_SHORT_SHA}\`]($CI_PROJECT_URL/-/commit/$CI_COMMIT_SHA)
+
+$(cat "$markdown_file")
+
+---
+*Generated by NMND Quality Gate in GitLab CI*
+EOF
+)
+
+    # Post comment to MR
+    local api_url="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/merge_requests/${CI_MERGE_REQUEST_IID}/notes"
+
+    curl -s -X POST \
+        -H "PRIVATE-TOKEN: $GITLAB_TOKEN" \
+        -H "Content-Type: application/json" \
+        -d "{\"body\": $(echo "$comment_body" | jq -R -s .)}" \
+        "$api_url" > /dev/null
+
+    echo -e "${GREEN}✅ MR comment posted${NC}"
+}
+
+determine_gate_status() {
+    local action="$1"
+
+    echo -e "\n${BOLD}🚪 QUALITY GATE DECISION${NC}"
+    echo -e "${BOLD}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+
+    case "$action" in
+        "enforce")
+            if [[ "$CRITICAL_VIOLATIONS" -gt 0 ]]; then
+                echo -e "${RED}❌ QUALITY GATE: FAILED${NC}"
+                echo -e "${RED}   Critical NMND violations detected: $CRITICAL_VIOLATIONS${NC}"
+                echo -e "${RED}   PIPELINE BLOCKED${NC}"
+                exit 1
+            elif [[ "$HIGH_VIOLATIONS" -gt 10 ]]; then
+                echo -e "${RED}❌ QUALITY GATE: FAILED${NC}"
+                echo -e "${RED}   Too many high-severity violations: $HIGH_VIOLATIONS${NC}"
+                echo -e "${RED}   PIPELINE BLOCKED${NC}"
+                exit 1
+            elif [[ "$MEDIUM_VIOLATIONS" -gt 50 ]]; then
+                echo -e "${YELLOW}⚠️ QUALITY GATE: WARNING${NC}"
+                echo -e "${YELLOW}   High number of medium violations: $MEDIUM_VIOLATIONS${NC}"
+                echo -e "${YELLOW}   Consider addressing technical debt${NC}"
+                exit 0
+            else
+                echo -e "${GREEN}✅ QUALITY GATE: PASSED${NC}"
+                echo -e "${GREEN}   NMND compliance requirements met${NC}"
+                exit 0
+            fi
+            ;;
+        "warn")
+            if [[ "$CRITICAL_VIOLATIONS" -gt 0 ]]; then
+                echo -e "${YELLOW}⚠️ QUALITY GATE: WARNING (Critical violations found)${NC}"
+                echo -e "${YELLOW}   Critical violations: $CRITICAL_VIOLATIONS${NC}"
+                echo -e "${YELLOW}   High violations: $HIGH_VIOLATIONS${NC}"
+                echo -e "${YELLOW}   PIPELINE CONTINUES WITH WARNING${NC}"
+            else
+                echo -e "${GREEN}✅ QUALITY GATE: PASSED${NC}"
+                echo -e "${GREEN}   No critical NMND violations${NC}"
+            fi
+            exit 0
+            ;;
+        "detect")
+            echo -e "${BLUE}ℹ️ QUALITY GATE: DETECTION MODE${NC}"
+            echo -e "${BLUE}   Total violations: $TOTAL_VIOLATIONS${NC}"
+            echo -e "${BLUE}   Critical: $CRITICAL_VIOLATIONS, High: $HIGH_VIOLATIONS, Medium: $MEDIUM_VIOLATIONS${NC}"
+            echo -e "${BLUE}   PIPELINE CONTINUES (DETECTION ONLY)${NC}"
+            exit 0
+            ;;
+        *)
+            echo -e "${RED}❌ Unknown action: $action${NC}"
+            exit 1
+            ;;
+    esac
+}
+
+# ============================================================================
+# Metrics Collection
+# ============================================================================
+
+collect_nmnd_metrics() {
+    echo -e "\n${BOLD}📈 NMND METRICS COLLECTION${NC}"
+    echo -e "${BOLD}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+
+    # Collect additional platform metrics
+    local metrics_extended="$ARTIFACTS_DIR/nmnd_extended_metrics.json"
+
+    cat > "$metrics_extended" << EOF
+{
+    "pipeline": {
+        "id": "$CI_PIPELINE_ID",
+        "source": "$CI_PIPELINE_SOURCE",
+        "branch": "$CI_COMMIT_REF_NAME",
+        "commit": "$CI_COMMIT_SHA",
+        "mr_iid": "${CI_MERGE_REQUEST_IID:-null}",
+        "timestamp": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+    },
+    "nmnd": {
+        "total_violations": $TOTAL_VIOLATIONS,
+        "critical_violations": $CRITICAL_VIOLATIONS,
+        "high_violations": $HIGH_VIOLATIONS,
+        "medium_violations": $MEDIUM_VIOLATIONS,
+        "compliance_status": "$COMPLIANCE_STATUS"
+    },
+    "environment": {
+        "runner": "${RUNNER_ID:-unknown}",
+        "executor": "${CI_RUNNER_EXECUTABLE_ARCH:-unknown}",
+        "elixir_version": "$(elixir --version | grep 'Elixir' | awk '{print $2}' || echo 'unknown')",
+        "mix_env": "${MIX_ENV:-dev}"
+    }
+}
+EOF
+
+    echo -e "${GREEN}✅ Extended metrics collected: $metrics_extended${NC}"
+
+    # Push metrics to monitoring system (if configured)
+    if [[ -n "${MONITORING_ENDPOINT:-}" ]]; then
+        push_metrics_to_monitoring "$metrics_extended"
+    fi
+}
+
+push_metrics_to_monitoring() {
+    local metrics_file="$1"
+
+    echo -e "${BLUE}Pushing metrics to monitoring endpoint...${NC}"
+
+    if curl -s -X POST \
+        -H "Content-Type: application/json" \
+        -H "Authorization: Bearer ${MONITORING_TOKEN:-}" \
+        -d "@$metrics_file" \
+        "$MONITORING_ENDPOINT/nmnd" > /dev/null; then
+        echo -e "${GREEN}✅ Metrics pushed to monitoring system${NC}"
+    else
+        echo -e "${YELLOW}⚠️ Failed to push metrics to monitoring system${NC}"
+    fi
+}
+
+# ============================================================================
+# Main Execution Logic
+# ============================================================================
+
+main() {
+    echo -e "\n${BOLD}🚀 NMND QUALITY GATE EXECUTION${NC}"
+    echo -e "${BOLD}Started at: $(date)${NC}"
+
+    case "$MODE" in
+        "validate")
+            validate_nmnd_compliance
+            ;;
+        "fix")
+            fix_nmnd_violations
+            ;;
+        "report")
+            validate_nmnd_compliance
+            generate_nmnd_report
+            ;;
+        "metrics")
+            validate_nmnd_compliance
+            collect_nmnd_metrics
+            ;;
+        "full")
+            validate_nmnd_compliance
+            if [[ "$CRITICAL_VIOLATIONS" -gt 0 && "$ACTION" == "fix" ]]; then
+                fix_nmnd_violations
+            fi
+            generate_nmnd_report
+            collect_nmnd_metrics
+            ;;
+        *)
+            echo -e "${RED}❌ Unknown mode: $MODE${NC}"
+            echo -e "${YELLOW}Available modes: validate, fix, report, metrics, full${NC}"
+            exit 1
+            ;;
+    esac
+
+    echo -e "\n${BOLD}🏁 NMND QUALITY GATE COMPLETE${NC}"
+    echo -e "${BOLD}Completed at: $(date)${NC}"
+}
+
+# Execute main function
+main "$@"

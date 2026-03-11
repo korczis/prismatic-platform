@@ -369,14 +369,14 @@ defmodule PrismaticHealth.Telemetry do
         Logger.debug("Health check completed", %{
           checker: checker,
           status: status,
-          duration: measurements[:duration]
+          duration: Map.get(measurements, :duration)
         })
 
       %{checker: checker, reason: reason} ->
         Logger.warning("Health check failed", %{
           checker: checker,
           reason: reason,
-          duration: measurements[:duration]
+          duration: Map.get(measurements, :duration)
         })
 
       _ ->
@@ -391,14 +391,14 @@ defmodule PrismaticHealth.Telemetry do
           key: key,
           from: from,
           to: to,
-          duration: measurements[:duration]
+          duration: Map.get(measurements, :duration)
         })
 
       %{key: key, reason: reason} ->
         Logger.debug("Circuit breaker call", %{
           key: key,
           reason: reason,
-          duration: measurements[:duration]
+          duration: Map.get(measurements, :duration)
         })
 
       _ ->
@@ -417,7 +417,7 @@ defmodule PrismaticHealth.Telemetry do
     if Enum.any?(event_name, &(&1 == :error or &1 == :exception)) do
       Logger.error("Health system error", %{
         event: event_name,
-        error: metadata[:error],
+        error: Map.get(metadata, :error),
         measurements: measurements,
         metadata: metadata
       })

@@ -85,7 +85,7 @@ defmodule Mix.Tasks.Navigation do
   def run(args) do
     {opts, _args, _invalid} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       print_help()
     else
       # Start the application for testing

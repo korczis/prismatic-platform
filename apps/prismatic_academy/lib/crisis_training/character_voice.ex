@@ -611,7 +611,7 @@ defmodule CrisisTraining.CharacterVoice do
 
     # Add user name if high trust
     modified_template =
-      if character_state.trust_level > 0.6 and context[:user_name] do
+      if character_state.trust_level > 0.6 and Map.get(context, :user_name) do
         String.replace(modified_template, ~r/^/, "#{context[:user_name]}, ")
       else
         modified_template

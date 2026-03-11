@@ -219,7 +219,7 @@ defmodule Sparkline.Analysis.DecisionLayer do
     else
       improvements =
         Enum.map(counterfactuals, fn cf ->
-          cf[:predicted_improvement] || 0
+          Map.get(cf, :predicted_improvement, 0)
         end)
 
       avg_improvement = Enum.sum(improvements) / max(length(improvements), 1)
@@ -238,11 +238,11 @@ defmodule Sparkline.Analysis.DecisionLayer do
     decision_gates = get_in(platform_intel, [:decision_gates]) || %{}
 
     %{
-      passes_baseline: decision_gates[:passes_baseline_gate] || false,
-      passes_platform: decision_gates[:passes_platform_gate] || false,
+      passes_baseline: Map.get(decision_gates, :passes_baseline_gate, false),
+      passes_platform: Map.get(decision_gates, :passes_platform_gate, false),
       platform_fit_score:
-        get_in(platform_intel, [:platform_scores, platform_intel[:primary_platform]]) || 0.5,
-      optimal_platform: platform_intel[:optimal_platform],
+        get_in(platform_intel, [:platform_scores, Map.get(platform_intel, :primary_platform)]) || 0.5,
+      optimal_platform: Map.get(platform_intel, :optimal_platform),
       current_platform: platform_intel[:primary_platform] || "x"
     }
   end

@@ -519,7 +519,7 @@ defmodule PrismaticWeb.AcademyComponents do
                 phx-value-mode={mode}
                 class={[
                   "p-1.5 rounded transition-colors",
-                  if(assigns[:view_mode] == mode,
+                  if(Map.get(assigns, :view_mode) == mode,
                     do: "bg-blue-600 text-white",
                     else: "text-gray-400 hover:text-white hover:bg-white/[0.05]"
                   )
@@ -599,10 +599,10 @@ defmodule PrismaticWeb.AcademyComponents do
               class="w-full appearance-none bg-white/[0.05] border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:ring-2 focus:ring-blue-500"
             >
               <option value="">Default order</option>
-              <option value="title" selected={assigns[:sort_by] == "title"}>Title</option>
-              <option value="difficulty" selected={assigns[:sort_by] == "difficulty"}>Difficulty</option>
-              <option value="duration" selected={assigns[:sort_by] == "duration"}>Duration</option>
-              <option value="category" selected={assigns[:sort_by] == "category"}>Category</option>
+              <option value="title" selected={Map.get(assigns, :sort_by) == "title"}>Title</option>
+              <option value="difficulty" selected={Map.get(assigns, :sort_by) == "difficulty"}>Difficulty</option>
+              <option value="duration" selected={Map.get(assigns, :sort_by) == "duration"}>Duration</option>
+              <option value="category" selected={Map.get(assigns, :sort_by) == "category"}>Category</option>
             </select>
           </div>
         </div>

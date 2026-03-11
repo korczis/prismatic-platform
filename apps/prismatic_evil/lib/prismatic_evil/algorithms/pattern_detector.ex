@@ -392,7 +392,7 @@ defmodule PrismaticEvil.Algorithms.PatternDetector do
     |> Enum.chunk_every(2, 1, :discard)
     |> Enum.with_index()
     |> Enum.filter(fn {[m1, m2], _idx} ->
-      case {m1[:timestamp], m2[:timestamp]} do
+      case {Map.get(m1, :timestamp), Map.get(m2, :timestamp)} do
         {%DateTime{} = t1, %DateTime{} = t2} ->
           DateTime.diff(t2, t1, :second) <= threshold_seconds
 
@@ -404,7 +404,7 @@ defmodule PrismaticEvil.Algorithms.PatternDetector do
       %{
         start_index: idx,
         messages: [m1, m2],
-        interval: DateTime.diff(m2[:timestamp], m1[:timestamp], :second)
+        interval: DateTime.diff(Map.get(m2, :timestamp), Map.get(m1, :timestamp), :second)
       }
     end)
     |> consolidate_bursts()

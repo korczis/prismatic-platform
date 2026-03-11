@@ -56,7 +56,7 @@ defmodule AiComplianceAudit.StabilityScorer do
   def assess_stability(ai_data, system_config, opts \\ []) do
     Logger.info("Starting comprehensive stability assessment", %{
       system: system_config[:name] || "unknown",
-      assessment_depth: opts[:depth] || :standard
+      assessment_depth: Map.get(opts, :depth, :standard)
     })
 
     confidence_level = Keyword.get(opts, :confidence_level, 0.95)

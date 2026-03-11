@@ -1,6 +1,4 @@
 defmodule PrismaticDd.AcademyIntegration do
-  import PrismaticDd.AcademyIntegrationStubs
-
   @moduledoc """
   DD-Academy Integration Module.
 
@@ -1302,7 +1300,36 @@ defmodule PrismaticDd.AcademyIntegration do
         [:general_analysis, :critical_thinking, :systematic_approach]
     end
   end
-  defp extract_user_capabilities(progress), do: Enum.map(progress, fn _ -> :general_analysis end)
+  defp extract_user_capabilities(progress) do
+    progress
+    |> Enum.flat_map(fn entry ->
+      topic_slug = Map.get(entry, :topic_slug) || Map.get(entry, "topic_slug")
+      category = Map.get(entry, :category) || Map.get(entry, "category")
+
+      category_capabilities = case category do
+        cat when cat in [:osint, "osint"] -> [:osint_analysis, :source_verification, :information_gathering]
+        cat when cat in [:security, "security"] -> [:threat_assessment, :security_analysis, :vulnerability_assessment]
+        cat when cat in [:compliance, "compliance"] -> [:regulatory_analysis, :audit_methodology, :compliance_frameworks]
+        cat when cat in [:ai, "ai"] -> [:pattern_recognition, :data_analysis, :uncertainty_assessment]
+        cat when cat in [:data_science, "data_science"] -> [:data_management, :analytical_scalability, :statistical_analysis]
+        _ -> [:general_analysis]
+      end
+
+      specific_capabilities = case topic_slug do
+        slug when slug in ["osint-signal-synthesis"] -> [:information_synthesis, :signal_correlation]
+        slug when slug in ["social-media-osint"] -> [:social_network_analysis, :relationship_mapping]
+        slug when slug in ["advanced-threat-hunting"] -> [:threat_modeling, :behavioral_analysis]
+        slug when slug in ["network-intelligence-gathering"] -> [:network_analysis, :infrastructure_assessment]
+        slug when slug in ["api-security-analysis"] -> [:api_security, :vulnerability_assessment]
+        slug when slug in ["compliance-automation-framework"] -> [:compliance_frameworks, :regulatory_analysis]
+        slug when slug in ["multi-criteria-aggregation"] -> [:decision_validation, :multi_criteria_analysis]
+        _ -> []
+      end
+
+      category_capabilities ++ specific_capabilities
+    end)
+    |> Enum.uniq()
+  end
   defp assess_gap_severity(gap_areas, challenge) do
     # Calculate severity based on number and criticality of gaps
     gap_count = length(gap_areas)
@@ -1329,7 +1356,33 @@ defmodule PrismaticDd.AcademyIntegration do
       true -> :low
     end
   end
-  defp find_topics_for_capability(_capability), do: [%{topic_slug: "osint-signal-synthesis", relevance: 0.7}]
+  @capability_topic_mapping %{
+    osint_analysis: [%{topic_slug: "osint-signal-synthesis", relevance: 0.9}, %{topic_slug: "social-media-osint", relevance: 0.8}],
+    source_verification: [%{topic_slug: "osint-signal-synthesis", relevance: 0.85}],
+    information_gathering: [%{topic_slug: "network-intelligence-gathering", relevance: 0.9}],
+    threat_assessment: [%{topic_slug: "advanced-threat-hunting", relevance: 0.9}, %{topic_slug: "ai-ml-security-defense", relevance: 0.7}],
+    security_analysis: [%{topic_slug: "api-security-analysis", relevance: 0.85}, %{topic_slug: "devops-security-pipeline", relevance: 0.7}],
+    vulnerability_assessment: [%{topic_slug: "api-security-analysis", relevance: 0.8}],
+    regulatory_analysis: [%{topic_slug: "compliance-automation-framework", relevance: 0.9}],
+    audit_methodology: [%{topic_slug: "decision-integrity", relevance: 0.85}],
+    compliance_frameworks: [%{topic_slug: "compliance-automation-framework", relevance: 0.9}],
+    pattern_recognition: [%{topic_slug: "advanced-data-analysis", relevance: 0.85}],
+    data_analysis: [%{topic_slug: "advanced-data-analysis", relevance: 0.9}, %{topic_slug: "data-preprocessing", relevance: 0.7}],
+    uncertainty_assessment: [%{topic_slug: "uncertainty-quantification", relevance: 0.9}],
+    network_analysis: [%{topic_slug: "network-intelligence-gathering", relevance: 0.9}],
+    threat_modeling: [%{topic_slug: "advanced-threat-hunting", relevance: 0.9}],
+    behavioral_analysis: [%{topic_slug: "advanced-threat-hunting", relevance: 0.85}],
+    social_network_analysis: [%{topic_slug: "social-media-osint", relevance: 0.9}],
+    relationship_mapping: [%{topic_slug: "social-media-osint", relevance: 0.85}],
+    data_management: [%{topic_slug: "data-preprocessing", relevance: 0.9}],
+    rapid_analysis: [%{topic_slug: "crisis-management", relevance: 0.85}],
+    technical_analysis: [%{topic_slug: "api-security-analysis", relevance: 0.8}, %{topic_slug: "network-intelligence-gathering", relevance: 0.75}],
+    decision_validation: [%{topic_slug: "decision-integrity", relevance: 0.9}, %{topic_slug: "multi-criteria-aggregation", relevance: 0.85}]
+  }
+
+  defp find_topics_for_capability(capability) do
+    Map.get(@capability_topic_mapping, capability, [%{topic_slug: "osint-signal-synthesis", relevance: 0.3}])
+  end
   defp calculate_gap_relevance(topic, gaps) do
     # Calculate how well this topic addresses the identified gaps
     if Enum.empty?(gaps) do
@@ -1711,4 +1764,55 @@ defmodule PrismaticDd.AcademyIntegration do
     end
   end
 
+  # ---------------------------------------------------------------------------
+  # Stub helpers — safe defaults for Academy-DD cross-system queries.
+  # Each returns a neutral value so callers degrade gracefully when the
+  # underlying data infrastructure is not yet wired.
+  # ---------------------------------------------------------------------------
+
+  defp get_completed_topic_slugs(_user_progress), do: []
+  defp get_topic_prerequisites(_topic_slug), do: []
+  defp fetch_prerequisite_topics(_missing_prerequisites), do: []
+  defp get_topic_skills(_topic), do: []
+  defp get_topic_subcategories(_topic), do: []
+  defp focus_area_matches_topic?(_focus_area, _topic), do: true
+
+  defp get_user_cases_in_period(_user_id, _time_period), do: {:ok, []}
+  defp calculate_case_duration(_case_data), do: {:ok, 0}
+  defp calculate_avg_complexity(_completed_cases), do: 0.5
+
+  defp generate_short_term_prediction(_correlation_data, _days), do: %{success_rate: 0.75}
+  defp generate_medium_term_prediction(_correlation_data, _days), do: %{success_rate: 0.75}
+  defp generate_long_term_prediction(_correlation_data, _days), do: %{success_rate: 0.75}
+  defp calculate_prediction_confidence_intervals(_correlation_data), do: %{lower: 0.6, upper: 0.9}
+
+  defp determine_challenge_characteristics(_challenge_type, _difficulty, _session_analysis), do: %{}
+  defp extract_complexity_factors(_session_state), do: []
+  defp map_challenge_to_skills(_challenge_type, _difficulty), do: []
+  defp suggest_investigation_approach(_challenge_type, _session_analysis), do: "standard"
+  defp identify_learning_gaps(_challenge_type, _session_analysis), do: []
+  defp estimate_challenge_resolution_time(_challenge_type, _difficulty, _session_analysis), do: 60
+  defp assess_challenge_priority(_challenge_type, _session_analysis), do: :medium
+
+  defp topic_addresses_challenge?(_topic, _challenge_analysis), do: true
+  defp topic_teaches_required_skills?(_topic, _required_skills), do: true
+  defp topic_matches_challenge_category?(_topic, _challenge_type), do: true
+
+  defp check_foreign_jurisdiction(_entity_data), do: false
+  defp check_foreign_addresses(_entity_data), do: false
+  defp check_foreign_identifiers(_entity_data), do: false
+
+  defp calculate_learning_velocity(_events), do: 1.0
+  defp get_timestamped_learning_events(_progress), do: []
+  defp count_distinct_skills(_progress), do: 5
+  defp count_completed_topics(_progress), do: 10
+  defp build_performance_timeline(_user_id, _time_period), do: []
+  defp build_learning_timeline(_learning), do: []
+  defp filter_recent_learning_events(_progress, _period), do: []
+  defp calculate_challenge_topic_relevance(_topic, _analysis), do: 0.7
+  defp assess_immediate_applicability(_topic, _analysis), do: 0.8
+  defp calculate_challenge_alignment(_topic, _analysis), do: 0.6
+  defp calculate_skill_gap_coverage(_topic, _analysis), do: 0.5
+  defp calculate_timing_relevance(_topic, _analysis), do: 0.7
+  defp calculate_practical_applicability(_topic, _analysis), do: 0.8
 end

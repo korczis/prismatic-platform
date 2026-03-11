@@ -71,8 +71,8 @@ defmodule Sparkline.Vision.Providers.OpenAI do
           ]
         }
       ],
-      max_tokens: opts[:max_tokens] || 500,
-      temperature: opts[:temperature] || 0.7
+      max_tokens: Map.get(opts, :max_tokens, 500),
+      temperature: Map.get(opts, :temperature, 0.7)
     }
   end
 

@@ -79,8 +79,8 @@ defmodule PrismaticOsintMonitoring.Telemetry.Handlers do
         _config
       ) do
     Logger.debug("Investigation started",
-      source: metadata[:source],
-      type: metadata[:type],
+      source: Map.get(metadata, :source),
+      type: Map.get(metadata, :type),
       event: event
     )
 
@@ -96,10 +96,10 @@ defmodule PrismaticOsintMonitoring.Telemetry.Handlers do
     duration_ms = System.convert_time_unit(measurements.duration, :native, :millisecond)
 
     Logger.info("Investigation completed",
-      source: metadata[:source],
-      type: metadata[:type],
+      source: Map.get(metadata, :source),
+      type: Map.get(metadata, :type),
       duration_ms: duration_ms,
-      findings_count: metadata[:findings_count],
+      findings_count: Map.get(metadata, :findings_count),
       event: event
     )
 
@@ -109,7 +109,7 @@ defmodule PrismaticOsintMonitoring.Telemetry.Handlers do
         :warning,
         "Slow OSINT investigation detected",
         %{
-          source: metadata[:source],
+          source: Map.get(metadata, :source),
           duration_ms: duration_ms,
           threshold_ms: 30_000
         }
@@ -126,11 +126,11 @@ defmodule PrismaticOsintMonitoring.Telemetry.Handlers do
         _config
       ) do
     Logger.error("Investigation failed",
-      source: metadata[:source],
-      type: metadata[:type],
-      error: metadata[:kind],
-      reason: inspect(metadata[:reason]),
-      stacktrace: metadata[:stacktrace],
+      source: Map.get(metadata, :source),
+      type: Map.get(metadata, :type),
+      error: Map.get(metadata, :kind),
+      reason: inspect(Map.get(metadata, :reason)),
+      stacktrace: Map.get(metadata, :stacktrace),
       event: event
     )
 
@@ -139,9 +139,9 @@ defmodule PrismaticOsintMonitoring.Telemetry.Handlers do
       :error,
       "OSINT investigation failure",
       %{
-        source: metadata[:source],
-        error_type: metadata[:kind],
-        error_reason: inspect(metadata[:reason])
+        source: Map.get(metadata, :source),
+        error_type: Map.get(metadata, :kind),
+        error_reason: inspect(Map.get(metadata, :reason))
       }
     )
 
@@ -157,9 +157,9 @@ defmodule PrismaticOsintMonitoring.Telemetry.Handlers do
     duration_ms = System.convert_time_unit(measurements.duration, :native, :millisecond)
 
     Logger.debug("Provider request completed",
-      provider: metadata[:provider],
+      provider: Map.get(metadata, :provider),
       duration_ms: duration_ms,
-      findings_count: metadata[:findings_count],
+      findings_count: Map.get(metadata, :findings_count),
       event: event
     )
 
@@ -173,7 +173,7 @@ defmodule PrismaticOsintMonitoring.Telemetry.Handlers do
         _config
       ) do
     Logger.warning("Rate limit hit",
-      source: metadata[:source],
+      source: Map.get(metadata, :source),
       event: event
     )
 
@@ -186,10 +186,10 @@ defmodule PrismaticOsintMonitoring.Telemetry.Handlers do
         metadata,
         _config
       ) do
-    wait_ms = measurements[:wait_duration] || 0
+    wait_ms = Map.get(measurements, :wait_duration, 0)
 
     Logger.info("Rate limit wait",
-      source: metadata[:source],
+      source: Map.get(metadata, :source),
       wait_ms: wait_ms,
       event: event
     )
@@ -204,10 +204,10 @@ defmodule PrismaticOsintMonitoring.Telemetry.Handlers do
         _config
       ) do
     duration_ms = System.convert_time_unit(measurements.duration, :native, :millisecond)
-    status = metadata[:status]
+    status = Map.get(metadata, :status)
 
     Logger.debug("Adapter health check completed",
-      adapter: metadata[:adapter],
+      adapter: Map.get(metadata, :adapter),
       status: status,
       duration_ms: duration_ms,
       event: event
@@ -219,7 +219,7 @@ defmodule PrismaticOsintMonitoring.Telemetry.Handlers do
         :warning,
         "OSINT adapter unhealthy",
         %{
-          adapter: metadata[:adapter],
+          adapter: Map.get(metadata, :adapter),
           status: status
         }
       )

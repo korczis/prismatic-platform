@@ -372,7 +372,7 @@ defmodule Prismatic.MCP.CollaborationStream do
   @impl true
   def handle_call({:configure_real_time_mode, config}, _from, state) do
     new_latency_target = config[:max_latency_ms] || state.latency_target
-    new_mode = if config[:coordination_mode], do: config[:coordination_mode], else: state.mode
+    new_mode = if Map.get(config, :coordination_mode), do: Map.get(config, :coordination_mode), else: state.mode
 
     new_state = %{state | latency_target: new_latency_target, mode: new_mode}
     {:reply, :ok, new_state}
@@ -469,10 +469,10 @@ defmodule Prismatic.MCP.CollaborationStream do
   defp create_stream_event(event_data, state) do
     %{
       id: generate_event_id(),
-      type: event_data[:type] || :coordination,
+      type: Map.get(event_data, :type, :coordination),
       from: event_data[:from] || state.coordination_state.current_agent,
       to: event_data[:to] || next_agent(event_data[:from], state),
-      payload: event_data[:payload] || %{},
+      payload: Map.get(event_data, :payload, %{}),
       timestamp: DateTime.utc_now(),
       correlation_id: event_data[:correlation_id] || generate_correlation_id(state),
       stream_id: state.stream_id,

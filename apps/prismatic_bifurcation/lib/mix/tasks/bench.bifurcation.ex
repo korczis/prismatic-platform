@@ -122,7 +122,7 @@ defmodule Mix.Tasks.Bench.Bifurcation do
         aliases: [h: :help, s: :suite, t: :time]
       )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       print_help()
     else
       run_benchmarks(opts)
@@ -148,10 +148,10 @@ defmodule Mix.Tasks.Bench.Bifurcation do
     """)
 
     # Set environment variables for the benchmark script
-    if opts[:time], do: System.put_env("BENCH_TIME", to_string(opts[:time]))
-    if opts[:warmup], do: System.put_env("BENCH_WARMUP", to_string(opts[:warmup]))
-    if opts[:suite], do: System.put_env("BENCH_SUITE", opts[:suite])
-    if opts[:html], do: System.put_env("BENCH_HTML", "true")
+    if Map.get(opts, :time), do: System.put_env("BENCH_TIME", to_string(Map.get(opts, :time)))
+    if Map.get(opts, :warmup), do: System.put_env("BENCH_WARMUP", to_string(Map.get(opts, :warmup)))
+    if Map.get(opts, :suite), do: System.put_env("BENCH_SUITE", Map.get(opts, :suite))
+    if Map.get(opts, :html), do: System.put_env("BENCH_HTML", "true")
 
     # Run the benchmark script
     bench_path = Path.join([

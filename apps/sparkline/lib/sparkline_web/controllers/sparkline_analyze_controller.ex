@@ -1915,7 +1915,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
       when is_map(trait_profile) and is_map(virality_scores) ->
         # NEW: Full trait analysis with virality scores (real values)
         %{
-          virality_score: normalize_score(virality_scores[:viral_potential]),
+          virality_score: normalize_score(Map.get(virality_scores, :viral_potential)),
           personality_traits: extract_personality_traits(trait_profile),
           communication_traits: extract_communication_traits(trait_profile),
           cognitive_traits: extract_cognitive_traits(trait_profile),
@@ -1925,10 +1925,10 @@ defmodule SparklineWeb.SparklineAnalyzeController do
             calculate_trait_confidence_from_virality(virality_scores, trait_profile),
           # Debug information (can be removed in production)
           debug: %{
-            status: trait_analysis[:status],
-            method: trait_analysis[:method],
-            modality_count: map_size(virality_scores[:modality_scores] || %{}),
-            active_modalities: virality_scores[:active_modalities] || 0
+            status: Map.get(trait_analysis, :status),
+            method: Map.get(trait_analysis, :method),
+            modality_count: map_size(Map.get(virality_scores, :modality_scores, %{})),
+            active_modalities: Map.get(virality_scores, :active_modalities, 0)
           }
         }
 
@@ -1943,7 +1943,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
           dominant_traits: extract_dominant_traits_from_profile(trait_profile),
           trait_confidence: calculate_trait_confidence_from_profile(trait_profile),
           debug: %{
-            status: trait_analysis[:status],
+            status: Map.get(trait_analysis, :status),
             reason: "virality_scores_unavailable"
           }
         }
@@ -2028,7 +2028,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
 
   defp extract_dominant_traits_from_virality(virality_scores, trait_profile) do
     # Extract dominant traits from virality modality scores
-    modality_scores = virality_scores[:modality_scores] || %{}
+    modality_scores = Map.get(virality_scores, :modality_scores, %{})
 
     # Map all modalities to traits with scores
     trait_candidates =
@@ -2160,7 +2160,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
 
   defp calculate_trait_confidence_from_virality(virality_scores, _trait_profile) do
     # Use confidence from virality scorer if available
-    virality_scores[:confidence] || 0.75
+    Map.get(virality_scores, :confidence, 0.75)
   end
 
   defp calculate_trait_confidence_from_profile(trait_profile) do

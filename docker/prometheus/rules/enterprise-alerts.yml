@@ -1,0 +1,299 @@
+groups:
+  # ============================================================================
+  # ENTERPRISE PERFORMANCE ALERTS (NO MERCY STANDARDS)
+  # ============================================================================
+
+  - name: enterprise_performance
+    interval: 15s
+    rules:
+      # Page Load Time Violations (< 250ms)
+      - alert: PageLoadTimeViolation
+        expr: prismatic_phoenix_request_duration_seconds{quantile="0.95"} > 0.25
+        for: 30s
+        labels:
+          severity: critical
+          category: performance
+          doctrine: NO_MERCY
+        annotations:
+          summary: "Page load time exceeding NO MERCY threshold"
+          description: "Page load time {{ $value }}s exceeds 250ms threshold for {{ $labels.path }}"
+          remediation: "Check database queries, optimize LiveView components, review network latency"
+
+      # Server Render Time Violations (< 100ms)
+      - alert: ServerRenderTimeViolation
+        expr: prismatic_phoenix_render_duration_seconds{quantile="0.95"} > 0.10
+        for: 30s
+        labels:
+          severity: critical
+          category: performance
+          doctrine: NO_MERCY
+        annotations:
+          summary: "Server render time exceeding NO MERCY threshold"
+          description: "Server render time {{ $value }}s exceeds 100ms threshold"
+          remediation: "Optimize templates, check data loading, review component complexity"
+
+      # LiveView Mount Time Violations (< 150ms)
+      - alert: LiveViewMountTimeViolation
+        expr: prismatic_liveview_mount_duration_seconds{quantile="0.95"} > 0.15
+        for: 30s
+        labels:
+          severity: critical
+          category: performance
+          doctrine: NO_MERCY
+        annotations:
+          summary: "LiveView mount time exceeding NO MERCY threshold"
+          description: "LiveView mount time {{ $value }}s exceeds 150ms threshold for {{ $labels.view }}"
+
+      # API Response Time Violations (< 100ms)
+      - alert: APIResponseTimeViolation
+        expr: prismatic_api_request_duration_seconds{quantile="0.95"} > 0.10
+        for: 30s
+        labels:
+          severity: critical
+          category: performance
+          doctrine: NO_MERCY
+        annotations:
+          summary: "API response time exceeding NO MERCY threshold"
+          description: "API response time {{ $value }}s exceeds 100ms threshold for {{ $labels.endpoint }}"
+
+      # Database Query Time Violations (< 50ms)
+      - alert: DatabaseQueryTimeViolation
+        expr: prismatic_repo_query_duration_seconds{quantile="0.95"} > 0.05
+        for: 30s
+        labels:
+          severity: critical
+          category: performance
+          doctrine: NO_MERCY
+        annotations:
+          summary: "Database query time exceeding NO MERCY threshold"
+          description: "Database query time {{ $value }}s exceeds 50ms threshold"
+          remediation: "Add indexes, optimize queries, check connection pool"
+
+  # ============================================================================
+  # QUALITY GATES ALERTS (ZERO TOLERANCE)
+  # ============================================================================
+
+  - name: quality_gates
+    interval: 30s
+    rules:
+      # Dialyzer Violations (0 tolerance)
+      - alert: DialyzerViolations
+        expr: prismatic_quality_dialyzer_violations > 0
+        for: 0s
+        labels:
+          severity: critical
+          category: quality
+          doctrine: NO_MERCY
+        annotations:
+          summary: "Dialyzer violations detected - ZERO TOLERANCE"
+          description: "{{ $value }} Dialyzer violations found"
+          remediation: "Fix all type errors immediately"
+
+      # Credo Violations (0 tolerance)
+      - alert: CredoViolations
+        expr: prismatic_quality_credo_violations > 0
+        for: 0s
+        labels:
+          severity: critical
+          category: quality
+          doctrine: NO_MERCY
+        annotations:
+          summary: "Credo violations detected - ZERO TOLERANCE"
+          description: "{{ $value }} Credo violations found"
+
+      # Test Coverage Below 100%
+      - alert: TestCoverageViolation
+        expr: prismatic_quality_test_coverage_percentage < 100.0
+        for: 0s
+        labels:
+          severity: critical
+          category: quality
+          doctrine: NO_MERCY
+        annotations:
+          summary: "Test coverage below 100% - NO MERCY violation"
+          description: "Test coverage is {{ $value }}% (required: 100%)"
+
+      # Compilation Warnings (0 tolerance)
+      - alert: CompilationWarnings
+        expr: prismatic_quality_compilation_warnings > 0
+        for: 0s
+        labels:
+          severity: critical
+          category: quality
+          doctrine: NO_MERCY
+        annotations:
+          summary: "Compilation warnings detected - ZERO TOLERANCE"
+          description: "{{ $value }} compilation warnings found"
+
+  # ============================================================================
+  # SYSTEM HEALTH & AVAILABILITY
+  # ============================================================================
+
+  - name: system_health
+    interval: 30s
+    rules:
+      # Component Health Check Failures
+      - alert: ComponentHealthFailure
+        expr: prismatic_component_health_status == 0
+        for: 60s
+        labels:
+          severity: high
+          category: availability
+        annotations:
+          summary: "Component health check failure"
+          description: "Component {{ $labels.component }} health check failed"
+          remediation: "Check component logs, restart if necessary"
+
+      # High Memory Usage
+      - alert: HighMemoryUsage
+        expr: (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100 < 10
+        for: 2m
+        labels:
+          severity: warning
+          category: resources
+        annotations:
+          summary: "High memory usage detected"
+          description: "Available memory is {{ $value }}%"
+
+      # High CPU Usage
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[2m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+          category: resources
+        annotations:
+          summary: "High CPU usage detected"
+          description: "CPU usage is {{ $value }}%"
+
+      # Disk Space Warning
+      - alert: DiskSpaceWarning
+        expr: (node_filesystem_avail_bytes{fstype!="tmpfs"} / node_filesystem_size_bytes{fstype!="tmpfs"}) * 100 < 10
+        for: 2m
+        labels:
+          severity: warning
+          category: storage
+        annotations:
+          summary: "Low disk space warning"
+          description: "Filesystem {{ $labels.mountpoint }} has {{ $value }}% space remaining"
+
+  # ============================================================================
+  # SECURITY MONITORING
+  # ============================================================================
+
+  - name: security_monitoring
+    interval: 60s
+    rules:
+      # Security Threat Detection
+      - alert: SecurityThreatDetected
+        expr: prismatic_security_threats_detected > 0
+        for: 0s
+        labels:
+          severity: critical
+          category: security
+        annotations:
+          summary: "Security threat detected"
+          description: "{{ $value }} security threats detected"
+          remediation: "Investigate immediately, check security monitor logs"
+
+      # Failed Authentication Attempts
+      - alert: HighFailedAuthAttempts
+        expr: rate(prismatic_auth_failed_attempts[5m]) > 10
+        for: 2m
+        labels:
+          severity: warning
+          category: security
+        annotations:
+          summary: "High number of failed authentication attempts"
+          description: "{{ $value }} failed auth attempts per second"
+
+      # Vulnerability Scan Failures
+      - alert: VulnerabilityScanFailure
+        expr: prismatic_security_vulnerabilities_critical > 0
+        for: 0s
+        labels:
+          severity: critical
+          category: security
+        annotations:
+          summary: "Critical vulnerabilities detected"
+          description: "{{ $value }} critical vulnerabilities found"
+
+  # ============================================================================
+  # BUSINESS LOGIC ALERTS
+  # ============================================================================
+
+  - name: business_logic
+    interval: 60s
+    rules:
+      # OSINT Tool Execution Failures
+      - alert: OSINTToolHighFailureRate
+        expr: rate(prismatic_osint_tool_failures[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+          category: business
+        annotations:
+          summary: "High OSINT tool failure rate"
+          description: "OSINT tool failure rate is {{ $value }} per second"
+
+      # Agent Execution Timeouts
+      - alert: AgentExecutionTimeouts
+        expr: rate(prismatic_agent_timeouts[5m]) > 0.05
+        for: 3m
+        labels:
+          severity: warning
+          category: business
+        annotations:
+          summary: "High agent timeout rate"
+          description: "Agent timeout rate is {{ $value }} per second"
+
+      # Academy Topic Completion Rate Drop
+      - alert: AcademyCompletionRateDrop
+        expr: rate(prismatic_academy_completions[1h]) < 0.8
+        for: 10m
+        labels:
+          severity: info
+          category: business
+        annotations:
+          summary: "Academy topic completion rate declining"
+          description: "Completion rate dropped to {{ $value }} per hour"
+
+  # ============================================================================
+  # EXTERNAL DEPENDENCIES
+  # ============================================================================
+
+  - name: external_dependencies
+    interval: 60s
+    rules:
+      # Database Connection Issues
+      - alert: DatabaseConnectionFailure
+        expr: prismatic_database_connections_active == 0
+        for: 30s
+        labels:
+          severity: critical
+          category: infrastructure
+        annotations:
+          summary: "Database connection failure"
+          description: "No active database connections"
+
+      # Cache Service Unavailable
+      - alert: CacheServiceUnavailable
+        expr: up{job="redis"} == 0
+        for: 60s
+        labels:
+          severity: high
+          category: infrastructure
+        annotations:
+          summary: "Cache service unavailable"
+          description: "Redis cache service is down"
+
+      # Search Service Degradation
+      - alert: SearchServiceDegradation
+        expr: rate(prismatic_search_errors[5m]) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+          category: infrastructure
+        annotations:
+          summary: "Search service experiencing errors"
+          description: "Search error rate is {{ $value }} per second"

@@ -455,7 +455,7 @@ defmodule PrismaticEvil.DarkEpistemic.SourcePoisoning do
 
   defp detect_poisoning_type(:sockpuppetry, content, depth) do
     text = extract_text(content)
-    metadata = content[:metadata] || %{}
+    metadata = Map.get(content, :metadata, %{})
 
     if has_sockpuppetry_indicators?(text, metadata) do
       [

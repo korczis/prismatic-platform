@@ -181,8 +181,8 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
 
     mode =
       cond do
-        opts[:critical] -> :critical
-        opts[:fast] -> :fast
+        Map.get(opts, :critical) -> :critical
+        Map.get(opts, :fast) -> :fast
         true -> :full
       end
 
@@ -195,11 +195,11 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
 
     config = %{
       mode: mode,
-      json: opts[:json] || false,
-      benchmark: opts[:benchmark] || false,
+      json: Map.get(opts, :json, false),
+      benchmark: Map.get(opts, :benchmark, false),
       parallel: Keyword.get(opts, :parallel, true),
       timeout: opts[:timeout] || target_time,
-      verbose: opts[:verbose] || false,
+      verbose: Map.get(opts, :verbose, false),
       target_time: target_time
     }
 

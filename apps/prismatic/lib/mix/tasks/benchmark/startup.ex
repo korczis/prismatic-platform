@@ -75,13 +75,13 @@ defmodule Mix.Tasks.Benchmark.Startup do
     pre_boot_memory = :erlang.memory()
     pre_boot_process_count = :erlang.system_info(:process_count)
 
-    unless opts[:format] == "json" do
+    unless Map.get(opts, :format) == "json" do
       print_header()
     end
 
     # Phase 1: Per-app startup timing (unless --quick)
     per_app_timings =
-      if opts[:quick] do
+      if Map.get(opts, :quick) do
         []
       else
         measure_per_app_startup(opts)
@@ -100,10 +100,10 @@ defmodule Mix.Tasks.Benchmark.Startup do
     memory_profile = collect_memory_profile(pre_boot_memory, post_boot_memory)
 
     # Phase 5: Top memory consumers (processes)
-    top_processes = collect_top_processes(opts[:top])
+    top_processes = collect_top_processes(Map.get(opts, :top))
 
     # Phase 6: Top ETS tables
-    top_ets = collect_top_ets_tables(opts[:top])
+    top_ets = collect_top_ets_tables(Map.get(opts, :top))
 
     # Phase 7: Supervisor tree analysis
     sup_tree = analyze_supervisor_tree()
@@ -127,19 +127,19 @@ defmodule Mix.Tasks.Benchmark.Startup do
     }
 
     # Output
-    case opts[:format] do
+    case Map.get(opts, :format) do
       "json" -> output_json(results)
       _ -> output_console(results, opts)
     end
 
     # Save baseline if requested
-    if opts[:save_baseline] do
+    if Map.get(opts, :save_baseline) do
       save_baseline(results, opts)
     end
 
     # Check regression if requested
     exit_code =
-      if opts[:check_regression] do
+      if Map.get(opts, :check_regression) do
         check_regression(results, opts)
       else
         0
@@ -173,7 +173,7 @@ defmodule Mix.Tasks.Benchmark.Startup do
   defp measure_per_app_startup(opts) do
     apps = discover_umbrella_apps()
 
-    unless opts[:format] == "json" do
+    unless Map.get(opts, :format) == "json" do
       Mix.shell().info(
         "\n#{IO.ANSI.cyan()}Measuring per-app startup time " <>
           "(#{length(apps)} apps)...#{IO.ANSI.reset()}\n"
@@ -202,7 +202,7 @@ defmodule Mix.Tasks.Benchmark.Startup do
           _ -> :ok
         end
 
-      unless opts[:format] == "json" do
+      unless Map.get(opts, :format) == "json" do
         status_indicator =
           case status do
             :ok -> "#{IO.ANSI.green()}OK#{IO.ANSI.reset()}"
@@ -534,8 +534,8 @@ defmodule Mix.Tasks.Benchmark.Startup do
     output_total_boot(results)
     output_memory_profile(results.memory_profile)
     output_census(results.census)
-    output_top_processes(results.top_processes, opts[:top])
-    output_top_ets(results.top_ets_tables, opts[:top])
+    output_top_processes(results.top_processes, Map.get(opts, :top))
+    output_top_ets(results.top_ets_tables, Map.get(opts, :top))
     output_supervisor_tree(results.supervisor_tree, opts)
 
     unless results.per_app_timings == [] do
@@ -737,7 +737,7 @@ defmodule Mix.Tasks.Benchmark.Startup do
 
     Mix.shell().info("  Total supervised procs:  #{tree.total_supervised_children}")
 
-    if opts[:verbose] and not Enum.empty?(tree.trees) do
+    if Map.get(opts, :verbose) and not Enum.empty?(tree.trees) do
       Mix.shell().info("")
       Mix.shell().info("  Individual trees:")
       Mix.shell().info("")
@@ -761,7 +761,7 @@ defmodule Mix.Tasks.Benchmark.Startup do
     Mix.shell().info("")
 
     # Show top slowest apps
-    show_count = min(opts[:top], length(timings))
+    show_count = min(Map.get(opts, :top), length(timings))
     slowest = Enum.take(timings, show_count)
 
     Mix.shell().info("  Showing top #{show_count} slowest of #{length(timings)} apps:")
@@ -939,7 +939,7 @@ defmodule Mix.Tasks.Benchmark.Startup do
 
     File.write!(path, Jason.encode!(baseline, pretty: true))
 
-    unless opts[:format] == "json" do
+    unless Map.get(opts, :format) == "json" do
       Mix.shell().info("")
 
       Mix.shell().info(
@@ -958,7 +958,7 @@ defmodule Mix.Tasks.Benchmark.Startup do
             perform_regression_check(results, baseline, opts)
 
           {:error, _} ->
-            unless opts[:format] == "json" do
+            unless Map.get(opts, :format) == "json" do
               Mix.shell().error("  Failed to parse baseline file. Save a new baseline first.")
             end
 
@@ -966,7 +966,7 @@ defmodule Mix.Tasks.Benchmark.Startup do
         end
 
       {:error, :enoent} ->
-        unless opts[:format] == "json" do
+        unless Map.get(opts, :format) == "json" do
           Mix.shell().info("")
 
           Mix.shell().info(
@@ -980,7 +980,7 @@ defmodule Mix.Tasks.Benchmark.Startup do
   end
 
   defp perform_regression_check(results, baseline, opts) do
-    unless opts[:format] == "json" do
+    unless Map.get(opts, :format) == "json" do
       Mix.shell().info("")
       Mix.shell().info(section_header("REGRESSION CHECK"))
       Mix.shell().info("")
@@ -1018,7 +1018,7 @@ defmodule Mix.Tasks.Benchmark.Startup do
     has_failure = Enum.any?(checks, fn {status, _, _, _, _} -> status == :fail end)
     has_warning = Enum.any?(checks, fn {status, _, _, _, _} -> status == :warn end)
 
-    unless opts[:format] == "json" do
+    unless Map.get(opts, :format) == "json" do
       Enum.each(checks, fn {status, name, current, baseline_val, unit} ->
         {icon, color} =
           case status do

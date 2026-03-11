@@ -262,7 +262,7 @@ defmodule PrismaticEvil.DarkEpistemic.FalseConsensus do
   end
 
   defp detect_consensus_type(:sock_puppetry, content, depth) do
-    metadata = content[:metadata] || %{}
+    metadata = Map.get(content, :metadata, %{})
 
     if has_sock_puppet_indicators?(metadata) do
       [
@@ -288,7 +288,7 @@ defmodule PrismaticEvil.DarkEpistemic.FalseConsensus do
 
   defp detect_consensus_type(:bot_amplification, content, depth) do
     text = extract_text(content)
-    metadata = content[:metadata] || %{}
+    metadata = Map.get(content, :metadata, %{})
 
     patterns = []
 

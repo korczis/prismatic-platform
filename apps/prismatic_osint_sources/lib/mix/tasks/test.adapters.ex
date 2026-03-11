@@ -126,7 +126,7 @@ defmodule Mix.Tasks.Test.Adapters do
   end
 
   defp maybe_add_category_filter(args, opts) do
-    case opts[:category] do
+    case Map.get(opts, :category) do
       nil ->
         args
 
@@ -136,7 +136,7 @@ defmodule Mix.Tasks.Test.Adapters do
   end
 
   defp maybe_add_adapter_filter(args, opts) do
-    case opts[:adapter] do
+    case Map.get(opts, :adapter) do
       nil ->
         args
 
@@ -146,7 +146,7 @@ defmodule Mix.Tasks.Test.Adapters do
   end
 
   defp maybe_add_type_filter(args, opts) do
-    case opts[:type] do
+    case Map.get(opts, :type) do
       nil ->
         args
 
@@ -179,7 +179,7 @@ defmodule Mix.Tasks.Test.Adapters do
   end
 
   defp maybe_add_timeout(args, opts) do
-    case opts[:timeout] do
+    case Map.get(opts, :timeout) do
       nil -> args
       timeout -> args ++ ["--timeout", to_string(timeout)]
     end
@@ -187,11 +187,11 @@ defmodule Mix.Tasks.Test.Adapters do
 
   defp test_mode(opts) do
     cond do
-      opts[:type] == "integration" -> "Integration (Live API)"
-      opts[:type] == "unit" -> "Unit (Mocked)"
-      opts[:type] == "e2e" -> "End-to-End"
-      opts[:type] == "contract" -> "Contract Testing"
-      opts[:type] == "performance" -> "Performance Benchmarks"
+      Map.get(opts, :type) == "integration" -> "Integration (Live API)"
+      Map.get(opts, :type) == "unit" -> "Unit (Mocked)"
+      Map.get(opts, :type) == "e2e" -> "End-to-End"
+      Map.get(opts, :type) == "contract" -> "Contract Testing"
+      Map.get(opts, :type) == "performance" -> "Performance Benchmarks"
       true -> "Full Suite"
     end
   end

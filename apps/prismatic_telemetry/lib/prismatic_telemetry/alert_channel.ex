@@ -56,7 +56,7 @@ defmodule PrismaticTelemetry.AlertChannel do
   end
 
   def send_alert(:webhook, alert, config) do
-    send_webhook(config[:url], %{type: "alert", alert: alert})
+    send_webhook(Map.get(config, :url), %{type: "alert", alert: alert})
   end
 
   def send_alert(:email, _alert, _config) do
@@ -81,9 +81,9 @@ defmodule PrismaticTelemetry.AlertChannel do
   end
 
   def send_acknowledgment(:webhook, alert, acknowledged_by, config) do
-    send_webhook(config[:url], %{
+    send_webhook(Map.get(config, :url), %{
       type: "acknowledgment",
-      alert_id: alert[:id],
+      alert_id: Map.get(alert, :id),
       acknowledged_by: acknowledged_by
     })
   end
@@ -100,9 +100,9 @@ defmodule PrismaticTelemetry.AlertChannel do
   end
 
   def send_resolution(:webhook, alert, resolved_by, config) do
-    send_webhook(config[:url], %{
+    send_webhook(Map.get(config, :url), %{
       type: "resolution",
-      alert_id: alert[:id],
+      alert_id: Map.get(alert, :id),
       resolved_by: resolved_by
     })
   end
@@ -119,7 +119,7 @@ defmodule PrismaticTelemetry.AlertChannel do
   end
 
   def send_escalation(:webhook, alert, config) do
-    send_webhook(config[:url], %{type: "escalation", alert: alert})
+    send_webhook(Map.get(config, :url), %{type: "escalation", alert: alert})
   end
 
   def send_escalation(_channel_type, _alert, _config), do: :ok

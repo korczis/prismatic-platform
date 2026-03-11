@@ -26,7 +26,7 @@ defmodule PrismaticMonteCarlo.Pipeline.Producer do
       # Start with a custom sampler function
       {:ok, producer} = Producer.start_link(
         sampler: fn _iteration, params ->
-          :rand.uniform() * params[:scale]
+          :rand.uniform() * Map.get(params, :scale)
         end,
         params: [scale: 10.0]
       )

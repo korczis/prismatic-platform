@@ -1,0 +1,261 @@
+global:
+  # Global SMTP configuration
+  smtp_smarthost: 'localhost:587'
+  smtp_from: 'alerts@prismatic-platform.com'
+  smtp_auth_username: ''
+  smtp_auth_password: ''
+  smtp_require_tls: false
+
+  # Slack API URL (configure with your webhook)
+  slack_api_url: 'https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK'
+
+  # PagerDuty integration key
+  pagerduty_url: 'https://events.pagerduty.com/v2/enqueue'
+
+# Templates for alert formatting
+templates:
+  - '/etc/alertmanager/templates/*.tmpl'
+
+# Route tree for alert routing
+route:
+  group_by: ['alertname', 'cluster', 'service']
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 12h
+  receiver: 'default-receiver'
+
+  routes:
+    # Critical NO MERCY doctrine violations
+    - match:
+        doctrine: NO_MERCY
+      receiver: 'no-mercy-critical'
+      group_wait: 10s
+      group_interval: 1m
+      repeat_interval: 5m
+      continue: true
+
+    # Performance violations
+    - match:
+        category: performance
+      receiver: 'performance-team'
+      group_wait: 30s
+      group_interval: 2m
+      repeat_interval: 30m
+
+    # Quality gate failures
+    - match:
+        category: quality
+      receiver: 'quality-team'
+      group_wait: 10s
+      group_interval: 1m
+      repeat_interval: 15m
+
+    # Security alerts
+    - match:
+        category: security
+      receiver: 'security-team'
+      group_wait: 0s
+      group_interval: 30s
+      repeat_interval: 10m
+
+    # Business logic alerts
+    - match:
+        category: business
+      receiver: 'business-team'
+      group_wait: 2m
+      group_interval: 10m
+      repeat_interval: 2h
+
+    # Infrastructure alerts
+    - match:
+        category: infrastructure
+      receiver: 'infrastructure-team'
+      group_wait: 1m
+      group_interval: 5m
+      repeat_interval: 1h
+
+    # Resource alerts
+    - match:
+        category: resources
+      receiver: 'infrastructure-team'
+      group_wait: 2m
+      group_interval: 10m
+      repeat_interval: 4h
+
+# Alert receivers configuration
+receivers:
+  # Default receiver
+  - name: 'default-receiver'
+    slack_configs:
+      - api_url: '{{ template "slack.default.api_url" . }}'
+        channel: '#alerts'
+        title: 'Prismatic Platform Alert'
+        text: '{{ range .Alerts }}{{ .Annotations.description }}{{ end }}'
+
+  # Critical NO MERCY violations
+  - name: 'no-mercy-critical'
+    slack_configs:
+      - api_url: '{{ template "slack.default.api_url" . }}'
+        channel: '#no-mercy-critical'
+        title: '🚨 NO MERCY DOCTRINE VIOLATION'
+        text: |
+          *CRITICAL VIOLATION DETECTED*
+          {{ range .Alerts }}
+          *Alert:* {{ .Annotations.summary }}
+          *Description:* {{ .Annotations.description }}
+          *Doctrine:* {{ .Labels.doctrine }}
+          *Severity:* {{ .Labels.severity }}
+          {{ if .Annotations.remediation }}*Remediation:* {{ .Annotations.remediation }}{{ end }}
+          {{ end }}
+        color: 'danger'
+        send_resolved: true
+
+    pagerduty_configs:
+      - routing_key: 'YOUR_PAGERDUTY_INTEGRATION_KEY'
+        description: '{{ range .Alerts }}{{ .Annotations.summary }}{{ end }}'
+        severity: 'critical'
+        client: 'Prismatic Platform'
+        client_url: 'http://localhost:3001/d/prismatic-overview'
+
+    email_configs:
+      - to: 'critical-alerts@prismatic-platform.com'
+        subject: '🚨 NO MERCY VIOLATION: {{ range .Alerts }}{{ .Annotations.summary }}{{ end }}'
+        body: |
+          CRITICAL NO MERCY DOCTRINE VIOLATION
+
+          {{ range .Alerts }}
+          Alert: {{ .Annotations.summary }}
+          Description: {{ .Annotations.description }}
+          Doctrine: {{ .Labels.doctrine }}
+          Severity: {{ .Labels.severity }}
+          {{ if .Annotations.remediation }}
+          Remediation: {{ .Annotations.remediation }}
+          {{ end }}
+
+          Prometheus: {{ .GeneratorURL }}
+          Dashboard: http://localhost:3001/d/prismatic-overview
+          {{ end }}
+
+  # Performance team
+  - name: 'performance-team'
+    slack_configs:
+      - api_url: '{{ template "slack.default.api_url" . }}'
+        channel: '#performance'
+        title: '⚡ Performance Alert'
+        text: |
+          {{ range .Alerts }}
+          *Performance Issue:* {{ .Annotations.summary }}
+          *Details:* {{ .Annotations.description }}
+          {{ if .Annotations.remediation }}*Remediation:* {{ .Annotations.remediation }}{{ end }}
+          {{ end }}
+        color: 'warning'
+
+    email_configs:
+      - to: 'performance-team@prismatic-platform.com'
+        subject: '⚡ Performance Alert: {{ range .Alerts }}{{ .Annotations.summary }}{{ end }}'
+
+  # Quality team
+  - name: 'quality-team'
+    slack_configs:
+      - api_url: '{{ template "slack.default.api_url" . }}'
+        channel: '#quality'
+        title: '🎖️ Quality Gate Alert'
+        text: |
+          {{ range .Alerts }}
+          *Quality Issue:* {{ .Annotations.summary }}
+          *Details:* {{ .Annotations.description }}
+          *Doctrine:* NO MERCY - ZERO TOLERANCE
+          {{ if .Annotations.remediation }}*Action Required:* {{ .Annotations.remediation }}{{ end }}
+          {{ end }}
+        color: 'danger'
+
+  # Security team
+  - name: 'security-team'
+    slack_configs:
+      - api_url: '{{ template "slack.default.api_url" . }}'
+        channel: '#security'
+        title: '🛡️ Security Alert'
+        text: |
+          {{ range .Alerts }}
+          *Security Issue:* {{ .Annotations.summary }}
+          *Details:* {{ .Annotations.description }}
+          {{ if .Annotations.remediation }}*Remediation:* {{ .Annotations.remediation }}{{ end }}
+          {{ end }}
+        color: 'danger'
+
+    pagerduty_configs:
+      - routing_key: 'YOUR_SECURITY_PAGERDUTY_KEY'
+        description: '{{ range .Alerts }}{{ .Annotations.summary }}{{ end }}'
+        severity: 'critical'
+
+  # Business team
+  - name: 'business-team'
+    slack_configs:
+      - api_url: '{{ template "slack.default.api_url" . }}'
+        channel: '#business-ops'
+        title: '📊 Business Logic Alert'
+        text: |
+          {{ range .Alerts }}
+          *Business Issue:* {{ .Annotations.summary }}
+          *Details:* {{ .Annotations.description }}
+          {{ end }}
+        color: 'warning'
+
+  # Infrastructure team
+  - name: 'infrastructure-team'
+    slack_configs:
+      - api_url: '{{ template "slack.default.api_url" . }}'
+        channel: '#infrastructure'
+        title: '🏗️ Infrastructure Alert'
+        text: |
+          {{ range .Alerts }}
+          *Infrastructure Issue:* {{ .Annotations.summary }}
+          *Details:* {{ .Annotations.description }}
+          {{ end }}
+        color: 'warning'
+
+    email_configs:
+      - to: 'infrastructure@prismatic-platform.com'
+        subject: '🏗️ Infrastructure Alert: {{ range .Alerts }}{{ .Annotations.summary }}{{ end }}'
+
+# Inhibition rules to reduce alert noise
+inhibit_rules:
+  # Inhibit all alerts if the entire cluster is down
+  - source_match:
+      alertname: 'ClusterDown'
+    target_match_re:
+      service: '.*'
+    equal: ['cluster']
+
+  # Inhibit instance alerts if the entire node is down
+  - source_match:
+      alertname: 'NodeDown'
+    target_match_re:
+      instance: '.*'
+    equal: ['instance']
+
+  # Inhibit memory alerts during high CPU usage
+  - source_match:
+      alertname: 'HighCPUUsage'
+    target_match:
+      alertname: 'HighMemoryUsage'
+    equal: ['instance']
+
+# Silence configuration
+silences: []
+
+# Time intervals for different alert types
+time_intervals:
+  - name: working-hours
+    time_intervals:
+      - times:
+          - start_time: '09:00'
+            end_time: '17:00'
+        weekdays: ['monday:friday']
+
+  - name: critical-hours
+    time_intervals:
+      - times:
+          - start_time: '00:00'
+            end_time: '23:59'
+        weekdays: ['monday:sunday']

@@ -99,7 +99,7 @@ defmodule PrismaticWeb.Plugs.EnterpriseAuth do
   defp verify_user_active(_user), do: :ok
 
   defp verify_tenant_access(conn, claims, opts) do
-    if opts[:tenant_required] do
+    if Map.get(opts, :tenant_required) do
       case get_tenant_from_request(conn) do
         {:ok, tenant_id} ->
           EnterpriseGuardian.verify_workspace_access(claims, tenant_id)
@@ -145,7 +145,7 @@ defmodule PrismaticWeb.Plugs.EnterpriseAuth do
   end
 
   defp check_rate_limit(token, opts) do
-    rate_limit = opts[:rate_limit] || 1000
+    rate_limit = Map.get(opts, :rate_limit, 1000)
 
     # Simple in-memory rate limiting (use Redis in production)
     token_hash = :sha256 |> :crypto.hash(token) |> Base.encode16(case: :lower)

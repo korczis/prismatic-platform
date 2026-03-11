@@ -723,9 +723,9 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
       "source" => data[:source] || "unknown",
       "entity_type" => data[:entity_type] || "unknown",
       "entity_value" => data[:entity] || "unknown",
-      "confidence" => data[:confidence] || 0,
-      "risk_score" => data[:risk_score] || 0,
-      "metadata" => Jason.encode!(data[:metadata] || %{})
+      "confidence" => Map.get(data, :confidence, 0),
+      "risk_score" => Map.get(data, :risk_score, 0),
+      "metadata" => Jason.encode!(Map.get(data, :metadata, %{}))
     }
   end
 

@@ -35,7 +35,7 @@ defmodule Mix.Tasks.TestBehavioralV16 do
     }
 
     result = InterpretationLayer.interpret(interpretation_input)
-    headline = result[:headline]
+    headline = Map.get(result, :headline)
 
     if String.contains?(headline, "Editorial review suggested") do
       IO.puts("✅ PASS: Using editorial language")

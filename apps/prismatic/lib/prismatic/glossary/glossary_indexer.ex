@@ -839,16 +839,16 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
 
   defp determine_health_status(checks) do
     cond do
-      checks[:meilisearch_connection] != :ok ->
+      Map.get(checks, :meilisearch_connection) != :ok ->
         :unhealthy
 
-      checks[:index_exists] != :ok ->
+      Map.get(checks, :index_exists) != :ok ->
         :unhealthy
 
-      checks[:data_integrity] == {:error, :no_data} ->
+      Map.get(checks, :data_integrity) == {:error, :no_data} ->
         :degraded
 
-      is_tuple(checks[:data_integrity]) and elem(checks[:data_integrity], 0) == :error ->
+      is_tuple(Map.get(checks, :data_integrity)) and elem(Map.get(checks, :data_integrity), 0) == :error ->
         :degraded
 
       true ->

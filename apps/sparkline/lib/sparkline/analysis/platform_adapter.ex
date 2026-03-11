@@ -200,12 +200,12 @@ defmodule Sparkline.Analysis.PlatformAdapter do
   # Convert PlatformLimits format to legacy format for backward compatibility
   defp convert_limits_format(limits) do
     %{
-      char_limit: limits[:characters] || 5000,
-      hashtag_limit: limits[:hashtags] || 10,
-      media_recommended: limits[:media_recommended] || false,
-      media_required: limits[:media_required] || false,
-      video_required: limits[:video_required] || false,
-      professional_tone: limits[:professional_tone] || false
+      char_limit: Map.get(limits, :characters, 5000),
+      hashtag_limit: Map.get(limits, :hashtags, 10),
+      media_recommended: Map.get(limits, :media_recommended, false),
+      media_required: Map.get(limits, :media_required, false),
+      video_required: Map.get(limits, :video_required, false),
+      professional_tone: Map.get(limits, :professional_tone, false)
     }
   end
 
@@ -213,7 +213,7 @@ defmodule Sparkline.Analysis.PlatformAdapter do
     edits = []
 
     # Character limit check
-    char_limit = limits[:char_limit] || 5000
+    char_limit = Map.get(limits, :char_limit, 5000)
 
     edits =
       if String.length(content) > char_limit do
@@ -231,7 +231,7 @@ defmodule Sparkline.Analysis.PlatformAdapter do
       end
 
     # Hashtag optimization
-    hashtag_limit = limits[:hashtag_limit] || 30
+    hashtag_limit = Map.get(limits, :hashtag_limit, 30)
     hashtags = Regex.scan(~r/#\w+/, content) |> List.flatten()
     hashtag_count = Enum.count(hashtags)
 

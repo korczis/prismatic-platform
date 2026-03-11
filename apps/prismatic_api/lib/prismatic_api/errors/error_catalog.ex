@@ -415,7 +415,7 @@ defmodule PrismaticApi.Errors.ErrorCatalog do
     }
 
     response =
-      if include_user_message && entry[:user_message] do
+      if include_user_message && Map.get(entry, :user_message) do
         Map.put(response, :user_message, entry.user_message)
       else
         response

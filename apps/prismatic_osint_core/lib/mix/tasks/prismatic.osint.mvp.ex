@@ -62,7 +62,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Mvp do
   def run(args) do
     {opts, _, _} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       Mix.shell().info(@moduledoc)
     else
       validate_and_run(opts)
@@ -70,9 +70,9 @@ defmodule Mix.Tasks.Prismatic.Osint.Mvp do
   end
 
   defp validate_and_run(opts) do
-    tenant = opts[:tenant]
-    case_id = opts[:case]
-    target = opts[:target]
+    tenant = Map.get(opts, :tenant)
+    case_id = Map.get(opts, :case)
+    target = Map.get(opts, :target)
 
     cond do
       is_nil(tenant) ->
@@ -111,7 +111,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Mvp do
             tenant_id: tenant,
             case_id: case_id,
             target: target,
-            verbose: opts[:verbose] || false
+            verbose: Map.get(opts, :verbose, false)
           )
 
         # Return exit code based on result

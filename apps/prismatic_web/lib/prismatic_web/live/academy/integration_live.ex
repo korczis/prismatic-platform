@@ -226,7 +226,7 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
           </.button>
         </div>
 
-        <%= if assigns[:unified_progress] do %>
+        <%= if Map.get(assigns, :unified_progress) do %>
           <div class="space-y-4">
             <!-- Integration Score -->
             <div class="bg-blue-50 p-4 rounded-lg">
@@ -309,7 +309,7 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
         <!-- Academy Topics -->
         <div class="mb-6">
           <h3 class="text-sm font-medium text-gray-700 mb-2">Academy Topics</h3>
-          <%= if assigns[:academy_topics] do %>
+          <%= if Map.get(assigns, :academy_topics) do %>
             <div class="space-y-2">
               <%= for topic <- @academy_topics do %>
                 <div
@@ -330,7 +330,7 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
         </div>
 
         <!-- Related DD Cases -->
-        <%= if assigns[:topic_cases] do %>
+        <%= if Map.get(assigns, :topic_cases) do %>
           <div>
             <h3 class="text-sm font-medium text-gray-700 mb-2">Related DD Cases</h3>
             <div class="space-y-2">
@@ -354,7 +354,7 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
     </div>
 
     <!-- Adaptive Recommendations -->
-    <%= if assigns[:adaptive_recommendations] do %>
+    <%= if Map.get(assigns, :adaptive_recommendations) do %>
       <div class="mt-6 bg-white rounded-lg shadow-md p-6">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-lg font-semibold text-gray-900">Adaptive Recommendations</h2>
@@ -403,7 +403,7 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
     <% end %>
 
     <!-- Active Session -->
-    <%= if assigns[:active_session] do %>
+    <%= if Map.get(assigns, :active_session) do %>
       <div class="mt-6 bg-white rounded-lg shadow-md p-6">
         <h2 class="text-lg font-semibold text-gray-900 mb-4">Active Integration Session</h2>
 

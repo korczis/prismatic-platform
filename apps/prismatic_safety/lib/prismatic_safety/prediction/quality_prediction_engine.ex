@@ -1099,7 +1099,7 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
       try do
         case SelfHealingCoordinator.get_status() do
           {:ok, status} ->
-            success_rate = status[:success_rate] || 100.0
+            success_rate = Map.get(status, :success_rate, 100.0)
             success_rate / 100.0
 
           _ ->
@@ -1120,8 +1120,8 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
       try do
         case FailurePatternEngine.get_status() do
           {:ok, status} ->
-            event_count = status[:event_count] || 0
-            uptime_hours = max(1, status[:uptime_seconds] || 1) / 3600
+            event_count = Map.get(status, :event_count, 0)
+            uptime_hours = max(1, Map.get(status, :uptime_seconds, 1)) / 3600
 
             # Failures per hour, normalized to 0-1 range
             rate = event_count / uptime_hours / 100.0

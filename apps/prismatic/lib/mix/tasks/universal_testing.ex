@@ -50,7 +50,7 @@ defmodule Mix.Tasks.UniversalTesting do
   def run(args) do
     {opts, remaining_args, _} = OptionParser.parse(args, strict: @switches, aliases: @aliases)
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       Mix.shell().info(@moduledoc)
     else
       execute_command(remaining_args, opts)
@@ -77,7 +77,7 @@ defmodule Mix.Tasks.UniversalTesting do
     Mix.shell().info(String.duplicate("=", 50))
     Mix.shell().info("")
 
-    if opts[:auto_scan] do
+    if Map.get(opts, :auto_scan) do
       Mix.shell().info("Initiating automatic platform scan...")
       Mix.shell().info("")
 
@@ -94,7 +94,7 @@ defmodule Mix.Tasks.UniversalTesting do
       Mix.shell().info("  GenServer procs:   #{length(genservers)}")
       Mix.shell().info("")
 
-      if opts[:verbose] do
+      if Map.get(opts, :verbose) do
         Mix.shell().info("DISCOVERED ROUTES:")
 
         Enum.each(routes, fn {method, path, plug, action} ->
@@ -433,7 +433,7 @@ defmodule Mix.Tasks.UniversalTesting do
     Mix.shell().info("Universal Testing Enforcement")
     Mix.shell().info(String.duplicate("=", 50))
 
-    case {args, opts[:all]} do
+    case {args, Map.get(opts, :all)} do
       {_, true} ->
         Mix.shell().info("Enforcing testing requirements for ALL components...")
         run_discovery(Keyword.put(opts, :auto_scan, true))
@@ -453,7 +453,7 @@ defmodule Mix.Tasks.UniversalTesting do
     Mix.shell().info("Universal Test Generation")
     Mix.shell().info(String.duplicate("=", 50))
 
-    case {args, opts[:all]} do
+    case {args, Map.get(opts, :all)} do
       {[component_id], _} ->
         Mix.shell().info("Generating tests for: #{component_id}")
         Mix.shell().info("(test generation not yet implemented)")
@@ -473,7 +473,7 @@ defmodule Mix.Tasks.UniversalTesting do
     Mix.shell().info("Framework Meta-Evolution")
     Mix.shell().info(String.duplicate("=", 50))
 
-    if opts[:force] do
+    if Map.get(opts, :force) do
       Mix.shell().info("Forcing meta-evolution cycle...")
     else
       Mix.shell().info("Analyzing evolution opportunities...")
@@ -505,7 +505,7 @@ defmodule Mix.Tasks.UniversalTesting do
         Mix.shell().info("(component status not yet implemented)")
 
       [] ->
-        if opts[:summary] do
+        if Map.get(opts, :summary) do
           run_discovery(Keyword.merge(opts, auto_scan: true))
         else
           Mix.shell().info("Framework Status: ACTIVE")

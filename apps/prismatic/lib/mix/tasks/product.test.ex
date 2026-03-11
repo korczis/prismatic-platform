@@ -69,14 +69,14 @@ defmodule Mix.Tasks.Product.Test do
 
     try do
       cond do
-        opts[:all] ->
-          test_all_products(opts[:validate], opts[:verbose])
+        Map.get(opts, :all) ->
+          test_all_products(Map.get(opts, :validate), Map.get(opts, :verbose))
 
-        opts[:product] ->
-          test_specific_product(opts[:product], opts[:validate], opts[:verbose])
+        Map.get(opts, :product) ->
+          test_specific_product(Map.get(opts, :product), Map.get(opts, :validate), Map.get(opts, :verbose))
 
         true ->
-          test_current_configuration(opts[:validate], opts[:verbose])
+          test_current_configuration(Map.get(opts, :validate), Map.get(opts, :verbose))
       end
     after
       # Restore original environment

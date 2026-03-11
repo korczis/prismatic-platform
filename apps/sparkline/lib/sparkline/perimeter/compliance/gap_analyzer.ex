@@ -244,7 +244,7 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
 
   defp generate_contextual_recommendations(_analysis, context) do
     industry_specific =
-      case context[:industry] do
+      case Map.get(context, :industry) do
         :financial ->
           [
             %{
@@ -341,7 +341,7 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
       end
 
     # Adjust based on complexity
-    if gap[:implementation_complexity] == :high do
+    if Map.get(gap, :implementation_complexity) == :high do
       base_hours * 1.5
     else
       base_hours
@@ -668,7 +668,7 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
   end
 
   defp assess_business_impact(gap, context) do
-    if context[:critical_systems] && gap.paragraph in ["91", "85"] do
+    if Map.get(context, :critical_systems) && gap.paragraph in ["91", "85"] do
       :critical
     else
       :standard
@@ -684,7 +684,7 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
   end
 
   defp assess_implementation_complexity(gap, context) do
-    if context[:legacy_systems] && gap.paragraph in ["86", "89", "90"] do
+    if Map.get(context, :legacy_systems) && gap.paragraph in ["86", "89", "90"] do
       :high
     else
       :medium
@@ -828,7 +828,7 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
   end
 
   defp count_high_risk_items(gap_analysis) do
-    if gap_analysis[:risk_assessment] do
+    if Map.get(gap_analysis, :risk_assessment) do
       Enum.count(gap_analysis.risk_assessment.risk_factors, &(&1.level in [:critical, :high]))
     else
       0
@@ -836,7 +836,7 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
   end
 
   defp estimate_completion_date(gap_analysis) do
-    if gap_analysis[:estimated_remediation] do
+    if Map.get(gap_analysis, :estimated_remediation) do
       months = gap_analysis.estimated_remediation.team_months
       DateTime.utc_now() |> DateTime.add(round(months * 30), :day)
     else
@@ -864,7 +864,7 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
       recent = Enum.take(historical_data, -2)
       [prev, current] = recent
       # Change per month
-      (current[:score] - prev[:score]) / 30
+      (Map.get(current, :score) - Map.get(prev, :score)) / 30
     else
       0
     end
@@ -882,7 +882,7 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
   end
 
   defp identify_top_risks(gap_analysis) do
-    if gap_analysis[:risk_assessment] do
+    if Map.get(gap_analysis, :risk_assessment) do
       gap_analysis.risk_assessment.risk_factors
       |> Enum.sort_by(& &1.score, :desc)
       |> Enum.take(5)
@@ -892,7 +892,7 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
   end
 
   defp get_top_recommendations(gap_analysis, count) do
-    if gap_analysis[:recommendations] do
+    if Map.get(gap_analysis, :recommendations) do
       Enum.take(gap_analysis.recommendations, count)
     else
       []
@@ -913,7 +913,7 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
   end
 
   defp calculate_investment_requirement(gap_analysis) do
-    if gap_analysis[:estimated_remediation] do
+    if Map.get(gap_analysis, :estimated_remediation) do
       gap_analysis.estimated_remediation.estimated_cost_eur
     else
       0

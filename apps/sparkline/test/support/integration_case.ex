@@ -75,7 +75,7 @@ defmodule SparklineWeb.IntegrationCase do
     :ok = Ecto.Adapters.SQL.Sandbox.checkout(Sparkline.Repo)
 
     # Allow concurrent tests when safe
-    unless tags[:async] == false do
+    unless Map.get(tags, :async) == false do
       Ecto.Adapters.SQL.Sandbox.mode(Sparkline.Repo, {:shared, self()})
     end
 
@@ -86,7 +86,7 @@ defmodule SparklineWeb.IntegrationCase do
     context = %{conn: conn}
 
     context =
-      if tags[:with_user] do
+      if Map.get(tags, :with_user) do
         user = create_test_user()
         Map.put(context, :user, user)
       else
@@ -94,7 +94,7 @@ defmodule SparklineWeb.IntegrationCase do
       end
 
     context =
-      if tags[:with_workspace] do
+      if Map.get(tags, :with_workspace) do
         user = context[:user] || create_test_user()
         workspace = create_test_workspace(user)
 
@@ -106,7 +106,7 @@ defmodule SparklineWeb.IntegrationCase do
       end
 
     context =
-      if tags[:with_api_key] do
+      if Map.get(tags, :with_api_key) do
         workspace =
           context[:workspace] || create_test_workspace(context[:user] || create_test_user())
 
@@ -147,7 +147,7 @@ defmodule SparklineWeb.IntegrationCase do
     attrs = Map.merge(default_attrs, attrs)
 
     # Extract confirmed_at since register_user doesn't handle it
-    confirmed_at = attrs[:confirmed_at]
+    confirmed_at = Map.get(attrs, :confirmed_at)
     # Convert DateTime to NaiveDateTime if needed and truncate to seconds
     confirmed_at =
       case confirmed_at do

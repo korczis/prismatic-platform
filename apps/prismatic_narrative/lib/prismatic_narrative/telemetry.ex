@@ -88,18 +88,18 @@ defmodule PrismaticNarrative.Telemetry do
   # Event handlers - public to allow function capture
   @doc false
   def handle_event([:prismatic, :narrative, :composition, :stop], measurements, metadata, _config) do
-    duration_ms = System.convert_time_unit(measurements[:duration], :native, :millisecond)
+    duration_ms = System.convert_time_unit(Map.get(measurements, :duration), :native, :millisecond)
 
     Logger.debug(
       "[Narrative] Composition completed in #{duration_ms}ms",
-      narrative_type: metadata[:type]
+      narrative_type: Map.get(metadata, :type)
     )
   end
 
   def handle_event([:prismatic, :narrative, :safety, :violation], _measurements, metadata, _config) do
     Logger.warning(
       "[Narrative] Safety violation detected: #{inspect(metadata[:reason])}",
-      violation_type: metadata[:type]
+      violation_type: Map.get(metadata, :type)
     )
   end
 

@@ -142,7 +142,7 @@ defmodule PrismaticAgents.MissionOrchestrator do
       required_formations: impossibility_profile.formation_types,
       active_swarms: formations,
       execution_strategy: %{},
-      success_criteria: mission_spec[:success_criteria] || %{},
+      success_criteria: Map.get(mission_spec, :success_criteria, %{}),
       status: :executing,
       started_at: DateTime.utc_now(),
       performance_metrics: %{}
@@ -166,7 +166,7 @@ defmodule PrismaticAgents.MissionOrchestrator do
   end
 
   defp classify_mission_impossibility(mission_spec) do
-    complexity_level = mission_spec[:complexity_level] || :standard
+    complexity_level = Map.get(mission_spec, :complexity_level, :standard)
     constraints = mission_spec[:constraints] || []
 
     impossibility_score = case complexity_level do

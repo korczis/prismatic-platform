@@ -117,14 +117,14 @@ defmodule PrismaticTracking.Fingerprint.Network do
   def detect_spoofing(network_data) do
     cond do
       # Invalid timezone offset (should be multiple of 15 minutes max +/- 14 hours)
-      is_integer(network_data[:timezone_offset]) and abs(network_data[:timezone_offset]) > 840 -> true
+      is_integer(Map.get(network_data, :timezone_offset)) and abs(Map.get(network_data, :timezone_offset)) > 840 -> true
 
       # Empty languages list is suspicious
-      is_list(network_data[:languages]) and network_data[:languages] == [] -> true
+      is_list(Map.get(network_data, :languages)) and Map.get(network_data, :languages) == [] -> true
 
       # Invalid connection type
-      not is_nil(network_data[:effective_type]) and
-        network_data[:effective_type] not in ["slow-2g", "2g", "3g", "4g"] -> true
+      not is_nil(Map.get(network_data, :effective_type)) and
+        Map.get(network_data, :effective_type) not in ["slow-2g", "2g", "3g", "4g"] -> true
 
       true -> false
     end

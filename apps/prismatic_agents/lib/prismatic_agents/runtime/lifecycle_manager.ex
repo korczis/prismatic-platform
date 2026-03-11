@@ -637,7 +637,7 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
           health_status: :healthy,
           performance_metrics: %{},
           resource_usage: %{},
-          configuration: agent_spec[:config] || %{},
+          configuration: Map.get(agent_spec, :config, %{}),
           spawn_time: DateTime.utc_now(),
           last_health_check: DateTime.utc_now(),
           restart_count: 0

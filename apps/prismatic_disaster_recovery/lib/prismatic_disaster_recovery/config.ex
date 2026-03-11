@@ -319,13 +319,13 @@ defmodule PrismaticDisasterRecovery.Config do
   end
 
   defp validate_global_settings(config, errors) do
-    errors = if is_integer(config[:max_concurrent_backups]) and config[:max_concurrent_backups] > 0 do
+    errors = if is_integer(Map.get(config, :max_concurrent_backups)) and Map.get(config, :max_concurrent_backups) > 0 do
       errors
     else
       ["max_concurrent_backups must be a positive integer" | errors]
     end
 
-    errors = if is_integer(config[:global_retention_days]) and config[:global_retention_days] > 0 do
+    errors = if is_integer(Map.get(config, :global_retention_days)) and Map.get(config, :global_retention_days) > 0 do
       errors
     else
       ["global_retention_days must be a positive integer" | errors]

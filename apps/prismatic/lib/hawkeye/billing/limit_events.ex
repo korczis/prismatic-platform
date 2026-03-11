@@ -79,9 +79,9 @@ defmodule Hawkeye.Billing.LimitEvents do
     Logger.warning("[LimitEvents] Billing limit exceeded",
       workspace_id: workspace_id,
       limit_type: limit_type,
-      used: metadata[:used],
-      limit: metadata[:limit],
-      exceeded_by: metadata[:exceeded_by]
+      used: Map.get(metadata, :used),
+      limit: Map.get(metadata, :limit),
+      exceeded_by: Map.get(metadata, :exceeded_by)
     )
 
     # Broadcast to workspace-specific topic
@@ -131,9 +131,9 @@ defmodule Hawkeye.Billing.LimitEvents do
     Logger.info("[LimitEvents] Billing limit approaching",
       workspace_id: workspace_id,
       limit_type: limit_type,
-      used: metadata[:used],
-      limit: metadata[:limit],
-      percentage_used: metadata[:percentage_used]
+      used: Map.get(metadata, :used),
+      limit: Map.get(metadata, :limit),
+      percentage_used: Map.get(metadata, :percentage_used)
     )
 
     # Broadcast to workspace-specific topic
@@ -182,8 +182,8 @@ defmodule Hawkeye.Billing.LimitEvents do
     Logger.info("[LimitEvents] Billing limit restored",
       workspace_id: workspace_id,
       limit_type: limit_type,
-      used: metadata[:used],
-      limit: metadata[:limit]
+      used: Map.get(metadata, :used),
+      limit: Map.get(metadata, :limit)
     )
 
     # Broadcast to workspace-specific topic

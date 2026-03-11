@@ -225,9 +225,9 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
               source: :#{plugin_atom},
               source_id: result[:id] || generate_id(),
               title: result[:title] || "Untitled",
-              url: result[:url],
+              url: Map.get(result, :url),
               data: result,
-              confidence: result[:confidence] || 1.0,
+              confidence: Map.get(result, :confidence, 1.0),
               timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
               metadata: %{
                 search_query: query,
@@ -436,7 +436,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
       @impl true
       def execute(:validate, params, state) do
         # IMPLEMENTATION: Replace with your validation algorithms
-        data = params[:data]
+        data = Map.get(params, :data)
         options = params[:options] || []
 
         try do
@@ -557,7 +557,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
       @impl true
       def execute(:analyze, params, state) do
         # IMPLEMENTATION: Replace with your analysis algorithms
-        data = params[:data]
+        data = Map.get(params, :data)
         options = params[:options] || []
 
         try do
@@ -696,7 +696,7 @@ defmodule PrismaticPluginKit.Generator.PluginTemplate do
       @impl true
       def execute(:export, params, state) do
         # IMPLEMENTATION: Replace with your export algorithms
-        data = params[:data]
+        data = Map.get(params, :data)
         options = params[:options] || []
 
         try do

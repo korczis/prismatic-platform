@@ -175,7 +175,7 @@ defmodule PrismaticLabs.SessionManager do
                     Telemetry.emit(
                       :execution_completed,
                       %{
-                        duration_ms: result[:execution_time_ms]
+                        duration_ms: Map.get(result, :execution_time_ms)
                       },
                       %{
                         session_id: session_id,

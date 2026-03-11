@@ -72,41 +72,32 @@ config :phoenix_live_view,
   ]
 
 config :prismatic, Oban,
-  # Reduce queue worker counts for memory efficiency
+  # ============================================================================
+  # OBAN BACKGROUND JOBS OPTIMIZATION (tiered-pool-architecture, 2026-03-11)
+  # ============================================================================
+  # Canonical queues matching config.exs DiscoveryJob cron setup.
+  # Prismatic app workers: discovery(2) + extraction(4) + processing(2) = 8
+  # Cross-instance totals in production:
+  #   prismatic(8) + prismatic_czech_courts(11) + prismatic_web(7) = 26 total
+  # 26 workers operate within the background pool (DB_BACKGROUND_POOL_SIZE=15)
+  # because connections are held only during active query execution, not job duration.
   queues: [
-    # Critical queues with minimal workers
-    default: 2,
-    events: 1,
-    mailers: 1,
-    # OSINT processing with controlled concurrency
-    osint_fetch: 2,
-    osint_enrichment: 1,
-    osint_validation: 1,
-    # Data processing queues
-    data_sync: 1,
-    long_running: 1,
-    # Academy and quality systems
-    academy: 1,
-    quality_gates: 1,
-    # Reduced crawler concurrency
-    crawler: 1
+    # Czech source discovery - cron-driven via Oban.Plugins.Cron in config.exs
+    discovery: 2,
+    # Data extraction - primary throughput queue, feeds processing
+    extraction: 4,
+    # Post-extraction transforms and enrichment
+    processing: 2
   ],
-
-  # ============================================================================
-  # PHOENIX LIVE VIEW OPTIMIZATIONS
-  # Memory-efficient plugin configuration
-  # ============================================================================
-  # Reduce gossip frequency to save memory
   plugins: [
+    # Gossip: cluster-wide queue health coordination (30s interval for memory)
     {Oban.Plugins.Gossip, interval: 30_000},
-    # Less frequent lifeline checks
+    # Lifeline: rescue stuck executing jobs after 30 minutes
     {Oban.Plugins.Lifeline, rescue_after: 1_800_000},
-    # Optimize pruner for memory
-    {Oban.Plugins.Pruner, max_age: 300}
+    # Pruner: retain completed/discarded jobs for 7 days (604_800 seconds)
+    # BUGFIX: was max_age: 300 (5 minutes) - caused premature deletion of job audit records
+    {Oban.Plugins.Pruner, max_age: 604_800}
   ],
-  # Global memory limits
-  global_limit: 10,
-  # Reduce shutdown timeout
   shutdown_timeout: 10_000
 
 # ============================================================================

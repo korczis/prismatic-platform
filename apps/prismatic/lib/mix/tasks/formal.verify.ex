@@ -557,11 +557,11 @@ defmodule Mix.Tasks.Formal.Verify do
     ✅ Verification Status: #{result.status}
     """)
 
-    if result[:lean4] do
+    if Map.get(result, :lean4) do
       Mix.shell().info("  📐 Lean4: #{result.lean4.passed}/#{result.lean4.total} passed")
     end
 
-    if result[:prolog] do
+    if Map.get(result, :prolog) do
       Mix.shell().info("  🔮 Prolog: #{result.prolog.passed}/#{result.prolog.total} passed")
     end
 
@@ -593,7 +593,7 @@ defmodule Mix.Tasks.Formal.Verify do
   defp print_lean4_result(result, verbose) do
     Mix.shell().info("  📐 Lean4: #{result.passed}/#{result.total} files validated")
 
-    if verbose and result[:details] do
+    if verbose and Map.get(result, :details) do
       for detail <- result.details do
         Mix.shell().info("    - #{detail.file}: #{detail.status}")
       end
@@ -603,7 +603,7 @@ defmodule Mix.Tasks.Formal.Verify do
   defp print_prolog_result(result, verbose) do
     Mix.shell().info("  🔮 Prolog: #{result.passed}/#{result.total} files validated")
 
-    if verbose and result[:details] do
+    if verbose and Map.get(result, :details) do
       for detail <- result.details do
         Mix.shell().info("    - #{detail.file}: #{detail.status}")
       end
@@ -662,7 +662,7 @@ defmodule Mix.Tasks.Formal.Verify do
     ╚═══════════════════════════════════════════════════════════════════════════════╝
     """)
 
-    if verbose and result[:violations] do
+    if verbose and Map.get(result, :violations) do
       Mix.shell().info("\n  Violations Details:")
 
       for violation <- result.violations do
@@ -680,7 +680,7 @@ defmodule Mix.Tasks.Formal.Verify do
       Enforcement Level: #{result.enforcement_level}
     """)
 
-    if verbose and result[:quality_gates] do
+    if verbose and Map.get(result, :quality_gates) do
       Mix.shell().info("\n  Quality Gates:")
 
       for gate <- result.quality_gates do
@@ -706,7 +706,7 @@ defmodule Mix.Tasks.Formal.Verify do
       Mix.shell().info("  📄 Full report saved to: #{result.report_file}")
     end
 
-    if verbose and result[:recommendations] do
+    if verbose and Map.get(result, :recommendations) do
       Mix.shell().info("\n  Key Recommendations:")
 
       for {i, recommendation} <- Enum.with_index(result.recommendations, 1) do

@@ -455,7 +455,7 @@ defmodule PrismaticLiveIntelligence.ThreatAssessment do
 
   defp calculate_model_score(entity, model) do
     # Calculate score based on entity characteristics and model factors
-    entity_type = entity[:type] || :unknown
+    entity_type = Map.get(entity, :type, :unknown)
 
     # Base score calculation (simplified)
     base_score = case entity_type do
@@ -568,7 +568,7 @@ defmodule PrismaticLiveIntelligence.ThreatAssessment do
 
   defp calculate_event_impact(event) do
     # Calculate how much this event should impact threat assessment
-    base_impact = case event[:stream_type] do
+    base_impact = case Map.get(event, :stream_type) do
       :security -> 0.8
       :dd -> 0.6
       :market -> 0.4
@@ -577,7 +577,7 @@ defmodule PrismaticLiveIntelligence.ThreatAssessment do
     end
 
     # Adjust based on event severity
-    severity_multiplier = case event[:severity] || event[:impact] do
+    severity_multiplier = case event[:severity] || Map.get(event, :impact) do
       :critical -> 1.5
       :high -> 1.2
       :medium -> 1.0
@@ -612,7 +612,7 @@ defmodule PrismaticLiveIntelligence.ThreatAssessment do
 
   defp calculate_model_event_impact(event, model) do
     # Determine how much this event should impact this specific model
-    case {model.name, event[:stream_type]} do
+    case {model.name, Map.get(event, :stream_type)} do
       {"security_threat_model", :security} -> 0.8
       {"financial_risk_model", :market} -> 0.7
       {"reputational_risk_model", :osint} -> 0.6

@@ -58,7 +58,7 @@ defmodule Mix.Tasks.DriftDetection do
         ]
       )
 
-    if options[:help] do
+    if Map.get(options, :help) do
       show_help()
       System.stop(0)
     end
@@ -79,7 +79,7 @@ defmodule Mix.Tasks.DriftDetection do
 
     # Run detection based on options
     drift_state =
-      case options[:registry] do
+      case Map.get(options, :registry) do
         "agents" ->
           detect_agent_drift(drift_state, options)
 
@@ -126,7 +126,7 @@ defmodule Mix.Tasks.DriftDetection do
 
     drift = agents_source_count - agents_registry_count
 
-    if options[:verbose] do
+    if Map.get(options, :verbose) do
       Mix.shell().info("Source files (.aiad/agents/): #{agents_source_count}")
       Mix.shell().info("Registry entries (.claude/AGENT_REGISTRY.md): #{agents_registry_count}")
     end
@@ -138,7 +138,7 @@ defmodule Mix.Tasks.DriftDetection do
         "❌ Agent drift detected: #{drift} (#{agents_source_count} vs #{agents_registry_count})"
       )
 
-      unless options[:scan_only] do
+      unless Map.get(options, :scan_only) do
         repair_agent_drift(agents_source_count, agents_registry_count, options)
       end
     end
@@ -163,7 +163,7 @@ defmodule Mix.Tasks.DriftDetection do
 
     drift = commands_source_count - commands_registry_count
 
-    if options[:verbose] do
+    if Map.get(options, :verbose) do
       Mix.shell().info("Source files (.aiad/commands/): #{commands_source_count}")
 
       Mix.shell().info(
@@ -178,7 +178,7 @@ defmodule Mix.Tasks.DriftDetection do
         "❌ Command drift detected: #{drift} (#{commands_source_count} vs #{commands_registry_count})"
       )
 
-      unless options[:scan_only] do
+      unless Map.get(options, :scan_only) do
         repair_command_drift(commands_source_count, commands_registry_count, options)
       end
     end
@@ -203,7 +203,7 @@ defmodule Mix.Tasks.DriftDetection do
 
     drift = workflows_aiad_count - workflows_claude_count
 
-    if options[:verbose] do
+    if Map.get(options, :verbose) do
       Mix.shell().info("AIAD workflows (.aiad/workflows/): #{workflows_aiad_count}")
       Mix.shell().info("Claude workflows (.claude/workflows/): #{workflows_claude_count}")
     end
@@ -215,7 +215,7 @@ defmodule Mix.Tasks.DriftDetection do
         "❌ Workflow drift detected: #{drift} (#{workflows_aiad_count} vs #{workflows_claude_count})"
       )
 
-      unless options[:scan_only] do
+      unless Map.get(options, :scan_only) do
         repair_workflow_drift(workflows_aiad_count, workflows_claude_count, options)
       end
     end
@@ -240,13 +240,13 @@ defmodule Mix.Tasks.DriftDetection do
     else
       Mix.shell().error("❌ Trinity Bridge drift detected: #{Enum.count(trinity_issues)} issues")
 
-      if options[:verbose] do
+      if Map.get(options, :verbose) do
         Enum.each(trinity_issues, fn issue ->
           Mix.shell().info("   • #{issue}")
         end)
       end
 
-      unless options[:scan_only] do
+      unless Map.get(options, :scan_only) do
         repair_trinity_bridge_drift(trinity_issues, options)
       end
     end
@@ -271,7 +271,7 @@ defmodule Mix.Tasks.DriftDetection do
         else
           Mix.shell().error("❌ AIAD index stale (#{age_minutes} minutes old)")
 
-          unless options[:scan_only] do
+          unless Map.get(options, :scan_only) do
             repair_aiad_index_drift(options)
           end
         end
@@ -284,7 +284,7 @@ defmodule Mix.Tasks.DriftDetection do
       {:error, reason} ->
         Mix.shell().error("❌ AIAD index check failed: #{reason}")
 
-        unless options[:scan_only] do
+        unless Map.get(options, :scan_only) do
           repair_aiad_index_drift(options)
         end
 
@@ -415,7 +415,7 @@ defmodule Mix.Tasks.DriftDetection do
   defp repair_agent_drift(_source_count, _registry_count, options) do
     Mix.shell().info("🔧 Repairing agent registry drift...")
 
-    if options[:force_sync] or confirm_repair("agent registry") do
+    if Map.get(options, :force_sync) or confirm_repair("agent registry") do
       # Run AIAD index to regenerate registry
       case System.cmd("./.aiad/bin/aiad", ["index"], stderr_to_stdout: true) do
         {_output, 0} ->
@@ -432,7 +432,7 @@ defmodule Mix.Tasks.DriftDetection do
   defp repair_command_drift(_source_count, _registry_count, options) do
     Mix.shell().info("🔧 Repairing command registry drift...")
 
-    if options[:force_sync] or confirm_repair("command registry") do
+    if Map.get(options, :force_sync) or confirm_repair("command registry") do
       # Run AIAD index to regenerate registry
       case System.cmd("./.aiad/bin/aiad", ["index"], stderr_to_stdout: true) do
         {_output, 0} ->
@@ -456,7 +456,7 @@ defmodule Mix.Tasks.DriftDetection do
   defp repair_trinity_bridge_drift(_issues, options) do
     Mix.shell().info("🔧 Repairing Trinity Bridge drift...")
 
-    if options[:force_sync] or confirm_repair("Trinity Bridge") do
+    if Map.get(options, :force_sync) or confirm_repair("Trinity Bridge") do
       # Run Trinity bridge regeneration
       case System.cmd("./.aiad/bin/aiad", ["trinity", "regenerate"], stderr_to_stdout: true) do
         {_output, 0} ->
@@ -473,7 +473,7 @@ defmodule Mix.Tasks.DriftDetection do
   defp repair_aiad_index_drift(options) do
     Mix.shell().info("🔧 Repairing AIAD index...")
 
-    if options[:force_sync] or confirm_repair("AIAD index") do
+    if Map.get(options, :force_sync) or confirm_repair("AIAD index") do
       case System.cmd("./.aiad/bin/aiad", ["index", "--force"], stderr_to_stdout: true) do
         {_output, 0} ->
           Mix.shell().info("✅ AIAD index updated")
@@ -521,7 +521,7 @@ defmodule Mix.Tasks.DriftDetection do
         System.stop(2)
 
       total_drift > 0 ->
-        if options[:scan_only] do
+        if Map.get(options, :scan_only) do
           Mix.shell().error("\n⚠️  DRIFT DETECTED (scan only)")
           Mix.shell().info("   Run without --scan-only to repair")
           System.stop(1)

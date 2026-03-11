@@ -119,7 +119,7 @@ defmodule PrismaticWeb.Plugs.VisitorIntelligenceRateLimit do
     config = Map.new(opts)
 
     # Skip if disabled (useful for testing)
-    if config[:enabled] do
+    if Map.get(config, :enabled) do
       apply_rate_limiting(conn, config)
     else
       conn
@@ -208,8 +208,8 @@ defmodule PrismaticWeb.Plugs.VisitorIntelligenceRateLimit do
   end
 
   defp exempt?(workspace_id, client_ip, config) do
-    workspace_exempt = workspace_id in config[:exempt_workspaces]
-    ip_exempt = client_ip in config[:exempt_ips]
+    workspace_exempt = workspace_id in Map.get(config, :exempt_workspaces)
+    ip_exempt = client_ip in Map.get(config, :exempt_ips)
 
     workspace_exempt or ip_exempt
   end
@@ -226,7 +226,7 @@ defmodule PrismaticWeb.Plugs.VisitorIntelligenceRateLimit do
 
   defp check_rate_limits(conn, workspace_id, client_ip, config) do
     current_time = System.system_time(:millisecond)
-    window_start = calculate_window_start(current_time, config[:window_size_ms])
+    window_start = calculate_window_start(current_time, Map.get(config, :window_size_ms))
 
     # Calculate cost for this request (batch endpoints may have higher cost)
     cost = calculate_request_cost(conn)
@@ -235,7 +235,7 @@ defmodule PrismaticWeb.Plugs.VisitorIntelligenceRateLimit do
     ip_key = {:ip, client_ip, window_start}
     workspace_key = {:ws, workspace_id, window_start}
 
-    table = config[:ets_table]
+    table = Map.get(config, :ets_table)
 
     # Atomic increment and check
     ip_count = safe_increment_counter(table, ip_key, cost)
@@ -249,15 +249,15 @@ defmodule PrismaticWeb.Plugs.VisitorIntelligenceRateLimit do
       end
 
     # Check limits
-    ip_limit_exceeded = ip_count > config[:per_ip_limit]
+    ip_limit_exceeded = ip_count > Map.get(config, :per_ip_limit)
 
     workspace_limit_exceeded =
       workspace_id != "unknown" and
-        workspace_count > config[:per_workspace_limit]
+        workspace_count > Map.get(config, :per_workspace_limit)
 
     if ip_limit_exceeded or workspace_limit_exceeded do
       # Rate limited - return 429
-      retry_after = calculate_retry_after(current_time, window_start, config[:window_size_ms])
+      retry_after = calculate_retry_after(current_time, window_start, Map.get(config, :window_size_ms))
 
       # Emit telemetry for blocked request
       limit_type = if ip_limit_exceeded, do: :ip, else: :workspace
@@ -375,8 +375,8 @@ defmodule PrismaticWeb.Plugs.VisitorIntelligenceRateLimit do
 
   defp maybe_cleanup_old_entries(table, current_time, config) do
     # Probabilistic cleanup to avoid performance impact
-    if :rand.uniform() < config[:cleanup_probability] do
-      cleanup_old_entries(table, current_time, config[:window_size_ms])
+    if :rand.uniform() < Map.get(config, :cleanup_probability) do
+      cleanup_old_entries(table, current_time, Map.get(config, :window_size_ms))
     end
   end
 

@@ -81,7 +81,7 @@ defmodule Mix.Tasks.Security.Monitor do
   def run(args) do
     {opts, remaining_args} = OptionParser.parse!(args, switches: @switches, aliases: @aliases)
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       print_help()
       exit(:normal)
     end
@@ -244,9 +244,9 @@ defmodule Mix.Tasks.Security.Monitor do
     end
 
     repo_config = %{
-      name: opts[:name],
-      path: opts[:path],
-      remote_url: opts[:remote],
+      name: Map.get(opts, :name),
+      path: Map.get(opts, :path),
+      remote_url: Map.get(opts, :remote),
       branch: opts[:branch] || "main",
       scan_frequency: parse_frequency(opts[:frequency] || "daily"),
       alert_threshold: parse_threshold(opts[:threshold] || "high"),
@@ -315,7 +315,7 @@ defmodule Mix.Tasks.Security.Monitor do
   end
 
   defp handle_generate_report(opts) do
-    days = opts[:days] || 30
+    days = Map.get(opts, :days, 30)
     period_end = DateTime.utc_now()
     period_start = DateTime.add(period_end, -days * 24 * 60 * 60, :second)
 
@@ -340,7 +340,7 @@ defmodule Mix.Tasks.Security.Monitor do
 
   defp handle_export_audit_trail(opts) do
     format = String.to_atom(opts[:format] || "json")
-    output_file = opts[:output]
+    output_file = Map.get(opts, :output)
 
     Mix.shell().info("Exporting audit trail in #{format} format...")
 
@@ -442,9 +442,9 @@ defmodule Mix.Tasks.Security.Monitor do
     end
 
     # Save detailed report to file if requested
-    if opts[:output] do
+    if Map.get(opts, :output) do
       report_json = Jason.encode!(report, pretty: true)
-      File.write!(opts[:output], report_json)
+      File.write!(Map.get(opts, :output), report_json)
       Mix.shell().info("\n✅ Detailed report saved to: #{opts[:output]}")
     end
   end

@@ -123,7 +123,7 @@ defmodule Sparkline.Decision.EmotionFirstPolicy do
       emotional_strength: emotional_strength,
       warnings: generate_warnings(epistemic_confidence, boosted_confidence),
       suggested_hooks: suggested_hooks,
-      counterfactual_delta: decision_with_counterfactuals[:counterfactual_delta],
+      counterfactual_delta: Map.get(decision_with_counterfactuals, :counterfactual_delta),
       policy_version: "1.0.0"
     }
   end

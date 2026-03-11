@@ -633,8 +633,8 @@ defmodule PrismaticHealth.Reporter do
 
   defp get_memory_usage do
     memory = :erlang.memory()
-    total = memory[:total] || 0
-    used = memory[:processes] || 0
+    total = Map.get(memory, :total, 0)
+    used = Map.get(memory, :processes, 0)
     if total > 0, do: round(used / total * 100), else: 0
   end
 

@@ -301,7 +301,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresTesla do
       title: name,
       url: "https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty/#{ico}",
       data: Map.take(company, [:legal_form, :state, :address]),
-      confidence: company[:confidence] || 0.95,
+      confidence: Map.get(company, :confidence, 0.95),
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: %{snippet: "Czech company #{ico}: #{name}", source_name: @source_name}
     }

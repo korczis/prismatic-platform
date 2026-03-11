@@ -98,7 +98,7 @@ defmodule Mix.Tasks.Test.Adapters.Integration do
     """)
 
     # Confirm before proceeding
-    unless opts[:yes] do
+    unless Map.get(opts, :yes) do
       Mix.shell().info("Press Enter to continue or Ctrl+C to cancel...")
       IO.read(:line)
     end
@@ -147,21 +147,21 @@ defmodule Mix.Tasks.Test.Adapters.Integration do
   end
 
   defp maybe_filter_category(args, opts) do
-    case opts[:category] do
+    case Map.get(opts, :category) do
       nil -> args
       cat -> args ++ ["--only", "category:#{cat}"]
     end
   end
 
   defp maybe_filter_adapter(args, opts) do
-    case opts[:adapter] do
+    case Map.get(opts, :adapter) do
       nil -> args
       adapter -> args ++ ["--only", "adapter:#{adapter}"]
     end
   end
 
   defp maybe_set_timeout(args, opts) do
-    case opts[:timeout] do
+    case Map.get(opts, :timeout) do
       nil -> args
       timeout -> args ++ ["--timeout", to_string(timeout)]
     end

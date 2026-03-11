@@ -205,9 +205,9 @@ defmodule PrismaticSDK.Labs do
   @spec list_active_sessions(client(), keyword()) :: {:ok, [session()]} | {:error, term()}
   def list_active_sessions(client, opts \\ []) do
     params = %{}
-    |> maybe_put(:limit, opts[:limit])
-    |> maybe_put(:status, opts[:status])
-    |> maybe_put(:lab_type, opts[:lab_type])
+    |> maybe_put(:limit, Map.get(opts, :limit))
+    |> maybe_put(:status, Map.get(opts, :status))
+    |> maybe_put(:lab_type, Map.get(opts, :lab_type))
 
     case Client.get(client, "/api/v1/labs/sessions", params) do
       {:ok, %{"sessions" => sessions}} -> {:ok, Enum.map(sessions, &parse_session/1)}
@@ -356,8 +356,8 @@ defmodule PrismaticSDK.Labs do
           {:ok, [execution()]} | {:error, term()}
   def list_executions(client, session_id, opts \\ []) do
     params = %{}
-    |> maybe_put(:limit, opts[:limit])
-    |> maybe_put(:status, opts[:status])
+    |> maybe_put(:limit, Map.get(opts, :limit))
+    |> maybe_put(:status, Map.get(opts, :status))
 
     case Client.get(client, "/api/v1/labs/sessions/#{session_id}/executions", params) do
       {:ok, %{"executions" => executions}} -> {:ok, Enum.map(executions, &parse_execution/1)}

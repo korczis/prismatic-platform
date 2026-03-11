@@ -563,13 +563,13 @@ defmodule PrismaticVisitorIntelligence.Notifications.SlackClient do
       }
     ]
 
-    blocks = if metadata[:behavior_patterns] do
+    blocks = if Map.get(metadata, :behavior_patterns) do
       blocks ++ [
         %{
           type: "section",
           text: %{
             type: "mrkdwn",
-            text: "*Behavior Patterns:*\n" <> format_patterns(metadata[:behavior_patterns])
+            text: "*Behavior Patterns:*\n" <> format_patterns(Map.get(metadata, :behavior_patterns))
           }
         }
       ]
@@ -663,7 +663,7 @@ defmodule PrismaticVisitorIntelligence.Notifications.SlackClient do
     end
 
     # Add company context if available
-    company_blocks = if metadata[:company] do
+    company_blocks = if Map.get(metadata, :company) do
       [
         %{
           type: "divider"

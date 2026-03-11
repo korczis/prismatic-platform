@@ -92,19 +92,19 @@ defmodule Mix.Tasks.EvolvePatterns do
     ensure_engine_started()
 
     cond do
-      opts[:stats] ->
+      Map.get(opts, :stats) ->
         show_stats()
 
-      opts[:scan] ->
+      Map.get(opts, :scan) ->
         run_scan(opts)
 
-      opts[:evolve] ->
+      Map.get(opts, :evolve) ->
         run_evolve(opts)
 
-      opts[:apply] ->
+      Map.get(opts, :apply) ->
         run_apply(opts)
 
-      opts[:full] ->
+      Map.get(opts, :full) ->
         run_full_cycle(opts)
 
       true ->
@@ -244,11 +244,11 @@ defmodule Mix.Tasks.EvolvePatterns do
     verbose = Keyword.get(opts, :verbose, false)
 
     cond do
-      opts[:file] ->
-        apply_to_file(opts[:file], min_fitness, verbose)
+      Map.get(opts, :file) ->
+        apply_to_file(Map.get(opts, :file), min_fitness, verbose)
 
-      opts[:dir] ->
-        apply_to_directory(opts[:dir], limit, min_fitness, verbose)
+      Map.get(opts, :dir) ->
+        apply_to_directory(Map.get(opts, :dir), limit, min_fitness, verbose)
 
       true ->
         apply_to_codebase(limit, min_fitness, verbose)

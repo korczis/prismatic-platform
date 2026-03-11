@@ -331,7 +331,7 @@ defmodule PrismaticSystem.CrashIntelligence do
 
     # Match on reason patterns
     matched_fields =
-      if match_reason_pattern?(event.reason, pattern[:reason]) do
+      if match_reason_pattern?(event.reason, Map.get(pattern, :reason)) do
         [:reason | matched_fields]
       else
         matched_fields
@@ -339,7 +339,7 @@ defmodule PrismaticSystem.CrashIntelligence do
 
     # Match on source patterns
     matched_fields =
-      if match_source_pattern?(event.source, pattern[:source]) do
+      if match_source_pattern?(event.source, Map.get(pattern, :source)) do
         [:source | matched_fields]
       else
         matched_fields
@@ -347,7 +347,7 @@ defmodule PrismaticSystem.CrashIntelligence do
 
     # Match on message patterns
     matched_fields =
-      if match_message_pattern?(event.message, pattern[:message]) do
+      if match_message_pattern?(event.message, Map.get(pattern, :message)) do
         [:message | matched_fields]
       else
         matched_fields
@@ -355,14 +355,14 @@ defmodule PrismaticSystem.CrashIntelligence do
 
     # Match on kind and level
     matched_fields =
-      if pattern[:kind] && event.kind == pattern[:kind] do
+      if Map.get(pattern, :kind) && event.kind == Map.get(pattern, :kind) do
         [:kind | matched_fields]
       else
         matched_fields
       end
 
     matched_fields =
-      if pattern[:level] && event.level == pattern[:level] do
+      if Map.get(pattern, :level) && event.level == Map.get(pattern, :level) do
         [:level | matched_fields]
       else
         matched_fields

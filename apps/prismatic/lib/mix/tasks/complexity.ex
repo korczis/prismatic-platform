@@ -48,7 +48,7 @@ defmodule Mix.Tasks.Complexity do
   def run(args) do
     {opts, _, _} = OptionParser.parse(args, switches: @switches)
 
-    unless opts[:json] do
+    unless Map.get(opts, :json) do
       IO.puts("")
       IO.puts("\e[1;35m🧮 CODE COMPLEXITY ANALYZER\e[0m")
       IO.puts("\e[90m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\e[0m")
@@ -75,7 +75,7 @@ defmodule Mix.Tasks.Complexity do
       timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
     }
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       IO.puts(Jason.encode!(output, pretty: true))
     else
       output_results(output, opts)
@@ -86,7 +86,7 @@ defmodule Mix.Tasks.Complexity do
     base_path = Path.join(File.cwd!(), "apps")
 
     paths =
-      case opts[:app] do
+      case Map.get(opts, :app) do
         nil ->
           Path.wildcard(Path.join(base_path, "*/lib/**/*.ex"))
 
@@ -409,7 +409,7 @@ defmodule Mix.Tasks.Complexity do
   end
 
   defp filter_results(results, opts) do
-    threshold = opts[:threshold] || 0
+    threshold = Map.get(opts, :threshold, 0)
 
     Enum.filter(results, fn r ->
       r.composite_score >= threshold
@@ -428,7 +428,7 @@ defmodule Mix.Tasks.Complexity do
         _ -> Enum.sort_by(results, & &1.composite_score, :desc)
       end
 
-    top = opts[:top] || 30
+    top = Map.get(opts, :top, 30)
     Enum.take(sorted, top)
   end
 
@@ -525,7 +525,7 @@ defmodule Mix.Tasks.Complexity do
       "     \e[36mCyclomatic:\e[0m #{result.cyclomatic}  \e[36mCognitive:\e[0m #{result.cognitive}  \e[36mDepth:\e[0m #{result.max_depth}  \e[36mFunctions:\e[0m #{result.function_count}"
     )
 
-    if opts[:verbose] && !Enum.empty?(result.warnings) do
+    if Map.get(opts, :verbose) && !Enum.empty?(result.warnings) do
       Enum.each(result.warnings, fn warning ->
         IO.puts("     \e[33m⚠ #{warning}\e[0m")
       end)

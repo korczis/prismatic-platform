@@ -116,7 +116,7 @@ defmodule Mix.Tasks.Benchmark.Runtime do
         print_console_report(analysis, focus, opts)
     end
 
-    if opts[:save] do
+    if Map.get(opts, :save) do
       save_report(analysis)
     end
 
@@ -604,9 +604,9 @@ defmodule Mix.Tasks.Benchmark.Runtime do
           info ->
             %{
               pid: inspect(pid),
-              name: format_process_name(info[:registered_name]),
-              message_queue_len: info[:message_queue_len],
-              current_function: format_mfa(info[:current_function])
+              name: format_process_name(Map.get(info, :registered_name)),
+              message_queue_len: Map.get(info, :message_queue_len),
+              current_function: format_mfa(Map.get(info, :current_function))
             }
         end
       end)
@@ -640,10 +640,10 @@ defmodule Mix.Tasks.Benchmark.Runtime do
         info ->
           %{
             pid: inspect(pid),
-            name: format_process_name(info[:registered_name]),
+            name: format_process_name(Map.get(info, :registered_name)),
             value: info[metric],
-            current_function: format_mfa(info[:current_function]),
-            initial_call: format_mfa(info[:initial_call])
+            current_function: format_mfa(Map.get(info, :current_function)),
+            initial_call: format_mfa(Map.get(info, :initial_call))
           }
       end
     end)
@@ -674,18 +674,18 @@ defmodule Mix.Tasks.Benchmark.Runtime do
 
           if info do
             %{
-              name: format_ets_name(info[:name]),
+              name: format_ets_name(Map.get(info, :name)),
               id: inspect(table),
-              type: info[:type],
-              size: info[:size],
-              memory_words: info[:memory],
-              memory_bytes: info[:memory] * :erlang.system_info(:wordsize),
-              memory_human: format_bytes(info[:memory] * :erlang.system_info(:wordsize)),
-              owner: inspect(info[:owner]),
-              protection: info[:protection],
-              compressed: info[:compressed],
-              read_concurrency: info[:read_concurrency],
-              write_concurrency: info[:write_concurrency]
+              type: Map.get(info, :type),
+              size: Map.get(info, :size),
+              memory_words: Map.get(info, :memory),
+              memory_bytes: Map.get(info, :memory) * :erlang.system_info(:wordsize),
+              memory_human: format_bytes(Map.get(info, :memory) * :erlang.system_info(:wordsize)),
+              owner: inspect(Map.get(info, :owner)),
+              protection: Map.get(info, :protection),
+              compressed: Map.get(info, :compressed),
+              read_concurrency: Map.get(info, :read_concurrency),
+              write_concurrency: Map.get(info, :write_concurrency)
             }
           else
             nil

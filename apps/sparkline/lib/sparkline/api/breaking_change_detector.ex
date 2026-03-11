@@ -262,7 +262,7 @@ defmodule Sparkline.Api.BreakingChangeDetector do
   defp extract_field_types(spec) when is_map(spec) do
     spec
     |> Map.get(:fields, %{})
-    |> Enum.map(fn {key, value} -> {key, value[:type]} end)
+    |> Enum.map(fn {key, value} -> {key, Map.get(value, :type)} end)
     |> Map.new()
   end
 

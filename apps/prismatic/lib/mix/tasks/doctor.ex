@@ -43,7 +43,7 @@ defmodule Mix.Tasks.Prismatic.Doctor do
   def run(args) do
     {opts, _, _} = OptionParser.parse(args, switches: @switches)
 
-    unless opts[:json] do
+    unless Map.get(opts, :json) do
       IO.puts("")
       IO.puts("\e[1;35m🩺 PLATFORM DOCTOR\e[0m")
       IO.puts("\e[90m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\e[0m")
@@ -53,7 +53,7 @@ defmodule Mix.Tasks.Prismatic.Doctor do
     start_time = System.monotonic_time(:millisecond)
 
     checks =
-      if opts[:quick] do
+      if Map.get(opts, :quick) do
         [
           {"Elixir Version", &check_elixir_version/1},
           {"Dependencies", &check_deps_compiled/1},
@@ -82,13 +82,13 @@ defmodule Mix.Tasks.Prismatic.Doctor do
 
     results =
       Enum.map(checks, fn {name, check_fn} ->
-        unless opts[:json] do
+        unless Map.get(opts, :json) do
           IO.write("  Checking #{name}...")
         end
 
         result = check_fn.(opts)
 
-        unless opts[:json] do
+        unless Map.get(opts, :json) do
           {icon, _color} = status_display(result)
           IO.puts(" #{icon}")
         end
@@ -106,13 +106,13 @@ defmodule Mix.Tasks.Prismatic.Doctor do
       timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
     }
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       IO.puts(Jason.encode!(output, pretty: true))
     else
       output_summary(output, opts)
     end
 
-    if opts[:fix] do
+    if Map.get(opts, :fix) do
       attempt_fixes(results, opts)
     end
 

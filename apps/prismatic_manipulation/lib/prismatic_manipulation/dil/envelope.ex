@@ -58,8 +58,8 @@ defmodule PrismaticManipulation.DIL.Envelope do
         validated_at: nil,
         metadata: %{
           subsystem: :manipulation,
-          variant: context[:variant] || :white,
-          audit_id: context[:audit_id]
+          variant: Map.get(context, :variant, :white),
+          audit_id: Map.get(context, :audit_id)
         }
       }
 
@@ -143,11 +143,11 @@ defmodule PrismaticManipulation.DIL.Envelope do
       technique_matches: Map.get(result, :technique_matches, []),
       pattern_matches: Map.get(result, :pattern_matches, []),
       confidence_breakdown: %{
-        detection: result[:confidence] || 0.0
+        detection: Map.get(result, :confidence, 0.0)
       },
       operation_context: %{
-        variant: context[:variant],
-        timestamp: context[:timestamp]
+        variant: Map.get(context, :variant),
+        timestamp: Map.get(context, :timestamp)
       }
     }
   end

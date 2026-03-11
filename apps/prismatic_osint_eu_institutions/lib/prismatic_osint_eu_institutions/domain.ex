@@ -349,16 +349,16 @@ defmodule PrismaticOsintEuInstitutions.Domain do
        vat_number: vat_number,
        name: nil,
        eu_activity: %{
-         procurement: unwrap_result(results[:procurement]),
-         lobbying: unwrap_result(results[:lobbying]),
-         legal_proceedings: unwrap_result(results[:legal]),
-         audit_findings: unwrap_result(results[:audit])
+         procurement: unwrap_result(Map.get(results, :procurement)),
+         lobbying: unwrap_result(Map.get(results, :lobbying)),
+         legal_proceedings: unwrap_result(Map.get(results, :legal)),
+         audit_findings: unwrap_result(Map.get(results, :audit))
        },
        risk_assessment: nil,
        policy_involvement: [],
-       procurement: unwrap_result(results[:procurement]),
-       legal_proceedings: unwrap_result(results[:legal]),
-       lobbying: unwrap_result(results[:lobbying]),
+       procurement: unwrap_result(Map.get(results, :procurement)),
+       legal_proceedings: unwrap_result(Map.get(results, :legal)),
+       lobbying: unwrap_result(Map.get(results, :lobbying)),
        last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
      }}
   end

@@ -71,11 +71,11 @@ defmodule PrismaticOverride.Ethics do
     constraints = get_active_constraints()
 
     cond do
-      constraints[:override_enabled] == true ->
+      Map.get(constraints, :override_enabled) == true ->
         Logger.error("[PrismaticOverride.Ethics] VIOLATION: Override mode detected")
         raise "Ethics violation: Override mode is not permitted"
 
-      constraints[:write_mode] == true ->
+      Map.get(constraints, :write_mode) == true ->
         Logger.error("[PrismaticOverride.Ethics] VIOLATION: Write mode detected")
         raise "Ethics violation: Write mode is not permitted"
 
@@ -268,8 +268,8 @@ defmodule PrismaticOverride.Ethics do
     %{
       audit_entries: audit_count,
       constraint_level: constraints[:constraint_level] || @default_constraint_level,
-      detection_only_mode: constraints[:override_enabled] != true,
-      read_only_mode: constraints[:write_mode] != true,
+      detection_only_mode: Map.get(constraints, :override_enabled) != true,
+      read_only_mode: Map.get(constraints, :write_mode) != true,
       uptime_seconds: uptime,
       max_audit_entries: @max_audit_entries,
       audit_retention_hours: @audit_retention_hours

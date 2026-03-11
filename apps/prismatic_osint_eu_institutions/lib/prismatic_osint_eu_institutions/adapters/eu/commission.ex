@@ -389,12 +389,12 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.Commission do
       source: :european_commission,
       source_id: result.document_id,
       title: result.title,
-      url: result[:url],
+      url: Map.get(result, :url),
       data: %{
         doc_type: result.doc_type,
-        published_date: result[:published_date],
-        language: result[:language],
-        summary: result[:summary]
+        published_date: Map.get(result, :published_date),
+        language: Map.get(result, :language),
+        summary: Map.get(result, :summary)
       },
       confidence: 1.0,
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second),

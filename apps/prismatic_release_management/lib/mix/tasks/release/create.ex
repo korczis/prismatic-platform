@@ -74,7 +74,7 @@ defmodule Mix.Tasks.Release.Create do
   def run(args) do
     {options, argv, _} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
 
-    if options[:help] do
+    if Map.get(options, :help) do
       show_help()
     else
       case argv do
@@ -117,7 +117,7 @@ defmodule Mix.Tasks.Release.Create do
     display_release_plan(version_type, release_options)
 
     # Confirm release unless dry run or force
-    confirmed = release_options[:dry_run] or release_options[:force] or confirm_release()
+    confirmed = Map.get(release_options, :dry_run) or Map.get(release_options, :force) or confirm_release()
 
     if confirmed do
       execute_release(version_type, release_options)
@@ -152,15 +152,15 @@ defmodule Mix.Tasks.Release.Create do
 
   defp build_release_options(options) do
     base_options = %{
-      dry_run: options[:dry_run] || false,
-      force: options[:force] || false,
-      skip_ci: options[:skip_ci] || false
+      dry_run: Map.get(options, :dry_run, false),
+      force: Map.get(options, :force, false),
+      skip_ci: Map.get(options, :skip_ci, false)
     }
 
     base_options
-    |> maybe_add_option(:message, options[:message])
-    |> maybe_add_changelog_sections(options[:changelog_sections])
-    |> maybe_add_push_option(options[:no_push])
+    |> maybe_add_option(:message, Map.get(options, :message))
+    |> maybe_add_changelog_sections(Map.get(options, :changelog_sections))
+    |> maybe_add_push_option(Map.get(options, :no_push))
   end
 
   defp maybe_add_option(options, _key, nil), do: options
@@ -187,15 +187,15 @@ defmodule Mix.Tasks.Release.Create do
 
     Mix.shell().info("Version Type: #{version_type}")
 
-    if options[:message] do
+    if Map.get(options, :message) do
       Mix.shell().info("Message: #{options[:message]}")
     end
 
-    if options[:dry_run] do
+    if Map.get(options, :dry_run) do
       Mix.shell().info([:yellow, "Mode: DRY RUN (no actual changes)", :reset])
     end
 
-    if options[:force] do
+    if Map.get(options, :force) do
       Mix.shell().info([:red, :bright, "⚠️  FORCE MODE: Quality gates will be bypassed!", :reset])
     end
 
@@ -206,7 +206,7 @@ defmodule Mix.Tasks.Release.Create do
     Mix.shell().info("  4. Changelog generation")
     Mix.shell().info("  5. Git commit and tag creation")
 
-    unless options[:no_push] == false do
+    unless Map.get(options, :no_push) == false do
       Mix.shell().info("  6. Push to remote repository")
     end
 
@@ -246,7 +246,7 @@ defmodule Mix.Tasks.Release.Create do
       :bright, "Duration: ", :reset, "#{result.duration_ms}ms"
     ])
 
-    if options[:dry_run] do
+    if Map.get(options, :dry_run) do
       Mix.shell().info([
         :yellow, "\n(DRY RUN - No actual changes were made)", :reset
       ])
@@ -287,7 +287,7 @@ defmodule Mix.Tasks.Release.Create do
         Mix.shell().error("Unexpected error: #{inspect(other)}")
     end
 
-    if options[:force] do
+    if Map.get(options, :force) do
       Mix.shell().error("\n💡 The --force flag was used but release still failed.")
       Mix.shell().error("This indicates a critical system issue that must be resolved.")
     else

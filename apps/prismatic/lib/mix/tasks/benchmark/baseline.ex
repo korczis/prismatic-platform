@@ -56,16 +56,16 @@ defmodule Mix.Tasks.Benchmark.Baseline do
     Mix.Task.run("app.start", ["--no-start"])
 
     cond do
-      opts[:save] ->
+      Map.get(opts, :save) ->
         save_baseline(opts)
 
-      opts[:list] ->
+      Map.get(opts, :list) ->
         list_baselines(opts)
 
-      opts[:clean] ->
-        clean_baselines(opts[:clean], opts)
+      Map.get(opts, :clean) ->
+        clean_baselines(Map.get(opts, :clean), opts)
 
-      opts[:update_latest] ->
+      Map.get(opts, :update_latest) ->
         update_latest(opts)
 
       true ->
@@ -132,7 +132,7 @@ defmodule Mix.Tasks.Benchmark.Baseline do
 
             IO.puts("  #{file} (#{size_kb} KB, #{mtime})#{latest_marker}")
 
-            if opts[:verbose] do
+            if Map.get(opts, :verbose) do
               print_baseline_details(path)
             end
           end)
@@ -175,7 +175,7 @@ defmodule Mix.Tasks.Benchmark.Baseline do
           Enum.each(old_baselines, fn file ->
             path = Path.join(baselines_dir, file)
 
-            if opts[:verbose] do
+            if Map.get(opts, :verbose) do
               IO.puts("  Removing: #{file}")
             end
 

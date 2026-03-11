@@ -96,8 +96,8 @@ defmodule PrismaticTracking.Fingerprint.Audio do
       String.match?(hash, ~r/^(.)\1+$/) -> true
 
       # Invalid sample rates
-      is_integer(audio_data[:sample_rate]) and audio_data[:sample_rate] < 8000 -> true
-      is_integer(audio_data[:sample_rate]) and audio_data[:sample_rate] > 192000 -> true
+      is_integer(Map.get(audio_data, :sample_rate)) and Map.get(audio_data, :sample_rate) < 8000 -> true
+      is_integer(Map.get(audio_data, :sample_rate)) and Map.get(audio_data, :sample_rate) > 192000 -> true
 
       true -> false
     end

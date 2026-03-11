@@ -1656,26 +1656,26 @@ defmodule PrismaticWeb.Components.Navigation do
           role="tab"
           id={"#{@id}-tab-#{tab[:key]}"}
           aria-controls={"#{@id}-panel-#{tab[:key]}"}
-          aria-selected={to_string(@active_tab == tab[:key])}
-          tabindex={if @active_tab == tab[:key], do: 0, else: -1}
+          aria-selected={to_string(@active_tab == Map.get(tab, :key))}
+          tabindex={if @active_tab == Map.get(tab, :key), do: 0, else: -1}
           disabled={Map.get(tab, :disabled, false)}
           phx-click="tab_selected"
-          phx-value-tab={tab[:key]}
+          phx-value-tab={Map.get(tab, :key)}
           phx-value-tab-group={@id}
           class={tab_button_classes(@style, @size, @active_tab == tab[:key], Map.get(tab, :disabled, false))}
         >
           <div class="flex items-center gap-2">
-            <%= if Map.has_key?(tab, :icon) && tab[:icon] do %>
-              <.icon name={tab[:icon]} class={tab_icon_classes(@size)} />
+            <%= if Map.has_key?(tab, :icon) && Map.get(tab, :icon) do %>
+              <.icon name={Map.get(tab, :icon)} class={tab_icon_classes(@size)} />
             <% end %>
 
             <span class={tab_label_classes(@size)}>
-              {tab[:label]}
+              {Map.get(tab, :label)}
             </span>
 
-            <%= if Map.has_key?(tab, :badge) && tab[:badge] do %>
+            <%= if Map.has_key?(tab, :badge) && Map.get(tab, :badge) do %>
               <span class={tab_badge_classes(@style, @size)}>
-                {tab[:badge]}
+                {Map.get(tab, :badge)}
               </span>
             <% end %>
           </div>

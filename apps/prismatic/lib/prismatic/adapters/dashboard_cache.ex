@@ -193,8 +193,8 @@ defmodule Prismatic.Adapters.DashboardCache do
       hits: state.hit_count,
       misses: state.miss_count,
       invalidations: state.invalidation_count,
-      entries: table_info[:size],
-      memory_words: table_info[:memory],
+      entries: Map.get(table_info, :size),
+      memory_words: Map.get(table_info, :memory),
       last_cleanup: state.last_cleanup
     }
 

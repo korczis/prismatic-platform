@@ -31,7 +31,7 @@ defmodule PrismaticAiAlignmentCore.Traits.Configurable do
         def validate_config(adapter, config) do
           # Validate all config parameters
           errors = []
-          errors = if config[:confidence_threshold] < 0 or config[:confidence_threshold] > 1 do
+          errors = if Map.get(config, :confidence_threshold) < 0 or Map.get(config, :confidence_threshold) > 1 do
             [{:confidence_threshold, "must be between 0 and 1"} | errors]
           else
             errors
@@ -60,7 +60,7 @@ defmodule PrismaticAiAlignmentCore.Traits.Configurable do
       ...>
         def validate_config(%__MODULE__{}, config) do
           errors = []
-          errors = if threshold = config[:confidence_threshold] do
+          errors = if threshold = Map.get(config, :confidence_threshold) do
             if threshold < 0 or threshold > 1 do
               [{:confidence_threshold, "must be between 0 and 1"} | errors]
             else

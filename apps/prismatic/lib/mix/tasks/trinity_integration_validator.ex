@@ -75,7 +75,7 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
     ensure_modules_loaded()
 
     # Run validation
-    case opts[:component] do
+    case Map.get(opts, :component) do
       nil ->
         run_full_validation(opts)
 
@@ -108,12 +108,12 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
     display_validation_results(validation_results, overall_score, opts)
 
     # Generate report if requested
-    if opts[:report] do
-      generate_validation_report(validation_results, overall_score, opts[:report])
+    if Map.get(opts, :report) do
+      generate_validation_report(validation_results, overall_score, Map.get(opts, :report))
     end
 
     # Repair if requested
-    if opts[:repair] do
+    if Map.get(opts, :repair) do
       repair_integration_issues(validation_results, opts)
     end
 
@@ -929,7 +929,7 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
         "#{status_emoji} #{format_component_name(component)}: #{result.rigidity_score}/10"
       )
 
-      if opts[:verbose] do
+      if Map.get(opts, :verbose) do
         display_component_details(result)
       end
     end)
@@ -946,7 +946,7 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
       "#{status_emoji} #{format_component_name(component)}: #{result.rigidity_score}/10"
     )
 
-    if opts[:verbose] do
+    if Map.get(opts, :verbose) do
       display_component_details(result)
     end
 
@@ -1046,7 +1046,7 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
   end
 
   defp verbose_log(message, opts) do
-    if opts[:verbose] do
+    if Map.get(opts, :verbose) do
       Mix.shell().info("🔍 #{message}")
     end
   end

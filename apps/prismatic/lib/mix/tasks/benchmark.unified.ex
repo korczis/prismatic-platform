@@ -146,8 +146,8 @@ defmodule Mix.Tasks.Benchmark.Unified do
       )
 
     cond do
-      opts[:help] -> print_help()
-      opts[:list] -> list_benchmarks()
+      Map.get(opts, :help) -> print_help()
+      Map.get(opts, :list) -> list_benchmarks()
       true -> run_benchmarks(opts)
     end
   end
@@ -221,16 +221,16 @@ defmodule Mix.Tasks.Benchmark.Unified do
 
     # Filter by app if specified
     benchmarks =
-      if opts[:app] do
-        Enum.filter(benchmarks, &(&1.app == opts[:app]))
+      if Map.get(opts, :app) do
+        Enum.filter(benchmarks, &(&1.app == Map.get(opts, :app)))
       else
         benchmarks
       end
 
     # Filter by category if specified
     benchmarks =
-      if opts[:category] do
-        Enum.filter(benchmarks, &(&1.category == opts[:category]))
+      if Map.get(opts, :category) do
+        Enum.filter(benchmarks, &(&1.category == Map.get(opts, :category)))
       else
         benchmarks
       end
@@ -263,7 +263,7 @@ defmodule Mix.Tasks.Benchmark.Unified do
 
     # Run benchmarks
     results =
-      if opts[:parallel] do
+      if Map.get(opts, :parallel) do
         run_parallel(benchmarks, opts, output_dir)
       else
         run_sequential(benchmarks, opts, output_dir)
@@ -273,7 +273,7 @@ defmodule Mix.Tasks.Benchmark.Unified do
     print_summary(results, output_dir)
 
     # Generate JSON report if requested
-    if opts[:json] do
+    if Map.get(opts, :json) do
       generate_json_report(results, output_dir)
     end
   end
@@ -364,28 +364,28 @@ defmodule Mix.Tasks.Benchmark.Unified do
     ]
 
     base =
-      if opts[:quick] do
+      if Map.get(opts, :quick) do
         [{"BENCHMARK_QUICK", "true"} | base]
       else
         base
       end
 
     base =
-      if opts[:warmup] do
-        [{"BENCHMARK_WARMUP", Integer.to_string(opts[:warmup])} | base]
+      if Map.get(opts, :warmup) do
+        [{"BENCHMARK_WARMUP", Integer.to_string(Map.get(opts, :warmup))} | base]
       else
         base
       end
 
     base =
-      if opts[:time] do
-        [{"BENCHMARK_TIME", Integer.to_string(opts[:time])} | base]
+      if Map.get(opts, :time) do
+        [{"BENCHMARK_TIME", Integer.to_string(Map.get(opts, :time))} | base]
       else
         base
       end
 
     base =
-      if opts[:memory] do
+      if Map.get(opts, :memory) do
         [{"BENCHMARK_MEMORY", "true"} | base]
       else
         base

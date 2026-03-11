@@ -130,11 +130,11 @@ defmodule Mix.Tasks.Pack do
     end
 
     cond do
-      opts[:help] ->
+      Map.get(opts, :help) ->
         Mix.shell().info(@moduledoc)
         :ok
 
-      opts[:estimate] ->
+      Map.get(opts, :estimate) ->
         # Delegate to estimate task
         Mix.Task.run("pack.estimate", args)
 
@@ -159,7 +159,7 @@ defmodule Mix.Tasks.Pack do
 
     # Add quality score if requested
     quality_data =
-      if opts[:quality] do
+      if Map.get(opts, :quality) do
         Mix.shell().info("#{@cyan}▸#{@reset} Fetching quality score...")
         fetch_quality_score()
       else
@@ -224,29 +224,29 @@ defmodule Mix.Tasks.Pack do
     env = []
 
     # Pass quality flag to script
-    env = if opts[:quality], do: [{"PACK_QUALITY", "true"} | env], else: env
+    env = if Map.get(opts, :quality), do: [{"PACK_QUALITY", "true"} | env], else: env
 
     env
   end
 
   defp build_script_args(opts) do
     []
-    |> add_flag(opts[:fast], "--fast")
-    |> add_flag(opts[:full], "--full")
-    |> add_flag(opts[:no_git], "--no-git")
-    |> add_value(opts[:depth], "--depth")
-    |> add_flag(opts[:manifest], "--manifest")
-    |> add_flag(opts[:session] == false, "--no-session")
-    |> add_flag(opts[:garden], "--garden")
-    |> add_flag(opts[:mycelial], "--mycelial")
-    |> add_flag(opts[:osint], "--osint")
-    |> add_value(opts[:focus], "--focus")
-    |> add_value(opts[:output_dir], "--output-dir")
-    |> add_flag(opts[:upload], "--upload")
-    |> add_flag(opts[:verbose], "--verbose")
-    |> add_flag(opts[:dry_run], "--dry-run")
-    |> add_flag(opts[:split], "--split")
-    |> add_value(opts[:split_size], "--split-size")
+    |> add_flag(Map.get(opts, :fast), "--fast")
+    |> add_flag(Map.get(opts, :full), "--full")
+    |> add_flag(Map.get(opts, :no_git), "--no-git")
+    |> add_value(Map.get(opts, :depth), "--depth")
+    |> add_flag(Map.get(opts, :manifest), "--manifest")
+    |> add_flag(Map.get(opts, :session) == false, "--no-session")
+    |> add_flag(Map.get(opts, :garden), "--garden")
+    |> add_flag(Map.get(opts, :mycelial), "--mycelial")
+    |> add_flag(Map.get(opts, :osint), "--osint")
+    |> add_value(Map.get(opts, :focus), "--focus")
+    |> add_value(Map.get(opts, :output_dir), "--output-dir")
+    |> add_flag(Map.get(opts, :upload), "--upload")
+    |> add_flag(Map.get(opts, :verbose), "--verbose")
+    |> add_flag(Map.get(opts, :dry_run), "--dry-run")
+    |> add_flag(Map.get(opts, :split), "--split")
+    |> add_value(Map.get(opts, :split_size), "--split-size")
     |> Enum.reverse()
   end
 
@@ -308,21 +308,21 @@ defmodule Mix.Tasks.Pack do
     mode_color = mode_color(opts)
     Mix.shell().info("  Mode:     #{mode_color}#{mode}#{@reset}")
 
-    if opts[:focus] do
+    if Map.get(opts, :focus) do
       Mix.shell().info("  Focus:    #{@cyan}#{opts[:focus]}#{@reset}")
     end
 
-    if opts[:output_dir] do
+    if Map.get(opts, :output_dir) do
       Mix.shell().info("  Output:   #{opts[:output_dir]}")
     end
 
     # Show enabled options
     enabled = []
-    enabled = if opts[:manifest], do: ["manifest" | enabled], else: enabled
-    enabled = if opts[:garden], do: ["garden" | enabled], else: enabled
-    enabled = if opts[:mycelial], do: ["mycelial" | enabled], else: enabled
-    enabled = if opts[:osint], do: ["osint" | enabled], else: enabled
-    enabled = if opts[:split], do: ["split" | enabled], else: enabled
+    enabled = if Map.get(opts, :manifest), do: ["manifest" | enabled], else: enabled
+    enabled = if Map.get(opts, :garden), do: ["garden" | enabled], else: enabled
+    enabled = if Map.get(opts, :mycelial), do: ["mycelial" | enabled], else: enabled
+    enabled = if Map.get(opts, :osint), do: ["osint" | enabled], else: enabled
+    enabled = if Map.get(opts, :split), do: ["split" | enabled], else: enabled
 
     if enabled != [] do
       Mix.shell().info("  Options:  #{@faint}#{Enum.join(enabled, ", ")}#{@reset}")
@@ -339,8 +339,8 @@ defmodule Mix.Tasks.Pack do
 
   defp determine_mode(opts) do
     cond do
-      opts[:fast] -> "fast (~50MB)"
-      opts[:full] -> "full (~400MB)"
+      Map.get(opts, :fast) -> "fast (~50MB)"
+      Map.get(opts, :full) -> "full (~400MB)"
       opts[:focus] -> "focused (#{opts[:focus]})"
       true -> "standard (~250MB)"
     end
@@ -348,9 +348,9 @@ defmodule Mix.Tasks.Pack do
 
   defp mode_color(opts) do
     cond do
-      opts[:fast] -> @green
-      opts[:full] -> @yellow
-      opts[:focus] -> @cyan
+      Map.get(opts, :fast) -> @green
+      Map.get(opts, :full) -> @yellow
+      Map.get(opts, :focus) -> @cyan
       true -> ""
     end
   end
@@ -367,12 +367,12 @@ defmodule Mix.Tasks.Pack do
 
   defp handle_result({_output, 0}, opts, quality_data, start_time) do
     # Post-process: add quality data to manifest if requested
-    if opts[:quality] && opts[:manifest] && quality_data do
+    if Map.get(opts, :quality) && Map.get(opts, :manifest) && quality_data do
       enhance_manifest_with_quality(opts, quality_data)
     end
 
     # Show created archive
-    unless opts[:dry_run] do
+    unless Map.get(opts, :dry_run) do
       show_created_archive(opts)
     end
 

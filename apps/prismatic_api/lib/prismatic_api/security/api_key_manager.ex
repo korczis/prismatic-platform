@@ -279,7 +279,7 @@ defmodule PrismaticApi.Security.ApiKeyManager do
 
   defp do_generate_key(params) do
     # Generate cryptographically secure API key
-    key_prefix = get_key_prefix(params[:tier] || :free)
+    key_prefix = get_key_prefix(Map.get(params, :tier, :free))
     random_part = :crypto.strong_rand_bytes(32) |> Base.url_encode64(padding: false)
     api_key = "#{key_prefix}_#{random_part}"
 
@@ -288,12 +288,12 @@ defmodule PrismaticApi.Security.ApiKeyManager do
       ApiKey.changeset(%ApiKey{}, %{
         id: Ecto.UUID.generate(),
         key_hash: hash_key(api_key),
-        user_id: params[:user_id],
+        user_id: Map.get(params, :user_id),
         scopes: params[:scopes] || [:read],
-        tier: Atom.to_string(params[:tier] || :free),
-        expires_at: params[:expires_at],
-        domain_restrictions: params[:domain_restrictions],
-        description: params[:description],
+        tier: Atom.to_string(Map.get(params, :tier, :free)),
+        expires_at: Map.get(params, :expires_at),
+        domain_restrictions: Map.get(params, :domain_restrictions),
+        description: Map.get(params, :description),
         rate_limits: params[:rate_limits] || default_rate_limits(params[:tier] || :free),
         created_at: DateTime.utc_now(),
         last_used_at: nil,
@@ -380,7 +380,7 @@ defmodule PrismaticApi.Security.ApiKeyManager do
       )
 
     query =
-      if opts[:include_revoked] do
+      if Map.get(opts, :include_revoked) do
         # Remove revoked filter
         from(k in query, where: true)
       else
@@ -430,8 +430,8 @@ defmodule PrismaticApi.Security.ApiKeyManager do
           [:prismatic_api, :api_key, :usage],
           %{
             count: 1,
-            response_time: usage_data[:response_time] || 0,
-            status_code: usage_data[:status_code] || 200
+            response_time: Map.get(usage_data, :response_time, 0),
+            status_code: Map.get(usage_data, :status_code, 200)
           },
           %{
             user_id: record.user_id,

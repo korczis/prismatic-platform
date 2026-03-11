@@ -352,17 +352,17 @@ defmodule Sparkline.Core.ResponseFormatter do
 
     # Check required string fields
     errors =
-      if item[:content] == "",
+      if Map.get(item, :content) == "",
         do: ["Empty string in content field" | errors],
         else: errors
 
     errors =
-      if item[:category] == "",
+      if Map.get(item, :category) == "",
         do: ["Empty string in category field" | errors],
         else: errors
 
     errors =
-      if item[:type] == "",
+      if Map.get(item, :type) == "",
         do: ["Empty string in type field" | errors],
         else: errors
 

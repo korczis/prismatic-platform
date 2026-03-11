@@ -134,7 +134,7 @@ defmodule Mix.Tasks.Quality.Enhanced do
       status = if gate_result.passed, do: "✅", else: "❌"
       Mix.shell().info("#{status} #{gate.name}: #{result.score}% (#{duration}ms)")
 
-      if opts[:verbose] and Map.has_key?(result, :details) do
+      if Map.get(opts, :verbose) and Map.has_key?(result, :details) do
         Enum.each(result.details, fn detail ->
           Mix.shell().info("   #{detail}")
         end)
@@ -424,7 +424,7 @@ defmodule Mix.Tasks.Quality.Enhanced do
       end)
     end
 
-    if opts[:verbose] do
+    if Map.get(opts, :verbose) do
       Mix.shell().info("\n📋 Detailed Results:")
 
       Enum.each(results, fn result ->
@@ -447,12 +447,12 @@ defmodule Mix.Tasks.Quality.Enhanced do
   end
 
   defp should_fail?(results, opts) do
-    if opts[:report_only] do
+    if Map.get(opts, :report_only) do
       false
     else
       critical_failures = Enum.any?(results, & &1.critical_failure)
 
-      if opts[:strict] do
+      if Map.get(opts, :strict) do
         # In strict mode, any failure causes overall failure
         not Enum.all?(results, & &1.passed)
       else

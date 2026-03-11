@@ -249,7 +249,7 @@ defmodule Prismatic.CASCADE.Fixer do
 
     # Create backup if requested
     backup_dir =
-      if opts[:backup] do
+      if Map.get(opts, :backup) do
         {:ok, dir} = backup_files(files)
         dir
       else
@@ -266,7 +266,7 @@ defmodule Prismatic.CASCADE.Fixer do
 
     # Validate compilation if requested
     validation_result =
-      if opts[:validate] do
+      if Map.get(opts, :validate) do
         validate_compilation()
       else
         :ok
@@ -292,7 +292,7 @@ defmodule Prismatic.CASCADE.Fixer do
 
     # Create backup
     backup_dir =
-      if opts[:backup] do
+      if Map.get(opts, :backup) do
         {:ok, dir} = backup_files(files)
         dir
       else
@@ -321,7 +321,7 @@ defmodule Prismatic.CASCADE.Fixer do
       end)
 
     # Validate if requested
-    if opts[:validate] do
+    if Map.get(opts, :validate) do
       case validate_compilation() do
         :ok ->
           summary = summarize_interactive_results(results, files)

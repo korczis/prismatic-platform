@@ -59,7 +59,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
     start_time = System.monotonic_time()
     
     Logging.info("Starting evolution rollback", %{
-      evolution_id: evolution[:id],
+      evolution_id: Map.get(evolution, :id),
       reason: reason,
       rollback_id: rollback_id
     })
@@ -76,7 +76,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
       
       rollback_info = %{
         rollback_id: rollback_id,
-        evolution_id: evolution[:id],
+        evolution_id: Map.get(evolution, :id),
         rollback_time: DateTime.utc_now(),
         reason: reason,
         duration_microseconds: duration,
@@ -93,7 +93,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
       emit_rollback_telemetry(:complete, evolution, rollback_info, duration)
       
       Logging.info("Evolution rollback completed successfully", %{
-        evolution_id: evolution[:id],
+        evolution_id: Map.get(evolution, :id),
         rollback_id: rollback_id,
         duration_ms: duration / 1000
       })
@@ -106,7 +106,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
         emit_rollback_telemetry(:failed, evolution, %{reason: reason}, duration)
         
         Logging.error("Evolution rollback failed", %{
-          evolution_id: evolution[:id],
+          evolution_id: Map.get(evolution, :id),
           rollback_id: rollback_id,
           reason: reason,
           duration_ms: duration / 1000
@@ -155,12 +155,12 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
     start_time = System.monotonic_time()
     
     Logging.info("Starting checkpoint rollback", %{
-      checkpoint_id: checkpoint[:id],
+      checkpoint_id: Map.get(checkpoint, :id),
       reason: reason,
       rollback_id: rollback_id
     })
     
-    with {:ok, checkpoint_data} <- CheckpointManager.restore_checkpoint(checkpoint[:id]),
+    with {:ok, checkpoint_data} <- CheckpointManager.restore_checkpoint(Map.get(checkpoint, :id)),
          :ok <- validate_checkpoint_integrity(checkpoint_data),
          :ok <- validate_rollback_compatibility(checkpoint_data, reason),
          {:ok, current_state} <- capture_current_system_state(),
@@ -174,11 +174,11 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
       
       rollback_info = %{
         rollback_id: rollback_id,
-        checkpoint_id: checkpoint[:id],
+        checkpoint_id: Map.get(checkpoint, :id),
         rollback_time: DateTime.utc_now(),
         reason: reason,
         duration_microseconds: duration,
-        checkpoint_timestamp: checkpoint_data[:timestamp],
+        checkpoint_timestamp: Map.get(checkpoint_data, :timestamp),
         pre_rollback_state: current_state,
         post_rollback_state: final_state,
         restored_processes: checkpoint_data[:processes] || [],
@@ -193,7 +193,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
       emit_checkpoint_rollback_telemetry(:complete, checkpoint, rollback_info, duration)
       
       Logging.info("Checkpoint rollback completed successfully", %{
-        checkpoint_id: checkpoint[:id],
+        checkpoint_id: Map.get(checkpoint, :id),
         rollback_id: rollback_id,
         duration_ms: duration / 1000
       })
@@ -206,7 +206,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
         emit_checkpoint_rollback_telemetry(:failed, checkpoint, %{reason: reason}, duration)
         
         Logging.error("Checkpoint rollback failed", %{
-          checkpoint_id: checkpoint[:id],
+          checkpoint_id: Map.get(checkpoint, :id),
           rollback_id: rollback_id,
           reason: reason,
           duration_ms: duration / 1000
@@ -229,7 +229,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
     try do
       state = %{
         timestamp: DateTime.utc_now(),
-        evolution_id: evolution[:id],
+        evolution_id: Map.get(evolution, :id),
         target_modules: extract_target_modules(evolution),
         running_processes: list_running_processes(evolution),
         configuration: capture_configuration_state(evolution),
@@ -252,9 +252,9 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
   end
   
   defp retrieve_pre_evolution_snapshot(evolution) do
-    case CheckpointManager.get_pre_evolution_snapshot(evolution[:id]) do
+    case CheckpointManager.get_pre_evolution_snapshot(Map.get(evolution, :id)) do
       {:ok, snapshot} -> {:ok, snapshot}
-      {:error, :not_found} -> {:error, {:snapshot_not_found, evolution[:id]}}
+      {:error, :not_found} -> {:error, {:snapshot_not_found, Map.get(evolution, :id)}}
       error -> error
     end
   end
@@ -388,13 +388,13 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
   defp restore_checkpoint_state(checkpoint_data) do
     try do
       # Restore application configuration
-      :ok = restore_application_configuration(checkpoint_data[:configuration])
+      :ok = restore_application_configuration(Map.get(checkpoint_data, :configuration))
       
       # Restore module code and state
-      :ok = restore_module_state(checkpoint_data[:state])
+      :ok = restore_module_state(Map.get(checkpoint_data, :state))
       
       # Restore process state where possible
-      :ok = restore_process_state_from_checkpoint(checkpoint_data[:processes])
+      :ok = restore_process_state_from_checkpoint(Map.get(checkpoint_data, :processes))
       
       :ok
     rescue
@@ -441,7 +441,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
   
   defp attempt_emergency_recovery(checkpoint, reason) do
     Logging.warning("Attempting emergency recovery", %{
-      checkpoint_id: checkpoint[:id],
+      checkpoint_id: Map.get(checkpoint, :id),
       reason: reason
     })
     
@@ -456,8 +456,8 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
       [:prismatic, :core, :evolution, :rollback, phase],
       %{duration: duration},
       Map.merge(metadata, %{
-        evolution_id: evolution[:id],
-        evolution_type: evolution[:type]
+        evolution_id: Map.get(evolution, :id),
+        evolution_type: Map.get(evolution, :type)
       })
     )
   end
@@ -467,7 +467,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
       [:prismatic, :core, :checkpoint, :rollback, phase],
       %{duration: duration},
       Map.merge(metadata, %{
-        checkpoint_id: checkpoint[:id]
+        checkpoint_id: Map.get(checkpoint, :id)
       })
     )
   end

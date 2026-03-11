@@ -404,7 +404,7 @@ defmodule PrismaticPerimeter.Sandbox.MonitorIntegration do
   defp verify_not_in_lockdown do
     network_status = safe_get_network_status()
 
-    if network_status[:lockdown] do
+    if Map.get(network_status, :lockdown) do
       {:error, :lockdown}
     else
       :ok

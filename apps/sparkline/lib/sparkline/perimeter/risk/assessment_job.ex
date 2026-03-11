@@ -175,7 +175,7 @@ defmodule Sparkline.Perimeter.Risk.AssessmentJob do
     }
     |> Oban.Job.new(
       queue: :risk_assessment,
-      priority: opts[:priority] || 1,
+      priority: Map.get(opts, :priority, 1),
       scheduled_at: opts[:scheduled_at] || DateTime.utc_now()
     )
     |> Oban.insert()
@@ -190,7 +190,7 @@ defmodule Sparkline.Perimeter.Risk.AssessmentJob do
     - parallel: Use parallel processing
   """
   def schedule_batch_assessment(domains, opts \\ %{}) when is_list(domains) do
-    batch_size = opts[:batch_size] || 10
+    batch_size = Map.get(opts, :batch_size, 10)
 
     domains
     |> Enum.chunk_every(batch_size)
@@ -203,7 +203,7 @@ defmodule Sparkline.Perimeter.Risk.AssessmentJob do
       }
       |> Oban.Job.new(
         queue: :risk_assessment,
-        priority: opts[:priority] || 2
+        priority: Map.get(opts, :priority, 2)
       )
     end)
     |> Oban.insert_all()

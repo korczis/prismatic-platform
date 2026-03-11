@@ -298,7 +298,7 @@ defmodule PrismaticPerimeterWeb.Dashboard.MVPDashboard do
     %{
       overall_score: risk.score,
       risk_level: risk.level,
-      trend: risk[:trend] || :stable,
+      trend: Map.get(risk, :trend, :stable),
       top_risks: extract_top_risks(risk),
       risk_distribution: calculate_risk_distribution(risk)
     }
@@ -308,9 +308,9 @@ defmodule PrismaticPerimeterWeb.Dashboard.MVPDashboard do
     %{
       grade: rating.grade,
       score: rating.score,
-      industry_percentile: rating[:industry_percentile] || 50,
-      category_scores: rating[:category_scores] || %{},
-      benchmark_comparison: rating[:benchmark_comparison] || %{}
+      industry_percentile: Map.get(rating, :industry_percentile, 50),
+      category_scores: Map.get(rating, :category_scores, %{}),
+      benchmark_comparison: Map.get(rating, :benchmark_comparison, %{})
     }
   end
 
@@ -326,8 +326,8 @@ defmodule PrismaticPerimeterWeb.Dashboard.MVPDashboard do
 
   defp format_compliance(compliance) do
     %{
-      nis2: format_compliance_status(compliance[:nis2]),
-      zkb_264_2025: format_compliance_status(compliance[:zkb_264_2025]),
+      nis2: format_compliance_status(Map.get(compliance, :nis2)),
+      zkb_264_2025: format_compliance_status(Map.get(compliance, :zkb_264_2025)),
       overall_compliance: calculate_overall_compliance(compliance),
       critical_gaps: extract_critical_gaps(compliance)
     }
@@ -336,15 +336,15 @@ defmodule PrismaticPerimeterWeb.Dashboard.MVPDashboard do
   defp format_compliance_status(nil), do: %{compliant: false, score: 0.0, gaps: 0}
   defp format_compliance_status(status) do
     %{
-      compliant: status[:compliant] || false,
-      score: status[:score] || 0.0,
+      compliant: Map.get(status, :compliant, false),
+      score: Map.get(status, :score, 0.0),
       gaps: length(status[:gaps] || [])
     }
   end
 
   defp format_monitoring(monitoring) do
     %{
-      active_monitors: monitoring[:active_monitors] || 0,
+      active_monitors: Map.get(monitoring, :active_monitors, 0),
       domains_monitored: monitoring[:domains_monitored] || [],
       last_scan: monitoring[:last_scan] || DateTime.utc_now(),
       next_scan: monitoring[:next_scan] || DateTime.add(DateTime.utc_now(), 3600),

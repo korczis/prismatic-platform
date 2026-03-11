@@ -94,40 +94,37 @@ defmodule PrismaticWeb.Health do
     start_time = System.monotonic_time(:millisecond)
 
     try do
-      # Test ETS table access
+      table = :ets.new(:health_check_ephemeral, [:set, :private])
       test_key = "health_check_#{System.unique_integer()}"
       test_value = DateTime.truncate(DateTime.utc_now(), :second)
 
-      # Try to insert and retrieve from a test table
-      if :ets.insert(:health_check_test, {test_key, test_value}) do
-        case :ets.lookup(:health_check_test, test_key) do
+      :ets.insert(table, {test_key, test_value})
+
+      result =
+        case :ets.lookup(table, test_key) do
           [{^test_key, ^test_value}] ->
-            :ets.delete(:health_check_test, test_key)
+            :ets.delete(table)
             response_time = System.monotonic_time(:millisecond) - start_time
 
             %{
               component: "cache",
               status: "healthy",
               response_time_ms: response_time,
-              message: "Cache operations successful"
+              message: "ETS cache operations successful"
             }
 
           _ ->
+            :ets.delete(table)
+
             %{
               component: "cache",
               status: "unhealthy",
               response_time_ms: System.monotonic_time(:millisecond) - start_time,
-              message: "Cache read operation failed"
+              message: "Cache read returned unexpected result"
             }
         end
-      else
-        %{
-          component: "cache",
-          status: "unhealthy",
-          response_time_ms: System.monotonic_time(:millisecond) - start_time,
-          message: "Cache write operation failed"
-        }
-      end
+
+      result
     rescue
       exception ->
         %{

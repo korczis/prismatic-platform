@@ -499,7 +499,7 @@ defmodule PrismaticTrinityNexus.AgentOrchestrator do
 
   defp get_domain_agents(domain, deployed_agents) do
     deployed_agents
-    |> Enum.filter(fn {_agent_id, agent} -> is_map(agent) and agent[:domain] == domain end)
+    |> Enum.filter(fn {_agent_id, agent} -> is_map(agent) and Map.get(agent, :domain) == domain end)
     |> Enum.map(fn {_agent_id, agent} -> agent end)
   end
 

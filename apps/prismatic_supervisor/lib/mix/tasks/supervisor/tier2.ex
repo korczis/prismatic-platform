@@ -80,7 +80,7 @@ defmodule Mix.Tasks.Supervisor.Tier2 do
   def run(args) do
     {opts, parsed_args, _invalid} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       print_help()
     else
       # Start the application to ensure GenServers are available

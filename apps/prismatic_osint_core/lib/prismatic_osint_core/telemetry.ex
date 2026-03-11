@@ -175,8 +175,8 @@ defmodule PrismaticOsintCore.Telemetry do
          _config
        ) do
     Logger.debug("OSINT source request started",
-      source: metadata[:source_id],
-      system_time: measurements[:system_time]
+      source: Map.get(metadata, :source_id),
+      system_time: Map.get(measurements, :system_time)
     )
   end
 
@@ -186,22 +186,22 @@ defmodule PrismaticOsintCore.Telemetry do
          metadata,
          _config
        ) do
-    duration_ms = System.convert_time_unit(measurements[:duration], :native, :millisecond)
+    duration_ms = System.convert_time_unit(Map.get(measurements, :duration), :native, :millisecond)
 
     Logger.debug("OSINT source request completed",
-      source: metadata[:source_id],
+      source: Map.get(metadata, :source_id),
       duration_ms: duration_ms,
-      result: metadata[:result]
+      result: Map.get(metadata, :result)
     )
 
     # Track metrics for dashboards
-    track_source_metric(metadata[:source_id], :request_duration, duration_ms)
-    track_source_metric(metadata[:source_id], :request_count, 1)
+    track_source_metric(Map.get(metadata, :source_id), :request_duration, duration_ms)
+    track_source_metric(Map.get(metadata, :source_id), :request_count, 1)
 
-    if metadata[:result] == :success do
-      track_source_metric(metadata[:source_id], :success_count, 1)
+    if Map.get(metadata, :result) == :success do
+      track_source_metric(Map.get(metadata, :source_id), :success_count, 1)
     else
-      track_source_metric(metadata[:source_id], :failure_count, 1)
+      track_source_metric(Map.get(metadata, :source_id), :failure_count, 1)
     end
   end
 
@@ -211,16 +211,16 @@ defmodule PrismaticOsintCore.Telemetry do
          metadata,
          _config
        ) do
-    duration_ms = System.convert_time_unit(measurements[:duration], :native, :millisecond)
+    duration_ms = System.convert_time_unit(Map.get(measurements, :duration), :native, :millisecond)
 
     Logger.error("OSINT source request failed",
-      source: metadata[:source_id],
+      source: Map.get(metadata, :source_id),
       duration_ms: duration_ms,
-      kind: metadata[:kind],
-      reason: metadata[:reason]
+      kind: Map.get(metadata, :kind),
+      reason: Map.get(metadata, :reason)
     )
 
-    track_source_metric(metadata[:source_id], :exception_count, 1)
+    track_source_metric(Map.get(metadata, :source_id), :exception_count, 1)
   end
 
   defp handle_orchestrator_event(
@@ -230,9 +230,9 @@ defmodule PrismaticOsintCore.Telemetry do
          _config
        ) do
     Logger.info("OSINT investigation run started",
-      run_id: metadata[:run_id],
-      case_id: metadata[:case_id],
-      identifier: metadata[:identifier]
+      run_id: Map.get(metadata, :run_id),
+      case_id: Map.get(metadata, :case_id),
+      identifier: Map.get(metadata, :identifier)
     )
   end
 
@@ -242,13 +242,13 @@ defmodule PrismaticOsintCore.Telemetry do
          metadata,
          _config
        ) do
-    duration_ms = System.convert_time_unit(measurements[:duration], :native, :millisecond)
+    duration_ms = System.convert_time_unit(Map.get(measurements, :duration), :native, :millisecond)
 
     Logger.info("OSINT investigation run completed",
-      run_id: metadata[:run_id],
+      run_id: Map.get(metadata, :run_id),
       duration_ms: duration_ms,
-      status: metadata[:status],
-      artifacts_count: metadata[:artifacts_count]
+      status: Map.get(metadata, :status),
+      artifacts_count: Map.get(metadata, :artifacts_count)
     )
   end
 
@@ -259,10 +259,10 @@ defmodule PrismaticOsintCore.Telemetry do
          _config
        ) do
     Logger.debug("OSINT orchestrator phase transition",
-      run_id: metadata[:run_id],
-      from_phase: metadata[:from_phase],
-      to_phase: metadata[:to_phase],
-      progress: metadata[:progress]
+      run_id: Map.get(metadata, :run_id),
+      from_phase: Map.get(metadata, :from_phase),
+      to_phase: Map.get(metadata, :to_phase),
+      progress: Map.get(metadata, :progress)
     )
   end
 
@@ -272,13 +272,13 @@ defmodule PrismaticOsintCore.Telemetry do
          metadata,
          _config
        ) do
-    duration_ms = System.convert_time_unit(measurements[:duration], :native, :millisecond)
+    duration_ms = System.convert_time_unit(Map.get(measurements, :duration), :native, :millisecond)
 
     Logger.debug("OSINT agent execution completed",
-      run_id: metadata[:run_id],
-      agent_id: metadata[:agent_id],
+      run_id: Map.get(metadata, :run_id),
+      agent_id: Map.get(metadata, :agent_id),
       duration_ms: duration_ms,
-      result_count: metadata[:result_count]
+      result_count: Map.get(metadata, :result_count)
     )
   end
 
@@ -289,10 +289,10 @@ defmodule PrismaticOsintCore.Telemetry do
          _config
        ) do
     Logger.warning("OSINT circuit breaker state change",
-      source: metadata[:source_id],
-      from_state: metadata[:from_state],
-      to_state: metadata[:to_state],
-      failure_count: metadata[:failure_count]
+      source: Map.get(metadata, :source_id),
+      from_state: Map.get(metadata, :from_state),
+      to_state: Map.get(metadata, :to_state),
+      failure_count: Map.get(metadata, :failure_count)
     )
   end
 
@@ -303,8 +303,8 @@ defmodule PrismaticOsintCore.Telemetry do
          _config
        ) do
     Logger.warning("OSINT request rejected by circuit breaker",
-      source: metadata[:source_id],
-      circuit_state: metadata[:circuit_state]
+      source: Map.get(metadata, :source_id),
+      circuit_state: Map.get(metadata, :circuit_state)
     )
   end
 
@@ -315,9 +315,9 @@ defmodule PrismaticOsintCore.Telemetry do
          _config
        ) do
     Logger.debug("OSINT rate limiter: request allowed",
-      source: metadata[:source_id],
-      current_count: metadata[:current_count],
-      limit: metadata[:limit]
+      source: Map.get(metadata, :source_id),
+      current_count: Map.get(metadata, :current_count),
+      limit: Map.get(metadata, :limit)
     )
   end
 
@@ -328,9 +328,9 @@ defmodule PrismaticOsintCore.Telemetry do
          _config
        ) do
     Logger.warning("OSINT rate limiter: request throttled",
-      source: metadata[:source_id],
-      current_count: metadata[:current_count],
-      limit: metadata[:limit]
+      source: Map.get(metadata, :source_id),
+      current_count: Map.get(metadata, :current_count),
+      limit: Map.get(metadata, :limit)
     )
   end
 
@@ -341,8 +341,8 @@ defmodule PrismaticOsintCore.Telemetry do
          _config
        ) do
     Logger.debug("OSINT rate limiter: window reset",
-      source: metadata[:source_id],
-      previous_count: metadata[:previous_count]
+      source: Map.get(metadata, :source_id),
+      previous_count: Map.get(metadata, :previous_count)
     )
   end
 

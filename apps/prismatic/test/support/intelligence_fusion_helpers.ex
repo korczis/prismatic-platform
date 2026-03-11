@@ -308,7 +308,7 @@ defmodule Prismatic.IntelligenceFusionHelpers do
   end
 
   defp determine_identifier_type(finding) do
-    data = finding[:data] || %{}
+    data = Map.get(finding, :data, %{})
 
     cond do
       Map.has_key?(data, :email) ->

@@ -46,7 +46,7 @@ defmodule Mix.Tasks.Quality.Dashboard do
         aliases: [w: :watch, j: :json, b: :brief, i: :interval]
       )
 
-    if opts[:watch] do
+    if Map.get(opts, :watch) do
       run_watch_mode(opts)
     else
       display_dashboard(opts)
@@ -59,14 +59,14 @@ defmodule Mix.Tasks.Quality.Dashboard do
     metrics = gather_metrics()
 
     cond do
-      opts[:json] -> output_json(metrics)
-      opts[:brief] -> output_brief(metrics)
+      Map.get(opts, :json) -> output_json(metrics)
+      Map.get(opts, :brief) -> output_brief(metrics)
       true -> output_full_dashboard(metrics)
     end
   end
 
   defp run_watch_mode(opts) do
-    interval = opts[:interval] || 30
+    interval = Map.get(opts, :interval, 30)
 
     Mix.shell().info("Starting continuous monitoring (interval: #{interval}s, Ctrl+C to stop)")
 

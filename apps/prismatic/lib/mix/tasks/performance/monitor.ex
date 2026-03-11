@@ -37,7 +37,7 @@ defmodule Mix.Tasks.Performance.Monitor do
         ]
       )
 
-    if options[:help] do
+    if Map.get(options, :help) do
       show_help()
     else
       monitor_performance(options)
@@ -45,9 +45,9 @@ defmodule Mix.Tasks.Performance.Monitor do
   end
 
   defp monitor_performance(options) do
-    interval = options[:interval] || 5000
+    interval = Map.get(options, :interval, 5000)
 
-    if options[:watch] do
+    if Map.get(options, :watch) do
       watch_performance(options, interval)
     else
       show_current_metrics(options)
@@ -76,7 +76,7 @@ defmodule Mix.Tasks.Performance.Monitor do
   defp show_current_metrics(options) do
     metrics = collect_metrics()
 
-    if options[:json] do
+    if Map.get(options, :json) do
       show_json_metrics(metrics)
     else
       show_formatted_metrics(metrics, options)
@@ -98,15 +98,15 @@ defmodule Mix.Tasks.Performance.Monitor do
     memory_info = :erlang.memory()
 
     %{
-      total: memory_info[:total],
-      process: memory_info[:processes],
-      process_used: memory_info[:processes_used],
-      system: memory_info[:system],
-      atom: memory_info[:atom],
-      atom_used: memory_info[:atom_used],
-      binary: memory_info[:binary],
-      code: memory_info[:code],
-      ets: memory_info[:ets]
+      total: Map.get(memory_info, :total),
+      process: Map.get(memory_info, :processes),
+      process_used: Map.get(memory_info, :processes_used),
+      system: Map.get(memory_info, :system),
+      atom: Map.get(memory_info, :atom),
+      atom_used: Map.get(memory_info, :atom_used),
+      binary: Map.get(memory_info, :binary),
+      code: Map.get(memory_info, :code),
+      ets: Map.get(memory_info, :ets)
     }
   end
 
@@ -129,9 +129,9 @@ defmodule Mix.Tasks.Performance.Monitor do
 
           %{
             name: table,
-            size: info[:size] || 0,
-            memory: info[:memory] || 0,
-            type: info[:type]
+            size: Map.get(info, :size, 0),
+            memory: Map.get(info, :memory, 0),
+            type: Map.get(info, :type)
           }
         rescue
           _ -> nil
@@ -198,7 +198,7 @@ defmodule Mix.Tasks.Performance.Monitor do
   defp show_formatted_metrics(metrics, options) do
     show_timestamp(metrics.timestamp)
 
-    if options[:memory] do
+    if Map.get(options, :memory) do
       show_memory_details(metrics)
     else
       show_overview(metrics)

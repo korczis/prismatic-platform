@@ -277,6 +277,10 @@ defmodule PrismaticWeb.Router do
       live "/labs/:id/sessions", Labs.SessionsLive, :sessions
       live "/labs", Labs.IndexLive, :index
 
+      # NMND Compliance Dashboard (Layer 4 - Real-time Monitoring)
+      live "/nmnd", NmndDashboardLive, :index
+      live "/nmnd/:tab", NmndDashboardLive, :tab
+
       live "/catch", CatchLive, :index
       live "/contact", ContactLive, :index
 

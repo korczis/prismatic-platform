@@ -80,7 +80,7 @@ defmodule PrismaticPerimeter.Breach.Detector do
         {:error, :security_validation_failed}
 
       {:error, :rate_limit_exceeded} ->
-        Logger.warning("Breach detection rate limited", domain: domain, client: inspect(opts[:client_ip]))
+        Logger.warning("Breach detection rate limited", domain: domain, client: inspect(Map.get(opts, :client_ip)))
         {:error, :rate_limit_exceeded}
 
       error ->

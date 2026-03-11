@@ -15,7 +15,7 @@ defmodule SparklineWeb.Api.V1.DodoTestController do
 
     def test_config(conn, _params) do
       config = Application.get_env(:sparkline, :dodo, [])
-      environment = config[:environment] || :test
+      environment = Map.get(config, :environment, :test)
 
       checkout_base =
         case environment do
@@ -43,8 +43,8 @@ defmodule SparklineWeb.Api.V1.DodoTestController do
         checkout_base: checkout_base,
         sample_checkout_url: checkout_url,
         config: %{
-          api_key_present: !is_nil(config[:api_key]),
-          webhook_secret_present: !is_nil(config[:webhook_secret])
+          api_key_present: !is_nil(Map.get(config, :api_key)),
+          webhook_secret_present: !is_nil(Map.get(config, :webhook_secret))
         }
       })
     end

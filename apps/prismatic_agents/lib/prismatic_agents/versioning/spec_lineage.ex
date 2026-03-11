@@ -400,15 +400,15 @@ defmodule PrismaticAgents.Versioning.SpecLineage do
       "checksum" => nil,
       "reason" => metadata[:reason] || "Version evolution",
       "breaking_changes" => metadata[:breaking_changes] || [],
-      "bump_type" => to_string(metadata[:bump_type] || :unknown)
+      "bump_type" => to_string(Map.get(metadata, :bump_type, :unknown))
     }
 
     # Add rollback info if present
     new_entry =
-      if metadata[:rollback_from] do
+      if Map.get(metadata, :rollback_from) do
         Map.merge(new_entry, %{
-          "rollback_from" => metadata[:rollback_from],
-          "rollback_to" => metadata[:rollback_to]
+          "rollback_from" => Map.get(metadata, :rollback_from),
+          "rollback_to" => Map.get(metadata, :rollback_to)
         })
       else
         new_entry

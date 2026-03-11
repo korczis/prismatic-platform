@@ -244,7 +244,7 @@ defmodule PrismaticApi.Errors.RetryHandler do
         else
           if should_retry?(reason, opts) do
             delay = get_delay(attempt, opts)
-            invoke_on_retry(opts[:on_retry], attempt, reason)
+            invoke_on_retry(Map.get(opts, :on_retry), attempt, reason)
             emit_retry_telemetry(attempt, reason, delay)
 
             Logger.debug(

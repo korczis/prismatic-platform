@@ -307,7 +307,7 @@ defmodule Sparkline.Telemetry.VisionReporter do
   def handle_event([:sparkline, :vision, :process, :stop], measurements, _metadata, _config) do
     update_metric(:successful_requests, &(&1 + 1))
 
-    if duration = measurements[:duration] do
+    if duration = Map.get(measurements, :duration) do
       duration_ms = System.convert_time_unit(duration, :native, :millisecond)
       update_metric(:processing_times, &([duration_ms | &1] |> Enum.take(1000)))
     end
@@ -316,7 +316,7 @@ defmodule Sparkline.Telemetry.VisionReporter do
   def handle_event([:sparkline, :vision, :process, :exception], _measurements, metadata, _config) do
     update_metric(:failed_requests, &(&1 + 1))
 
-    error_type = classify_error(metadata[:kind], metadata[:reason])
+    error_type = classify_error(Map.get(metadata, :kind), Map.get(metadata, :reason))
     update_metric(:error_types, &Map.update(&1, error_type, 1, fn count -> count + 1 end))
   end
 
@@ -334,7 +334,7 @@ defmodule Sparkline.Telemetry.VisionReporter do
   end
 
   def handle_event([:vm, :memory], measurements, _metadata, _config) do
-    if total = measurements[:total] do
+    if total = Map.get(measurements, :total) do
       mb = div(total, 1_048_576)
       update_metric(:memory_usage, &([mb | &1] |> Enum.take(100)))
     end

@@ -458,12 +458,32 @@ defmodule UnsafeMapAccessTransformer do
         {line, 0}
 
       # Skip lines with bracket access inside string interpolation
-      # These require manual review due to complex nesting
       String.match?(line, ~r/#\{[^}]*\w+\[:[a-z_]+\][^}]*\}/) ->
         {line, 0}
 
       # Skip capture shorthand &1[:key], &2[:key], etc
       String.match?(line, ~r/&\d+\[:[a-z_]+\]/) ->
+        {line, 0}
+
+      # Skip lines with chained access (struct.field[:key])
+      # These would incorrectly transform to struct.Map.get(field, :key)
+      # The correct form Map.get(struct.field, :key) requires semantic understanding
+      String.match?(line, ~r/\w+\.\w+\[:[a-z_]+\]/) ->
+        {line, 0}
+
+      # Skip lines with bracket access inside map literal construction
+      String.match?(line, ~r/%\{.*\w+\[:[a-z_]+\]/) ->
+        {line, 0}
+
+      # Skip lines with || and complex defaults (lists, maps, function calls)
+      String.match?(line, ~r/\w+\[:[a-z_]+\]\s*\|\|\s*[\[\{]/) ->
+        {line, 0}
+
+      String.match?(line, ~r/\w+\[:[a-z_]+\]\s*\|\|\s*\w+\(/) ->
+        {line, 0}
+
+      # Skip capture shorthand patterns: & &1[:key], &(&1[:key])
+      String.match?(line, ~r/&\s*&?\d+\[:[a-z_]+\]/) ->
         {line, 0}
 
       true ->
@@ -485,18 +505,17 @@ defmodule UnsafeMapAccessTransformer do
   defp transform_with_default(line) do
     # Match: variable[:key] || default_value
     # Transform to: Map.get(variable, :key, default_value)
-
+    #
     # CONSERVATIVE: Only match simple scalar defaults
-    # Avoid: lists, maps, function calls, multi-char strings
     # Safe defaults: integers, floats, atoms, nil, true, false, empty map/list, simple strings
-    regex = ~r/(\w+)\[(:[a-z_]+)\]\s*\|\|\s*(:[\w_]+|nil|true|false|\d+(?:\.\d+)?|%\{\}|\[\])/
+    # Numbers with underscore separators (e.g. 10_000) are matched as \d[\d_]*
+    regex = ~r/(\w+)\[(:[a-z_]+)\]\s*\|\|\s*(nil|true|false|:[\w_]+|\d[\d_]*(?:\.\d[\d_]*)?|%\{\}|\[\])/
 
     if String.match?(line, regex) do
       transformed = Regex.replace(regex, line, fn _, var, key, default ->
         "Map.get(#{var}, #{key}, #{default})"
       end)
 
-      # Count how many replacements were made
       count = length(Regex.scan(regex, line))
       {transformed, count}
     else
@@ -512,86 +531,18 @@ defmodule UnsafeMapAccessTransformer do
     if String.contains?(line, "Map.get(") do
       {line, 0}
     else
-      # CONSERVATIVE: Skip lines with complex patterns that could break
-      # - Lines with || followed by complex defaults (lists, function calls)
-      # - Lines inside map/list literals that might be assignment targets
-      # - Lines with pipe access patterns
-      # - Lines with chained access (struct.field[:key])
-      cond do
-        # Skip lines with || and complex defaults
-        String.match?(line, ~r/\w+\[:[a-z_]+\]\s*\|\|\s*[\[\{]/) ->
-          {line, 0}
+      # Match simple bracket access, not followed by || or chained [
+      simple_regex = ~r/(\w+)\[(:[a-z_][a-z0-9_]*)\](?!\s*\|\|)(?!\s*\[)/
 
-        # Skip lines with || and function calls
-        String.match?(line, ~r/\w+\[:[a-z_]+\]\s*\|\|\s*\w+\(/) ->
-          {line, 0}
+      if String.match?(line, simple_regex) do
+        transformed = Regex.replace(simple_regex, line, fn _full_match, var, key ->
+          "Map.get(#{var}, #{key})"
+        end)
 
-        # Skip lines with multiple bracket accesses in assignment context
-        String.match?(line, ~r/%\{.*\w+\[:[a-z_]+\]/) ->
-          {line, 0}
-
-        # CRITICAL FIX: Skip lines with chained access (struct.field[:key])
-        # This pattern would incorrectly transform:
-        #   event.payload[:capabilities] -> event.Map.get(payload, :capabilities) (WRONG)
-        # The correct transformation would be:
-        #   event.payload[:capabilities] -> Map.get(event.payload, :capabilities)
-        # But this requires semantic understanding, so we skip these for manual review
-        String.match?(line, ~r/\w+\.\w+\[:[a-z_]+\]/) ->
-          {line, 0}
-
-        # Skip capture shorthand patterns: & &1[:key], &(&1[:key])
-        String.match?(line, ~r/&\s*&?\d+\[:[a-z_]+\]/) ->
-          {line, 0}
-
-        # Skip string interpolation patterns: "#{var[:key]}"
-        String.match?(line, ~r/#\{[^}]*\w+\[:[a-z_]+\]/) ->
-          {line, 0}
-
-        true ->
-          # Match simple variable names only (standalone, not chained)
-          # The variable must be at word boundary and not preceded by a dot
-          # Pattern: word_boundary + variable + [:key] + not followed by || or [
-          #
-          # We use a two-step approach:
-          # 1. Match potential patterns
-          # 2. Verify each match is not preceded by a dot
-
-          # First, find all potential matches
-          potential_regex = ~r/\b(\w+)\[(:[a-z_][a-z0-9_]*)\](?!\s*\|\|)(?!\s*\[)/
-
-          if String.match?(line, potential_regex) do
-            # Transform each match, but verify it's not chained
-            transformed = Regex.replace(potential_regex, line, fn full_match, var, key ->
-              # Check if this specific match is preceded by a dot
-              # Find the position of this match in the line
-              case :binary.match(line, full_match) do
-                {pos, _len} when pos > 0 ->
-                  # Check the character before this match
-                  char_before = String.at(line, pos - 1)
-                  if char_before == "." do
-                    # Chained access - keep original
-                    full_match
-                  else
-                    # Safe to transform
-                    "Map.get(#{var}, #{key})"
-                  end
-
-                {0, _len} ->
-                  # At start of line - safe to transform
-                  "Map.get(#{var}, #{key})"
-
-                :nomatch ->
-                  # Should not happen, keep original
-                  full_match
-              end
-            end)
-
-            # Count actual transformations (not skipped chains)
-            count = count_actual_transformations(line, transformed)
-            {transformed, count}
-          else
-            {line, 0}
-          end
+        count = count_actual_transformations(line, transformed)
+        {transformed, count}
+      else
+        {line, 0}
       end
     end
   end

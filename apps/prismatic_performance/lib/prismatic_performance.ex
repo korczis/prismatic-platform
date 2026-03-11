@@ -37,7 +37,7 @@ defmodule PrismaticPerformance do
   """
   def memory_pressure? do
     memory_info = :erlang.memory()
-    total_memory = memory_info[:total]
+    total_memory = Map.get(memory_info, :total)
 
     # Consider memory pressure if > 1GB total usage
     total_memory > 1_073_741_824
@@ -51,7 +51,7 @@ defmodule PrismaticPerformance do
   """
   def memory_pressure_level do
     memory_info = :erlang.memory()
-    total_memory = memory_info[:total]
+    total_memory = Map.get(memory_info, :total)
 
     # Base calculation on 2GB as "full" pressure
     max_memory = 2_147_483_648
@@ -115,15 +115,15 @@ defmodule PrismaticPerformance do
     memory = :erlang.memory()
 
     %{
-      total: memory[:total],
-      processes: memory[:processes],
-      processes_used: memory[:processes_used],
-      system: memory[:system],
-      atom: memory[:atom],
-      atom_used: memory[:atom_used],
-      binary: memory[:binary],
-      code: memory[:code],
-      ets: memory[:ets]
+      total: Map.get(memory, :total),
+      processes: Map.get(memory, :processes),
+      processes_used: Map.get(memory, :processes_used),
+      system: Map.get(memory, :system),
+      atom: Map.get(memory, :atom),
+      atom_used: Map.get(memory, :atom_used),
+      binary: Map.get(memory, :binary),
+      code: Map.get(memory, :code),
+      ets: Map.get(memory, :ets)
     }
   end
 
@@ -146,7 +146,7 @@ defmodule PrismaticPerformance do
     table_memories = Enum.map(tables, fn table ->
       try do
         info = :ets.info(table)
-        info[:memory] || 0
+        Map.get(info, :memory, 0)
       rescue
         _ -> 0
       end
@@ -294,7 +294,7 @@ defmodule PrismaticPerformance do
     try do
       info = :ets.info(table)
       # Only clean if it's a large table and we own it
-      if info[:size] > 1000 and info[:owner] == self() do
+      if Map.get(info, :size) > 1000 and Map.get(info, :owner) == self() do
         :ets.delete_all_objects(table)
       end
     rescue

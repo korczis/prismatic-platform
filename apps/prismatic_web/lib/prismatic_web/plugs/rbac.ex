@@ -10,12 +10,12 @@ defmodule PrismaticWeb.Plugs.RBAC do
   def init(opts), do: opts
 
   # Compile-time environment check - cannot be spoofed at runtime
-  @env Mix.env()
+  @dev_or_test Mix.env() in [:dev, :test]
 
   @spec call(term(), term()) :: term()
   def call(conn, opts) do
     # Bypass RBAC in test/dev environment when MCP auth is disabled
-    if @env in [:test, :dev] and Application.get_env(:prismatic, :mcp)[:require_auth] == false do
+    if @dev_or_test and Application.get_env(:prismatic, :mcp)[:require_auth] == false do
       conn
     else
       enforce_rbac(conn, opts)

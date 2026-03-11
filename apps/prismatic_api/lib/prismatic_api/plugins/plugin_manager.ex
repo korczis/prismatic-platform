@@ -264,13 +264,13 @@ defmodule PrismaticApi.Plugins.PluginManager do
          {:ok, metadata} <- get_module_metadata(module),
          :ok <- check_dependencies(metadata.dependencies),
          plugin_id <- generate_plugin_id(module),
-         {:ok, plugin_state} <- initialize_plugin(module, opts[:config] || %{}) do
+         {:ok, plugin_state} <- initialize_plugin(module, Map.get(opts, :config, %{})) do
       info = %{
         id: plugin_id,
         module: module,
         version: metadata.version,
-        status: if(opts[:auto_start] != false, do: :active, else: :loaded),
-        config: opts[:config] || %{},
+        status: if(Map.get(opts, :auto_start) != false, do: :active, else: :loaded),
+        config: Map.get(opts, :config, %{}),
         state: plugin_state,
         hooks: metadata.hooks,
         dependencies: metadata.dependencies,
@@ -279,7 +279,7 @@ defmodule PrismaticApi.Plugins.PluginManager do
       }
 
       :ets.insert(@plugins_table, {plugin_id, info})
-      register_hooks(plugin_id, metadata.hooks, opts[:priority] || 100)
+      register_hooks(plugin_id, metadata.hooks, Map.get(opts, :priority, 100))
 
       Logger.info("Plugin loaded: #{plugin_id} (#{module})")
       {:ok, plugin_id}

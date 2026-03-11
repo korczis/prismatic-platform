@@ -123,20 +123,20 @@ defmodule Mix.Tasks.Cascade.Apply do
     Mix.shell().info("===================================\n")
 
     cond do
-      opts[:nuclear] ->
+      Map.get(opts, :nuclear) ->
         run_nuclear_cache_invalidation()
 
-      opts[:full_cycle] ->
+      Map.get(opts, :full_cycle) ->
         run_full_cascade_cycle(opts)
 
-      opts[:analyze] ->
+      Map.get(opts, :analyze) ->
         run_analysis(opts)
 
-      opts[:all] ->
+      Map.get(opts, :all) ->
         run_all_patterns(opts)
 
-      opts[:pattern] ->
-        run_single_pattern(opts[:pattern], opts)
+      Map.get(opts, :pattern) ->
+        run_single_pattern(Map.get(opts, :pattern), opts)
 
       true ->
         # Default to analysis
@@ -324,7 +324,7 @@ defmodule Mix.Tasks.Cascade.Apply do
     else
       Mix.shell().info("Found #{Enum.count(violations)} violations")
 
-      if opts[:dry_run] do
+      if Map.get(opts, :dry_run) do
         Mix.shell().info("\n[DRY RUN] Would fix:")
 
         Enum.each(violations, fn v ->
@@ -340,7 +340,7 @@ defmodule Mix.Tasks.Cascade.Apply do
     Mix.shell().info("Applying all CASCADE patterns...\n")
 
     patterns =
-      if opts[:safe] do
+      if Map.get(opts, :safe) do
         @cascade_patterns
         |> Enum.filter(fn {_, config} -> config.safe end)
         |> Enum.into(%{})
@@ -358,7 +358,7 @@ defmodule Mix.Tasks.Cascade.Apply do
         if Enum.empty?(violations) do
           {pattern_id, 0}
         else
-          if opts[:dry_run] do
+          if Map.get(opts, :dry_run) do
             violation_count = Enum.count(violations)
             Mix.shell().info("[DRY RUN] #{pattern_id}: Would fix #{violation_count} violations")
 
@@ -383,7 +383,7 @@ defmodule Mix.Tasks.Cascade.Apply do
 
     Mix.shell().info("Total QDP eliminated: #{total_fixed}")
 
-    unless opts[:dry_run] do
+    unless Map.get(opts, :dry_run) do
       Mix.shell().info("\nRunning verification...")
       verify_quality()
     end
@@ -397,7 +397,7 @@ defmodule Mix.Tasks.Cascade.Apply do
       |> Enum.reduce(0, fn violation, acc ->
         case apply(Kernel, fix_fn, [violation, opts]) do
           :ok ->
-            if opts[:verbose] do
+            if Map.get(opts, :verbose) do
               Mix.shell().info("Fixed: #{violation.file}:#{violation.line}")
             end
 
@@ -571,7 +571,7 @@ defmodule Mix.Tasks.Cascade.Apply do
 
   defp get_target_files(opts) do
     base_pattern =
-      if opts[:app] do
+      if Map.get(opts, :app) do
         "apps/#{opts[:app]}/lib/**/*.ex"
       else
         "apps/*/lib/**/*.ex"

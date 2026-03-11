@@ -1033,7 +1033,7 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
           timestamp: DateTime.utc_now(),
           operation: "media_recommendation",
           platform: platform,
-          media_required: recommendations[:required] || false
+          media_required: Map.get(recommendations, :required, false)
         }
       else
         nil

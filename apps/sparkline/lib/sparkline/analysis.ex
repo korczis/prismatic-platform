@@ -13,7 +13,7 @@ defmodule Sparkline.Analysis do
   Enforces maximum 10 active analyses per workspace.
   """
   def create_analysis(attrs \\ %{}) do
-    workspace_id = attrs["workspace_id"] || attrs[:workspace_id]
+    workspace_id = attrs["workspace_id"] || Map.get(attrs, :workspace_id)
 
     # Normalize result_data if present to ensure JSON safety
     normalized_attrs =

@@ -116,7 +116,7 @@ defmodule PrismaticManipulation.Variants.Gray do
         authorized_at: DateTime.utc_now(),
         expires_at: DateTime.add(DateTime.utc_now(), 3600, :second),
         constraints: constraints_for(operation),
-        authorization: context[:authorization],
+        authorization: Map.get(context, :authorization),
         audit_id: generate_audit_id()
       }}
     end
@@ -138,10 +138,10 @@ defmodule PrismaticManipulation.Variants.Gray do
     # Add research metadata and audit trail
     processed = %{
       result
-      | metadata: Map.merge(result[:metadata] || %{}, %{
+      | metadata: Map.merge(Map.get(result, :metadata, %{}), %{
           variant: :gray,
           research_context: context[:authorization][:institution],
-          audit_id: context[:audit_id],
+          audit_id: Map.get(context, :audit_id),
           processed_at: DateTime.utc_now()
         })
     }
@@ -300,7 +300,7 @@ defmodule PrismaticManipulation.Variants.Gray do
   end
 
   defp validate_authorization(context) do
-    auth = context[:authorization]
+    auth = Map.get(context, :authorization)
 
     cond do
       is_nil(auth) ->
@@ -309,8 +309,8 @@ defmodule PrismaticManipulation.Variants.Gray do
       not has_required_fields?(auth) ->
         {:error, {:missing_authorization_fields, missing_fields(auth)}}
 
-      not valid_authorization_type?(auth[:type]) ->
-        {:error, {:invalid_authorization_type, auth[:type]}}
+      not valid_authorization_type?(Map.get(auth, :type)) ->
+        {:error, {:invalid_authorization_type, Map.get(auth, :type)}}
 
       expired?(auth) ->
         {:error, :authorization_expired}
@@ -333,7 +333,7 @@ defmodule PrismaticManipulation.Variants.Gray do
   end
 
   defp expired?(auth) do
-    case auth[:expires_at] do
+    case Map.get(auth, :expires_at) do
       nil -> false
       expiry -> DateTime.compare(DateTime.utc_now(), expiry) == :gt
     end
@@ -348,7 +348,7 @@ defmodule PrismaticManipulation.Variants.Gray do
     sensitive_ops = [:simulate_controlled, :model_technique]
 
     if operation in sensitive_ops do
-      if context[:sandbox_verified] == true do
+      if Map.get(context, :sandbox_verified) == true do
         :ok
       else
         {:error, :sandbox_required}
@@ -689,7 +689,7 @@ defmodule PrismaticManipulation.Variants.Gray do
   # ============================================================================
 
   defp verify_sandbox_active(opts) do
-    if opts[:sandbox_verified] == true do
+    if Map.get(opts, :sandbox_verified) == true do
       :ok
     else
       {:error, :sandbox_not_active}
@@ -712,16 +712,16 @@ defmodule PrismaticManipulation.Variants.Gray do
 
   defp extract_simulation_params(scenario, opts) do
     %{
-      scenario_type: scenario[:type],
-      techniques: scenario[:expected_techniques],
-      isolation_level: opts[:isolation_level] || :full
+      scenario_type: Map.get(scenario, :type),
+      techniques: Map.get(scenario, :expected_techniques),
+      isolation_level: Map.get(opts, :isolation_level, :full)
     }
   end
 
   defp simulate_detection(scenario) do
     # Simulate what detection would find
     %{
-      expected_techniques: scenario[:expected_techniques],
+      expected_techniques: Map.get(scenario, :expected_techniques),
       predicted_confidence: 0.8,
       simulation_note: "Simulated detection in sandbox environment"
     }
@@ -730,7 +730,7 @@ defmodule PrismaticManipulation.Variants.Gray do
   defp simulate_countermeasures(scenario) do
     # Simulate countermeasure effectiveness
     %{
-      techniques: scenario[:expected_techniques],
+      techniques: Map.get(scenario, :expected_techniques),
       countermeasures_tested: Core.Countermeasures.all() |> Enum.take(3) |> Enum.map(& &1.name),
       predicted_effectiveness: :medium
     }
@@ -738,7 +738,7 @@ defmodule PrismaticManipulation.Variants.Gray do
 
   defp generate_simulation_insights(scenario) do
     %{
-      scenario_type: scenario[:type],
+      scenario_type: Map.get(scenario, :type),
       insights: [
         "Simulation completed in isolated environment",
         "No real-world systems or users affected",
@@ -849,7 +849,7 @@ defmodule PrismaticManipulation.Variants.Gray do
       metadata: %{
         created_at: DateTime.utc_now(),
         format_version: "1.0.0",
-        authorization: opts[:authorization]
+        authorization: Map.get(opts, :authorization)
       },
       documentation: %{
         fields: Map.keys(data),

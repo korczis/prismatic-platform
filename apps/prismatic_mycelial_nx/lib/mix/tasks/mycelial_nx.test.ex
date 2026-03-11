@@ -79,17 +79,17 @@ defmodule Mix.Tasks.MycelialNx.Test do
     end
 
     cond do
-      opts[:stats] ->
+      Map.get(opts, :stats) ->
         run_stats()
 
-      opts[:coverage] ->
+      Map.get(opts, :coverage) ->
         run_coverage(opts)
 
-      opts[:ci] ->
+      Map.get(opts, :ci) ->
         run_ci(opts)
 
-      opts[:suite] ->
-        run_suite(opts[:suite], opts)
+      Map.get(opts, :suite) ->
+        run_suite(Map.get(opts, :suite), opts)
 
       true ->
         run_all(opts)
@@ -246,8 +246,8 @@ defmodule Mix.Tasks.MycelialNx.Test do
 
   defp build_test_args(opts) do
     []
-    |> maybe_add_arg("--seed", opts[:seed])
-    |> maybe_add_arg("--max-failures", opts[:max_failures])
+    |> maybe_add_arg("--seed", Map.get(opts, :seed))
+    |> maybe_add_arg("--max-failures", Map.get(opts, :max_failures))
   end
 
   defp maybe_add_arg(args, _flag, nil), do: args

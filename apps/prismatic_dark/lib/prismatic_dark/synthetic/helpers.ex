@@ -183,13 +183,13 @@ defmodule PrismaticDark.Synthetic.Helpers do
   # Helper to safely extract name from different person structures
   defp get_person_name(person) do
     cond do
-      is_map(person) and is_map(person[:identity]) and person[:identity][:full_name] ->
+      is_map(person) and is_map(Map.get(person, :identity)) and person[:identity][:full_name] ->
         person[:identity][:full_name]
 
-      is_map(person) and person[:name] ->
-        person[:name]
+      is_map(person) and Map.get(person, :name) ->
+        Map.get(person, :name)
 
-      is_map(person) and is_map(person[:identity]) and person[:identity][:first_name] ->
+      is_map(person) and is_map(Map.get(person, :identity)) and person[:identity][:first_name] ->
         "#{person[:identity][:first_name]} #{person[:identity][:last_name] || ""}"
 
       true ->

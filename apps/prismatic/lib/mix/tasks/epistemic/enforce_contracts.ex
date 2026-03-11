@@ -97,7 +97,7 @@ defmodule Mix.Tasks.Epistemic.EnforceContracts do
       )
 
     cond do
-      options[:help] ->
+      Map.get(options, :help) ->
         print_help()
 
       not Enum.empty?(invalid) ->
@@ -126,8 +126,8 @@ defmodule Mix.Tasks.Epistemic.EnforceContracts do
   end
 
   defp parse_options(options) do
-    with {:ok, level} <- parse_enforcement_level(options[:level]),
-         {:ok, format} <- parse_output_format(options[:format]),
+    with {:ok, level} <- parse_enforcement_level(Map.get(options, :level)),
+         {:ok, format} <- parse_output_format(Map.get(options, :format)),
          {:ok, scope} <- parse_scope(options) do
       config = %{
         scope: scope,
@@ -135,7 +135,7 @@ defmodule Mix.Tasks.Epistemic.EnforceContracts do
         format: format,
         max_concurrency: options[:max_concurrency] || @default_max_concurrency,
         timeout: options[:timeout] || @default_timeout,
-        output_file: options[:output_file]
+        output_file: Map.get(options, :output_file)
       }
 
       {:ok, config}
@@ -178,13 +178,13 @@ defmodule Mix.Tasks.Epistemic.EnforceContracts do
 
   defp parse_scope(options) do
     cond do
-      options[:all] and options[:recent] ->
+      Map.get(options, :all) and Map.get(options, :recent) ->
         {:error, "Cannot specify both --all and --recent"}
 
-      options[:all] ->
+      Map.get(options, :all) ->
         {:ok, :all}
 
-      options[:recent] ->
+      Map.get(options, :recent) ->
         {:ok, :recent}
 
       true ->
@@ -483,8 +483,8 @@ defmodule Mix.Tasks.Epistemic.EnforceContracts do
 
   defp output_junit_format(results, config, analysis) do
     total = analysis[:total] || length(results)
-    failures = analysis[:failed] || 0
-    duration_seconds = (analysis[:duration_ms] || 0) / 1000
+    failures = Map.get(analysis, :failed, 0)
+    duration_seconds = (Map.get(analysis, :duration_ms, 0)) / 1000
 
     junit_xml = """
     <?xml version="1.0" encoding="UTF-8"?>

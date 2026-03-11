@@ -584,7 +584,7 @@ defmodule PrismaticTelemetry.AutoResponse do
   defp run_safety_check(:memory_check, _alert, _config) do
     # Check available memory
     memory_info = :erlang.memory()
-    total_memory = memory_info[:total]
+    total_memory = Map.get(memory_info, :total)
     system_memory = apply(:memsup, :get_system_memory_data, [])[:available_memory] || 0
 
     if system_memory > 0 do

@@ -250,8 +250,8 @@ defmodule PrismaticWeb.Api.V1.CreditController do
       json(conn, %{
         status: "success",
         message: "Purchase of #{id} package completed successfully.",
-        credits_added: result[:credits_added] || 0,
-        transaction_id: result[:transaction_id]
+        credits_added: Map.get(result, :credits_added, 0),
+        transaction_id: Map.get(result, :transaction_id)
       })
     else
       {:package, nil} ->

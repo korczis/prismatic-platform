@@ -180,6 +180,9 @@ defmodule Prismatic.Supervisors.ApplicationSupervisor do
       Prismatic.Search.EventHandler,
       Prismatic.Analytics.TelemetryAggregator,
 
+      # NMND Monitoring (Layer 4 - Real-time Monitoring)
+      {Prismatic.Telemetry.NmndMonitor, [enabled: env != :test]},
+
       # Prompt Engine
       Prismatic.PromptEngine.Registry,
       Prismatic.PromptEngine.ResultStore,

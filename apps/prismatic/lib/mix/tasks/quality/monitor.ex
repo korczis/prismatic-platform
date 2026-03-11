@@ -85,19 +85,19 @@ defmodule Mix.Tasks.Quality.Monitor do
       )
 
     cond do
-      opts[:dashboard] ->
+      Map.get(opts, :dashboard) ->
         launch_dashboard()
 
-      opts[:status] ->
+      Map.get(opts, :status) ->
         show_status()
 
-      opts[:history] ->
+      Map.get(opts, :history) ->
         show_history()
 
-      opts[:alerts] ->
+      Map.get(opts, :alerts) ->
         show_alerts()
 
-      opts[:daemon] || opts[:continuous] ->
+      opts[:daemon] || Map.get(opts, :continuous) ->
         start_monitoring_daemon()
 
       true ->
@@ -355,7 +355,7 @@ defmodule Mix.Tasks.Quality.Monitor do
   defp send_alert_notification(alert, config) do
     # Implementation depends on notification system
     # Could send to Slack, email, PagerDuty, etc.
-    if config[:notification_webhook] do
+    if Map.get(config, :notification_webhook) do
       # Send webhook notification
       send_webhook_notification(alert, config.notification_webhook)
     end
@@ -599,15 +599,15 @@ defmodule Mix.Tasks.Quality.Monitor do
     Mix.shell().info("🎯 Quality Score: #{score}/100")
     Mix.shell().info("⏱️  Execution Time: #{execution_time}ms")
 
-    if metrics[:quality_level] do
+    if Map.get(metrics, :quality_level) do
       Mix.shell().info("📈 Quality Level: #{metrics.quality_level}")
     end
 
-    if metrics[:checks_passed] do
+    if Map.get(metrics, :checks_passed) do
       Mix.shell().info("✅ Checks Passed: #{metrics.checks_passed}")
     end
 
-    if metrics[:violations] && metrics.violations > 0 do
+    if Map.get(metrics, :violations) && metrics.violations > 0 do
       Mix.shell().info("⚠️  Violations: #{metrics.violations}")
     end
 

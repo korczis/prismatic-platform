@@ -432,9 +432,9 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolver do
         best_match = find_best_match(results, domain)
 
         formatted_company = %{
-          name: get_in(best_match, [:data, :company_name]) || best_match[:title],
+          name: get_in(best_match, [:data, :company_name]) || Map.get(best_match, :title),
           source: :uk_companies_house,
-          source_id: get_in(best_match, [:data, :company_number]) || best_match[:source_id],
+          source_id: get_in(best_match, [:data, :company_number]) || Map.get(best_match, :source_id),
           confidence: best_match[:confidence] || @confidence_threshold_medium,
           registration: %{
             number: get_in(best_match, [:data, :company_number]),
@@ -447,7 +447,7 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolver do
             address: get_in(best_match, [:data, :address])
           },
           jurisdiction: "england-wales",
-          public_url: best_match[:url]
+          public_url: Map.get(best_match, :url)
         }
 
         {:ok, formatted_company}
@@ -534,23 +534,23 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolver do
     with {:ok, whois_data} <- get_whois_data(domain),
          {:ok, company_hints} <- extract_company_hints(whois_data) do
       formatted_company = %{
-        name: company_hints[:registrant_organization],
+        name: Map.get(company_hints, :registrant_organization),
         source: :email_intelligence,
         source_id: domain,
         confidence: @confidence_threshold_low, # WHOIS data often incomplete
         registration: %{
           domain: domain,
-          registrar: company_hints[:registrar],
-          created: company_hints[:creation_date],
-          expires: company_hints[:expiry_date]
+          registrar: Map.get(company_hints, :registrar),
+          created: Map.get(company_hints, :creation_date),
+          expires: Map.get(company_hints, :expiry_date)
         },
         location: %{
-          country: company_hints[:registrant_country],
-          city: company_hints[:registrant_city]
+          country: Map.get(company_hints, :registrant_country),
+          city: Map.get(company_hints, :registrant_city)
         },
         contact: %{
-          email: company_hints[:registrant_email],
-          phone: company_hints[:registrant_phone]
+          email: Map.get(company_hints, :registrant_email),
+          phone: Map.get(company_hints, :registrant_phone)
         }
       }
 
@@ -662,7 +662,7 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolver do
   end
 
   defp extract_company_hints(whois_data) do
-    if whois_data[:registrant_organization] || whois_data[:registrar] do
+    if whois_data[:registrant_organization] || Map.get(whois_data, :registrar) do
       {:ok, whois_data}
     else
       {:error, :no_company_hints}

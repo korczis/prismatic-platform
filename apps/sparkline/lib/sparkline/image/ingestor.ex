@@ -120,9 +120,9 @@ defmodule Sparkline.Image.Ingestor do
             size_bytes: byte_size(image_bytes),
             duration_ms: duration_ms,
             mime: format_to_mime(format),
-            width: dimensions[:width],
-            height: dimensions[:height],
-            pixels: dimensions[:pixels]
+            width: Map.get(dimensions, :width),
+            height: Map.get(dimensions, :height),
+            pixels: Map.get(dimensions, :pixels)
           })
 
         :telemetry.execute(
@@ -426,9 +426,9 @@ defmodule Sparkline.Image.Ingestor do
     Logger.debug("Image format detection",
       format: format,
       size_bytes: byte_size(bytes),
-      width: dimensions[:width],
-      height: dimensions[:height],
-      pixels: dimensions[:pixels]
+      width: Map.get(dimensions, :width),
+      height: Map.get(dimensions, :height),
+      pixels: Map.get(dimensions, :pixels)
     )
 
     case format do

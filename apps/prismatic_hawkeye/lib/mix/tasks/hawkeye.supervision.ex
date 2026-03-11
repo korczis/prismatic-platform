@@ -39,13 +39,13 @@ defmodule Mix.Tasks.Hawkeye.Supervision do
     Mix.Task.run("app.start")
 
     cond do
-      opts[:test_crash] ->
+      Map.get(opts, :test_crash) ->
         test_crash_recovery()
 
-      opts[:monitor] ->
+      Map.get(opts, :monitor) ->
         start_monitoring()
 
-      opts[:verbose] ->
+      Map.get(opts, :verbose) ->
         show_detailed_status()
 
       true ->

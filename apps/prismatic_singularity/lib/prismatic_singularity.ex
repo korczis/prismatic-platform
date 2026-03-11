@@ -313,9 +313,9 @@ defmodule PrismaticSingularity do
               singularity_level: new_singularity_level
             },
             %{
-              domain: opts[:domain],
-              innovation_level: opts[:innovation_level],
-              target_improvement: opts[:target_improvement]
+              domain: Map.get(opts, :domain),
+              innovation_level: Map.get(opts, :innovation_level),
+              target_improvement: Map.get(opts, :target_improvement)
             }
           )
 

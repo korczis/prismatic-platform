@@ -1,3 +1,14 @@
+# =============================================================================
+# DEPRECATED: This Dockerfile is NOT used in production.
+# The canonical production build file is ./Dockerfile (root level).
+# fly.toml is configured to use Dockerfile, not this file.
+#
+# This file was written for a blue-green deployment spike using elixir:1.15-alpine
+# and targets port 4000 -- both outdated versus production (1.19.4/debian, port 8080).
+#
+# DO NOT use this file for any deployment. It is retained for reference only.
+# =============================================================================
+#
 # Multi-stage Dockerfile for Blue-Green Deployment
 # Part of INDIA SQUAD tactical execution plan
 # Optimized for production Elixir/Phoenix applications

@@ -243,11 +243,11 @@ defmodule PrismaticOsintCore.Infrastructure.CircuitBreaker do
       failure_count: 0,
       success_count: 0,
       last_failure_time: nil,
-      failure_threshold: Keyword.get(opts, :failure_threshold, config[:failure_threshold] || 5),
-      recovery_timeout: Keyword.get(opts, :recovery_timeout, config[:recovery_timeout] || 30_000),
-      success_threshold: Keyword.get(opts, :success_threshold, config[:success_threshold] || 3),
-      redis_enabled: Keyword.get(opts, :redis_enabled, config[:redis_enabled] || true),
-      ets_cache_ttl: Keyword.get(opts, :ets_cache_ttl, config[:ets_cache_ttl] || 5_000)
+      failure_threshold: Keyword.get(opts, :failure_threshold, Map.get(config, :failure_threshold, 5)),
+      recovery_timeout: Keyword.get(opts, :recovery_timeout, Map.get(config, :recovery_timeout, 30_000)),
+      success_threshold: Keyword.get(opts, :success_threshold, Map.get(config, :success_threshold, 3)),
+      redis_enabled: Keyword.get(opts, :redis_enabled, Map.get(config, :redis_enabled, true)),
+      ets_cache_ttl: Keyword.get(opts, :ets_cache_ttl, Map.get(config, :ets_cache_ttl, 5_000))
     }
 
     # Load initial state from Redis if enabled
@@ -669,10 +669,10 @@ defmodule PrismaticOsintCore.Infrastructure.CircuitBreaker do
               # Merge Redis data with local state
               %{
                 state
-                | status: String.to_existing_atom(to_string(data[:status] || :closed)),
-                  failure_count: data[:failure_count] || 0,
-                  success_count: data[:success_count] || 0,
-                  last_failure_time: parse_datetime(data[:last_failure_time])
+                | status: String.to_existing_atom(to_string(Map.get(data, :status, :closed))),
+                  failure_count: Map.get(data, :failure_count, 0),
+                  success_count: Map.get(data, :success_count, 0),
+                  last_failure_time: parse_datetime(Map.get(data, :last_failure_time))
               }
 
             {:error, :not_found} ->

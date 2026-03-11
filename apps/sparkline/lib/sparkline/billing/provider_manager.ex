@@ -216,21 +216,21 @@ defmodule Sparkline.Billing.ProviderManager do
 
     case provider_key do
       :stripe ->
-        if config[:api_key] && config[:webhook_secret] do
+        if Map.get(config, :api_key) && Map.get(config, :webhook_secret) do
           :ok
         else
           {:error, :missing_stripe_credentials}
         end
 
       :lemon_squeezy ->
-        if config[:api_key] && config[:store_id] do
+        if Map.get(config, :api_key) && Map.get(config, :store_id) do
           :ok
         else
           {:error, :missing_lemon_squeezy_credentials}
         end
 
       :dodo ->
-        if config[:api_key] do
+        if Map.get(config, :api_key) do
           :ok
         else
           {:error, :missing_dodo_credentials}
@@ -384,9 +384,9 @@ defmodule Sparkline.Billing.ProviderManager do
     config = get_provider_config(provider_key)
 
     case provider_key do
-      :stripe -> config[:api_key] != nil
-      :lemon_squeezy -> config[:api_key] != nil && config[:store_id] != nil
-      :dodo -> config[:api_key] != nil
+      :stripe -> Map.get(config, :api_key) != nil
+      :lemon_squeezy -> Map.get(config, :api_key) != nil && Map.get(config, :store_id) != nil
+      :dodo -> Map.get(config, :api_key) != nil
       _ -> false
     end
   end

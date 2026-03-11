@@ -109,7 +109,7 @@ defmodule Mix.Tasks.Test.Adapters.All do
     duration = end_time - start_time
 
     # Generate report if requested
-    if opts[:report] do
+    if Map.get(opts, :report) do
       generate_report(duration)
     end
 
@@ -141,7 +141,7 @@ defmodule Mix.Tasks.Test.Adapters.All do
 
     # Always exclude integration by default unless explicitly included
     default_excludes =
-      if "integration" in excludes or opts[:include_integration] do
+      if "integration" in excludes or Map.get(opts, :include_integration) do
         excludes
       else
         ["integration" | excludes]
@@ -153,7 +153,7 @@ defmodule Mix.Tasks.Test.Adapters.All do
   end
 
   defp maybe_add_parallel(args, opts) do
-    if opts[:parallel] do
+    if Map.get(opts, :parallel) do
       args ++ ["--max-cases", "8"]
     else
       args
@@ -161,14 +161,14 @@ defmodule Mix.Tasks.Test.Adapters.All do
   end
 
   defp maybe_add_timeout(args, opts) do
-    case opts[:timeout] do
+    case Map.get(opts, :timeout) do
       nil -> args ++ ["--timeout", "60000"]
       timeout -> args ++ ["--timeout", to_string(timeout)]
     end
   end
 
   defp maybe_add_coverage(args, opts) do
-    if opts[:coverage] do
+    if Map.get(opts, :coverage) do
       args ++ ["--cover"]
     else
       args

@@ -387,7 +387,7 @@ defmodule PrismaticApi.Enterprise.ApiKeyManager do
       not Map.has_key?(params, :owner_id) ->
         {:error, :owner_id_required}
 
-      params[:scopes] && not valid_scopes?(params.scopes) ->
+      Map.get(params, :scopes) && not valid_scopes?(params.scopes) ->
         {:error, :invalid_scopes}
 
       true ->
@@ -402,7 +402,7 @@ defmodule PrismaticApi.Enterprise.ApiKeyManager do
   defp do_generate_key(params) do
     key_id = generate_key_id()
     random_part = generate_random_part()
-    tenant_prefix = if params[:tenant_id], do: "#{params.tenant_id}_", else: ""
+    tenant_prefix = if Map.get(params, :tenant_id), do: "#{params.tenant_id}_", else: ""
 
     plaintext_key = "#{@key_prefix}#{tenant_prefix}#{random_part}"
     key_hash = hash_key(plaintext_key)
@@ -413,13 +413,13 @@ defmodule PrismaticApi.Enterprise.ApiKeyManager do
       key_prefix: String.slice(plaintext_key, 0, 12) <> "...",
       name: params.name,
       owner_id: params.owner_id,
-      tenant_id: params[:tenant_id],
+      tenant_id: Map.get(params, :tenant_id),
       scopes: params[:scopes] || [:read],
       created_at: DateTime.utc_now(),
-      expires_at: calculate_expiration(params[:expires_in]),
+      expires_at: calculate_expiration(Map.get(params, :expires_in)),
       last_used_at: nil,
       revoked_at: nil,
-      metadata: params[:metadata] || %{}
+      metadata: Map.get(params, :metadata, %{})
     }
 
     {plaintext_key, key_data}

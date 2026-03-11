@@ -94,7 +94,7 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepository do
   """
   @impl true
   def create(attrs) do
-    slug = generate_slug(attrs["name"] || attrs[:name])
+    slug = generate_slug(attrs["name"] || Map.get(attrs, :name))
     attrs = Map.put(attrs, :slug, slug)
 
     Repo.transaction(fn ->

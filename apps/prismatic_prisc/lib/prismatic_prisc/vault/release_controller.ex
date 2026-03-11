@@ -158,7 +158,7 @@ defmodule PrismaticPrisc.Vault.ReleaseController do
               attempts: 1,
               last_attempt_at: DateTime.utc_now(),
               delivered_at: if(result.status == :delivered, do: DateTime.utc_now()),
-              error: result[:error]
+              error: Map.get(result, :error)
             })
           end)
 
@@ -215,7 +215,7 @@ defmodule PrismaticPrisc.Vault.ReleaseController do
                 attempts: delivery.attempts + 1,
                 last_attempt_at: DateTime.utc_now(),
                 delivered_at: if(result.status == :delivered, do: DateTime.utc_now()),
-                error: result[:error]
+                error: Map.get(result, :error)
             }
 
             {count + 1, Map.put(deliveries, delivery.secret_id, updated_delivery)}
@@ -268,7 +268,7 @@ defmodule PrismaticPrisc.Vault.ReleaseController do
                 attempts: delivery.attempts + 1,
                 last_attempt_at: DateTime.utc_now(),
                 delivered_at: if(result.status == :delivered, do: DateTime.utc_now()),
-                error: result[:error]
+                error: Map.get(result, :error)
             }
 
             new_deliveries = Map.put(state.deliveries, secret_id, updated_delivery)

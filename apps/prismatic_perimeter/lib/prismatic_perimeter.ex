@@ -91,7 +91,7 @@ defmodule PrismaticPerimeter do
     case AttackSurface.Monitor.discover(domain, opts) do
       {:ok, surface} = result ->
         # Populate tenant registry with discovered data if tenant_id provided
-        if tenant_id = opts[:tenant_id] do
+        if tenant_id = Map.get(opts, :tenant_id) do
           populate_tenant_data(tenant_id, domain, surface)
         end
 

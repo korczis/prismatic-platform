@@ -46,7 +46,7 @@ defmodule Mix.Tasks.Benchmark do
     # Ensure application is started for some benchmarks
     Mix.Task.run("app.start", ["--no-start"])
 
-    unless opts[:json] do
+    unless Map.get(opts, :json) do
       IO.puts("")
       IO.puts("\e[1;35m⚡ PERFORMANCE BENCHMARKS\e[0m")
       IO.puts("\e[90m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\e[0m")
@@ -54,18 +54,18 @@ defmodule Mix.Tasks.Benchmark do
     end
 
     benchmarks = select_benchmarks(opts)
-    iterations = opts[:iterations] || 10_000
+    iterations = Map.get(opts, :iterations, 10_000)
 
     results =
       benchmarks
       |> Enum.map(fn {name, category, fun} ->
-        unless opts[:json] do
+        unless Map.get(opts, :json) do
           IO.write("  Running #{name}...")
         end
 
         result = run_benchmark(name, category, fun, iterations)
 
-        unless opts[:json] do
+        unless Map.get(opts, :json) do
           IO.puts(" \e[32m#{format_ops(result.ops_per_second)}\e[0m")
         end
 
@@ -79,13 +79,13 @@ defmodule Mix.Tasks.Benchmark do
       timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
     }
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       IO.puts(Jason.encode!(output, pretty: true))
     else
       output_summary(output)
     end
 
-    if opts[:save] do
+    if Map.get(opts, :save) do
       save_results(output)
     end
   end
@@ -122,12 +122,12 @@ defmodule Mix.Tasks.Benchmark do
     ]
 
     filtered =
-      case opts[:category] do
+      case Map.get(opts, :category) do
         nil -> all_benchmarks
         cat -> Enum.filter(all_benchmarks, fn {_, c, _} -> to_string(c) == cat end)
       end
 
-    if opts[:quick] do
+    if Map.get(opts, :quick) do
       # Quick benchmarks - only fast ones
       Enum.filter(filtered, fn {name, _, _} ->
         name in ~w(ets_read map_get json_encode_small md5_hash string_concat)

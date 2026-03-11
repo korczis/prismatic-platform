@@ -8,15 +8,15 @@ defmodule PrismaticWeb.RoutingContext do
 
   ## Detection Strategy (Priority Order)
 
-  1. **Page atom match**: `assigns[:current_page]` checked against a list of page atoms
+  1. **Page atom match**: `Map.get(assigns, :current_page)` checked against a list of page atoms
   2. **URI prefix match**: Current URI checked against href prefix string(s)
   3. **Conn fallback**: `conn.request_path` for initial dead renders (non-LiveView)
 
   ## URI Resolution Sources (Priority Order)
 
-  1. `assigns[:current_uri]` - Set by LiveView `handle_params` or `SocialMetaHook`
-  2. `assigns[:current_route]` - Set by `SocialMetaHook` on mount
-  3. `assigns[:conn].request_path` - Available during initial dead render
+  1. `Map.get(assigns, :current_uri)` - Set by LiveView `handle_params` or `SocialMetaHook`
+  2. `Map.get(assigns, :current_route)` - Set by `SocialMetaHook` on mount
+  3. `Map.get(assigns, :conn).request_path` - Available during initial dead render
 
   ## Usage
 
@@ -114,9 +114,9 @@ defmodule PrismaticWeb.RoutingContext do
 
   ## Resolution Priority
 
-  1. `assigns[:current_uri]` - Set by LiveView or SocialMetaHook
-  2. `assigns[:current_route]` - Set by SocialMetaHook
-  3. `assigns[:conn].request_path` - Initial dead render fallback
+  1. `Map.get(assigns, :current_uri)` - Set by LiveView or SocialMetaHook
+  2. `Map.get(assigns, :current_route)` - Set by SocialMetaHook
+  3. `Map.get(assigns, :conn).request_path` - Initial dead render fallback
 
   ## Examples
 

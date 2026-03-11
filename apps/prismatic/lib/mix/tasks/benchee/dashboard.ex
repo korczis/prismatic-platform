@@ -550,7 +550,7 @@ defmodule Mix.Tasks.Benchee.Dashboard do
         ]
       )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       print_help()
     else
       generate_dashboard(opts)
@@ -560,17 +560,17 @@ defmodule Mix.Tasks.Benchee.Dashboard do
   defp generate_dashboard(opts) do
     input_path = opts[:input] || discover_latest_results()
     output_path = opts[:output] || "performance_dashboard.html"
-    include_trends = opts[:trends] || false
-    trend_days = opts[:days] || 7
-    live_mode = opts[:live] || false
-    port = opts[:port] || 8080
+    include_trends = Map.get(opts, :trends, false)
+    trend_days = Map.get(opts, :days, 7)
+    live_mode = Map.get(opts, :live, false)
+    port = Map.get(opts, :port, 8080)
 
     print_generation_banner(input_path, output_path, live_mode)
 
     # Collect dashboard data
     dashboard_data = collect_dashboard_data(input_path, include_trends, trend_days, live_mode)
 
-    if opts[:export_api] do
+    if Map.get(opts, :export_api) do
       # Export as JSON API
       api_path = String.replace(output_path, ".html", "_data.json")
       File.write!(api_path, Jason.encode!(dashboard_data, pretty: true))

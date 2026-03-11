@@ -208,7 +208,7 @@ defmodule PrismaticWeb.Navigation.RouteValidator do
   end
 
   defp route_accessible?(route_path, opts) do
-    _timeout = opts[:timeout] || 5000
+    _timeout = Map.get(opts, :timeout, 5000)
 
     try do
       # This would need to be adapted based on your testing setup
@@ -220,7 +220,7 @@ defmodule PrismaticWeb.Navigation.RouteValidator do
   end
 
   defp measure_route_performance(_route_path, opts) do
-    threshold = opts[:performance_threshold_ms] || 250
+    threshold = Map.get(opts, :performance_threshold_ms, 250)
 
     try do
       start_time = System.monotonic_time(:millisecond)

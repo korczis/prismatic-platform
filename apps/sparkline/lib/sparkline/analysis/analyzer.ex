@@ -583,7 +583,7 @@ defmodule Sparkline.Analysis.Analyzer do
       end
 
     # Get existing confidence from text analysis
-    text_confidence = result[:confidence_score] || 0.5
+    text_confidence = Map.get(result, :confidence_score, 0.5)
 
     # Use scoring strategy weights if available
     vision_weight = Map.get(scoring_strategy, :vision_weight, 0.3)
@@ -591,7 +591,7 @@ defmodule Sparkline.Analysis.Analyzer do
 
     # For combined analysis, use weighted average based on content mode
     combined_confidence =
-      if result[:input_type] == "combined" do
+      if Map.get(result, :input_type) == "combined" do
         text_confidence * text_weight + vision_confidence * vision_weight
       else
         # Pure vision analysis

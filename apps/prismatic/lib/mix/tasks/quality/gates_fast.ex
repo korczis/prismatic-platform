@@ -60,8 +60,8 @@ defmodule Mix.Tasks.Quality.GatesFast do
 
     start_time = System.monotonic_time(:millisecond)
     timeout = opts[:timeout] || @target_time
-    count_only = opts[:count_only] || false
-    json_output = opts[:json] || false
+    count_only = Map.get(opts, :count_only, false)
+    json_output = Map.get(opts, :json, false)
 
     unless json_output or count_only do
       print_header()

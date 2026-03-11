@@ -305,7 +305,7 @@ defmodule PrismaticDisasterRecovery.Storage.Manager do
   end
 
   defp select_upload_backends(backup_id, metadata, state) do
-    priority = metadata[:priority] || :medium
+    priority = Map.get(metadata, :priority, :medium)
     replication_policy = get_in(state.storage_policies, [:replication_policy, priority])
 
     if replication_policy do
@@ -768,7 +768,7 @@ defmodule PrismaticDisasterRecovery.Storage.Manager do
 
   defp generate_remote_path(backup_id, _backend_config, metadata) do
     date_path = Date.utc_today() |> Date.to_string() |> String.replace("-", "/")
-    priority = metadata[:priority] || :medium
+    priority = Map.get(metadata, :priority, :medium)
 
     "backups/#{priority}/#{date_path}/#{backup_id}"
   end

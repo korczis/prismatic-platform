@@ -22,8 +22,8 @@ defprotocol PrismaticAiAlignmentCore.Protocols.DecisionProtocol do
         def wrap(adapter, decision, metadata) do
           envelope = %{
             decision: decision,
-            confidence: metadata[:confidence] || 0.5,
-            provenance: metadata[:provenance] || %{},
+            confidence: Map.get(metadata, :confidence, 0.5),
+            provenance: Map.get(metadata, :provenance, %{}),
             timestamp: DateTime.utc_now(),
             envelope_id: generate_id()
           }

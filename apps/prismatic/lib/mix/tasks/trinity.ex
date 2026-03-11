@@ -94,7 +94,7 @@ defmodule Mix.Tasks.Trinity.Health do
       {:git_repository, check_git_repository()}
     ]
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       result = %{
         timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
         checks: Enum.into(checks, %{}),
@@ -174,13 +174,13 @@ defmodule Mix.Tasks.Trinity.Hooks do
       )
 
     cond do
-      opts[:install] ->
+      Map.get(opts, :install) ->
         install_hooks()
 
-      opts[:uninstall] ->
+      Map.get(opts, :uninstall) ->
         uninstall_hooks()
 
-      opts[:status] || true ->
+      Map.get(opts, :status, true) ->
         show_hooks_status()
     end
   end
@@ -317,13 +317,13 @@ defmodule Mix.Tasks.Trinity.Report do
     report = generate_report()
 
     output =
-      case opts[:format] do
+      case Map.get(opts, :format) do
         "json" -> Jason.encode!(report, pretty: true)
         _ -> format_report_text(report)
       end
 
-    if opts[:output] do
-      File.write!(opts[:output], output)
+    if Map.get(opts, :output) do
+      File.write!(Map.get(opts, :output), output)
       Mix.shell().info("✅ Report saved to: #{opts[:output]}")
     else
       Mix.shell().info(output)

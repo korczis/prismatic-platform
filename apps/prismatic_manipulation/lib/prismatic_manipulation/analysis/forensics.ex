@@ -23,12 +23,12 @@ defmodule PrismaticManipulation.Analysis.Forensics do
          {:ok, evidence_items} <- gather_evidence(incident),
          {:ok, chain} <- initialize_chain_of_custody(evidence_items, authorization) do
       {:ok, %{
-        incident_id: incident[:id],
+        incident_id: Map.get(incident, :id),
         evidence_items: evidence_items,
         chain_of_custody: chain,
         collected_at: DateTime.utc_now(),
-        collected_by: authorization[:collector_id],
-        legal_basis: authorization[:legal_basis]
+        collected_by: Map.get(authorization, :collector_id),
+        legal_basis: Map.get(authorization, :legal_basis)
       }}
     end
   end
@@ -55,7 +55,7 @@ defmodule PrismaticManipulation.Analysis.Forensics do
   def analyze_attribution(incident, _evidence) do
     # Placeholder for attribution analysis
     {:ok, %{
-      incident_id: incident[:id],
+      incident_id: Map.get(incident, :id),
       confidence: 0.0,
       potential_sources: [],
       indicators: [],
@@ -71,7 +71,7 @@ defmodule PrismaticManipulation.Analysis.Forensics do
   def generate_report(incident, evidence, timeline, attribution) do
     report = %{
       id: generate_report_id(),
-      incident_id: incident[:id],
+      incident_id: Map.get(incident, :id),
       executive_summary: build_executive_summary(incident, evidence),
       evidence_summary: summarize_evidence(evidence),
       timeline: timeline,
@@ -118,7 +118,7 @@ defmodule PrismaticManipulation.Analysis.Forensics do
     chain = %{
       id: generate_chain_id(),
       items: Enum.map(evidence_items, & &1.hash),
-      custodian: authorization[:collector_id],
+      custodian: Map.get(authorization, :collector_id),
       created_at: DateTime.utc_now(),
       transfers: []
     }

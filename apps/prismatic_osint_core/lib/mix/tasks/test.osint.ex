@@ -138,7 +138,7 @@ defmodule Mix.Tasks.Test.Osint do
       {:ok, tools} when length(tools) > 100 ->
         count = length(tools)
 
-        if opts[:verbose] do
+        if Map.get(opts, :verbose) do
           Mix.shell().info("📊 Discovered #{count} tools:")
 
           # Group by category
@@ -169,8 +169,8 @@ defmodule Mix.Tasks.Test.Osint do
       "1"
     ]
 
-    test_args = if opts[:verbose], do: test_args ++ ["--trace"], else: test_args
-    test_args = if opts[:cover], do: test_args ++ ["--cover"], else: test_args
+    test_args = if Map.get(opts, :verbose), do: test_args ++ ["--trace"], else: test_args
+    test_args = if Map.get(opts, :cover), do: test_args ++ ["--cover"], else: test_args
 
     case Mix.Task.run("test", test_args) do
       :ok -> :ok
@@ -244,7 +244,7 @@ defmodule Mix.Tasks.Test.Osint do
   end
 
   defp run_integration_tests(opts) do
-    if opts[:fast] do
+    if Map.get(opts, :fast) do
       :ok
     else
       test_suites = [
@@ -329,14 +329,14 @@ defmodule Mix.Tasks.Test.Osint do
               "  #{auth_indicator}#{api_indicator} #{config.slug} - #{config.name}"
             )
 
-            if opts[:verbose] do
+            if Map.get(opts, :verbose) do
               Mix.shell().info("      Module: #{module}")
 
-              if config[:description] do
+              if Map.get(config, :description) do
                 Mix.shell().info("      Description: #{config.description}")
               end
 
-              if config[:tags] do
+              if Map.get(config, :tags) do
                 Mix.shell().info("      Tags: #{Enum.join(config.tags, ", ")}")
               end
             end

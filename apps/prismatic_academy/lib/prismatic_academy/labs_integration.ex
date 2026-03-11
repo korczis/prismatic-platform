@@ -233,7 +233,7 @@ defmodule PrismaticAcademy.LabsIntegration do
       {:ok, primary_session} ->
         # Create sessions for interconnected labs if requested
         interconnected_sessions =
-          if options[:include_interconnected_labs] do
+          if Map.get(options, :include_interconnected_labs) do
             create_interconnected_lab_sessions(user_id, interconnected_labs, options)
           else
             []
@@ -300,7 +300,7 @@ defmodule PrismaticAcademy.LabsIntegration do
   end
 
   defp setup_collaboration(user_id, topic_slug, options) do
-    if options[:enable_collaboration] do
+    if Map.get(options, :enable_collaboration) do
       collaboration = %{
         collaboration_id: "collab_#{topic_slug}_#{generate_random_id()}",
         owner_id: user_id,
@@ -324,7 +324,7 @@ defmodule PrismaticAcademy.LabsIntegration do
       whiteboard: %{enabled: true, board_id: "board_#{generate_random_id()}"}
     }
 
-    Map.merge(base_channels, options[:communication_channels] || %{})
+    Map.merge(base_channels, Map.get(options, :communication_channels, %{}))
   end
 
   defp initialize_progress_tracking(user_id, topic_slug) do
@@ -343,7 +343,7 @@ defmodule PrismaticAcademy.LabsIntegration do
   end
 
   defp process_lab_chain(session, lab_chain, options) do
-    execution_mode = options[:execution_mode] || :sequential
+    execution_mode = Map.get(options, :execution_mode, :sequential)
 
     case execution_mode do
       :sequential -> execute_sequential_chain(session, lab_chain, options)
@@ -398,16 +398,16 @@ defmodule PrismaticAcademy.LabsIntegration do
 
   defp partition_lab_steps(lab_chain) do
     Enum.split_with(lab_chain, fn step ->
-      step[:requires_previous_result] || false
+      Map.get(step, :requires_previous_result, false)
     end)
   end
 
   defp execute_lab_step(session, lab_step, previous_results) do
     lab_session =
-      if lab_step[:lab_type] == session.topic_config.lab_type do
+      if Map.get(lab_step, :lab_type) == session.topic_config.lab_type do
         session.lab_sessions.primary
       else
-        find_interconnected_session(session, lab_step[:lab_type])
+        find_interconnected_session(session, Map.get(lab_step, :lab_type))
       end
 
     execution_data = build_execution_data(lab_step, previous_results)
@@ -416,8 +416,8 @@ defmodule PrismaticAcademy.LabsIntegration do
       {:ok, result} ->
         {:ok,
          %{
-           step_name: lab_step[:name],
-           lab_type: lab_step[:lab_type],
+           step_name: Map.get(lab_step, :name),
+           lab_type: Map.get(lab_step, :lab_type),
            execution_data: execution_data,
            result: result,
            executed_at: DateTime.utc_now()
@@ -443,11 +443,11 @@ defmodule PrismaticAcademy.LabsIntegration do
   defp build_execution_data(lab_step, previous_results) do
     base_data = %{
       "execution_type" => lab_step[:execution_type] || "template_render",
-      "input_data" => lab_step[:input_data] || %{}
+      "input_data" => Map.get(lab_step, :input_data, %{})
     }
 
     # Chain results from previous steps if required
-    if lab_step[:requires_previous_result] && length(previous_results) > 0 do
+    if Map.get(lab_step, :requires_previous_result) && length(previous_results) > 0 do
       last_result = List.first(previous_results)
       chained_input = Map.merge(base_data["input_data"], last_result.result.output_data || %{})
       Map.put(base_data, "input_data", chained_input)
@@ -471,7 +471,7 @@ defmodule PrismaticAcademy.LabsIntegration do
       synchronization: %{
         last_sync: DateTime.utc_now(),
         sync_conflicts: [],
-        resolution_strategy: options[:conflict_resolution] || :last_writer_wins
+        resolution_strategy: Map.get(options, :conflict_resolution, :last_writer_wins)
       }
     }
 
@@ -482,9 +482,9 @@ defmodule PrismaticAcademy.LabsIntegration do
     base_roles = %{owner_id => :owner}
 
     collaborator_roles =
-      case options[:role_assignment] do
+      case Map.get(options, :role_assignment) do
         :equal -> Map.new(collaborator_ids, &{&1, :collaborator})
-        :specialized -> assign_specialized_roles(collaborator_ids, options[:specializations])
+        :specialized -> assign_specialized_roles(collaborator_ids, Map.get(options, :specializations))
         _ -> Map.new(collaborator_ids, &{&1, :participant})
       end
 
@@ -519,8 +519,8 @@ defmodule PrismaticAcademy.LabsIntegration do
     academy_progress = %{
       learning_objectives_completed: progress_data[:learning_objectives] || [],
       evidence_collected: progress_data[:evidence] || [],
-      competency_levels: progress_data[:competency] || %{},
-      time_spent: progress_data[:time_spent] || 0
+      competency_levels: Map.get(progress_data, :competency, %{}),
+      time_spent: Map.get(progress_data, :time_spent, 0)
     }
 
     {:ok, academy_progress}
@@ -531,8 +531,8 @@ defmodule PrismaticAcademy.LabsIntegration do
     labs_progress = %{
       executions_completed: progress_data[:executions] || [],
       lab_sessions_active: length(Map.get(session.lab_sessions, :interconnected, [])) + 1,
-      resource_utilization: progress_data[:resources] || %{},
-      performance_metrics: progress_data[:performance] || %{}
+      resource_utilization: Map.get(progress_data, :resources, %{}),
+      performance_metrics: Map.get(progress_data, :performance, %{})
     }
 
     {:ok, labs_progress}
@@ -600,14 +600,14 @@ defmodule PrismaticAcademy.LabsIntegration do
   end
 
   defp calculate_resource_efficiency(resource_utilization) do
-    memory_efficiency = 100 - (resource_utilization[:memory_percent] || 50)
-    cpu_efficiency = 100 - (resource_utilization[:cpu_percent] || 50)
+    memory_efficiency = 100 - (Map.get(resource_utilization, :memory_percent, 50))
+    cpu_efficiency = 100 - (Map.get(resource_utilization, :cpu_percent, 50))
     (memory_efficiency + cpu_efficiency) / 2
   end
 
   defp calculate_performance_score(performance_metrics) do
-    response_time_score = max(100 - (performance_metrics[:avg_response_time] || 100), 0)
-    success_rate = performance_metrics[:success_rate] || 80
+    response_time_score = max(100 - (Map.get(performance_metrics, :avg_response_time, 100)), 0)
+    success_rate = Map.get(performance_metrics, :success_rate, 80)
     (response_time_score + success_rate) / 2
   end
 
@@ -684,10 +684,10 @@ defmodule PrismaticAcademy.LabsIntegration do
   end
 
   defp generate_learning_analytics(session) do
-    progress = session[:unified_progress] || %{}
+    progress = Map.get(session, :unified_progress, %{})
 
     %{
-      completion_rate: progress[:overall_completion] || 0,
+      completion_rate: Map.get(progress, :overall_completion, 0),
       learning_objectives_progress:
         length(get_in(progress, [:academy, :learning_objectives_completed]) || []),
       evidence_quality_score:

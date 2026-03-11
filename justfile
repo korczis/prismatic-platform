@@ -1711,6 +1711,120 @@ audit:
     echo -e "{{GREEN}}✅ Security audit complete!{{NC}}"
 
 # ============================================================================
+# 🔒 Supply Chain Security (ARCHER SUPREME)
+# ============================================================================
+
+# Comprehensive supply chain security audit
+[group('security')]
+supply-chain-audit threshold="7.0":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{RED}}🔒 SUPPLY CHAIN SECURITY AUDIT{{NC}}"
+    echo "================================="
+    mix supply_chain.audit --threshold {{threshold}}
+
+# Generate Software Bill of Materials (SBOM)
+[group('security')]
+supply-chain-sbom format="cyclonedx" output="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{BLUE}}📦 GENERATING SBOM ({{format}}){{NC}}"
+    echo "============================="
+    if [ -n "{{output}}" ]; then
+        mix supply_chain.sbom --format {{format}} --output {{output}} --pretty
+    else
+        mix supply_chain.sbom --format {{format}} --pretty
+    fi
+
+# Monitor supply chain drift
+[group('security')]
+supply-chain-monitor action="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}📊 SUPPLY CHAIN DRIFT MONITORING{{NC}}"
+    echo "=================================="
+    case "{{action}}" in
+        "baseline")
+            mix supply_chain.monitor --baseline
+            ;;
+        "check")
+            mix supply_chain.monitor --check
+            ;;
+        "reset")
+            mix supply_chain.monitor --reset
+            ;;
+        "report")
+            mix supply_chain.monitor --report
+            ;;
+        *)
+            mix supply_chain.monitor
+            ;;
+    esac
+
+# Safe dependency update
+[group('security')]
+supply-chain-update package="" strategy="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{GREEN}}🔄 SAFE DEPENDENCY UPDATE{{NC}}"
+    echo "=========================="
+
+    args=""
+    if [ -n "{{package}}" ]; then
+        args="${args} {{package}}"
+    fi
+
+    case "{{strategy}}" in
+        "minor")
+            args="${args} --minor-only"
+            ;;
+        "security")
+            args="${args} --security-only"
+            ;;
+        "dry-run")
+            args="${args} --dry-run"
+            ;;
+    esac
+
+    mix supply_chain.update ${args}
+
+# Complete supply chain security workflow
+[group('security')]
+supply-chain-full:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{RED}}🏆 COMPLETE SUPPLY CHAIN SECURITY WORKFLOW{{NC}}"
+    echo "==========================================="
+    echo ""
+
+    echo -e "{{CYAN}}1/4 - Security Audit{{NC}}"
+    just supply-chain-audit
+    echo ""
+
+    echo -e "{{CYAN}}2/4 - SBOM Generation{{NC}}"
+    just supply-chain-sbom cyclonedx
+    echo ""
+
+    echo -e "{{CYAN}}3/4 - Drift Monitoring{{NC}}"
+    just supply-chain-monitor
+    echo ""
+
+    echo -e "{{CYAN}}4/4 - Generating Report{{NC}}"
+    just supply-chain-monitor report
+    echo ""
+
+    echo -e "{{GREEN}}✅ SUPPLY CHAIN SECURITY COMPLETE{{NC}}"
+
+# CI-optimized supply chain security
+[group('security')]
+supply-chain-ci:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{PURPLE}}🤖 CI SUPPLY CHAIN SECURITY{{NC}}"
+    echo "============================"
+    mix supply_chain.ci
+
+# ============================================================================
 # 📊 Intelligence & Analysis
 # ============================================================================
 

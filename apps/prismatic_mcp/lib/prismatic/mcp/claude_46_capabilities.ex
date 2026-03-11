@@ -376,9 +376,9 @@ defmodule Prismatic.MCP.Claude46Capabilities do
       session_id: session.id,
       strategy: %{
         window_size: context_config[:window_size] || session.config.context_window,
-        sliding_strategy: context_config[:sliding_strategy] || :intelligent,
-        priority_retention: context_config[:priority_retention] || :high,
-        compression_ratio: context_config[:compression_ratio] || 0.7
+        sliding_strategy: Map.get(context_config, :sliding_strategy, :intelligent),
+        priority_retention: Map.get(context_config, :priority_retention, :high),
+        compression_ratio: Map.get(context_config, :compression_ratio, 0.7)
       },
       current_usage: calculate_context_usage(session),
       optimization_plan: create_context_optimization_plan(session, context_config),

@@ -323,7 +323,7 @@ defmodule PrismaticFinancialTranscendence.InvestmentIntelligence do
 
   defp calculate_dilution_strategy(roadmap) do
     total_funding = Enum.reduce(roadmap, 0, fn stage, acc ->
-      funding_amount = parse_funding_amount(stage[:funding])
+      funding_amount = parse_funding_amount(Map.get(stage, :funding))
       acc + funding_amount
     end)
 

@@ -129,10 +129,10 @@ defmodule Mix.Tasks.Docs.Generate do
     %{
       output_path: opts[:output] || base_config[:output_path] || "docs/generated/",
       api_base_url: base_config[:api_base_url] || "http://localhost:4000/api/v1",
-      include_dev: opts[:include_dev] || false,
-      include_examples: opts[:include_examples] || false,
-      target_app: opts[:app],
-      verbose: opts[:verbose] || false,
+      include_dev: Map.get(opts, :include_dev, false),
+      include_examples: Map.get(opts, :include_examples, false),
+      target_app: Map.get(opts, :app),
+      verbose: Map.get(opts, :verbose, false),
       templates_path: base_config[:templates_path] || "priv/doc_templates/"
     }
   end
@@ -164,19 +164,19 @@ defmodule Mix.Tasks.Docs.Generate do
 
   defp get_generation_tasks(opts) do
     cond do
-      opts[:api_only] ->
+      Map.get(opts, :api_only) ->
         [:api_documentation]
 
-      opts[:user_guides_only] ->
+      Map.get(opts, :user_guides_only) ->
         [:user_guides]
 
-      opts[:troubleshooting_only] ->
+      Map.get(opts, :troubleshooting_only) ->
         [:troubleshooting]
 
-      opts[:module_docs_only] ->
+      Map.get(opts, :module_docs_only) ->
         [:module_documentation]
 
-      opts[:architecture_only] ->
+      Map.get(opts, :architecture_only) ->
         [:architecture]
 
       true ->

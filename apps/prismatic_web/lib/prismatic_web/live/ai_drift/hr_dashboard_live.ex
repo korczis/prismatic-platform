@@ -472,7 +472,7 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
                 </form>
                 
     <!-- Test Results -->
-                <div :if={assigns[:test_analysis]} class="mt-4 p-3 bg-gray-700 rounded">
+                <div :if={Map.get(assigns, :test_analysis)} class="mt-4 p-3 bg-gray-700 rounded">
                   <h5 class="text-sm font-medium mb-2">Analysis Results:</h5>
                   <div class="text-xs space-y-1">
                     <div>Bias Score: <.score_badge score={@test_analysis.bias_score} reverse /></div>
@@ -502,13 +502,13 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
           </div>
           <div class={[
             "text-2xl font-bold mt-1",
-            if(assigns[:alert], do: "text-red-400", else: "text-white")
+            if(Map.get(assigns, :alert), do: "text-red-400", else: "text-white")
           ]}>
             {@value}
           </div>
         </div>
         <div
-          :if={assigns[:trend]}
+          :if={Map.get(assigns, :trend)}
           class={[
             "text-sm",
             trend_color(@trend)

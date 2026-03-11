@@ -403,7 +403,7 @@ defmodule PrismaticLiveIntelligence.EventCorrelator do
   end
 
   defp event_matches_pattern?(event, pattern) do
-    event_type = event[:type] || :unknown
+    event_type = Map.get(event, :type, :unknown)
     Enum.member?(pattern, event_type)
   end
 
@@ -456,7 +456,7 @@ defmodule PrismaticLiveIntelligence.EventCorrelator do
     pattern_set = MapSet.new(pattern)
 
     Enum.filter(events, fn event ->
-      event_type = event[:type] || :unknown
+      event_type = Map.get(event, :type, :unknown)
       MapSet.member?(pattern_set, event_type)
     end)
   end
@@ -473,11 +473,11 @@ defmodule PrismaticLiveIntelligence.EventCorrelator do
   end
 
   defp calculate_temporal_bonus(trigger_event, correlating_events) do
-    trigger_time = trigger_event[:correlation_timestamp] || 0
+    trigger_time = Map.get(trigger_event, :correlation_timestamp, 0)
 
     if length(correlating_events) > 0 do
       avg_time_diff = correlating_events
-      |> Enum.map(fn event -> abs((event[:correlation_timestamp] || 0) - trigger_time) end)
+      |> Enum.map(fn event -> abs((Map.get(event, :correlation_timestamp, 0)) - trigger_time) end)
       |> Enum.sum()
       |> Kernel./(length(correlating_events))
 

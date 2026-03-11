@@ -75,10 +75,10 @@ defmodule Mix.Tasks.Kuzudb.Seed do
 
     dataset = parse_dataset(opts[:dataset] || "czech")
     version = parse_version(opts[:version] || "v1")
-    batch_size = opts[:batch_size] || 100
-    dry_run = opts[:dry_run] || false
-    force = opts[:force] || false
-    verbose = opts[:verbose] || false
+    batch_size = Map.get(opts, :batch_size, 100)
+    dry_run = Map.get(opts, :dry_run, false)
+    force = Map.get(opts, :force, false)
+    verbose = Map.get(opts, :verbose, false)
     db_path = opts[:db_path] || "priv/kuzudb"
 
     # Create KuzuDB adapter

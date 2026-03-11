@@ -309,8 +309,8 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
 
     :ets.insert(@subsystem_table, {subsystem_id, subsystem_status})
 
-    # Perform initial health check
-    spawn(fn -> check_subsystem_health(subsystem_id, module) end)
+    # Perform initial health check (supervised to prevent unlinked processes)
+    Task.start(fn -> check_subsystem_health(subsystem_id, module) end)
 
     Logger.info("[EvolutionCoordinator] Registered subsystem: #{subsystem_id}")
 
@@ -529,7 +529,7 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
     # Perform health checks on all subsystems
     :ets.tab2list(@subsystem_table)
     |> Enum.each(fn {id, status} ->
-      spawn(fn ->
+      Task.Supervisor.start_child(Prismatic.TaskSupervisor, fn ->
         health = check_subsystem_health(id, status.module)
 
         updated = %{
@@ -653,7 +653,7 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
   defp start_coordination_task(coordination_id, config) do
     parent = self()
 
-    spawn(fn ->
+    Task.start(fn ->
       result = execute_coordination(coordination_id, config)
       send(parent, {:coordination_complete, coordination_id, result})
     end)

@@ -113,7 +113,7 @@ defmodule Mix.Tasks.Nmnd.Optimized do
   def run(args) do
     {options, _, _} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
 
-    if options[:help] do
+    if Map.get(options, :help) do
       Mix.shell().info(@moduledoc)
     else
       execute_scan(options)
@@ -122,9 +122,9 @@ defmodule Mix.Tasks.Nmnd.Optimized do
 
   defp execute_scan(options) do
     scope = options[:scope] || "."
-    severity = parse_severity(options[:severity])
-    report_format = parse_report(options[:report])
-    ci_mode = options[:ci] || false
+    severity = parse_severity(Map.get(options, :severity))
+    report_format = parse_report(Map.get(options, :report))
+    ci_mode = Map.get(options, :ci, false)
     concurrency = options[:concurrency] || optimal_concurrency()
 
     start_time = System.monotonic_time(:millisecond)

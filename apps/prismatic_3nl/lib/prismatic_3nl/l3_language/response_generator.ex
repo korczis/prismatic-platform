@@ -467,7 +467,7 @@ defmodule Prismatic3NL.L3Language.ResponseGenerator do
   defp value_to_string(value), do: inspect(value)
 
   defp generate_with_llm(prompt, context, config, opts) do
-    stream = config[:stream] || false
+    stream = Map.get(config, :stream, false)
     callback = Keyword.get(opts, :stream_callback)
 
     if stream && callback do

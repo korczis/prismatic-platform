@@ -309,45 +309,45 @@ defmodule PrismaticSDK.Telemetry do
     metrics = :ets.tab2list(table) |> Map.new()
 
     # Calculate derived metrics
-    http_average_duration = case {metrics[:http_request_duration_sum], metrics[:http_request_duration_count]} do
+    http_average_duration = case {Map.get(metrics, :http_request_duration_sum), Map.get(metrics, :http_request_duration_count)} do
       {sum, count} when count > 0 -> sum / count / 1000 # Convert to ms
       _ -> 0.0
     end
 
     %{
       http_requests: %{
-        total: metrics[:http_requests_total] || 0,
-        success: metrics[:http_requests_success] || 0,
-        errors: metrics[:http_requests_error] || 0,
+        total: Map.get(metrics, :http_requests_total, 0),
+        success: Map.get(metrics, :http_requests_success, 0),
+        errors: Map.get(metrics, :http_requests_error, 0),
         average_duration_ms: Float.round(http_average_duration, 2)
       },
       authentication: %{
-        login_total: metrics[:auth_login_total] || 0,
-        login_success: metrics[:auth_login_success] || 0,
-        login_errors: metrics[:auth_login_error] || 0,
-        token_refreshes: metrics[:auth_token_refresh_total] || 0
+        login_total: Map.get(metrics, :auth_login_total, 0),
+        login_success: Map.get(metrics, :auth_login_success, 0),
+        login_errors: Map.get(metrics, :auth_login_error, 0),
+        token_refreshes: Map.get(metrics, :auth_token_refresh_total, 0)
       },
       rate_limiting: %{
-        checks: metrics[:rate_limit_checks] || 0,
-        allowed: metrics[:rate_limit_allowed] || 0,
-        denied: metrics[:rate_limit_denied] || 0
+        checks: Map.get(metrics, :rate_limit_checks, 0),
+        allowed: Map.get(metrics, :rate_limit_allowed, 0),
+        denied: Map.get(metrics, :rate_limit_denied, 0)
       },
       circuit_breakers: %{
-        calls: metrics[:circuit_breaker_calls] || 0,
-        successes: metrics[:circuit_breaker_successes] || 0,
-        failures: metrics[:circuit_breaker_failures] || 0,
-        open_count: metrics[:circuit_breaker_open_count] || 0
+        calls: Map.get(metrics, :circuit_breaker_calls, 0),
+        successes: Map.get(metrics, :circuit_breaker_successes, 0),
+        failures: Map.get(metrics, :circuit_breaker_failures, 0),
+        open_count: Map.get(metrics, :circuit_breaker_open_count, 0)
       },
       websockets: %{
-        active_connections: metrics[:websocket_connections] || 0,
-        messages_sent: metrics[:websocket_messages_sent] || 0,
-        messages_received: metrics[:websocket_messages_received] || 0
+        active_connections: Map.get(metrics, :websocket_connections, 0),
+        messages_sent: Map.get(metrics, :websocket_messages_sent, 0),
+        messages_received: Map.get(metrics, :websocket_messages_received, 0)
       },
       services: %{
-        perimeter_discovers: metrics[:perimeter_discovers] || 0,
-        osint_investigations: metrics[:osint_investigations] || 0,
-        labs_sessions: metrics[:labs_sessions] || 0,
-        labs_executions: metrics[:labs_executions] || 0
+        perimeter_discovers: Map.get(metrics, :perimeter_discovers, 0),
+        osint_investigations: Map.get(metrics, :osint_investigations, 0),
+        labs_sessions: Map.get(metrics, :labs_sessions, 0),
+        labs_executions: Map.get(metrics, :labs_executions, 0)
       }
     }
   end
@@ -417,14 +417,14 @@ defmodule PrismaticSDK.Telemetry do
   defp handle_http_request(_event, measurements, metadata, _config) do
     increment_counter(:http_requests_total)
 
-    case metadata[:result] do
+    case Map.get(metadata, :result) do
       :ok ->
         increment_counter(:http_requests_success)
       _ ->
         increment_counter(:http_requests_error)
     end
 
-    if duration = measurements[:duration] do
+    if duration = Map.get(measurements, :duration) do
       increment_counter(:http_request_duration_sum, duration)
       increment_counter(:http_request_duration_count, 1)
     end
@@ -433,7 +433,7 @@ defmodule PrismaticSDK.Telemetry do
   defp handle_auth_event([:prismatic_sdk, :auth, :login], _measurements, metadata, _config) do
     increment_counter(:auth_login_total)
 
-    case metadata[:result] do
+    case Map.get(metadata, :result) do
       :ok -> increment_counter(:auth_login_success)
       _ -> increment_counter(:auth_login_error)
     end
@@ -448,7 +448,7 @@ defmodule PrismaticSDK.Telemetry do
   defp handle_rate_limit_event(_event, _measurements, metadata, _config) do
     increment_counter(:rate_limit_checks)
 
-    case metadata[:result] do
+    case Map.get(metadata, :result) do
       :allowed -> increment_counter(:rate_limit_allowed)
       :denied -> increment_counter(:rate_limit_denied)
       _ -> :ok
@@ -458,12 +458,12 @@ defmodule PrismaticSDK.Telemetry do
   defp handle_circuit_breaker_event(_event, _measurements, metadata, _config) do
     increment_counter(:circuit_breaker_calls)
 
-    case metadata[:result] do
+    case Map.get(metadata, :result) do
       :ok -> increment_counter(:circuit_breaker_successes)
       _ -> increment_counter(:circuit_breaker_failures)
     end
 
-    if metadata[:state_change] == :open do
+    if Map.get(metadata, :state_change) == :open do
       increment_counter(:circuit_breaker_open_count)
     end
   end

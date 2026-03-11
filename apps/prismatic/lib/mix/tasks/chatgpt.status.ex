@@ -46,7 +46,7 @@ defmodule Mix.Tasks.Chatgpt.Status do
         ]
       )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       Mix.shell().info(@moduledoc)
     else
       show_status(opts)
@@ -56,7 +56,7 @@ defmodule Mix.Tasks.Chatgpt.Status do
   defp show_status(opts) do
     status = gather_status()
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       Mix.shell().info(Jason.encode!(status, pretty: true))
     else
       print_status(status, opts)
@@ -86,11 +86,11 @@ defmodule Mix.Tasks.Chatgpt.Status do
     #{IO.ANSI.cyan()}Git Branch:#{IO.ANSI.reset()}   #{status.git_branch}
     """)
 
-    if opts[:history] && status.history do
+    if Map.get(opts, :history) && status.history do
       print_history(status.history)
     end
 
-    if opts[:verbose] && status.s3_url do
+    if Map.get(opts, :verbose) && status.s3_url do
       Mix.shell().info("""
 
       #{IO.ANSI.cyan()}S3 Presigned URL:#{IO.ANSI.reset()}

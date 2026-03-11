@@ -259,7 +259,7 @@ defmodule Labs.Academy.DD.Integration.EvidenceChain do
 
       all_issues = issues ++ missing_sources ++ circular_deps ++ hash_issues ++ confidence_issues
 
-      if length(all_issues) == 0 do
+      if Enum.empty?(all_issues) do
         {:ok, %{
           status: :valid,
           evidence_count: length(evidence_items),
@@ -357,7 +357,7 @@ defmodule Labs.Academy.DD.Integration.EvidenceChain do
         |> Enum.filter(fn source_id -> not Map.has_key?(state, source_id) end)
       end)
 
-    if length(missing_sources) == 0 do
+    if Enum.empty?(missing_sources) do
       :ok
     else
       {:error, {:missing_source_evidence, missing_sources}}
@@ -379,7 +379,7 @@ defmodule Labs.Academy.DD.Integration.EvidenceChain do
           |> Enum.map(&(&1.confidence))
         end)
 
-      if length(source_confidences) > 0 do
+      unless Enum.empty?(source_confidences) do
         # Use minimum confidence of sources (conservative approach)
         Enum.min(source_confidences) * 0.9  # Slight reduction for derivation
       else
@@ -397,7 +397,7 @@ defmodule Labs.Academy.DD.Integration.EvidenceChain do
         item.source_evidence_ids
         |> Enum.filter(&(not MapSet.member?(all_evidence_ids, &1)))
 
-      if length(missing_sources) > 0 do
+      unless Enum.empty?(missing_sources) do
         [%{issue: :missing_source_evidence, evidence_id: item.id, missing_sources: missing_sources}]
       else
         []
@@ -442,7 +442,10 @@ defmodule Labs.Academy.DD.Integration.EvidenceChain do
     %{
       min: Enum.min(confidences, fn -> 0.0 end),
       max: Enum.max(confidences, fn -> 0.0 end),
-      average: if(length(confidences) > 0, do: Enum.sum(confidences) / length(confidences), else: 0.0),
+      average: case confidences do
+        [] -> 0.0
+        values -> Enum.sum(values) / Enum.count(values)
+      end,
       median: calculate_median(confidences)
     }
   end
@@ -474,7 +477,7 @@ defmodule Labs.Academy.DD.Integration.EvidenceChain do
   end
 
   defp calculate_average_confidence(evidence_items) do
-    if length(evidence_items) > 0 do
+    unless Enum.empty?(evidence_items) do
       evidence_items
       |> Enum.map(& &1.confidence)
       |> Enum.sum()
@@ -501,7 +504,7 @@ defmodule Labs.Academy.DD.Integration.EvidenceChain do
     # Simplified calculation - percentage of derived evidence with valid sources
     derived_items = Enum.filter(evidence_items, &(length(&1.source_evidence_ids) > 0))
 
-    if length(evidence_items) > 0 do
+    unless Enum.empty?(evidence_items) do
       Float.round(length(derived_items) / length(evidence_items), 3)
     else
       0.0
@@ -524,7 +527,7 @@ defmodule Labs.Academy.DD.Integration.EvidenceChain do
 
     # Low confidence items
     low_confidence_items = Enum.filter(evidence_items, &(&1.confidence < 0.6))
-    recommendations = if length(low_confidence_items) > 0 do
+    recommendations = unless Enum.empty?(low_confidence_items) do
       ["Consider additional verification for #{length(low_confidence_items)} low-confidence evidence items" | recommendations]
     else
       recommendations
@@ -543,8 +546,8 @@ defmodule Labs.Academy.DD.Integration.EvidenceChain do
     end
 
     # Missing derived analysis
-    base_evidence = Enum.filter(evidence_items, &(length(&1.source_evidence_ids) == 0))
-    derived_evidence = Enum.filter(evidence_items, &(length(&1.source_evidence_ids) > 0))
+    base_evidence = Enum.filter(evidence_items, &Enum.empty?(&1.source_evidence_ids))
+    derived_evidence = Enum.reject(evidence_items, &Enum.empty?(&1.source_evidence_ids))
 
     recommendations = if length(base_evidence) > 0 and length(derived_evidence) == 0 do
       ["Consider adding analytical conclusions derived from base evidence" | recommendations]

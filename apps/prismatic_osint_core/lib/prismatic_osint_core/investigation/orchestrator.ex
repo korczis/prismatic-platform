@@ -757,17 +757,17 @@ defmodule PrismaticOsintCore.Investigation.Orchestrator do
       Finding.new(
         title: result[:title] || "Finding from #{source_name}",
         snippet: result[:snippet] || result[:data][:summary],
-        category: result[:category] || :identity,
-        source_type: result[:source_type] || :unknown,
-        source_ref: result[:url],
-        risk_level: result[:risk_level] || :low,
-        confidence: result[:confidence] || 0.5,
+        category: Map.get(result, :category, :identity),
+        source_type: Map.get(result, :source_type, :unknown),
+        source_ref: Map.get(result, :url),
+        risk_level: Map.get(result, :risk_level, :low),
+        confidence: Map.get(result, :confidence, 0.5),
         metadata:
           Map.merge(
-            result[:metadata] || %{},
+            Map.get(result, :metadata, %{}),
             %{
               source_module: source_module,
-              source_id: result[:source_id]
+              source_id: Map.get(result, :source_id)
             }
           )
       )

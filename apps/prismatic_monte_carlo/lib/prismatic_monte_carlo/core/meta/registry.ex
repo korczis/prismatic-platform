@@ -587,8 +587,8 @@ defmodule PrismaticMonteCarlo.Core.Meta.Registry do
   """
   @spec register(distribution_name(), module(), keyword()) :: :ok | {:error, term()}
   def register(name, module, opts) when is_atom(name) and is_atom(module) do
-    with {:ok, type} <- validate_type(opts[:type]),
-         {:ok, params} <- validate_params_list(opts[:params]) do
+    with {:ok, type} <- validate_type(Map.get(opts, :type)),
+         {:ok, params} <- validate_params_list(Map.get(opts, :params)) do
       meta = %{
         module: module,
         type: type,

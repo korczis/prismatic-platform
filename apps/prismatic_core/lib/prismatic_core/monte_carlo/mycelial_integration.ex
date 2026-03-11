@@ -322,7 +322,7 @@ defmodule PrismaticCore.MonteCarlo.MycelialIntegration do
 
         # Get simulation function or use default
         simulation_fn = Map.get(pattern.simulation_config, :simulation_fn) ||
-                        fn _iter, params -> MonteCarlo.sample(:normal, mean: params[:mean] || 0, std: params[:std] || 1) end
+                        fn _iter, params -> MonteCarlo.sample(:normal, mean: Map.get(params, :mean, 0), std: Map.get(params, :std, 1)) end
 
         # Run simulation
         result = MonteCarlo.simulate(simulation_fn, merged_params, opts)

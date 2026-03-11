@@ -312,13 +312,13 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
   defp count_by_status(health_data, status) do
     health_data
     |> Map.values()
-    |> Enum.count(fn h -> h[:status] == status end)
+    |> Enum.count(fn h -> Map.get(h, :status) == status end)
   end
 
   defp count_circuit_open(health_data) do
     health_data
     |> Map.values()
-    |> Enum.count(fn h -> h[:circuit_breaker] == :open end)
+    |> Enum.count(fn h -> Map.get(h, :circuit_breaker) == :open end)
   end
 
   @impl true
@@ -577,11 +577,11 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
                   <div class="bg-white/[0.03] rounded-lg shadow p-4">
                     <div class="flex items-center justify-between mb-3">
                       <div class="flex items-center">
-                        <div class={["w-3 h-3 rounded-full mr-3", status_color(health[:status])]}></div>
+                        <div class={["w-3 h-3 rounded-full mr-3", status_color(Map.get(health, :status))]}></div>
                         <h3 class="font-medium text-white">{source.name}</h3>
                       </div>
-                      <span class={["px-2 py-0.5 rounded-full text-xs font-medium", status_badge_class(health[:status])]}>
-                        {status_label(health[:status])}
+                      <span class={["px-2 py-0.5 rounded-full text-xs font-medium", status_badge_class(Map.get(health, :status))]}>
+                        {status_label(Map.get(health, :status))}
                       </span>
                     </div>
 
@@ -589,22 +589,22 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
                       <div class="flex justify-between">
                         <span class="text-gray-400">Response Time</span>
                         <span class="text-white font-medium">
-                          {health[:response_time_ms] || 0}ms
+                          {Map.get(health, :response_time_ms, 0)}ms
                         </span>
                       </div>
                       <div class="flex justify-between">
                         <span class="text-gray-400">Success Rate</span>
                         <span class="text-white font-medium">
-                          {health[:success_rate] || 0}%
+                          {Map.get(health, :success_rate, 0)}%
                         </span>
                       </div>
                       <div class="flex justify-between">
                         <span class="text-gray-400">Circuit Breaker</span>
                         <span class={[
                           "px-2 py-0.5 rounded-full text-xs font-medium",
-                          circuit_badge_class(health[:circuit_breaker])
+                          circuit_badge_class(Map.get(health, :circuit_breaker))
                         ]}>
-                          {circuit_label(health[:circuit_breaker])}
+                          {circuit_label(Map.get(health, :circuit_breaker))}
                         </span>
                       </div>
                       <div class="flex justify-between">
@@ -615,8 +615,8 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
                               class={[
                                 "h-2 rounded-full",
                                 cond do
-                                  (health[:rate_limit_usage] || 0) > 90 -> "bg-red-500"
-                                  (health[:rate_limit_usage] || 0) > 70 -> "bg-yellow-500"
+                                  (Map.get(health, :rate_limit_usage, 0)) > 90 -> "bg-red-500"
+                                  (Map.get(health, :rate_limit_usage, 0)) > 70 -> "bg-yellow-500"
                                   true -> "bg-green-500"
                                 end
                               ]}
@@ -625,7 +625,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
                             </div>
                           </div>
                           <span class="text-white font-medium text-xs">
-                            {health[:rate_limit_usage] || 0}%
+                            {Map.get(health, :rate_limit_usage, 0)}%
                           </span>
                         </div>
                       </div>
@@ -639,7 +639,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
                       >
                         Test
                       </button>
-                      <%= if health[:circuit_breaker] == :open do %>
+                      <%= if Map.get(health, :circuit_breaker) == :open do %>
                         <button
                           phx-click="reset_circuit"
                           phx-value-source={source.id}
@@ -684,27 +684,27 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
                       <tr>
                         <td class="px-6 py-4 whitespace-nowrap">
                           <div class="flex items-center">
-                            <div class={["w-3 h-3 rounded-full mr-3", status_color(health[:status])]}></div>
+                            <div class={["w-3 h-3 rounded-full mr-3", status_color(Map.get(health, :status))]}></div>
                             <span class="text-sm font-medium text-white">{source.name}</span>
                           </div>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
-                          <span class={["px-2 py-0.5 rounded-full text-xs font-medium", status_badge_class(health[:status])]}>
-                            {status_label(health[:status])}
+                          <span class={["px-2 py-0.5 rounded-full text-xs font-medium", status_badge_class(Map.get(health, :status))]}>
+                            {status_label(Map.get(health, :status))}
                           </span>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
-                          {health[:response_time_ms] || 0}ms
+                          {Map.get(health, :response_time_ms, 0)}ms
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
-                          {health[:success_rate] || 0}%
+                          {Map.get(health, :success_rate, 0)}%
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
                           <span class={[
                             "px-2 py-0.5 rounded-full text-xs font-medium",
-                            circuit_badge_class(health[:circuit_breaker])
+                            circuit_badge_class(Map.get(health, :circuit_breaker))
                           ]}>
-                            {circuit_label(health[:circuit_breaker])}
+                            {circuit_label(Map.get(health, :circuit_breaker))}
                           </span>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm space-x-2">
@@ -715,7 +715,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
                           >
                             Test
                           </button>
-                          <%= if health[:circuit_breaker] == :open do %>
+                          <%= if Map.get(health, :circuit_breaker) == :open do %>
                             <button
                               phx-click="reset_circuit"
                               phx-value-source={source.id}

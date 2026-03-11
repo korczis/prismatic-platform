@@ -41,13 +41,13 @@ defmodule PrismaticTestVersioning.TestCase do
         {:ok, _} = Loader.load_version(@version)
 
         # Clear enforcement for fresh test run
-        if context[:clear_enforcement] != false do
+        if Map.get(context, :clear_enforcement) != false do
           Enforcement.clear()
         end
 
         # Load specific fixture if tagged
         fixture =
-          case context[:fixture] do
+          case Map.get(context, :fixture) do
             nil ->
               nil
 
@@ -66,9 +66,9 @@ defmodule PrismaticTestVersioning.TestCase do
       # Record result after each test
       setup context do
         on_exit(fn ->
-          if context[:fixture] do
+          if Map.get(context, :fixture) do
             fixture_id =
-              case context[:fixture] do
+              case Map.get(context, :fixture) do
                 id when is_binary(id) -> id
                 {_type, id} -> id
               end

@@ -482,8 +482,8 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
   defp build_linkedin_search_query(candidate) do
     parts = []
 
-    parts = if candidate[:name], do: [candidate[:name] | parts], else: parts
-    parts = if candidate[:company], do: [candidate[:company] | parts], else: parts
+    parts = if Map.get(candidate, :name), do: [Map.get(candidate, :name) | parts], else: parts
+    parts = if Map.get(candidate, :company), do: [Map.get(candidate, :company) | parts], else: parts
 
     case parts do
       [] -> nil
@@ -499,8 +499,8 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
       {:ok, state} ->
         search_params = %{
           query: query,
-          company: candidate[:company],
-          title: candidate[:title]
+          company: Map.get(candidate, :company),
+          title: Map.get(candidate, :title)
         }
 
         LinkedInSalesNavigator.run(search_params, state)
@@ -676,7 +676,7 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
   end
 
   defp find_github_by_email(candidate) do
-    email = candidate[:email]
+    email = Map.get(candidate, :email)
 
     if is_nil(email) do
       {:error, :no_email}
@@ -710,7 +710,7 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
   end
 
   defp find_github_by_name_search(candidate) do
-    name = candidate[:name]
+    name = Map.get(candidate, :name)
 
     if is_nil(name) or name == "" do
       {:error, :no_name}

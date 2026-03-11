@@ -134,7 +134,7 @@ defmodule PrismaticOsintCore.RealTimeSync do
     topic = "osint:tool:execution:#{tool_slug}"
     :ok = PubSub.subscribe(@pubsub, topic)
 
-    if opts[:global] do
+    if Map.get(opts, :global) do
       :ok = PubSub.subscribe(@pubsub, "osint:tool:execution:global")
     end
 
@@ -159,7 +159,7 @@ defmodule PrismaticOsintCore.RealTimeSync do
     topic = "osint:investigation:#{investigation_id}"
     :ok = PubSub.subscribe(@pubsub, topic)
 
-    if opts[:global] do
+    if Map.get(opts, :global) do
       :ok = PubSub.subscribe(@pubsub, "osint:investigation:global")
     end
 
@@ -175,7 +175,7 @@ defmodule PrismaticOsintCore.RealTimeSync do
     topic = "osint:agents:#{agent_type}"
     :ok = PubSub.subscribe(@pubsub, topic)
 
-    if opts[:global] do
+    if Map.get(opts, :global) do
       :ok = PubSub.subscribe(@pubsub, "osint:agents:global")
     end
 

@@ -37,7 +37,7 @@ defmodule Mix.Tasks.Performance.Cleanup do
         ]
       )
 
-    if options[:help] do
+    if Map.get(options, :help) do
       show_help()
     else
       perform_cleanup(options)
@@ -45,7 +45,7 @@ defmodule Mix.Tasks.Performance.Cleanup do
   end
 
   defp perform_cleanup(options) do
-    dry_run = options[:dry_run] || false
+    dry_run = Map.get(options, :dry_run, false)
 
     Mix.Shell.IO.info("🧹 Starting Performance Cleanup")
     Mix.Shell.IO.info("Mode: #{if dry_run, do: "DRY RUN", else: "EXECUTION"}")
@@ -151,7 +151,7 @@ defmodule Mix.Tasks.Performance.Cleanup do
     cleanup_operations = []
 
     cleanup_operations =
-      if options[:cache_only] do
+      if Map.get(options, :cache_only) do
         cleanup_operations ++ [:clean_deps_cache, :clean_hex_cache, :clean_npm_cache]
       else
         cleanup_operations ++
@@ -159,14 +159,14 @@ defmodule Mix.Tasks.Performance.Cleanup do
       end
 
     cleanup_operations =
-      if options[:build_only] do
+      if Map.get(options, :build_only) do
         [:clean_build, :clean_promo_build]
       else
         cleanup_operations
       end
 
     cleanup_operations =
-      if options[:aggressive] do
+      if Map.get(options, :aggressive) do
         cleanup_operations ++ [:clean_deps, :clean_npm_deps, :clean_hex_cache, :clean_git_cache]
       else
         cleanup_operations

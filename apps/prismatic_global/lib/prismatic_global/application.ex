@@ -268,7 +268,7 @@ defmodule PrismaticGlobal.Application do
       nil -> 0
       _pid ->
         case PartnershipsManager.portfolio_status() do
-          {:ok, status} -> status[:active_partnerships] || 0
+          {:ok, status} -> Map.get(status, :active_partnerships, 0)
           {:error, _} -> 0
         end
     end
@@ -336,7 +336,7 @@ defmodule PrismaticGlobal.Application do
       nil -> 0.0
       _pid ->
         case SupportInfrastructure.singularity_status() do
-          {:ok, status} -> status[:effectiveness_score] || 0.0
+          {:ok, status} -> Map.get(status, :effectiveness_score, 0.0)
           {:error, _} -> 0.0
         end
     end

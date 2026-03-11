@@ -66,18 +66,18 @@ defmodule Mix.Tasks.Quality.ValidateUrls do
 
     violations = scan_codebase()
 
-    if options[:json] do
+    if Map.get(options, :json) do
       output_json(violations)
     else
       output_human(violations, options)
     end
 
-    if options[:fix] && !Enum.empty?(violations) do
+    if Map.get(options, :fix) && !Enum.empty?(violations) do
       fix_violations(violations)
     end
 
     # Exit with error code if violations found (for CI/CD)
-    if !Enum.empty?(violations) && !options[:fix] do
+    if !Enum.empty?(violations) && !Map.get(options, :fix) do
       System.halt(1)
     end
   end
@@ -173,7 +173,7 @@ defmodule Mix.Tasks.Quality.ValidateUrls do
         Enum.each(file_violations, fn violation ->
           IO.puts("   Line #{violation.line_number}: #{violation.violation}")
 
-          if options[:verbose] do
+          if Map.get(options, :verbose) do
             IO.puts("   Context: #{violation.line_content}")
             IO.puts("   Pattern: #{violation.pattern}")
           end

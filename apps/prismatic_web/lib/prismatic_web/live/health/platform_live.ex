@@ -314,7 +314,7 @@ defmodule PrismaticWeb.Health.PlatformLive do
 
     # Check overall platform score
     alerts =
-      if health_data[:overall_score] < 0.8 do
+      if Map.get(health_data, :overall_score) < 0.8 do
         [
           %{
             type: :warning,

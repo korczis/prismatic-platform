@@ -107,34 +107,34 @@ defmodule Mix.Tasks.SelfHeal do
 
   defp execute_command(opts) do
     cond do
-      opts[:emergency] ->
-        handle_emergency(opts[:emergency], opts)
+      Map.get(opts, :emergency) ->
+        handle_emergency(Map.get(opts, :emergency), opts)
 
-      opts[:deactivate_emergency] ->
+      Map.get(opts, :deactivate_emergency) ->
         handle_deactivate_emergency(opts)
 
-      opts[:mode] ->
-        handle_set_mode(opts[:mode], opts)
+      Map.get(opts, :mode) ->
+        handle_set_mode(Map.get(opts, :mode), opts)
 
-      opts[:health] ->
+      Map.get(opts, :health) ->
         handle_health(opts)
 
-      opts[:check] ->
+      Map.get(opts, :check) ->
         handle_force_check(opts)
 
-      opts[:heal] ->
-        handle_heal(opts[:heal], opts)
+      Map.get(opts, :heal) ->
+        handle_heal(Map.get(opts, :heal), opts)
 
-      opts[:pending] ->
+      Map.get(opts, :pending) ->
         handle_pending(opts)
 
-      opts[:history] ->
+      Map.get(opts, :history) ->
         handle_history(opts)
 
-      opts[:circuits] ->
+      Map.get(opts, :circuits) ->
         handle_circuits(opts)
 
-      opts[:patterns] ->
+      Map.get(opts, :patterns) ->
         handle_patterns(opts)
 
       true ->
@@ -145,7 +145,7 @@ defmodule Mix.Tasks.SelfHeal do
   defp handle_status(opts) do
     {:ok, status} = Coordinator.get_status()
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       status
       |> maybe_stringify_datetimes()
       |> Jason.encode!(pretty: true)
@@ -173,7 +173,7 @@ defmodule Mix.Tasks.SelfHeal do
 
       print_table(table_data)
 
-      unless opts[:quiet] do
+      unless Map.get(opts, :quiet) do
         Mix.shell().info("")
         Mix.shell().info("Use --health, --circuits, --patterns, --pending for detailed views.")
         Mix.shell().info("Use --heal <component> to trigger healing.")
@@ -184,7 +184,7 @@ defmodule Mix.Tasks.SelfHeal do
   defp handle_health(opts) do
     {:ok, health} = Coordinator.get_health_status()
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       health
       |> maybe_stringify_datetimes()
       |> Jason.encode!(pretty: true)
@@ -236,13 +236,13 @@ defmodule Mix.Tasks.SelfHeal do
   end
 
   defp handle_force_check(opts) do
-    unless opts[:quiet] do
+    unless Map.get(opts, :quiet) do
       Mix.shell().info("Forcing health check...")
     end
 
     {:ok, health} = Coordinator.force_health_check()
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       health
       |> maybe_stringify_datetimes()
       |> Jason.encode!(pretty: true)
@@ -263,13 +263,13 @@ defmodule Mix.Tasks.SelfHeal do
   defp handle_heal(component, opts) do
     component_atom = String.to_atom(component)
 
-    unless opts[:quiet] do
+    unless Map.get(opts, :quiet) do
       Mix.shell().info("Triggering healing for #{component}...")
     end
 
     case Coordinator.trigger_healing(component_atom) do
       {:ok, result} ->
-        if opts[:json] do
+        if Map.get(opts, :json) do
           result
           |> maybe_stringify_datetimes()
           |> Jason.encode!(pretty: true)
@@ -299,7 +299,7 @@ defmodule Mix.Tasks.SelfHeal do
   defp handle_pending(opts) do
     {:ok, issues} = Coordinator.get_pending_issues()
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       issues
       |> Enum.map(&maybe_stringify_datetimes/1)
       |> Jason.encode!(pretty: true)
@@ -331,7 +331,7 @@ defmodule Mix.Tasks.SelfHeal do
   defp handle_history(opts) do
     {:ok, history} = Coordinator.get_healing_history(limit: 20)
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       history
       |> Enum.map(&maybe_stringify_datetimes/1)
       |> Jason.encode!(pretty: true)
@@ -376,7 +376,7 @@ defmodule Mix.Tasks.SelfHeal do
 
     case Coordinator.set_healing_mode(mode) do
       :ok ->
-        unless opts[:quiet] do
+        unless Map.get(opts, :quiet) do
           Mix.shell().info("#{color(:green)}Healing mode set to: #{mode}#{color(:reset)}")
         end
 
@@ -395,7 +395,7 @@ defmodule Mix.Tasks.SelfHeal do
     {:ok, circuits} = CircuitBreakerRegistry.get_all_circuits()
     {:ok, summary} = CircuitBreakerRegistry.get_health_summary()
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       %{circuits: circuits, summary: summary}
       |> maybe_stringify_datetimes()
       |> Jason.encode!(pretty: true)
@@ -456,7 +456,7 @@ defmodule Mix.Tasks.SelfHeal do
     {:ok, patterns} = FailurePatternEngine.get_pattern_library()
     {:ok, status} = FailurePatternEngine.get_status()
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       %{patterns: patterns, status: status}
       |> maybe_stringify_datetimes()
       |> Jason.encode!(pretty: true)
@@ -489,7 +489,7 @@ defmodule Mix.Tasks.SelfHeal do
   defp handle_emergency(reason, opts) do
     case Coordinator.activate_emergency_mode(reason) do
       :ok ->
-        unless opts[:quiet] do
+        unless Map.get(opts, :quiet) do
           Mix.shell().info(
             "#{color(:red)}#{color(:bold)}EMERGENCY MODE ACTIVATED#{color(:reset)}"
           )
@@ -506,7 +506,7 @@ defmodule Mix.Tasks.SelfHeal do
   defp handle_deactivate_emergency(opts) do
     case Coordinator.deactivate_emergency_mode() do
       :ok ->
-        unless opts[:quiet] do
+        unless Map.get(opts, :quiet) do
           Mix.shell().info("#{color(:green)}Emergency mode deactivated.#{color(:reset)}")
         end
 

@@ -95,7 +95,7 @@ defmodule Mix.Tasks.GeneticEvolve do
         ]
       )
 
-    if options[:help] or args == [] do
+    if Map.get(options, :help) or args == [] do
       show_help()
       System.stop(0)
     end

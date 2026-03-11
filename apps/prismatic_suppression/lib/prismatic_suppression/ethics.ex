@@ -155,7 +155,7 @@ defmodule PrismaticSuppression.Ethics do
     ensure_tables_exist()
     context = get_current_research_context()
 
-    if context[:write_mode] == true do
+    if Map.get(context, :write_mode) == true do
       Logger.error("[PrismaticSuppression.Ethics] VIOLATION: Write mode detected")
       raise "Ethics violation: System must be in read-only mode"
     end
@@ -255,7 +255,7 @@ defmodule PrismaticSuppression.Ethics do
 
     %{
       has_research_context: context != nil,
-      research_purpose: context[:purpose],
+      research_purpose: Map.get(context, :purpose),
       audit_entries: audit_count,
       max_audit_entries: @max_audit_entries,
       audit_retention_hours: @audit_retention_hours
@@ -411,7 +411,7 @@ defmodule PrismaticSuppression.Ethics do
 
   defp validate_research_ethics(context) do
     # For academic research, ethics approval is recommended
-    if context[:purpose] == :academic and context[:ethics_approval] == nil do
+    if Map.get(context, :purpose) == :academic and Map.get(context, :ethics_approval) == nil do
       Logger.warning(
         "[PrismaticSuppression.Ethics] Academic research without ethics approval ID"
       )

@@ -104,7 +104,7 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
     structure_bonus = if Enum.any?(format_signals), do: 0.2, else: 0
 
     # Longer, well-thought content
-    word_count = features[:word_count] || 0
+    word_count = Map.get(features, :word_count, 0)
 
     length_bonus =
       cond do
@@ -114,7 +114,7 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
       end
 
     # Multiple sentences suggest organization
-    sentence_bonus = if (features[:sentences] || 0) > 3, do: 0.1, else: 0
+    sentence_bonus = if (Map.get(features, :sentences, 0)) > 3, do: 0.1, else: 0
 
     clamp(base + structure_bonus + length_bonus + sentence_bonus)
   end
@@ -138,7 +138,7 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
       |> min(0.2)
 
     # Positive sentiment indicates extraversion
-    sentiment = features[:sentiment_indicators] || %{}
+    sentiment = Map.get(features, :sentiment_indicators, %{})
     positivity_bonus = min(Map.get(sentiment, :positive_count, 0) * 0.05, 0.15)
 
     clamp(base + mention_bonus + energy_bonus + community_signals + positivity_bonus)
@@ -159,7 +159,7 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
       |> then(fn found -> if found, do: 0.2, else: 0 end)
 
     # Positive but not aggressive sentiment
-    sentiment = features[:sentiment_indicators] || %{}
+    sentiment = Map.get(features, :sentiment_indicators, %{})
     pos_count = Map.get(sentiment, :positive_count, 0)
     neg_count = Map.get(sentiment, :negative_count, 0)
 
@@ -212,7 +212,7 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
       |> min(0.15)
 
     # Negative sentiment
-    sentiment = features[:sentiment_indicators] || %{}
+    sentiment = Map.get(features, :sentiment_indicators, %{})
     negativity_bonus = min(Map.get(sentiment, :negative_count, 0) * 0.05, 0.15)
 
     clamp(base + urgency_bonus + timing_bonus + emotional_intensity + negativity_bonus)
@@ -227,7 +227,7 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
 
     # Direct, imperative language (simplified check)
     imperative_bonus =
-      if (features[:word_count] || 0) < 50 and (features[:sentences] || 0) == 1, do: 0.15, else: 0
+      if (Map.get(features, :word_count, 0)) < 50 and (Map.get(features, :sentences, 0)) == 1, do: 0.15, else: 0
 
     # Strong opening hook
     hook_signals =
@@ -265,7 +265,7 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
       |> min(0.2)
 
     # Positive words
-    sentiment = features[:sentiment_indicators] || %{}
+    sentiment = Map.get(features, :sentiment_indicators, %{})
     positivity_bonus = min(Map.get(sentiment, :positive_count, 0) * 0.05, 0.15)
 
     clamp(base + excitement_bonus + emoji_bonus + emotional_signals + positivity_bonus)
@@ -317,7 +317,7 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
       |> then(fn found -> if found, do: 0.2, else: 0 end)
 
     # Longer, detailed content
-    word_count = features[:word_count] || 0
+    word_count = Map.get(features, :word_count, 0)
 
     detail_bonus =
       cond do
@@ -327,7 +327,7 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
       end
 
     # Multiple sentences suggest analytical breakdown
-    sentence_bonus = min((features[:sentences] || 0) * 0.02, 0.2)
+    sentence_bonus = min((Map.get(features, :sentences, 0)) * 0.02, 0.2)
 
     clamp(base + structure_bonus + detail_bonus + sentence_bonus)
   end
@@ -433,7 +433,7 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
 
     # Assertive language
     assertive_bonus =
-      if (features[:sentences] || 0) > 2 and (features[:word_count] || 0) > 50, do: 0.15, else: 0
+      if (Map.get(features, :sentences, 0)) > 2 and (Map.get(features, :word_count, 0)) > 50, do: 0.15, else: 0
 
     clamp(base + cta_bonus + thread_bonus + assertive_bonus)
   end
@@ -474,7 +474,7 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
     base = 0.5
 
     # Longer content shows persistence
-    word_count = features[:word_count] || 0
+    word_count = Map.get(features, :word_count, 0)
 
     length_bonus =
       cond do

@@ -73,12 +73,12 @@ defmodule PrismaticPowerGraph.AtomicWriter do
     options = Keyword.merge(@default_options, opts)
 
     with :ok <- validate_file_path(file_path),
-         :ok <- check_write_mode(file_path, options[:mode]),
+         :ok <- check_write_mode(file_path, Map.get(options, :mode)),
          :ok <- ensure_parent_directory(file_path),
          {:ok, tmp_path} <- create_temp_file(file_path),
-         :ok <- create_backup_if_requested(file_path, options[:backup]),
+         :ok <- create_backup_if_requested(file_path, Map.get(options, :backup)),
          :ok <- write_to_temp_file(tmp_path, content, options),
-         :ok <- validate_content_if_requested(tmp_path, content, options[:validate]),
+         :ok <- validate_content_if_requested(tmp_path, content, Map.get(options, :validate)),
          :ok <- atomic_rename(tmp_path, file_path) do
       :telemetry.execute(
         [:prismatic_power_graph, :atomic_write, :success],
@@ -87,7 +87,7 @@ defmodule PrismaticPowerGraph.AtomicWriter do
         },
         %{
           file_path: file_path,
-          backup_created: options[:backup]
+          backup_created: Map.get(options, :backup)
         }
       )
 
@@ -172,7 +172,7 @@ defmodule PrismaticPowerGraph.AtomicWriter do
          :ok <- validate_file_path(dest_path),
          true <- File.exists?(source_path),
          :ok <- ensure_parent_directory(dest_path),
-         :ok <- create_backup_if_requested(dest_path, options[:backup]) do
+         :ok <- create_backup_if_requested(dest_path, Map.get(options, :backup)) do
       case File.rename(source_path, dest_path) do
         :ok ->
           :ok
@@ -318,8 +318,8 @@ defmodule PrismaticPowerGraph.AtomicWriter do
     case File.write(tmp_path, content, write_opts) do
       :ok ->
         # Set file permissions if specified
-        if options[:permissions] do
-          File.chmod(tmp_path, options[:permissions])
+        if Map.get(options, :permissions) do
+          File.chmod(tmp_path, Map.get(options, :permissions))
         else
           :ok
         end

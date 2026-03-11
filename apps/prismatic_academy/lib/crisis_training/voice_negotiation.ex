@@ -806,8 +806,8 @@ defmodule CrisisTraining.VoiceNegotiation do
       %{stress_level: stress, language_markers: markers} ->
         %{
           stress_level: stress,
-          empathy_level: markers[:empathy] || 0.5,
-          assertiveness_level: markers[:assertiveness] || 0.5,
+          empathy_level: Map.get(markers, :empathy, 0.5),
+          assertiveness_level: Map.get(markers, :assertiveness, 0.5),
           emotional_tone: markers[:emotional_tone] || "neutral"
         }
 

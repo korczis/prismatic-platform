@@ -460,7 +460,7 @@ defmodule CrisisTraining.CoachingSystem do
   end
 
   defp analyze_emotional_management(metrics, _conversation_history) do
-    emotional_control = metrics[:emotional_control] || 0.5
+    emotional_control = Map.get(metrics, :emotional_control, 0.5)
     stress_management = metrics.stress_management || 0.5
 
     combined_score = (emotional_control + stress_management) / 2
@@ -525,9 +525,9 @@ defmodule CrisisTraining.CoachingSystem do
 
   defp analyze_negotiation_skills(metrics, conversation_history) do
     # Analyze specific negotiation capabilities
-    de_escalation = metrics[:de_escalation_success] || 0.5
+    de_escalation = Map.get(metrics, :de_escalation_success, 0.5)
     trust_building = metrics.trust_building || 0.5
-    information_extraction = metrics[:information_extraction] || 0.5
+    information_extraction = Map.get(metrics, :information_extraction, 0.5)
 
     avg_negotiation_score = (de_escalation + trust_building + information_extraction) / 3
 
@@ -593,8 +593,8 @@ defmodule CrisisTraining.CoachingSystem do
   end
 
   defp analyze_leadership_presence(metrics, conversation_history) do
-    assertiveness = metrics[:assertiveness_level] || 0.5
-    confidence = metrics[:confidence] || 0.5
+    assertiveness = Map.get(metrics, :assertiveness_level, 0.5)
+    confidence = Map.get(metrics, :confidence, 0.5)
     authority = calculate_perceived_authority(conversation_history)
 
     leadership_score = (assertiveness + confidence + authority) / 3
@@ -702,13 +702,13 @@ defmodule CrisisTraining.CoachingSystem do
 
   defp should_suggest_information_gathering?(speech_analysis) do
     # Suggest if not asking enough questions
-    question_indicators = speech_analysis[:question_count] || 0
+    question_indicators = Map.get(speech_analysis, :question_count, 0)
     question_indicators < 2 and speech_analysis.language_markers.assertiveness > 0.6
   end
 
   defp count_escalation_incidents(conversation_history) do
     Enum.count(conversation_history, fn turn ->
-      turn[:speaker] == :character and
+      Map.get(turn, :speaker) == :character and
         (turn[:analysis][:response_type] == :escalation or
            turn[:analysis][:emotional_tone] in ["angry_threatening", "defensive_angry"])
     end)
@@ -721,11 +721,11 @@ defmodule CrisisTraining.CoachingSystem do
     if length(user_turns) > 0 do
       authority_scores =
         Enum.map(user_turns, fn turn ->
-          analysis = turn[:analysis] || %{}
-          markers = analysis[:language_markers] || %{}
+          analysis = Map.get(turn, :analysis, %{})
+          markers = Map.get(analysis, :language_markers, %{})
 
           # Higher assertiveness and confidence indicate authority
-          (markers[:assertiveness] || 0.5) * 0.7 + (markers[:confidence] || 0.5) * 0.3
+          (Map.get(markers, :assertiveness, 0.5)) * 0.7 + (Map.get(markers, :confidence, 0.5)) * 0.3
         end)
 
       Enum.sum(authority_scores) / length(authority_scores)

@@ -83,7 +83,7 @@ defmodule PrismaticCore.QuantumOptimizer.EntangledCoordination do
       %{
         node_count: length(nodes),
         entanglement_pairs: map_size(coordination_matrix),
-        entanglement_strength: options[:entanglement_strength]
+        entanglement_strength: Map.get(options, :entanglement_strength)
       },
       %{objective: options[:coordination_objective]}
     )
@@ -124,7 +124,7 @@ defmodule PrismaticCore.QuantumOptimizer.EntangledCoordination do
     entangled_states = create_entangled_node_states(nodes, coordination_matrix, options)
 
     # Step 2: Define coordination objective function
-    objective_function = create_coordination_objective(options[:coordination_objective])
+    objective_function = create_coordination_objective(Map.get(options, :coordination_objective))
 
     # Step 3: Optimize coordination through quantum evolution
     optimal_coordination = optimize_coordination(entangled_states, objective_function, options)
@@ -178,7 +178,7 @@ defmodule PrismaticCore.QuantumOptimizer.EntangledCoordination do
     end)
 
     # Step 3: Apply initial decoherence protection
-    if options[:error_correction] do
+    if Map.get(options, :error_correction) do
       apply_initial_error_correction(entangled_states)
     else
       entangled_states

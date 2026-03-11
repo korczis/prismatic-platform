@@ -443,7 +443,7 @@ defmodule Sparkline.Billing.Providers.DodoClient do
         System.get_env("DODO_WEBHOOK_SECRET") ||
         System.get_env("DODO_WEBHOOK_SIGNING_SECRET")
 
-    env_value = config[:environment] || :test
+    env_value = Map.get(config, :environment, :test)
 
     # STARTUP LOGGING: Show configuration status at application boot
     base_url = api_base_url(env_value)
@@ -458,7 +458,7 @@ defmodule Sparkline.Billing.Providers.DodoClient do
       dodo_simulate_env: simulate_env,
       will_simulate:
         simulate_env == "true" or ((is_nil(api_key) or api_key == "") and simulate_env != "false"),
-      source: if(config[:api_key], do: "config", else: "env_var")
+      source: if(Map.get(config, :api_key), do: "config", else: "env_var")
     )
 
     %{

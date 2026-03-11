@@ -256,13 +256,13 @@ defmodule PrismaticApi.Versioning.DeprecationManager do
 
     deprecation = %{
       feature_id: feature_id,
-      status: determine_status(opts[:sunset_date], opts[:warning_date]),
+      status: determine_status(Map.get(opts, :sunset_date), Map.get(opts, :warning_date)),
       announced_date: today,
       warning_date: opts[:warning_date] || today,
       sunset_date: opts[:sunset_date] || Date.add(today, 90),
       message: opts[:message] || "This feature is deprecated",
-      replacement: opts[:replacement],
-      migration_guide_url: opts[:migration_guide_url],
+      replacement: Map.get(opts, :replacement),
+      migration_guide_url: Map.get(opts, :migration_guide_url),
       usage_count: 0
     }
 

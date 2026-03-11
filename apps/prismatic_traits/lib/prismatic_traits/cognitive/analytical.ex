@@ -56,9 +56,9 @@ defmodule PrismaticTraits.Cognitive.Analytical do
 
     context_multiplier =
       cond do
-        context[:requires_analysis] -> 1.5
-        context[:complex_topic] -> 1.3
-        context[:emotional_topic] -> 0.7
+        Map.get(context, :requires_analysis) -> 1.5
+        Map.get(context, :complex_topic) -> 1.3
+        Map.get(context, :emotional_topic) -> 0.7
         true -> 1.0
       end
 

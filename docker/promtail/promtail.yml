@@ -1,0 +1,206 @@
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+
+positions:
+  filename: /tmp/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  # Prismatic Platform Application Logs
+  - job_name: prismatic-logs
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: prismatic-platform
+          __path__: /app/logs/*.log
+
+    # Extract log level and timestamp
+    pipeline_stages:
+      - json:
+          expressions:
+            timestamp: '@timestamp'
+            level: level
+            message: message
+            metadata: metadata
+            correlation_id: metadata.correlation_id
+            request_id: metadata.request_id
+            trace_id: metadata.trace_id
+            module: metadata.module
+            function: metadata.function
+
+      - timestamp:
+          source: timestamp
+          format: RFC3339
+
+      - labels:
+          level:
+          correlation_id:
+          request_id:
+          trace_id:
+          module:
+          function:
+
+  # System Logs
+  - job_name: system-logs
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: system
+          __path__: /var/log/*.log
+
+    pipeline_stages:
+      - regex:
+          expression: '^(?P<timestamp>\S+\s+\S+\s+\S+)\s+(?P<hostname>\S+)\s+(?P<service>\S+):\s+(?P<message>.*)$'
+
+      - labels:
+          hostname:
+          service:
+
+  # Docker Container Logs
+  - job_name: docker-logs
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: docker
+          __path__: /var/lib/docker/containers/*/*.log
+
+    pipeline_stages:
+      - json:
+          expressions:
+            log: log
+            stream: stream
+            time: time
+
+      - timestamp:
+          source: time
+          format: RFC3339Nano
+
+      - output:
+          source: log
+
+  # Phoenix Application Logs (structured JSON)
+  - job_name: phoenix-logs
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: phoenix
+          app: prismatic-web
+          __path__: /app/logs/phoenix.log
+
+    pipeline_stages:
+      - json:
+          expressions:
+            timestamp: '@timestamp'
+            level: level
+            message: message
+            method: metadata.method
+            path: metadata.path
+            status: metadata.status
+            duration: metadata.duration_ms
+            user_id: metadata.user_id
+
+      - timestamp:
+          source: timestamp
+          format: RFC3339
+
+      - labels:
+          level:
+          method:
+          path:
+          status:
+
+  # Telemetry Metrics Logs
+  - job_name: telemetry-logs
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: telemetry
+          component: telemetry
+          __path__: /app/logs/telemetry.log
+
+    pipeline_stages:
+      - json:
+          expressions:
+            timestamp: '@timestamp'
+            level: level
+            event: metadata.event
+            measurements: metadata.measurements
+            metadata_info: metadata.metadata
+
+      - timestamp:
+          source: timestamp
+          format: RFC3339
+
+      - labels:
+          level:
+          event:
+
+  # OSINT Tools Execution Logs
+  - job_name: osint-logs
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: osint
+          component: osint-tools
+          __path__: /app/logs/osint/*.log
+
+    pipeline_stages:
+      - json:
+          expressions:
+            timestamp: '@timestamp'
+            level: level
+            tool: metadata.tool
+            adapter: metadata.adapter
+            query: metadata.query
+            status: metadata.status
+            duration: metadata.duration_ms
+            results_count: metadata.results_count
+
+      - timestamp:
+          source: timestamp
+          format: RFC3339
+
+      - labels:
+          level:
+          tool:
+          adapter:
+          status:
+
+  # Agent Execution Logs
+  - job_name: agent-logs
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: agents
+          component: agents
+          __path__: /app/logs/agents/*.log
+
+    pipeline_stages:
+      - json:
+          expressions:
+            timestamp: '@timestamp'
+            level: level
+            agent: metadata.agent
+            task: metadata.task
+            status: metadata.status
+            execution_time: metadata.execution_time_ms
+
+      - timestamp:
+          source: timestamp
+          format: RFC3339
+
+      - labels:
+          level:
+          agent:
+          task:
+          status:

@@ -411,7 +411,7 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
     # CRITICAL: This MUST match billing_controller.ex get_webhook_environment() EXACTLY
     # Both seeder and webhook handler must use identical environment detection
     config = Application.get_env(:sparkline, :dodo, [])
-    env_atom = config[:environment]
+    env_atom = Map.get(config, :environment)
 
     Logger.debug("Environment detection",
       config_env_atom: inspect(env_atom),

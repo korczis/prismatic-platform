@@ -72,15 +72,15 @@ defmodule Mix.Tasks.Sparkline.Benchmark do
 
   defp determine_modes(opts) do
     cond do
-      opts[:lite] -> [:lite]
-      opts[:core] -> [:core]
+      Map.get(opts, :lite) -> [:lite]
+      Map.get(opts, :core) -> [:core]
       true -> [:lite, :core]
     end
   end
 
   defp benchmark_mode(mode, opts) do
-    iterations = opts[:iterations] || 100
-    verbose = opts[:verbose] || false
+    iterations = Map.get(opts, :iterations, 100)
+    verbose = Map.get(opts, :verbose, false)
 
     IO.puts(
       "\n" <>

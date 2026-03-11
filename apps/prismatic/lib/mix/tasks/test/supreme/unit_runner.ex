@@ -118,7 +118,7 @@ defmodule Mix.Tasks.Test.Supreme.UnitRunner do
         ]
       )
 
-    if options[:help] do
+    if Map.get(options, :help) do
       show_help()
     else
       run_unit_tests(options)
@@ -133,25 +133,25 @@ defmodule Mix.Tasks.Test.Supreme.UnitRunner do
     start_time = System.monotonic_time(:millisecond)
     project_root = File.cwd!()
 
-    unless options[:quiet] || options[:json] do
+    unless options[:quiet] || Map.get(options, :json) do
       print_banner()
     end
 
     apps = discover_apps(project_root)
     apps = apply_app_filters(apps, options)
 
-    unless options[:quiet] || options[:json] do
+    unless options[:quiet] || Map.get(options, :json) do
       print_discovery_summary(apps)
     end
 
-    if options[:dry_run] do
+    if Map.get(options, :dry_run) do
       print_dry_run_report(apps)
       :ok
     else
       results = execute_parallel(apps, options)
 
       coverage_analysis =
-        if options[:coverage] do
+        if Map.get(options, :coverage) do
           analyze_coverage(apps, results, options)
         else
           %{
@@ -167,7 +167,7 @@ defmodule Mix.Tasks.Test.Supreme.UnitRunner do
 
       summary = aggregate_results(results, coverage_analysis, start_time)
 
-      if options[:json] do
+      if Map.get(options, :json) do
         print_json_report(summary, results)
       else
         print_human_report(summary, results, coverage_analysis, options)
@@ -288,7 +288,7 @@ defmodule Mix.Tasks.Test.Supreme.UnitRunner do
 
   defp apply_app_filters(apps, options) do
     apps
-    |> filter_by_app_name(options[:app])
+    |> filter_by_app_name(Map.get(options, :app))
     |> filter_by_exclusions(Keyword.get_values(options, :exclude_app))
   end
 
@@ -304,9 +304,9 @@ defmodule Mix.Tasks.Test.Supreme.UnitRunner do
 
   defp execute_parallel(apps, options) do
     concurrency = options[:concurrency] || max(1, System.schedulers_online() - 1)
-    timeout_ms = options[:timeout] || 120_000
+    timeout_ms = Map.get(options, :timeout, 120_000)
 
-    unless options[:quiet] || options[:json] do
+    unless options[:quiet] || Map.get(options, :json) do
       Mix.Shell.IO.info("Executing tests across #{length(apps)} apps")
 
       Mix.Shell.IO.info(
@@ -388,7 +388,7 @@ defmodule Mix.Tasks.Test.Supreme.UnitRunner do
         source_count: app.source_count
       }
 
-      unless options[:quiet] || options[:json] do
+      unless options[:quiet] || Map.get(options, :json) do
         print_app_result(result)
       end
 
@@ -433,11 +433,11 @@ defmodule Mix.Tasks.Test.Supreme.UnitRunner do
       source_count: app.source_count
     }
 
-    unless options[:quiet] || options[:json] do
+    unless options[:quiet] || Map.get(options, :json) do
       print_app_result(result)
     end
 
-    if options[:verbose] && status != :passed do
+    if Map.get(options, :verbose) && status != :passed do
       print_verbose_output(app.name, output)
     end
 
@@ -446,10 +446,10 @@ defmodule Mix.Tasks.Test.Supreme.UnitRunner do
 
   defp build_mix_test_args(options) do
     []
-    |> maybe_append("--only", options[:only])
-    |> maybe_append("--exclude", options[:exclude])
-    |> maybe_append("--seed", options[:seed] && Integer.to_string(options[:seed]))
-    |> maybe_append_flag("--trace", options[:trace])
+    |> maybe_append("--only", Map.get(options, :only))
+    |> maybe_append("--exclude", Map.get(options, :exclude))
+    |> maybe_append("--seed", Map.get(options, :seed) && Integer.to_string(Map.get(options, :seed)))
+    |> maybe_append_flag("--trace", Map.get(options, :trace))
   end
 
   defp maybe_append(args, _flag, nil), do: args
@@ -461,7 +461,7 @@ defmodule Mix.Tasks.Test.Supreme.UnitRunner do
 
   defp build_env_vars(options) do
     base = [{"MIX_ENV", "test"}]
-    if options[:coverage], do: [{"MIX_COVERAGE", "true"} | base], else: base
+    if Map.get(options, :coverage), do: [{"MIX_COVERAGE", "true"} | base], else: base
   end
 
   # ---------------------------------------------------------------------------
@@ -518,7 +518,7 @@ defmodule Mix.Tasks.Test.Supreme.UnitRunner do
   @doc false
   @spec analyze_coverage([map()], [map()], keyword()) :: map()
   def analyze_coverage(apps, results, options) do
-    threshold = options[:coverage_threshold] || 0.1
+    threshold = Map.get(options, :coverage_threshold, 0.1)
 
     app_coverage =
       Enum.map(apps, fn app ->
@@ -965,7 +965,7 @@ defmodule Mix.Tasks.Test.Supreme.UnitRunner do
         :ok
 
       :failed when strict ->
-        unless options[:json] do
+        unless Map.get(options, :json) do
           Mix.Shell.IO.info("")
           Mix.Shell.IO.info("NMND ENFORCEMENT TRIGGERED")
           Mix.Shell.IO.info(String.duplicate("-", 40))

@@ -44,16 +44,16 @@ defmodule Mix.Tasks.Performance.Optimize do
       )
 
     cond do
-      opts[:help] ->
+      Map.get(opts, :help) ->
         show_help()
 
-      opts[:check] ->
+      Map.get(opts, :check) ->
         run_performance_check(opts)
 
-      opts[:emergency] ->
+      Map.get(opts, :emergency) ->
         run_emergency_optimization(opts)
 
-      opts[:database] ->
+      Map.get(opts, :database) ->
         run_database_optimization(opts)
 
       true ->
@@ -83,7 +83,7 @@ defmodule Mix.Tasks.Performance.Optimize do
   end
 
   defp run_optimization(options) do
-    dry_run = options[:dry_run] || false
+    dry_run = Map.get(options, :dry_run, false)
 
     Mix.Shell.IO.info("🚀 Starting Performance Optimization")
     Mix.Shell.IO.info("Mode: #{if dry_run, do: "DRY RUN", else: "EXECUTION"}")
@@ -133,7 +133,7 @@ defmodule Mix.Tasks.Performance.Optimize do
     Enum.reduce(tables, 0, fn table, acc ->
       try do
         info = :ets.info(table)
-        memory = info[:memory] || 0
+        memory = Map.get(info, :memory, 0)
         acc + memory
       rescue
         _ -> acc
@@ -155,7 +155,7 @@ defmodule Mix.Tasks.Performance.Optimize do
     optimizations = []
 
     optimizations =
-      if options[:cache_only] do
+      if Map.get(options, :cache_only) do
         optimizations ++ [:cache_cleanup]
       else
         optimizations ++
@@ -163,14 +163,14 @@ defmodule Mix.Tasks.Performance.Optimize do
       end
 
     optimizations =
-      if options[:memory_only] do
+      if Map.get(options, :memory_only) do
         [:memory_optimization, :garbage_collection]
       else
         optimizations
       end
 
     optimizations =
-      if options[:aggressive] do
+      if Map.get(options, :aggressive) do
         optimizations ++ [:aggressive_gc, :code_purge, :system_compact]
       else
         optimizations
@@ -312,7 +312,7 @@ defmodule Mix.Tasks.Performance.Optimize do
       try do
         info = :ets.info(table)
 
-        if info[:size] > 1000 do
+        if Map.get(info, :size) > 1000 do
           :ets.delete_all_objects(table)
         end
       rescue
@@ -377,13 +377,13 @@ defmodule Mix.Tasks.Performance.Optimize do
     |> Enum.each(fn table ->
       try do
         info = :ets.info(table)
-        size = info[:size] || 0
-        memory = info[:memory] || 0
+        size = Map.get(info, :size, 0)
+        memory = Map.get(info, :memory, 0)
 
         # For large tables, consider optimization
         if size > 10_000 or memory > 10_000_000 do
           # ETS doesn't have direct compaction, but we can trigger cleanup
-          if info[:type] == :set and size > 0 do
+          if Map.get(info, :type) == :set and size > 0 do
             # Force rehash by doing a dummy operation
             first_key = :ets.first(table)
 

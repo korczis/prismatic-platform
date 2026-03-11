@@ -281,7 +281,7 @@ defmodule PrismaticBifurcation.Supreme.StackModeIntegration do
         {:hard_stop, :veto_triggered}
 
       # Trinity Gate failed
-      match?({:error, _, _}, result[:trinity_validation]) ->
+      match?({:error, _, _}, Map.get(result, :trinity_validation)) ->
         {:hard_stop, :trinity_failure}
 
       # Epistemic collapse (confidence below emergency threshold)

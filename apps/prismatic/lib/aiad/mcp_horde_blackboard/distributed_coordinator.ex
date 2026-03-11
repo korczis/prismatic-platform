@@ -300,7 +300,7 @@ defmodule AIAD.MCPHordeBlackboard.DistributedCoordinator do
 
   @impl GenServer
   def handle_call({:propose, topic, value, metadata}, _from, state) do
-    if state.human_override_enabled and metadata[:bypass_override] != true do
+    if state.human_override_enabled and Map.get(metadata, :bypass_override) != true do
       Logger.warning(
         "[DistributedCoordinator] Human override enabled - proposal requires confirmation",
         topic: topic

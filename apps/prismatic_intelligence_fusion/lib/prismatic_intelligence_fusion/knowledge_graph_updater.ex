@@ -222,8 +222,8 @@ defmodule PrismaticIntelligenceFusion.KnowledgeGraphUpdater do
 
   @spec do_update_from_session(String.t(), map(), map()) :: {:ok, map()} | {:error, any()}
   defp do_update_from_session(session_id, fusion_state, verification_result) do
-    entity = fusion_state[:entity] || %{}
-    osint_results = fusion_state[:osint_results] || %{}
+    entity = Map.get(fusion_state, :entity, %{})
+    osint_results = Map.get(fusion_state, :osint_results, %{})
     dd_entity_id = Map.get(fusion_state, :dd_entity_id)
     academy_cases = fusion_state[:academy_cases] || []
 

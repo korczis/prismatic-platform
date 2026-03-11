@@ -102,7 +102,7 @@ defmodule SparklineWeb.Api.V1.AuthController do
   """
   def register(conn, %{"user" => user_params}) do
     # STAGING HARD GATE: Validate email domain before proceeding
-    with :ok <- validate_registration_allowed(user_params["email"] || user_params[:email]),
+    with :ok <- validate_registration_allowed(user_params["email"] || Map.get(user_params, :email)),
          {:ok, user} <- Auth.register_user(user_params),
          {:ok, workspace} <- create_default_workspace(user),
          # Send confirmation email to new user with graceful error handling
@@ -125,7 +125,7 @@ defmodule SparklineWeb.Api.V1.AuthController do
     # Check if this looks like a flat registration request
     if Map.has_key?(params, "email") or Map.has_key?(params, "password") do
       # STAGING HARD GATE: Validate email domain before proceeding
-      email = params["email"] || params[:email]
+      email = params["email"] || Map.get(params, :email)
 
       case validate_registration_allowed(email) do
         :ok ->

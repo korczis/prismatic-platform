@@ -65,8 +65,8 @@ defmodule PrismaticTranscendenceEngine.BottleneckDetector do
 
   defp detect_memory_bottlenecks do
     memory_info = :erlang.memory()
-    total_memory = memory_info[:total]
-    system_memory = memory_info[:system]
+    total_memory = Map.get(memory_info, :total)
+    system_memory = Map.get(memory_info, :system)
 
     bottlenecks = []
 

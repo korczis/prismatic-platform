@@ -765,7 +765,7 @@ defmodule Prismatic.Safety.SelfHealing.HealingStrategyEngine do
   defp perform_strategy_selection(context, state) do
     failure_category = get_failure_category(context)
     severity = get_failure_severity(context)
-    system_constraints = context[:constraints] || %{}
+    system_constraints = Map.get(context, :constraints, %{})
 
     # Score all strategies
     scored_strategies =
@@ -921,13 +921,13 @@ defmodule Prismatic.Safety.SelfHealing.HealingStrategyEngine do
   end
 
   defp get_failure_category(context) do
-    failure_event = context[:failure_event] || %{}
-    failure_event[:category] || :unknown
+    failure_event = Map.get(context, :failure_event, %{})
+    Map.get(failure_event, :category, :unknown)
   end
 
   defp get_failure_severity(context) do
-    failure_event = context[:failure_event] || %{}
-    failure_event[:severity] || :warning
+    failure_event = Map.get(context, :failure_event, %{})
+    Map.get(failure_event, :severity, :warning)
   end
 
   defp calculate_strategy_score(strategy, failure_category, severity, constraints) do
@@ -958,7 +958,7 @@ defmodule Prismatic.Safety.SelfHealing.HealingStrategyEngine do
 
     # Constraint penalties
     constraint_penalty =
-      if constraints[:no_restart] == true and strategy.category == :restart, do: -1.0, else: 0.0
+      if Map.get(constraints, :no_restart) == true and strategy.category == :restart, do: -1.0, else: 0.0
 
     max(0.0, base_score + category_bonus + safety_penalty + constraint_penalty)
   end

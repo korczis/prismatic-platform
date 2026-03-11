@@ -663,9 +663,9 @@ defmodule SparklineWeb.DevSparklineConsoleController do
       # Add vision rejection info
       "vision_analysis" => %{
         "status" => "rejected",
-        "rejection_reason" => rejection_data[:rejection_reason],
-        "error_message" => rejection_data[:error_message],
-        "recommendations" => normalize_recommendations(rejection_data[:recommendations])
+        "rejection_reason" => Map.get(rejection_data, :rejection_reason),
+        "error_message" => Map.get(rejection_data, :error_message),
+        "recommendations" => normalize_recommendations(Map.get(rejection_data, :recommendations))
       },
       # Platform intelligence from shared builder
       "platform_intelligence" => platform_intelligence,
@@ -676,7 +676,7 @@ defmodule SparklineWeb.DevSparklineConsoleController do
           %{
             "has_vision" => false,
             "vision_rejected" => true,
-            "vision_rejection_reason" => inspect(rejection_data[:rejection_reason])
+            "vision_rejection_reason" => inspect(Map.get(rejection_data, :rejection_reason))
           }
         )
     }

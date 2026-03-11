@@ -182,7 +182,7 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
         ]
       )
 
-    if options[:help] do
+    if Map.get(options, :help) do
       print_help()
     else
       run_benchmarks(options)
@@ -200,9 +200,9 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     start_time = System.monotonic_time(:millisecond)
 
     # Parse options
-    components = parse_components(options[:component])
-    node_sizes = parse_node_sizes(options[:nodes])
-    scenarios = parse_scenarios(options[:scenario])
+    components = parse_components(Map.get(options, :component))
+    node_sizes = parse_node_sizes(Map.get(options, :nodes))
+    scenarios = parse_scenarios(Map.get(options, :scenario))
     iterations = options[:iterations] || @default_iterations
 
     IO.puts("Configuration:")
@@ -269,8 +269,8 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     generate_benchmark_report(results, total_duration)
 
     # Export results if requested
-    if options[:export] do
-      export_results(results, options[:export])
+    if Map.get(options, :export) do
+      export_results(results, Map.get(options, :export))
     end
 
     :ok = cleanup_benchmark_environment()

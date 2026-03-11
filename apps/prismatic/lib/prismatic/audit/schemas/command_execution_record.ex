@@ -275,7 +275,7 @@ defmodule Prismatic.Audit.Schemas.CommandExecutionRecord do
       execution_chain: ExecutionContext.execution_chain(context)
     }
 
-    Map.merge(base_metadata, event_data[:metadata] || %{})
+    Map.merge(base_metadata, Map.get(event_data, :metadata, %{}))
   end
 
   defp generate_record_hash(changeset) do

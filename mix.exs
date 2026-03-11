@@ -477,6 +477,18 @@ defmodule Prismatic.Umbrella.MixProject do
       "security.ci": ["security.scan --ci"],
       "security.check": ["security.quick"],
 
+      # Supply Chain Security (ARCHER SUPREME)
+      "supply_chain.full": [
+        "supply_chain.audit",
+        "supply_chain.sbom",
+        "supply_chain.monitor"
+      ],
+      "supply_chain.ci": [
+        "supply_chain.audit --json",
+        "supply_chain.sbom --format cyclonedx",
+        "supply_chain.monitor --check"
+      ],
+
       # ========================================================================
       # CI/CD ALIASES (Extended)
       # ========================================================================
@@ -562,8 +574,9 @@ defmodule Prismatic.Umbrella.MixProject do
           # Transcendence engine is non-critical for serving web requests.
           # :temporary prevents FitnessEvaluator/child_spec crashes from terminating the node.
           prismatic_transcendence: :temporary,
-          # Disaster recovery requires Oban config not available in all environments.
-          prismatic_disaster_recovery: :temporary
+          # DR handles absent Oban config internally via oban_child/1 returning nil.
+          # :permanent ensures crash-and-restart semantics rather than silent shutdown.
+          prismatic_disaster_recovery: :permanent
           # EXLA/XLA are removed from deps in Dockerfile before compilation.
           # This prevents protocol consolidation from referencing EXLA modules
           # that require libexla.so NIF not available in production.

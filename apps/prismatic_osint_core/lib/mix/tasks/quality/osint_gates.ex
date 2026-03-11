@@ -133,7 +133,7 @@ defmodule Mix.Tasks.Quality.OsintGates do
             duration = System.monotonic_time(:millisecond) - start_time
             Mix.shell().info("✅ Gate #{gate_num} PASSED (#{duration}ms)")
 
-            if opts[:verbose] && metrics != %{} do
+            if Map.get(opts, :verbose) && metrics != %{} do
               Enum.each(metrics, fn {key, value} ->
                 Mix.shell().info("   #{key}: #{value}")
               end)
@@ -183,7 +183,7 @@ defmodule Mix.Tasks.Quality.OsintGates do
       Mix.shell().error("💀 NO MERCY: FIX ALL VIOLATIONS")
       Mix.shell().error("❌ COMMIT BLOCKED")
 
-      if opts[:blocking] do
+      if Map.get(opts, :blocking) do
         System.halt(1)
       else
         {:error, :quality_violations}

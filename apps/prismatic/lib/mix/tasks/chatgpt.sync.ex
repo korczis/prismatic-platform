@@ -91,7 +91,7 @@ defmodule Mix.Tasks.Chatgpt.Sync do
         ]
       )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       Mix.shell().info(@moduledoc)
     else
       run_sync(opts)
@@ -147,7 +147,7 @@ defmodule Mix.Tasks.Chatgpt.Sync do
     args = []
 
     args = if archive, do: args ++ ["--archive", archive], else: args
-    args = if opts[:method], do: args ++ ["--method", opts[:method]], else: args
+    args = if Map.get(opts, :method), do: args ++ ["--method", Map.get(opts, :method)], else: args
     args = if assistant_id, do: args ++ ["--assistant-id", assistant_id], else: args
     args = args ++ ["--project-name", project_name]
     args = if notify, do: args ++ ["--notify"], else: args

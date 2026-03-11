@@ -232,7 +232,7 @@ defmodule Prismatic.MCP.Claude46IntegrationGuide do
     task = workflow_config.task
     inputs = workflow_config.inputs
     collaboration_config = workflow_config.collaboration
-    context_config = workflow_config[:context_optimization]
+    context_config = Map.get(workflow_config, :context_optimization)
 
     # Phase 1-5: Sequential processing pipeline
     with {:ok, routing_result} <- SemanticRouter.route_task(task),
@@ -275,12 +275,12 @@ defmodule Prismatic.MCP.Claude46IntegrationGuide do
   defp setup_streaming_if_enabled(_session_id, _config), do: {:ok, nil}
 
   defp setup_cooperation_protocol(_session_id, config) do
-    if config[:coordination_mode] do
+    if Map.get(config, :coordination_mode) do
       cooperation_config = %{
         orchestrator: "claude-4-6-primary",
         specialists: config[:agents] || [],
         task: config[:task] || "Advanced collaboration session",
-        mode: config[:coordination_mode]
+        mode: Map.get(config, :coordination_mode)
       }
 
       Cooperation.init_session(cooperation_config)
@@ -290,11 +290,11 @@ defmodule Prismatic.MCP.Claude46IntegrationGuide do
   end
 
   defp configure_real_time_coordination(stream_pid, config) do
-    if config[:real_time] do
+    if Map.get(config, :real_time) do
       CollaborationStream.configure_real_time_mode(stream_pid, %{
         max_latency_ms: 50,
         buffer_strategy: :immediate,
-        coordination_mode: config[:coordination_mode] || :parallel
+        coordination_mode: Map.get(config, :coordination_mode, :parallel)
       })
     else
       :ok
@@ -302,7 +302,7 @@ defmodule Prismatic.MCP.Claude46IntegrationGuide do
   end
 
   defp validate_computer_use_safety(action_config) do
-    safety_level = action_config[:safety_level] || :medium
+    safety_level = Map.get(action_config, :safety_level, :medium)
     command = action_config[:command] || ""
 
     case safety_level do
@@ -347,11 +347,11 @@ defmodule Prismatic.MCP.Claude46IntegrationGuide do
 
     Logger.info("Computer use action executed",
       session_id: session_id,
-      action: action_config[:action],
-      command: action_config[:command],
-      safety_level: action_config[:safety_level],
-      result_status: result[:status],
-      execution_time_ms: result[:execution_time_ms]
+      action: Map.get(action_config, :action),
+      command: Map.get(action_config, :command),
+      safety_level: Map.get(action_config, :safety_level),
+      result_status: Map.get(result, :status),
+      execution_time_ms: Map.get(result, :execution_time_ms)
     )
   end
 

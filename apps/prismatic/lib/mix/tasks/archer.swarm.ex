@@ -99,7 +99,7 @@ defmodule Mix.Tasks.Archer.Swarm do
   def run(args) do
     {opts, args, _} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       Mix.shell().info(@moduledoc)
     else
       Application.ensure_all_started(:prismatic)

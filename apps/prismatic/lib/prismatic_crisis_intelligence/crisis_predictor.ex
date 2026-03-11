@@ -529,7 +529,7 @@ defmodule PrismaticCrisisIntelligence.CrisisPredictor do
 
   defp apply_pattern_adjustments(base_confidence, features, pattern_config, _raw_data) do
     # Pattern-specific logic adjustments
-    crisis_type = pattern_config[:type] || :general
+    crisis_type = Map.get(pattern_config, :type, :general)
 
     case crisis_type do
       :cascade_failure ->

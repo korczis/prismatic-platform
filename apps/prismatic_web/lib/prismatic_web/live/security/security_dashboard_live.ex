@@ -70,11 +70,11 @@ defmodule PrismaticWeb.Security.SecurityDashboardLive do
     compliance_status = PrismaticWeb.Security.ComplianceAutomation.get_compliance_status()
 
     %{
-      security_score: monitoring_data[:security_score] || 85,
+      security_score: Map.get(monitoring_data, :security_score, 85),
       compliance_score: compliance_status.overall_compliance,
       active_threats: length(monitoring_data[:active_threats] || []),
-      blocked_ips: monitoring_data[:blocked_ips_count] || 0,
-      recent_incidents: monitoring_data[:total_events_last_hour] || 0,
+      blocked_ips: Map.get(monitoring_data, :blocked_ips_count, 0),
+      recent_incidents: Map.get(monitoring_data, :total_events_last_hour, 0),
       owasp_compliance: get_framework_score(compliance_status, :owasp_asvs),
       gdpr_compliance: get_framework_score(compliance_status, :gdpr),
       last_assessment: compliance_status.last_assessment

@@ -129,7 +129,7 @@ defmodule Prismatic.AIAD.SixSigma.IncidentTracker do
       violations: result[:violations] || [],
       mode: mode,
       message: result[:message] || "Gate #{gate} failed",
-      metadata: result[:metadata] || %{}
+      metadata: Map.get(result, :metadata, %{})
     })
   end
 

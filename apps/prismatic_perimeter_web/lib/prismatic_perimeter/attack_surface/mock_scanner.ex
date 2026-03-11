@@ -510,9 +510,9 @@ defmodule PrismaticPerimeterWeb.AttackSurface.MockScanner do
     mail = get_in(surface, [:services, :mail_servers]) || %{}
 
     %{
-      spf: validate_spf(mail[:spf]),
-      dkim: mail[:dkim] || false,
-      dmarc: validate_dmarc(mail[:dmarc]),
+      spf: validate_spf(Map.get(mail, :spf)),
+      dkim: Map.get(mail, :dkim, false),
+      dmarc: validate_dmarc(Map.get(mail, :dmarc)),
       dnssec: :rand.uniform() > 0.6,
       issues: collect_dns_issues(mail)
     }
@@ -557,15 +557,15 @@ defmodule PrismaticPerimeterWeb.AttackSurface.MockScanner do
   defp collect_dns_issues(mail) do
     issues = []
 
-    issues = if !mail[:spf] do
+    issues = if !Map.get(mail, :spf) do
       issues ++ [%{type: "missing_spf", severity: "medium", description: "No SPF record found"}]
     else
       issues
     end
 
     issues
-    |> check_dkim_issue(mail[:dkim])
-    |> check_dmarc_issue(mail[:dmarc])
+    |> check_dkim_issue(Map.get(mail, :dkim))
+    |> check_dmarc_issue(Map.get(mail, :dmarc))
   end
 
   defp check_dkim_issue(issues, false) do

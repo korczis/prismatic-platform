@@ -330,7 +330,7 @@ defmodule PrismaticWeb.Navigation.TestingFramework do
   ## Test Running Functions
 
   defp run_route_tests(opts) do
-    _timeout = opts[:timeout] || 30_000
+    _timeout = Map.get(opts, :timeout, 30_000)
 
     try do
       # This would run the generated route tests
@@ -353,7 +353,7 @@ defmodule PrismaticWeb.Navigation.TestingFramework do
   end
 
   defp run_component_tests(opts) do
-    _timeout = opts[:timeout] || 15_000
+    _timeout = Map.get(opts, :timeout, 15_000)
 
     try do
       %{
@@ -375,7 +375,7 @@ defmodule PrismaticWeb.Navigation.TestingFramework do
   end
 
   defp run_integration_tests(opts) do
-    _timeout = opts[:timeout] || 45_000
+    _timeout = Map.get(opts, :timeout, 45_000)
 
     try do
       %{

@@ -763,7 +763,7 @@ defmodule PrismaticMycelialNx.Sync.Consensus do
   end
 
   defp reset_election_timer(state) do
-    if state[:election_timer] do
+    if Map.get(state, :election_timer) do
       Process.cancel_timer(state.election_timer)
     end
 

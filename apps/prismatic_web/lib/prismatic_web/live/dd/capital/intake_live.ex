@@ -102,14 +102,14 @@ defmodule PrismaticWeb.DD.Capital.IntakeLive do
       )
 
       intake_for_engine = %{
-        transaction_type: params[:transaction_type],
-        capital_size_range: params[:capital_size_range],
+        transaction_type: Map.get(params, :transaction_type),
+        capital_size_range: Map.get(params, :capital_size_range),
         jurisdiction: params[:jurisdiction] || "",
         target_entity: params[:target_entity] || "",
-        stakeholders: parse_stakeholders(params[:stakeholders]),
+        stakeholders: parse_stakeholders(Map.get(params, :stakeholders)),
         risk_hypothesis: params[:risk_hypothesis] || "",
-        urgency_level: params[:urgency_level] || :standard,
-        confidentiality_level: params[:confidentiality_level] || :standard
+        urgency_level: Map.get(params, :urgency_level, :standard),
+        confidentiality_level: Map.get(params, :confidentiality_level, :standard)
       }
 
       frame = FrameEngine.generate(case_id, intake_for_engine)

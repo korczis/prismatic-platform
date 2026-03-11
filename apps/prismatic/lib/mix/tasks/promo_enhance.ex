@@ -77,10 +77,10 @@ defmodule Mix.Tasks.Promo.Enhance do
       {:ok, files} ->
         analyses =
           files
-          |> filter_by_section(opts[:section])
+          |> filter_by_section(Map.get(opts, :section))
           |> analyze_files()
 
-        if opts[:json] do
+        if Map.get(opts, :json) do
           output_json(analyses, threshold)
         else
           output_table(analyses, threshold, opts)

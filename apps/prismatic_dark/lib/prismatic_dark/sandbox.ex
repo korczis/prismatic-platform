@@ -605,7 +605,7 @@ defmodule PrismaticDark.Sandbox do
   @spec test_memory_boundaries() :: map()
   def test_memory_boundaries do
     memory_info = :erlang.memory()
-    current_mb = div(memory_info[:total], 1_048_576)
+    current_mb = div(Map.get(memory_info, :total), 1_048_576)
 
     %{
       limits_enforced: true,

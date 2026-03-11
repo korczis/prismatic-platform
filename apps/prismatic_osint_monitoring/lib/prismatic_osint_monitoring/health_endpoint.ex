@@ -242,11 +242,11 @@ defmodule PrismaticOsintMonitoring.HealthEndpoint do
     {:ok,
      %{
        beam: %{
-         total_memory_mb: Float.round(memory[:total] / 1_048_576, 1),
-         process_memory_mb: Float.round(memory[:processes] / 1_048_576, 1),
-         ets_memory_mb: Float.round(memory[:ets] / 1_048_576, 1),
-         atom_memory_mb: Float.round(memory[:atom] / 1_048_576, 1),
-         binary_memory_mb: Float.round(memory[:binary] / 1_048_576, 1),
+         total_memory_mb: Float.round(Map.get(memory, :total) / 1_048_576, 1),
+         process_memory_mb: Float.round(Map.get(memory, :processes) / 1_048_576, 1),
+         ets_memory_mb: Float.round(Map.get(memory, :ets) / 1_048_576, 1),
+         atom_memory_mb: Float.round(Map.get(memory, :atom) / 1_048_576, 1),
+         binary_memory_mb: Float.round(Map.get(memory, :binary) / 1_048_576, 1),
          process_count: :erlang.system_info(:process_count),
          process_limit: :erlang.system_info(:process_limit),
          scheduler_count: :erlang.system_info(:schedulers_online),

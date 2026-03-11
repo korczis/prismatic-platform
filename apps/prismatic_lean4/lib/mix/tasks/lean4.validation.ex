@@ -36,10 +36,10 @@ defmodule Mix.Tasks.Lean4.Validation do
     )
 
     format = opts[:format] || "text"
-    quick = opts[:quick] || false
-    count_only = opts[:count_only] || false
-    verbose = opts[:verbose] || false
-    check_proofs = opts[:check_proofs] || false
+    quick = Map.get(opts, :quick, false)
+    count_only = Map.get(opts, :count_only, false)
+    verbose = Map.get(opts, :verbose, false)
+    check_proofs = Map.get(opts, :check_proofs, false)
 
     priv_path = Application.app_dir(:prismatic_lean4, "priv")
     verification_path = Path.join([priv_path, "deduction_verification"])

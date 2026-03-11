@@ -175,8 +175,8 @@ defmodule PrismaticWeb.Navigation.RouteGate do
       route_path: route_path,
       access_granted: access_granted,
       timestamp: DateTime.utc_now(),
-      user_agent: opts[:user_agent],
-      ip_address: opts[:ip_address]
+      user_agent: Map.get(opts, :user_agent),
+      ip_address: Map.get(opts, :ip_address)
     }
 
     if access_granted do

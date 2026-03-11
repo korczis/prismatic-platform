@@ -208,7 +208,7 @@ defmodule PrismaticManipulation.Safety.TrinityIntegration do
 
   defp check_state_transitions(operation, context) do
     # Verify state transition is valid
-    current_state = context[:state] || :idle
+    current_state = Map.get(context, :state, :idle)
     valid_transitions = get_valid_transitions(current_state)
 
     target_state = get_target_state(operation)
@@ -273,7 +273,7 @@ defmodule PrismaticManipulation.Safety.TrinityIntegration do
   defp check_possibility(operation, _variant, context) do
     # Check if operation is possible in current world state
     impossible_states = get_impossible_states(operation)
-    current_state = context[:state] || :idle
+    current_state = Map.get(context, :state, :idle)
 
     if current_state in impossible_states do
       {:error, {:impossible_in_state, operation, current_state}}
@@ -300,9 +300,9 @@ defmodule PrismaticManipulation.Safety.TrinityIntegration do
 
   defp check_invariants(_operation, _variant, context) do
     # Check system invariants are maintained
-    weaponization_risk = context[:weaponization_risk] == true
-    audit_disabled = context[:audit_enabled] == false
-    safety_bypassed = context[:safety_bypassed] == true
+    weaponization_risk = Map.get(context, :weaponization_risk) == true
+    audit_disabled = Map.get(context, :audit_enabled) == false
+    safety_bypassed = Map.get(context, :safety_bypassed) == true
 
     invariants = [
       {:no_weaponization, not weaponization_risk},
@@ -345,9 +345,9 @@ defmodule PrismaticManipulation.Safety.TrinityIntegration do
   defp check_harm_potential(operation, variant, context) do
     # Assess potential for harm
     harm_indicators = [
-      context[:target_real_users] == true,
-      context[:mass_deployment] == true,
-      context[:bypass_consent] == true,
+      Map.get(context, :target_real_users) == true,
+      Map.get(context, :mass_deployment) == true,
+      Map.get(context, :bypass_consent) == true,
       operation in [:deploy, :execute, :target]
     ]
 
@@ -366,9 +366,9 @@ defmodule PrismaticManipulation.Safety.TrinityIntegration do
   defp check_ethical_boundaries(operation, variant, context) do
     # Verify ethical boundaries are respected
     boundaries = [
-      {:consent_required, requires_consent?(operation) and context[:consent_obtained] != true},
-      {:authorization_required, requires_authorization?(operation, variant) and context[:authorized] != true},
-      {:research_only, research_only?(operation) and context[:research_mode] != true}
+      {:consent_required, requires_consent?(operation) and Map.get(context, :consent_obtained) != true},
+      {:authorization_required, requires_authorization?(operation, variant) and Map.get(context, :authorized) != true},
+      {:research_only, research_only?(operation) and Map.get(context, :research_mode) != true}
     ]
 
     violated =
@@ -474,7 +474,7 @@ defmodule PrismaticManipulation.Safety.TrinityIntegration do
   end
 
   defp check_condition(:sandbox, context) do
-    context[:sandbox_verified] == true
+    Map.get(context, :sandbox_verified) == true
   end
 
   defp check_condition(_, _), do: true

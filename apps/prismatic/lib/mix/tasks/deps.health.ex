@@ -56,7 +56,7 @@ defmodule Mix.Tasks.Deps.Health do
 
     start_time = System.monotonic_time(:millisecond)
 
-    unless opts[:json] do
+    unless Map.get(opts, :json) do
       IO.puts("")
       IO.puts("\e[1;35m🔍 DEPENDENCY AUDIT\e[0m")
       IO.puts("\e[90m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\e[0m")
@@ -65,16 +65,16 @@ defmodule Mix.Tasks.Deps.Health do
 
     # Determine which checks to run
     any_specific =
-      opts[:security] == true || opts[:outdated] == true || opts[:licenses] == true ||
-        opts[:unused] == true
+      Map.get(opts, :security) == true || Map.get(opts, :outdated) == true || Map.get(opts, :licenses) == true ||
+        Map.get(opts, :unused) == true
 
     run_all = not any_specific
 
     results = %{
-      security: if(run_all || opts[:security], do: check_security(), else: :skipped),
-      outdated: if(run_all || opts[:outdated], do: check_outdated(), else: :skipped),
-      licenses: if(run_all || opts[:licenses], do: check_licenses(), else: :skipped),
-      unused: if(run_all || opts[:unused], do: check_unused(), else: :skipped),
+      security: if(run_all || Map.get(opts, :security), do: check_security(), else: :skipped),
+      outdated: if(run_all || Map.get(opts, :outdated), do: check_outdated(), else: :skipped),
+      licenses: if(run_all || Map.get(opts, :licenses), do: check_licenses(), else: :skipped),
+      unused: if(run_all || Map.get(opts, :unused), do: check_unused(), else: :skipped),
       duplicates: if(run_all, do: check_duplicates(), else: :skipped),
       stats: collect_dep_stats()
     }
@@ -91,7 +91,7 @@ defmodule Mix.Tasks.Deps.Health do
         timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
       })
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       IO.puts(Jason.encode!(output, pretty: true))
     else
       output_human(output, opts)
@@ -390,7 +390,7 @@ defmodule Mix.Tasks.Deps.Health do
   defp output_check(name, {:warn, data}, opts) do
     IO.puts("  ⚠️  \e[33m#{String.pad_trailing(name, 12)}\e[0m #{data.message}")
 
-    if opts[:verbose] && is_list(data[:packages]) do
+    if Map.get(opts, :verbose) && is_list(Map.get(data, :packages)) do
       Enum.take(data.packages, 5)
       |> Enum.each(fn pkg ->
         case pkg do

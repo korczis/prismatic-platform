@@ -525,26 +525,31 @@ defmodule PrismaticAcademy.DdIntegration do
     "academy_dd_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
   end
 
+  defp ensure_sessions_table do
+    case :ets.whereis(:academy_dd_integration_sessions) do
+      :undefined ->
+        :ets.new(:academy_dd_integration_sessions, [:set, :public, :named_table, read_concurrency: true])
+      ref -> ref
+    end
+  end
+
   defp store_integration_session(session) do
-    # Store integration session in ETS or persistent storage
-    # For now, using a simple ETS table
-    table = :ets.new(:integration_sessions, [:set, :public])
-    :ets.insert(table, {session.integration_session_id, session})
+    ensure_sessions_table()
+    :ets.insert(:academy_dd_integration_sessions, {session.integration_session_id, session})
     :ok
   end
 
   defp get_integration_session(session_id) do
-    # Retrieve integration session from storage
-    case :ets.lookup(:integration_sessions, session_id) do
+    ensure_sessions_table()
+    case :ets.lookup(:academy_dd_integration_sessions, session_id) do
       [{^session_id, session}] -> {:ok, session}
       [] -> {:error, :not_found}
     end
   end
 
-  defp record_dd_evidence(_dd_session_id, _evidence) do
-    # Record evidence in DD system
-    # Implementation depends on DD session management structure
-    {:ok, %{recorded: true}}
+  defp record_dd_evidence(dd_session_id, evidence) do
+    Logger.debug("Recording DD evidence for session #{dd_session_id}: #{inspect(Map.keys(evidence))}")
+    {:ok, %{recorded: true, session_id: dd_session_id, evidence_type: Map.get(evidence, :type, :unknown)}}
   end
 
   defp analyze_evidence_cross_relevance(evidence, context) do
@@ -609,12 +614,193 @@ defmodule PrismaticAcademy.DdIntegration do
     end)
     {:ok, user_cases}
   end
-  defp suggest_learning_for_cases(_dd_cases), do: []
-  defp suggest_investigations_for_learning(_academy_progress), do: []
-  defp suggest_integration_improvements(_academy_progress, _dd_cases), do: []
-  defp calculate_academy_relevance(_evidence, _context), do: 0.7
-  defp calculate_dd_relevance(_evidence, _context), do: 0.8
-  defp extract_cross_insights(_evidence, _context), do: %{}
+  defp suggest_learning_for_cases(dd_cases) do
+    dd_cases
+    |> Enum.map(fn case_data ->
+      case_type = Map.get(case_data, :investigation_type, :general)
+
+      case case_type do
+        :compliance -> [
+          %{topic: "compliance-automation-framework", reason: "automate regulatory analysis", priority: :high},
+          %{topic: "api-security-analysis", reason: "assess compliance endpoints", priority: :medium}
+        ]
+        :financial -> [
+          %{topic: "advanced-data-analysis", reason: "analyze financial patterns", priority: :high},
+          %{topic: "uncertainty-quantification", reason: "assess evidence confidence", priority: :medium}
+        ]
+        _ -> [
+          %{topic: "osint-signal-synthesis", reason: "improve evidence correlation", priority: :medium}
+        ]
+      end
+    end)
+    |> List.flatten()
+    |> Enum.uniq_by(& &1.topic)
+  end
+
+  defp suggest_investigations_for_learning(academy_progress) do
+    recent_topics = Map.get(academy_progress, :recent_completions, [])
+
+    recent_topics
+    |> Enum.map(fn topic ->
+      case topic do
+        "osint-signal-synthesis" ->
+          %{investigation_type: :osint, entity_types: [:person, :company], complexity: :medium}
+        "api-security-analysis" ->
+          %{investigation_type: :technical, entity_types: [:system], complexity: :high}
+        "advanced-data-analysis" ->
+          %{investigation_type: :analytical, entity_types: [:data_pattern], complexity: :high}
+        _ ->
+          %{investigation_type: :general, entity_types: [:person], complexity: :low}
+      end
+    end)
+  end
+
+  defp suggest_integration_improvements(academy_progress, dd_cases) do
+    progress_gaps = identify_progress_gaps(academy_progress)
+
+    suggestions = []
+
+    # Suggest cross-system workflows based on progress gaps
+    suggestions = if Enum.member?(progress_gaps, :evidence_validation) do
+      suggestions ++ [
+        %{type: :workflow, suggestion: "integrate Academy evidence validation with DD case workflows", priority: :high}
+      ]
+    else
+      suggestions
+    end
+
+    # Suggest skills development based on case complexity
+    avg_complexity = calculate_avg_case_complexity(dd_cases)
+    suggestions = if avg_complexity > 0.7 do
+      suggestions ++ [
+        %{type: :skill_development, suggestion: "focus on advanced analytical topics for complex DD cases", priority: :medium}
+      ]
+    else
+      suggestions
+    end
+
+    suggestions
+  end
+
+  defp calculate_academy_relevance(evidence, context) do
+    base_relevance = 0.5
+
+    # Boost relevance based on evidence type
+    type_boost = case Map.get(evidence, :type) do
+      "signal_analysis" -> 0.3
+      "data_correlation" -> 0.25
+      "threat_assessment" -> 0.2
+      _ -> 0.1
+    end
+
+    # Context boost for learning situations
+    context_boost = if Map.get(context, :in_learning_session, false), do: 0.15, else: 0.0
+
+    min(base_relevance + type_boost + context_boost, 1.0)
+  end
+
+  defp calculate_dd_relevance(evidence, context) do
+    base_relevance = 0.6
+
+    # Boost relevance based on investigation context
+    investigation_boost = case Map.get(context, :investigation_type) do
+      :person -> 0.25
+      :company -> 0.2
+      :compliance -> 0.15
+      _ -> 0.1
+    end
+
+    # Evidence quality boost
+    confidence = Map.get(evidence, :confidence, 0.5)
+    confidence_boost = (confidence - 0.5) * 0.2
+
+    min(base_relevance + investigation_boost + confidence_boost, 1.0)
+  end
+
+  defp extract_cross_insights(evidence, context) do
+    %{
+      learning_patterns: extract_learning_patterns(evidence),
+      investigation_patterns: extract_investigation_patterns(evidence),
+      correlation_strength: calculate_correlation_strength(evidence, context),
+      improvement_areas: identify_improvement_areas(evidence, context)
+    }
+  end
+
+  # Helper functions for new implementations
+  defp identify_progress_gaps(academy_progress) do
+    completion_rate = Map.get(academy_progress, :completion_rate, 0.0)
+
+    gaps = []
+    gaps = if completion_rate < 0.7, do: gaps ++ [:foundational_skills], else: gaps
+    gaps = unless Map.has_key?(academy_progress, :evidence_validation_skills),
+           do: gaps ++ [:evidence_validation], else: gaps
+
+    gaps
+  end
+
+  defp calculate_avg_case_complexity(dd_cases) do
+    if Enum.empty?(dd_cases) do
+      0.3
+    else
+      complexities = Enum.map(dd_cases, &(Map.get(&1, :complexity, 0.5)))
+      Enum.sum(complexities) / length(complexities)
+    end
+  end
+
+  defp extract_learning_patterns(evidence) do
+    confidence = Map.get(evidence, :confidence, 0.5)
+
+    cond do
+      confidence > 0.8 -> ["high_confidence_analysis", "systematic_approach"]
+      confidence > 0.6 -> ["methodical_analysis", "evidence_correlation"]
+      true -> ["exploratory_analysis", "hypothesis_testing"]
+    end
+  end
+
+  defp extract_investigation_patterns(evidence) do
+    type = Map.get(evidence, :type, "unknown")
+
+    case type do
+      "signal_analysis" -> ["multi_source_validation", "signal_synthesis"]
+      "data_correlation" -> ["pattern_recognition", "data_analysis"]
+      "threat_assessment" -> ["risk_evaluation", "security_analysis"]
+      _ -> ["general_investigation"]
+    end
+  end
+
+  defp calculate_correlation_strength(evidence, context) do
+    evidence_confidence = Map.get(evidence, :confidence, 0.5)
+    context_complexity = Map.get(context, :complexity, 0.5)
+
+    # Higher correlation when evidence confidence and context complexity are aligned
+    case {evidence_confidence > 0.7, context_complexity > 0.7} do
+      {true, true} -> 0.85
+      {true, false} -> 0.7
+      {false, true} -> 0.6
+      {false, false} -> 0.5
+    end
+  end
+
+  defp identify_improvement_areas(evidence, context) do
+    areas = []
+
+    # Low confidence suggests need for better analysis methods
+    areas = if Map.get(evidence, :confidence, 1.0) < 0.6 do
+      areas ++ ["confidence_building", "evidence_validation"]
+    else
+      areas
+    end
+
+    # High complexity contexts suggest advanced skill needs
+    areas = if Map.get(context, :complexity, 0.0) > 0.8 do
+      areas ++ ["advanced_analysis", "complex_synthesis"]
+    else
+      areas
+    end
+
+    # If no specific areas identified, suggest general improvement
+    if Enum.empty?(areas), do: ["general_skill_development"], else: areas
+  end
   defp generate_evidence_id, do: "evidence_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
 
   # Compatibility functions for future personalization

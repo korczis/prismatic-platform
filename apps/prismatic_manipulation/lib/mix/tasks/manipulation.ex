@@ -87,7 +87,7 @@ defmodule Mix.Tasks.Manipulation.Detect do
       ]
     )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       Mix.Tasks.Help.run(["manipulation.detect"])
     else
       run_detection(opts)
@@ -106,7 +106,7 @@ defmodule Mix.Tasks.Manipulation.Detect do
 
     detection_opts = build_detection_opts(opts)
     format = opts[:format] || "text"
-    verbose = opts[:verbose] || false
+    verbose = Map.get(opts, :verbose, false)
 
     Mix.shell().info("Analyzing content for manipulation patterns...")
 
@@ -122,8 +122,8 @@ defmodule Mix.Tasks.Manipulation.Detect do
 
   defp get_content(opts) do
     cond do
-      opts[:file] -> File.read!(opts[:file])
-      opts[:text] -> opts[:text]
+      Map.get(opts, :file) -> File.read!(Map.get(opts, :file))
+      Map.get(opts, :text) -> Map.get(opts, :text)
       true -> nil
     end
   end
@@ -132,15 +132,15 @@ defmodule Mix.Tasks.Manipulation.Detect do
     base_opts = [variant: :white]
 
     base_opts =
-      if opts[:categories] do
-        categories = opts[:categories] |> String.split(",") |> Enum.map(&String.to_atom/1)
+      if Map.get(opts, :categories) do
+        categories = Map.get(opts, :categories) |> String.split(",") |> Enum.map(&String.to_atom/1)
         Keyword.put(base_opts, :categories, categories)
       else
         base_opts
       end
 
-    if opts[:min_confidence] do
-      Keyword.put(base_opts, :min_confidence, opts[:min_confidence])
+    if Map.get(opts, :min_confidence) do
+      Keyword.put(base_opts, :min_confidence, Map.get(opts, :min_confidence))
     else
       base_opts
     end
@@ -256,7 +256,7 @@ defmodule Mix.Tasks.Manipulation.Analyze do
       ]
     )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       Mix.Tasks.Help.run(["manipulation.analyze"])
     else
       run_analysis(opts)
@@ -280,7 +280,7 @@ defmodule Mix.Tasks.Manipulation.Analyze do
     analysis_opts = [
       variant: :gray,
       depth: String.to_atom(opts[:depth] || "standard"),
-      include_modeling: opts[:include_modeling] || false
+      include_modeling: Map.get(opts, :include_modeling, false)
     ]
 
     case PrismaticManipulation.analyze(content, analysis_opts) do
@@ -295,8 +295,8 @@ defmodule Mix.Tasks.Manipulation.Analyze do
 
   defp get_content(opts) do
     cond do
-      opts[:file] -> File.read!(opts[:file])
-      opts[:text] -> opts[:text]
+      Map.get(opts, :file) -> File.read!(Map.get(opts, :file))
+      Map.get(opts, :text) -> Map.get(opts, :text)
       true -> nil
     end
   end
@@ -372,7 +372,7 @@ defmodule Mix.Tasks.Manipulation.Status do
       strict: [verbose: :boolean, help: :boolean]
     )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       Mix.Tasks.Help.run(["manipulation.status"])
     else
       show_status(opts)
@@ -395,7 +395,7 @@ defmodule Mix.Tasks.Manipulation.Status do
     Mix.shell().info("Timestamp: #{health.timestamp}")
     Mix.shell().info("")
 
-    if opts[:verbose] do
+    if Map.get(opts, :verbose) do
       Mix.shell().info("Statistics:")
       {:ok, stats} = PrismaticManipulation.stats()
       Mix.shell().info("  Total detections: #{stats.total_detections}")
@@ -451,7 +451,7 @@ defmodule Mix.Tasks.Manipulation.Techniques do
       ]
     )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       Mix.Tasks.Help.run(["manipulation.techniques"])
     else
       list_techniques(opts)
@@ -464,15 +464,15 @@ defmodule Mix.Tasks.Manipulation.Techniques do
     filter_opts = []
 
     filter_opts =
-      if opts[:category] do
-        Keyword.put(filter_opts, :category, String.to_atom(opts[:category]))
+      if Map.get(opts, :category) do
+        Keyword.put(filter_opts, :category, String.to_atom(Map.get(opts, :category)))
       else
         filter_opts
       end
 
     filter_opts =
-      if opts[:severity] do
-        Keyword.put(filter_opts, :severity, String.to_atom(opts[:severity]))
+      if Map.get(opts, :severity) do
+        Keyword.put(filter_opts, :severity, String.to_atom(Map.get(opts, :severity)))
       else
         filter_opts
       end

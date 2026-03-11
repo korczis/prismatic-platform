@@ -60,11 +60,11 @@ defmodule Mix.Tasks.Hawkeye.Smoke do
       )
 
     cond do
-      opts[:help] ->
+      Map.get(opts, :help) ->
         print_help()
         :ok
 
-      opts[:database_only] ->
+      Map.get(opts, :database_only) ->
         validate_database_only()
 
       true ->

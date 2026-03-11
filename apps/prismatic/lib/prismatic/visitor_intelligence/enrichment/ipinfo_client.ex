@@ -453,19 +453,19 @@ defmodule Prismatic.VisitorIntelligence.Enrichment.IpinfoClient do
   defp persist_to_database(ip_address, data) do
     attrs = %{
       ip_address: ip_address,
-      city: data[:city],
-      region: data[:region],
-      country: data[:country],
-      country_name: data[:country_name],
-      latitude: data[:latitude],
-      longitude: data[:longitude],
-      org: data[:org],
-      asn: data[:asn],
-      postal: data[:postal],
-      timezone: data[:timezone],
-      hostname: data[:hostname],
-      bogon: data[:bogon],
-      raw_response: data[:raw_response],
+      city: Map.get(data, :city),
+      region: Map.get(data, :region),
+      country: Map.get(data, :country),
+      country_name: Map.get(data, :country_name),
+      latitude: Map.get(data, :latitude),
+      longitude: Map.get(data, :longitude),
+      org: Map.get(data, :org),
+      asn: Map.get(data, :asn),
+      postal: Map.get(data, :postal),
+      timezone: Map.get(data, :timezone),
+      hostname: Map.get(data, :hostname),
+      bogon: Map.get(data, :bogon),
+      raw_response: Map.get(data, :raw_response),
       provider: "ipinfo"
     }
 

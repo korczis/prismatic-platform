@@ -313,7 +313,7 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookController do
            {:ok, plan_atom} <- map_package_to_plan(validated.package_id),
            {:ok, result} <- process_simplified_purchase(validated, plan_atom) do
         # Check if this was a duplicate (idempotency handling)
-        status = if result[:duplicate], do: "duplicate", else: "success"
+        status = if Map.get(result, :duplicate), do: "duplicate", else: "success"
 
         # Return appropriate response based on status
         response =

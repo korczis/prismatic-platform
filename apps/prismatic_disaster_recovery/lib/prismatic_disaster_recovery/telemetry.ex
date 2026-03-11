@@ -81,10 +81,13 @@ defmodule PrismaticDisasterRecovery.Telemetry do
 
   @impl true
   def init(opts) do
+    # Convert keyword list to map for consistent access
+    opts_map = if is_list(opts), do: Enum.into(opts, %{}), else: opts
+
     state = %__MODULE__{
       export_backends: setup_export_backends(),
-      collection_interval: opts[:collection_interval] || 30_000,
-      retention_hours: opts[:retention_hours] || 24
+      collection_interval: Map.get(opts_map, :collection_interval, 30_000),
+      retention_hours: Map.get(opts_map, :retention_hours, 24)
     }
 
     # Initialize standard DR metrics
@@ -546,8 +549,8 @@ defmodule PrismaticDisasterRecovery.Telemetry do
         [create_metric(:counter, "dr_backup_operations_started_total", 1, %{target: metadata[:target_id]}, "Backup operations started")]
 
       [:prismatic_disaster_recovery, :backup, :stop] ->
-        duration_ms = measurements[:duration]
-        result = if measurements[:result] == :ok, do: "success", else: "failure"
+        duration_ms = Map.get(measurements, :duration)
+        result = if Map.get(measurements, :result) == :ok, do: "success", else: "failure"
 
         [
           create_metric(:counter, "dr_backup_operations_completed_total", 1, %{target: metadata[:target_id], result: result}, "Backup operations completed"),
@@ -558,8 +561,8 @@ defmodule PrismaticDisasterRecovery.Telemetry do
         [create_metric(:counter, "dr_recovery_operations_started_total", 1, %{recovery_id: metadata[:recovery_id]}, "Recovery operations started")]
 
       [:prismatic_disaster_recovery, :recovery, :stop] ->
-        duration_ms = measurements[:duration]
-        objects_restored = measurements[:objects_restored] || 0
+        duration_ms = Map.get(measurements, :duration)
+        objects_restored = Map.get(measurements, :objects_restored, 0)
 
         [
           create_metric(:counter, "dr_recovery_operations_completed_total", 1, %{recovery_id: metadata[:recovery_id]}, "Recovery operations completed"),

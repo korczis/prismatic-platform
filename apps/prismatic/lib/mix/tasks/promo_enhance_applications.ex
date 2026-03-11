@@ -960,7 +960,7 @@ defmodule Mix.Tasks.Promo.EnhanceApplications do
     verbose = Keyword.get(opts, :verbose, false)
     limit = Keyword.get(opts, :limit, nil)
     stats_only = Keyword.get(opts, :stats, false)
-    category_filter = opts[:category]
+    category_filter = Map.get(opts, :category)
 
     categories =
       if category_filter do

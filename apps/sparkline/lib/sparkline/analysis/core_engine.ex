@@ -336,7 +336,7 @@ defmodule Sparkline.Analysis.CoreEngine do
   """
   def run_distribution_simulation(input, features) do
     # Extract confidence from features or epistemic evaluation
-    confidence = features[:confidence_score] || features[:quality_score] || 0.5
+    confidence = features[:confidence_score] || Map.get(features, :quality_score, 0.5)
 
     # Safely access input fields with defaults
     platform = Map.get(input, :platform, "x")
@@ -1054,7 +1054,7 @@ defmodule Sparkline.Analysis.CoreEngine do
 
         "millennial" ->
           hashtag_bonus = if Enum.count(features.hashtags || []) in 3..7, do: 0.2, else: 0
-          nostalgia_bonus = if features[:mentions] != [], do: 0.1, else: 0
+          nostalgia_bonus = if Map.get(features, :mentions) != [], do: 0.1, else: 0
           hashtag_bonus + nostalgia_bonus
 
         "gen_x" ->
@@ -1462,7 +1462,7 @@ defmodule Sparkline.Analysis.CoreEngine do
 
     # Weight-based merging: text analysis gets 60%, vision gets 40% for combined mode
     # For image-only mode, vision gets 100%
-    text_weight = if features[:word_count] && features[:word_count] > 10, do: 0.6, else: 0.0
+    text_weight = if Map.get(features, :word_count) && Map.get(features, :word_count) > 10, do: 0.6, else: 0.0
     vision_weight = 1.0 - text_weight
 
     merged_profile =

@@ -71,7 +71,7 @@ defmodule Mix.Tasks.Cascade.Fix do
   def run(args) do
     {opts, _, _} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       Mix.shell().info(@moduledoc)
     else
       Application.ensure_all_started(:prismatic)
@@ -125,8 +125,8 @@ defmodule Mix.Tasks.Cascade.Fix do
         fix_opts = [
           mode: mode,
           min_confidence: min_confidence,
-          backup: !opts[:no_backup],
-          validate: !opts[:no_validate]
+          backup: !Map.get(opts, :no_backup),
+          validate: !Map.get(opts, :no_validate)
         ]
 
         case Fixer.apply_all(fixable, fix_opts) do
@@ -159,16 +159,16 @@ defmodule Mix.Tasks.Cascade.Fix do
 
   defp determine_mode(opts) do
     cond do
-      opts[:dry_run] -> :dry_run
-      opts[:interactive] -> :interactive
+      Map.get(opts, :dry_run) -> :dry_run
+      Map.get(opts, :interactive) -> :interactive
       true -> :auto
     end
   end
 
   defp determine_confidence(opts) do
     cond do
-      opts[:all] -> 0.0
-      opts[:min_confidence] -> opts[:min_confidence]
+      Map.get(opts, :all) -> 0.0
+      Map.get(opts, :min_confidence) -> Map.get(opts, :min_confidence)
       true -> 0.90
     end
   end
@@ -194,7 +194,7 @@ defmodule Mix.Tasks.Cascade.Fix do
 
   defp filter_results(results, opts) do
     results
-    |> maybe_filter_critical(opts[:critical])
+    |> maybe_filter_critical(Map.get(opts, :critical))
   end
 
   defp maybe_filter_critical(results, true) do

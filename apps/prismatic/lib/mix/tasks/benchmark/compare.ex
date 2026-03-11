@@ -64,16 +64,16 @@ defmodule Mix.Tasks.Benchmark.Compare do
 
     Mix.Task.run("app.start", ["--no-start"])
 
-    unless opts[:json] do
+    unless Map.get(opts, :json) do
       print_header()
     end
 
     # Load baseline
-    baseline_path = resolve_baseline_path(opts[:baseline])
+    baseline_path = resolve_baseline_path(Map.get(opts, :baseline))
 
     case Prismatic.AIAD.BencheeIntegration.load_baseline(baseline_path) do
       {:error, :not_found} ->
-        unless opts[:json] do
+        unless Map.get(opts, :json) do
           IO.puts("\n\e[31mError: Baseline not found: #{baseline_path}\e[0m")
           IO.puts("\nTo create a baseline, run:")
           IO.puts("  mix benchmark.baseline --save")
@@ -84,7 +84,7 @@ defmodule Mix.Tasks.Benchmark.Compare do
         System.halt(2)
 
       {:error, reason} ->
-        unless opts[:json] do
+        unless Map.get(opts, :json) do
           IO.puts("\n\e[31mError: Failed to load baseline: #{inspect(reason)}\e[0m")
         else
           IO.puts(Jason.encode!(%{error: "baseline_load_failed", reason: inspect(reason)}))

@@ -21,8 +21,9 @@ echo "========================================================================"
 if [ -z "${DB_HOST:-}" ] && [ -z "${DATABASE_URL:-}" ]; then
     echo "[ERROR] Neither DB_HOST nor DATABASE_URL is set!"
     echo "[ERROR] Database connection cannot be established without configuration."
-    echo "[WARN] Skipping migrations - set database secrets via: fly secrets set DB_HOST=... DB_USER=... DB_PASSWORD=... DB_NAME=..."
-    exit 0
+    echo "[ERROR] Cannot proceed with deployment - database configuration is required."
+    echo "[ERROR] Set database secrets via: fly secrets set DB_HOST=... DB_USER=... DB_PASSWORD=... DB_NAME=..."
+    exit 1
 fi
 
 # Wait for database connection with timeout
@@ -37,14 +38,14 @@ while [ $attempt -le $max_attempts ]; do
     fi
 
     if [ $attempt -eq $max_attempts ]; then
-        echo "[WARN] Database connection failed after $max_attempts attempts (60 seconds)"
-        echo "[WARN] This may indicate:"
-        echo "[WARN]   1. Database not yet available (Fly.io Postgres scaling up)"
-        echo "[WARN]   2. Incorrect DB_HOST/DATABASE_URL configuration"
-        echo "[WARN]   3. Network connectivity issue between app and database"
-        echo "[WARN] Skipping migrations - app will start without DB migrations"
-        echo "[WARN] Run migrations manually: fly ssh console -C '/app/bin/prismatic eval \"Prismatic.Release.migrate()\"'"
-        exit 0
+        echo "[ERROR] Database connection failed after $max_attempts attempts (60 seconds)"
+        echo "[ERROR] This may indicate:"
+        echo "[ERROR]   1. Database not yet available (Fly.io Postgres scaling up)"
+        echo "[ERROR]   2. Incorrect DB_HOST/DATABASE_URL configuration"
+        echo "[ERROR]   3. Network connectivity issue between app and database"
+        echo "[ERROR] Cannot proceed with deployment - database connection is required."
+        echo "[INFO] To retry: fly ssh console -C '/app/bin/prismatic eval \"Prismatic.Release.migrate()\"'"
+        exit 1
     fi
 
     echo "[INFO] Attempt $attempt/$max_attempts - waiting 2 seconds..."
@@ -57,8 +58,10 @@ echo "[INFO] Running database migrations..."
 if ./bin/prismatic eval "Prismatic.Release.migrate()"; then
     echo "[SUCCESS] Database migrations completed"
 else
-    echo "[WARN] Some migrations may have failed - check logs above"
-    echo "[WARN] App will still start; failed migrations can be retried manually"
+    echo "[ERROR] Database migrations failed - check logs above"
+    echo "[ERROR] Cannot proceed with deployment - migrations must succeed."
+    echo "[INFO] To retry: fly ssh console -C '/app/bin/prismatic eval \"Prismatic.Release.migrate()\"'"
+    exit 1
 fi
 
 # Run seeds (idempotent)
@@ -66,8 +69,10 @@ echo "[INFO] Running database seeds..."
 if ./bin/prismatic eval "Prismatic.Release.seed()"; then
     echo "[SUCCESS] Database seeding completed"
 else
-    echo "[WARN] Seeding may have failed - non-critical, app will start"
+    echo "[WARN] Database seeding failed - non-critical for app startup"
+    echo "[WARN] Seeds can be retried manually if needed"
 fi
 
-echo "[SUCCESS] Migration and seeding process completed!"
+echo "[SUCCESS] Migration process completed successfully!"
+echo "[INFO] Application is ready to start with properly migrated database schema."
 echo "========================================================================"

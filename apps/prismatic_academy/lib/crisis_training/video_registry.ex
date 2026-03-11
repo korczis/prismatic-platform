@@ -167,7 +167,7 @@ defmodule CrisisTraining.VideoRegistry do
 
         Logger.info("Cleaned up inactive video scenario engine", %{
           user_id: user_id,
-          scenario_id: metadata[:scenario_id],
+          scenario_id: Map.get(metadata, :scenario_id),
           inactive_duration: threshold_minutes
         })
 
@@ -203,7 +203,7 @@ defmodule CrisisTraining.VideoRegistry do
 
     scenario_counts =
       all_engines
-      |> Enum.map(fn {_user_id, _pid, metadata} -> metadata[:scenario_id] end)
+      |> Enum.map(fn {_user_id, _pid, metadata} -> Map.get(metadata, :scenario_id) end)
       |> Enum.filter(& &1)
       |> Enum.frequencies()
 
@@ -212,7 +212,7 @@ defmodule CrisisTraining.VideoRegistry do
     session_durations =
       all_engines
       |> Enum.map(fn {_user_id, _pid, metadata} ->
-        case metadata[:started_at] do
+        case Map.get(metadata, :started_at) do
           nil -> 0
           started_at -> DateTime.diff(now, started_at, :second)
         end
@@ -320,9 +320,9 @@ defmodule CrisisTraining.VideoRegistry do
           user_id: user_id,
           pid: pid,
           status: health_status,
-          scenario_id: metadata[:scenario_id],
-          started_at: metadata[:started_at],
-          last_activity: metadata[:last_activity]
+          scenario_id: Map.get(metadata, :scenario_id),
+          started_at: Map.get(metadata, :started_at),
+          last_activity: Map.get(metadata, :last_activity)
         }
       end)
 

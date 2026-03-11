@@ -314,10 +314,10 @@ defmodule SparklineWeb.Api.V1.BillingController do
         JsonUtils.safe_json(conn, %{
           status: "within_quota",
           details: %{
-            limit: details[:limit] || 1000,
+            limit: Map.get(details, :limit, 1000),
             used:
               details[:used] ||
-                (details[:limit] || 1000) - (details[:remaining] || details.current_balance),
+                (Map.get(details, :limit, 1000)) - (details[:remaining] || details.current_balance),
             remaining: details[:remaining] || details.current_balance
           }
         })
@@ -328,8 +328,8 @@ defmodule SparklineWeb.Api.V1.BillingController do
         |> JsonUtils.safe_json(%{
           status: "quota_exceeded",
           details: %{
-            limit: details[:limit] || 1000,
-            used: details[:used] || details[:limit] || 1000,
+            limit: Map.get(details, :limit, 1000),
+            used: details[:used] || Map.get(details, :limit, 1000),
             remaining: 0
           },
           upgrade_url: "/billing/upgrade"

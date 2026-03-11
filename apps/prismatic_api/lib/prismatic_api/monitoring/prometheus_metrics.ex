@@ -417,10 +417,10 @@ defmodule PrismaticApi.Monitoring.PrometheusMetrics do
   defp collect_system_metrics(state) do
     # Memory metrics
     memory = :erlang.memory()
-    total_mb = memory[:total] / 1_048_576
-    ets_mb = memory[:ets] / 1_048_576
-    processes_mb = memory[:processes] / 1_048_576
-    binary_mb = memory[:binary] / 1_048_576
+    total_mb = Map.get(memory, :total) / 1_048_576
+    ets_mb = Map.get(memory, :ets) / 1_048_576
+    processes_mb = Map.get(memory, :processes) / 1_048_576
+    binary_mb = Map.get(memory, :binary) / 1_048_576
 
     # Process and port counts
     process_count = :erlang.system_info(:process_count)
@@ -428,10 +428,10 @@ defmodule PrismaticApi.Monitoring.PrometheusMetrics do
 
     gauges =
       state.gauges
-      |> Map.put({:memory_bytes, [type: :total]}, memory[:total])
-      |> Map.put({:memory_bytes, [type: :ets]}, memory[:ets])
-      |> Map.put({:memory_bytes, [type: :processes]}, memory[:processes])
-      |> Map.put({:memory_bytes, [type: :binary]}, memory[:binary])
+      |> Map.put({:memory_bytes, [type: :total]}, Map.get(memory, :total))
+      |> Map.put({:memory_bytes, [type: :ets]}, Map.get(memory, :ets))
+      |> Map.put({:memory_bytes, [type: :processes]}, Map.get(memory, :processes))
+      |> Map.put({:memory_bytes, [type: :binary]}, Map.get(memory, :binary))
       |> Map.put({:memory_mb, [type: :total]}, Float.round(total_mb, 2))
       |> Map.put({:memory_mb, [type: :ets]}, Float.round(ets_mb, 2))
       |> Map.put({:memory_mb, [type: :processes]}, Float.round(processes_mb, 2))

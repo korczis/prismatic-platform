@@ -65,7 +65,7 @@ defmodule Credo.Check.Security.QualityBypassInCode do
        )
        when is_binary(var) do
     if contains_bypass_keyword?(var) do
-      issue = issue_for(issue_meta, var, meta[:line] || 0)
+      issue = issue_for(issue_meta, var, Map.get(meta, :line, 0))
       {ast, [issue | issues]}
     else
       {ast, issues}
@@ -80,7 +80,7 @@ defmodule Credo.Check.Security.QualityBypassInCode do
        )
        when is_binary(var) do
     if contains_bypass_keyword?(var) do
-      issue = issue_for(issue_meta, var, meta[:line] || 0)
+      issue = issue_for(issue_meta, var, Map.get(meta, :line, 0))
       {ast, [issue | issues]}
     else
       {ast, issues}
@@ -93,7 +93,7 @@ defmodule Credo.Check.Security.QualityBypassInCode do
     attr_string = Atom.to_string(attr_name)
 
     if contains_bypass_keyword?(attr_string) do
-      issue = issue_for(issue_meta, attr_string, meta[:line] || 0)
+      issue = issue_for(issue_meta, attr_string, Map.get(meta, :line, 0))
       {ast, [issue | issues]}
     else
       {ast, issues}

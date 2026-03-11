@@ -162,8 +162,8 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumAnnealing do
 
   defp annealing_loop(initial_state, hamiltonian, problem, schedule, options) do
     steps = schedule.steps
-    measurement_freq = options[:measurement_frequency]
-    patience = options[:convergence_patience]
+    measurement_freq = Map.get(options, :measurement_frequency)
+    patience = Map.get(options, :convergence_patience)
 
     # Initialize annealing state
     annealing_state = %{
@@ -184,7 +184,7 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumAnnealing do
       current_temp = calculate_temperature(step, schedule)
 
       # Apply quantum fluctuations at current temperature
-      fluctuated_state = if options[:quantum_fluctuations] do
+      fluctuated_state = if Map.get(options, :quantum_fluctuations) do
         apply_quantum_fluctuations(state.quantum_state, current_temp)
       else
         state.quantum_state
@@ -199,7 +199,7 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumAnnealing do
         evolved_state,
         problem,
         current_temp,
-        options[:tunneling_probability]
+        Map.get(options, :tunneling_probability)
       )
 
       # Periodic measurement and energy tracking

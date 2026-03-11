@@ -204,7 +204,7 @@ defmodule Mix.Tasks.Dx.Quick do
   end
 
   defp output_results(results, duration_ms, opts) do
-    if opts[:json] do
+    if Map.get(opts, :json) do
       output_json(results, duration_ms)
     else
       output_human(results, duration_ms, opts)
@@ -226,7 +226,7 @@ defmodule Mix.Tasks.Dx.Quick do
   end
 
   defp output_human(results, duration_ms, opts) do
-    unless opts[:silent] do
+    unless Map.get(opts, :silent) do
       IO.puts("")
       IO.puts("\e[1;36m⚡ DX QUICK CHECK\e[0m (#{duration_ms}ms)")
       IO.puts("\e[90m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\e[0m")

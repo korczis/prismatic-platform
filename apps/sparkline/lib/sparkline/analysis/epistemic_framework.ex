@@ -43,8 +43,8 @@ defmodule Sparkline.Analysis.EpistemicFramework do
       uncertainty: uncertainty,
       confidence: confidence,
       signals_strength: rate_signals(normalized_signals),
-      ai_confidence: ai_insights[:confidence] || 0.5,
-      combined_confidence: merge_confidence(confidence, ai_insights[:confidence]),
+      ai_confidence: Map.get(ai_insights, :confidence, 0.5),
+      combined_confidence: merge_confidence(confidence, Map.get(ai_insights, :confidence)),
       top_evidence: Enum.take(top_evidence, 3),
       recommendation: generate_recommendation_pro(confidence, evidence, ai_insights)
     }
@@ -166,7 +166,7 @@ defmodule Sparkline.Analysis.EpistemicFramework do
 
     evidence =
       evidence ++
-        case {features[:platform], hashtag_count} do
+        case {Map.get(features, :platform), hashtag_count} do
           # Instagram: 5-8 hashtags optimal, up to 30 allowed
           {"instagram", 0} ->
             [
@@ -241,7 +241,7 @@ defmodule Sparkline.Analysis.EpistemicFramework do
 
     evidence =
       evidence ++
-        case {features[:platform], emoji_count} do
+        case {Map.get(features, :platform), emoji_count} do
           # Instagram/TikTok: Emojis enhance engagement
           {platform, n} when platform in ["instagram", "tiktok"] and n >= 2 and n <= 5 ->
             [%{type: :positive, strength: 0.8, reason: "Perfect emoji usage for visual platform"}]

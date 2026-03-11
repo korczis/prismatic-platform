@@ -125,7 +125,7 @@ defmodule Mix.Tasks.Quality.Osint do
             duration = System.monotonic_time(:millisecond) - start_time
             Mix.shell().info("PASSED L#{layer_num} (#{duration}ms)")
 
-            if opts[:verbose] && metrics != %{} do
+            if Map.get(opts, :verbose) && metrics != %{} do
               Enum.each(metrics, fn {key, value} ->
                 Mix.shell().info("   #{key}: #{value}")
               end)
@@ -208,7 +208,7 @@ defmodule Mix.Tasks.Quality.Osint do
       Mix.shell().error("NO MERCY, NO DOUBTS - FIX ALL VIOLATIONS")
       Mix.shell().error(String.duplicate("=", 45))
 
-      if opts[:blocking] do
+      if Map.get(opts, :blocking) do
         System.halt(1)
       else
         {:error, :quality_violations}
@@ -220,7 +220,7 @@ defmodule Mix.Tasks.Quality.Osint do
   defp layer1_static_analysis(opts) do
     with {:ok, _} <- run_mix_task("compile", ["--warnings-as-errors", "--force"], 300),
          {:ok, _} <-
-           if(opts[:fast],
+           if(Map.get(opts, :fast),
              do: {:ok, "skipped"},
              else:
                run_mix_task(
@@ -266,7 +266,7 @@ defmodule Mix.Tasks.Quality.Osint do
 
   # Layer 3: Integration Testing
   defp layer3_integration_testing(opts) do
-    if opts[:fast], do: {:ok, %{}}, else: do_integration_testing()
+    if Map.get(opts, :fast), do: {:ok, %{}}, else: do_integration_testing()
   end
 
   defp do_integration_testing do
@@ -292,7 +292,7 @@ defmodule Mix.Tasks.Quality.Osint do
 
   # Layer 4: Performance Gates
   defp layer4_performance_gates(opts) do
-    if opts[:fast] do
+    if Map.get(opts, :fast) do
       {:ok, %{performance: "skipped"}}
     else
       case run_mix_task("test.osint", ["--performance"], 300) do
@@ -393,7 +393,7 @@ defmodule Mix.Tasks.Quality.Osint do
 
       auth_errors =
         Enum.reduce(auth_tools, [], fn {module, config}, acc ->
-          env_var = config[:auth_env_var]
+          env_var = Map.get(config, :auth_env_var)
 
           if !is_binary(env_var) || String.length(env_var) < 3 do
             [module | acc]
@@ -470,7 +470,7 @@ defmodule Mix.Tasks.Quality.Osint do
       {:ok, metrics} ->
         Mix.shell().info("Layer #{layer} PASSED")
 
-        if opts[:verbose] && metrics != %{} do
+        if Map.get(opts, :verbose) && metrics != %{} do
           Enum.each(metrics, fn {key, value} ->
             Mix.shell().info("   #{key}: #{value}")
           end)
@@ -478,7 +478,7 @@ defmodule Mix.Tasks.Quality.Osint do
 
       {:error, reason} ->
         Mix.shell().error("Layer #{layer} FAILED: #{reason}")
-        if opts[:blocking], do: System.halt(1)
+        if Map.get(opts, :blocking), do: System.halt(1)
     end
   end
 

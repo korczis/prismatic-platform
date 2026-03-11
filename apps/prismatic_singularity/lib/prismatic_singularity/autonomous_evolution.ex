@@ -425,7 +425,7 @@ defmodule PrismaticSingularity.AutonomousEvolution do
       not Map.has_key?(state.evolution_strategies, spec.domain) ->
         {:error, {:unsupported_domain, spec.domain}}
 
-      spec[:target_improvement] && (spec.target_improvement < 0.0 or spec.target_improvement > 1.0) ->
+      Map.get(spec, :target_improvement) && (spec.target_improvement < 0.0 or spec.target_improvement > 1.0) ->
         {:error, :invalid_target_improvement}
 
       true ->

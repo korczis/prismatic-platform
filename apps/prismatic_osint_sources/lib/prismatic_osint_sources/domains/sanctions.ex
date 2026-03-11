@@ -333,49 +333,49 @@ defmodule PrismaticOsintSources.Domains.Sanctions do
 
   defp screen_source(:eu, :individual, params) do
     EUSanctions.screen_individual(params.name,
-      nationality: params[:nationality],
-      dob: params[:dob],
+      nationality: Map.get(params, :nationality),
+      dob: Map.get(params, :dob),
       threshold: params.threshold
     )
   end
 
   defp screen_source(:eu, :entity, params) do
     EUSanctions.screen_entity(params.name,
-      country: params[:country],
-      address: params[:address],
+      country: Map.get(params, :country),
+      address: Map.get(params, :address),
       threshold: params.threshold
     )
   end
 
   defp screen_source(:ofac, :individual, params) do
     OfacSdn.screen_individual(params.name,
-      nationality: params[:nationality],
-      dob: params[:dob],
-      passport: params[:passport],
+      nationality: Map.get(params, :nationality),
+      dob: Map.get(params, :dob),
+      passport: Map.get(params, :passport),
       threshold: params.threshold
     )
   end
 
   defp screen_source(:ofac, :entity, params) do
     OfacSdn.screen_entity(params.name,
-      country: params[:country],
-      address: params[:address],
-      registration_id: params[:registration_id],
+      country: Map.get(params, :country),
+      address: Map.get(params, :address),
+      registration_id: Map.get(params, :registration_id),
       threshold: params.threshold
     )
   end
 
   defp screen_source(:un, :individual, params) do
     UNSanctions.screen_individual(params.name,
-      nationality: params[:nationality],
-      dob: params[:dob],
+      nationality: Map.get(params, :nationality),
+      dob: Map.get(params, :dob),
       threshold: params.threshold
     )
   end
 
   defp screen_source(:un, :entity, params) do
     UNSanctions.screen_entity(params.name,
-      country: params[:country],
+      country: Map.get(params, :country),
       threshold: params.threshold
     )
   end

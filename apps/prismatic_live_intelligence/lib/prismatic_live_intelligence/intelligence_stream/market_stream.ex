@@ -267,7 +267,7 @@ defmodule PrismaticLiveIntelligence.IntelligenceStream.MarketStream do
     )
 
     # Send to session-specific topic
-    if event[:session_id] do
+    if Map.get(event, :session_id) do
       Phoenix.PubSub.broadcast!(
         PrismaticWeb.PubSub,
         "live_intelligence:session:#{event.session_id}",
@@ -276,7 +276,7 @@ defmodule PrismaticLiveIntelligence.IntelligenceStream.MarketStream do
     end
 
     # High impact events get broader broadcast
-    if event[:impact] in [:high, :critical] or event[:impact_level] in [:high, :critical] do
+    if Map.get(event, :impact) in [:high, :critical] or Map.get(event, :impact_level) in [:high, :critical] do
       Phoenix.PubSub.broadcast!(
         PrismaticWeb.PubSub,
         "market:intelligence:alert",
@@ -523,7 +523,7 @@ defmodule PrismaticLiveIntelligence.IntelligenceStream.MarketStream do
     # Simplified relevance scoring
     base_relevance = 0.5
 
-    relevance = case intel_data[:analysis_type] do
+    relevance = case Map.get(intel_data, :analysis_type) do
       :funding -> base_relevance + 0.3
       :acquisition -> base_relevance + 0.4
       :product_launch -> base_relevance + 0.2

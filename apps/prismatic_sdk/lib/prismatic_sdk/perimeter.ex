@@ -106,10 +106,10 @@ defmodule PrismaticSDK.Perimeter do
           {:ok, attack_surface()} | {:error, term()}
   def discover(client, domain, opts \\ []) do
     params = %{domain: domain}
-    |> maybe_put(:depth, opts[:depth])
-    |> maybe_put(:include, opts[:include])
-    |> maybe_put(:timeout, opts[:timeout])
-    |> maybe_put(:tenant_id, opts[:tenant_id])
+    |> maybe_put(:depth, Map.get(opts, :depth))
+    |> maybe_put(:include, Map.get(opts, :include))
+    |> maybe_put(:timeout, Map.get(opts, :timeout))
+    |> maybe_put(:tenant_id, Map.get(opts, :tenant_id))
 
     case Client.post(client, "/api/v1/perimeter/discover", params) do
       {:ok, response} -> {:ok, parse_attack_surface(response)}
@@ -163,10 +163,10 @@ defmodule PrismaticSDK.Perimeter do
           {:ok, [map()]} | {:error, term()}
   def discover_certificates(client, domain, opts \\ []) do
     params = %{domain: domain}
-    |> maybe_put(:depth, opts[:depth])
-    |> maybe_put(:include_expired, opts[:include_expired])
-    |> maybe_put(:include_subdomains, opts[:include_subdomains])
-    |> maybe_put(:max_age_days, opts[:max_age_days])
+    |> maybe_put(:depth, Map.get(opts, :depth))
+    |> maybe_put(:include_expired, Map.get(opts, :include_expired))
+    |> maybe_put(:include_subdomains, Map.get(opts, :include_subdomains))
+    |> maybe_put(:max_age_days, Map.get(opts, :max_age_days))
 
     case Client.post(client, "/api/v1/perimeter/certificates/discover", params) do
       {:ok, %{"certificates" => certificates}} -> {:ok, certificates}
@@ -216,11 +216,11 @@ defmodule PrismaticSDK.Perimeter do
           {:ok, String.t()} | {:error, term()}
   def start_monitoring(client, domain, opts \\ []) do
     params = %{domain: domain}
-    |> maybe_put(:check_interval, opts[:check_interval])
-    |> maybe_put(:alert_threshold, opts[:alert_threshold])
-    |> maybe_put(:webhook_url, opts[:webhook_url])
-    |> maybe_put(:email_alerts, opts[:email_alerts])
-    |> maybe_put(:tenant_id, opts[:tenant_id])
+    |> maybe_put(:check_interval, Map.get(opts, :check_interval))
+    |> maybe_put(:alert_threshold, Map.get(opts, :alert_threshold))
+    |> maybe_put(:webhook_url, Map.get(opts, :webhook_url))
+    |> maybe_put(:email_alerts, Map.get(opts, :email_alerts))
+    |> maybe_put(:tenant_id, Map.get(opts, :tenant_id))
 
     case Client.post(client, "/api/v1/perimeter/monitoring/start", params) do
       {:ok, %{"monitor_id" => monitor_id}} -> {:ok, monitor_id}
@@ -304,8 +304,8 @@ defmodule PrismaticSDK.Perimeter do
           {:ok, risk_assessment()} | {:error, term()}
   def assess_risk(client, domain, opts \\ []) do
     params = %{domain: domain}
-    |> maybe_put(:frameworks, opts[:frameworks])
-    |> maybe_put(:include_trends, opts[:include_trends])
+    |> maybe_put(:frameworks, Map.get(opts, :frameworks))
+    |> maybe_put(:include_trends, Map.get(opts, :include_trends))
 
     case Client.post(client, "/api/v1/perimeter/risk/assess", params) do
       {:ok, response} -> {:ok, parse_risk_assessment(response)}
@@ -381,7 +381,7 @@ defmodule PrismaticSDK.Perimeter do
       domain: domain,
       frameworks: frameworks
     }
-    |> maybe_put(:include_recommendations, opts[:include_recommendations])
+    |> maybe_put(:include_recommendations, Map.get(opts, :include_recommendations))
 
     Client.post(client, "/api/v1/perimeter/compliance/assess", params)
   end
@@ -482,9 +482,9 @@ defmodule PrismaticSDK.Perimeter do
   @spec generate_report(client(), domain(), keyword()) :: {:ok, map()} | {:error, term()}
   def generate_report(client, domain, opts \\ []) do
     params = %{domain: domain}
-    |> maybe_put(:type, opts[:type])
-    |> maybe_put(:format, opts[:format])
-    |> maybe_put(:frameworks, opts[:frameworks])
+    |> maybe_put(:type, Map.get(opts, :type))
+    |> maybe_put(:format, Map.get(opts, :format))
+    |> maybe_put(:frameworks, Map.get(opts, :frameworks))
 
     Client.post(client, "/api/v1/perimeter/reports/generate", params)
   end

@@ -677,9 +677,9 @@ defmodule PrismaticCzechAutocrawler.CommandInterface do
       },
       fn result, acc ->
         %{
-          total_processed: acc.total_processed + (result[:total_processed] || 0),
-          total_indexed: acc.total_indexed + (result[:total_indexed] || 0),
-          total_duration: acc.total_duration + (result[:duration_ms] || 0)
+          total_processed: acc.total_processed + (Map.get(result, :total_processed, 0)),
+          total_indexed: acc.total_indexed + (Map.get(result, :total_indexed, 0)),
+          total_duration: acc.total_duration + (Map.get(result, :duration_ms, 0))
         }
       end
     )
@@ -687,9 +687,9 @@ defmodule PrismaticCzechAutocrawler.CommandInterface do
 
   defp format_crawl_summary(result, duration, params) do
     %{
-      entities_discovered: result[:total_processed] || 0,
-      entities_processed: result[:total_processed] || 0,
-      entities_indexed: result[:total_indexed] || 0,
+      entities_discovered: Map.get(result, :total_processed, 0),
+      entities_processed: Map.get(result, :total_processed, 0),
+      entities_indexed: Map.get(result, :total_indexed, 0),
       quality_score: calculate_overall_quality(result),
       processing_time_ms: duration,
       registries_used: Enum.map(params.sources, &to_string/1)
@@ -710,8 +710,8 @@ defmodule PrismaticCzechAutocrawler.CommandInterface do
   end
 
   defp extract_performance_metrics(result, duration) do
-    entities_processed = result[:total_processed] || 0
-    entities_indexed = result[:total_indexed] || 0
+    entities_processed = Map.get(result, :total_processed, 0)
+    entities_indexed = Map.get(result, :total_indexed, 0)
 
     throughput =
       if duration > 0 do
@@ -773,8 +773,8 @@ defmodule PrismaticCzechAutocrawler.CommandInterface do
           | total_crawls: stats.total_crawls + 1,
             successful_crawls: stats.successful_crawls + 1,
             total_entities_processed:
-              stats.total_entities_processed + (result[:total_processed] || 0),
-            total_entities_indexed: stats.total_entities_indexed + (result[:total_indexed] || 0)
+              stats.total_entities_processed + (Map.get(result, :total_processed, 0)),
+            total_entities_indexed: stats.total_entities_indexed + (Map.get(result, :total_indexed, 0))
         }
 
       :failure ->
@@ -792,11 +792,11 @@ defmodule PrismaticCzechAutocrawler.CommandInterface do
 
   defp calculate_overall_quality(result) do
     # Calculate weighted average quality across all registries
-    if result[:registries] && map_size(result[:registries]) > 0 do
-      total_processed = result[:total_processed] || 1
+    if Map.get(result, :registries) && map_size(Map.get(result, :registries)) > 0 do
+      total_processed = Map.get(result, :total_processed, 1)
 
       weighted_quality =
-        result[:registries]
+        Map.get(result, :registries)
         |> Enum.reduce(0.0, fn {_registry, registry_result}, acc ->
           processed = Map.get(registry_result, :processed, 0)
           # Mock quality calculation

@@ -73,7 +73,7 @@ defmodule Mix.Tasks.Evidence.Enforce do
 
     opts = Map.new(opts)
 
-    unless opts[:json] do
+    unless Map.get(opts, :json) do
       display_header()
     end
 
@@ -91,7 +91,7 @@ defmodule Mix.Tasks.Evidence.Enforce do
     end_time = System.monotonic_time(:millisecond)
     duration = end_time - start_time
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       output_json(result, duration)
     else
       display_summary(result, duration)
@@ -105,7 +105,7 @@ defmodule Mix.Tasks.Evidence.Enforce do
   # ===========================================================================
 
   defp fetch_closed_issues(opts) do
-    unless opts[:json], do: Mix.shell().info("Fetching closed issues from GitLab...")
+    unless Map.get(opts, :json), do: Mix.shell().info("Fetching closed issues from GitLab...")
 
     case System.cmd("glab", ["issue", "list", "--closed", "--per-page", "100", "-F", "json"],
            stderr_to_stdout: true

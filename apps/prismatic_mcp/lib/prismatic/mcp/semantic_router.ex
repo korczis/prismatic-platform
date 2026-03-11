@@ -205,9 +205,9 @@ defmodule Prismatic.MCP.SemanticRouter do
   @impl true
   def init(config) do
     state = %__MODULE__{
-      strategy: config[:strategy] || :hybrid,
+      strategy: Map.get(config, :strategy, :hybrid),
       semantic_threshold: config[:semantic_threshold] || @default_semantic_threshold,
-      learning_enabled: config[:learning_enabled] || true,
+      learning_enabled: Map.get(config, :learning_enabled, true),
       agent_embeddings: %{},
       performance_history: %{},
       routing_cache: %{},
@@ -533,7 +533,7 @@ defmodule Prismatic.MCP.SemanticRouter do
 
   defp calculate_context_score(agent, session_context, _state) do
     # Score based on session continuity and context relevance
-    session_id = session_context[:session_id]
+    session_id = Map.get(session_context, :session_id)
 
     if session_id do
       # Check if this agent has been used in this session
@@ -601,7 +601,7 @@ defmodule Prismatic.MCP.SemanticRouter do
         strategy_used: best_candidate.type,
         timestamp: DateTime.utc_now(),
         routing_id: generate_routing_id(),
-        task_complexity: task_spec[:complexity] || :medium,
+        task_complexity: Map.get(task_spec, :complexity, :medium),
         component_scores: Map.get(best_candidate, :component_scores, %{})
       }
     }
@@ -631,8 +631,8 @@ defmodule Prismatic.MCP.SemanticRouter do
     task_spec = %{
       task: task_criteria[:task] || "General task",
       requirements: task_criteria[:requirements] || [],
-      complexity: task_criteria[:complexity] || :medium,
-      priority: task_criteria[:priority] || :normal,
+      complexity: Map.get(task_criteria, :complexity, :medium),
+      priority: Map.get(task_criteria, :priority, :normal),
       context: %{}
     }
 
@@ -688,9 +688,9 @@ defmodule Prismatic.MCP.SemanticRouter do
 
   defp record_routing_outcome(routing_id, outcome, history) do
     # Update performance history based on outcome
-    agent_id = outcome[:agent_id]
-    task_type = outcome[:task_type]
-    success_rate = outcome[:success_rate] || 1.0
+    agent_id = Map.get(outcome, :agent_id)
+    task_type = Map.get(outcome, :task_type)
+    success_rate = Map.get(outcome, :success_rate, 1.0)
 
     if agent_id && task_type do
       agent_history = Map.get(history, agent_id, %{})

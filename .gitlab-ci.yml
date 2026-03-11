@@ -28,6 +28,7 @@ include:
   - local: '.gitlab-ci/ultra-quality.yml'     # Replaces quality.yml + quality-gates.yml + six-sigma.yml
   - local: '.gitlab-ci/test.yml'
   - local: '.gitlab-ci/integration.yml'
+  - local: '.gitlab-ci/supply-chain.yml'      # ARCHER SUPREME Supply Chain Security (SBOM + CVE + License + Drift)
   - local: '.gitlab-ci/deploy.yml'                  # Legacy deployment (API only)
   # - local: '.gitlab-ci/blue-green-deploy.yml'     # ZERO-DOWNTIME Blue-Green deployment for main platform - TEMPORARILY DISABLED
   - local: '.gitlab-ci/ultra-monitoring.yml'    # Replaces monitoring.yml

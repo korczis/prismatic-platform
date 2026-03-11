@@ -26,9 +26,9 @@ defmodule PrismaticTestVersioning.Validation do
       {:ok, fixtures} ->
         errors =
           []
-          |> validate_fixture_list(fixtures[:queries], :queries)
-          |> validate_fixture_list(fixtures[:responses], :responses)
-          |> validate_fixture_list(fixtures[:scenarios], :scenarios)
+          |> validate_fixture_list(Map.get(fixtures, :queries), :queries)
+          |> validate_fixture_list(Map.get(fixtures, :responses), :responses)
+          |> validate_fixture_list(Map.get(fixtures, :scenarios), :scenarios)
 
         if Enum.empty?(errors) do
           {:ok, :valid}

@@ -298,7 +298,7 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeDetector do
   defp process_chunk(chunk, state, _opts) do
     chunk
     |> Enum.map(fn asset ->
-      cached_hash = get_cached_hash(state.cache, asset[:id])
+      cached_hash = get_cached_hash(state.cache, Map.get(asset, :id))
       current_hash = compute_asset_hash(asset)
 
       if cached_hash != current_hash do
@@ -429,7 +429,7 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeDetector do
     case change do
       {:changed, asset, _} ->
         type_multiplier =
-          case asset[:type] do
+          case Map.get(asset, :type) do
             "critical" -> 3.0
             "high" -> 2.0
             "medium" -> 1.5
@@ -437,9 +437,9 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeDetector do
           end
 
         recency_multiplier =
-          if asset[:last_seen] do
+          if Map.get(asset, :last_seen) do
             # Recent changes score higher
-            hours_ago = DateTime.diff(DateTime.utc_now(), asset[:last_seen], :hour)
+            hours_ago = DateTime.diff(DateTime.utc_now(), Map.get(asset, :last_seen), :hour)
             max(0.5, 2.0 - hours_ago / 24)
           else
             1.0
@@ -464,7 +464,7 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeDetector do
     now = System.monotonic_time(:millisecond)
 
     Enum.reduce(perimeter_data, cache, fn asset, acc ->
-      key = asset[:id] || :erlang.phash2(asset)
+      key = Map.get(asset, :id, :erlang).phash2(asset)
       hash = compute_asset_hash(asset)
       Map.put(acc, key, {hash, now})
     end)

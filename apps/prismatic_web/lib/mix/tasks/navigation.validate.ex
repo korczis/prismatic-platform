@@ -113,7 +113,7 @@ defmodule Mix.Tasks.Navigation.Validate do
     start_time = System.monotonic_time(:millisecond)
 
     results =
-      if opts[:nmnd_only] do
+      if Map.get(opts, :nmnd_only) do
         run_nmnd_compliance_only(opts)
       else
         run_comprehensive_validation(opts)
@@ -148,7 +148,7 @@ defmodule Mix.Tasks.Navigation.Validate do
 
     results = run_validation_pipeline(validation_steps, routes, opts)
 
-    if opts[:fix] do
+    if Map.get(opts, :fix) do
       fix_issues(results, opts)
     end
 
@@ -267,10 +267,10 @@ defmodule Mix.Tasks.Navigation.Validate do
   end
 
   defp validate_route_accessibility(routes, opts) do
-    timeout = opts[:timeout] || 5000
+    timeout = Map.get(opts, :timeout, 5000)
 
     results =
-      if opts[:parallel] do
+      if Map.get(opts, :parallel) do
         # Parallel validation for performance
         routes
         |> Task.async_stream(&RouteValidator.validate_route(&1, timeout: timeout), timeout: timeout + 1000)
@@ -383,7 +383,7 @@ defmodule Mix.Tasks.Navigation.Validate do
   end
 
   defp validate_test_coverage(routes, opts) do
-    coverage_threshold = if opts[:strict], do: 100, else: 80
+    coverage_threshold = if Map.get(opts, :strict), do: 100, else: 80
 
     coverage_results =
       Enum.map(routes, fn route ->
@@ -496,7 +496,7 @@ defmodule Mix.Tasks.Navigation.Validate do
 
   defp validate_nmnd_compliance(routes, opts) do
     # Overall NMND compliance check
-    strict = opts[:strict] || false
+    strict = Map.get(opts, :strict, false)
 
     compliance_results =
       Enum.map(routes, fn route ->
@@ -571,7 +571,7 @@ defmodule Mix.Tasks.Navigation.Validate do
   ## Helper Functions
 
   defp get_target_routes(opts) do
-    case opts[:routes] do
+    case Map.get(opts, :routes) do
       nil ->
         RouteValidator.extract_sidebar_routes()
 
@@ -587,7 +587,7 @@ defmodule Mix.Tasks.Navigation.Validate do
   end
 
   defp fix_issues(_results, opts) do
-    if opts[:auto_generate_tests] do
+    if Map.get(opts, :auto_generate_tests) do
       Mix.shell().info("\n🔧 Auto-generating missing tests...")
       TestingFramework.generate_navigation_tests()
     end
@@ -603,7 +603,7 @@ defmodule Mix.Tasks.Navigation.Validate do
 
     output_summary(results, duration)
 
-    if opts[:report] do
+    if Map.get(opts, :report) do
       generate_detailed_report(results, opts)
     end
   end

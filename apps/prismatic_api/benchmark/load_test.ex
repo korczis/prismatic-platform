@@ -90,10 +90,10 @@ defmodule PrismaticApi.Benchmark.LoadTest do
   def sustained_load_test(opts \\ []) do
     opts = Keyword.merge(@default_opts, opts)
 
-    concurrency = opts[:concurrency]
-    duration = opts[:duration_seconds]
-    target_rps = opts[:target_rps]
-    endpoints = opts[:endpoints]
+    concurrency = Map.get(opts, :concurrency)
+    duration = Map.get(opts, :duration_seconds)
+    target_rps = Map.get(opts, :target_rps)
+    endpoints = Map.get(opts, :endpoints)
 
     deadline = System.monotonic_time(:second) + duration
     delay_us = if target_rps > 0, do: div(1_000_000 * concurrency, target_rps), else: 0
@@ -131,7 +131,7 @@ defmodule PrismaticApi.Benchmark.LoadTest do
   def spike_test(opts \\ []) do
     opts = Keyword.merge(@default_opts, opts)
 
-    base_concurrency = opts[:concurrency]
+    base_concurrency = Map.get(opts, :concurrency)
     spike_multiplier = Keyword.get(opts, :spike_multiplier, 5)
     spike_duration = Keyword.get(opts, :spike_duration, 5)
 
@@ -182,7 +182,7 @@ defmodule PrismaticApi.Benchmark.LoadTest do
   def ramp_test(opts \\ []) do
     opts = Keyword.merge(@default_opts, opts)
 
-    max_concurrency = opts[:concurrency]
+    max_concurrency = Map.get(opts, :concurrency)
     step_duration = Keyword.get(opts, :step_duration, 5)
     steps = Keyword.get(opts, :steps, 5)
 

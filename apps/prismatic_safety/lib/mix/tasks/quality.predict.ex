@@ -87,29 +87,29 @@ defmodule Mix.Tasks.Quality.Predict do
     end
 
     cond do
-      opts[:watch] ->
+      Map.get(opts, :watch) ->
         run_watch_mode(opts)
 
-      opts[:alert] ->
+      Map.get(opts, :alert) ->
         show_alert_status(opts)
 
-      opts[:model] ->
+      Map.get(opts, :model) ->
         show_model_status(opts)
 
-      opts[:dashboard] ->
+      Map.get(opts, :dashboard) ->
         show_dashboard_metrics(opts)
 
-      opts[:simulate] ->
-        simulate_score(opts[:simulate], opts)
+      Map.get(opts, :simulate) ->
+        simulate_score(Map.get(opts, :simulate), opts)
 
-      opts[:now] ->
+      Map.get(opts, :now) ->
         force_prediction(opts)
 
-      opts[:extract] ->
+      Map.get(opts, :extract) ->
         force_extraction(opts)
 
-      opts[:horizon] ->
-        show_horizon_prediction(opts[:horizon], opts)
+      Map.get(opts, :horizon) ->
+        show_horizon_prediction(Map.get(opts, :horizon), opts)
 
       true ->
         show_all_predictions(opts)
@@ -121,7 +121,7 @@ defmodule Mix.Tasks.Quality.Predict do
 
     case QualityPredictionEngine.get_predictions() do
       {:ok, predictions} ->
-        if opts[:json] do
+        if Map.get(opts, :json) do
           IO.puts(Jason.encode!(predictions, pretty: true))
         else
           print_header("QUALITY PREDICTIONS")
@@ -140,7 +140,7 @@ defmodule Mix.Tasks.Quality.Predict do
 
     case QualityPredictionEngine.get_prediction(horizon) do
       {:ok, prediction} ->
-        if opts[:json] do
+        if Map.get(opts, :json) do
           IO.puts(Jason.encode!(prediction, pretty: true))
         else
           print_header("QUALITY PREDICTION - #{String.upcase(horizon_str)}")
@@ -157,7 +157,7 @@ defmodule Mix.Tasks.Quality.Predict do
 
     case QualityPredictionEngine.get_alert_status() do
       {:ok, status} ->
-        if opts[:json] do
+        if Map.get(opts, :json) do
           IO.puts(Jason.encode!(status, pretty: true))
         else
           print_header("ALERT STATUS")
@@ -174,7 +174,7 @@ defmodule Mix.Tasks.Quality.Predict do
 
     case QualityPredictionEngine.get_model_status() do
       {:ok, status} ->
-        if opts[:json] do
+        if Map.get(opts, :json) do
           IO.puts(Jason.encode!(status, pretty: true))
         else
           print_header("MODEL STATUS")
@@ -191,7 +191,7 @@ defmodule Mix.Tasks.Quality.Predict do
 
     case QualityPredictionEngine.get_dashboard_metrics() do
       {:ok, metrics} ->
-        if opts[:json] do
+        if Map.get(opts, :json) do
           IO.puts(Jason.encode!(metrics, pretty: true))
         else
           print_header("DASHBOARD METRICS")
@@ -208,7 +208,7 @@ defmodule Mix.Tasks.Quality.Predict do
 
     case QualityPredictionEngine.simulate_score(score) do
       {:ok, result} ->
-        if opts[:json] do
+        if Map.get(opts, :json) do
           IO.puts(Jason.encode!(result, pretty: true))
         else
           print_header("SCORE SIMULATION")
@@ -227,7 +227,7 @@ defmodule Mix.Tasks.Quality.Predict do
 
     case QualityPredictionEngine.predict_now() do
       {:ok, predictions} ->
-        if opts[:json] do
+        if Map.get(opts, :json) do
           IO.puts(Jason.encode!(predictions, pretty: true))
         else
           print_header("FORCED PREDICTIONS")
@@ -246,7 +246,7 @@ defmodule Mix.Tasks.Quality.Predict do
 
     case QualityPredictionEngine.extract_features_now() do
       {:ok, features} ->
-        if opts[:json] do
+        if Map.get(opts, :json) do
           IO.puts(Jason.encode!(features, pretty: true))
         else
           print_header("EXTRACTED FEATURES")
@@ -291,7 +291,7 @@ defmodule Mix.Tasks.Quality.Predict do
           IO.puts("Error getting features")
       end
 
-      if opts[:verbose] do
+      if Map.get(opts, :verbose) do
         case QualityPredictionEngine.get_predictions() do
           {:ok, predictions} ->
             IO.puts("")
@@ -332,7 +332,7 @@ defmodule Mix.Tasks.Quality.Predict do
           "Trend: #{trend_symbol}"
       )
 
-      if opts[:verbose] do
+      if Map.get(opts, :verbose) do
         IO.puts("    Target: #{DateTime.to_string(prediction.target_time)}")
 
         for interval <- prediction.confidence_intervals do
@@ -375,7 +375,7 @@ defmodule Mix.Tasks.Quality.Predict do
     IO.puts("Model: #{prediction.model_type}")
     IO.puts("Features Used: #{Enum.join(prediction.features_used, ", ")}")
 
-    if opts[:verbose] and length(prediction.recommendations) > 0 do
+    if Map.get(opts, :verbose) and length(prediction.recommendations) > 0 do
       IO.puts("")
       IO.puts("Recommendations:")
 

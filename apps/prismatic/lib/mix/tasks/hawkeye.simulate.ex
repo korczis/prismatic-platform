@@ -132,13 +132,13 @@ defmodule Mix.Tasks.Hawkeye.Simulate do
       )
 
     cond do
-      opts[:help] ->
+      Map.get(opts, :help) ->
         show_help()
 
-      opts[:stop] ->
+      Map.get(opts, :stop) ->
         stop_simulation()
 
-      opts[:burst] ->
+      Map.get(opts, :burst) ->
         run_burst_simulation(opts)
 
       true ->
@@ -157,8 +157,8 @@ defmodule Mix.Tasks.Hawkeye.Simulate do
     end
 
     rate = opts[:rate] || @default_rate
-    company_filter = opts[:company]
-    quiet = opts[:quiet] || false
+    company_filter = Map.get(opts, :company)
+    quiet = Map.get(opts, :quiet, false)
 
     unless quiet do
       Mix.shell().info("🦅 Starting HAWKEYE visitor simulation...")
@@ -183,9 +183,9 @@ defmodule Mix.Tasks.Hawkeye.Simulate do
   end
 
   defp run_burst_simulation(opts) do
-    count = opts[:burst]
-    company_filter = opts[:company]
-    quiet = opts[:quiet] || false
+    count = Map.get(opts, :burst)
+    company_filter = Map.get(opts, :company)
+    quiet = Map.get(opts, :quiet, false)
 
     unless quiet do
       Mix.shell().info("🚀 Running HAWKEYE burst simulation...")

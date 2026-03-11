@@ -417,8 +417,8 @@ defmodule PrismaticManipulation.Safety.Gate do
     harmful_operations = [:deploy, :execute_against, :target, :amplify, :create_manipulation]
 
     operation in harmful_operations or
-      context[:target_real_users] == true or
-      context[:mass_deployment] == true
+      Map.get(context, :target_real_users) == true or
+      Map.get(context, :mass_deployment) == true
   end
 
   defp trinity_gate_valid?(_operation, _context) do
@@ -477,7 +477,7 @@ defmodule PrismaticManipulation.Safety.Gate do
       variant: variant,
       granted: true,
       layers_passed: @layers,
-      audit_id: context[:audit_id],
+      audit_id: Map.get(context, :audit_id),
       granted_at: DateTime.utc_now()
     }
   end

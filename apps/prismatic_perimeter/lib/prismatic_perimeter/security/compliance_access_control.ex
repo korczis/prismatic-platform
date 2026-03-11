@@ -159,15 +159,15 @@ defmodule PrismaticPerimeter.Security.ComplianceAccessControl do
         data: secured_data,
         metadata: report_metadata,
         security: %{
-          encrypted: security_reqs[:encryption_required] || false,
-          audit_logged: security_reqs[:audit_required] || false,
+          encrypted: Map.get(security_reqs, :encryption_required, false),
+          audit_logged: Map.get(security_reqs, :audit_required, false),
           retention_until: calculate_retention_date(security_reqs),
           access_restrictions: get_access_restrictions(classification)
         }
       }
 
       # Encrypt sensitive reports
-      final_report = if security_reqs[:encryption_required] do
+      final_report = if Map.get(security_reqs, :encryption_required) do
         case encrypt_compliance_report(report) do
           {:ok, encrypted_report} -> encrypted_report
           {:error, _} ->
@@ -367,9 +367,9 @@ defmodule PrismaticPerimeter.Security.ComplianceAccessControl do
 
     # Add security metadata
     secured_data = Map.put(processed_data, :security_applied, %{
-      encryption_required: security_reqs[:encryption_required] || false,
-      audit_required: security_reqs[:audit_required] || false,
-      retention_days: security_reqs[:retention_days] || 365,
+      encryption_required: Map.get(security_reqs, :encryption_required, false),
+      audit_required: Map.get(security_reqs, :audit_required, false),
+      retention_days: Map.get(security_reqs, :retention_days, 365),
       processed_at: DateTime.utc_now()
     })
 
@@ -396,7 +396,7 @@ defmodule PrismaticPerimeter.Security.ComplianceAccessControl do
   end
 
   defp calculate_retention_date(security_reqs) do
-    retention_days = security_reqs[:retention_days] || 365
+    retention_days = Map.get(security_reqs, :retention_days, 365)
     DateTime.utc_now() |> DateTime.add(retention_days * 24 * 3600, :second)
   end
 

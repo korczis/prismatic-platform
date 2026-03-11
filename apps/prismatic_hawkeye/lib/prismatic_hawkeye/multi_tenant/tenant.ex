@@ -189,10 +189,10 @@ defmodule PrismaticHawkeye.MultiTenant.Tenant do
   def list(opts \\ []) do
     query = from t in Tenant, order_by: [desc: t.inserted_at]
 
-    query = maybe_filter_status(query, opts[:status])
-    query = maybe_filter_plan(query, opts[:plan])
-    query = maybe_limit(query, opts[:limit])
-    query = maybe_offset(query, opts[:offset])
+    query = maybe_filter_status(query, Map.get(opts, :status))
+    query = maybe_filter_plan(query, Map.get(opts, :plan))
+    query = maybe_limit(query, Map.get(opts, :limit))
+    query = maybe_offset(query, Map.get(opts, :offset))
 
     {:ok, Repo.all(query)}
   end
