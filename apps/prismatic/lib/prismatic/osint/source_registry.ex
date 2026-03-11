@@ -64,11 +64,22 @@ defmodule Prismatic.OSINT.SourceRegistry do
   # Reserved for future metrics windowing implementation
   # @metrics_window_size 100
 
+  # Memory management configuration
+  @max_registry_entries 20_000
+  @max_domains_entries 10_000
+  @max_metrics_entries 25_000
+  @eviction_threshold_percent 110
+  @memory_check_interval_ms 30_000
+
   defstruct [
     :started_at,
     :source_count,
     :domain_count,
-    :last_refresh
+    :last_refresh,
+    :max_registry_entries,
+    :max_domains_entries,
+    :max_metrics_entries,
+    :last_memory_check
   ]
 
   @type source_id :: String.t()
@@ -349,11 +360,16 @@ defmodule Prismatic.OSINT.SourceRegistry do
       started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       source_count: 0,
       domain_count: 0,
-      last_refresh: nil
+      last_refresh: nil,
+      max_registry_entries: @max_registry_entries,
+      max_domains_entries: @max_domains_entries,
+      max_metrics_entries: @max_metrics_entries,
+      last_memory_check: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
-    # Schedule periodic metrics cleanup
+    # Schedule periodic cleanup and monitoring
     schedule_metrics_cleanup()
+    schedule_memory_check()
 
     {:ok, state}
   end
@@ -543,6 +559,15 @@ defmodule Prismatic.OSINT.SourceRegistry do
     check_and_clear_expired_rate_limits()
     schedule_rate_limit_check()
     {:noreply, state}
+  end
+
+  @impl true
+  def handle_info(:check_memory_usage, state) do
+    perform_memory_check()
+    schedule_memory_check()
+
+    updated_state = %{state | last_memory_check: DateTime.utc_now() |> DateTime.truncate(:second)}
+    {:noreply, updated_state}
   end
 
   ## Private Functions
@@ -854,6 +879,21 @@ defmodule Prismatic.OSINT.SourceRegistry do
     Process.send_after(self(), :check_rate_limits, 30_000)
   end
 
+  defp schedule_memory_check do
+    # Check memory usage every 2 minutes
+    Process.send_after(self(), :check_memory_usage, 2 * 60 * 1000)
+  end
+
+  defp perform_memory_check do
+    total_memory = :erlang.memory(:total)
+    process_memory = :erlang.memory(:processes)
+    memory_pressure = process_memory / total_memory * 100.0
+
+    if memory_pressure > 80.0 do
+      Logger.warning("OSINT SourceRegistry memory pressure high: #{Float.round(memory_pressure, 1)}%")
+    end
+  end
+
   defp cleanup_old_metrics do
     # Remove metrics for sources that haven't been used in 24 hours
     cutoff = DateTime.utc_now() |> DateTime.add(-24 * 60 * 60, :second)
@@ -904,6 +944,135 @@ defmodule Prismatic.OSINT.SourceRegistry do
 
           nil ->
             :ok
+        end
+      end
+    end)
+  end
+
+  defp schedule_memory_check do
+    Process.send_after(self(), :check_memory_usage, @memory_check_interval_ms)
+  end
+
+  defp perform_memory_check do
+    registry_size = :ets.info(@registry_table, :size)
+    domains_size = :ets.info(@domains_table, :size)
+    metrics_size = :ets.info(@metrics_table, :size)
+
+    registry_memory = :ets.info(@registry_table, :memory)
+    domains_memory = :ets.info(@domains_table, :memory)
+    metrics_memory = :ets.info(@metrics_table, :memory)
+
+    total_memory = registry_memory + domains_memory + metrics_memory
+
+    # Emit telemetry for monitoring
+    :telemetry.execute([:prismatic, :osint, :source_registry, :memory_usage], %{
+      registry_size: registry_size,
+      domains_size: domains_size,
+      metrics_size: metrics_size,
+      registry_memory: registry_memory,
+      domains_memory: domains_memory,
+      metrics_memory: metrics_memory,
+      total_memory: total_memory
+    })
+
+    # Check if any table exceeds threshold and trigger eviction
+    check_and_evict_if_needed(:registry, registry_size, @max_registry_entries)
+    check_and_evict_if_needed(:domains, domains_size, @max_domains_entries)
+    check_and_evict_if_needed(:metrics, metrics_size, @max_metrics_entries)
+  end
+
+  defp check_and_evict_if_needed(table_type, current_size, max_size) do
+    threshold = div(max_size * @eviction_threshold_percent, 100)
+
+    if current_size > threshold do
+      Logger.warning(
+        "[SourceRegistry] #{table_type} table size #{current_size} exceeds threshold #{threshold}, triggering LRU eviction"
+      )
+
+      perform_lru_eviction(table_type, current_size - max_size)
+    end
+  end
+
+  defp perform_lru_eviction(:registry, evict_count) do
+    # Get all entries sorted by last access time (oldest first)
+    entries = :ets.tab2list(@registry_table)
+    |> Enum.map(fn {source_id, source, quality, metrics, status} ->
+      last_used = get_in(metrics, [:last_used]) || DateTime.add(DateTime.utc_now(), -365, :day)
+      {source_id, source, quality, metrics, status, last_used}
+    end)
+    |> Enum.sort_by(fn {_, _, _, _, _, last_used} -> DateTime.to_unix(last_used) end)
+    |> Enum.take(evict_count)
+
+    # Remove oldest entries
+    evicted_count = Enum.reduce(entries, 0, fn {source_id, _, _, _, _, _}, acc ->
+      :ets.delete(@registry_table, source_id)
+      # Also clean up associated domain and metrics entries
+      remove_from_domains_table(source_id)
+      :ets.delete(@metrics_table, source_id)
+      acc + 1
+    end)
+
+    Logger.info("[SourceRegistry] LRU evicted #{evicted_count} entries from registry table")
+
+    # Emit telemetry
+    :telemetry.execute([:prismatic, :osint, :source_registry, :lru_eviction], %{
+      table: :registry,
+      evicted_count: evicted_count
+    })
+  end
+
+  defp perform_lru_eviction(:domains, evict_count) do
+    # For domains table, evict least recently used domain keys
+    # Note: This is more complex as domains contain lists of source_ids
+    entries = :ets.tab2list(@domains_table)
+    |> Enum.take(evict_count)
+
+    evicted_count = Enum.reduce(entries, 0, fn {domain_key, _source_ids}, acc ->
+      :ets.delete(@domains_table, domain_key)
+      acc + 1
+    end)
+
+    Logger.info("[SourceRegistry] LRU evicted #{evicted_count} entries from domains table")
+
+    :telemetry.execute([:prismatic, :osint, :source_registry, :lru_eviction], %{
+      table: :domains,
+      evicted_count: evicted_count
+    })
+  end
+
+  defp perform_lru_eviction(:metrics, evict_count) do
+    # Get metrics sorted by last_used
+    entries = :ets.tab2list(@metrics_table)
+    |> Enum.map(fn {source_id, metrics} ->
+      last_used = Map.get(metrics, :last_used) || DateTime.add(DateTime.utc_now(), -365, :day)
+      {source_id, last_used}
+    end)
+    |> Enum.sort_by(fn {_, last_used} -> DateTime.to_unix(last_used) end)
+    |> Enum.take(evict_count)
+
+    evicted_count = Enum.reduce(entries, 0, fn {source_id, _}, acc ->
+      :ets.delete(@metrics_table, source_id)
+      acc + 1
+    end)
+
+    Logger.info("[SourceRegistry] LRU evicted #{evicted_count} entries from metrics table")
+
+    :telemetry.execute([:prismatic, :osint, :source_registry, :lru_eviction], %{
+      table: :metrics,
+      evicted_count: evicted_count
+    })
+  end
+
+  defp remove_from_domains_table(source_id) do
+    # Find and remove source_id from all domain entries
+    :ets.tab2list(@domains_table)
+    |> Enum.each(fn {domain_key, source_ids} ->
+      updated_ids = List.delete(source_ids, source_id)
+      if updated_ids != source_ids do
+        if updated_ids == [] do
+          :ets.delete(@domains_table, domain_key)
+        else
+          :ets.insert(@domains_table, {domain_key, updated_ids})
         end
       end
     end)

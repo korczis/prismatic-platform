@@ -361,4 +361,232 @@ defmodule Prismatic.OSINT.SourceRegistryTest do
       assert metrics.success_rate == 1.0
     end
   end
+
+  describe "ETS memory management" do
+    test "enforces size limits on registry table" do
+      # Register sources up to the limit (using a smaller test limit)
+      test_limit = 10
+
+      # Mock the max_registry_entries constant for this test
+      original_state = :sys.get_state(SourceRegistry)
+      updated_state = Map.put(original_state, :max_registry_entries, test_limit)
+      :sys.replace_state(SourceRegistry, fn _ -> updated_state end)
+
+      # Register sources beyond the test limit
+      sources = for i <- 1..(test_limit + 5) do
+        source = %{
+          id: "memory_test_#{i}",
+          source_name: "Memory Test Source #{i}",
+          official_url: "https://memory-test-#{i}.example.com",
+          category: :test
+        }
+        SourceRegistry.register_source(source)
+        source
+      end
+
+      # Trigger memory check manually
+      send(SourceRegistry, :check_memory_usage)
+      Process.sleep(100)  # Allow processing
+
+      # Verify that eviction occurred (some sources should be removed)
+      {:ok, stats} = SourceRegistry.get_stats()
+      assert stats.source_count <= test_limit * 1.1  # Within eviction threshold
+
+      # Restore original state
+      :sys.replace_state(SourceRegistry, fn _ -> original_state end)
+    end
+
+    test "emits telemetry events for memory usage" do
+      test_pid = self()
+
+      # Attach telemetry handler
+      :telemetry.attach(
+        "test-memory-telemetry",
+        [:prismatic, :osint, :source_registry, :memory_usage],
+        fn name, measurements, metadata, _ ->
+          send(test_pid, {:telemetry, name, measurements, metadata})
+        end,
+        nil
+      )
+
+      # Trigger memory check
+      send(SourceRegistry, :check_memory_usage)
+
+      # Wait for telemetry event
+      assert_receive {:telemetry,
+        [:prismatic, :osint, :source_registry, :memory_usage],
+        measurements,
+        _metadata}, 1000
+
+      # Verify telemetry measurements
+      assert is_integer(measurements.registry_size)
+      assert is_integer(measurements.domains_size)
+      assert is_integer(measurements.metrics_size)
+      assert is_integer(measurements.total_memory)
+      assert measurements.total_memory > 0
+
+      # Cleanup
+      :telemetry.detach("test-memory-telemetry")
+    end
+
+    test "LRU eviction removes oldest entries first" do
+      # Setup small test limit
+      test_limit = 5
+      original_state = :sys.get_state(SourceRegistry)
+      updated_state = Map.put(original_state, :max_registry_entries, test_limit)
+      :sys.replace_state(SourceRegistry, fn _ -> updated_state end)
+
+      # Register sources with controlled access times
+      old_sources = for i <- 1..3 do
+        source = %{
+          id: "old_source_#{i}",
+          source_name: "Old Source #{i}",
+          official_url: "https://old-#{i}.example.com"
+        }
+        SourceRegistry.register_source(source)
+        source
+      end
+
+      # Wait to create time gap
+      Process.sleep(50)
+
+      new_sources = for i <- 1..5 do
+        source = %{
+          id: "new_source_#{i}",
+          source_name: "New Source #{i}",
+          official_url: "https://new-#{i}.example.com"
+        }
+        SourceRegistry.register_source(source)
+        source
+      end
+
+      # Trigger memory check
+      send(SourceRegistry, :check_memory_usage)
+      Process.sleep(100)
+
+      # Check that old sources were evicted but new ones remain
+      for %{id: id} <- old_sources do
+        assert {:error, :not_found} = SourceRegistry.get_best_source("old-#{String.last(id)}.example.com", :business)
+      end
+
+      # At least some new sources should remain
+      remaining_new = Enum.count(new_sources, fn %{id: id} ->
+        domain = "new-#{String.last(id)}.example.com"
+        case SourceRegistry.get_best_source(domain, :business) do
+          {:ok, _} -> true
+          _ -> false
+        end
+      end)
+
+      assert remaining_new > 0
+
+      # Restore original state
+      :sys.replace_state(SourceRegistry, fn _ -> original_state end)
+    end
+
+    test "emits LRU eviction telemetry" do
+      test_pid = self()
+
+      # Attach telemetry handler for eviction events
+      :telemetry.attach(
+        "test-eviction-telemetry",
+        [:prismatic, :osint, :source_registry, :lru_eviction],
+        fn name, measurements, metadata, _ ->
+          send(test_pid, {:eviction_telemetry, name, measurements, metadata})
+        end,
+        nil
+      )
+
+      # Setup small limit to force eviction
+      test_limit = 3
+      original_state = :sys.get_state(SourceRegistry)
+      updated_state = Map.put(original_state, :max_registry_entries, test_limit)
+      :sys.replace_state(SourceRegistry, fn _ -> updated_state end)
+
+      # Register more sources than limit
+      for i <- 1..(test_limit + 3) do
+        source = %{
+          id: "eviction_test_#{i}",
+          source_name: "Eviction Test #{i}",
+          official_url: "https://eviction-#{i}.example.com"
+        }
+        SourceRegistry.register_source(source)
+      end
+
+      # Trigger memory check to force eviction
+      send(SourceRegistry, :check_memory_usage)
+
+      # Wait for eviction telemetry
+      assert_receive {:eviction_telemetry,
+        [:prismatic, :osint, :source_registry, :lru_eviction],
+        measurements,
+        metadata}, 1000
+
+      # Verify telemetry
+      assert measurements.table == :registry
+      assert measurements.evicted_count > 0
+      assert is_map(metadata)
+
+      # Cleanup
+      :telemetry.detach("test-eviction-telemetry")
+      :sys.replace_state(SourceRegistry, fn _ -> original_state end)
+    end
+
+    test "memory check handles empty tables gracefully" do
+      # Clear all tables for this test
+      :ets.delete_all_objects(:osint_source_registry)
+      :ets.delete_all_objects(:osint_source_domains)
+      :ets.delete_all_objects(:osint_source_metrics)
+
+      # Memory check should not crash with empty tables
+      assert send(SourceRegistry, :check_memory_usage)
+      Process.sleep(50)
+
+      # Registry should still be responsive
+      {:ok, stats} = SourceRegistry.get_stats()
+      assert stats.source_count == 0
+    end
+
+    test "respects eviction threshold percentage" do
+      test_limit = 10
+      original_state = :sys.get_state(SourceRegistry)
+      updated_state = Map.put(original_state, :max_registry_entries, test_limit)
+      :sys.replace_state(SourceRegistry, fn _ -> updated_state end)
+
+      # Register exactly at threshold (110% = 11 entries)
+      for i <- 1..11 do
+        source = %{
+          id: "threshold_test_#{i}",
+          source_name: "Threshold Test #{i}",
+          official_url: "https://threshold-#{i}.example.com"
+        }
+        SourceRegistry.register_source(source)
+      end
+
+      # At 110%, eviction should NOT trigger yet
+      send(SourceRegistry, :check_memory_usage)
+      Process.sleep(50)
+
+      {:ok, stats} = SourceRegistry.get_stats()
+      assert stats.source_count == 11  # No eviction at exactly 110%
+
+      # Add one more to exceed threshold
+      source_12 = %{
+        id: "threshold_test_12",
+        source_name: "Threshold Test 12",
+        official_url: "https://threshold-12.example.com"
+      }
+      SourceRegistry.register_source(source_12)
+
+      # Now eviction should trigger
+      send(SourceRegistry, :check_memory_usage)
+      Process.sleep(100)
+
+      {:ok, stats_after} = SourceRegistry.get_stats()
+      assert stats_after.source_count <= test_limit  # Should be back to limit
+
+      # Restore original state
+      :sys.replace_state(SourceRegistry, fn _ -> original_state end)
+    end
+  end
 end
