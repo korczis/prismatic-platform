@@ -174,21 +174,58 @@ jobs:
     steps:
       - uses: superfly/flyctl-actions/setup-flyctl@master
 
+      - name: Validate authentication
+        run: |
+          if [ -z "$FLY_API_TOKEN" ]; then
+            echo "❌ FLY_API_TOKEN not set - cannot proceed with rollback"
+            exit 1
+          fi
+          echo "✅ Authentication token present"
+
       - name: Rollback to previous version
         run: |
           echo "🚨 Rolling back..."
-          PREV=$(flyctl releases --json | jq -r '.[1].version')
-          flyctl releases rollback $PREV --yes
+
+          # Get previous release version (with error handling)
+          if ! PREV=$(flyctl releases --json | jq -r '.[1].version'); then
+            echo "❌ Failed to get previous release version"
+            exit 1
+          fi
+
+          if [ "$PREV" = "null" ] || [ -z "$PREV" ]; then
+            echo "❌ No previous release found"
+            exit 1
+          fi
+
+          echo "📦 Rolling back to version: $PREV"
+
+          # Execute rollback (correct syntax)
+          if ! flyctl releases rollback "$PREV"; then
+            echo "❌ Rollback command failed"
+            exit 1
+          fi
+
+          echo "⏳ Waiting 60s for rollback to complete..."
           sleep 60
 
+          # Verify rollback success
+          echo "🔍 Verifying rollback..."
           for i in $(seq 1 30); do
             if curl -f --max-time 30 https://prismatic-prod.fly.dev/health; then
-              echo "✅ Rollback successful"
+              echo "✅ Rollback successful (attempt $i/30)"
               exit 0
             fi
+            echo "⏳ Health check $i/30 failed, retrying..."
             sleep 10
           done
-          echo "❌ Rollback verification failed"
+          echo "❌ Rollback verification failed after 5 minutes"
           exit 1
+
+      - name: Emergency notification
+        if: failure()
+        run: |
+          echo "🚨 EMERGENCY: Rollback failed!"
+          echo "Manual intervention required for production recovery"
+          echo "Check https://prismatic-prod.fly.dev/health"
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}

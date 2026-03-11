@@ -1587,4 +1587,16 @@ defmodule Prismatic.Investigations do
     |> limit(^limit)
     |> offset(^offset)
   end
+
+  @doc """
+  Get count of active investigations.
+
+  Returns the number of investigations with status :active.
+  Used by monitoring dashboards and health checks.
+  """
+  @spec get_active_count() :: non_neg_integer()
+  def get_active_count do
+    from(c in Case, where: c.status == :active, select: count(c.id))
+    |> Repo.one()
+  end
 end

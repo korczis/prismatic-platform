@@ -1367,7 +1367,7 @@ defmodule PrismaticAlgorithms.Sensitivity do
                   end
 
                 {:error, error} ->
-                  Logger.warn("Sensitivity computation failed: #{error}")
+                  Logger.warning("Sensitivity computation failed: #{error}")
               end
             end)
           end)

@@ -167,7 +167,7 @@ defmodule PrismaticAgents.Agent do
         if function_exported?(__MODULE__, :handle_coordination, 2) do
           # handle_coordination/2 returns coordination result
           case __MODULE__.handle_coordination(request, state) do
-            {:ok, result} -> {:reply, {:ok, result}, state}
+            {:ok, result, new_state} -> {:reply, {:ok, result}, new_state}
             {:error, reason} -> {:reply, {:error, reason}, state}
           end
         else

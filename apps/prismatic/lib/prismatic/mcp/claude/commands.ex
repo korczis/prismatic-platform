@@ -250,6 +250,8 @@ defmodule Prismatic.MCP.Claude.Commands do
   # Private functions
 
   defp get_all_commands do
+    ensure_cache_table()
+
     case :ets.lookup(:mcp_claude_cache, :commands) do
       [{:commands, commands, cached_at}] ->
         if System.monotonic_time(:millisecond) - cached_at < @cache_ttl do
@@ -261,11 +263,15 @@ defmodule Prismatic.MCP.Claude.Commands do
       [] ->
         load_and_cache_commands()
     end
+  end
+
+  defp ensure_cache_table do
+    case :ets.whereis(:mcp_claude_cache) do
+      :undefined -> :ets.new(:mcp_claude_cache, [:set, :public, :named_table])
+      _ref -> :ok
+    end
   rescue
-    ArgumentError ->
-      # ETS table doesn't exist yet
-      :ets.new(:mcp_claude_cache, [:set, :public, :named_table])
-      load_and_cache_commands()
+    ArgumentError -> :ok
   end
 
   defp load_and_cache_commands do

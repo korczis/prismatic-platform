@@ -14,6 +14,9 @@ defmodule PrismaticAiEvolution.MixProject do
       deps: deps(),
       aliases: aliases(),
       test_coverage: [tool: ExCoveralls],
+
+      # Quality & Standards
+      warnings_as_errors: true,
       preferred_cli_env: [
         coveralls: :test,
         "coveralls.detail": :test,
@@ -80,22 +83,6 @@ defmodule PrismaticAiEvolution.MixProject do
       {:jason, "~> 1.4"},
       {:telemetry, "~> 1.2"},
       {:finch, "~> 0.16"},
-
-      # AI and ML libraries
-      {:bumblebee, "~> 0.4", optional: true},
-      {:nx, "~> 0.6", optional: true},
-      {:exla, "~> 0.6", optional: true},
-
-      # Code analysis and manipulation
-      {:sourceror, "~> 0.14"},
-      {:ex_doc, "~> 0.31", only: :dev, runtime: false},
-      {:makeup_elixir, "~> 1.0", only: :dev, runtime: false},
-
-      # Testing and development
-      {:stream_data, "~> 0.6", only: [:test, :dev]},
-      {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
-      {:dialyxir, "~> 1.4", only: [:dev], runtime: false},
-      {:excoveralls, "~> 0.18", only: :test},
 
       # Umbrella dependencies
       {:prismatic_core, in_umbrella: true},

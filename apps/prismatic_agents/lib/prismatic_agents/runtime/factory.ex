@@ -540,9 +540,46 @@ defmodule PrismaticAgents.Runtime.Factory do
     end
   end
 
-  defp spawn_agents_by_type(_agent_type, _count) do
-    # Find agents of specific type and spawn them
-    {:ok, []}  # Placeholder implementation
+  defp spawn_agents_by_type(agent_type, count) do
+    # NMND DOCTRINE: Functional implementation for spawning agents by type
+    try do
+      spawned_agents =
+        for i <- 1..count, reduce: [] do
+          acc ->
+            agent_id = "#{agent_type}_#{System.unique_integer([:positive])}"
+
+            spec = %{
+              id: agent_id,
+              type: to_string(agent_type),
+              capabilities: [to_string(agent_type)],
+              config: %{},
+              metadata: %{
+                spawned_by: :factory,
+                spawn_index: i,
+                spawned_at: DateTime.utc_now()
+              }
+            }
+
+            case DynamicSupervisor.start_child(
+                   PrismaticAgents.DynamicSupervisor,
+                   {PrismaticAgents.Runtime.Agent, spec}
+                 ) do
+              {:ok, pid} ->
+                [{:ok, %{id: agent_id, pid: pid, type: agent_type}} | acc]
+
+              {:error, reason} ->
+                Logger.warning("[Factory] Failed to spawn agent #{agent_id}: #{inspect(reason)}")
+                [{:error, {agent_id, reason}} | acc]
+            end
+        end
+
+      successful = Enum.filter(spawned_agents, &match?({:ok, _}, &1))
+      {:ok, Enum.map(successful, fn {:ok, info} -> info end)}
+    rescue
+      error ->
+        Logger.error("[Factory] spawn_agents_by_type failed: #{inspect(error)}")
+        {:error, {:spawn_failed, error}}
+    end
   end
 
   defp terminate_agents(agents) do
@@ -600,9 +637,27 @@ defmodule PrismaticAgents.Runtime.Factory do
     |> Enum.count(&match?({:ok, _}, &1))
   end
 
-  defp update_agent_statuses(spawned_agents, _healthy_agents, _failed_agents) do
-    # Update statuses based on health check
-    spawned_agents  # Placeholder - implement status updates
+  defp update_agent_statuses(spawned_agents, healthy_agents, failed_agents) do
+    # NMND DOCTRINE: Functional implementation for updating agent health statuses
+    Enum.map(spawned_agents, fn {agent_id, agent_info} ->
+      updated_status =
+        cond do
+          agent_id in failed_agents ->
+            %{agent_info | status: :failed, last_health_check: DateTime.utc_now()}
+
+          agent_id in healthy_agents ->
+            %{agent_info | status: :running, last_health_check: DateTime.utc_now()}
+
+          not Process.alive?(agent_info.pid) ->
+            %{agent_info | status: :dead, last_health_check: DateTime.utc_now()}
+
+          true ->
+            %{agent_info | status: :unknown, last_health_check: DateTime.utc_now()}
+        end
+
+      {agent_id, updated_status}
+    end)
+    |> Enum.into(%{})
   end
 
   defp find_agent_by_pid(spawned_agents, pid) do

@@ -21,7 +21,7 @@ defmodule PrismaticWeb.Skills.SkillParser do
       |> Enum.map(&parse_skill_file/1)
       |> Enum.reject(&is_nil/1)
     else
-      Logger.warn("Skills directory not found: #{@skills_dir}")
+      Logger.warning("Skills directory not found: #{@skills_dir}")
       []
     end
   end

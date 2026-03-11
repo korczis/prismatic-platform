@@ -36,6 +36,7 @@ include:
   # ELIMINATED: six-sigma.yml (merged into ultra-quality.yml)
   # ELIMINATED: quality-gates.yml (merged into ultra-quality.yml)
   # ELIMINATED: quality.yml (replaced by ultra-quality.yml)
+  - local: '.gitlab-ci/enterprise-pipeline.yml'  # PHASE 6: Enterprise CI/CD Automation
   - local: '.gitlab-ci/tamper-guard.yml'
   - local: '.gitlab-ci/no-verify-detector.yml'
   - local: '.gitlab-ci/review-apps.yml'

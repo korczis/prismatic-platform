@@ -173,7 +173,7 @@ defmodule PrismaticPluginKit.Examples.ExampleSourcePlugin do
           :ok
 
         {:error, reason} ->
-          Logger.warn("Health check failed: #{inspect(reason)}")
+          Logger.warning("Health check failed: #{inspect(reason)}")
           {:error, :api_unavailable}
       end
     rescue

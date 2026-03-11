@@ -421,7 +421,7 @@ defmodule PrismaticAlgorithms.Preprocessing.Normalize do
     if Nx.any(Nx.greater(Nx.abs(mean_drift), 2.0)) or
        Nx.any(Nx.logical_or(Nx.greater(std_ratio, 1.5),
                            Nx.less(std_ratio, 0.67))) do
-      Logger.warn("Statistical drift detected in batch \#{batch.id}")
+      Logger.warning("Statistical drift detected in batch \#{batch.id}")
       trigger_model_retraining()
     end
   end

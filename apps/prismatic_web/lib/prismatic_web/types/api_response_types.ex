@@ -71,7 +71,53 @@ defmodule PrismaticWeb.Types.ApiResponseTypes do
       )
   """
 
-  alias PrismaticWeb.Types.GlossaryTypes
+  # ---------------------------------------------------------------------------
+  # Struct Definitions (must come before functions)
+  # ---------------------------------------------------------------------------
+
+  defmodule ApiResponse do
+    defstruct [:status, :data, :error, :metadata, :version]
+  end
+
+  defmodule ApiError do
+    defstruct [:code, :message, :details, :field, :documentation_url, :request_id, :timestamp]
+  end
+
+  defmodule ApiMetadata do
+    defstruct [:request_id, :timestamp, :execution_time_ms, :cache_status, :rate_limit, :api_version, :deprecation_warning, :debug_info]
+  end
+
+  defmodule RateLimitInfo do
+    defstruct [:remaining, :limit, :reset_at, :retry_after]
+  end
+
+  defmodule PaginationMeta do
+    defstruct [:page, :per_page, :total_count, :total_pages, :has_next, :has_prev, :next_page, :prev_page]
+  end
+
+  defmodule GlossarySearchResponse do
+    defstruct [:terms, :pagination, :search_metadata, :aggregations]
+  end
+
+  defmodule GlossaryTermResponse do
+    defstruct [:term, :related_terms, :interconnections, :usage_statistics]
+  end
+
+  defmodule HoverCardResponse do
+    defstruct [:title, :description, :domain, :complexity, :slug, :preview_available, :related_count]
+  end
+
+  defmodule ChartDataResponse do
+    defstruct [:chart_data, :data_source, :last_updated, :cache_duration, :performance_metrics]
+  end
+
+  defmodule BulkOperationResponse do
+    defstruct [:operation_id, :status, :processed_count, :success_count, :error_count, :errors, :results, :estimated_completion]
+  end
+
+  defmodule ExportResponse do
+    defstruct [:export_id, :format, :status, :download_url, :expires_at, :file_size, :record_count]
+  end
 
   # Current API version (semantic versioning)
   @api_version "1.2.0"
@@ -178,7 +224,7 @@ defmodule PrismaticWeb.Types.ApiResponseTypes do
   Glossary term search response with typed results.
   """
   @type glossary_search_response :: %__MODULE__.GlossarySearchResponse{
-          terms: [GlossaryTypes.glossary_term()],
+          terms: [term()],
           pagination: pagination_meta(),
           search_metadata: search_metadata(),
           aggregations: search_aggregations() | nil
@@ -188,8 +234,8 @@ defmodule PrismaticWeb.Types.ApiResponseTypes do
   Individual glossary term response.
   """
   @type glossary_term_response :: %__MODULE__.GlossaryTermResponse{
-          term: GlossaryTypes.glossary_term(),
-          related_terms: [GlossaryTypes.glossary_term()],
+          term: term(),
+          related_terms: [term()],
           interconnections: term_interconnections(),
           usage_statistics: usage_statistics() | nil
         }
@@ -211,7 +257,7 @@ defmodule PrismaticWeb.Types.ApiResponseTypes do
   Chart data response with visualization metadata.
   """
   @type chart_data_response :: %__MODULE__.ChartDataResponse{
-          chart_data: GlossaryTypes.chart_data(),
+          chart_data: map(),
           data_source: String.t(),
           last_updated: DateTime.t(),
           cache_duration: non_neg_integer(),
@@ -488,7 +534,7 @@ defmodule PrismaticWeb.Types.ApiResponseTypes do
   @doc """
   Creates a chart data response with performance metadata.
   """
-  @spec chart_data_response(GlossaryTypes.chart_data(), keyword()) :: api_response(chart_data_response())
+  @spec chart_data_response(map(), keyword()) :: api_response(chart_data_response())
   def chart_data_response(chart_data, opts \\ []) do
     response_data = %__MODULE__.ChartDataResponse{
       chart_data: chart_data,
@@ -665,6 +711,15 @@ defmodule PrismaticWeb.Types.ApiResponseTypes do
     }
   end
 
+  defp build_chart_performance_metrics(_chart_data) do
+    %{
+      data_points: 0,
+      render_complexity: :low,
+      estimated_render_time_ms: 50,
+      memory_usage_estimate: 0
+    }
+  end
+
   defp downgrade_response(response, _target_version) do
     # Implement version-specific downgrades
     # For now, just remove newer fields
@@ -675,60 +730,4 @@ defmodule PrismaticWeb.Types.ApiResponseTypes do
     # Handle requests for future API versions
     response
   end
-end
-
-# Define the response struct modules
-defmodule PrismaticWeb.Types.ApiResponseTypes.ApiResponse do
-  @enforce_keys [:status, :data, :error, :metadata, :version]
-  defstruct [:status, :data, :error, :metadata, :version]
-end
-
-defmodule PrismaticWeb.Types.ApiResponseTypes.ApiError do
-  @enforce_keys [:code, :message, :details, :field, :documentation_url, :request_id, :timestamp]
-  defstruct [:code, :message, :details, :field, :documentation_url, :request_id, :timestamp]
-end
-
-defmodule PrismaticWeb.Types.ApiResponseTypes.ApiMetadata do
-  @enforce_keys [:request_id, :timestamp, :execution_time_ms, :cache_status, :rate_limit, :api_version, :deprecation_warning, :debug_info]
-  defstruct [:request_id, :timestamp, :execution_time_ms, :cache_status, :rate_limit, :api_version, :deprecation_warning, :debug_info]
-end
-
-defmodule PrismaticWeb.Types.ApiResponseTypes.RateLimitInfo do
-  @enforce_keys [:remaining, :limit, :reset_at, :retry_after]
-  defstruct [:remaining, :limit, :reset_at, :retry_after]
-end
-
-defmodule PrismaticWeb.Types.ApiResponseTypes.PaginationMeta do
-  @enforce_keys [:page, :per_page, :total_count, :total_pages, :has_next, :has_prev, :next_page, :prev_page]
-  defstruct [:page, :per_page, :total_count, :total_pages, :has_next, :has_prev, :next_page, :prev_page]
-end
-
-defmodule PrismaticWeb.Types.ApiResponseTypes.GlossarySearchResponse do
-  @enforce_keys [:terms, :pagination, :search_metadata, :aggregations]
-  defstruct [:terms, :pagination, :search_metadata, :aggregations]
-end
-
-defmodule PrismaticWeb.Types.ApiResponseTypes.GlossaryTermResponse do
-  @enforce_keys [:term, :related_terms, :interconnections, :usage_statistics]
-  defstruct [:term, :related_terms, :interconnections, :usage_statistics]
-end
-
-defmodule PrismaticWeb.Types.ApiResponseTypes.HoverCardResponse do
-  @enforce_keys [:title, :description, :domain, :complexity, :slug, :preview_available, :related_count]
-  defstruct [:title, :description, :domain, :complexity, :slug, :preview_available, :related_count]
-end
-
-defmodule PrismaticWeb.Types.ApiResponseTypes.ChartDataResponse do
-  @enforce_keys [:chart_data, :data_source, :last_updated, :cache_duration, :performance_metrics]
-  defstruct [:chart_data, :data_source, :last_updated, :cache_duration, :performance_metrics]
-end
-
-defmodule PrismaticWeb.Types.ApiResponseTypes.BulkOperationResponse do
-  @enforce_keys [:operation_id, :status, :processed_count, :success_count, :error_count, :errors, :results, :estimated_completion]
-  defstruct [:operation_id, :status, :processed_count, :success_count, :error_count, :errors, :results, :estimated_completion]
-end
-
-defmodule PrismaticWeb.Types.ApiResponseTypes.ExportResponse do
-  @enforce_keys [:export_id, :format, :status, :download_url, :expires_at, :file_size, :record_count]
-  defstruct [:export_id, :format, :status, :download_url, :expires_at, :file_size, :record_count]
 end

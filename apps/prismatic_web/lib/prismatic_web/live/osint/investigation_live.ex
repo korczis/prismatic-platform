@@ -33,6 +33,7 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
   @spec mount(map(), map(), Socket.t()) :: {:ok, Socket.t()}
   def mount(_params, _session, socket) do
     {categories, tools_by_category} = load_tool_catalog()
+    history = load_history()
 
     socket =
       socket
@@ -52,9 +53,25 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
       |> assign(:tool_statuses, %{})
       |> assign(:results, [])
       |> assign(:report, nil)
-      |> assign(:history, load_history())
+      |> assign(:history, history)
       |> assign(:expanded_results, MapSet.new())
       |> assign(:show_investigation, nil)
+
+    # Provide user feedback if tool catalog failed to load
+    socket =
+      if Enum.empty?(categories) and Enum.empty?(Map.keys(tools_by_category)) do
+        put_flash(socket, :warning, "OSINT tools catalog is temporarily unavailable. Some features may not work properly.")
+      else
+        socket
+      end
+
+    # Provide user feedback if history failed to load
+    socket =
+      if Enum.empty?(history) do
+        put_flash(socket, :info, "No recent investigations found or history temporarily unavailable.")
+      else
+        socket
+      end
 
     {:ok, socket}
   end
@@ -308,12 +325,15 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
            mime_type: "application/json"
          })}
 
-      {:error, _} ->
-        {:noreply, put_flash(socket, :error, "Export failed")}
+      {:error, reason} ->
+        Logger.error("JSON export failed: #{inspect(reason)}")
+        {:noreply, put_flash(socket, :error, "Export failed: Unable to serialize investigation data. Please try again or contact support.")}
     end
   end
 
   def handle_event("new_investigation", _params, socket) do
+    history = load_history()
+
     socket =
       socket
       |> assign(:status, :idle)
@@ -327,7 +347,15 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
       |> assign(:show_investigation, nil)
       |> assign(:freetext, "")
       |> assign(:progress, 0)
-      |> assign(:history, load_history())
+      |> assign(:history, history)
+
+    # Provide user feedback if history refresh failed
+    socket =
+      if Enum.empty?(history) do
+        put_flash(socket, :info, "Investigation history is temporarily unavailable.")
+      else
+        socket
+      end
 
     {:noreply, socket}
   end
@@ -391,12 +419,14 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
   end
 
   def handle_info({:investigation_complete, summary}, socket) do
+    history = load_history()
+
     socket =
       socket
       |> assign(:status, :completed)
       |> assign(:progress, 100)
       |> assign(:current_tool, nil)
-      |> assign(:history, load_history())
+      |> assign(:history, history)
       |> put_flash(
         :info,
         "Investigation complete: #{summary.completed}/#{summary.total} tools succeeded"
@@ -418,35 +448,50 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
           Enum.reduce(categories, %{}, fn cat, acc ->
             case ToolRegistry.list_tools(%{category: cat}) do
               {:ok, tools} -> Map.put(acc, cat, tools)
-              _ -> acc
+              {:error, reason} ->
+                Logger.error("Failed to load tools for category #{cat}: #{inspect(reason)}")
+                acc
             end
           end)
 
         {categories, tools_by_category}
 
-      _ ->
+      {:error, reason} ->
+        Logger.error("Failed to load tool categories: #{inspect(reason)}")
         {[], %{}}
     end
   rescue
-    _ -> {[], %{}}
+    exception ->
+      Logger.error("Unexpected error loading tool catalog: #{Exception.message(exception)}")
+      {[], %{}}
   end
 
   defp get_all_tool_slugs do
     case ToolRegistry.list_tools() do
-      {:ok, tools} -> Enum.map(tools, fn {_mod, config} -> config.slug end)
-      _ -> []
+      {:ok, tools} ->
+        Enum.map(tools, fn {_mod, config} -> config.slug end)
+      {:error, reason} ->
+        Logger.error("Failed to get tool slugs from registry: #{inspect(reason)}")
+        []
     end
   rescue
-    _ -> []
+    exception ->
+      Logger.error("Unexpected error getting tool slugs: #{Exception.message(exception)}")
+      []
   end
 
   defp load_history do
     case InvestigationOrchestrator.list_recent(limit: 10) do
-      {:ok, cases} -> cases
-      _ -> []
+      {:ok, cases} ->
+        cases
+      {:error, reason} ->
+        Logger.error("Failed to load investigation history: #{inspect(reason)}")
+        []
     end
   rescue
-    _ -> []
+    exception ->
+      Logger.error("Unexpected error loading investigation history: #{Exception.message(exception)}")
+      []
   end
 
   defp infer_identifier_type(entities) when is_map(entities) do
@@ -472,10 +517,18 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
     |> Enum.reject(fn {_k, v} -> v == [] end)
     |> Map.new(fn {k, v} -> {to_string(k), v} end)
   rescue
-    _ ->
-      entities
-      |> Enum.reject(fn {_k, v} -> v == [] end)
-      |> Map.new(fn {k, v} -> {to_string(k), v} end)
+    exception ->
+      Logger.warning("Entity struct conversion failed, trying fallback: #{Exception.message(exception)}")
+
+      try do
+        entities
+        |> Enum.reject(fn {_k, v} -> v == [] end)
+        |> Map.new(fn {k, v} -> {to_string(k), v} end)
+      rescue
+        fallback_exception ->
+          Logger.error("Entity summarization completely failed: #{Exception.message(fallback_exception)}")
+          %{}
+      end
   end
 
   defp build_results_from_investigation(investigation) do

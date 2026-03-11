@@ -292,6 +292,8 @@ defmodule Prismatic.MCP.Claude.Agents do
   # Private functions
 
   defp get_all_agents do
+    ensure_cache_table()
+
     case :ets.lookup(:mcp_claude_cache, :agents) do
       [{:agents, agents, cached_at}] ->
         if System.monotonic_time(:millisecond) - cached_at < @cache_ttl do
@@ -303,11 +305,15 @@ defmodule Prismatic.MCP.Claude.Agents do
       [] ->
         load_and_cache_agents()
     end
+  end
+
+  defp ensure_cache_table do
+    case :ets.whereis(:mcp_claude_cache) do
+      :undefined -> :ets.new(:mcp_claude_cache, [:set, :public, :named_table])
+      _ref -> :ok
+    end
   rescue
-    ArgumentError ->
-      # ETS table doesn't exist yet
-      :ets.new(:mcp_claude_cache, [:set, :public, :named_table])
-      load_and_cache_agents()
+    ArgumentError -> :ok
   end
 
   defp load_and_cache_agents do
@@ -701,6 +707,10 @@ defmodule Prismatic.MCP.Claude.Agents do
       end
 
     {agent, Float.round(score, 2)}
+  end
+
+  defp generate_reasoning([], task) do
+    "No agents matched for task: \"#{task}\""
   end
 
   defp generate_reasoning(agents, task) do

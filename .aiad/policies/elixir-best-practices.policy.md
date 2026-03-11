@@ -151,12 +151,52 @@ NEVER for:
   - Unrecoverable errors
 - Every error MUST have meaning, not just an atom
 
-### 8. Tests are Not Decoration
+### 9. Type System Standards (NEW)
+
+**MANDATORY for Type System Components**:
+
+#### A. Type Constructor Requirements
+- ALL external input MUST use validated type constructors
+- NO direct struct creation without validation
+- Error cases MUST return detailed error information
+- Type specifications (@spec) MUST be comprehensive and accurate
+
+#### B. Type Safety Patterns
+```elixir
+# CORRECT: Validated type constructor
+@spec new_validated_type(map()) :: {:ok, validated_type()} | {:error, String.t()}
+def new_validated_type(input) when is_map(input) do
+  with {:ok, field1} <- validate_field1(input),
+       {:ok, field2} <- validate_field2(input) do
+    {:ok, %ValidatedType{field1: field1, field2: field2}}
+  end
+end
+
+# WRONG: Direct struct creation
+%ValidatedType{field1: input["field1"], field2: input["field2"]}  # DANGEROUS
+```
+
+#### C. Type System Testing Requirements
+- Property-based tests for ALL type constructors
+- Regression tests for ALL type system fixes
+- 100% error path testing coverage
+- Performance benchmarks for validation operations
+- Comprehensive doctest coverage with examples
+
+#### D. Type Evolution Patterns
+- Version-aware type transformations
+- Backward compatibility preservation
+- Safe migration patterns for type changes
+- Deprecation warnings for old type usage
+
+### 10. Tests are Not Decoration
 
 **Test**:
 - Behavior
 - Invariants
 - Failure modes
+- Type system correctness (NEW)
+- Error recovery paths (NEW)
 
 **Do NOT test**:
 - Implementation details
@@ -229,6 +269,7 @@ When multiple variants exist:
 | **L3** | Architecture violation | Reject + mandatory review |
 | **L4** | OTP fundamental breach | Reject + escalate to supreme |
 | **L5** | **Incomplete file standards** | **HARD BLOCK + immediate fix required** |
+| **L6** | **Type system violations** | **HARD BLOCK + type safety fix required** |
 
 ### New File Validation Requirements
 
@@ -311,6 +352,8 @@ constraints:
 │ □ No Manager/Handler/Utils naming                           │
 │ □ Macros don't hide logic                                   │
 │ □ Tests cover behavior, not implementation                  │
+│ □ Type constructors use validated input patterns           │
+│ □ Type system has comprehensive regression tests           │
 │ □ Could NOT be written same way in Node.js                  │
 ├─────────────────────────────────────────────────────────────┤
 │ FILE STANDARDS (NEW):                                       │
@@ -541,12 +584,87 @@ See `bench/lib/my_app/calculator/` for performance benchmarks.
 
 ---
 
+## Type System Troubleshooting Guide (NEW)
+
+### Common Type Issues and Solutions
+
+#### Issue: Type Constructor Validation Failure
+
+```elixir
+# PROBLEM: Invalid input causes type constructor to fail
+{:error, "Invalid term slug: must be 1-100 lowercase alphanumeric characters"}
+
+# SOLUTION: Validate input structure before type constructor
+def safe_create_term(user_input) when is_map(user_input) do
+  case GlossaryTypes.new_term_slug(user_input["slug"]) do
+    {:ok, validated_slug} -> create_term_with_slug(validated_slug)
+    {:error, reason} -> {:error, "Invalid term: #{reason}"}
+  end
+end
+```
+
+#### Issue: Struct Field Enforcement Error
+
+```elixir
+# PROBLEM: Missing required fields in struct creation
+** (ArgumentError) the following keys must also be given when building struct: [:required_field]
+
+# SOLUTION: Use type constructors instead of direct struct creation
+# WRONG
+%MyStruct{partial_field: value}
+
+# CORRECT
+MyModule.new_struct(%{required_field: req_val, partial_field: value})
+```
+
+#### Issue: Type Specification Mismatch
+
+```elixir
+# PROBLEM: Dialyzer warnings about type mismatches
+@spec process_data(map()) :: {:ok, result()} | {:error, atom()}
+def process_data(input), do: {:error, "detailed string reason"}  # Type mismatch
+
+# SOLUTION: Match spec exactly or update spec
+@spec process_data(map()) :: {:ok, result()} | {:error, String.t()}
+```
+
+### Type System Debug Tools
+
+```elixir
+# Type introspection helper
+def inspect_type_info(value) do
+  IO.inspect(%{
+    struct: value.__struct__,
+    enforced_keys: value.__struct__.__info__(:enforced_keys),
+    actual_keys: Map.keys(value)
+  })
+end
+
+# Validation tracing
+def validate_with_debug(input, validator_fn) do
+  IO.puts("🔍 Validating: #{inspect(input, limit: :infinity)}")
+
+  result = validator_fn.(input)
+
+  case result do
+    {:ok, validated} ->
+      IO.puts("✅ Valid: #{inspect(validated.__struct__)}")
+    {:error, reason} ->
+      IO.puts("❌ Invalid: #{reason}")
+  end
+
+  result
+end
+```
+
+---
+
 *This policy is a hammer, not a pillow.*
 *Enforce without mercy. No exceptions.*
 
-**Version**: 2.0.0
+**Version**: 2.1.0 - TYPE SYSTEM STABILIZATION
 **Authority**: ABSOLUTE SUPREME
-**Last Updated**: 2026-03-01
+**Last Updated**: 2026-03-11
 
 ---
 

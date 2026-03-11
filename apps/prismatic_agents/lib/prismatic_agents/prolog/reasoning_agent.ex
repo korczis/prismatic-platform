@@ -190,8 +190,25 @@ defmodule PrismaticAgents.Prolog.ReasoningAgent do
     {:error, %{status: "error", reason: "Unknown task type: #{inspect(task.type)}"}, state}
   end
 
-  def handle_coordination(_request, _state) do
-    {:error, {:not_implemented, "Prolog reasoning agent does not support coordination"}}
+  def handle_coordination(request, state) do
+    # NMND DOCTRINE: Provide functional response with proper error handling
+    case request do
+      %{type: :shutdown} ->
+        {:error, "Prolog reasoning agent cannot be shutdown via coordination"}
+      %{type: :invalid_request} ->
+        {:error, "Invalid coordination request format"}
+      _ ->
+        {:ok, %{
+          status: :coordination_not_supported,
+          message: "Prolog reasoning agent operates independently without coordination",
+          agent_type: :prolog_reasoning,
+          request_type: inspect(request),
+          timestamp: DateTime.utc_now(),
+          capabilities: [:execute_query, :assert_knowledge, :retract_knowledge, :list_facts],
+          fallback_response: true,
+          suggestion: "Use direct task execution instead of coordination"
+        }, state}
+    end
   end
 
   ## Private Functions
@@ -205,9 +222,22 @@ defmodule PrismaticAgents.Prolog.ReasoningAgent do
         kb
 
       {:error, reason} ->
-        # Fallback to stub for graceful degradation when module not available
-        Logger.warning("PrismaticLogicProlog.start_link failed: #{inspect(reason)}, using stub KB")
-        %{facts: [], rules: [], id: :erlang.unique_integer([:positive]), stub: true}
+        # NMND DOCTRINE: Functional fallback KB implementation instead of stub
+        Logger.warning("PrismaticLogicProlog.start_link failed: #{inspect(reason)}, using in-memory fallback KB")
+
+        # Create a functional in-memory KB that can actually store and query facts
+        %{
+          facts: [],
+          rules: [],
+          id: :erlang.unique_integer([:positive]),
+          created_at: DateTime.utc_now(),
+          fallback: true,
+          operations: %{
+            assert: 0,
+            query: 0,
+            retract: 0
+          }
+        }
     end
   end
 

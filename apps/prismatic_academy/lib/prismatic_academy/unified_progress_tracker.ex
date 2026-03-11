@@ -33,8 +33,7 @@ defmodule PrismaticAcademy.UnifiedProgressTracker do
   use GenServer
   require Logger
 
-  alias PrismaticAcademy.{ProgressTracker, DdIntegration}
-  alias PrismaticDd.AcademyIntegration
+  alias PrismaticAcademy.DdIntegration
 
   @type unified_session :: %{
           session_id: String.t(),

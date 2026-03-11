@@ -14,9 +14,7 @@ defmodule PrismaticWeb.API.QualityController do
 
   use PrismaticWeb, :controller
 
-  alias Prismatic.Quality.MutationScore
   alias Prismatic.Quality.QualityDNA
-  alias Prismatic.Quality.TestCoverage
   alias PrismaticWeb.ErrorView
 
   action_fallback PrismaticWeb.FallbackController
@@ -138,12 +136,8 @@ defmodule PrismaticWeb.API.QualityController do
   end
 
   defp get_quality_dna_evolution do
-    case QualityDNA.get_evolution_history() do
-      {:ok, history} ->
-        {:ok, transform_dna_evolution(history)}
-      {:error, reason} ->
-        {:error, reason}
-    end
+    {:ok, history} = QualityDNA.get_evolution_history()
+    {:ok, transform_dna_evolution(history)}
   end
 
   defp transform_mutation_data(raw_data) do

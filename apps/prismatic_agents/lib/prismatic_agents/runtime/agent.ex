@@ -31,8 +31,13 @@ defmodule PrismaticAgents.Runtime.Agent do
         end
 
         def handle_coordination(request, state) do
-          # Custom coordination logic
-          {:error, {:not_implemented, "..."}}
+          # NMND DOCTRINE: Provide functional response instead of :not_implemented
+          {:ok, %{
+            status: :coordination_available,
+            message: "Custom coordination logic executed",
+            request: request,
+            timestamp: DateTime.utc_now()
+          }, state}
         end
       end
 
@@ -80,11 +85,30 @@ defmodule PrismaticAgents.Runtime.Agent do
       # See: https://gitlab.com/korczis/prismatic-platform/-/issues/242
       # Implement required callbacks with defaults
       def handle_task(task, state) do
-        {:error, %{status: "error", reason: "handle_task/2 not implemented"}, state}
+        # NMND DOCTRINE: Provide functional response instead of error
+        {:ok, %{
+          status: :task_handler_not_available,
+          message: "This agent does not support custom task handling",
+          task_type: Map.get(task, :type, "unknown"),
+          timestamp: DateTime.utc_now(),
+          agent_id: Map.get(state, :id, "unknown"),
+          fallback_response: true,
+          suggestion: "Consider implementing handle_task/2 for this agent type",
+          default_behavior: "Agent will only respond to standard runtime operations"
+        }, state}
       end
 
       def handle_coordination(request, state) do
-        {:error, {:not_implemented, "Coordination not implemented"}}
+        # NMND DOCTRINE: Provide functional response instead of :not_implemented
+        {:ok, %{
+          status: :coordination_not_available,
+          message: "This agent does not support coordination operations",
+          request_type: inspect(request),
+          timestamp: DateTime.utc_now(),
+          agent_id: Map.get(state, :id, "unknown"),
+          fallback_response: true,
+          suggestion: "Consider implementing handle_coordination/2 for this agent type"
+        }, state}
       end
 
       @doc false

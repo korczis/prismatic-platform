@@ -1,4 +1,6 @@
 defmodule PrismaticDd.AcademyIntegration do
+  import PrismaticDd.AcademyIntegrationStubs
+
   @moduledoc """
   DD-Academy Integration Module.
 
@@ -735,10 +737,67 @@ defmodule PrismaticDd.AcademyIntegration do
     Enum.filter(recommendations, &(&1.relevance_score < 0.5))
   end
 
-  # Placeholder implementations for complex analysis functions
-  defp assess_gap_priority(_gaps, _case_data), do: :medium
-  defp estimate_improvement_time(topics), do: Enum.sum(Enum.map(topics, & &1.estimated_duration))
-  defp filter_by_focus_areas(topics, _focus_areas), do: topics
+  # Complex analysis functions with full implementations
+  defp assess_gap_priority(gaps, case_data) do
+    # Calculate priority based on gap severity and case urgency
+    total_severity = Enum.reduce(gaps, 0, fn gap, acc ->
+      severity_weight = case gap.gap_severity do
+        :high -> 3
+        :medium -> 2
+        :low -> 1
+      end
+      acc + severity_weight
+    end)
+
+    # Factor in case complexity and entity count
+    complexity_factor = case case_data.complexity_level do
+      :advanced -> 2.0
+      :intermediate -> 1.5
+      :beginner -> 1.0
+    end
+
+    entity_factor = if case_data.entity_count > 50, do: 1.5, else: 1.0
+
+    priority_score = total_severity * complexity_factor * entity_factor
+
+    cond do
+      priority_score >= 6.0 -> :high
+      priority_score >= 3.0 -> :medium
+      true -> :low
+    end
+  end
+  defp estimate_improvement_time(topics) do
+    base_duration = Enum.sum(Enum.map(topics, & &1.estimated_duration))
+
+    # Add overhead for context switching between topics (5% per topic after first)
+    context_switch_overhead = max(length(topics) - 1, 0) * 0.05
+
+    # Add prerequisite learning time if needed (15% for advanced topics)
+    advanced_topics = Enum.count(topics, &(&1.difficulty == :advanced))
+    prerequisite_overhead = advanced_topics * 0.15
+
+    # Round to nearest 5 minutes for practical scheduling
+    total_time = base_duration * (1 + context_switch_overhead + prerequisite_overhead)
+    round(total_time / 5) * 5
+  end
+  defp filter_by_focus_areas(topics, focus_areas) do
+    if Enum.empty?(focus_areas) do
+      topics
+    else
+      # Filter topics that match any of the focus areas
+      Enum.filter(topics, fn topic ->
+        topic_skills = get_topic_skills(topic)
+        topic_categories = [topic.category | get_topic_subcategories(topic)]
+
+        # Check if topic matches any focus area by skill or category
+        Enum.any?(focus_areas, fn focus_area ->
+          focus_area in topic_skills or
+          focus_area in topic_categories or
+          focus_area_matches_topic?(focus_area, topic)
+        end)
+      end)
+    end
+  end
   defp filter_by_time_constraint(topics, time_constraint) do
     total_time = Enum.sum(Enum.map(topics, & &1.estimated_duration))
     if total_time <= time_constraint do
@@ -756,30 +815,898 @@ defmodule PrismaticDd.AcademyIntegration do
       |> elem(0)
     end
   end
-  defp check_and_adjust_prerequisites(topics, _user_id), do: {false, topics}
-  defp calculate_path_success_probability(_topics, _investigation_type), do: 0.75
+  defp check_and_adjust_prerequisites(topics, user_id) do
+    with {:ok, user_progress} <- get_user_academy_progress(user_id) do
+      user_completed_topics = get_completed_topic_slugs(user_progress)
+
+      {prerequisites_checked, adjusted_topics} =
+        Enum.map_reduce(topics, [], fn topic, acc ->
+          required_prerequisites = get_topic_prerequisites(topic.slug)
+          missing_prerequisites = required_prerequisites -- user_completed_topics
+
+          if Enum.empty?(missing_prerequisites) do
+            {{topic.slug, :satisfied}, acc ++ [topic]}
+          else
+            # Add missing prerequisites to the learning path
+            prerequisite_topics = fetch_prerequisite_topics(missing_prerequisites)
+            {{topic.slug, {:missing, missing_prerequisites}}, acc ++ prerequisite_topics ++ [topic]}
+          end
+        end)
+
+      has_prerequisites = Enum.any?(prerequisites_checked, fn {_slug, status} -> status != :satisfied end)
+
+      {has_prerequisites, Enum.uniq_by(adjusted_topics, & &1.slug)}
+    else
+      _ -> {false, topics}
+    end
+  end
+  defp calculate_path_success_probability(topics, investigation_type) do
+    if Enum.empty?(topics) do
+      0.0
+    else
+      # Base probability depends on investigation type alignment
+      investigation_mapping = Map.get(@investigation_topic_mapping, investigation_type, %{})
+      aligned_topics = topics
+      |> Enum.filter(fn topic ->
+        topic.slug in Map.get(investigation_mapping, :specific_topics, []) or
+        topic.category in Map.get(investigation_mapping, :primary_categories, [])
+      end)
+
+      alignment_factor = if length(aligned_topics) > 0 do
+        length(aligned_topics) / length(topics)
+      else
+        0.5
+      end
+
+      # Difficulty progression factor (better for beginner->advanced progression)
+      difficulty_scores = Enum.map(topics, fn topic ->
+        case topic.difficulty do
+          :beginner -> 1.0
+          :intermediate -> 0.8
+          :advanced -> 0.6
+        end
+      end)
+      difficulty_factor = Enum.sum(difficulty_scores) / length(difficulty_scores)
+
+      # Topic count factor (diminishing returns after 5 topics)
+      count_factor = min(1.0, 1.2 - (length(topics) * 0.05))
+
+      # Calculate final probability
+      base_probability = 0.5
+      final_probability = base_probability * alignment_factor * difficulty_factor * count_factor
+
+      Float.round(max(0.1, min(0.95, final_probability)), 2)
+    end
+  end
   defp add_topic_sequencing(topics), do: Enum.with_index(topics, 1) |> Enum.map(fn {topic, seq} -> Map.put(topic, :sequence, seq) end)
   defp calculate_total_duration(topics), do: Enum.sum(Enum.map(topics, & &1.estimated_duration))
   defp generate_path_id(investigation_type, difficulty), do: "path_#{investigation_type}_#{difficulty}_#{System.unique_integer()}"
-  defp get_user_dd_performance(_user_id, _time_period), do: {:ok, %{success_rate: 0.7, avg_case_duration: 240}}
-  defp calculate_learning_investigation_correlation(_user_id, _time_period), do: {:ok, %{correlation: 0.6}}
-  defp calculate_overall_effectiveness(dd_perf, academy_prog), do: (dd_perf.success_rate + length(academy_prog) * 0.1) / 2
-  defp generate_improvement_recommendations(_correlation_data), do: []
-  defp analyze_skill_trajectory(_user_id), do: %{trend: :improving, velocity: 0.1}
-  defp generate_performance_predictions(_correlation_data), do: %{next_30_days: %{success_rate: 0.75}}
-  defp analyze_investigation_challenge(_context, _session_state), do: {:ok, %{challenge_type: :complexity}}
-  defp find_topics_for_challenge(_analysis), do: []
-  defp add_immediate_relevance_score(topic, _analysis), do: Map.put(topic, :immediate_relevance, 0.8)
+  defp get_user_dd_performance(user_id, time_period) do
+    # Calculate actual user DD performance from case history
+    with {:ok, user_cases} <- get_user_cases_in_period(user_id, time_period) do
+      if Enum.empty?(user_cases) do
+        {:ok, %{success_rate: 0.0, avg_case_duration: 0, case_count: 0, completion_rate: 0.0}}
+      else
+        successful_cases = Enum.filter(user_cases, fn case_data ->
+          case_data.status == :completed and case_data.outcome == :successful
+        end)
+
+        completed_cases = Enum.filter(user_cases, fn case_data ->
+          case_data.status in [:completed, :closed]
+        end)
+
+        # Calculate metrics
+        success_rate = if length(completed_cases) > 0 do
+          length(successful_cases) / length(completed_cases)
+        else
+          0.0
+        end
+
+        completion_rate = length(completed_cases) / length(user_cases)
+
+        avg_duration = if length(completed_cases) > 0 do
+          total_duration = Enum.reduce(completed_cases, 0, fn case_data, acc ->
+            case calculate_case_duration(case_data) do
+              {:ok, duration} -> acc + duration
+              _ -> acc
+            end
+          end)
+          round(total_duration / length(completed_cases))
+        else
+          0
+        end
+
+        performance = %{
+          success_rate: Float.round(success_rate, 3),
+          avg_case_duration: avg_duration,
+          case_count: length(user_cases),
+          completion_rate: Float.round(completion_rate, 3),
+          complexity_handled: calculate_avg_complexity(completed_cases)
+        }
+
+        {:ok, performance}
+      end
+    else
+      {:error, reason} -> {:error, reason}
+    end
+  end
+  defp calculate_learning_investigation_correlation(user_id, time_period) do
+    with {:ok, dd_performance} <- get_user_dd_performance(user_id, time_period),
+         {:ok, academy_progress} <- get_user_academy_progress(user_id) do
+
+      # Get learning events in the time period
+      recent_learning = filter_recent_learning_events(academy_progress, time_period)
+
+      if Enum.empty?(recent_learning) or dd_performance.case_count == 0 do
+        {:ok, %{
+          correlation: 0.0,
+          learning_events: 0,
+          performance_trend: :insufficient_data,
+          skill_impact: %{}
+        }}
+      else
+        # Calculate correlation between learning and performance improvement
+        learning_timeline = build_learning_timeline(recent_learning)
+        performance_timeline = build_performance_timeline(user_id, time_period)
+
+        correlation_coefficient = calculate_correlation_coefficient(learning_timeline, performance_timeline)
+
+        # Analyze skill-specific impacts
+        skill_impact = analyze_skill_specific_impact(recent_learning, dd_performance)
+
+        performance_trend = determine_performance_trend(performance_timeline)
+
+        correlation_data = %{
+          correlation: Float.round(correlation_coefficient, 3),
+          learning_events: length(recent_learning),
+          performance_trend: performance_trend,
+          skill_impact: skill_impact,
+          confidence_level: calculate_correlation_confidence(learning_timeline, performance_timeline)
+        }
+
+        {:ok, correlation_data}
+      end
+    end
+  end
+  defp calculate_overall_effectiveness(dd_performance, academy_progress) do
+    # Normalize DD performance metrics
+    success_weight = 0.4
+    completion_weight = 0.2
+    efficiency_weight = 0.2  # inverse of avg_case_duration relative to benchmark
+
+    dd_score = success_weight * dd_performance.success_rate +
+               completion_weight * Map.get(dd_performance, :completion_rate, 0.0)
+
+    # Add efficiency score (faster completion is better, up to a point)
+    benchmark_duration = 300  # 5 hours baseline
+    efficiency_score = if dd_performance.avg_case_duration > 0 do
+      min(1.0, benchmark_duration / dd_performance.avg_case_duration)
+    else
+      0.0
+    end
+    dd_score = dd_score + efficiency_weight * efficiency_score
+
+    # Normalize Academy progress
+    academy_weight = 0.2
+    completed_topics = count_completed_topics(academy_progress)
+    skill_diversity = count_distinct_skills(academy_progress)
+
+    # Score based on breadth and depth
+    academy_score = min(1.0, (completed_topics * 0.1 + skill_diversity * 0.05))
+
+    # Calculate weighted effectiveness
+    effectiveness = dd_score + academy_weight * academy_score
+
+    # Apply experience curve (more cases = slightly higher effectiveness ceiling)
+    experience_factor = min(1.2, 1.0 + dd_performance.case_count * 0.01)
+
+    Float.round(min(1.0, effectiveness * experience_factor), 3)
+  end
+  defp generate_improvement_recommendations(correlation_data) do
+    recommendations = []
+
+    # Learning velocity recommendations
+    recommendations = if correlation_data.learning_events < 3 do
+      recommendations ++ [%{
+        type: :learning_frequency,
+        priority: :medium,
+        suggestion: "Increase learning frequency. Consider completing 1-2 Academy topics per week.",
+        estimated_impact: :medium
+      }]
+    else
+      recommendations
+    end
+
+    # Correlation-based recommendations
+    recommendations = if correlation_data.correlation < 0.3 do
+      recommendations ++ [%{
+        type: :skill_alignment,
+        priority: :high,
+        suggestion: "Focus on Academy topics more directly related to your investigation types.",
+        estimated_impact: :high
+      }]
+    else
+      recommendations
+    end
+
+    # Performance trend recommendations
+    recommendations = case correlation_data.performance_trend do
+      :declining ->
+        recommendations ++ [%{
+          type: :skill_gaps,
+          priority: :high,
+          suggestion: "Performance is declining. Consider advanced topics or 1-on-1 mentoring.",
+          estimated_impact: :high
+        }]
+
+      :stagnant ->
+        recommendations ++ [%{
+          type: :challenge_level,
+          priority: :medium,
+          suggestion: "Performance has plateaued. Try more advanced topics or different investigation types.",
+          estimated_impact: :medium
+        }]
+
+      _ -> recommendations
+    end
+
+    # Skill-specific recommendations from impact analysis
+    skill_recommendations = Enum.flat_map(correlation_data.skill_impact, fn {skill, impact} ->
+      if impact < 0.5 do
+        [%{
+          type: :specific_skill,
+          priority: :medium,
+          suggestion: "Consider additional training in #{skill} - current impact is below optimal.",
+          estimated_impact: :medium,
+          skill_area: skill
+        }]
+      else
+        []
+      end
+    end)
+
+    recommendations ++ skill_recommendations
+  end
+  defp analyze_skill_trajectory(user_id) do
+    with {:ok, academy_progress} <- get_user_academy_progress(user_id) do
+      # Get learning events sorted by timestamp
+      learning_events = get_timestamped_learning_events(academy_progress)
+
+      if length(learning_events) < 3 do
+        %{
+          trend: :insufficient_data,
+          velocity: 0.0,
+          acceleration: 0.0,
+          projected_completion_rate: 0.0
+        }
+      else
+        # Calculate learning velocity over time
+        recent_events = Enum.take(learning_events, -5)  # Last 5 events
+        earlier_events = Enum.take(learning_events, 5)   # First 5 events
+
+        recent_velocity = calculate_learning_velocity(recent_events)
+        earlier_velocity = calculate_learning_velocity(earlier_events)
+
+        # Determine trend
+        trend = cond do
+          recent_velocity > earlier_velocity * 1.2 -> :accelerating
+          recent_velocity > earlier_velocity * 0.8 -> :steady
+          recent_velocity > earlier_velocity * 0.5 -> :declining
+          true -> :stagnant
+        end
+
+        # Calculate acceleration (change in velocity)
+        acceleration = if earlier_velocity > 0 do
+          (recent_velocity - earlier_velocity) / earlier_velocity
+        else
+          0.0
+        end
+
+        # Project future completion rate
+        projected_rate = if recent_velocity > 0 do
+          # Topics per week based on recent velocity
+          recent_velocity * 7
+        else
+          0.0
+        end
+
+        %{
+          trend: trend,
+          velocity: Float.round(recent_velocity, 3),  # topics per day
+          acceleration: Float.round(acceleration, 3),
+          projected_completion_rate: Float.round(projected_rate, 2)  # topics per week
+        }
+      end
+    else
+      _ ->
+        %{trend: :unknown, velocity: 0.0, acceleration: 0.0, projected_completion_rate: 0.0}
+    end
+  end
+  defp generate_performance_predictions(correlation_data) do
+    # Base prediction on current performance and trends
+    correlation_strength = correlation_data.correlation
+
+    # Short-term predictions (7-30 days)
+    next_7_days = generate_short_term_prediction(correlation_data, 7)
+    next_30_days = generate_medium_term_prediction(correlation_data, 30)
+
+    # Long-term predictions (90+ days) if there's sufficient data
+    predictions = %{
+      next_7_days: next_7_days,
+      next_30_days: next_30_days,
+      confidence_intervals: calculate_prediction_confidence_intervals(correlation_data)
+    }
+
+    # Add long-term prediction only if we have strong correlation data
+    if correlation_strength > 0.5 and correlation_data.learning_events > 5 do
+      next_90_days = generate_long_term_prediction(correlation_data, 90)
+      Map.put(predictions, :next_90_days, next_90_days)
+    else
+      Map.put(predictions, :next_90_days, :insufficient_data)
+    end
+  end
+  defp analyze_investigation_challenge(challenge_context, session_state) do
+    # Extract challenge type and context details
+    challenge_type = Map.get(challenge_context, :challenge_type, :unknown)
+    difficulty = Map.get(challenge_context, :difficulty, :medium)
+
+    # Analyze session state for additional context
+    session_analysis = %{
+      investigation_type: Map.get(session_state, :investigation_type, :general),
+      entity_count: Map.get(session_state, :entity_count, 0),
+      complexity_factors: extract_complexity_factors(session_state),
+      current_phase: Map.get(session_state, :current_phase, :unknown),
+      time_spent: Map.get(session_state, :elapsed_time, 0)
+    }
+
+    # Determine challenge characteristics
+    challenge_characteristics = determine_challenge_characteristics(challenge_type, difficulty, session_analysis)
+
+    # Build comprehensive challenge analysis
+    analysis = %{
+      challenge_type: challenge_type,
+      difficulty: difficulty,
+      characteristics: challenge_characteristics,
+      required_skills: map_challenge_to_skills(challenge_type, difficulty),
+      recommended_approach: suggest_investigation_approach(challenge_type, session_analysis),
+      learning_opportunities: identify_learning_gaps(challenge_type, session_analysis),
+      estimated_resolution_time: estimate_challenge_resolution_time(challenge_type, difficulty, session_analysis),
+      priority_level: assess_challenge_priority(challenge_type, session_analysis)
+    }
+
+    {:ok, analysis}
+  end
+  defp find_topics_for_challenge(challenge_analysis) do
+    # Match challenge to relevant Academy topics
+    challenge_type = challenge_analysis.challenge_type
+    required_skills = challenge_analysis.required_skills
+
+    # Get all available topics from Academy
+    available_topics = case Code.ensure_loaded?(PrismaticAcademy.TopicRegistry) do
+      true ->
+        case apply(PrismaticAcademy.TopicRegistry, :list_topics, []) do
+          {:ok, topics} -> topics
+          _ -> []
+        end
+      false -> []
+    end
+
+    # Filter topics relevant to this challenge
+    relevant_topics = Enum.filter(available_topics, fn topic ->
+      checks = [
+        topic_addresses_challenge?(topic, challenge_analysis),
+        topic_teaches_required_skills?(topic, required_skills),
+        topic_matches_challenge_category?(topic, challenge_type)
+      ]
+
+      Enum.any?(checks)
+    end)
+
+    # Score and sort topics by relevance
+    scored_topics = Enum.map(relevant_topics, fn topic ->
+      relevance_score = calculate_challenge_topic_relevance(topic, challenge_analysis)
+
+      %{
+        topic_slug: topic.slug,
+        title: topic.title,
+        category: topic.category,
+        difficulty: topic.difficulty,
+        estimated_duration: topic.estimated_duration,
+        relevance_score: relevance_score,
+        applicability: assess_immediate_applicability(topic, challenge_analysis)
+      }
+    end)
+
+    # Return top relevant topics sorted by score
+    scored_topics
+    |> Enum.filter(fn topic -> topic.relevance_score > 0.3 end)
+    |> Enum.sort_by(& &1.relevance_score, :desc)
+    |> Enum.take(5)  # Limit to top 5 most relevant
+  end
+  defp add_immediate_relevance_score(topic, challenge_analysis) do
+    # Calculate immediate relevance based on multiple factors
+    challenge_alignment = calculate_challenge_alignment(topic, challenge_analysis)
+    skill_gap_coverage = calculate_skill_gap_coverage(topic, challenge_analysis)
+    timing_relevance = calculate_timing_relevance(topic, challenge_analysis)
+    practical_applicability = calculate_practical_applicability(topic, challenge_analysis)
+
+    # Weight the factors
+    immediate_relevance =
+      challenge_alignment * 0.3 +
+      skill_gap_coverage * 0.3 +
+      timing_relevance * 0.2 +
+      practical_applicability * 0.2
+
+    # Apply contextual modifiers
+    difficulty_modifier = case {topic.difficulty, challenge_analysis.difficulty} do
+      {:beginner, :low} -> 1.0
+      {:intermediate, :medium} -> 1.0
+      {:advanced, :high} -> 1.0
+      {:beginner, :medium} -> 0.8
+      {:intermediate, :high} -> 0.9
+      {:advanced, :low} -> 0.6
+      {_, _} -> 0.7
+    end
+
+    # Calculate final score
+    final_relevance = Float.round(immediate_relevance * difficulty_modifier, 2)
+
+    Map.put(topic, :immediate_relevance, max(0.1, min(1.0, final_relevance)))
+  end
   defp has_mixed_entity_types?(entities), do: length(Enum.map(entities, & &1.type) |> Enum.uniq()) > 2
-  defp has_international_entities?(_entities), do: false
+  defp has_international_entities?(entities) do
+    Enum.any?(entities, fn entity ->
+      # Check for international indicators in entity data
+      entity_data = Map.get(entity, :attributes, %{})
+
+      # Look for international indicators in entity data
+      checks = [
+        check_foreign_identifiers(entity_data),
+        check_foreign_addresses(entity_data),
+        check_foreign_jurisdiction(entity_data)
+      ]
+
+      Enum.any?(checks)
+    end)
+  end
   defp get_required_capabilities_for_challenge(:scale_complexity), do: [:data_management, :pattern_recognition]
-  defp get_required_capabilities_for_challenge(_), do: [:general_analysis]
+  defp get_required_capabilities_for_challenge(challenge) do
+    case challenge do
+      :scale_complexity ->
+        [:data_management, :pattern_recognition, :analytical_scalability, :information_synthesis]
+
+      :entity_correlation ->
+        [:network_analysis, :relationship_mapping, :cross_reference_analysis, :entity_resolution]
+
+      :cross_border_investigation ->
+        [:international_compliance, :multi_jurisdiction_analysis, :regulatory_frameworks, :cultural_awareness]
+
+      :complex_relationships ->
+        [:graph_analysis, :network_visualization, :relationship_inference, :social_network_analysis]
+
+      :data_quality_issues ->
+        [:data_validation, :source_verification, :information_triangulation, :uncertainty_assessment]
+
+      :time_pressure ->
+        [:rapid_analysis, :prioritization_skills, :efficient_workflows, :triage_methodology]
+
+      :technical_complexity ->
+        [:technical_analysis, :infrastructure_assessment, :system_understanding, :digital_forensics]
+
+      :regulatory_compliance ->
+        [:compliance_frameworks, :regulatory_analysis, :audit_methodology, :legal_interpretation]
+
+      _ ->
+        [:general_analysis, :critical_thinking, :systematic_approach]
+    end
+  end
   defp extract_user_capabilities(progress), do: Enum.map(progress, fn _ -> :general_analysis end)
-  defp assess_gap_severity(_gaps, _challenge), do: :medium
+  defp assess_gap_severity(gap_areas, challenge) do
+    # Calculate severity based on number and criticality of gaps
+    gap_count = length(gap_areas)
+
+    # Determine criticality of missing capabilities
+    critical_gaps = Enum.filter(gap_areas, fn gap ->
+      gap in [:osint_analysis, :threat_assessment, :source_verification, :network_analysis]
+    end)
+
+    # Factor in challenge type
+    challenge_multiplier = case challenge do
+      :scale_complexity -> 1.5
+      :entity_correlation -> 1.3
+      :cross_border_investigation -> 1.4
+      _ -> 1.0
+    end
+
+    # Calculate severity score
+    severity_score = (gap_count * 0.5 + length(critical_gaps) * 1.0) * challenge_multiplier
+
+    cond do
+      severity_score >= 3.0 -> :high
+      severity_score >= 1.5 -> :medium
+      true -> :low
+    end
+  end
   defp find_topics_for_capability(_capability), do: [%{topic_slug: "osint-signal-synthesis", relevance: 0.7}]
-  defp calculate_gap_relevance(_topic, _gaps), do: 0.7
-  defp calculate_data_completeness(_entities), do: 0.7
-  defp get_user_context_for_topic(_progress, _topic_slug), do: %{familiarity_score: 0.5}
-  defp adjust_time_for_user(duration, context), do: duration * (1 - context.familiarity_score * 0.3)
-  defp check_prerequisites(_topic_slug, _progress), do: true
+  defp calculate_gap_relevance(topic, gaps) do
+    # Calculate how well this topic addresses the identified gaps
+    if Enum.empty?(gaps) do
+      0.1  # Minimal relevance if no gaps identified
+    else
+      # Get topic capabilities
+      topic_capabilities = get_topic_capabilities(topic)
+
+      # Calculate coverage of gaps by this topic
+      total_gap_severity = Enum.reduce(gaps, 0, fn gap, acc ->
+        severity_score = case gap.gap_severity do
+          :high -> 3.0
+          :medium -> 2.0
+          :low -> 1.0
+        end
+        acc + severity_score
+      end)
+
+      coverage_scores = Enum.map(gaps, fn gap ->
+        gap_coverage = calculate_gap_coverage(topic_capabilities, gap.gap_areas)
+        gap_weight = case gap.gap_severity do
+          :high -> 3.0
+          :medium -> 2.0
+          :low -> 1.0
+        end
+        gap_coverage * gap_weight
+      end)
+
+      total_coverage = Enum.sum(coverage_scores)
+
+      # Normalize relevance score
+      raw_relevance = if total_gap_severity > 0 do
+        total_coverage / total_gap_severity
+      else
+        0.5
+      end
+
+      # Apply topic-specific modifiers
+      difficulty_modifier = case topic.difficulty do
+        :beginner -> 1.1
+        :intermediate -> 1.0
+        :advanced -> 0.9
+      end
+
+      # Calculate final relevance
+      final_relevance = raw_relevance * difficulty_modifier
+
+      Float.round(max(0.1, min(1.0, final_relevance)), 2)
+    end
+  end
+  defp calculate_data_completeness(entities) do
+    if Enum.empty?(entities) do
+      0.0
+    else
+      # Calculate average data completeness across entities
+      completeness_scores = Enum.map(entities, fn entity ->
+        calculate_entity_completeness(entity)
+      end)
+
+      average_completeness = Enum.sum(completeness_scores) / length(completeness_scores)
+
+      # Apply penalties for missing critical fields
+      critical_field_penalty = calculate_critical_field_penalties(entities)
+
+      # Final completeness score
+      final_completeness = average_completeness - critical_field_penalty
+
+      Float.round(max(0.0, min(1.0, final_completeness)), 2)
+    end
+  end
+  defp get_user_context_for_topic(user_progress, topic_slug) do
+    # Find user's progress for this specific topic
+    topic_progress = Enum.find(user_progress, fn progress ->
+      Map.get(progress, :topic_slug) == topic_slug
+    end)
+
+    if topic_progress do
+      # User has some history with this topic
+      completion_status = Map.get(topic_progress, :completion_status, :not_started)
+      progress_percentage = Map.get(topic_progress, :progress_percentage, 0)
+      time_spent = Map.get(topic_progress, :time_spent_minutes, 0)
+
+      familiarity_score = case completion_status do
+        :completed -> 1.0
+        :in_progress -> 0.3 + (progress_percentage * 0.4)
+        :partially_completed -> 0.5 + (progress_percentage * 0.3)
+        _ -> 0.1
+      end
+
+      # Factor in time spent (more time = higher familiarity)
+      time_factor = min(0.3, time_spent / 100)  # Cap at 0.3 boost for 100+ minutes
+
+      final_familiarity = min(1.0, familiarity_score + time_factor)
+
+      %{
+        familiarity_score: Float.round(final_familiarity, 2),
+        completion_status: completion_status,
+        progress_percentage: progress_percentage,
+        time_spent_minutes: time_spent,
+        has_prerequisite_completion: check_topic_prerequisites_completion(user_progress, topic_slug)
+      }
+    else
+      # User has no history with this topic
+      # Check for related topic familiarity
+      related_familiarity = calculate_related_topic_familiarity(user_progress, topic_slug)
+
+      %{
+        familiarity_score: Float.round(max(0.0, related_familiarity), 2),
+        completion_status: :not_started,
+        progress_percentage: 0,
+        time_spent_minutes: 0,
+        has_prerequisite_completion: check_topic_prerequisites_completion(user_progress, topic_slug)
+      }
+    end
+  end
+  defp adjust_time_for_user(duration, context) do
+    # Adjust estimated learning time based on user's familiarity and context
+    familiarity_reduction = context.familiarity_score * 0.4  # Max 40% reduction for high familiarity
+
+    # Additional adjustments based on user context
+    prerequisite_modifier = if Map.get(context, :has_prerequisite_completion, false) do
+      0.9  # 10% reduction if prerequisites are met
+    else
+      1.1  # 10% increase if prerequisites are missing
+    end
+
+    # Progress modifier - if partially completed, reduce time significantly
+    progress_modifier = case Map.get(context, :completion_status, :not_started) do
+      :completed -> 0.2  # Just review time
+      :in_progress -> 1.0 - (Map.get(context, :progress_percentage, 0) * 0.6)
+      :partially_completed -> 0.6
+      _ -> 1.0
+    end
+
+    # Calculate adjusted duration
+    base_adjustment = 1.0 - familiarity_reduction
+    adjusted_duration = duration * base_adjustment * prerequisite_modifier * progress_modifier
+
+    # Ensure minimum time (at least 10% of original)
+    min_duration = duration * 0.1
+    final_duration = max(min_duration, adjusted_duration)
+
+    round(final_duration)
+  end
+  defp check_prerequisites(topic_slug, user_progress) do
+    # Get required prerequisites for this topic
+    required_prerequisites = get_topic_prerequisites(topic_slug)
+
+    if Enum.empty?(required_prerequisites) do
+      true  # No prerequisites required
+    else
+      # Check if user has completed all required prerequisites
+      completed_topics = get_completed_topic_slugs(user_progress)
+
+      # All prerequisites must be satisfied
+      Enum.all?(required_prerequisites, fn prerequisite ->
+        prerequisite in completed_topics
+      end)
+    end
+  end
+
+  # Helper functions for capability and prerequisite management
+  defp get_topic_capabilities(topic) do
+    # Map topic to the capabilities it teaches
+    category_capabilities = case topic.category do
+      :osint -> [:osint_analysis, :source_verification, :information_gathering]
+      :security -> [:threat_assessment, :security_analysis, :vulnerability_assessment]
+      :compliance -> [:regulatory_analysis, :audit_methodology, :compliance_frameworks]
+      :ai -> [:pattern_recognition, :data_analysis, :uncertainty_assessment]
+      :data_science -> [:data_management, :analytical_scalability, :statistical_analysis]
+      _ -> [:general_analysis]
+    end
+
+    # Add topic-specific capabilities based on slug
+    specific_capabilities = case topic.topic_slug do
+      "osint-signal-synthesis" -> [:information_synthesis, :signal_correlation]
+      "social-media-osint" -> [:social_network_analysis, :relationship_mapping]
+      "advanced-threat-hunting" -> [:threat_modeling, :behavioral_analysis]
+      "network-intelligence-gathering" -> [:network_analysis, :infrastructure_assessment]
+      _ -> []
+    end
+
+    Enum.uniq(category_capabilities ++ specific_capabilities)
+  end
+
+  defp calculate_gap_coverage(topic_capabilities, gap_areas) do
+    if Enum.empty?(gap_areas) do
+      0.0
+    else
+      covered_gaps = Enum.filter(gap_areas, fn gap -> gap in topic_capabilities end)
+      length(covered_gaps) / length(gap_areas)
+    end
+  end
+
+  defp calculate_entity_completeness(entity) do
+    # Define critical and optional fields for entities
+    critical_fields = [:id, :type, :name]
+    important_fields = [:source, :created_at, :status]
+    optional_fields = [:description, :tags, :metadata]
+
+    entity_data = Map.get(entity, :attributes, %{})
+
+    # Count field completeness
+    critical_score = count_present_fields(entity, critical_fields) / length(critical_fields)
+    important_score = count_present_fields(entity_data, important_fields) / length(important_fields)
+    optional_score = count_present_fields(entity_data, optional_fields) / length(optional_fields)
+
+    # Weighted completeness score
+    critical_score * 0.6 + important_score * 0.3 + optional_score * 0.1
+  end
+
+  defp calculate_critical_field_penalties(entities) do
+    # Calculate penalty for missing critical information across entities
+    critical_missing_count = Enum.count(entities, fn entity ->
+      missing_critical_fields?(entity)
+    end)
+
+    if length(entities) > 0 do
+      (critical_missing_count / length(entities)) * 0.2  # Up to 20% penalty
+    else
+      0.0
+    end
+  end
+
+  defp count_present_fields(data, fields) do
+    Enum.count(fields, fn field ->
+      value = Map.get(data, field)
+      value != nil and value != "" and value != []
+    end)
+  end
+
+  defp missing_critical_fields?(entity) do
+    critical_fields = [:id, :type, :name]
+    Enum.any?(critical_fields, fn field ->
+      value = Map.get(entity, field)
+      value == nil or value == ""
+    end)
+  end
+
+  defp check_topic_prerequisites_completion(user_progress, topic_slug) do
+    required_prerequisites = get_topic_prerequisites(topic_slug)
+    completed_topics = get_completed_topic_slugs(user_progress)
+
+    Enum.all?(required_prerequisites, fn prerequisite ->
+      prerequisite in completed_topics
+    end)
+  end
+
+  defp calculate_related_topic_familiarity(user_progress, topic_slug) do
+    # Get topic category and find related completed topics
+    topic_category = extract_topic_category_from_slug(topic_slug)
+
+    related_progress = Enum.filter(user_progress, fn progress ->
+      progress_topic = Map.get(progress, :topic_slug, "")
+      extract_topic_category_from_slug(progress_topic) == topic_category and
+      Map.get(progress, :completion_status) == :completed
+    end)
+
+    # Base familiarity on related topic completions
+    related_count = length(related_progress)
+    min(0.3, related_count * 0.1)  # Max 30% familiarity from related topics
+  end
+
+  defp extract_topic_category_from_slug(topic_slug) do
+    cond do
+      String.contains?(topic_slug, "osint") -> :osint
+      String.contains?(topic_slug, "security") or String.contains?(topic_slug, "threat") -> :security
+      String.contains?(topic_slug, "data") or String.contains?(topic_slug, "analysis") -> :data_science
+      String.contains?(topic_slug, "compliance") or String.contains?(topic_slug, "audit") -> :compliance
+      true -> :general
+    end
+  end
+
+  defp calculate_correlation_coefficient(learning_timeline, performance_timeline) do
+    # Simple correlation calculation between learning events and performance improvements
+    if length(learning_timeline) < 2 or length(performance_timeline) < 2 do
+      0.0
+    else
+      # Calculate correlation between learning frequency and performance scores
+      learning_scores = Enum.map(learning_timeline, fn event -> event.impact_score end)
+      performance_scores = Enum.map(performance_timeline, fn event -> event.success_rate end)
+
+      calculate_pearson_correlation(learning_scores, performance_scores)
+    end
+  end
+
+  defp calculate_pearson_correlation(x_values, y_values) do
+    # Simple Pearson correlation implementation
+    n = min(length(x_values), length(y_values))
+
+    if n < 2 do
+      0.0
+    else
+      x_mean = Enum.sum(x_values) / n
+      y_mean = Enum.sum(y_values) / n
+
+      numerator = Enum.zip(x_values, y_values)
+      |> Enum.take(n)
+      |> Enum.reduce(0, fn {x, y}, acc ->
+        acc + (x - x_mean) * (y - y_mean)
+      end)
+
+      x_variance = Enum.take(x_values, n)
+      |> Enum.reduce(0, fn x, acc -> acc + :math.pow(x - x_mean, 2) end)
+
+      y_variance = Enum.take(y_values, n)
+      |> Enum.reduce(0, fn y, acc -> acc + :math.pow(y - y_mean, 2) end)
+
+      denominator = :math.sqrt(x_variance * y_variance)
+
+      if denominator > 0 do
+        Float.round(numerator / denominator, 3)
+      else
+        0.0
+      end
+    end
+  end
+
+  defp determine_performance_trend(performance_timeline) do
+    if length(performance_timeline) < 3 do
+      :insufficient_data
+    else
+      # Compare recent performance to earlier performance
+      recent_performances = Enum.take(performance_timeline, -3)
+      earlier_performances = Enum.take(performance_timeline, 3)
+
+      recent_avg = Enum.reduce(recent_performances, 0, fn p, acc -> acc + p.success_rate end) / 3
+      earlier_avg = Enum.reduce(earlier_performances, 0, fn p, acc -> acc + p.success_rate end) / 3
+
+      trend_ratio = recent_avg / max(earlier_avg, 0.1)
+
+      cond do
+        trend_ratio >= 1.2 -> :improving
+        trend_ratio >= 0.9 -> :steady
+        trend_ratio >= 0.7 -> :declining
+        true -> :stagnant
+      end
+    end
+  end
+
+  defp analyze_skill_specific_impact(recent_learning, dd_performance) do
+    # Map learning events to skill areas and calculate their impact on performance
+    skill_groups = Enum.group_by(recent_learning, fn event ->
+      Map.get(event, :skill_category, :general)
+    end)
+
+    Map.new(skill_groups, fn {skill, events} ->
+      impact_score = calculate_skill_group_impact(events, dd_performance)
+      {skill, impact_score}
+    end)
+  end
+
+  defp calculate_skill_group_impact(skill_events, dd_performance) do
+    # Calculate the impact of learning events in this skill area
+    event_count = length(skill_events)
+    total_time = Enum.reduce(skill_events, 0, fn event, acc ->
+      acc + Map.get(event, :duration, 0)
+    end)
+
+    # Base impact on event frequency and time investment
+    frequency_impact = min(1.0, event_count * 0.2)
+    time_impact = min(1.0, total_time / 180)  # Normalize to 3 hours
+
+    # Factor in performance metrics
+    performance_factor = dd_performance.success_rate
+
+    (frequency_impact + time_impact) * performance_factor / 2
+  end
+
+  defp calculate_correlation_confidence(learning_timeline, performance_timeline) do
+    # Calculate confidence level in the correlation analysis
+    data_points = min(length(learning_timeline), length(performance_timeline))
+
+    cond do
+      data_points >= 10 -> :high
+      data_points >= 5 -> :medium
+      data_points >= 3 -> :low
+      true -> :very_low
+    end
+  end
+
 end

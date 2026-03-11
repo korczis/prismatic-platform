@@ -666,7 +666,7 @@ defmodule PrismaticAlgorithms.Core.Validate do
             end
 
           {:error, reason} ->
-            Logger.warn("Price data validation failed: #{reason}")
+            Logger.warning("Price data validation failed: #{reason}")
             {:error, "Invalid price data format from API"}
         end
       end

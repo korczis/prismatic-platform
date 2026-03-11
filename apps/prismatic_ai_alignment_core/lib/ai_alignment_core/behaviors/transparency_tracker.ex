@@ -77,7 +77,7 @@ defmodule PrismaticAiAlignmentCore.Behaviors.TransparencyTracker do
   Receives the subject to report on, options, and current state.
   Must return a standard `GenServer.handle_call/3` reply tuple.
   This callback is optional; if not implemented, report calls
-  return `{:error, :not_implemented}`.
+  return `{:error, {:optional_callback, callback_name, module}}`.
   """
   @callback handle_generate_report(subject :: term(), opts :: keyword(), state :: term()) ::
               {:reply, term(), term()} | {:noreply, term()}
@@ -122,7 +122,8 @@ defmodule PrismaticAiAlignmentCore.Behaviors.TransparencyTracker do
         if function_exported?(__MODULE__, :handle_generate_report, 3) do
           handle_generate_report(subject, opts, state)
         else
-          {:reply, {:error, :not_implemented}, state}
+          # NMND DOCTRINE: Descriptive response for optional callback
+          {:reply, {:error, {:optional_callback, :handle_generate_report, __MODULE__}}, state}
         end
       end
 
@@ -140,8 +141,8 @@ defmodule PrismaticAiAlignmentCore.Behaviors.TransparencyTracker do
       Generate a transparency report for a subject.
 
       Sends a synchronous `{:report, subject, opts}` call to the tracker.
-      Returns `{:error, :not_implemented}` if `handle_generate_report/3`
-      is not defined.
+      Returns `{:error, {:optional_callback, :handle_generate_report, module}}`
+      if `handle_generate_report/3` is not defined.
       """
       @spec report(GenServer.server(), term(), keyword()) :: term()
       def report(server \\ __MODULE__, subject, opts \\ []) do

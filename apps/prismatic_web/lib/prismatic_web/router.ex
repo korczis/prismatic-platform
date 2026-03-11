@@ -453,6 +453,9 @@ defmodule PrismaticWeb.Router do
 
     live "/dashboard", RouteDashboardLive, :index
     live "/performance", PerformanceDashboardLive, :index
+
+    # Production Health Monitor - Real-time monitoring for deployed changes
+    live "/production-health", ProductionHealthLive, :index
   end
 
   # System monitoring routes

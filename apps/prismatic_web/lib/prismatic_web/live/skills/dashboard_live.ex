@@ -9,7 +9,6 @@ defmodule PrismaticWeb.Skills.DashboardLive do
   use PrismaticWeb, :live_view
 
   alias PrismaticWeb.Skills.{SkillRegistry, SkillParser}
-  alias PrismaticWeb.CoreComponents
 
   ## LiveView Lifecycle
 
@@ -108,7 +107,7 @@ defmodule PrismaticWeb.Skills.DashboardLive do
 
   def handle_event("execute_skill", %{"skill" => skill_slug}, socket) do
     case SkillRegistry.get_skill(skill_slug) do
-      {:ok, skill} ->
+      {:ok, _skill} ->
         # Redirect to skill execution page
         {:noreply, push_navigate(socket, to: ~p"/skills/#{skill_slug}/execute")}
 

@@ -49,7 +49,6 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
   @valid_complexity_levels [:beginner, :intermediate, :advanced, :expert]
   @valid_sort_fields [:title, :domain, :complexity, :date_updated, :weight, :relevance, :created]
   @valid_sort_directions [:asc, :desc]
-  @valid_view_modes [:table, :grid, :list, :timeline]
   @valid_per_page_values [10, 20, 50, 100]
   @valid_export_formats [:csv, :json, :xlsx, :pdf]
   @valid_chart_types [:line, :bar, :pie, :doughnut, :scatter, :bubble, :radar, :area]
@@ -59,8 +58,6 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
   @max_tags_count 10
   @max_tag_length 50
   @max_page_number 10000
-  @min_confidence_score 0.0
-  @max_confidence_score 1.0
 
   @type validation_error :: %{
           field: String.t(),
@@ -582,7 +579,7 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
     end
   end
 
-  defp get_safe_float(params, key, default, min \\ nil, max \\ nil) do
+  defp get_safe_float(params, key, default, min, max) do
     case Map.get(params, key) do
       value when is_float(value) or is_integer(value) ->
         float_val = value / 1

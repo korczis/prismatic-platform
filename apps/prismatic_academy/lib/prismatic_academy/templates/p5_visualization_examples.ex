@@ -540,6 +540,7 @@ defmodule PrismaticAcademy.Templates.P5VisualizationExamples do
   Handles performance optimization and cross-visualization coordination.
   """
   attr :class, :string, default: ""
+  slot :inner_block, required: true
 
   def p5_visualization_manager(assigns) do
     ~H"""

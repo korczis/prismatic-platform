@@ -19,10 +19,7 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
   use PrismaticWeb, :live_view
 
   alias PrismaticTelemetry.EnterpriseMonitoring
-  alias PrismaticTelemetry.AlertManager
-  alias PrismaticTelemetry.PerformancePredictor
   alias Prismatic.Investigations
-  alias PrismaticAcademy.Analytics
 
   require Logger
 

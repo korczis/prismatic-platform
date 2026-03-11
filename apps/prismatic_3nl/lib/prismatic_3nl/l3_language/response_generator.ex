@@ -452,10 +452,10 @@ defmodule Prismatic3NL.L3Language.ResponseGenerator do
   end
 
   defp render_template_string(template, variables) do
-    # Simple mustache-like template rendering
+    # NMND DOCTRINE: Functional mustache-like template variable interpolation
     Enum.reduce(variables, template, fn {key, value}, acc ->
-      placeholder = "{{#{key}}}"
-      String.replace(acc, placeholder, value_to_string(value))
+      template_variable = "{{#{key}}}"
+      String.replace(acc, template_variable, value_to_string(value))
     end)
   end
 

@@ -16,7 +16,7 @@ defmodule PrismaticWeb.API.EvolutionController do
 
   alias Prismatic.Evolution.FitnessCalculator
   alias Prismatic.Evolution.EvolutionCoordinator
-  alias Prismatic.Evolution.QualityDNA
+  alias Prismatic.Quality.QualityDNA
   alias PrismaticWeb.ErrorView
 
   action_fallback PrismaticWeb.FallbackController
@@ -158,26 +158,22 @@ defmodule PrismaticWeb.API.EvolutionController do
 
   defp get_current_fitness do
     try do
-      case FitnessCalculator.calculate_current_fitness() do
-        {:ok, fitness_score} ->
-          components = get_current_components()
-          generation = get_current_generation()
+      {:ok, fitness_score} = FitnessCalculator.calculate_current_fitness()
+      components = get_current_components()
+      generation = get_current_generation()
 
-          fitness_data = %{
-            score: fitness_score,
-            generation: generation,
-            classification: classify_fitness_score(fitness_score),
-            components: components,
-            thresholds: get_fitness_thresholds(),
-            last_calculation: DateTime.utc_now(),
-            trend: calculate_fitness_trend(),
-            quality_gates_status: get_quality_gates_status()
-          }
+      fitness_data = %{
+        score: fitness_score,
+        generation: generation,
+        classification: classify_fitness_score(fitness_score),
+        components: components,
+        thresholds: get_fitness_thresholds(),
+        last_calculation: DateTime.utc_now(),
+        trend: calculate_fitness_trend(),
+        quality_gates_status: get_quality_gates_status()
+      }
 
-          {:ok, fitness_data}
-        {:error, reason} ->
-          {:error, reason}
-      end
+      {:ok, fitness_data}
     rescue
       error ->
         {:error, "Failed to calculate current fitness: #{inspect(error)}"}
@@ -185,18 +181,15 @@ defmodule PrismaticWeb.API.EvolutionController do
   end
 
   defp get_current_components do
-    case FitnessCalculator.get_component_breakdown() do
-      {:ok, components} ->
-        components
-      {:error, _} ->
-        get_simulated_components()
-    end
+    {:ok, components} = FitnessCalculator.get_component_breakdown()
+    components
   end
 
   defp get_current_generation do
-    case EvolutionCoordinator.get_current_generation() do
-      {:ok, generation} -> generation
-      {:error, _} -> 19
+    try do
+      EvolutionCoordinator.get_current_generation()
+    rescue
+      _ -> 19
     end
   end
 
@@ -235,9 +228,11 @@ defmodule PrismaticWeb.API.EvolutionController do
   end
 
   defp get_recent_fitness_scores(limit) do
-    case QualityDNA.get_recent_fitness_scores(limit) do
-      {:ok, scores} -> {:ok, scores}
-      {:error, _} -> {:ok, [0.9993, 0.9994, 0.9995, 0.9994, 0.9995]}
+    try do
+      {:ok, scores} = QualityDNA.get_recent_fitness_scores(limit)
+      {:ok, scores}
+    rescue
+      _ -> {:ok, [0.9993, 0.9994, 0.9995, 0.9994, 0.9995]}
     end
   end
 
@@ -250,7 +245,7 @@ defmodule PrismaticWeb.API.EvolutionController do
 
   defp execute_quality_gates_check do
     try do
-      {output, exit_code} = System.cmd("mix", ["quality.gates", "--status"], cd: get_platform_root())
+      {_output, exit_code} = System.cmd("mix", ["quality.gates", "--status"], cd: get_platform_root())
 
       case exit_code do
         0 -> {:ok, "passing"}
@@ -263,18 +258,14 @@ defmodule PrismaticWeb.API.EvolutionController do
 
   defp get_evolution_history(limit, generation_range) do
     try do
-      case EvolutionCoordinator.get_evolution_history(limit, generation_range) do
-        {:ok, history} ->
-          transformed_history = transform_evolution_history(history)
-          {:ok, %{
-            generations: transformed_history,
-            statistics: calculate_history_statistics(transformed_history),
-            progression_analysis: analyze_progression(transformed_history),
-            timestamp: DateTime.utc_now()
-          }}
-        {:error, reason} ->
-          {:error, reason}
-      end
+      {:ok, history} = EvolutionCoordinator.get_evolution_history(limit, generation_range)
+      transformed_history = transform_evolution_history(history)
+      {:ok, %{
+        generations: transformed_history,
+        statistics: calculate_history_statistics(transformed_history),
+        progression_analysis: analyze_progression(transformed_history),
+        timestamp: DateTime.utc_now()
+      }}
     rescue
       error ->
         {:error, "Failed to get evolution history: #{inspect(error)}"}
@@ -405,17 +396,13 @@ defmodule PrismaticWeb.API.EvolutionController do
 
   defp get_fitness_components do
     try do
-      case FitnessCalculator.get_detailed_breakdown() do
-        {:ok, breakdown} ->
-          {:ok, %{
-            components: transform_components(breakdown),
-            weights: get_component_weights(),
-            scoring_methodology: get_scoring_methodology(),
-            last_updated: DateTime.utc_now()
-          }}
-        {:error, reason} ->
-          {:error, reason}
-      end
+      {:ok, breakdown} = FitnessCalculator.get_detailed_breakdown()
+      {:ok, %{
+        components: transform_components(breakdown),
+        weights: get_component_weights(),
+        scoring_methodology: get_scoring_methodology(),
+        last_updated: DateTime.utc_now()
+      }}
     rescue
       error ->
         {:error, "Failed to get fitness components: #{inspect(error)}"}
@@ -464,20 +451,16 @@ defmodule PrismaticWeb.API.EvolutionController do
 
   defp get_seadf_status do
     try do
-      case EvolutionCoordinator.get_seadf_framework_status() do
-        {:ok, status} ->
-          {:ok, %{
-            overall_health: Map.get(status, :overall_health, "healthy"),
-            subsystems: transform_seadf_subsystems(Map.get(status, :subsystems, %{})),
-            active_processes: Map.get(status, :active_processes, []),
-            last_evolution_cycle: Map.get(status, :last_evolution_cycle),
-            next_scheduled_cycle: Map.get(status, :next_scheduled_cycle),
-            statistics: get_seadf_statistics(),
-            timestamp: DateTime.utc_now()
-          }}
-        {:error, reason} ->
-          {:error, reason}
-      end
+      {:ok, status} = EvolutionCoordinator.get_seadf_framework_status()
+      {:ok, %{
+        overall_health: Map.get(status, :overall_health, "healthy"),
+        subsystems: transform_seadf_subsystems(Map.get(status, :subsystems, %{})),
+        active_processes: Map.get(status, :active_processes, []),
+        last_evolution_cycle: Map.get(status, :last_evolution_cycle),
+        next_scheduled_cycle: Map.get(status, :next_scheduled_cycle),
+        statistics: get_seadf_statistics(),
+        timestamp: DateTime.utc_now()
+      }}
     rescue
       error ->
         {:error, "Failed to get SEADF status: #{inspect(error)}"}
@@ -564,9 +547,11 @@ defmodule PrismaticWeb.API.EvolutionController do
   end
 
   defp get_trend_history(days) do
-    case EvolutionCoordinator.get_fitness_history_for_days(days) do
-      {:ok, history} -> history
-      {:error, _} -> generate_simulated_trend_history(days)
+    try do
+      {:ok, history} = EvolutionCoordinator.get_fitness_history_for_days(days)
+      history
+    rescue
+      _ -> generate_simulated_trend_history(days)
     end
   end
 
@@ -657,7 +642,7 @@ defmodule PrismaticWeb.API.EvolutionController do
     n = length(x_values)
     sum_x = Enum.sum(x_values)
     sum_y = Enum.sum(y_values)
-    sum_xy = Enum.zip(x_values, y_values) |> Enum.sum(fn {x, y} -> x * y end)
+    sum_xy = Enum.zip(x_values, y_values) |> Enum.map(fn {x, y} -> x * y end) |> Enum.sum()
     sum_x2 = Enum.sum(Enum.map(x_values, fn x -> x * x end))
     sum_y2 = Enum.sum(Enum.map(y_values, fn y -> y * y end))
 
@@ -824,11 +809,10 @@ defmodule PrismaticWeb.API.EvolutionController do
 
     sum_x = Enum.sum(indices)
     sum_y = Enum.sum(scores)
-    sum_xy = Enum.zip(indices, scores) |> Enum.sum(fn {x, y} -> x * y end)
+    sum_xy = Enum.zip(indices, scores) |> Enum.map(fn {x, y} -> x * y end) |> Enum.sum()
     sum_x2 = Enum.sum(Enum.map(indices, fn x -> x * x end))
 
-    slope = (n * sum_xy - sum_x * sum_y) / (n * sum_x2 - sum_x * sum_x)
-    slope
+    (n * sum_xy - sum_x * sum_y) / (n * sum_x2 - sum_x * sum_x)
   end
 
   defp calculate_trend_slope(_), do: 0.0
@@ -845,46 +829,6 @@ defmodule PrismaticWeb.API.EvolutionController do
   defp calculate_forecast_confidence(_), do: 0.5
 
   # Utility functions
-
-  defp get_simulated_components do
-    %{
-      quality_gates: %{
-        score: 98.5,
-        status: "excellent",
-        trend: "stable"
-      },
-      test_coverage: %{
-        score: 94.2,
-        status: "good",
-        trend: "improving"
-      },
-      documentation: %{
-        score: 96.8,
-        status: "excellent",
-        trend: "stable"
-      },
-      security_compliance: %{
-        score: 99.1,
-        status: "excellent",
-        trend: "stable"
-      },
-      architectural_integrity: %{
-        score: 97.3,
-        status: "excellent",
-        trend: "improving"
-      },
-      agent_compliance: %{
-        score: 95.7,
-        status: "good",
-        trend: "stable"
-      },
-      performance_metrics: %{
-        score: 93.4,
-        status: "good",
-        trend: "improving"
-      }
-    }
-  end
 
   defp get_platform_root do
     Path.join([__DIR__, "..", "..", "..", "..", ".."])

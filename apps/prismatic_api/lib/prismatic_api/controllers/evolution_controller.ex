@@ -478,7 +478,7 @@ defmodule PrismaticApi.Controllers.EvolutionController do
     end
   end
 
-  defp generate_major_improvements_for_generation(gen) do
+  defp generate_major_improvements_for_generation(_gen) do
     improvements = [
       "Quality gate automation",
       "Agent coordination optimization",

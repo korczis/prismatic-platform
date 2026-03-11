@@ -267,7 +267,7 @@ defmodule PrismaticAlgorithms.Calibration.Platt do
   if convergence_info.converged do
     IO.puts("Converged in \#{convergence_info.iterations} iterations")
   else
-    Logger.warn("Failed to converge within iteration limit")
+    Logger.warning("Failed to converge within iteration limit")
   end
   ```
 
@@ -463,7 +463,7 @@ defmodule PrismaticAlgorithms.Calibration.Platt do
       IO.puts("Slow convergence in \#{n} iterations - check data quality")
 
     %{converged: false} ->
-      Logger.warn("Failed to converge - consider higher max_iterations or regularization")
+      Logger.warning("Failed to converge - consider higher max_iterations or regularization")
       # Check final gradient norm in history
       final_step = List.last(convergence.history)
       IO.puts("Final gradient norm: \#{final_step.gradient_norm}")

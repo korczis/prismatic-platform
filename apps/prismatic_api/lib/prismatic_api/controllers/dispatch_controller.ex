@@ -29,6 +29,8 @@ defmodule PrismaticApi.Controllers.DispatchController do
   alias PrismaticApi.Discovery.{Registry, EndpointDef}
   alias PrismaticApi.Plugs.{ParamCoercion, Serializer}
 
+  require Logger
+
   action_fallback PrismaticApi.Controllers.FallbackController
 
   @doc "Health check endpoint"
@@ -514,13 +516,14 @@ defmodule PrismaticApi.Controllers.DispatchController do
       String.to_atom(key)
     else
       # For unknown parameters, attempt to convert to existing atom only
-      String.to_existing_atom(key)
+      try do
+        String.to_existing_atom(key)
+      rescue
+        ArgumentError ->
+          Logger.warning("Unknown API parameter: #{inspect(key)}")
+          key
+      end
     end
-  rescue
-    # If atom doesn't exist, return string key and log warning
-    ArgumentError ->
-      Logger.warning("Unknown API parameter: #{inspect(key)}")
-      key
   end
 
   defp format_error(reason) when is_binary(reason), do: reason

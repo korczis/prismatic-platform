@@ -225,7 +225,7 @@ defmodule PrismaticAlgorithms.Calibration.Metrics do
     calibration_drift = abs(current_ece - baseline_ece)
 
     if calibration_drift > 0.05 do
-      Logger.warn("Calibration degradation detected: ECE = \#{current_ece}")
+      Logger.warning("Calibration degradation detected: ECE = \#{current_ece}")
       schedule_recalibration()
     end
   end

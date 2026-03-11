@@ -36,8 +36,7 @@ defmodule PrismaticAcademy.DdIntegration do
       {:ok, session} = DdIntegration.start_integrated_session(user_id, topic_slug, case_id)
   """
 
-  alias PrismaticAcademy.{TopicRegistry, ProgressTracker, Session, InterconnectionEngine}
-  alias PrismaticDd.{Case, Investigation, SourceRegistry}
+  alias PrismaticAcademy.TopicRegistry
 
   require Logger
 
@@ -516,7 +515,7 @@ defmodule PrismaticAcademy.DdIntegration do
     end
   end
 
-  defp start_dd_session(user_id, case_id, opts) do
+  defp start_dd_session(_user_id, case_id, opts) do
     # Start DD investigation session for the case
     target = Keyword.get(opts, :investigation_target, "case:#{case_id}")
     PrismaticDd.quick_investigate(target, case_id: case_id)
@@ -542,7 +541,7 @@ defmodule PrismaticAcademy.DdIntegration do
     end
   end
 
-  defp record_dd_evidence(dd_session_id, evidence) do
+  defp record_dd_evidence(_dd_session_id, _evidence) do
     # Record evidence in DD system
     # Implementation depends on DD session management structure
     {:ok, %{recorded: true}}

@@ -74,7 +74,7 @@ defmodule PrismaticAiAlignmentCore.Behaviors.AlignmentEngine do
   Receives the subject to enforce against, options, and current state.
   Must return a standard `GenServer.handle_call/3` reply tuple.
   This callback is optional; if not implemented, enforcement calls
-  return `{:error, :not_implemented}`.
+  return `{:error, {:optional_callback, callback_name, module}}`.
   """
   @callback handle_enforcement(subject :: term(), opts :: keyword(), state :: term()) ::
               {:reply, term(), term()} | {:noreply, term()}
@@ -119,7 +119,8 @@ defmodule PrismaticAiAlignmentCore.Behaviors.AlignmentEngine do
         if function_exported?(__MODULE__, :handle_enforcement, 3) do
           handle_enforcement(subject, opts, state)
         else
-          {:reply, {:error, :not_implemented}, state}
+          # NMND DOCTRINE: Descriptive response for optional callback
+          {:reply, {:error, {:optional_callback, :handle_enforcement, __MODULE__}}, state}
         end
       end
 
@@ -137,7 +138,7 @@ defmodule PrismaticAiAlignmentCore.Behaviors.AlignmentEngine do
       Enforce alignment policies on a subject.
 
       Sends a synchronous `{:enforce, subject, opts}` call to the engine.
-      Returns `{:error, :not_implemented}` if `handle_enforcement/3` is not defined.
+      Returns `{:error, {:optional_callback, :handle_enforcement, module}}` if `handle_enforcement/3` is not defined.
       """
       @spec enforce(GenServer.server(), term(), keyword()) :: term()
       def enforce(server \\ __MODULE__, subject, opts \\ []) do

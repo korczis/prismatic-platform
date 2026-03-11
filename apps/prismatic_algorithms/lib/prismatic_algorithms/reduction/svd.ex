@@ -484,7 +484,7 @@ defmodule PrismaticAlgorithms.Reduction.SVD do
   condition_drift = current_kappa / baseline_conditioning
 
   if condition_drift > 10.0 do
-    Logger.warn("Data conditioning degraded by factor \#{condition_drift}")
+    Logger.warning("Data conditioning degraded by factor \#{condition_drift}")
   end
   ```
 

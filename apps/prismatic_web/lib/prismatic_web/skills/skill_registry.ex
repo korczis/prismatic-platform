@@ -38,7 +38,7 @@ defmodule PrismaticWeb.Skills.SkillRegistry do
         Logger.debug("Registered skill: #{skill_data.slug}")
       rescue
         error ->
-          Logger.warn("Failed to register skill #{module}: #{inspect(error)}")
+          Logger.warning("Failed to register skill #{module}: #{inspect(error)}")
       end
     end
   end
@@ -357,7 +357,7 @@ defmodule PrismaticWeb.Skills.SkillRegistry do
     end
   end
 
-  defp load_skill_from_file(filename) do
+  defp load_skill_from_file(_filename) do
     # Implementation for loading skills from markdown files
     # This would parse the .claude/skills/*.md files and create skill data
     # For now, we'll rely on module-based registration

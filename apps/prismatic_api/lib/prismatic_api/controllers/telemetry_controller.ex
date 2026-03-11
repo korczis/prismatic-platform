@@ -295,10 +295,8 @@ defmodule PrismaticApi.Controllers.TelemetryController do
 
   defp get_load_average do
     try do
-      case :cpu_sup.avg1() do
-        {Load1, _, _, _} -> Float.round(Load1 / 256, 2)
-        _ -> 0.75
-      end
+      load1 = :cpu_sup.avg1()
+      Float.round(load1 / 256, 2)
     rescue
       _ -> 0.75
     end
@@ -557,10 +555,9 @@ defmodule PrismaticApi.Controllers.TelemetryController do
 
   defp generate_response_time_series(base_time) do
     generate_time_series(base_time, 300, fn ->
-      # Generate realistic response times with some variation
-      base_time = 45 + :rand.uniform(30) # 45-75ms base
-      spike = if :rand.uniform(20) == 1, do: :rand.uniform(200), else: 0 # Occasional spike
-      Float.round(base_time + spike, 1)
+      base_ms = 45 + :rand.uniform(30)
+      spike = if :rand.uniform(20) == 1, do: :rand.uniform(200), else: 0
+      Float.round(base_ms + spike, 1)
     end)
   end
 

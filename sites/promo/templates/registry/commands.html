@@ -4,11 +4,11 @@
 {% block title %}Command Registry - {{ config.title }}{% endblock %}
 
 {% block meta %}
-<meta name="description" content="Complete searchable registry of all 212 slash commands across the Prismatic Platform">
+<meta name="description" content="Complete searchable registry of all 219 slash commands across the Prismatic Platform">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{ config.base_url }}/registry/commands/">
 <meta property="og:title" content="Command Registry - {{ config.title }}">
-<meta property="og:description" content="Browse and search 212 slash commands across 12 categories">
+<meta property="og:description" content="Browse and search 219 slash commands across 12 categories">
 {% endblock meta %}
 
 {% block content %}
@@ -126,7 +126,7 @@
                 <div
                     class="flex items-center bg-gray-700 border border-gray-600 rounded-lg overflow-hidden">
                     <button @click="viewMode='cards'"
-                        :class="viewMode==='cards'?'bg-white text-gray-300 hover:bg-gray-600'"
+                        :class="viewMode==='cards'?'bg-gray-600 text-white':'text-gray-300 hover:bg-gray-600'"
                         class="px-3 py-2.5 text-sm font-medium transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -134,7 +134,7 @@
                         </svg>
                     </button>
                     <button @click="viewMode='table'"
-                        :class="viewMode==='table'?'bg-white text-gray-300 hover:bg-gray-600'"
+                        :class="viewMode==='table'?'bg-gray-600 text-white':'text-gray-300 hover:bg-gray-600'"
                         class="px-3 py-2.5 text-sm font-medium transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -143,7 +143,7 @@
                     </button>
                 </div>
                 <button @click="searchTerm='';selectedCategory='';selectedStatus='';sortField='name';currentPage=1"
-                    class="px-4 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600">Reset</button>
+                    class="px-4 py-2.5 text-sm font-medium text-gray-300 bg-gray-700 border border-gray-600 rounded-lg hover:bg-gray-600">Reset</button>
             </div>
             <div class="mt-3 text-sm text-gray-400">
                 Showing <span class="font-semibold text-gray-400"
@@ -162,13 +162,13 @@
                         <code class="text-lg font-bold text-gray-400 font-mono"
                             x-text="cmd.name"></code>
                         <span class="px-2 py-0.5 text-xs font-semibold rounded-full"
-                            :class="cmd.status==='Production'?'bg-white/10 text-emerald-800 bg-white/10 dark:text-gray-400':'bg-white/10 text-amber-800 dark:bg-amber-900/30 dark:text-gray-400'"
+                            :class="cmd.status==='Production'?'bg-emerald-900/30 text-emerald-400':'bg-amber-900/30 text-amber-400'"
                             x-text="cmd.status"></span>
                     </div>
                     <p class="text-sm text-gray-400 mb-3 line-clamp-2" x-text="cmd.description"></p>
                     <div class="flex items-center justify-between text-xs">
                         <span
-                            class="px-2 py-1 bg-white/10 bg-white/10 text-gray-300 rounded-full font-medium"
+                            class="px-2 py-1 bg-white/10 text-gray-300 rounded-full font-medium"
                             x-text="cmd.category"></span>
                         <span class="text-gray-500 dark:text-gray-500" x-text="'Auth: ' + cmd.authority"></span>
                     </div>
@@ -178,7 +178,7 @@
                         <span class="flex items-center gap-1"
                             :class="cmd.usage==='high'?'text-gray-300':cmd.usage==='medium'?'text-gray-300':'text-gray-400'">
                             <span class="w-2 h-2 rounded-full"
-                                :class="cmd.usage==='high'?'bg-white/[0.03]0':cmd.usage==='medium'?'bg-white/[0.03]0':'bg-gray-400'"></span>
+                                :class="cmd.usage==='high'?'bg-emerald-500':cmd.usage==='medium'?'bg-amber-500':'bg-gray-400'"></span>
                             <span x-text="cmd.usage"></span>
                         </span>
                     </div>
@@ -232,12 +232,12 @@
                 <tbody>
                     <template x-for="cmd in paginatedCommands" :key="cmd.name">
                         <tr @click="window.location.href='/commands/' + cmd.name.replace(/^\//, '') + '/'"
-                            class="bg-white border-b dark:bg-gray-900 dark:border-gray-700 hover:bg-gray-800 transition-colors cursor-pointer">
+                            class="bg-gray-900 border-b border-gray-700 hover:bg-gray-800 transition-colors cursor-pointer">
                             <td class="px-4 py-3"><code
                                     class="font-semibold text-gray-400 font-mono text-xs"
                                     x-text="cmd.name"></code></td>
                             <td class="px-4 py-3"><span
-                                    class="px-2 py-0.5 text-xs font-medium rounded-full bg-white/10 text-gray-300 bg-white/10 dark:text-gray-400"
+                                    class="px-2 py-0.5 text-xs font-medium rounded-full bg-white/10 text-gray-400"
                                     x-text="cmd.category"></span></td>
                             <td class="px-4 py-3 max-w-xs">
                                 <p class="truncate text-xs" x-text="cmd.description"></p>
@@ -246,12 +246,12 @@
                             <td class="px-4 py-3"><span class="text-xs font-mono text-gray-500"
                                     x-text="cmd.agent"></span></td>
                             <td class="px-4 py-3"><span class="px-2 py-0.5 text-xs font-semibold rounded-full"
-                                    :class="cmd.status==='Production'?'bg-white/10 text-emerald-800 bg-white/10 dark:text-gray-400':'bg-white/10 text-amber-800 dark:bg-amber-900/30 dark:text-gray-400'"
+                                    :class="cmd.status==='Production'?'bg-emerald-900/30 text-emerald-400':'bg-amber-900/30 text-amber-400'"
                                     x-text="cmd.status"></span></td>
                             <td class="px-4 py-3"><span class="flex items-center gap-1 text-xs"
                                     :class="cmd.usage==='high'?'text-gray-300':cmd.usage==='medium'?'text-gray-300':'text-gray-400'"><span
                                         class="w-2 h-2 rounded-full"
-                                        :class="cmd.usage==='high'?'bg-white/[0.03]0':cmd.usage==='medium'?'bg-white/[0.03]0':'bg-gray-400'"></span><span
+                                        :class="cmd.usage==='high'?'bg-emerald-500':cmd.usage==='medium'?'bg-amber-500':'bg-gray-400'"></span><span
                                         x-text="cmd.usage"></span></span></td>
                         </tr>
                     </template>
@@ -268,7 +268,7 @@
             </svg>
             <p class="text-gray-400 text-lg">No commands match your search criteria.</p>
             <button @click="searchTerm='';selectedCategory='';selectedStatus='';currentPage=1"
-                class="mt-4 px-6 py-2 text-sm font-medium text-gray-300 bg-white/10 rounded-lg hover:bg-blue-200 bg-white/10 dark:text-gray-400">Clear
+                class="mt-4 px-6 py-2 text-sm font-medium text-gray-300 bg-white/10 rounded-lg hover:bg-white/20">Clear
                 Filters</button>
         </div>
 
@@ -279,14 +279,14 @@
             <div class="flex items-center gap-2">
                 <button @click="currentPage=Math.max(1,currentPage-1)" :disabled="currentPage===1"
                     :class="{'opacity-50 cursor-not-allowed':currentPage===1}"
-                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">Previous</button>
+                    class="px-4 py-2 text-sm font-medium text-gray-300 bg-gray-800 border border-gray-600 rounded-lg hover:bg-gray-700">Previous</button>
                 <template x-for="p in visiblePages" :key="p"><button @click="currentPage=p"
-                        :class="currentPage===p?'bg-blue-600 text-white border-white':'bg-white text-gray-700 border-gray-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600'"
+                        :class="currentPage===p?'bg-blue-600 text-white border-blue-600':'bg-gray-800 text-gray-300 border-gray-600'"
                         class="px-4 py-2 text-sm font-medium border rounded-lg hover:bg-gray-700"
                         x-text="p"></button></template>
                 <button @click="currentPage=Math.min(totalPages,currentPage+1)" :disabled="currentPage===totalPages"
                     :class="{'opacity-50 cursor-not-allowed':currentPage===totalPages}"
-                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">Next</button>
+                    class="px-4 py-2 text-sm font-medium text-gray-300 bg-gray-800 border border-gray-600 rounded-lg hover:bg-gray-700">Next</button>
             </div>
         </div>
 
@@ -294,7 +294,7 @@
             <!-- End Main Content -->
 
             <!-- Sidebar (1/4 width, sticky) -->
-            <div class="lg:col-span-1">
+            <div class="hidden lg:block lg:col-span-1">
                 <div class="space-y-6 lg:sticky lg:top-24">
 
                     <!-- Quick Navigation Card -->
@@ -311,7 +311,7 @@
                                     <span class="w-2 h-2 rounded-full bg-purple-400"></span>
                                     Agents
                                 </span>
-                                <span class="text-xs text-gray-500 group-hover:text-gray-400">434</span>
+                                <span class="text-xs text-gray-500 group-hover:text-gray-400">535</span>
                             </a>
                             <a href="{{ config.base_url }}/apps/" class="flex items-center justify-between px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors group">
                                 <span class="flex items-center gap-2">
@@ -364,7 +364,7 @@
                         <div class="space-y-3">
                             <div class="flex items-center justify-between">
                                 <span class="text-sm text-gray-400">Total Commands</span>
-                                <span class="text-lg font-bold text-blue-400">217</span>
+                                <span class="text-lg font-bold text-blue-400">219</span>
                             </div>
                             <div class="h-px bg-blue-500/10"></div>
                             <div class="flex items-center justify-between">
@@ -384,7 +384,7 @@
                             <div class="h-px bg-blue-500/10"></div>
                             <div class="flex items-center justify-between">
                                 <span class="text-sm text-gray-400">Platform Gen</span>
-                                <span class="text-lg font-bold text-purple-400">Gen 18</span>
+                                <span class="text-lg font-bold text-purple-400">Gen 19</span>
                             </div>
                         </div>
                     </div>
@@ -412,14 +412,14 @@
         <div
             class="mt-12 pt-8 border-t border-gray-700 flex flex-col md:flex-row items-center justify-between gap-4">
             <a href="{{ config.base_url }}/registry/"
-                class="inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-white text-gray-950 rounded-xl transition-all shadow-lg hover:shadow-xl">
+                class="inline-flex items-center px-6 py-3 text-sm font-semibold text-gray-950 bg-white rounded-xl transition-all shadow-lg hover:shadow-xl hover:bg-gray-100">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                 </svg>
                 Back to Registry
             </a>
             <a href="{{ config.base_url }}/registry/agents/"
-                class="inline-flex items-center px-6 py-3 text-sm font-semibold text-gray-300 bg-white/10 rounded-xl hover:bg-blue-200 bg-white/10 dark:text-gray-300 dark:hover:bg-white/5 transition-all">
+                class="inline-flex items-center px-6 py-3 text-sm font-semibold text-gray-300 bg-white/10 rounded-xl hover:bg-white/20 transition-all">
                 Browse Agents
                 <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />

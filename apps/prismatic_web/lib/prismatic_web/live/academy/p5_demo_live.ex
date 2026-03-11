@@ -403,6 +403,16 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
     {:noreply, socket}
   end
 
+  def handle_event("reset_pipeline", _params, socket) do
+    socket =
+      socket
+      |> assign(:pipeline_stages, demo_pipeline_stages())
+      |> assign(:flow_active, false)
+      |> push_event("pipeline_reset", %{stages: demo_pipeline_stages()})
+
+    {:noreply, socket}
+  end
+
   # Handle P5.js events
   def handle_event("signal_selected", %{"signal" => _signal_id}, socket) do
     # Update signal selection in assigns if needed

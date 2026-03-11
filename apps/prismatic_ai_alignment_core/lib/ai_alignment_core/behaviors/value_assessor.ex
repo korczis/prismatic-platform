@@ -76,7 +76,7 @@ defmodule PrismaticAiAlignmentCore.Behaviors.ValueAssessor do
   Receives the new value system and current state. Must return a
   standard `GenServer.handle_call/3` reply tuple. This callback is
   optional; if not implemented, update calls return
-  `{:error, :not_implemented}`.
+  `{:error, {:optional_callback, callback_name, module}}`.
   """
   @callback handle_value_system_update(value_system :: term(), state :: term()) ::
               {:reply, term(), term()} | {:noreply, term()}
@@ -121,7 +121,8 @@ defmodule PrismaticAiAlignmentCore.Behaviors.ValueAssessor do
         if function_exported?(__MODULE__, :handle_value_system_update, 2) do
           handle_value_system_update(value_system, state)
         else
-          {:reply, {:error, :not_implemented}, state}
+          # NMND DOCTRINE: Descriptive response for optional callback
+          {:reply, {:error, {:optional_callback, :handle_value_system_update, __MODULE__}}, state}
         end
       end
 
@@ -139,8 +140,8 @@ defmodule PrismaticAiAlignmentCore.Behaviors.ValueAssessor do
       Update the value system used for assessments.
 
       Sends a synchronous `{:update_system, value_system}` call to the assessor.
-      Returns `{:error, :not_implemented}` if `handle_value_system_update/2`
-      is not defined.
+      Returns `{:error, {:optional_callback, :handle_value_system_update, module}}`
+      if `handle_value_system_update/2` is not defined.
       """
       @spec update_system(GenServer.server(), term()) :: term()
       def update_system(server \\ __MODULE__, value_system) do
