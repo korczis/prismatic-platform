@@ -279,18 +279,17 @@ defmodule Prismatic.MCP.Claude.Commands do
 
   defp scan_command_files do
     # Use GitTrees for O(1) indexed lookup instead of O(n) filesystem traversal
-    case PrismaticCore.GitTrees.list_files(@commands_path, extension: ".md") do
-      {:ok, files} ->
-        Logger.info("Loading #{length(files)} command files from #{@commands_path}")
+    {:ok, files} = PrismaticCore.GitTrees.list_files(@commands_path, extension: ".md")
 
-        files
-        |> Enum.map(&extract_command_metadata/1)
-        |> Enum.reject(&is_nil/1)
+    Logger.info("Loading #{length(files)} command files from #{@commands_path}")
 
-      {:error, reason} ->
-        Logger.warning("GitTrees failed to load commands, falling back to filesystem scan: #{inspect(reason)}")
-        fallback_scan_command_files()
-    end
+    files
+    |> Enum.map(&extract_command_metadata/1)
+    |> Enum.reject(&is_nil/1)
+  rescue
+    _error ->
+      Logger.warning("GitTrees failed to load commands, falling back to filesystem scan")
+      fallback_scan_command_files()
   end
 
   defp fallback_scan_command_files do

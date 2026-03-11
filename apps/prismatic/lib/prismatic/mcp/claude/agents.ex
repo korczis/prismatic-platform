@@ -321,18 +321,17 @@ defmodule Prismatic.MCP.Claude.Agents do
 
   defp scan_agent_files do
     # Use GitTrees for O(1) indexed lookup instead of O(n) filesystem traversal
-    case PrismaticCore.GitTrees.list_files(@agents_path, extension: ".md") do
-      {:ok, files} ->
-        Logger.info("Loading #{length(files)} agent files from #{@agents_path}")
+    {:ok, files} = PrismaticCore.GitTrees.list_files(@agents_path, extension: ".md")
 
-        files
-        |> Enum.map(&extract_agent_metadata/1)
-        |> Enum.reject(&is_nil/1)
+    Logger.info("Loading #{length(files)} agent files from #{@agents_path}")
 
-      {:error, reason} ->
-        Logger.warning("GitTrees failed to load agents, falling back to filesystem scan: #{inspect(reason)}")
-        fallback_scan_agent_files()
-    end
+    files
+    |> Enum.map(&extract_agent_metadata/1)
+    |> Enum.reject(&is_nil/1)
+  rescue
+    _error ->
+      Logger.warning("GitTrees failed to load agents, falling back to filesystem scan")
+      fallback_scan_agent_files()
   end
 
   defp fallback_scan_agent_files do
