@@ -229,7 +229,7 @@ defmodule PrismaticWeb.API.EvolutionView do
     end
   end
 
-  defp calculate_quality_delta(generation) do
+  defp calculate_quality_delta(_generation) do
     # This would calculate change from previous generation in real implementation
     # For now, return a simulated delta
     %{
@@ -455,7 +455,7 @@ defmodule PrismaticWeb.API.EvolutionView do
     }
   end
 
-  defp generate_primary_insight(score, "apex", "improving") do
+  defp generate_primary_insight(_score, "apex", "improving") do
     "Platform achieving exceptional evolutionary performance with continued improvement trajectory"
   end
 
@@ -463,7 +463,7 @@ defmodule PrismaticWeb.API.EvolutionView do
     "Platform maintains apex fitness level (#{score}) - monitoring for sustained excellence"
   end
 
-  defp generate_primary_insight(score, "healthy", "improving") do
+  defp generate_primary_insight(_score, "healthy", "improving") do
     "Strong evolutionary performance with positive momentum toward apex achievement"
   end
 
@@ -838,7 +838,7 @@ defmodule PrismaticWeb.API.EvolutionView do
 
   defp identify_breakthrough_moments(generations) when length(generations) >= 2 do
     # Identify significant jumps in fitness score
-    breakthroughs = []
+    _breakthroughs = []
 
     scores = Enum.map(generations, &Map.get(&1, :fitness_score, 0.0))
     improvements = Enum.zip(Enum.drop(scores, 1), scores)

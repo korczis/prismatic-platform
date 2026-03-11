@@ -404,13 +404,13 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
   end
 
   # Handle P5.js events
-  def handle_event("signal_selected", %{"signal" => signal_id}, socket) do
+  def handle_event("signal_selected", %{"signal" => _signal_id}, socket) do
     # Update signal selection in assigns if needed
     # This could trigger other Academy components
     {:noreply, socket}
   end
 
-  def handle_event("node_selected", %{"node" => node_id}, socket) do
+  def handle_event("node_selected", %{"node" => _node_id}, socket) do
     # Handle network node selection
     {:noreply, socket}
   end

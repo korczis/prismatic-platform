@@ -452,7 +452,7 @@ defmodule PrismaticAiEvolution do
     {:ok, enhanced}
   end
 
-  defp generate_quality_recommendations(predictions) do
+  defp generate_quality_recommendations(_predictions) do
     # Generate actionable recommendations based on quality predictions
     {:ok, []}
   end
@@ -468,12 +468,12 @@ defmodule PrismaticAiEvolution do
 
   # Private Functions - Analysis Orchestration
 
-  defp run_type_inference_analysis(target, opts) do
+  defp run_type_inference_analysis(_target, _opts) do
     # Run comprehensive type inference analysis across target
     {:ok, %{}}
   end
 
-  defp run_quality_prediction_analysis(target, opts) do
+  defp run_quality_prediction_analysis(_target, _opts) do
     # Run quality prediction analysis across target
     {:ok, %{}}
   end
