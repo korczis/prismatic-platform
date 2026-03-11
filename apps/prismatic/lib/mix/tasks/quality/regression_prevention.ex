@@ -281,7 +281,7 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
   @impl Mix.Task
   @spec run(term()) :: term()
   def run(args) do
-    {opts, [], []} =
+    {parsed_opts, [], []} =
       OptionParser.parse(args,
         switches: [
           mode: :string,
@@ -302,6 +302,9 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
         ]
       )
 
+    # Convert keyword list to map for consistent Map.get usage throughout
+    opts = Map.new(parsed_opts)
+
     mode = Map.get(opts, :mode) || "comprehensive"
 
     unless Map.get(opts, :count_only) do
@@ -312,7 +315,7 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
     end
 
     # Phase 1: Historical Pattern Analysis
-    if Map.get(opts, :scan_history) and not Map.get(opts, :count_only) do
+    if Map.get(opts, :scan_history, false) && !Map.get(opts, :count_only, false) do
       analyze_historical_patterns()
     end
 
@@ -672,7 +675,7 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
   defp enforce_prevention_actions(results, opts) do
     enforcement = results |> Map.get(:enforcement_actions, %{})
 
-    if Map.get(enforcement, :block_commit) and not Map.get(opts, :force) do
+    if Map.get(enforcement, :block_commit, false) && !Map.get(opts, :force, false) do
       Mix.shell().error("\n🚨 COMMIT BLOCKED - Critical regressions detected")
       Mix.shell().error("Fix all critical regressions before committing")
       Mix.shell().error("Use --force flag to override (NOT RECOMMENDED)")
