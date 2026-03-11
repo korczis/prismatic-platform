@@ -111,7 +111,7 @@ defmodule Prismatic.Repo.Migrations.CreateMetaEvolutionTables do
     # Create safety_events table
     create table(:safety_events, primary_key: false) do
       add :id, :uuid, primary_key: true, default: fragment("uuid_generate_v4()")
-      add :evolution_run_id, references(:evolution_runs, type: :uuid, on_delete: :nullify)
+      add :evolution_run_id, references(:evolution_runs, type: :uuid, on_delete: :nilify_all)
 
       # Event details
       add :event_type, :string, null: false, comment: "Type of safety event"
@@ -199,7 +199,7 @@ defmodule Prismatic.Repo.Migrations.CreateMetaEvolutionTables do
     # Create quality_predictions table
     create table(:quality_predictions, primary_key: false) do
       add :id, :uuid, primary_key: true, default: fragment("uuid_generate_v4()")
-      add :evolution_run_id, references(:evolution_runs, type: :uuid, on_delete: :nullify)
+      add :evolution_run_id, references(:evolution_runs, type: :uuid, on_delete: :nilify_all)
 
       # Prediction details
       add :prediction_model, :string, null: false, comment: "AI model used for prediction"
@@ -255,7 +255,7 @@ defmodule Prismatic.Repo.Migrations.CreateMetaEvolutionTables do
     create table(:rollback_events, primary_key: false) do
       add :id, :uuid, primary_key: true, default: fragment("uuid_generate_v4()")
       add :evolution_run_id, references(:evolution_runs, type: :uuid, on_delete: :delete_all)
-      add :safety_event_id, references(:safety_events, type: :uuid, on_delete: :nullify)
+      add :safety_event_id, references(:safety_events, type: :uuid, on_delete: :nilify_all)
 
       # Rollback details
       add :rollback_type, :string, null: false, comment: "Type of rollback (emergency, planned, validation_failure)"

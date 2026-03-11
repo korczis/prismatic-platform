@@ -452,10 +452,9 @@
       </div>
     <% end %>
   </div>
-</.function_component>
+    <% end %>
 
-<!-- Safety Monitor Section -->
-<.function_component name="safety_section" safety_status="">
+    <%= if @current_section == "safety" do %>
   <div class="space-y-8">
     <!-- Safety Status Overview -->
     <div class="bg-gray-800 rounded-lg p-6">
@@ -628,10 +627,9 @@
       </div>
     <% end %>
   </div>
-</.function_component>
+    <% end %>
 
-<!-- Predictions Section -->
-<.function_component name="predictions_section" prediction_status="">
+    <%= if @current_section == "predictions" do %>
   <div class="space-y-8">
     <!-- Prediction System Overview -->
     <div class="bg-gray-800 rounded-lg p-6">
@@ -763,10 +761,9 @@
       </div>
     <% end %>
   </div>
-</.function_component>
+    <% end %>
 
-<!-- Metrics Section -->
-<.function_component name="metrics_section" evolution_metrics="">
+    <%= if @current_section == "metrics" do %>
   <div class="space-y-8">
     <!-- Evolution Performance -->
     <div class="bg-gray-800 rounded-lg p-6">
@@ -830,4 +827,6 @@
       </div>
     <% end %>
   </div>
-</.function_component>
+    <% end %>
+  </div>
+</div>
