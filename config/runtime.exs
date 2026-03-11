@@ -290,7 +290,7 @@ if is_prod do
 
   # JWT Secret - REQUIRED in production, no fallbacks provided
   jwt_secret = System.get_env("JWT_SECRET")
-  if not jwt_secret do
+  if is_nil(jwt_secret) do
     raise """
     JWT_SECRET environment variable is required in production.
     Generate a secure JWT secret with: mix phx.gen.secret 64
@@ -306,7 +306,7 @@ if is_prod do
 
   # SECRET_KEY_BASE - REQUIRED in production, no fallbacks provided
   secret_key_base = System.get_env("SECRET_KEY_BASE")
-  if not secret_key_base do
+  if is_nil(secret_key_base) do
     raise """
     SECRET_KEY_BASE environment variable is required in production.
     Generate a secure secret with: mix phx.gen.secret
