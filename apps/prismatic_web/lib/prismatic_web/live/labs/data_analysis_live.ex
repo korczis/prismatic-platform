@@ -48,11 +48,6 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
 
   use PrismaticWeb, :live_view
 
-  alias Prismatic.Labs
-  alias Prismatic.Cache.HierarchicalCache
-  alias Prismatic.OSINT.ToolboxRegistry
-  alias PrismaticWeb.Cache.HierarchicalCache, as: WebCache
-
   require Logger
 
   # Default dataset sizes for demo
@@ -155,10 +150,12 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
   def handle_event("load_dataset", %{"size" => size}, socket) when size in ["small", "medium", "large", "xlarge"] do
     row_count = @default_datasets[size]
 
+    current_preset = socket.assigns.current_preset
+
     socket =
       socket
       |> assign(:loading, true)
-      |> start_async(:generate_dataset, fn -> generate_sample_data(socket.assigns.current_preset, row_count) end)
+      |> start_async(:generate_dataset, fn -> generate_sample_data(current_preset, row_count) end)
 
     {:noreply, socket}
   end
@@ -401,20 +398,19 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
 
   def handle_info(%{event: "osint_result", data: data}, socket) do
     # Real-time OSINT results integration
-    if socket.assigns.current_preset == "osint_results" do
+    updated_socket = if socket.assigns.current_preset == "osint_results" do
       new_row = convert_osint_result_to_row(data)
       updated_data = [new_row | socket.assigns.table_data]
 
-      socket =
-        socket
-        |> assign(:table_data, updated_data)
-        |> assign(:filtered_data, updated_data)
-        |> push_event("new_data_row", %{row: new_row})
+      socket
+      |> assign(:table_data, updated_data)
+      |> assign(:filtered_data, updated_data)
+      |> push_event("new_data_row", %{row: new_row})
     else
       socket
     end
 
-    {:noreply, socket}
+    {:noreply, updated_socket}
   end
 
   # Private Functions
@@ -482,7 +478,7 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
     entity_types = ["domain", "ip", "email", "hash", "company", "person"]
 
     1..count
-    |> Enum.map(fn i ->
+    |> Enum.map(fn _i ->
       %{
         "timestamp" => DateTime.utc_now() |> DateTime.add(-:rand.uniform(86400 * 30), :second),
         "source" => Enum.random(sources),
@@ -575,7 +571,7 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
     |> Enum.map(fn i -> "Entity_#{i}" end)
   end
 
-  defp filter_table_data(data, query, columns) when query == "" or is_nil(query) do
+  defp filter_table_data(data, query, _columns) when query == "" or is_nil(query) do
     data
   end
 
@@ -608,7 +604,13 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
   end
 
   defp compare_values(a, b) when is_number(a) and is_number(b), do: a - b
-  defp compare_values(a, b), do: String.compare(to_string(a), to_string(b))
+  defp compare_values(a, b) do
+    case {to_string(a), to_string(b)} do
+      {str_a, str_b} when str_a == str_b -> 0
+      {str_a, str_b} when str_a < str_b -> -1
+      {_, _} -> 1
+    end
+  end
 
   defp validate_cell_value(value, column_id, columns) do
     column = Enum.find(columns, &(&1.id == column_id))
@@ -674,7 +676,7 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
 
   defp list_osint_tools do
     try do
-      ToolboxRegistry.list_tools()
+      PrismaticOsintCore.ToolRegistry.list_tools()
       |> Enum.map(fn tool ->
         %{
           slug: tool.slug,
@@ -727,7 +729,7 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
     }
   end
 
-  defp export_table_data(data, columns, format) do
+  defp export_table_data(_data, _columns, format) do
     # Implementation would handle actual export
     file_path = "/tmp/export_#{System.unique_integer()}.#{format}"
     {:ok, file_path}
@@ -791,7 +793,7 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
   # View helper functions
   def format_cell_value(value, type) do
     case {value, type} do
-      {nil, _} -> raw('<span class="text-gray-500">—</span>')
+      {nil, _} -> raw(~s(<span class="text-gray-500">—</span>))
       {val, "number"} when is_number(val) -> Number.Delimit.number_to_delimited(val)
       {val, "date"} ->
         case Date.from_iso8601(to_string(val)) do
@@ -805,16 +807,16 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
         end
       {val, "boolean"} when is_boolean(val) ->
         if val do
-          raw('<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-900 text-green-200">✓</span>')
+          raw(~s(<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-900 text-green-200">✓</span>))
         else
-          raw('<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-900 text-red-200">✗</span>')
+          raw(~s(<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-900 text-red-200">✗</span>))
         end
       {val, "json"} ->
         try do
           case Jason.decode(to_string(val)) do
             {:ok, parsed} ->
               formatted = Jason.encode!(parsed, pretty: true)
-              raw('<pre class="text-xs text-gray-400 max-w-xs overflow-hidden">#{String.slice(formatted, 0, 100)}#{if String.length(formatted) > 100, do: "...", else: ""}</pre>')
+              raw(~s(<pre class="text-xs text-gray-400 max-w-xs overflow-hidden">#{String.slice(formatted, 0, 100)}#{if String.length(formatted) > 100, do: "...", else: ""}</pre>))
             _ -> String.slice(to_string(val), 0, 50)
           end
         rescue

@@ -165,9 +165,11 @@ defmodule PrismaticAgents.Agent do
       @impl GenServer
       def handle_call({:coordinate, request}, _from, state) do
         if function_exported?(__MODULE__, :handle_coordination, 2) do
-          # handle_coordination/2 always returns {:error, reason} (stub implementation)
-          {:error, reason} = __MODULE__.handle_coordination(request, state)
-          {:reply, {:error, reason}, state}
+          # handle_coordination/2 returns coordination result
+          case __MODULE__.handle_coordination(request, state) do
+            {:ok, result} -> {:reply, {:ok, result}, state}
+            {:error, reason} -> {:reply, {:error, reason}, state}
+          end
         else
           {:reply, {:error, :coordination_not_supported}, state}
         end

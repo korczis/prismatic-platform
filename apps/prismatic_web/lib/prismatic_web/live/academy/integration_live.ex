@@ -168,21 +168,21 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
             <.button
               phx-click="change_view"
               phx-value-view="overview"
-              class={["px-4 py-2 rounded", if(@view_mode == :overview, do: "bg-blue-600", else: "bg-gray-600")]}
+              class={"px-4 py-2 rounded #{if @view_mode == :overview, do: "bg-blue-600", else: "bg-gray-600"}"}
             >
               Overview
             </.button>
             <.button
               phx-click="change_view"
               phx-value-view="correlations"
-              class={["px-4 py-2 rounded", if(@view_mode == :correlations, do: "bg-blue-600", else: "bg-gray-600")]}
+              class={"px-4 py-2 rounded #{if @view_mode == :correlations, do: "bg-blue-600", else: "bg-gray-600"}"}
             >
               Correlations
             </.button>
             <.button
               phx-click="change_view"
               phx-value-view="sessions"
-              class={["px-4 py-2 rounded", if(@view_mode == :sessions, do: "bg-blue-600", else: "bg-gray-600")]}
+              class={"px-4 py-2 rounded #{if @view_mode == :sessions, do: "bg-blue-600", else: "bg-gray-600"}"}
             >
               Sessions
             </.button>
