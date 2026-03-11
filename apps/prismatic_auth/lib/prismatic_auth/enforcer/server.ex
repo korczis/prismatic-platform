@@ -314,7 +314,7 @@ defmodule PrismaticAuth.Enforcer.Server do
     case Model.parse(config) do
       {:ok, model} -> model
       {:error, reason} ->
-        Logger.error("Failed to parse model: #{inspect(reason)}")
+        Logger.error("Failed to parse model: #{if is_atom(reason), do: Atom.to_string(reason), else: "parse_error"}")
         nil
     end
   end

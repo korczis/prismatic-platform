@@ -173,7 +173,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
           end
         rescue
           e ->
-            Logger.error("Investigation failed: #{inspect(e)}")
+            Logger.error("Investigation failed: #{classify_investigation_error(e)}")
             {:error, :investigation_error}
         end
 
@@ -299,7 +299,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
 
   @impl true
   def handle_info({:investigation_complete, {:error, reason}}, socket) do
-    Logger.warning("Investigation failed: #{inspect(reason)}")
+    Logger.warning("Investigation failed: #{classify_investigation_error(reason)}")
 
     socket =
       socket
@@ -810,7 +810,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
       :not_found -> "Company not found in ARES registry"
       {:http_error, status} -> "HTTP error #{status} from data source"
       :investigation_error -> "Investigation failed due to internal error"
-      _ -> "Investigation failed: #{inspect(reason)}"
+      _ -> "Investigation failed due to an internal error"
     end
   end
 
@@ -876,4 +876,8 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
       value
     end
   end
+
+  defp classify_investigation_error(reason) when is_atom(reason), do: Atom.to_string(reason)
+  defp classify_investigation_error({error_type, _}), do: "#{error_type}"
+  defp classify_investigation_error(_reason), do: "unknown_investigation_error"
 end

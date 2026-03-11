@@ -61,7 +61,7 @@ defmodule Prismatic.Session.GitLabEnforcer do
       {:error, reason} ->
         # CRITICAL: Session cannot proceed without issue
         Logger.error(
-          "[GitLabEnforcer] ❌ MANDATORY GitLab issue creation failed: #{inspect(reason)}"
+          "[GitLabEnforcer] ❌ MANDATORY GitLab issue creation failed: #{classify_gitlab_error(reason)}"
         )
 
         raise "MANDATORY GitLab issue creation failed: #{reason}. Session blocked."
@@ -82,7 +82,7 @@ defmodule Prismatic.Session.GitLabEnforcer do
             {:ok, :comment_added}
 
           {:error, reason} ->
-            Logger.error("[GitLabEnforcer] Failed to add progress comment: #{inspect(reason)}")
+            Logger.error("[GitLabEnforcer] Failed to add progress comment: #{classify_gitlab_error(reason)}")
             {:error, reason}
         end
 
@@ -234,11 +234,11 @@ defmodule Prismatic.Session.GitLabEnforcer do
       {:ok, %{status: 201, body: issue}} ->
         {:ok, issue}
 
-      {:ok, %{status: status, body: body}} ->
-        {:error, "HTTP #{status}: #{inspect(body)}"}
+      {:ok, %{status: status, body: _body}} ->
+        {:error, "HTTP #{status}"}
 
-      {:error, reason} ->
-        {:error, "Request failed: #{inspect(reason)}"}
+      {:error, _reason} ->
+        {:error, "request_failed"}
     end
   end
 
@@ -259,11 +259,11 @@ defmodule Prismatic.Session.GitLabEnforcer do
       {:ok, %{status: 201, body: note}} ->
         {:ok, note}
 
-      {:ok, %{status: status, body: body}} ->
-        {:error, "HTTP #{status}: #{inspect(body)}"}
+      {:ok, %{status: status, body: _body}} ->
+        {:error, "HTTP #{status}"}
 
-      {:error, reason} ->
-        {:error, "Request failed: #{inspect(reason)}"}
+      {:error, _reason} ->
+        {:error, "request_failed"}
     end
   end
 
@@ -287,11 +287,11 @@ defmodule Prismatic.Session.GitLabEnforcer do
       {:ok, %{status: 200, body: issue}} ->
         {:ok, issue}
 
-      {:ok, %{status: status, body: body}} ->
-        {:error, "HTTP #{status}: #{inspect(body)}"}
+      {:ok, %{status: status, body: _body}} ->
+        {:error, "HTTP #{status}"}
 
-      {:error, reason} ->
-        {:error, "Request failed: #{inspect(reason)}"}
+      {:error, _reason} ->
+        {:error, "request_failed"}
     end
   end
 
@@ -358,4 +358,8 @@ defmodule Prismatic.Session.GitLabEnforcer do
         token
     end
   end
+
+  defp classify_gitlab_error(reason) when is_atom(reason), do: Atom.to_string(reason)
+  defp classify_gitlab_error(reason) when is_binary(reason), do: reason
+  defp classify_gitlab_error(_reason), do: "unknown_gitlab_error"
 end

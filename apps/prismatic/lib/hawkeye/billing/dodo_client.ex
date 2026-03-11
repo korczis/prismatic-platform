@@ -95,8 +95,8 @@ defmodule Hawkeye.Billing.DodoClient do
 
           {:error, reason} = error ->
             Logger.error("[DodoClient] Failed to parse checkout response",
-              body: inspect(body),
-              error: inspect(reason)
+              body_keys: if(is_map(body), do: Map.keys(body), else: "non_map"),
+              error: classify_billing_error(reason)
             )
 
             error
@@ -107,7 +107,7 @@ defmodule Hawkeye.Billing.DodoClient do
 
         Logger.error("[DodoClient] Checkout creation failed",
           status: status,
-          error: inspect(error),
+          error: classify_billing_error(error),
           user_id: params.user_id
         )
 
@@ -115,7 +115,7 @@ defmodule Hawkeye.Billing.DodoClient do
 
       {:error, reason} = error ->
         Logger.error("[DodoClient] HTTP request failed",
-          error: inspect(reason),
+          error: classify_billing_error(reason),
           user_id: params.user_id
         )
 
@@ -158,7 +158,7 @@ defmodule Hawkeye.Billing.DodoClient do
     case make_request(:post, "/usage/report", usage_report) do
       {:ok, %{status: status, body: body}} when status in 200..299 ->
         Logger.debug("[DodoClient] Usage reported successfully",
-          response: inspect(body)
+          response_keys: if(is_map(body), do: Map.keys(body), else: "non_map")
         )
 
         {:ok, body}
@@ -168,14 +168,14 @@ defmodule Hawkeye.Billing.DodoClient do
 
         Logger.warning("[DodoClient] Usage reporting failed",
           status: status,
-          error: inspect(error)
+          error: classify_billing_error(error)
         )
 
         {:error, error}
 
       {:error, reason} = error ->
         Logger.error("[DodoClient] HTTP request failed for usage reporting",
-          error: inspect(reason)
+          error: classify_billing_error(reason)
         )
 
         error
@@ -218,7 +218,7 @@ defmodule Hawkeye.Billing.DodoClient do
 
       {:error, exception} ->
         Logger.error("[DodoClient] HTTP request exception",
-          exception: inspect(exception),
+          exception: classify_billing_error(exception),
           method: method,
           url: url
         )
@@ -273,7 +273,7 @@ defmodule Hawkeye.Billing.DodoClient do
         api_key
 
       invalid ->
-        raise "Invalid Dodo Payments API key: #{inspect(invalid)}"
+        raise "Invalid Dodo Payments API key configuration (expected binary, got #{typeof(invalid)})"
     end
   end
 
@@ -378,4 +378,16 @@ defmodule Hawkeye.Billing.DodoClient do
   defp body_size(body) when is_map(body), do: "#{map_size(body)} keys"
   defp body_size(body) when is_binary(body), do: "#{byte_size(body)} bytes"
   defp body_size(_), do: "unknown"
+
+  defp classify_billing_error(%{__exception__: true} = e), do: e.__struct__ |> Module.split() |> List.last()
+  defp classify_billing_error({:api_error, code, _msg}), do: "api_error:#{code}"
+  defp classify_billing_error(reason) when is_atom(reason), do: Atom.to_string(reason)
+  defp classify_billing_error(_reason), do: "unknown_billing_error"
+
+  defp typeof(v) when is_atom(v), do: "atom"
+  defp typeof(v) when is_integer(v), do: "integer"
+  defp typeof(v) when is_list(v), do: "list"
+  defp typeof(v) when is_tuple(v), do: "tuple"
+  defp typeof(v) when is_map(v), do: "map"
+  defp typeof(_), do: "other"
 end

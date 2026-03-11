@@ -65,7 +65,7 @@ defmodule PrismaticAuth.Adapters.Ecto do
         {:ok, policies, state}
 
       {:error, reason} ->
-        Logger.error("Failed to load policies: #{inspect(reason)}")
+        Logger.error("Failed to load policies: #{classify_db_error(reason)}")
         {:ok, %{}, state}
     end
   end
@@ -87,7 +87,7 @@ defmodule PrismaticAuth.Adapters.Ecto do
     case execute_query(state.repo, query, [to_string(policy_type), policy]) do
       {:ok, _} -> {:ok, state}
       {:error, reason} ->
-        Logger.error("Failed to save policy: #{inspect(reason)}")
+        Logger.error("Failed to save policy: #{classify_db_error(reason)}")
         {:error, reason}
     end
   end
@@ -108,7 +108,7 @@ defmodule PrismaticAuth.Adapters.Ecto do
     case execute_query(state.repo, query, [to_string(policy_type), policy]) do
       {:ok, _} -> {:ok, state}
       {:error, reason} ->
-        Logger.error("Failed to delete policy: #{inspect(reason)}")
+        Logger.error("Failed to delete policy: #{classify_db_error(reason)}")
         {:error, reason}
     end
   end
@@ -138,7 +138,7 @@ defmodule PrismaticAuth.Adapters.Ecto do
         {:ok, groupings, state}
 
       {:error, reason} ->
-        Logger.error("Failed to load groupings: #{inspect(reason)}")
+        Logger.error("Failed to load groupings: #{classify_db_error(reason)}")
         {:ok, %{}, state}
     end
   end
@@ -160,7 +160,7 @@ defmodule PrismaticAuth.Adapters.Ecto do
     case execute_query(state.repo, query, [to_string(group_type), grouping]) do
       {:ok, _} -> {:ok, state}
       {:error, reason} ->
-        Logger.error("Failed to save grouping: #{inspect(reason)}")
+        Logger.error("Failed to save grouping: #{classify_db_error(reason)}")
         {:error, reason}
     end
   end
@@ -181,7 +181,7 @@ defmodule PrismaticAuth.Adapters.Ecto do
     case execute_query(state.repo, query, [to_string(group_type), grouping]) do
       {:ok, _} -> {:ok, state}
       {:error, reason} ->
-        Logger.error("Failed to delete grouping: #{inspect(reason)}")
+        Logger.error("Failed to delete grouping: #{classify_db_error(reason)}")
         {:error, reason}
     end
   end
@@ -199,7 +199,7 @@ defmodule PrismaticAuth.Adapters.Ecto do
     case execute_query(state.repo, query) do
       {:ok, _} -> {:ok, state}
       {:error, reason} ->
-        Logger.error("Failed to clear rules: #{inspect(reason)}")
+        Logger.error("Failed to clear rules: #{classify_db_error(reason)}")
         {:error, reason}
     end
   end
@@ -216,4 +216,10 @@ defmodule PrismaticAuth.Adapters.Ecto do
       e -> {:error, e}
     end
   end
+
+  defp classify_db_error(%DBConnection.ConnectionError{}), do: "database_connection_error"
+  defp classify_db_error(%Postgrex.Error{postgres: %{code: code}}), do: "postgres_error:#{code}"
+  defp classify_db_error(%{__exception__: true} = e), do: e.__struct__ |> Module.split() |> List.last()
+  defp classify_db_error(reason) when is_atom(reason), do: Atom.to_string(reason)
+  defp classify_db_error(_reason), do: "unknown_db_error"
 end

@@ -546,7 +546,7 @@ defmodule Sparkline.Billing.Providers.DodoClient do
       {:error, reason} when retry_count < @retry_attempts ->
         Logger.warning("Dodo API request failed, retrying",
           attempt: retry_count + 1,
-          reason: inspect(reason)
+          reason: classify_billing_error(reason)
         )
 
         # Non-blocking retry delay
@@ -591,4 +591,8 @@ defmodule Sparkline.Billing.Providers.DodoClient do
   defp stringify_map(map) when is_map(map) do
     Map.new(map, fn {k, v} -> {k, to_string(v)} end)
   end
+
+  defp classify_billing_error(%{__exception__: true} = e), do: e.__struct__ |> Module.split() |> List.last()
+  defp classify_billing_error(reason) when is_atom(reason), do: Atom.to_string(reason)
+  defp classify_billing_error(_reason), do: "unknown_billing_error"
 end
