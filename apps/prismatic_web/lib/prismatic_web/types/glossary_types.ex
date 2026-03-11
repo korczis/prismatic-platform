@@ -38,6 +38,146 @@ defmodule PrismaticWeb.Types.GlossaryTypes do
   """
 
   alias Phoenix.HTML
+  alias Support.AtomValidator
+
+  # ---------------------------------------------------------------------------
+  # Struct Definitions (must come before type definitions)
+  # ---------------------------------------------------------------------------
+
+  defmodule TermSlug do
+    @enforce_keys [:value, :normalized]
+    defstruct [:value, :normalized]
+  end
+
+  defmodule TermContent do
+    @enforce_keys [:raw, :html, :length, :last_rendered]
+    defstruct [:raw, :html, :length, :last_rendered]
+  end
+
+  defmodule TermMetadata do
+    @enforce_keys [:domain, :complexity, :category, :tags, :stability, :weight, :beam_related, :security_relevant, :date_created, :date_updated]
+    defstruct [:domain, :complexity, :category, :tags, :stability, :weight, :beam_related, :security_relevant, :date_created, :date_updated]
+  end
+
+  defmodule TermRelationships do
+    @enforce_keys [:related_terms, :synonyms, :antonyms, :broader_terms, :narrower_terms]
+    defstruct [:related_terms, :synonyms, :antonyms, :broader_terms, :narrower_terms]
+  end
+
+  defmodule GlossaryTerm do
+    @enforce_keys [:slug, :title, :description, :content, :metadata, :relationships, :indexed_at]
+    defstruct [:slug, :title, :description, :content, :metadata, :relationships, :indexed_at]
+  end
+
+  defmodule SearchQuery do
+    @enforce_keys [:text, :filters, :sort, :pagination, :context]
+    defstruct [:text, :filters, :sort, :pagination, :context]
+  end
+
+  defmodule TextQuery do
+    @enforce_keys [:value, :operator, :boost]
+    defstruct [:value, :operator, :boost]
+  end
+
+  defmodule FilterQuery do
+    @enforce_keys [:domain, :complexity, :category, :tags, :date_range, :beam_related, :security_relevant]
+    defstruct [:domain, :complexity, :category, :tags, :date_range, :beam_related, :security_relevant]
+  end
+
+  defmodule SortQuery do
+    @enforce_keys [:field, :direction, :secondary_field]
+    defstruct [:field, :direction, :secondary_field]
+  end
+
+  defmodule PaginationQuery do
+    @enforce_keys [:page, :per_page, :total_count]
+    defstruct [:page, :per_page, :total_count]
+  end
+
+  defmodule ChartData do
+    @enforce_keys [:type, :datasets, :labels, :options, :metadata]
+    defstruct [:type, :datasets, :labels, :options, :metadata]
+  end
+
+  defmodule ChartDataset do
+    @enforce_keys [:label, :data, :background_color, :border_color, :border_width, :fill, :tension]
+    defstruct [:label, :data, :background_color, :border_color, :border_width, :fill, :tension]
+  end
+
+  defmodule ChartOptions do
+    @enforce_keys [:responsive, :maintain_aspect_ratio, :animation, :plugins, :scales, :interaction]
+    defstruct [:responsive, :maintain_aspect_ratio, :animation, :plugins, :scales, :interaction]
+  end
+
+  defmodule ChartMetadata do
+    @enforce_keys [:created_at, :data_points, :estimated_render_time]
+    defstruct [:created_at, :data_points, :estimated_render_time]
+  end
+
+  defmodule P5SketchConfig do
+    @enforce_keys [:canvas_width, :canvas_height, :frame_rate, :background_color, :data, :interaction_enabled, :auto_resize]
+    defstruct [:canvas_width, :canvas_height, :frame_rate, :background_color, :data, :interaction_enabled, :auto_resize]
+  end
+
+  defmodule P5Data do
+    @enforce_keys [:nodes, :edges, :animation_params, :style_config]
+    defstruct [:nodes, :edges, :animation_params, :style_config]
+  end
+
+  defmodule P5Node do
+    @enforce_keys [:id, :label, :x, :y, :size, :color, :metadata]
+    defstruct [:id, :label, :x, :y, :size, :color, :metadata]
+  end
+
+  defmodule P5Edge do
+    @enforce_keys [:source, :target, :weight, :color, :style]
+    defstruct [:source, :target, :weight, :color, :style]
+  end
+
+  defmodule TableConfig do
+    @enforce_keys [:columns, :data_source, :pagination, :sorting, :filtering, :export_options]
+    defstruct [:columns, :data_source, :pagination, :sorting, :filtering, :export_options]
+  end
+
+  defmodule ColumnDefinition do
+    @enforce_keys [:key, :label, :type, :sortable, :filterable, :width, :alignment, :formatter, :hidden]
+    defstruct [:key, :label, :type, :sortable, :filterable, :width, :alignment, :formatter, :hidden]
+  end
+
+  defmodule ExportOptions do
+    @enforce_keys [:formats, :filename_template, :include_metadata, :max_rows]
+    defstruct [:formats, :filename_template, :include_metadata, :max_rows]
+  end
+
+  defmodule ApiResponse do
+    @enforce_keys [:status, :data, :error, :metadata, :version]
+    defstruct [:status, :data, :error, :metadata, :version]
+  end
+
+  defmodule ApiError do
+    @enforce_keys [:code, :message, :details, :field]
+    defstruct [:code, :message, :details, :field]
+  end
+
+  defmodule ApiMetadata do
+    @enforce_keys [:request_id, :timestamp, :execution_time_ms, :cache_status, :rate_limit]
+    defstruct [:request_id, :timestamp, :execution_time_ms, :cache_status, :rate_limit]
+  end
+
+  defmodule GlossarySocketState do
+    @enforce_keys [:terms, :current_term, :expanded_term_id, :search_state, :view_state, :pagination_state, :loading_state, :error_state]
+    defstruct [:terms, :current_term, :expanded_term_id, :search_state, :view_state, :pagination_state, :loading_state, :error_state]
+  end
+
+  defmodule SearchState do
+    @enforce_keys [:query, :results, :total_count, :last_search_time, :debounce_timer]
+    defstruct [:query, :results, :total_count, :last_search_time, :debounce_timer]
+  end
+
+  defmodule ViewState do
+    @enforce_keys [:mode, :sort_field, :sort_direction, :active_filters, :show_sidebar, :compact_mode]
+    defstruct [:mode, :sort_field, :sort_direction, :active_filters, :show_sidebar, :compact_mode]
+  end
 
   # ---------------------------------------------------------------------------
   # Core Domain Types
@@ -215,7 +355,7 @@ defmodule PrismaticWeb.Types.GlossaryTypes do
           border_color: css_color() | [css_color()],
           border_width: pos_integer(),
           fill: boolean(),
-          tension: 0.0..1.0
+          tension: float()
         }
 
   @typedoc """
@@ -434,7 +574,8 @@ defmodule PrismaticWeb.Types.GlossaryTypes do
   @type chart_type :: :line | :bar | :pie | :doughnut | :scatter | :bubble | :radar
   @type export_format :: :csv | :json | :xlsx | :pdf
 
-  @type css_color :: String.t()  # TODO: Could be more specific with regex validation
+  @type css_color :: String.t()  # CSS color value (hex, rgb, rgba, named, hsl)
+  @type chart_metadata :: %__MODULE__.ChartMetadata{}
 
   # ---------------------------------------------------------------------------
   # Helper Types
@@ -447,6 +588,7 @@ defmodule PrismaticWeb.Types.GlossaryTypes do
   @type error_state :: %{message: String.t(), code: atom(), details: map()}
   @type active_filter :: %{field: atom(), value: term(), label: String.t()}
   @type rate_limit_info :: %{remaining: non_neg_integer(), reset_at: DateTime.t()}
+  @type pagination_state :: %{current_page: pos_integer(), total_pages: pos_integer()}
 
   # Chart-related helper types
   @type animation_config :: map()
@@ -608,8 +750,8 @@ defmodule PrismaticWeb.Types.GlossaryTypes do
   # Sort query validation
   defp build_sort_query(params) do
     valid_fields = [:title, :domain, :complexity, :date_updated, :weight, :relevance]
-    field = Support.AtomValidator.validate_atom(params["sort_field"], valid_fields, :title)
-    direction = Support.AtomValidator.validate_atom(params["sort_direction"], [:asc, :desc], :asc)
+    field = AtomValidator.validate_atom(params["sort_field"], valid_fields, :title)
+    direction = AtomValidator.validate_atom(params["sort_direction"], [:asc, :desc], :asc)
 
     {:ok, %__MODULE__.SortQuery{
       field: field,
@@ -634,14 +776,22 @@ defmodule PrismaticWeb.Types.GlossaryTypes do
   defp validate_domain_filter(nil), do: nil
   defp validate_domain_filter(domain) do
     valid_domains = [:security, :osint, :architecture, :ai, :general, :development]
-    Support.AtomValidator.validate_atom(domain, valid_domains, nil)
+
+    case AtomValidator.validate_atom(domain, valid_domains) do
+      {:ok, atom} -> atom
+      {:error, _} -> nil
+    end
   end
 
   # Complexity filter validation
   defp validate_complexity_filter(nil), do: nil
   defp validate_complexity_filter(complexity) do
     valid_levels = [:beginner, :intermediate, :advanced, :expert]
-    Support.AtomValidator.validate_atom(complexity, valid_levels, nil)
+
+    case AtomValidator.validate_atom(complexity, valid_levels) do
+      {:ok, atom} -> atom
+      {:error, _} -> nil
+    end
   end
 
   # Tags validation
@@ -735,7 +885,7 @@ defmodule PrismaticWeb.Types.GlossaryTypes do
 
   defp validate_chart_labels(_), do: {:ok, []}
 
-  defp validate_chart_options(config) do
+  defp validate_chart_options(_config) do
     # Provide safe defaults for Chart.js options
     {:ok, %__MODULE__.ChartOptions{
       responsive: true,
@@ -762,140 +912,4 @@ defmodule PrismaticWeb.Types.GlossaryTypes do
   defp estimate_render_time(:line, datasets) when length(datasets) > 5, do: :slow
   defp estimate_render_time(:bar, datasets) when length(datasets) > 10, do: :slow
   defp estimate_render_time(_, _), do: :fast
-end
-
-# Define the actual structs
-defmodule PrismaticWeb.Types.GlossaryTypes.TermSlug do
-  @enforce_keys [:value, :normalized]
-  defstruct [:value, :normalized]
-end
-
-defmodule PrismaticWeb.Types.GlossaryTypes.TermContent do
-  @enforce_keys [:raw, :html, :length, :last_rendered]
-  defstruct [:raw, :html, :length, :last_rendered]
-end
-
-defmodule PrismaticWeb.Types.GlossaryTypes.TermMetadata do
-  @enforce_keys [:domain, :complexity, :category, :tags, :stability, :weight, :beam_related, :security_relevant, :date_created, :date_updated]
-  defstruct [:domain, :complexity, :category, :tags, :stability, :weight, :beam_related, :security_relevant, :date_created, :date_updated]
-end
-
-defmodule PrismaticWeb.Types.GlossaryTypes.TermRelationships do
-  @enforce_keys [:related_terms, :synonyms, :antonyms, :broader_terms, :narrower_terms]
-  defstruct [:related_terms, :synonyms, :antonyms, :broader_terms, :narrower_terms]
-end
-
-defmodule PrismaticWeb.Types.GlossaryTypes.GlossaryTerm do
-  @enforce_keys [:slug, :title, :description, :content, :metadata, :relationships, :indexed_at]
-  defstruct [:slug, :title, :description, :content, :metadata, :relationships, :indexed_at]
-end
-
-defmodule PrismaticWeb.Types.GlossaryTypes.SearchQuery do
-  @enforce_keys [:text, :filters, :sort, :pagination, :context]
-  defstruct [:text, :filters, :sort, :pagination, :context]
-end
-
-defmodule PrismaticWeb.Types.GlossaryTypes.TextQuery do
-  @enforce_keys [:value, :operator, :boost]
-  defstruct [:value, :operator, :boost]
-end
-
-defmodule PrismaticWeb.Types.GlossaryTypes.FilterQuery do
-  @enforce_keys [:domain, :complexity, :category, :tags, :date_range, :beam_related, :security_relevant]
-  defstruct [:domain, :complexity, :category, :tags, :date_range, :beam_related, :security_relevant]
-end
-
-defmodule PrismaticWeb.Types.GlossaryTypes.SortQuery do
-  @enforce_keys [:field, :direction, :secondary_field]
-  defstruct [:field, :direction, :secondary_field]
-end
-
-defmodule PrismaticWeb.Types.GlossaryTypes.PaginationQuery do
-  @enforce_keys [:page, :per_page, :total_count]
-  defstruct [:page, :per_page, :total_count]
-end
-
-defmodule PrismaticWeb.Types.GlossaryTypes.ChartData do
-  @enforce_keys [:type, :datasets, :labels, :options, :metadata]
-  defstruct [:type, :datasets, :labels, :options, :metadata]
-end
-
-defmodule PrismaticWeb.Types.GlossaryTypes.ChartDataset do
-  @enforce_keys [:label, :data, :background_color, :border_color, :border_width, :fill, :tension]
-  defstruct [:label, :data, :background_color, :border_color, :border_width, :fill, :tension]
-end
-
-defmodule PrismaticWeb.Types.GlossaryTypes.ChartOptions do
-  @enforce_keys [:responsive, :maintain_aspect_ratio, :animation, :plugins, :scales, :interaction]
-  defstruct [:responsive, :maintain_aspect_ratio, :animation, :plugins, :scales, :interaction]
-end
-
-defmodule PrismaticWeb.Types.GlossaryTypes.ChartMetadata do
-  @enforce_keys [:created_at, :data_points, :estimated_render_time]
-  defstruct [:created_at, :data_points, :estimated_render_time]
-end
-
-defmodule PrismaticWeb.Types.GlossaryTypes.P5SketchConfig do
-  @enforce_keys [:canvas_width, :canvas_height, :frame_rate, :background_color, :data, :interaction_enabled, :auto_resize]
-  defstruct [:canvas_width, :canvas_height, :frame_rate, :background_color, :data, :interaction_enabled, :auto_resize]
-end
-
-defmodule PrismaticWeb.Types.GlossaryTypes.P5Data do
-  @enforce_keys [:nodes, :edges, :animation_params, :style_config]
-  defstruct [:nodes, :edges, :animation_params, :style_config]
-end
-
-defmodule PrismaticWeb.Types.GlossaryTypes.P5Node do
-  @enforce_keys [:id, :label, :x, :y, :size, :color, :metadata]
-  defstruct [:id, :label, :x, :y, :size, :color, :metadata]
-end
-
-defmodule PrismaticWeb.Types.GlossaryTypes.P5Edge do
-  @enforce_keys [:source, :target, :weight, :color, :style]
-  defstruct [:source, :target, :weight, :color, :style]
-end
-
-defmodule PrismaticWeb.Types.GlossaryTypes.TableConfig do
-  @enforce_keys [:columns, :data_source, :pagination, :sorting, :filtering, :export_options]
-  defstruct [:columns, :data_source, :pagination, :sorting, :filtering, :export_options]
-end
-
-defmodule PrismaticWeb.Types.GlossaryTypes.ColumnDefinition do
-  @enforce_keys [:key, :label, :type, :sortable, :filterable, :width, :alignment, :formatter, :hidden]
-  defstruct [:key, :label, :type, :sortable, :filterable, :width, :alignment, :formatter, :hidden]
-end
-
-defmodule PrismaticWeb.Types.GlossaryTypes.ExportOptions do
-  @enforce_keys [:formats, :filename_template, :include_metadata, :max_rows]
-  defstruct [:formats, :filename_template, :include_metadata, :max_rows]
-end
-
-defmodule PrismaticWeb.Types.GlossaryTypes.ApiResponse do
-  @enforce_keys [:status, :data, :error, :metadata, :version]
-  defstruct [:status, :data, :error, :metadata, :version]
-end
-
-defmodule PrismaticWeb.Types.GlossaryTypes.ApiError do
-  @enforce_keys [:code, :message, :details, :field]
-  defstruct [:code, :message, :details, :field]
-end
-
-defmodule PrismaticWeb.Types.GlossaryTypes.ApiMetadata do
-  @enforce_keys [:request_id, :timestamp, :execution_time_ms, :cache_status, :rate_limit]
-  defstruct [:request_id, :timestamp, :execution_time_ms, :cache_status, :rate_limit]
-end
-
-defmodule PrismaticWeb.Types.GlossaryTypes.GlossarySocketState do
-  @enforce_keys [:terms, :current_term, :expanded_term_id, :search_state, :view_state, :pagination_state, :loading_state, :error_state]
-  defstruct [:terms, :current_term, :expanded_term_id, :search_state, :view_state, :pagination_state, :loading_state, :error_state]
-end
-
-defmodule PrismaticWeb.Types.GlossaryTypes.SearchState do
-  @enforce_keys [:query, :results, :total_count, :last_search_time, :debounce_timer]
-  defstruct [:query, :results, :total_count, :last_search_time, :debounce_timer]
-end
-
-defmodule PrismaticWeb.Types.GlossaryTypes.ViewState do
-  @enforce_keys [:mode, :sort_field, :sort_direction, :active_filters, :show_sidebar, :compact_mode]
-  defstruct [:mode, :sort_field, :sort_direction, :active_filters, :show_sidebar, :compact_mode]
 end
