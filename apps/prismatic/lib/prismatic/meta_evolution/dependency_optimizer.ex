@@ -879,13 +879,28 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
   # Core Implementation Functions
 
   defp perform_comprehensive_dependency_analysis(config) do
-    # Analyze dependencies across all categories
+    # Analyze dependencies across all categories defined in @analysis_types
     total_deps = count_total_dependencies()
-    outdated_deps = analyze_outdated_dependencies(config.hex_api)
-    vulnerabilities = scan_security_vulnerabilities(config.security_advisory_sources, config)
-    unused_deps = analyze_unused_dependencies()
-    conflicts = analyze_conflicts(config)
-    _license_issues = analyze_license_compliance(config.allowed_licenses)
+
+    # Perform analysis for each type in @analysis_types
+    analysis_results = @analysis_types
+    |> Enum.reduce(%{}, fn type, acc ->
+      result = case type do
+        :outdated -> analyze_outdated_dependencies(config.hex_api)
+        :vulnerabilities -> scan_security_vulnerabilities(config.security_advisory_sources, config)
+        :unused -> analyze_unused_dependencies()
+        :conflicts -> analyze_conflicts(config)
+        :licenses -> analyze_license_compliance(config.allowed_licenses)
+        :transitive -> []  # Placeholder for future implementation
+        _ -> []
+      end
+      Map.put(acc, type, result)
+    end)
+
+    outdated_deps = analysis_results[:outdated] || []
+    vulnerabilities = analysis_results[:vulnerabilities] || []
+    unused_deps = analysis_results[:unused] || []
+    conflicts = analysis_results[:conflicts] || []
 
     # Calculate health score
     health_score = calculate_dependency_health_score(
@@ -1052,7 +1067,7 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
     conflict_penalty = conflicts * 0.2
 
     total_penalty = outdated_penalty + vuln_penalty + unused_penalty + conflict_penalty
-    health_score = Float.max(0.0, base_score - total_penalty)
+    health_score = max(0.0, base_score - total_penalty)
 
     Float.round(health_score, 3)
   end

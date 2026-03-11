@@ -104,7 +104,7 @@ defmodule Mix.Tasks.MetaEvolution do
 
       {:error, reason} ->
         Mix.shell().error("❌ Platform analysis failed: #{inspect(reason)}")
-        System.exit(1)
+        System.halt(1)
     end
   end
 
@@ -180,7 +180,7 @@ defmodule Mix.Tasks.MetaEvolution do
 
       {:error, reason} ->
         Mix.shell().error("❌ Evolution validation failed: #{inspect(reason)}")
-        System.exit(1)
+        System.halt(1)
     end
   end
 
@@ -218,7 +218,7 @@ defmodule Mix.Tasks.MetaEvolution do
   end
 
   def run(["history" | args]) do
-    {opts, _args, _invalid} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
+    {_opts, _args, _invalid} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
     ensure_started()
 
     Mix.shell().info("📚 ARCHER SUPREME - Evolution History")
@@ -246,7 +246,7 @@ defmodule Mix.Tasks.MetaEvolution do
   def run([command | _]) do
     Mix.shell().error("Unknown command: #{command}")
     display_help()
-    System.exit(1)
+    System.halt(1)
   end
 
   # === Private Functions - Core Operations ===
@@ -270,11 +270,11 @@ defmodule Mix.Tasks.MetaEvolution do
 
       {:error, :evolution_in_progress} ->
         Mix.shell().error("❌ Evolution already in progress")
-        System.exit(1)
+        System.halt(1)
 
       {:error, reason} ->
         Mix.shell().error("❌ Autonomous evolution failed: #{inspect(reason)}")
-        System.exit(1)
+        System.halt(1)
     end
   end
 
@@ -299,11 +299,11 @@ defmodule Mix.Tasks.MetaEvolution do
 
       {:error, :evolution_in_progress} ->
         Mix.shell().error("❌ Evolution already in progress")
-        System.exit(1)
+        System.halt(1)
 
       {:error, reason} ->
         Mix.shell().error("❌ Targeted evolution failed: #{inspect(reason)}")
-        System.exit(1)
+        System.halt(1)
     end
   end
 

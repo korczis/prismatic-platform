@@ -488,7 +488,7 @@ defmodule Prismatic.MetaEvolution.SafetyArchitecture do
 
   # === Private Functions - Core Safety Operations ===
 
-  defp execute_safety_validation(plan, constraints, state) do
+  defp execute_safety_validation(plan, constraints, _state) do
     try do
       # Perform comprehensive safety checks
       safety_checks = [
@@ -572,7 +572,7 @@ defmodule Prismatic.MetaEvolution.SafetyArchitecture do
     end
   end
 
-  defp generate_comprehensive_rollback_plan(plan, state) do
+  defp generate_comprehensive_rollback_plan(plan, _state) do
     try do
       # Generate multiple rollback strategies
       rollback_plan = %{
@@ -712,7 +712,7 @@ defmodule Prismatic.MetaEvolution.SafetyArchitecture do
     :ok
   end
 
-  defp execute_targeted_rollback(change, validation, state) do
+  defp execute_targeted_rollback(change, validation, _state) do
     Logger.warning("Executing targeted rollback for change: #{change.id}")
 
     # Generate specific rollback for this change
@@ -932,7 +932,7 @@ defmodule Prismatic.MetaEvolution.SafetyArchitecture do
     Float.round(total_score / total_checks, 4)
   end
 
-  defp update_monitoring_metrics(metrics, indicators, violations) do
+  defp update_monitoring_metrics(metrics, _indicators, violations) do
     %{
       metrics
       | safety_checks_performed: metrics.safety_checks_performed + 1,

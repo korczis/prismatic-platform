@@ -808,7 +808,7 @@ defmodule Prismatic.MetaEvolution.TrinityGateEvolution do
     end)
   end
 
-  defp generate_rollback_plan(plan, evolution_checks) do
+  defp generate_rollback_plan(_plan, evolution_checks) do
     %{
       rollback_points: extract_rollback_points(evolution_checks),
       rollback_strategy: :immediate,

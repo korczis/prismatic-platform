@@ -381,10 +381,6 @@ defmodule Prismatic.MetaEvolution.EvolutionEngine do
     case validate_evolution_plan(target, opts, state) do
       {:ok, validation} ->
         {:reply, {:ok, validation}, state}
-
-      {:error, reason} = error ->
-        Logger.warning("Evolution validation failed: #{inspect(reason)}")
-        {:reply, error, state}
     end
   end
 
@@ -510,7 +506,7 @@ defmodule Prismatic.MetaEvolution.EvolutionEngine do
 
       # Phase 7: Post-Evolution Validation
       Logger.info("Meta-Evolution: Phase 7 - Post-Evolution Validation")
-      {:ok, post_validation} = validate_evolution_success(execution_result)
+      {:ok, _post_validation} = validate_evolution_success(execution_result)
 
       # Calculate metrics
       duration_ms = System.monotonic_time(:millisecond) - start_time
@@ -553,7 +549,7 @@ defmodule Prismatic.MetaEvolution.EvolutionEngine do
       {:ok, execution_result} = execute_targeted_improvements(target, plan)
 
       # Validate results
-      {:ok, post_validation} = validate_evolution_success(execution_result)
+      {:ok, _post_validation} = validate_evolution_success(execution_result)
 
       duration_ms = System.monotonic_time(:millisecond) - start_time
 
@@ -713,7 +709,7 @@ defmodule Prismatic.MetaEvolution.EvolutionEngine do
 
   # === Private Functions - Evolution Planning ===
 
-  defp generate_evolution_plan(analysis, opts) do
+  defp generate_evolution_plan(analysis, _opts) do
     # Generate comprehensive evolution plan
     improvements = []
 
@@ -836,35 +832,41 @@ defmodule Prismatic.MetaEvolution.EvolutionEngine do
 
   # === Private Functions - Evolution Execution ===
 
-  defp execute_evolution_plan(plan, state) do
-    # Execute improvements in safe order
-    improvements_executed = []
-    total_quality_delta = 0.0
-    total_performance_delta = 0.0
-    total_debt_reduction = 0.0
+  defp execute_evolution_plan(plan, _state) do
+    # Execute improvements in safe order using reduce to accumulate results
+    initial_acc = %{
+      improvements_executed: [],
+      total_quality_delta: 0.0,
+      total_performance_delta: 0.0,
+      total_debt_reduction: 0.0
+    }
 
-    for improvement <- plan.improvements do
+    final_acc = plan.improvements
+    |> Enum.reduce(initial_acc, fn improvement, acc ->
       case execute_single_improvement(improvement) do
         {:ok, result} ->
-          improvements_executed = [result | improvements_executed]
-          total_quality_delta = total_quality_delta + result.quality_delta
-          total_performance_delta = total_performance_delta + result.performance_delta
-          total_debt_reduction = total_debt_reduction + result.debt_reduction
+          %{
+            improvements_executed: [result | acc.improvements_executed],
+            total_quality_delta: acc.total_quality_delta + result.quality_delta,
+            total_performance_delta: acc.total_performance_delta + result.performance_delta,
+            total_debt_reduction: acc.total_debt_reduction + result.debt_reduction
+          }
 
         {:error, reason} ->
           Logger.warning("Improvement failed: #{inspect(reason)}")
+          acc
       end
-    end
+    end)
 
     result = %{
-      improvements: Enum.reverse(improvements_executed),
-      quality_delta: total_quality_delta,
-      performance_delta: total_performance_delta,
-      debt_reduction: total_debt_reduction,
+      improvements: Enum.reverse(final_acc.improvements_executed),
+      quality_delta: final_acc.total_quality_delta,
+      performance_delta: final_acc.total_performance_delta,
+      debt_reduction: final_acc.total_debt_reduction,
       execution_summary: %{
         total_improvements: length(plan.improvements),
-        successful_improvements: length(improvements_executed),
-        failed_improvements: length(plan.improvements) - length(improvements_executed)
+        successful_improvements: length(final_acc.improvements_executed),
+        failed_improvements: length(plan.improvements) - length(final_acc.improvements_executed)
       }
     }
 

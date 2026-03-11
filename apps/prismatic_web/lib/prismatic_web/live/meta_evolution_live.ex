@@ -35,6 +35,8 @@ defmodule PrismaticWeb.MetaEvolutionLive do
 
   use PrismaticWeb, :live_view
 
+  require Logger
+
   alias Prismatic.MetaEvolution.EvolutionEngine
   alias Prismatic.MetaEvolution.TrinityGateEvolution
   alias Prismatic.MetaEvolution.PredictiveQuality
@@ -89,16 +91,16 @@ defmodule PrismaticWeb.MetaEvolutionLive do
 
   @impl true
   def handle_event("analyze_platform", _params, socket) do
-    case EvolutionEngine.analyze_platform() do
-      {:ok, analysis} ->
-        socket =
+    socket =
+      case EvolutionEngine.analyze_platform() do
+        {:ok, analysis} ->
           socket
           |> assign(:platform_analysis, analysis)
           |> put_flash(:info, "Platform analysis completed successfully")
 
-      {:error, reason} ->
-        socket = put_flash(socket, :error, "Platform analysis failed: #{inspect(reason)}")
-    end
+        {:error, reason} ->
+          put_flash(socket, :error, "Platform analysis failed: #{inspect(reason)}")
+      end
 
     {:noreply, socket}
   end
@@ -107,40 +109,39 @@ defmodule PrismaticWeb.MetaEvolutionLive do
   def handle_event("trigger_evolution", %{"target" => target}, socket) do
     target_atom = Map.get(@known_evolution_targets, target)
 
-    if target_atom == nil do
-      Logger.warning("Unknown evolution target attempted: #{inspect(target)}")
-      socket = put_flash(socket, :error, "Unknown evolution target: #{target}")
-      {:noreply, socket}
-    else
+    socket =
+      if target_atom == nil do
+        Logger.warning("Unknown evolution target attempted: #{inspect(target)}")
+        put_flash(socket, :error, "Unknown evolution target: #{target}")
+      else
+        case target_atom do
+          :autonomous ->
+            case EvolutionEngine.evolve_autonomous(safety_level: :high) do
+              {:ok, _result} ->
+                put_flash(socket, :info, "Autonomous evolution started successfully")
 
-    case target_atom do
-      :autonomous ->
-        case EvolutionEngine.evolve_autonomous(safety_level: :high) do
-          {:ok, _result} ->
-            socket = put_flash(socket, :info, "Autonomous evolution started successfully")
+              {:error, :evolution_in_progress} ->
+                put_flash(socket, :warning, "Evolution already in progress")
 
-          {:error, :evolution_in_progress} ->
-            socket = put_flash(socket, :warning, "Evolution already in progress")
+              {:error, reason} ->
+                put_flash(socket, :error, "Evolution failed to start: #{inspect(reason)}")
+            end
 
-          {:error, reason} ->
-            socket = put_flash(socket, :error, "Evolution failed to start: #{inspect(reason)}")
+          _ ->
+            case EvolutionEngine.evolve_targeted(target_atom, safety_level: :high) do
+              {:ok, _result} ->
+                put_flash(socket, :info, "Targeted #{target} evolution started successfully")
+
+              {:error, :evolution_in_progress} ->
+                put_flash(socket, :warning, "Evolution already in progress")
+
+              {:error, reason} ->
+                put_flash(socket, :error, "Evolution failed to start: #{inspect(reason)}")
+            end
         end
-
-      _ ->
-        case EvolutionEngine.evolve_targeted(target_atom, safety_level: :high) do
-          {:ok, _result} ->
-            socket = put_flash(socket, :info, "Targeted #{target} evolution started successfully")
-
-          {:error, :evolution_in_progress} ->
-            socket = put_flash(socket, :warning, "Evolution already in progress")
-
-          {:error, reason} ->
-            socket = put_flash(socket, :error, "Evolution failed to start: #{inspect(reason)}")
-        end
-    end
+      end
 
     {:noreply, socket}
-    end
   end
 
   @impl true
@@ -173,13 +174,14 @@ defmodule PrismaticWeb.MetaEvolutionLive do
     enabled_bool = enabled == "true"
     interval_int = String.to_integer(interval)
 
-    if enabled_bool do
-      :ok = EvolutionEngine.enable_continuous_evolution(interval: interval_int * 1000)
-      socket = put_flash(socket, :info, "Continuous evolution enabled")
-    else
-      :ok = EvolutionEngine.disable_continuous_evolution()
-      socket = put_flash(socket, :info, "Continuous evolution disabled")
-    end
+    socket =
+      if enabled_bool do
+        :ok = EvolutionEngine.enable_continuous_evolution(interval: interval_int * 1000)
+        put_flash(socket, :info, "Continuous evolution enabled")
+      else
+        :ok = EvolutionEngine.disable_continuous_evolution()
+        put_flash(socket, :info, "Continuous evolution disabled")
+      end
 
     socket =
       socket
@@ -299,7 +301,7 @@ defmodule PrismaticWeb.MetaEvolutionLive do
   end
 
   @impl true
-  def handle_info({:evolution_status_changed, new_status, timestamp}, socket) do
+  def handle_info({:evolution_status_changed, new_status, _timestamp}, socket) do
     socket =
       socket
       |> assign(:evolution_status, new_status)
@@ -309,7 +311,7 @@ defmodule PrismaticWeb.MetaEvolutionLive do
   end
 
   @impl true
-  def handle_info({:trinity_validation_result, result, timestamp}, socket) do
+  def handle_info({:trinity_validation_result, result, _timestamp}, socket) do
     socket =
       socket
       |> load_trinity_status()
@@ -319,7 +321,7 @@ defmodule PrismaticWeb.MetaEvolutionLive do
   end
 
   @impl true
-  def handle_info({:safety_level_changed, new_level, violations, timestamp}, socket) do
+  def handle_info({:safety_level_changed, new_level, violations, _timestamp}, socket) do
     flash_type = case new_level do
       :emergency -> :error
       :critical -> :error
@@ -343,7 +345,7 @@ defmodule PrismaticWeb.MetaEvolutionLive do
   end
 
   @impl true
-  def handle_info({:emergency_rollback_activated, timestamp}, socket) do
+  def handle_info({:emergency_rollback_activated, _timestamp}, socket) do
     socket =
       socket
       |> load_evolution_status()
@@ -354,7 +356,7 @@ defmodule PrismaticWeb.MetaEvolutionLive do
   end
 
   @impl true
-  def handle_info({:containment_activated, level, timestamp}, socket) do
+  def handle_info({:containment_activated, level, _timestamp}, socket) do
     socket =
       socket
       |> load_safety_status()
@@ -364,7 +366,7 @@ defmodule PrismaticWeb.MetaEvolutionLive do
   end
 
   @impl true
-  def handle_info({:model_training_completed, results, timestamp}, socket) do
+  def handle_info({:model_training_completed, _results, _timestamp}, socket) do
     socket =
       socket
       |> load_prediction_status()
@@ -374,7 +376,7 @@ defmodule PrismaticWeb.MetaEvolutionLive do
   end
 
   @impl true
-  def handle_info({:model_training_failed, reason, timestamp}, socket) do
+  def handle_info({:model_training_failed, reason, _timestamp}, socket) do
     socket = put_flash(socket, :error, "Model training failed: #{inspect(reason)}")
     {:noreply, socket}
   end

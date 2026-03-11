@@ -879,20 +879,6 @@ defmodule Prismatic.OSINT.SourceRegistry do
     Process.send_after(self(), :check_rate_limits, 30_000)
   end
 
-  defp schedule_memory_check do
-    # Check memory usage every 2 minutes
-    Process.send_after(self(), :check_memory_usage, 2 * 60 * 1000)
-  end
-
-  defp perform_memory_check do
-    total_memory = :erlang.memory(:total)
-    process_memory = :erlang.memory(:processes)
-    memory_pressure = process_memory / total_memory * 100.0
-
-    if memory_pressure > 80.0 do
-      Logger.warning("OSINT SourceRegistry memory pressure high: #{Float.round(memory_pressure, 1)}%")
-    end
-  end
 
   defp cleanup_old_metrics do
     # Remove metrics for sources that haven't been used in 24 hours

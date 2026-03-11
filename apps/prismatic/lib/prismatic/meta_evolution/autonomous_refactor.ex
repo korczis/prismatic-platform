@@ -908,6 +908,8 @@ defmodule Prismatic.MetaEvolution.AutonomousRefactor do
       :add_type_specs -> execute_add_type_specs(improvement)
       :optimize_performance -> execute_optimize_performance(improvement)
       :apply_patterns -> execute_apply_patterns(improvement)
+      unknown_pattern ->
+        {:error, {:unknown_refactoring_pattern, unknown_pattern}}
     end
   end
 

@@ -914,31 +914,31 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
   end
 
   # Stub implementations for individual prediction functions
-  defp predict_complexity(_context, model, _baseline) do
+  defp predict_complexity(_context, _model, _baseline) do
     predicted_value = 0.18 + (:rand.uniform() * 0.1) - 0.05  # 0.13 to 0.23
     contributing_factors = ["Recent function additions", "Nested conditional logic"]
     {predicted_value, contributing_factors}
   end
 
-  defp predict_coverage(_context, model, _baseline) do
+  defp predict_coverage(_context, _model, _baseline) do
     predicted_value = 0.82 + (:rand.uniform() * 0.1) - 0.05  # 0.77 to 0.87
     contributing_factors = ["New modules without tests", "Legacy code coverage gaps"]
     {predicted_value, contributing_factors}
   end
 
-  defp predict_performance(_context, model, _baseline) do
+  defp predict_performance(_context, _model, _baseline) do
     predicted_value = 0.95 + (:rand.uniform() * 0.1) - 0.05  # 0.90 to 1.00
     contributing_factors = ["Database query optimization", "Memory allocation patterns"]
     {predicted_value, contributing_factors}
   end
 
-  defp predict_security(_context, model, _baseline) do
+  defp predict_security(_context, _model, _baseline) do
     predicted_value = 0.92 + (:rand.uniform() * 0.08) - 0.04  # 0.88 to 1.00
     contributing_factors = ["Input validation coverage", "Dependency vulnerabilities"]
     {predicted_value, contributing_factors}
   end
 
-  defp predict_documentation(_context, model, _baseline) do
+  defp predict_documentation(_context, _model, _baseline) do
     predicted_value = 0.76 + (:rand.uniform() * 0.12) - 0.06  # 0.70 to 0.82
     contributing_factors = ["New API endpoints", "Outdated documentation"]
     {predicted_value, contributing_factors}
@@ -968,7 +968,7 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
     end
   end
 
-  defp generate_recommendations(metric, predicted_value, risk_level) do
+  defp generate_recommendations(metric, _predicted_value, risk_level) do
     base_recommendations = case metric do
       :code_complexity -> ["Refactor complex functions", "Extract utility methods", "Simplify control flow"]
       :test_coverage -> ["Add unit tests for new code", "Improve integration test coverage", "Add property-based tests"]
