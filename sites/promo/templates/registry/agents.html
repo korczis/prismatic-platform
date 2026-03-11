@@ -42,7 +42,7 @@
 </section>
 
 <!-- Registry Section -->
-<section class="bg-white dark:bg-gray-900 py-12 lg:py-16" x-data="agentFullRegistry()">
+<section class="bg-gray-900 py-12 lg:py-16" x-data="agentFullRegistry()">
     <div class="max-w-screen-xl px-4 mx-auto">
         <div class="grid gap-8 lg:grid-cols-4">
             <!-- Main Content -->
@@ -50,36 +50,36 @@
         <!-- Stats -->
         <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
             <div
-                class="p-4 bg-white/[0.03] rounded-xl border border-white/10 dark:border-white/5 text-center">
-                <div class="text-3xl font-black text-gray-300 dark:text-gray-400" x-text="agents.length">0</div>
-                <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Total Agents</div>
+                class="p-4 bg-white/[0.03] rounded-xl border border-white/5 text-center">
+                <div class="text-3xl font-black text-gray-400" x-text="agents.length">0</div>
+                <div class="text-sm text-gray-400 mt-1">Total Agents</div>
             </div>
             <div
-                class="p-4 bg-white/[0.03] rounded-xl border border-white/10 dark:border-white/5 text-center">
-                <div class="text-3xl font-black text-gray-300 dark:text-gray-400" x-text="domainList.length">0</div>
-                <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Domains</div>
+                class="p-4 bg-white/[0.03] rounded-xl border border-white/5 text-center">
+                <div class="text-3xl font-black text-gray-400" x-text="domainList.length">0</div>
+                <div class="text-sm text-gray-400 mt-1">Domains</div>
             </div>
             <div
-                class="p-4 bg-white/[0.03] rounded-xl border border-white/10 dark:border-white/5 text-center">
-                <div class="text-3xl font-black text-gray-300 dark:text-gray-400" x-text="totalCommands">0</div>
-                <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Commands</div>
+                class="p-4 bg-white/[0.03] rounded-xl border border-white/5 text-center">
+                <div class="text-3xl font-black text-gray-400" x-text="totalCommands">0</div>
+                <div class="text-sm text-gray-400 mt-1">Commands</div>
             </div>
             <div
-                class="p-4 bg-indigo-50 dark:bg-indigo-900/20 rounded-xl border border-indigo-200 dark:border-white/5 text-center">
-                <div class="text-3xl font-black text-indigo-600 dark:text-gray-400" x-text="uniqueLevels.length">0
+                class="p-4 bg-indigo-900/20 rounded-xl border border-white/5 text-center">
+                <div class="text-3xl font-black text-gray-400" x-text="uniqueLevels.length">0
                 </div>
-                <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Authority Levels</div>
+                <div class="text-sm text-gray-400 mt-1">Authority Levels</div>
             </div>
             <div
-                class="p-4 bg-white/[0.03] rounded-xl border border-white/10 dark:border-white/5 text-center">
-                <div class="text-3xl font-black text-gray-300 dark:text-gray-400" x-text="filteredAgents.length">0
+                class="p-4 bg-white/[0.03] rounded-xl border border-white/5 text-center">
+                <div class="text-3xl font-black text-gray-400" x-text="filteredAgents.length">0
                 </div>
-                <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Showing</div>
+                <div class="text-sm text-gray-400 mt-1">Showing</div>
             </div>
         </div>
 
         <!-- Controls -->
-        <div class="mb-6 p-4 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+        <div class="mb-6 p-4 bg-gray-800 rounded-xl border border-gray-700">
             <div class="flex flex-col lg:flex-row gap-4">
                 <div class="flex-1">
                     <div class="relative">
@@ -122,9 +122,9 @@
                     </select>
                 </div>
                 <div
-                    class="flex items-center bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg overflow-hidden">
+                    class="flex items-center bg-gray-700 border border-gray-600 rounded-lg overflow-hidden">
                     <button @click="viewMode='cards'"
-                        :class="viewMode==='cards'?'bg-white text-gray-950':'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600'"
+                        :class="viewMode==='cards'?'bg-white text-gray-300 hover:bg-gray-600'"
                         class="px-3 py-2.5 text-sm font-medium transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -132,7 +132,7 @@
                         </svg>
                     </button>
                     <button @click="viewMode='table'"
-                        :class="viewMode==='table'?'bg-white text-gray-950':'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600'"
+                        :class="viewMode==='table'?'bg-white text-gray-300 hover:bg-gray-600'"
                         class="px-3 py-2.5 text-sm font-medium transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -141,10 +141,10 @@
                     </button>
                 </div>
                 <button @click="searchTerm='';selectedDomain='';selectedLevel='';sortField='name';currentPage=1"
-                    class="px-4 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600">Reset</button>
+                    class="px-4 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600">Reset</button>
             </div>
-            <div class="mt-3 text-sm text-gray-500 dark:text-gray-400">
-                Showing <span class="font-semibold text-gray-300 dark:text-gray-400"
+            <div class="mt-3 text-sm text-gray-400">
+                Showing <span class="font-semibold text-gray-400"
                     x-text="paginatedAgents.length"></span> of <span class="font-semibold"
                     x-text="filteredAgents.length"></span> agents
                 <span x-show="searchTerm||selectedDomain||selectedLevel" class="ml-2 text-purple-500">(filtered)</span>
@@ -155,7 +155,7 @@
         <div x-show="viewMode==='cards'" x-transition class="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             <template x-for="a in paginatedAgents" :key="a.name">
                 <div
-                    class="group p-5 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 hover:shadow-xl hover:border-white/20 dark:hover:border-white/20 transition-all duration-300 hover:-translate-y-0.5">
+                    class="group p-5 bg-gray-800 rounded-2xl border border-gray-700 hover:shadow-xl hover:border-white/20 transition-all duration-300 hover:-translate-y-0.5">
                     <div class="flex items-start justify-between mb-3">
                         <div class="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold text-xs flex-shrink-0"
                             :class="domainColor(a.domain)">
@@ -164,20 +164,20 @@
                         <span class="px-2 py-0.5 text-xs font-semibold rounded-full" :class="levelBadge(a.level)"
                             x-text="a.level"></span>
                     </div>
-                    <h3 class="text-sm font-bold text-gray-900 dark:text-white mb-1 group-hover:text-gray-300 transition-colors font-mono truncate"
+                    <h3 class="text-sm font-bold text-white mb-1 group-hover:text-gray-300 transition-colors font-mono truncate"
                         :title="a.name" x-text="a.name"></h3>
-                    <p class="text-xs text-gray-300 dark:text-gray-400 font-medium mb-2" x-text="a.domain"></p>
-                    <p class="text-xs text-gray-500 dark:text-gray-400 line-clamp-2 mb-3" x-text="a.description"></p>
+                    <p class="text-xs text-gray-400 font-medium mb-2" x-text="a.domain"></p>
+                    <p class="text-xs text-gray-400 line-clamp-2 mb-3" x-text="a.description"></p>
                     <div class="flex flex-wrap gap-1">
                         <template x-for="c in a.commands.slice(0,2)" :key="c"><a
                                 :href="'/commands/' + c.replace(/^\//, '') + '/'"
-                                class="px-2 py-0.5 text-xs font-mono bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded hover:text-white hover:bg-gray-600 transition-colors no-underline"
+                                class="px-2 py-0.5 text-xs font-mono bg-gray-700 text-gray-300 rounded hover:text-white hover:bg-gray-600 transition-colors no-underline"
                                 x-text="c"></a></template>
                         <span x-show="a.commands.length>2" class="px-2 py-0.5 text-xs text-gray-400"
                             x-text="'+'+(a.commands.length-2)"></span>
                     </div>
                     <template x-if="a.detailUrl"><a :href="a.detailUrl"
-                            class="mt-3 inline-flex items-center text-xs font-medium text-gray-300 dark:text-gray-400 hover:underline">View
+                            class="mt-3 inline-flex items-center text-xs font-medium text-gray-400 hover:underline">View
                             Domain <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M9 5l7 7-7 7" />
@@ -188,11 +188,11 @@
 
         <!-- Table View -->
         <div x-show="viewMode==='table'" x-transition
-            class="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg">
-            <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-                <thead class="text-xs text-gray-700 uppercase bg-gray-100 dark:bg-gray-800 dark:text-gray-400">
+            class="overflow-x-auto rounded-xl border border-gray-700 shadow-lg">
+            <table class="w-full text-sm text-left text-gray-400">
+                <thead class="text-xs text-gray-700 uppercase bg-gray-800 dark:text-gray-400">
                     <tr>
-                        <th class="px-4 py-3 cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700"
+                        <th class="px-4 py-3 cursor-pointer hover:bg-gray-700"
                             @click="toggleSort('name')">
                             <div class="flex items-center gap-1">Agent <svg class="w-3 h-3"
                                     :class="{'rotate-180':sortField==='name'&&sortDesc}" fill="currentColor"
@@ -202,7 +202,7 @@
                                         clip-rule="evenodd" />
                                 </svg></div>
                         </th>
-                        <th class="px-4 py-3 cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700"
+                        <th class="px-4 py-3 cursor-pointer hover:bg-gray-700"
                             @click="toggleSort('domain')">
                             <div class="flex items-center gap-1">Domain <svg class="w-3 h-3"
                                     :class="{'rotate-180':sortField==='domain'&&sortDesc}" fill="currentColor"
@@ -212,7 +212,7 @@
                                         clip-rule="evenodd" />
                                 </svg></div>
                         </th>
-                        <th class="px-4 py-3 cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700"
+                        <th class="px-4 py-3 cursor-pointer hover:bg-gray-700"
                             @click="toggleSort('level')">
                             <div class="flex items-center gap-1">Level <svg class="w-3 h-3"
                                     :class="{'rotate-180':sortField==='level'&&sortDesc}" fill="currentColor"
@@ -230,13 +230,13 @@
                 <tbody>
                     <template x-for="a in paginatedAgents" :key="a.name">
                         <tr
-                            class="bg-white border-b dark:bg-gray-900 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                            class="bg-white border-b dark:bg-gray-900 dark:border-gray-700 hover:bg-gray-800 transition-colors">
                             <td class="px-4 py-3">
                                 <div class="flex items-center gap-2">
                                     <div class="w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold text-xs flex-shrink-0"
                                         :class="domainColor(a.domain)"><span
                                             x-text="a.name.substring(0,2).toUpperCase()"></span></div><span
-                                        class="font-semibold text-gray-900 dark:text-white font-mono text-xs"
+                                        class="font-semibold text-white font-mono text-xs"
                                         x-text="a.name"></span>
                                 </div>
                             </td>
@@ -252,12 +252,12 @@
                                 <div class="flex flex-wrap gap-1"><template x-for="c in a.commands.slice(0,2)"
                                         :key="c"><a
                                             :href="'/commands/' + c.replace(/^\//, '') + '/'"
-                                            class="px-1.5 py-0.5 text-xs font-mono bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded hover:text-white hover:bg-gray-600 transition-colors no-underline"
+                                            class="px-1.5 py-0.5 text-xs font-mono bg-gray-700 text-gray-300 rounded hover:text-white hover:bg-gray-600 transition-colors no-underline"
                                             x-text="c"></a></template><span x-show="a.commands.length>2"
                                         class="text-xs text-gray-400" x-text="'+'+(a.commands.length-2)"></span></div>
                             </td>
                             <td class="px-4 py-3 text-center"><template x-if="a.detailUrl"><a :href="a.detailUrl"
-                                        class="text-xs font-medium text-gray-300 dark:text-gray-400 hover:underline">View</a></template><template
+                                        class="text-xs font-medium text-gray-400 hover:underline">View</a></template><template
                                     x-if="!a.detailUrl"><span class="text-gray-400 text-xs">--</span></template></td>
                         </tr>
                     </template>
@@ -267,12 +267,12 @@
 
         <!-- Empty State -->
         <div x-show="filteredAgents.length===0" class="text-center py-16">
-            <svg class="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" fill="none" stroke="currentColor"
+            <svg class="w-16 h-16 mx-auto text-gray-600 mb-4" fill="none" stroke="currentColor"
                 viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
-            <p class="text-gray-500 dark:text-gray-400 text-lg">No agents match your search criteria.</p>
+            <p class="text-gray-400 text-lg">No agents match your search criteria.</p>
             <button @click="searchTerm='';selectedDomain='';selectedLevel='';currentPage=1"
                 class="mt-4 px-6 py-2 text-sm font-medium text-gray-300 bg-white/10 rounded-lg hover:bg-purple-200 bg-white/10 dark:text-gray-400">Clear
                 Filters</button>
@@ -280,19 +280,19 @@
 
         <!-- Pagination -->
         <div x-show="totalPages>1" class="flex flex-col md:flex-row items-center justify-between mt-8 gap-4">
-            <div class="text-sm text-gray-500 dark:text-gray-400">Page <span class="font-semibold"
+            <div class="text-sm text-gray-400">Page <span class="font-semibold"
                     x-text="currentPage"></span> of <span class="font-semibold" x-text="totalPages"></span></div>
             <div class="flex items-center gap-2">
                 <button @click="currentPage=Math.max(1,currentPage-1)" :disabled="currentPage===1"
                     :class="{'opacity-50 cursor-not-allowed':currentPage===1}"
-                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">Previous</button>
+                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">Previous</button>
                 <template x-for="p in visiblePages" :key="p"><button @click="currentPage=p"
                         :class="currentPage===p?'bg-purple-600 text-white border-white':'bg-white text-gray-700 border-gray-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600'"
-                        class="px-4 py-2 text-sm font-medium border rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
+                        class="px-4 py-2 text-sm font-medium border rounded-lg hover:bg-gray-700"
                         x-text="p"></button></template>
                 <button @click="currentPage=Math.min(totalPages,currentPage+1)" :disabled="currentPage===totalPages"
                     :class="{'opacity-50 cursor-not-allowed':currentPage===totalPages}"
-                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">Next</button>
+                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">Next</button>
             </div>
         </div>
             </div>
@@ -340,8 +340,8 @@
         </div>
 
         <!-- Charts -->
-        <div class="mt-12 p-8 bg-gray-50 dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700">
-            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 text-center">Agent Distribution</h2>
+        <div class="mt-12 p-8 bg-gray-800 rounded-2xl border border-gray-700">
+            <h2 class="text-2xl font-bold text-white mb-6 text-center">Agent Distribution</h2>
             <div class="grid gap-8 lg:grid-cols-2">
                 <div><canvas id="agentDomainPie" height="300"></canvas></div>
                 <div><canvas id="agentLevelBar" height="300"></canvas></div>
@@ -350,7 +350,7 @@
 
         <!-- Navigation -->
         <div
-            class="mt-12 pt-8 border-t border-gray-200 dark:border-gray-700 flex flex-col md:flex-row items-center justify-between gap-4">
+            class="mt-12 pt-8 border-t border-gray-700 flex flex-col md:flex-row items-center justify-between gap-4">
             <a href="{{ config.base_url }}/registry/"
                 class="inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-white text-gray-950 rounded-xl transition-all shadow-lg hover:shadow-xl">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
