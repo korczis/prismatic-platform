@@ -592,14 +592,77 @@ defmodule PrismaticAgents.Runtime.ExecutionEngine do
     end
   end
 
-  defp record_circuit_breaker_failure(circuit_breakers, _agent_type) do
-    # Record failure and potentially open circuit breaker
-    circuit_breakers  # Placeholder implementation
+  defp record_circuit_breaker_failure(circuit_breakers, agent_type) do
+    # NMND DOCTRINE: Functional circuit breaker failure recording
+    case Map.get(circuit_breakers, agent_type) do
+      nil ->
+        # Initialize circuit breaker for this agent type
+        Map.put(circuit_breakers, agent_type, %{
+          status: :closed,
+          failure_count: 1,
+          last_failure: DateTime.utc_now(),
+          opened_at: nil,
+          threshold: 5
+        })
+
+      breaker ->
+        new_failure_count = breaker.failure_count + 1
+        threshold = Map.get(breaker, :threshold, 5)
+
+        updated_breaker =
+          if new_failure_count >= threshold do
+            # Open the circuit breaker
+            Logger.warning("[ExecutionEngine] Circuit breaker OPENED for #{agent_type} after #{new_failure_count} failures")
+
+            %{
+              breaker
+              | status: :open,
+                failure_count: new_failure_count,
+                last_failure: DateTime.utc_now(),
+                opened_at: DateTime.utc_now()
+            }
+          else
+            %{
+              breaker
+              | failure_count: new_failure_count,
+                last_failure: DateTime.utc_now()
+            }
+          end
+
+        Map.put(circuit_breakers, agent_type, updated_breaker)
+    end
   end
 
-  defp cancel_task_execution(_execution_info, _state) do
-    # Implementation for cancelling task execution
-    :ok  # Placeholder
+  defp cancel_task_execution(execution_info, _state) do
+    # NMND DOCTRINE: Functional task execution cancellation without constructing
+    # fake %Task{} structs. Task.shutdown/2 requires the exact %Task{} returned
+    # by Task.async/1. When we only have a pid or a monitor ref, we use the
+    # appropriate lower-level primitives instead.
+    try do
+      task_struct = Map.get(execution_info, :task)
+      task_pid = Map.get(execution_info, :task_pid)
+
+      cond do
+        # Preferred path: a real %Task{} struct was stored at dispatch time
+        is_struct(task_struct, Task) ->
+          Task.shutdown(task_struct, :brutal_kill)
+          Logger.info("[ExecutionEngine] Cancelled task for agent #{execution_info.agent_id}")
+          :ok
+
+        is_pid(task_pid) and Process.alive?(task_pid) ->
+          Process.exit(task_pid, :kill)
+          Logger.info("[ExecutionEngine] Force-killed task for agent #{execution_info.agent_id}")
+          :ok
+
+        true ->
+          # Task already completed or no process to cancel
+          :ok
+      end
+    rescue
+      error ->
+        Logger.warning("[ExecutionEngine] Error cancelling task: #{inspect(error)}")
+        :ok  # Best effort cancellation
+    end
   end
 
   defp queue_depth(task_queue) do
@@ -620,8 +683,25 @@ defmodule PrismaticAgents.Runtime.ExecutionEngine do
   end
 
   defp get_uptime_seconds do
-    # Calculate uptime since process start
-    0  # Placeholder implementation
+    # NMND DOCTRINE: Calculate actual uptime from process info
+    case Process.info(self(), :start_time) do
+      {:start_time, start_time} ->
+        # start_time is in native time units
+        now = :erlang.monotonic_time(:second)
+        max(0, now - div(start_time, 1_000_000))
+
+      nil ->
+        # Fallback: use process dictionary or system uptime
+        case Process.get(:started_at) do
+          nil ->
+            # Process started_at not tracked, use system uptime
+            {uptime_ms, _} = :erlang.statistics(:wall_clock)
+            div(uptime_ms, 1000)
+
+          started_at ->
+            DateTime.diff(DateTime.utc_now(), started_at, :second)
+        end
+    end
   end
 
   defp update_execution_metrics(metrics, result, execution_time) do
@@ -726,9 +806,52 @@ defmodule PrismaticAgents.Runtime.ExecutionEngine do
     %{state | active_executions: Enum.into(active_executions, %{})}
   end
 
-  defp update_circuit_breakers(circuit_breakers, _performance_metrics) do
-    # Update circuit breaker states based on performance
-    circuit_breakers  # Placeholder implementation
+  defp update_circuit_breakers(circuit_breakers, performance_metrics) do
+    # NMND DOCTRINE: Functional circuit breaker state management
+    now = DateTime.utc_now()
+    recovery_window_seconds = 60  # Time before attempting half-open
+
+    Enum.map(circuit_breakers, fn {agent_type, breaker} ->
+      updated_breaker =
+        case breaker.status do
+          :open ->
+            # Check if enough time has passed to attempt recovery
+            opened_at = breaker.opened_at || now
+            seconds_since_open = DateTime.diff(now, opened_at, :second)
+
+            if seconds_since_open >= recovery_window_seconds do
+              Logger.info("[ExecutionEngine] Circuit breaker for #{agent_type} moving to half-open after #{seconds_since_open}s")
+              %{breaker | status: :half_open}
+            else
+              breaker
+            end
+
+          :half_open ->
+            # Check recent performance to decide if we can close
+            error_rate = Map.get(performance_metrics, :error_rate, 0.0)
+
+            if error_rate < 0.1 do
+              Logger.info("[ExecutionEngine] Circuit breaker for #{agent_type} CLOSED - error rate recovered to #{error_rate}")
+              %{breaker | status: :closed, failure_count: 0, opened_at: nil}
+            else
+              Logger.warning("[ExecutionEngine] Circuit breaker for #{agent_type} re-OPENED - error rate still #{error_rate}")
+              %{breaker | status: :open, opened_at: now}
+            end
+
+          :closed ->
+            # Reset failure count if performance is good
+            error_rate = Map.get(performance_metrics, :error_rate, 0.0)
+
+            if error_rate < 0.05 and breaker.failure_count > 0 do
+              %{breaker | failure_count: max(0, breaker.failure_count - 1)}
+            else
+              breaker
+            end
+        end
+
+      {agent_type, updated_breaker}
+    end)
+    |> Enum.into(%{})
   end
 
   defp schedule_performance_check do

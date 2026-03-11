@@ -100,4 +100,72 @@ describe "GenServer lifecycle" do
   end
 end
 
+describe "cancel_task_execution - Task struct regression" do
+  test "cancel_execution with no active execution returns :not_found" do
+    {:ok, pid} = ExecutionEngine.start_link([])
+    result = ExecutionEngine.cancel_execution("nonexistent-id")
+    assert result == {:error, :not_found}
+    GenServer.stop(pid)
+  end
+
+  test "cancel_execution does not raise ArgumentError from fabricated Task struct" do
+    # Regression: previously the cancellation path constructed %Task{} manually,
+    # which raises ArgumentError in Elixir 1.19 due to missing required struct keys.
+    # This test ensures cancellation never raises regardless of execution_info content.
+    {:ok, pid} = ExecutionEngine.start_link([])
+
+    # Directly inject a stale execution with only partial task info (task_ref + task_pid)
+    # to simulate the state that triggered the bug.
+    fake_execution = %{
+      id: "regression-test-id",
+      task: %{type: "test", requirements: ["osint"]},
+      opts: [],
+      from: nil,
+      started_at: System.monotonic_time(:millisecond) - 1,
+      task_ref: make_ref(),
+      task_pid: nil,
+      agent_id: "fake-agent"
+    }
+
+    :sys.replace_state(pid, fn state ->
+      %{state | active_executions: Map.put(state.active_executions, "regression-test-id", fake_execution)}
+    end)
+
+    # Must not raise ArgumentError
+    result = ExecutionEngine.cancel_execution("regression-test-id")
+    assert result == :ok
+
+    GenServer.stop(pid)
+  end
+
+  test "cancel_execution with live task pid terminates the process" do
+    {:ok, pid} = ExecutionEngine.start_link([])
+
+    task_pid = spawn(fn -> Process.sleep(10_000) end)
+    assert Process.alive?(task_pid)
+
+    fake_execution = %{
+      id: "pid-kill-test",
+      task: %{type: "test", requirements: []},
+      opts: [],
+      from: nil,
+      started_at: System.monotonic_time(:millisecond),
+      task_pid: task_pid,
+      agent_id: "fake-agent"
+    }
+
+    :sys.replace_state(pid, fn state ->
+      %{state | active_executions: Map.put(state.active_executions, "pid-kill-test", fake_execution)}
+    end)
+
+    :ok = ExecutionEngine.cancel_execution("pid-kill-test")
+
+    # Allow process exit to propagate
+    Process.sleep(20)
+    refute Process.alive?(task_pid)
+
+    GenServer.stop(pid)
+  end
+end
+
 end
