@@ -46,13 +46,14 @@ defmodule PrismaticAiEvolution.Core.LanguageModel do
   ## Usage Examples
 
       # Code analysis request
-      {:ok, analysis} = LanguageModel.analyze_code("""
+      source_code = \"\"\"
         defmodule MyModule do
           def process(data) do
             # Complex logic here
           end
         end
-      """, task: :code_analysis)
+      \"\"\"
+      {:ok, analysis} = LanguageModel.analyze_code(source_code, task: :code_analysis)
 
       # Code generation request
       {:ok, code} = LanguageModel.generate_code(
