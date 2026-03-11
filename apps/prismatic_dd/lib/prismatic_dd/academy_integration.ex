@@ -36,8 +36,8 @@ defmodule PrismaticDd.AcademyIntegration do
       {:ok, metrics} = AcademyIntegration.get_effectiveness_metrics(user_id)
   """
 
-  alias PrismaticDd.{Case, Investigation, SourceRegistry, TargetResolver, Session}
-  alias PrismaticAcademy.{TopicRegistry, ProgressTracker}
+  # Note: PrismaticAcademy modules are optional runtime dependencies.
+  # Direct calls use fully-qualified names with Code.ensure_loaded?/1 guards.
 
   require Logger
 
@@ -146,7 +146,7 @@ defmodule PrismaticDd.AcademyIntegration do
       true
   """
   @spec analyze_skill_gaps(String.t(), String.t(), keyword()) :: {:ok, skill_gap_analysis()} | {:error, atom()}
-  def analyze_skill_gaps(case_id, user_id, opts \\ []) do
+  def analyze_skill_gaps(case_id, user_id, _opts \\ []) do
     with {:ok, case_data} <- PrismaticDd.get_case(case_id),
          {:ok, user_academy_progress} <- get_user_academy_progress(user_id),
          {:ok, investigation_challenges} <- identify_investigation_challenges(case_data) do
@@ -395,17 +395,8 @@ defmodule PrismaticDd.AcademyIntegration do
     }
   }
 
-  # Maps Academy skill categories to DD investigation capabilities
-  @skill_to_capability_mapping %{
-    source_correlation: [:osint_effectiveness, :evidence_quality],
-    identity_verification: [:entity_accuracy, :false_positive_reduction],
-    social_network_analysis: [:relationship_discovery, :influence_assessment],
-    regulatory_analysis: [:compliance_accuracy, :risk_assessment],
-    financial_investigation: [:transaction_analysis, :asset_discovery],
-    technical_analysis: [:infrastructure_understanding, :vulnerability_assessment],
-    threat_modeling: [:risk_prediction, :attack_vector_identification],
-    behavioral_analysis: [:pattern_recognition, :anomaly_detection]
-  }
+  # Skill-to-capability mapping reserved for future use.
+  # See @investigation_topic_mapping above for current active mappings.
 
   # ============================================================================
   # Private Helper Functions
@@ -436,28 +427,33 @@ defmodule PrismaticDd.AcademyIntegration do
   defp generate_base_recommendations(case_analysis) do
     investigation_mapping = Map.get(@investigation_topic_mapping, case_analysis.investigation_type)
 
-    if investigation_mapping do
+    if investigation_mapping && Code.ensure_loaded?(PrismaticAcademy.TopicRegistry) do
       investigation_mapping.specific_topics
       |> Enum.map(fn topic_slug ->
-        {:ok, topic_config} = PrismaticAcademy.TopicRegistry.get_topic(topic_slug)
+        case apply(PrismaticAcademy.TopicRegistry, :get_topic, [topic_slug]) do
+          {:ok, topic_config} ->
+            %{
+              topic_slug: topic_slug,
+              title: topic_config.title,
+              relevance_score: calculate_topic_relevance(topic_config, case_analysis),
+              skill_category: determine_primary_skill_category(topic_config, case_analysis),
+              difficulty: topic_config.difficulty,
+              estimated_duration: topic_config.estimated_duration,
+              justification: generate_recommendation_justification(topic_config, case_analysis)
+            }
 
-        %{
-          topic_slug: topic_slug,
-          title: topic_config.title,
-          relevance_score: calculate_topic_relevance(topic_config, case_analysis),
-          skill_category: determine_primary_skill_category(topic_config, case_analysis),
-          difficulty: topic_config.difficulty,
-          estimated_duration: topic_config.estimated_duration,
-          justification: generate_recommendation_justification(topic_config, case_analysis)
-        }
+          _ ->
+            nil
+        end
       end)
+      |> Enum.reject(&is_nil/1)
       |> Enum.sort_by(& &1.relevance_score, :desc)
     else
       []
     end
   end
 
-  defp personalize_recommendations(recommendations, user_id, case_analysis) do
+  defp personalize_recommendations(recommendations, user_id, _case_analysis) do
     with {:ok, user_progress} <- get_user_academy_progress(user_id) do
       Enum.map(recommendations, fn rec ->
         user_context = get_user_context_for_topic(user_progress, rec.topic_slug)
@@ -521,7 +517,7 @@ defmodule PrismaticDd.AcademyIntegration do
     |> Enum.filter(fn gap -> not Enum.empty?(gap.gap_areas) end)
   end
 
-  defp generate_gap_filling_recommendations(gaps, case_data) do
+  defp generate_gap_filling_recommendations(gaps, _case_data) do
     gaps
     |> Enum.flat_map(fn gap ->
       gap.gap_areas
@@ -545,9 +541,13 @@ defmodule PrismaticDd.AcademyIntegration do
         all_topics
         |> Enum.uniq()
         |> Enum.map(fn topic_slug ->
-          case PrismaticAcademy.TopicRegistry.get_topic(topic_slug) do
-            {:ok, topic_config} -> topic_config
-            _ -> nil
+          if Code.ensure_loaded?(PrismaticAcademy.TopicRegistry) do
+            case apply(PrismaticAcademy.TopicRegistry, :get_topic, [topic_slug]) do
+              {:ok, topic_config} -> topic_config
+              _ -> nil
+            end
+          else
+            nil
           end
         end)
         |> Enum.reject(&is_nil/1)
@@ -559,11 +559,19 @@ defmodule PrismaticDd.AcademyIntegration do
   end
 
   defp get_topics_by_categories(categories) do
-    {:ok, all_topics} = PrismaticAcademy.TopicRegistry.list_topics()
+    if Code.ensure_loaded?(PrismaticAcademy.TopicRegistry) do
+      case apply(PrismaticAcademy.TopicRegistry, :list_topics, []) do
+        {:ok, all_topics} ->
+          all_topics
+          |> Enum.filter(fn topic -> topic.category in categories end)
+          |> Enum.map(& &1.slug)
 
-    all_topics
-    |> Enum.filter(fn topic -> topic.category in categories end)
-    |> Enum.map(& &1.slug)
+        _ ->
+          []
+      end
+    else
+      []
+    end
   end
 
   defp build_difficulty_progression(topics, target_difficulty) do
@@ -580,9 +588,13 @@ defmodule PrismaticDd.AcademyIntegration do
 
   # Additional helper functions for metrics and analysis
   defp get_user_academy_progress(user_id) do
-    case PrismaticAcademy.get_user_progress(user_id) do
-      {:ok, progress} -> {:ok, progress}
-      {:error, _} -> {:ok, []}
+    if Code.ensure_loaded?(PrismaticAcademy) do
+      case apply(PrismaticAcademy, :get_user_progress, [user_id]) do
+        {:ok, progress} -> {:ok, progress}
+        {:error, _} -> {:ok, []}
+      end
+    else
+      {:ok, []}
     end
   end
 
