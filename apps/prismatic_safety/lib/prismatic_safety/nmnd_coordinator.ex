@@ -1387,6 +1387,9 @@ defmodule Prismatic.Safety.NMNDCoordinator do
         true ->
           %{status: :no_health_check_available}
       end
+    catch
+      :exit, reason ->
+        %{status: :unhealthy, error: "Process not available: #{inspect(reason)}"}
     rescue
       error ->
         %{status: :unhealthy, error: inspect(error)}
