@@ -12,13 +12,39 @@
 
 ## Philosophical Foundation
 
-> *"Reality has memory. And no sense of humor."*
-
-Systems don't care about intentions. They respond only to **execution**. The world doesn't wait - either you hold structure, or it will decompose you.
-
-- **Empathy belongs to people**
-- **Systems want truth**
-- **Truth has no mercy**
+<div class="p-6 bg-gray-800 border border-gray-700 rounded-lg mb-6">
+    <div class="flex items-center mb-4">
+        <span class="bg-purple-600 text-white text-xs font-medium me-2 px-2.5 py-0.5 rounded">PHILOSOPHICAL FOUNDATION</span>
+        <h3 class="text-lg font-semibold text-white">Reality Has Memory</h3>
+    </div>
+    <blockquote class="italic text-gray-300 mb-4 border-l-4 border-purple-600 pl-4">
+        "Reality has memory. And no sense of humor."
+    </blockquote>
+    <p class="text-gray-300 mb-4">
+        Systems don't care about intentions. They respond only to <strong class="text-white">execution</strong>.
+        The world doesn't wait - either you hold structure, or it will decompose you.
+    </p>
+    <ul class="space-y-2 text-gray-300">
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-purple-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong class="text-white">Empathy belongs to people</strong></span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-purple-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong class="text-white">Systems want truth</strong></span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-purple-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong class="text-white">Truth has no mercy</strong></span>
+        </li>
+    </ul>
+</div>
 
 ---
 
