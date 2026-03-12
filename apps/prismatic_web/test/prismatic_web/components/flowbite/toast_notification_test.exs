@@ -17,7 +17,7 @@ defmodule PrismaticWeb.Components.Flowbite.ToastNotificationRenderTest do
 
   use PrismaticWeb.ConnCase, async: true
 
-  import Phoenix.Component, only: [sigil_H: 2, assign: 2]
+  import Phoenix.Component, only: [sigil_H: 2]
   import Phoenix.LiveViewTest
 
   alias PrismaticWeb.Components.Flowbite.ToastNotification
