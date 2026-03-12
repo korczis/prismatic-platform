@@ -205,7 +205,7 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
       </div>
       
     <!-- Entries Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <%= for entry <- @filtered_entries do %>
           <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4">
             <div class="flex items-start justify-between mb-3">

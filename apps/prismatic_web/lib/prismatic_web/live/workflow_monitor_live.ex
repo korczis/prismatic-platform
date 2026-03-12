@@ -395,7 +395,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
                 </div>
                 
     <!-- Session Info Grid -->
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <span class="text-sm text-gray-400">Status</span>
                     <div class="mt-1">

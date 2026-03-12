@@ -363,7 +363,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
 
   defp render_overview_tab(assigns) do
     ~H"""
-    <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
       <!-- KPI Cards -->
       <.kpi_card
         title="System Health"

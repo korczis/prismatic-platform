@@ -1543,7 +1543,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
   defp visitor_intelligence_result(assigns) do
     ~H"""
     <%= if Map.get(@result, :stats) do %>
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div class="text-center">
           <div class="text-xs text-gray-400 mb-1">Sessions</div>
           <div class="text-lg font-bold text-cyan-400">

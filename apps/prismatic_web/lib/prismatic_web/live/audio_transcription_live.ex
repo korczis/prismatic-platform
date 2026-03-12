@@ -497,7 +497,7 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
           <%!-- Right Panel: Transcriptions --%>
           <div class="lg:col-span-3">
             <%!-- Stats Bar --%>
-            <div class="grid grid-cols-4 gap-4 mb-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-4">
               <.audio_stat_card label="Segments" value={length(@transcriptions)} />
               <.audio_stat_card label="Words" value={@total_words} />
               <.audio_stat_card

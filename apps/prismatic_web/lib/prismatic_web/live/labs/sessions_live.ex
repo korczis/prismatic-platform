@@ -428,7 +428,7 @@ defmodule PrismaticWeb.Labs.SessionsLive do
       </div>
       
     <!-- Resource Usage -->
-      <div class="grid grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div class="bg-white/[0.03] rounded-lg p-3 border border-white/5">
           <p class="text-xs text-gray-400">CPU</p>
           <p class="text-sm font-semibold text-white">{@session.cpu_usage}%</p>
@@ -503,7 +503,7 @@ defmodule PrismaticWeb.Labs.SessionsLive do
                 <div class="h-6 bg-white/10 rounded-full w-16"></div>
               </div>
               <div class="h-2.5 bg-white/10 rounded-full mb-4"></div>
-              <div class="grid grid-cols-3 gap-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <%= for _j <- 1..3 do %>
                   <div class="bg-white/[0.03] rounded-lg p-3 border border-white/5">
                     <div class="h-3 bg-white/10 rounded w-12 mb-2"></div>

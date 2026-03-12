@@ -445,7 +445,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
         <div
           id="health-heatmap"
           phx-hook="SystemHealthHeatmap"
-          class="grid grid-cols-8 gap-2 mb-6"
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8 gap-2 mb-6"
         >
           <%= for {service, status} <- @system_health do %>
             <div
@@ -469,7 +469,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
         </div>
         
     <!-- Health Summary Stats -->
-        <div class="grid grid-cols-3 gap-4 pt-4 border-t border-white/5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-4 border-t border-white/5">
           <div class="text-center">
             <div class="text-2xl font-bold text-green-600">
               {@system_health |> Enum.count(fn {_, s} -> s.health == :healthy end)}
@@ -535,7 +535,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   # Dashboard Component: KPI Widgets Row
   defp kpi_widgets_row(assigns) do
     ~H"""
-    <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
       <%= for kpi <- @kpi_metrics do %>
         <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-6">
           <div class="flex items-center justify-between">
@@ -718,7 +718,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
             <h4 class="text-sm font-medium text-gray-300 mb-3">
               Active Operations by Category
             </h4>
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <%= for {category, count} <- @active_operations do %>
                 <div class="text-center p-3 bg-white/[0.03] rounded-lg">
                   <div class="text-lg font-bold text-white">{count}</div>
@@ -795,7 +795,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
     <!-- Quota Usage -->
         <div>
           <h4 class="text-sm font-medium text-gray-300 mb-3">Quota Usage</h4>
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <%= for {quota_type, usage} <- @cost_data.quota_usage do %>
               <div class="p-3 bg-white/[0.03] rounded-lg">
                 <div class="flex items-center justify-between mb-2">

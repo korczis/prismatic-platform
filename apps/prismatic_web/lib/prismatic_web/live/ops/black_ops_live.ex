@@ -203,7 +203,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
                 <h3 class="text-sm font-semibold text-white mb-3">
                   Operation Statistics
                 </h3>
-                <div class="grid grid-cols-2 gap-3 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div class="bg-blue-50 bg-blue-500/20 p-2 rounded">
                     <div class="text-blue-400 font-medium">Total Operations</div>
                     <div class="text-lg font-bold text-blue-900 text-blue-300">

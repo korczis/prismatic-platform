@@ -1242,7 +1242,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
     <div class="space-y-4">
       <h3 class="text-lg font-semibold text-white mb-4">Relations Graph</h3>
 
-      <div class="grid grid-cols-2 gap-4 mb-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
         <div class="bg-indigo-500/10 border border-indigo-500/20 rounded-lg p-4">
           <div class="text-sm text-indigo-400 mb-1">Total Nodes</div>
           <div class="text-2xl font-bold text-white">{@graph_stats.node_count}</div>
@@ -1277,7 +1277,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
       <h3 class="text-lg font-semibold text-white mb-4">Real-time Metrics</h3>
       
     <!-- Metrics Grid -->
-      <div class="grid grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <DashboardCards.metric_card
           title="Operations/sec"
           value={:erlang.float_to_binary(@metrics.ops_per_second, decimals: 1)}

@@ -688,7 +688,7 @@ defmodule PrismaticWeb.BlackboardLive do
       </div>
       
     <!-- Memory Distribution Cards -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <.memory_temperature_card
           title="Hot Memory"
           value={Map.get(@memory_status, :memory_distribution, %{}) |> Map.get(:hot, 0)}

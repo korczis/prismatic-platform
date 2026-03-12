@@ -399,7 +399,7 @@ defmodule PrismaticWeb.BifurcationDashboardLive do
         <%= if @selected_detection do %>
           <div class="bg-gray-800 rounded-lg p-6 mb-8">
             <h2 class="text-lg font-semibold mb-4">Detection Details</h2>
-            <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               <div>
                 <p class="text-sm text-gray-400">Bifurcation Type</p>
                 <p class={"text-xl font-bold mt-1 #{bifurcation_type_class(@selected_detection.type)}"}>

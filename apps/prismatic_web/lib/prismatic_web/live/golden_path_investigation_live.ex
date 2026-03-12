@@ -678,7 +678,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
               </div>
               
     <!-- Agent Progress Grid -->
-              <div class="grid grid-cols-5 gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
                 <%= for i <- 1..@total_agents do %>
                   <div class={"flex flex-col items-center p-3 rounded-lg transition-all duration-300 " <>
                     cond do

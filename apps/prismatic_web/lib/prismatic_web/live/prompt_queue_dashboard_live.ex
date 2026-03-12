@@ -220,7 +220,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
         </div>
         
     <!-- Queue Status Cards -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 lg:grid-cols-5 gap-6 mb-8">
+        <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-6 mb-8">
           {render_status_card(assigns, "Queued", @queue_stats["queued"] || 0, "bg-blue-500")}
           {render_status_card(assigns, "Running", @queue_stats["running"] || 0, "bg-yellow-500")}
           {render_status_card(assigns, "Succeeded", @queue_stats["succeeded"] || 0, "bg-green-500")}

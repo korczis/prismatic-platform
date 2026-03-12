@@ -406,7 +406,7 @@ defmodule PrismaticWeb.AgentDetailLive do
 
   defp performance_tab(assigns) do
     ~H"""
-    <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
       <%= for metric <- @metrics do %>
         <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-center">

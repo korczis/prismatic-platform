@@ -412,7 +412,7 @@ defmodule PrismaticWeb.Core.EvolutionControlLive do
                       
     <!-- Checkpoint Details -->
                       <div class="mt-2 pt-2 border-t border-gray-700">
-                        <div class="grid grid-cols-3 gap-4 text-xs">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
                           <div>
                             <span class="text-gray-400">Status:</span>
                             <span class="text-white ml-1">{checkpoint.status}</span>
@@ -560,7 +560,7 @@ defmodule PrismaticWeb.Core.EvolutionControlLive do
                     <span class="text-xs text-gray-400">{migration.duration}</span>
                   </div>
 
-                  <div class="grid grid-cols-2 gap-4">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <div class="text-xs text-gray-400">Changes</div>
                       <div class="space-y-1">
@@ -615,7 +615,7 @@ defmodule PrismaticWeb.Core.EvolutionControlLive do
             <h2 class="text-lg font-semibold text-yellow-400 mb-3">📜 Evolution History</h2>
             
     <!-- History Stats -->
-            <div class="grid grid-cols-3 gap-4 mb-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
               <div class="text-center">
                 <div class="text-2xl font-bold text-green-400">{@evolution_history.success_rate}%</div>
                 <div class="text-xs text-gray-400">Success Rate</div>

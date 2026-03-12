@@ -690,7 +690,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         
     <!-- Analysis Type Cards -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           <.analysis_card
             type="email"
             title="🎭 Persona Analysis"
@@ -1109,7 +1109,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     <!-- Analysis Options with Flowbite Cards -->
               <div class="space-y-4">
                 <h3 class="text-lg font-medium text-white">Analysis Options</h3>
-                <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   <!-- Deep Scan Option -->
                   <label class="relative flex items-start p-4 border border-white/5 rounded-lg cursor-pointer hover:bg-white/[0.03] border-white/5 hover:bg-white/5 group">
                     <div class="flex items-center h-5">
@@ -2016,7 +2016,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
       </div>
       
     <!-- Real-time Results Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <.intelligence_card
           title="🌐 Social Media"
           count="7"
@@ -3183,7 +3183,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
       </div>
       
     <!-- Real-time Results Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <.domain_intelligence_card
           title="🌐 DNS Health"
           status={if @progress >= 15, do: "healthy", else: "checking"}

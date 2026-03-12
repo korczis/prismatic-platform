@@ -421,7 +421,7 @@ defmodule PrismaticWeb.AiAssistantLive do
                 Full Dashboard →
               </a>
             </div>
-            <div class="grid grid-cols-5 gap-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2">
               <div class="bg-gradient-to-br from-green-50 to-green-100 from-green-900 to-green-800 rounded-md p-2">
                 <div class="text-[10px] text-green-300 font-medium">
                   Overall Health

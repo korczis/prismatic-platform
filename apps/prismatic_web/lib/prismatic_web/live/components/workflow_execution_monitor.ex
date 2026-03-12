@@ -82,7 +82,7 @@ defmodule PrismaticWeb.Live.Components.WorkflowExecutionMonitor do
         </div>
 
         <%!-- Stats Row --%>
-        <div class="grid grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           <div>
             <p class="text-xs text-gray-500">Status</p>
             <p class={"text-sm font-semibold #{workflow_status_text_color(@workflow_status.status)}"}>

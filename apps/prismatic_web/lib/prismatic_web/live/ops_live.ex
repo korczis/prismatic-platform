@@ -92,7 +92,7 @@ defmodule PrismaticWeb.OpsLive do
             <p class="mt-4 text-gray-400">Loading metrics...</p>
           </div>
 
-          <div :if={!@loading} class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:grid-cols-4">
+          <div :if={!@loading} class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             <StatsCard.stats_card
               title="Test Coverage"
               value={@metrics["coverage"]["current"]}

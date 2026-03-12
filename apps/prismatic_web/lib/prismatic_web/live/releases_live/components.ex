@@ -432,7 +432,7 @@ defmodule PrismaticWeb.ReleasesLive.Components do
             <label class="block text-sm font-medium text-gray-300 mb-2">
               Release Version
             </label>
-            <div class="grid grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               <%= if @version_analysis && @version_analysis.suggested_version do %>
                 <div class="col-span-3">
                   <div class="flex items-center p-3 bg-blue-600 rounded-lg">

@@ -543,7 +543,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                   <span class="inline-block w-2 h-2 rounded-full bg-green-500"></span>
                   <h2 class="text-sm font-semibold text-white">Investigation Complete</h2>
                 </div>
-                <div class="grid grid-cols-3 gap-4 mt-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-3">
                   <div>
                     <div class="text-2xl font-bold text-white">{length(@findings)}</div>
                     <div class="text-xs text-gray-500">Total Findings</div>

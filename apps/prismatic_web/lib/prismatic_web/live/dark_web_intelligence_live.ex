@@ -930,7 +930,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
     ~H"""
     <div class="space-y-6">
       <!-- Threat Overview Cards -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <.metric_card
           title="Active Threats"
           value={Map.get(@threat_overview, :active_threats, 0)}
@@ -1165,7 +1165,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
           </h3>
         </div>
         <div class="p-6">
-          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <%= for campaign <- @threat_actors.campaign_analysis do %>
               <div class="p-4 border border-white/5 rounded-lg">
                 <div class="flex items-center justify-between mb-2">

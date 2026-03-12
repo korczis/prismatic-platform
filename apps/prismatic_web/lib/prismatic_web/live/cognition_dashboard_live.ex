@@ -546,7 +546,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Cognitive System Status -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <.cognitive_stat_card
           title="Active Entities"
           value={@total_entities}
@@ -619,7 +619,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Quick Actions
         </h3>
-        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <button
             phx-click="create_snapshot"
             phx-value-entities="all"
@@ -706,7 +706,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
       </div>
       
     <!-- Traits Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for trait <- @available_traits do %>
           <div class="bg-white/[0.03] shadow rounded-lg p-6 border border-white/5">
             <div class="flex items-start justify-between">
@@ -875,7 +875,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
       </div>
       
     <!-- Modalities Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for modality <- @available_modalities do %>
           <div class="bg-white/[0.03] shadow rounded-lg p-6 border border-white/5">
             <div class="flex items-start justify-between">

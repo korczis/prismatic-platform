@@ -467,7 +467,7 @@ defmodule PrismaticWeb.Cer.EnhancedCerUX do
           <!-- Company Information -->
           <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
             <h4 class="font-semibold text-blue-900 mb-2">Company Information</h4>
-            <div class="grid grid-cols-2 gap-4 text-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div>
                 <span class="font-medium text-gray-300">Company Name:</span>
                 <span class="ml-2 text-white">{@vetting.company_name || "N/A"}</span>

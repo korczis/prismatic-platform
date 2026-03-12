@@ -441,7 +441,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
             </div>
 
             <%= if @visitor_data do %>
-              <div class="grid grid-cols-2 gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="bg-gray-950/50 rounded-lg p-4 border border-white/5">
                   <div class="text-xs text-gray-400 uppercase tracking-wider mb-1">Status</div>
                   <div class="flex items-center gap-2">
@@ -534,7 +534,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
                   </div>
                   
     <!-- Component Count -->
-                  <div class="grid grid-cols-2 gap-3">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div class="bg-gray-950/50 rounded-lg p-3 border border-white/5 text-center">
                       <div class="text-2xl font-bold text-purple-400">
                         {map_size(fp.components || %{})}
@@ -710,7 +710,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
                           ({map_size(category_components)} items)
                         </span>
                       </h3>
-                      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
                         <%= for {key, value} <- category_components do %>
                           <div class="bg-gray-950/50 rounded-lg p-4 border border-white/5 hover:shadow-sm transition-shadow group">
                             <div class="flex items-center justify-between mb-2">
@@ -751,7 +751,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
                         ({map_size(uncategorized)} items)
                       </span>
                     </h3>
-                    <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
                       <%= for {key, value} <- uncategorized do %>
                         <div class="bg-gray-950/50 rounded-lg p-4 border border-white/5 hover:shadow-sm transition-shadow">
                           <label class="text-xs text-gray-400 uppercase tracking-wider font-medium block mb-2">

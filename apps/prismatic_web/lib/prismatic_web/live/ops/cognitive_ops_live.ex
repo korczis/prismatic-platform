@@ -236,7 +236,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                 <h3 class="text-sm font-semibold text-white mb-3">
                   Operation Statistics
                 </h3>
-                <div class="grid grid-cols-2 gap-3 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div class="bg-blue-50 bg-blue-500/20 p-2 rounded">
                     <div class="text-blue-400 font-medium">Total Operations</div>
                     <div class="text-lg font-bold text-blue-900 text-blue-300">
@@ -476,7 +476,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                     <h4 class="font-medium text-white mb-4 flex items-center">
                       <.icon name="hero-chart-bar" class="h-5 w-5 mr-2 text-blue-600" /> Resource Utilization
                     </h4>
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <div class="text-xs text-gray-400 mb-1">
                           GPU Utilization

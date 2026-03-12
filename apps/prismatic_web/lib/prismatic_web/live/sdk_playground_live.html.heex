@@ -263,7 +263,7 @@
             <div class="bg-gray-900 rounded-lg border border-gray-700 p-6">
               <h3 class="text-lg font-semibold text-white mb-4">Select Language</h3>
 
-              <div class="grid grid-cols-2 gap-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <%= for {lang, label} <- [
                   {"typescript", "TypeScript"},
                   {"python", "Python"},
@@ -469,7 +469,7 @@
               </button>
             </div>
 
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div class="text-center">
                 <div class="text-2xl font-bold text-white">{@performance_metrics.total_requests}</div>
                 <div class="text-sm text-gray-400">Total Requests</div>
@@ -619,7 +619,7 @@
               
 <!-- Connection Stats -->
               <%= if @websocket_status.status == :connected do %>
-                <div class="grid grid-cols-3 gap-4 pt-4 border-t border-gray-700">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-4 border-t border-gray-700">
                   <div class="text-center">
                     <div class="text-sm font-semibold text-white">{@websocket_status.message_count}</div>
                     <div class="text-xs text-gray-400">Messages</div>
@@ -720,7 +720,7 @@
                 </button>
               </div>
 
-              <div class="grid grid-cols-3 gap-6">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 <div class="text-center">
                   <div class="text-2xl font-bold text-red-400">{length(@error_history)}</div>
                   <div class="text-sm text-gray-400">Total Errors</div>

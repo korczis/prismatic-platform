@@ -198,7 +198,7 @@ defmodule PrismaticWeb.OperationsLive do
           <h3 class="text-lg font-semibold text-white mb-4">
             Real-time Performance Metrics
           </h3>
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <.perf_metric label="Response Time" value="145ms" change="-5ms" trend="good" />
             <.perf_metric label="Throughput" value="1,247 req/s" change="+12%" trend="good" />
             <.perf_metric label="Error Rate" value="0.12%" change="-0.03%" trend="good" />

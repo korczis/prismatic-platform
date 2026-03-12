@@ -1971,7 +1971,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         </button>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Total Score Card -->
         <div
           class="bg-gray-950 rounded-lg p-4 border border-white/5 hover:border-blue-500/20
@@ -2638,7 +2638,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             
     <!-- Platform Category Breakdown -->
             <%= if map_size(@digital_footprint_aggregate.platform_categories) > 0 do %>
-              <div class="grid grid-cols-2 gap-2 mb-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
                 <%= for {category, count} <- Enum.sort_by(@digital_footprint_aggregate.platform_categories, fn {_, c} -> c end, :desc) do %>
                   <div class="flex items-center gap-2 p-1.5 rounded bg-white/[0.03]">
                     <div class={["w-1.5 h-1.5 rounded-full flex-shrink-0", platform_category_dot_class(category)]}></div>
@@ -2834,7 +2834,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               <% end %>
               
     <!-- Key Metrics Grid -->
-              <div class="grid grid-cols-2 gap-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <%= if @case_data.metadata["findings_count"] do %>
                   <div class="p-3 bg-white/[0.02] rounded-lg border border-white/5 hover:border-blue-500/20 transition-colors group">
                     <div class="text-xl font-bold text-white group-hover:text-blue-400 transition-colors">
@@ -3724,7 +3724,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 <% "platforms" -> %>
                   <div class="space-y-6">
                     <h3 class="text-lg font-medium text-white">Platform Coverage Details</h3>
-                    <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                       <%= for {category, count} <- @digital_footprint_aggregate.platform_categories || [] do %>
                         <div class="bg-gray-950 rounded-lg p-4">
                           <div class="flex items-center gap-2 mb-2">

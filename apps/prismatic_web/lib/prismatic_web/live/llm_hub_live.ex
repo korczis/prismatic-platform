@@ -1516,7 +1516,7 @@ defmodule PrismaticWeb.LlmHubLive do
                 <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
                   Conversation Stats
                 </h3>
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div class="bg-gray-950 rounded-lg p-3">
                     <dt class="text-xs font-medium text-gray-400">
                       Messages

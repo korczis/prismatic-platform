@@ -1390,7 +1390,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
     <div
       id="agents-grid"
       phx-update="stream"
-      class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4"
+      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
     >
       <div
         :for={{id, agent} <- @agents_stream}

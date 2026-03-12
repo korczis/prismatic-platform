@@ -277,7 +277,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
     ~H"""
     <div class="space-y-6">
       <!-- System Status Cards -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <.status_card
           title="Documentation"
           value={@documentation_status.completion_percentage}
@@ -314,7 +314,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
     <!-- Quick Actions -->
       <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Quick Actions</h3>
-        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <.action_button
             label="Run All Tests"
             description="Execute complete test suite"

@@ -531,7 +531,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
   # Component: Editor Detail
   defp editor_detail(assigns) do
     ~H"""
-    <div class="grid grid-cols-2 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div>
         <h3 class="text-sm font-medium text-gray-400 mb-2">Configuration</h3>
         <dl class="space-y-1">

@@ -589,7 +589,7 @@ defmodule PrismaticWeb.CatchLive do
                 role="region"
                 aria-label="Statistiky simulace"
               >
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <p class="text-sm text-gray-400">Dnů sledování</p>
                     <p class="text-2xl font-bold text-white">
@@ -835,7 +835,7 @@ defmodule PrismaticWeb.CatchLive do
                   LLM Provider
                 </label>
                 <%= if @loading_providers do %>
-                  <div class="grid grid-cols-2 gap-3">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <%= for _ <- 1..4 do %>
                       <div class="p-3 rounded-lg border-2 border-white/5 bg-white/[0.03] animate-pulse">
                         <div class="h-4 bg-white/10 rounded mb-2"></div>
@@ -852,7 +852,7 @@ defmodule PrismaticWeb.CatchLive do
                       </div>
                     </div>
                   <% else %>
-                    <div class="grid grid-cols-2 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <%= for {provider_key, provider_info} <- @available_providers do %>
                         <button
                           phx-click="change_provider"

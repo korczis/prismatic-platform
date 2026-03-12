@@ -545,7 +545,7 @@ defmodule PrismaticWeb.DD.BulkLive do
       <% end %>
       
     <!-- Group Cards Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
         <%= for group <- @group_data do %>
           <% is_seeding = group.key in @active_seedings %>
           <% progress = Map.get(@seeding_progress, group.key, %{}) %>

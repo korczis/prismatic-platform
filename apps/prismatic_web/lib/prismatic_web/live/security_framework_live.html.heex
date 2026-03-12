@@ -40,7 +40,7 @@
       </div>
       
 <!-- Real-time Metrics -->
-      <div class="grid lg:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
         <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
           <div class="flex items-center justify-between mb-2">
             <h3 class="text-sm font-medium text-gray-400">Threat Level</h3>
@@ -74,7 +74,7 @@
 <!-- Threat Level Breakdown -->
       <div class="bg-gray-800 rounded-lg p-6 border border-gray-700 mb-8">
         <h3 class="text-lg font-semibold text-white mb-4">Current Threats</h3>
-        <div class="grid grid-cols-5 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
           <%= for threat <- @threat_levels do %>
             <div class="text-center">
               <div class={"text-2xl font-bold text-#{threat.color}-400 mb-1"}>{threat.count}</div>
@@ -128,7 +128,7 @@
               </div>
 
               <h4 class="text-lg font-semibold text-white mb-4">Key Features</h4>
-              <div class="grid grid-cols-2 gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <%= for feature <- selected.features do %>
                   <div class="flex items-center text-sm text-gray-300">
                     <.icon name="hero-check-circle" class={"w-4 h-4 text-#{selected.color}-500 mr-2 flex-shrink-0"} />
@@ -194,7 +194,7 @@
               <%= if selected.id == "ip-protection" do %>
                 <div class="mt-6 pt-6 border-t border-gray-700">
                   <h5 class="text-sm font-medium text-gray-300 mb-3">Geographic Blocks</h5>
-                  <div class="grid grid-cols-3 gap-2 text-xs">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
                     <div class="bg-gray-900 rounded p-2 text-center">
                       <div class="text-red-400 font-medium">CN</div>
                       <div class="text-gray-500">China</div>
@@ -225,7 +225,7 @@
         <p class="text-lg text-gray-400">Regulatory compliance monitoring and reporting</p>
       </div>
 
-      <div class="grid lg:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for framework <- @compliance_frameworks do %>
           <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
             <div class="flex items-center justify-between mb-4">

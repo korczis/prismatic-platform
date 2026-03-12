@@ -320,7 +320,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
           </h3>
 
           <%= if @session do %>
-            <dl class="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2 lg:grid-cols-4">
+            <dl class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
               <!-- Status -->
               <div>
                 <dt class="text-sm font-medium text-gray-400">Status</dt>
@@ -382,7 +382,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
       </div>
       
     <!-- Progress Summary Cards -->
-      <div class="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:grid-cols-3">
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <!-- Jobs Summary -->
         <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
           <div class="p-5">
@@ -697,7 +697,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
             Download session data in various formats for analysis and reporting.
           </p>
 
-          <div class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2 lg:grid-cols-3">
+          <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <!-- JSON Export -->
             <div class="relative rounded-lg border border-white/10 bg-white px-6 py-5 shadow-sm flex items-center space-x-3 hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-blue-500">
               <button

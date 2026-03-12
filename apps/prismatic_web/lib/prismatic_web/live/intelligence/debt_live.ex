@@ -319,7 +319,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
     <!-- Main Content -->
       <div class="px-6 py-6">
         <!-- Top Row: Key Metrics (always visible) -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
           <.metric_card
             label="Debt Score"
             value={@summary.debt_score}
@@ -762,7 +762,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
             </div>
             <h2 class="text-xl font-semibold text-white">Debt Impact Assessment</h2>
           </div>
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="p-4 bg-white/[0.02] rounded-lg border border-white/5">
               <div class="text-xs text-gray-400 mb-1">Business Impact</div>
               <div class="text-2xl font-bold text-amber-400">Low</div>
@@ -794,7 +794,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
             </div>
             <h2 class="text-xl font-semibold text-white">Elimination Velocity</h2>
           </div>
-          <div class="grid grid-cols-2 gap-4 mb-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
             <div class="p-4 bg-cyan-500/5 rounded-lg border border-cyan-500/10">
               <div class="text-xs text-gray-400 mb-1">Weekly Rate</div>
               <div class="text-2xl font-bold text-cyan-400">{@velocity_data.weekly_rate}</div>
@@ -838,7 +838,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           </div>
           <h2 class="text-xl font-semibold text-white">Debt Heatmap by Application</h2>
         </div>
-        <div class="grid grid-cols-2 lg:grid-cols-3 lg:grid-cols-4 lg:grid-cols-6 gap-2">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2">
           <%= for cell <- @heatmap_data do %>
             <div
               class={"p-3 rounded-lg text-center #{heatmap_cell_class(cell.intensity)}"}
@@ -1215,7 +1215,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           </div>
           <h2 class="text-xl font-semibold text-white">CASCADE Elimination Patterns</h2>
         </div>
-        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <%= for pattern <- @qdp_achievement.cascade_patterns do %>
             <div class="p-4 bg-white/[0.02] rounded-lg border border-emerald-500/10">
               <div class="flex items-center justify-between mb-2">
@@ -1266,7 +1266,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
       </div>
       
     <!-- Velocity Achievement Stats -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-5 text-center">
           <div class="text-3xl font-bold text-emerald-400">{@qdp_achievement.eliminated}</div>
           <div class="text-sm text-gray-400 mt-1">Total QDP Eliminated</div>

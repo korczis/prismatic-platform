@@ -680,7 +680,7 @@ defmodule PrismaticWeb.DashboardLive do
                   <h3 class="text-sm font-semibold text-white">System Overview</h3>
                   <.icon name="hero-chart-bar-square" class="w-4 h-4 text-gray-400" />
                 </div>
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div class="text-center p-2 bg-indigo-500/10 rounded">
                     <div class="text-lg font-bold text-indigo-400">{length(@adapters)}</div>
                     <div class="text-xs text-gray-400">Adapters</div>
@@ -792,7 +792,7 @@ defmodule PrismaticWeb.DashboardLive do
             </div>
           </div>
           <!-- System Overview Cards -->
-          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <!-- Active Adapters Card -->
             <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
               <div class="flex items-center">
@@ -1202,7 +1202,7 @@ defmodule PrismaticWeb.DashboardLive do
                 </div>
                 
     <!-- BI Summary Stats -->
-                <div class="grid grid-cols-3 gap-4 mt-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
                   <div class="text-center">
                     <div class="text-2xl font-bold text-white">{Map.get(@metrics, :ops_per_sec, 0)}</div>
                     <div class="text-xs text-gray-500 uppercase tracking-wide">Current</div>
@@ -1331,7 +1331,7 @@ defmodule PrismaticWeb.DashboardLive do
     <!-- BI Summary Stats -->
                 <% current_latency = extract_latency_ms(Map.get(@metrics, :avg_latency)) %>
                 <% trend_direction = get_latency_trend(Map.get(@metrics, :latency_trend)) %>
-                <div class="grid grid-cols-3 gap-4 mt-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
                   <div class="text-center">
                     <div class="text-2xl font-bold text-white">{current_latency}ms</div>
                     <div class="text-xs text-gray-500 uppercase tracking-wide">Current Avg</div>

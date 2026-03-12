@@ -451,7 +451,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Key Metrics -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <.metric_card
           title="Active Visitors"
           value={@summary.active_sessions}

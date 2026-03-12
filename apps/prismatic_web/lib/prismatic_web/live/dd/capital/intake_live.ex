@@ -165,7 +165,7 @@ defmodule PrismaticWeb.DD.Capital.IntakeLive do
 
           <div class="mb-6">
             <label class="block text-sm font-medium text-gray-700 mb-3">Transaction Type</label>
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <%= for tt <- Intake.transaction_types() do %>
                 <button
                   phx-click="select_transaction_type"
@@ -182,7 +182,7 @@ defmodule PrismaticWeb.DD.Capital.IntakeLive do
 
           <div class="mb-6">
             <label class="block text-sm font-medium text-gray-700 mb-3">Capital Size Range</label>
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <%= for cs <- Intake.capital_size_ranges() do %>
                 <button
                   phx-click="select_capital_size"
@@ -280,7 +280,7 @@ defmodule PrismaticWeb.DD.Capital.IntakeLive do
               <.field_error changeset={@changeset} field={:risk_hypothesis} />
             </div>
 
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Urgency</label>
                 <select
@@ -354,7 +354,7 @@ defmodule PrismaticWeb.DD.Capital.IntakeLive do
           </p>
 
           <div class="bg-gray-50 border border-gray-200 rounded-lg p-5 mb-6">
-            <div class="grid grid-cols-2 gap-4 text-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div>
                 <span class="font-medium text-gray-500">Transaction Type</span>
                 <p class="text-gray-900">

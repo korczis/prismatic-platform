@@ -190,7 +190,7 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
           <h2 class="text-lg font-semibold text-white mb-4">
             Synthesis Control
           </h2>
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
               phx-click="start_synthesis"
               phx-value-sources="osint,finint"

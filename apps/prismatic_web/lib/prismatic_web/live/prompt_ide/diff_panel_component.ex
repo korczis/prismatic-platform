@@ -159,7 +159,7 @@ defmodule PrismaticWeb.PromptIde.DiffPanelComponent do
                   <div class="diff-viewer bg-gray-950">
                     <%= if @diff_mode == :side_by_side do %>
                       <%!-- Side-by-Side Diff --%>
-                      <div class="grid grid-cols-2 divide-x divide-white/5">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 divide-x divide-white/5">
                         <%!-- Before --%>
                         <div class="before-content">
                           <div class="px-3 py-1 bg-red-50 bg-red-500/20 text-xs font-semibold text-red-300">

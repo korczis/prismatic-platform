@@ -64,7 +64,7 @@ defmodule PrismaticWeb.LegalDocumentsLive do
               </div>
             </div>
             <!-- Document Details -->
-            <div class="grid grid-cols-2 gap-4 mb-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
               <div>
                 <p class="text-sm text-gray-400">Type</p>
                 <p class="font-medium text-white">

@@ -1,4 +1,4 @@
-<div id="osint-tool-detail" phx-hook="OsintKeyboardShortcuts" class="container mx-auto px-4 py-8 max-w-4xl">
+<div id="osint-tool-detail" phx-hook="OsintKeyboardShortcuts" class="p-4 sm:p-6 space-y-6 max-w-4xl mx-auto">
   <!-- Header -->
   <div class="mb-8">
     <nav class="flex mb-4" aria-label="Breadcrumb">
@@ -6,7 +6,7 @@
         <li class="inline-flex items-center">
           <.link
             navigate={~p"/osint/toolbox"}
-            class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white"
+            class="inline-flex items-center text-sm font-medium text-gray-400 hover:text-white"
           >
             <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
               <path d="M3 3a1 1 0 000 2h11a1 1 0 100-2H3zM3 7a1 1 0 000 2h7a1 1 0 100-2H3zM3 11a1 1 0 100 2h4a1 1 0 100-2H3z">
@@ -25,7 +25,7 @@
               >
               </path>
             </svg>
-            <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2 dark:text-gray-400">
+            <span class="ml-1 text-sm font-medium text-gray-400 md:ml-2">
               {@config.name}
             </span>
           </div>
@@ -35,35 +35,35 @@
 
     <div class="flex items-start justify-between">
       <div>
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+        <h1 class="text-3xl font-bold text-white">
           {@config.name}
         </h1>
-        <p class="mt-2 text-lg text-gray-600 dark:text-gray-300">
+        <p class="mt-2 text-lg text-gray-300">
           {@config.description}
         </p>
         
 <!-- Tool metadata badges -->
         <div class="flex flex-wrap gap-2 mt-4">
-          <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">
+          <span class="bg-blue-900 text-blue-300 text-xs font-medium px-2.5 py-0.5 rounded">
             {String.upcase(to_string(@config.category))}
           </span>
 
-          <span class="bg-gray-100 text-gray-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-gray-700 dark:text-gray-300">
+          <span class="bg-gray-700 text-gray-300 text-xs font-medium px-2.5 py-0.5 rounded">
             {String.upcase(to_string(@config.api_style))}
           </span>
 
           <%= if @config.requires_auth do %>
-            <span class="bg-orange-100 text-orange-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-orange-900 dark:text-orange-300">
+            <span class="bg-orange-900 text-orange-300 text-xs font-medium px-2.5 py-0.5 rounded">
               AUTH REQUIRED
             </span>
           <% else %>
-            <span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-green-900 dark:text-green-300">
+            <span class="bg-green-900 text-green-300 text-xs font-medium px-2.5 py-0.5 rounded">
               NO AUTH
             </span>
           <% end %>
 
           <%= for tag <- @config[:tags] || [] do %>
-            <span class="bg-purple-100 text-purple-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-purple-900 dark:text-purple-300">
+            <span class="bg-purple-900 text-purple-300 text-xs font-medium px-2.5 py-0.5 rounded">
               {String.upcase(tag)}
             </span>
           <% end %>
@@ -86,16 +86,16 @@
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
     <!-- Left Column: Execution Form -->
     <div class="space-y-6">
-      <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6">
+      <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
         <div class="flex items-center justify-between mb-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+          <h2 class="text-xl font-semibold text-white">
             Execute {@config.name}
           </h2>
           <div class="flex items-center gap-2">
             <a
               href="/api/swaggerui"
               target="_blank"
-              class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 dark:bg-blue-900/30 dark:text-blue-400 dark:hover:bg-blue-900/50 transition-colors"
+              class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-blue-600 bg-blue-900/30 text-blue-400 rounded-lg hover:bg-blue-900/50 transition-colors"
             >
               <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -110,7 +110,7 @@
             <a
               href="/api/v1/endpoints"
               target="_blank"
-              class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-600 bg-gray-50 rounded-lg hover:bg-gray-100 dark:bg-gray-700 dark:text-gray-400 dark:hover:bg-gray-600 transition-colors"
+              class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-600 bg-gray-700 text-gray-400 rounded-lg hover:bg-gray-600 transition-colors"
             >
               <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -134,7 +134,7 @@
             <button
               type="submit"
               disabled={@execution_state == :running}
-              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800 disabled:opacity-50 disabled:cursor-not-allowed"
+              class="text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-800 font-medium rounded-lg text-sm px-5 py-2.5 text-center disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {if @execution_state == :running, do: "Executing...", else: "Execute"}
             </button>
@@ -142,33 +142,33 @@
             <button
               type="button"
               phx-click="clear_form"
-              class="text-gray-500 bg-white hover:bg-gray-100 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg border border-gray-200 text-sm px-5 py-2.5 text-center dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:border-gray-600 dark:focus:ring-gray-700"
+              class="text-gray-400 bg-gray-800 hover:bg-gray-700 focus:ring-4 focus:outline-none focus:ring-gray-700 font-medium rounded-lg border border-gray-600 text-sm px-5 py-2.5 text-center hover:border-gray-600"
             >
               Clear
             </button>
           </div>
-          <p class="mt-2 text-xs text-gray-400 dark:text-gray-500">
-            <kbd class="px-1.5 py-0.5 bg-gray-100 dark:bg-gray-700 rounded text-xs font-mono">Ctrl</kbd>+<kbd class="px-1.5 py-0.5 bg-gray-100 dark:bg-gray-700 rounded text-xs font-mono">Enter</kbd> to execute
+          <p class="mt-2 text-xs text-gray-400">
+            <kbd class="px-1.5 py-0.5 bg-gray-700 rounded text-xs font-mono">Ctrl</kbd>+<kbd class="px-1.5 py-0.5 bg-gray-700 rounded text-xs font-mono">Enter</kbd> to execute
           </p>
         </form>
       </div>
       
 <!-- Rate Limit Status -->
       <%= if @rate_limit_status do %>
-        <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">
             Rate Limit Status
           </h3>
 
           <div class="space-y-3">
             <div class="flex justify-between items-center">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Remaining:</span>
-              <span class="font-medium text-gray-900 dark:text-white">
+              <span class="text-sm text-gray-400">Remaining:</span>
+              <span class="font-medium text-white">
                 {@rate_limit_status.remaining}/{@rate_limit_status.limit}
               </span>
             </div>
 
-            <div class="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
+            <div class="w-full bg-gray-700 rounded-full h-2.5">
               <div
                 class="bg-blue-600 h-2.5 rounded-full"
                 style={"width: #{(@rate_limit_status.remaining / @rate_limit_status.limit) * 100}%"}
@@ -176,7 +176,7 @@
               </div>
             </div>
 
-            <div class="flex justify-between items-center text-xs text-gray-500 dark:text-gray-400">
+            <div class="flex justify-between items-center text-xs text-gray-400">
               <span>Usage: {Float.round(@rate_limit_status.current_usage * 100, 1)}%</span>
               <span>Resets: {format_timestamp(@rate_limit_status.reset_at)}</span>
             </div>
@@ -185,27 +185,27 @@
       <% end %>
       
 <!-- API Endpoint Info -->
-      <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">
           API Endpoint
         </h3>
 
         <div class="space-y-3">
           <div>
-            <span class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">
               REST Endpoint
             </span>
-            <code class="block mt-1 text-sm text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-900 p-2 rounded border border-gray-200 dark:border-gray-700 font-mono">
+            <code class="block mt-1 text-sm text-gray-300 bg-gray-900 p-2 rounded border border-gray-700 font-mono">
               POST /api/v1/osint/execute_tool
             </code>
           </div>
 
           <div>
-            <span class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Tool Slug</span>
+            <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Tool Slug</span>
             <div class="flex items-center gap-2 mt-1">
               <code
                 id="tool-slug"
-                class="flex-1 text-sm text-blue-600 dark:text-blue-400 bg-gray-50 dark:bg-gray-900 p-2 rounded border border-gray-200 dark:border-gray-700 font-mono"
+                class="flex-1 text-sm text-blue-400 bg-gray-900 p-2 rounded border border-gray-700 font-mono"
               >
                 {@slug}
               </code>
@@ -213,7 +213,7 @@
                 id="copy-slug"
                 phx-hook="CopyToClipboard"
                 data-copy-target="tool-slug"
-                class="px-2 py-1 text-xs text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400 cursor-pointer transition-colors"
+                class="px-2 py-1 text-xs text-gray-500 hover:text-blue-400 text-gray-400 cursor-pointer transition-colors"
                 title="Copy slug"
               >
                 Copy
@@ -223,14 +223,14 @@
 
           <div>
             <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+              <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">
                 cURL Example
               </span>
               <button
                 id="copy-curl"
                 phx-hook="CopyToClipboard"
                 data-copy-target="curl-example"
-                class="px-2 py-1 text-xs text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400 cursor-pointer transition-colors"
+                class="px-2 py-1 text-xs text-gray-500 hover:text-blue-400 text-gray-400 cursor-pointer transition-colors"
                 title="Copy cURL command"
               >
                 Copy
@@ -238,7 +238,7 @@
             </div>
             <pre
               id="curl-example"
-              class="mt-1 text-xs text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-900 p-3 rounded border border-gray-200 dark:border-gray-700 font-mono overflow-x-auto whitespace-pre-wrap"
+              class="mt-1 text-xs text-gray-400 bg-gray-900 p-3 rounded border border-gray-700 font-mono overflow-x-auto whitespace-pre-wrap"
             >{@curl_example}</pre>
           </div>
 
@@ -246,14 +246,14 @@
             <a
               href="/api/swaggerui"
               target="_blank"
-              class="flex-1 text-center px-3 py-2 text-sm font-medium text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 dark:bg-blue-900/30 dark:text-blue-400 dark:hover:bg-blue-900/50 transition-colors"
+              class="flex-1 text-center px-3 py-2 text-sm font-medium text-blue-400 bg-blue-900/30 rounded-lg hover:bg-blue-900/50 transition-colors"
             >
               Open SwaggerUI
             </a>
             <a
               href="/api/v1/endpoints"
               target="_blank"
-              class="flex-1 text-center px-3 py-2 text-sm font-medium text-gray-600 bg-gray-50 rounded-lg hover:bg-gray-100 dark:bg-gray-700 dark:text-gray-400 dark:hover:bg-gray-600 transition-colors"
+              class="flex-1 text-center px-3 py-2 text-sm font-medium text-gray-400 bg-gray-700 rounded-lg hover:bg-gray-600 transition-colors"
             >
               All Endpoints
             </a>
@@ -268,13 +268,13 @@
       {render_results(assigns)}
       
 <!-- Execution History -->
-      <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6">
+      <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+          <h3 class="text-lg font-semibold text-white">
             Execution History
           </h3>
           <%= if length(@run_history) > 0 do %>
-            <span class="text-sm text-gray-500 dark:text-gray-400">
+            <span class="text-sm text-gray-400">
               {length(@run_history)} runs
             </span>
           <% end %>
@@ -283,9 +283,9 @@
         <%= if length(@run_history) > 0 do %>
           <div class="space-y-3 max-h-96 overflow-y-auto">
             <%= for run <- @run_history do %>
-              <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-3">
+              <div class="border border-gray-600 rounded-lg p-3">
                 <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs text-gray-500 dark:text-gray-400 font-mono">
+                  <span class="text-xs text-gray-400 font-mono">
                     {run.id}
                   </span>
                   <% {status_class, status_text} = execution_state_badge(String.to_atom(to_string(run.status))) %>
@@ -294,11 +294,11 @@
                   </span>
                 </div>
 
-                <div class="text-sm text-gray-700 dark:text-gray-300 mb-1">
+                <div class="text-sm text-gray-300 mb-1">
                   Query: "{run.query}"
                 </div>
 
-                <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+                <div class="flex items-center justify-between text-xs text-gray-400">
                   <span>{format_timestamp(run.started_at)}</span>
                   <span>{format_duration(run.started_at, run.completed_at)}</span>
                 </div>
@@ -308,7 +308,7 @@
 
           <button
             phx-click="load_more_history"
-            class="mt-4 w-full text-blue-600 hover:text-blue-800 text-sm font-medium dark:text-blue-400 dark:hover:text-blue-300"
+            class="mt-4 w-full text-blue-400 hover:text-blue-300 text-sm font-medium"
           >
             Load More History
           </button>
@@ -323,7 +323,7 @@
               >
               </path>
             </svg>
-            <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+            <p class="mt-2 text-sm text-gray-400">
               No execution history yet. Run the tool to see results here.
             </p>
           </div>

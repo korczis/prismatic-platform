@@ -169,7 +169,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
       </div>
       
     <!-- Health Status Cards -->
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:grid-cols-4">
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         <!-- Overall Health -->
         <div class="p-6 bg-white/[0.03] border border-white/5 rounded-lg shadow-sm bg-white/[0.03] border-white/5">
           <div class="flex items-center justify-between mb-4">

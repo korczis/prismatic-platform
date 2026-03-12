@@ -22,7 +22,7 @@
       </div>
 
       <%!-- Progress Statistics --%>
-      <div class="grid grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div class="text-center">
           <div class="text-2xl font-bold text-purple-400">
             {:erlang.float_to_binary(@transcendence_progress.completion_percentage, decimals: 1)}%
@@ -42,7 +42,7 @@
     <div class="bg-black/40 backdrop-blur rounded-lg border border-purple-500/30 p-6">
       <h3 class="text-xl font-semibold text-white mb-6">System Health</h3>
 
-      <div class="grid grid-cols-3 gap-4 mb-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
         <%= for {metric, value, label} <- [
             {"cpu", @system_health.cpu_usage, "CPU"},
             {"memory", @system_health.memory_usage, "Memory"},

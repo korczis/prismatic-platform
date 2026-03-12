@@ -1699,7 +1699,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </div>
           </div>
 
-          <div class="flex-1 grid grid-cols-3 gap-4">
+          <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div class="text-center">
               <p class="text-2xl font-bold text-green-400 tabular-nums">{count_by_status(@checks, :passed)}</p>
               <p class="text-xs text-gray-500 mt-1">Passed</p>

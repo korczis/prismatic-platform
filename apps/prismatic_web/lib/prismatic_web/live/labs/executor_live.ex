@@ -416,7 +416,7 @@ defmodule PrismaticWeb.Labs.ExecutorLive do
                   </div>
 
                   <%!-- Metadata --%>
-                  <div class="grid grid-cols-2 gap-4 text-sm">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                     <%= if Map.get(@selected_item, :name) do %>
                       <div>
                         <span class="text-gray-500">Name:</span>

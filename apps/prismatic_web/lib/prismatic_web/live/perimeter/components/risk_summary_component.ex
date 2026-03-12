@@ -31,7 +31,7 @@ defmodule PrismaticWeb.Perimeter.Components.RiskSummaryComponent do
       <h3 class="text-lg font-semibold text-white mb-6">Risk Analysis</h3>
       
     <!-- Risk Level Overview -->
-      <div class="grid grid-cols-2 gap-4 mb-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
         <div class="bg-gray-700/50 rounded-lg p-4">
           <p class="text-gray-400 text-sm mb-1">Average Risk Score</p>
           <p class={"text-2xl font-bold #{risk_color(@metrics.risk_metrics.average_score)}"}>

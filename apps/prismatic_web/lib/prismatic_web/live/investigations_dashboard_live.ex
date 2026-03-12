@@ -802,7 +802,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
                       {inv_format_badge(investigation.status, "status")}
                       {inv_format_badge(investigation.priority, "priority")}
                     </div>
-                    <div class="grid grid-cols-2 gap-4 mt-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
                       <div>
                         <span class="text-sm font-medium text-gray-600">Target Type:</span>
                         {inv_format_badge(investigation.target_type, "target_type")}
@@ -865,7 +865,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
             <p class="text-sm mt-2">Try adjusting your filters or create a new investigation</p>
           </div>
         <% [_ | _] -> %>
-          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             <%= for investigation <- @filtered_investigations do %>
               <div class="bg-white/[0.03] border border-white/5 rounded-lg p-6 hover:shadow-xl transition-shadow">
                 <div class="mb-4">

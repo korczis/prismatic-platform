@@ -221,7 +221,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Server Status Cards -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <.mcp_stat_card
           title="Server Status"
           value={@server_status.status |> to_string() |> String.upcase()}
@@ -263,7 +263,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Server Capabilities
         </h3>
-        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <%= for {capability, enabled} <- @server_capabilities do %>
             <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
               <span class="text-sm font-medium text-white">
@@ -460,7 +460,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
       </div>
       
     <!-- Tools Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for tool <- @available_tools do %>
           <div class="bg-white/[0.03] shadow rounded-lg p-6 border border-white/5">
             <div class="flex items-start justify-between">

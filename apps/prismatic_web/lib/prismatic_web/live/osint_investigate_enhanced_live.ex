@@ -336,7 +336,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
             <h2 class="text-lg font-semibold text-white mb-4">
               Select Investigation Type
             </h2>
-            <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <%= for type <- @investigation_types do %>
                 <button
                   phx-click="select_investigation_type"
@@ -372,7 +372,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
             <h2 class="text-lg font-semibold text-white mb-4">
               Operation Profile
             </h2>
-            <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <%= for profile <- @operation_profiles do %>
                 <button
                   phx-click="select_operation_profile"
@@ -515,7 +515,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
           <h4 class="text-sm font-semibold text-gray-300 mb-3">
             Source Collection Status
           </h4>
-          <div class="grid grid-cols-2 lg:grid-cols-3 lg:grid-cols-4 gap-3">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
             <%= for {source, status} <- @source_results do %>
               <div class="flex items-center space-x-2 text-sm">
                 <%= if status.completed do %>

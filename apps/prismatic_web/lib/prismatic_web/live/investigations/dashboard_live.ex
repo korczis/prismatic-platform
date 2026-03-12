@@ -169,7 +169,7 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
     <!-- Target Information -->
       <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
         <h2 class="text-lg font-semibold mb-4">Target Information</h2>
-        <dl class="grid grid-cols-2 gap-4">
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <%= for {key, value} <- @investigation.target_data do %>
             <div>
               <dt class="text-sm text-gray-500">{humanize_key(key)}</dt>

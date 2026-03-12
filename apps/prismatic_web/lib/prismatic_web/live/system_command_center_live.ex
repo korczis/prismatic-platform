@@ -146,7 +146,7 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
           <h2 class="text-lg font-semibold text-white mb-4">
             Quick System Commands
           </h2>
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
               phx-click="execute_command"
               phx-value-command="system_status"

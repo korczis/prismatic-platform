@@ -95,7 +95,7 @@
   <div class="bg-black/40 backdrop-blur rounded-lg border border-purple-500/30 p-6">
     <h3 class="text-xl font-semibold text-white mb-6">Performance Metrics</h3>
 
-    <div class="grid grid-cols-2 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <%= for {metric, value, unit, color} <- [
           {"Evolution Speed", "2.3", "cycles/hr", "blue"},
           {"Code Quality", "98.7", "%", "green"},

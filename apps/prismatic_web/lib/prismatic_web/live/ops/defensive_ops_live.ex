@@ -1216,7 +1216,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
         </p>
       </div>
 
-      <div class="grid grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div class="bg-white/[0.03] p-3 rounded-lg">
           <div class="text-xs text-gray-400">Threats</div>
           <div class="text-lg font-bold text-white">
@@ -1302,7 +1302,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
         </div>
       </div>
 
-      <div class="grid grid-cols-5 gap-2">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2">
         <div class="bg-red-50 bg-red-500/20 p-2 rounded text-center">
           <div class="text-xs text-red-400">Critical</div>
           <div class="text-lg font-bold text-red-300">
@@ -1391,7 +1391,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
         <h6 class="text-sm font-medium text-blue-900 text-blue-300 mb-2">
           Impact Summary
         </h6>
-        <div class="grid grid-cols-2 gap-2 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
           <div class="text-blue-300">
             Systems: <span class="font-semibold">{@result.impact.systems_affected}</span>
           </div>
@@ -1463,7 +1463,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
         <h6 class="text-sm font-medium text-gray-300 mb-3">
           Security Score Improvement
         </h6>
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="bg-red-50 bg-red-500/20 p-3 rounded-lg">
             <div class="text-xs text-red-400 mb-1">Before</div>
             <div class="text-2xl font-bold text-red-300">
@@ -1539,7 +1539,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
         </p>
       </div>
 
-      <div class="grid grid-cols-5 gap-2">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2">
         <div class="bg-red-50 bg-red-500/20 p-2 rounded text-center">
           <div class="text-xs text-red-400">Critical</div>
           <div class="text-lg font-bold text-red-300">

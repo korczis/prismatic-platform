@@ -81,7 +81,7 @@
     <%= case @active_tab do %>
       <% "overview" -> %>
         <!-- Overview Tab Content -->
-        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:grid-cols-4">
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           <!-- Key Metrics Cards -->
           <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 p-6">
             <dt class="text-sm font-medium text-gray-500 truncate">Total Consolidations</dt>
@@ -368,7 +368,7 @@
                         </li>
                       <% end %>
                     </ul>
-                    <div class="mt-4 grid grid-cols-2 gap-4 text-sm">
+                    <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                       <div>
                         <p class="text-gray-500">Team Size</p>
                         <p class="font-medium text-white">{plan.team_size} members</p>
@@ -698,7 +698,7 @@
             <% "view_consolidation" -> %>
               <%= if @selected_consolidation do %>
                 <div class="space-y-4">
-                  <div class="grid grid-cols-2 gap-4">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label class="block text-sm font-medium text-gray-300">
                         Consolidation Name

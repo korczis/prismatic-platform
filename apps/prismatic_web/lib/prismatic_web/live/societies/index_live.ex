@@ -507,7 +507,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
             <% end %>
           </div>
         <% else %>
-          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             <%= for society <- @filtered_societies do %>
               <.society_card society={society} />
             <% end %>
@@ -635,7 +635,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
         <% end %>
         
     <!-- Metrics -->
-        <div class="grid grid-cols-3 gap-4 mb-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
           <div class="text-center">
             <div class="text-lg font-semibold text-white">
               {@society.total_tasks}

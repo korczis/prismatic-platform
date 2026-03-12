@@ -1,4 +1,4 @@
-<div class="p-6 bg-gray-950 min-h-screen">
+<div class="p-4 sm:p-6 bg-gray-950 min-h-screen space-y-6">
   <!-- Header Section -->
   <div class="mb-8">
     <div class="flex items-center justify-between">
@@ -29,7 +29,7 @@
   
 <!-- Advanced Filters Section -->
   <div class="mb-6">
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4">
+    <div class="bg-white/[0.03] rounded-lg p-4 shadow-lg border border-white/5">
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-lg font-semibold text-white">
           <.icon name="hero-funnel" class="w-5 h-5 inline-block mr-2 text-blue-600" /> Filters
@@ -43,7 +43,7 @@
       </div>
 
       <%= if @filters_expanded do %>
-        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <!-- Date Range Filter -->
           <div>
             <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -191,7 +191,7 @@
   <% else %>
     <!-- Pipeline Health Overview -->
     <div class="mb-8">
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+      <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
         <div class="p-6">
           <h2 class="text-xl font-semibold text-white mb-4">
             <.icon name="hero-heart" class="w-5 h-5 inline-block mr-2 text-red-500" /> Pipeline Health
@@ -232,7 +232,7 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
       <!-- Sources Status -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+      <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
         <div class="p-6">
           <h3 class="text-lg font-semibold text-white mb-4">
             <.icon name="hero-server-stack" class="w-5 h-5 inline-block mr-2 text-blue-500" /> Data Sources
@@ -272,7 +272,7 @@
       </div>
       
 <!-- Queue Status -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+      <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
         <div class="p-6">
           <h3 class="text-lg font-semibold text-white mb-4">
             <.icon name="hero-queue-list" class="w-5 h-5 inline-block mr-2 text-green-500" /> Job Queues
@@ -304,12 +304,12 @@
     
 <!-- Rate Limiting Status -->
     <div class="mt-8">
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+      <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
         <div class="p-6">
           <h3 class="text-lg font-semibold text-white mb-4">
             <.icon name="hero-clock" class="w-5 h-5 inline-block mr-2 text-yellow-500" /> Rate Limiting Status
           </h3>
-          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <%= for {source_name, rate_data} <- @dashboard_data.rate_limiting do %>
               <div class="p-4 bg-white/[0.03] rounded-lg">
                 <div class="flex items-center justify-between mb-2">
@@ -358,7 +358,7 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
         <!-- Entity Timeline Chart -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6 relative">
+        <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg border border-white/5 relative">
           <%= if @chart_loading do %>
             <div class="absolute inset-0 bg-white/80 bg-white/[0.03]/80 flex items-center justify-center rounded-lg z-10">
               <div class="flex flex-col items-center">
@@ -379,7 +379,7 @@
         </div>
         
 <!-- Source Activity Chart -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6 relative">
+        <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg border border-white/5 relative">
           <%= if @chart_loading do %>
             <div class="absolute inset-0 bg-white/80 bg-white/[0.03]/80 flex items-center justify-center rounded-lg z-10">
               <div class="flex flex-col items-center">
@@ -425,7 +425,7 @@
 
     <%= if length(@dashboard_data.recent_activities) > 0 do %>
       <div class="mt-8">
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+        <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
           <div class="p-6">
             <h3 class="text-lg font-semibold text-white mb-4">
               <.icon name="hero-clock" class="w-5 h-5 inline-block mr-2 text-purple-500" /> Recent Activities

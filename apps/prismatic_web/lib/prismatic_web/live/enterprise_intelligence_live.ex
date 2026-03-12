@@ -445,7 +445,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
     <!-- Real-time Financial Analytics Dashboard -->
         <%= if @operation_status == :completed do %>
           <!-- Financial Intelligence Summary Cards -->
-          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <!-- Investment Analysis Card -->
             <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
               <div class="flex items-center">

@@ -245,7 +245,7 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
     <!-- Main Content -->
       <div class="p-6">
         <!-- Key Metrics Row -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <.metric_card
             title="Total Decisions"
             value={@hr_analytics.total_decisions}

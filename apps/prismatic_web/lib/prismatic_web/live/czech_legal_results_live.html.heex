@@ -102,7 +102,7 @@
 <!-- Progress Bar (only when loading) -->
   <%= if @loading do %>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-      <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+      <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg">
         <div class="flex items-center justify-between mb-2">
           <span class="text-sm font-medium text-gray-300">
             Investigation in progress...
@@ -131,9 +131,9 @@
   <%= if !@loading && @results do %>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       <!-- Summary Cards -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <!-- Sources Queried -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg">
           <div class="flex items-center">
             <div class="flex-shrink-0">
               <svg
@@ -160,7 +160,7 @@
         </div>
         
 <!-- Entities Found -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg">
           <div class="flex items-center">
             <div class="flex-shrink-0">
               <svg
@@ -187,7 +187,7 @@
         </div>
         
 <!-- Risk Score -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg">
           <div class="flex items-center">
             <div class="flex-shrink-0">
               <svg
@@ -223,7 +223,7 @@
         </div>
         
 <!-- Data Quality -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg">
           <div class="flex items-center">
             <div class="flex-shrink-0">
               <svg
@@ -260,7 +260,7 @@
       </div>
       
 <!-- Tabs -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm">
+      <div class="bg-white/[0.03] rounded-lg shadow-lg">
         <div class="border-b border-white/5">
           <ul class="flex flex-wrap -mb-px text-sm font-medium text-center text-gray-400">
             <li class="mr-2">
@@ -476,7 +476,7 @@
               <div class="space-y-4">
                 <h3 class="text-lg font-semibold text-white">Entities</h3>
                 <%= if length(@entities) > 0 do %>
-                  <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     <%= for entity <- @entities do %>
                       <div class="border border-white/5 rounded-lg p-4">
                         <h4 class="text-sm font-medium text-white mb-2">

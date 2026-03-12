@@ -235,7 +235,7 @@ defmodule PrismaticWeb.OsintRunProgressLive do
           >
           </div>
         </div>
-        <div class="mt-4 grid grid-cols-3 gap-4 text-sm">
+        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
           <div>
             <p class="text-gray-400">Status</p>
             <p class="mt-1 font-medium text-white capitalize">{@run.status}</p>
@@ -259,7 +259,7 @@ defmodule PrismaticWeb.OsintRunProgressLive do
           <div class="absolute left-0 top-6 w-full h-0.5 bg-white/10"></div>
           
     <!-- Phase Steps -->
-          <div class="relative grid grid-cols-6 gap-2">
+          <div class="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2">
             <%= for phase <- @phases do %>
               <div class="flex flex-col items-center">
                 <div class={"w-12 h-12 rounded-full flex items-center justify-center #{phase_circle_class(phase.status)}"}>

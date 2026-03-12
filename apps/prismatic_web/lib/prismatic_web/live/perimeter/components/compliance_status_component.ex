@@ -69,7 +69,7 @@ defmodule PrismaticWeb.Perimeter.Components.ComplianceStatusComponent do
             </div>
             
     <!-- Metrics -->
-            <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-center">
               <div>
                 <p class="text-lg font-bold text-white">
                   {@compliance.nis2.requirements_met}/{@compliance.nis2.requirements_total}
@@ -123,7 +123,7 @@ defmodule PrismaticWeb.Perimeter.Components.ComplianceStatusComponent do
             </div>
             
     <!-- Metrics -->
-            <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-center">
               <div>
                 <p class="text-lg font-bold text-white">
                   {@compliance.zkb_264_2025.requirements_met}/{@compliance.zkb_264_2025.requirements_total}

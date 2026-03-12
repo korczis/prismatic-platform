@@ -286,7 +286,7 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
     ~H"""
     <div class="space-y-6">
       <%!-- KPI Row --%>
-      <div class="grid grid-cols-2 lg:grid-cols-3 lg:grid-cols-6 gap-4">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
         <.kpi_card
           label="Overall Health"
           value={"#{format_score(@snapshot.overall_score)}%"}
@@ -328,7 +328,7 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
       <%!-- Domain Health Grid --%>
       <div>
         <h2 class="text-sm font-medium text-gray-400 uppercase tracking-wider mb-3">Domain Health</h2>
-        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           <%= for {domain, label} <- @domain_labels do %>
             <% domain_snapshot = Map.get(@snapshot.domains, domain, %{score: 0.0, level: :emergency}) %>
             <div
@@ -490,7 +490,7 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
     ~H"""
     <div class="space-y-4">
       <%!-- Alert summary stats --%>
-      <div class="grid grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         <%= for {severity, label, color} <- [{:emergency, "Emergency", "red"}, {:critical, "Critical", "orange"}, {:warning, "Warning", "yellow"}, {:info, "Info", "blue"}] do %>
           <% count = Enum.count(@snapshot.active_alerts, &(&1.severity == severity)) %>
           <div class={["bg-gray-900 border rounded-xl p-4", "border-#{color}-900/50"]}>
@@ -643,7 +643,7 @@ defmodule PrismaticWeb.Hub.ObservabilityLive do
           <.dna_stat label="Auto Evolutions" value={"#{Map.get(@snapshot.quality_dna, "auto_evolution_count", 0)}"} />
         </div>
 
-        <div class="mt-4 pt-4 border-t border-white/5 grid grid-cols-2 gap-4 text-xs text-gray-500">
+        <div class="mt-4 pt-4 border-t border-white/5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-gray-500">
           <div>
             <span class="text-gray-400">Quality Floor:</span>
             <span class="ml-2 font-mono">{get_in(@snapshot.quality_dna, ["platform_state", "quality_floor"]) || 95}%</span>

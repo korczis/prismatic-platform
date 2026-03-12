@@ -340,7 +340,7 @@ defmodule PrismaticWeb.AnalyticsLive do
         </div>
         
     <!-- Key Metrics Overview -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <%= if @analytics_type == "operations" do %>
             <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
               <div class="flex items-center justify-between">

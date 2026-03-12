@@ -245,7 +245,7 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
         </div>
         
     <!-- Stats Grid -->
-        <div class="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:grid-cols-4 mb-8">
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-8">
           <!-- Data Deletions -->
           <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
             <div class="p-5">

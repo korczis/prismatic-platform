@@ -190,7 +190,7 @@ defmodule PrismaticWeb.Admin.RolloutLive do
     <!-- Current Batch Status -->
       <div class="mb-8 bg-white/[0.03] rounded-lg shadow-sm p-6">
         <h2 class="text-xl font-semibold text-white mb-4">Current Batch</h2>
-        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           <div>
             <div class="text-sm text-gray-400 mb-1">Week</div>
             <div class="text-2xl font-bold text-white">{@current_batch.week}</div>
@@ -232,7 +232,7 @@ defmodule PrismaticWeb.Admin.RolloutLive do
             <div class="bg-blue-600 h-4 rounded-full" style={"width: #{@progress.percentage}%"}></div>
           </div>
         </div>
-        <div class="grid grid-cols-3 gap-4 mt-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
           <div class="text-center">
             <div class="text-2xl font-bold text-green-400">
               {@progress.completed}

@@ -43,24 +43,24 @@
       <%= if not @loading and @statistics != %{} do %>
         <div class="mt-4 sm:mt-0 flex flex-wrap gap-4">
           <div class="text-center">
-            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+            <div class="text-2xl font-bold text-blue-400">
               {Map.get(@statistics, :total_tools, 0)}
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Total Tools</div>
+            <div class="text-sm text-gray-400">Total Tools</div>
           </div>
 
           <div class="text-center">
-            <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+            <div class="text-2xl font-bold text-green-400">
               {Map.get(@statistics.auth_stats || %{}, :free, 0)}
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">No Auth</div>
+            <div class="text-sm text-gray-400">No Auth</div>
           </div>
 
           <div class="text-center">
-            <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">
+            <div class="text-2xl font-bold text-purple-400">
               {map_size(Map.get(@statistics, :category_distribution, %{}))}
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Categories</div>
+            <div class="text-sm text-gray-400">Categories</div>
           </div>
         </div>
       <% end %>
@@ -70,12 +70,12 @@
 <!-- Category Navigation -->
   <%= if not @loading and length(@categories) > 0 do %>
     <div class="mb-8">
-      <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Browse by Category</h2>
-      <div class="grid grid-cols-2 lg:grid-cols-4 lg:grid-cols-7 gap-3">
+      <h2 class="text-xl font-semibold text-white mb-4">Browse by Category</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
         <%= for category <- @categories do %>
           <.link
             navigate={~p"/osint/tools/#{category}"}
-            class="group block p-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:shadow-md hover:border-blue-300 dark:hover:border-blue-600 transition-all duration-200"
+            class="group block p-4 bg-gray-800 border border-gray-700 rounded-lg hover:shadow-md hover:border-blue-600 transition-all duration-200"
           >
             <div class="text-center">
               <div class="text-2xl mb-2">
@@ -98,7 +98,7 @@
                     🔍
                 <% end %>
               </div>
-              <div class="text-sm font-medium text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400">
+              <div class="text-sm font-medium text-white group-hover:text-blue-400">
                 <%= case category do %>
                   <% :czech -> %>
                     Czech Republic
@@ -118,7 +118,7 @@
                     {format_category_name(category)}
                 <% end %>
               </div>
-              <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+              <div class="text-xs text-gray-400 mt-1">
                 {Enum.count(@tools, &(&1.category == category))} tools
               </div>
             </div>
@@ -130,7 +130,7 @@
   
 <!-- Error Display -->
   <%= if @error do %>
-    <div class="mb-8 p-4 text-red-800 border border-red-300 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400 dark:border-red-800">
+    <div class="mb-8 p-4 text-red-400 border border-red-800 rounded-lg bg-gray-800">
       <div class="flex">
         <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
           <path
@@ -179,7 +179,7 @@
           placeholder="Search OSINT tools... (Ctrl+K)"
           phx-keyup="search"
           phx-debounce="300"
-          class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+          class="block w-full pl-10 pr-3 py-2 border border-gray-600 rounded-md leading-5 bg-gray-700 placeholder-gray-400 text-white focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
         />
       </div>
     </div>
@@ -189,7 +189,7 @@
       <select
         name="category"
         phx-change="filter_category"
-        class="block w-full px-3 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+        class="block w-full px-3 py-2 border border-gray-600 rounded-md bg-gray-700 text-white focus:outline-none focus:ring-blue-500 focus:border-blue-500"
       >
         <option value="all" selected={@selected_category == :all}>All Categories</option>
         <%= for category <- @categories do %>
@@ -205,7 +205,7 @@
       <select
         name="auth"
         phx-change="filter_auth"
-        class="block w-full px-3 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+        class="block w-full px-3 py-2 border border-gray-600 rounded-md bg-gray-700 text-white focus:outline-none focus:ring-blue-500 focus:border-blue-500"
       >
         <option value="all" selected={@selected_auth_filter == :all}>All</option>
         <option value="optional" selected={@selected_auth_filter == false}>No Auth</option>
@@ -218,7 +218,7 @@
       <button
         phx-click="refresh_tools"
         disabled={@loading}
-        class="w-full inline-flex justify-center items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-gray-800 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
+        class="w-full inline-flex justify-center items-center px-4 py-2 border border-gray-600 shadow-sm text-sm font-medium rounded-md text-gray-300 bg-gray-800 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <%= if @loading do %>
           <div class="inline-block w-4 h-4 mr-2 border-2 border-blue-600 border-t-transparent rounded-full animate-spin">
@@ -243,22 +243,22 @@
   <%= if @loading do %>
     <div class="text-center py-12">
       <div class="inline-block w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-      <p class="mt-2 text-gray-600 dark:text-gray-400">Loading OSINT tools...</p>
+      <p class="mt-2 text-gray-400">Loading OSINT tools...</p>
     </div>
   <% else %>
     <!-- Tool Grid -->
     <%= if length(@filtered_tools) > 0 do %>
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for tool <- @filtered_tools do %>
           <.link
             navigate={~p"/osint/tools/#{tool.category}/#{tool.slug}"}
             class="block group"
           >
-            <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6 hover:shadow-lg transition-shadow duration-200 hover:border-blue-300 dark:hover:border-blue-600">
+            <div class="bg-gray-800 border border-gray-700 rounded-lg p-6 hover:shadow-lg transition-shadow duration-200 hover:border-blue-600">
               <!-- Tool Header -->
               <div class="flex items-start justify-between mb-3">
                 <div class="flex-1">
-                  <h3 class="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400">
+                  <h3 class="text-lg font-semibold text-white group-hover:text-blue-400">
                     {tool.name}
                   </h3>
                   <div class="mt-1">
@@ -273,7 +273,7 @@
               </div>
               
 <!-- Description -->
-              <p class="text-sm text-gray-600 dark:text-gray-300 mb-4 min-h-[3rem]">
+              <p class="text-sm text-gray-300 mb-4 min-h-[3rem]">
                 {truncate_description(tool.description)}
               </p>
               
@@ -290,14 +290,14 @@
                 </span>
 
                 <%= for tag <- Enum.take(tool.tags, 2) do %>
-                  <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-700 text-gray-300">
                     {String.upcase(tag)}
                   </span>
                 <% end %>
               </div>
               
 <!-- Action Hint -->
-              <div class="flex items-center text-sm text-blue-600 dark:text-blue-400 group-hover:text-blue-700 dark:group-hover:text-blue-300">
+              <div class="flex items-center text-sm text-blue-400 group-hover:text-blue-300">
                 <span>Execute tool</span>
                 <svg
                   class="w-4 h-4 ml-1 transform group-hover:translate-x-1 transition-transform"
@@ -325,10 +325,10 @@
           >
           </path>
         </svg>
-        <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">
+        <h3 class="mt-2 text-sm font-medium text-white">
           No tools found
         </h3>
-        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+        <p class="mt-1 text-sm text-gray-400">
           <%= if @search_query != "" or @selected_category != :all or @selected_auth_filter != :all do %>
             Try adjusting your search or filters.
           <% else %>

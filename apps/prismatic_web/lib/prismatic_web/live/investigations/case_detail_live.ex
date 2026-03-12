@@ -475,7 +475,7 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
             <%= if Map.get(@case_ir, :entities) != [] and Map.get(@case_ir, :entities) != nil do %>
               <div class="mb-6">
                 <h3 class="text-sm font-medium text-gray-300 mb-3">Entities</h3>
-                <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   <%= for entity <- Map.get(@case_ir, :entities, []) do %>
                     <div class="bg-blue-50 bg-blue-500/10 border border-blue-200 border-blue-700 rounded-lg p-3">
                       <div class="text-xs font-medium text-blue-400 uppercase">

@@ -391,7 +391,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
           <% end %>
 
           <%= if @investigation_type == "person" do %>
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium text-gray-300 mb-2">
                   First Name
@@ -565,7 +565,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
         <h2 class="text-xl font-semibold text-white mb-4">
           Example Investigations
         </h2>
-        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <%= for example <- @examples do %>
             <div class="bg-white/[0.03] shadow rounded-lg p-4 border border-white/5">
               <h3 class="text-lg font-medium text-white mb-2">
@@ -755,7 +755,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
         <h2 class="text-xl font-semibold text-white mb-4">
           Data Sources
         </h2>
-        <div class="grid grid-cols-2 lg:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
           <%= for source <- data_sources() do %>
             <div class="flex items-center">
               <div class={"w-3 h-3 rounded-full mr-2 " <> source.status_color}></div>

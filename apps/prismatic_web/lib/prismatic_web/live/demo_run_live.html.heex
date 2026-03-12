@@ -1,4 +1,4 @@
-<div class="container mx-auto px-4 py-8">
+<div class="p-4 sm:p-6 space-y-6 max-w-7xl mx-auto">
   <!-- Header -->
   <div class="mb-8 text-center">
     <h1 class="text-4xl font-bold text-white mb-4">
@@ -13,7 +13,7 @@
   </div>
   
 <!-- Scenario Selection -->
-  <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-6">
+  <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg mb-6">
     <h2 class="text-2xl font-semibold mb-6 text-white">
       Select Demo Scenario
     </h2>
@@ -108,7 +108,7 @@
   
 <!-- Real-time Progress Bar -->
   <%= if @execution_status == :running and @progress.total > 0 do %>
-    <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-6">
+    <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg mb-6">
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-xl font-semibold text-white">
           Execution Progress
@@ -136,7 +136,7 @@
       </div>
       
 <!-- Live Metrics -->
-      <div class="grid grid-cols-3 gap-4 mt-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
         <div class="text-center p-4 bg-green-50 bg-green-500/20 rounded-lg">
           <div class="text-2xl font-bold text-green-400">
             {@live_metrics.enqueued}
@@ -176,7 +176,7 @@
   
 <!-- Timeline Visualization (Chart.js) -->
   <%= if @heatmap_data do %>
-    <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-6">
+    <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg mb-6">
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-2xl font-semibold text-white">
           Performance Heatmap
@@ -200,7 +200,7 @@
   
 <!-- Correlation Analysis -->
   <%= if @correlation_data do %>
-    <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-6">
+    <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg mb-6">
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-2xl font-semibold text-white">
           Multi-Metric Correlation Analysis
@@ -293,7 +293,7 @@
   
 <!-- Scoring Results -->
   <%= if @scores do %>
-    <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-6">
+    <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg mb-6">
       <h2 class="text-2xl font-semibold mb-6 text-white">
         Performance Metrics
       </h2>
@@ -339,7 +339,7 @@
   
 <!-- Timeline Details -->
   <%= if @timeline do %>
-    <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-6">
+    <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg mb-6">
       <h2 class="text-2xl font-semibold mb-6 text-white">
         Execution Timeline
       </h2>

@@ -573,7 +573,7 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
             <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white">
               System Overview
             </h3>
-            <div class="mt-4 grid grid-cols-2 gap-4">
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <!-- Intelligence Status -->
               <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
                 <div class="flex items-center">
@@ -919,7 +919,7 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
                     </div>
                   </div>
 
-                  <div class="grid grid-cols-3 gap-4 text-sm">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
                     <div>
                       <span class="text-gray-500 dark:text-gray-400">Briefing:</span>
                       <span class={"ml-1 font-medium #{status_color(response.briefing_status)}"}>

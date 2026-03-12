@@ -388,7 +388,7 @@ defmodule PrismaticWeb.HomeLive do
             </h2>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <div class="bg-white/[0.03] border border-white/5 rounded-lg p-6 text-center">
               <div class="w-12 h-12 bg-indigo-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
                 <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">

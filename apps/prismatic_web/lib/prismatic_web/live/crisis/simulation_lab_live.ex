@@ -551,7 +551,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
         </p>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
         <%= for {scenario_type, scenario} <- @scenario_types do %>
           <div class="bg-gray-900 rounded-xl border border-gray-800 hover:border-gray-700 transition-all duration-200 overflow-hidden group">
             <div class={scenario_header_class(scenario.color)}>
@@ -1050,7 +1050,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
           <p class="text-gray-400">Take a moment to review the situation and your next move</p>
         </div>
 
-        <div class="grid grid-cols-2 gap-6 mb-6 text-left">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6 text-left">
           <div class="bg-gray-950 rounded-lg p-4">
             <h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-2">Current Status</h3>
             <div class="space-y-1 text-sm">

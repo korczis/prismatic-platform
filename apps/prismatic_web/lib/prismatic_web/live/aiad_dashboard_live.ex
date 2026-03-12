@@ -287,7 +287,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- System Status Cards -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <.status_card
           title="System Health"
           value={String.capitalize(to_string(@system_status))}
@@ -324,7 +324,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
         <h3 class="text-lg font-medium text-white mb-4">
           Quick Actions
         </h3>
-        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <button
             phx-click="sync_agents"
             phx-value-direction="aiad_to_registry"

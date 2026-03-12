@@ -1,6 +1,7 @@
 <div class="min-h-screen bg-gray-950">
-  <!-- Header -->
-  <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
+  <div class="p-4 sm:p-6 space-y-6">
+    <!-- Header -->
+    <div class="bg-gray-800 border border-white/10 rounded-lg shadow-lg">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex justify-between items-center py-6">
         <div class="flex items-center space-x-4">
@@ -76,7 +77,7 @@
               <select
                 phx-change="load_example"
                 name="example_id"
-                class="block w-48 px-3 py-2 border border-white/10 rounded-md shadow-sm bg-white/[0.03] text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                class="block w-48 px-3 py-2 border border-white/10 rounded-md shadow-sm bg-gray-800 text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
               >
                 <option value="">Choose an example...</option>
                 <%= for example <- @examples do %>
@@ -95,7 +96,7 @@
           <button
             type="button"
             phx-click="clear_editor"
-            class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-200 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+            class="inline-flex items-center px-4 py-2 bg-gray-600 border border-transparent rounded-lg font-medium text-sm text-white hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500"
           >
             <.icon name="hero-trash" class="w-4 h-4 mr-1" /> Clear
           </button>
@@ -108,7 +109,7 @@
               "inline-flex items-center px-3 py-2 border shadow-sm text-sm leading-4 font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500",
               if(@show_logs,
                 do: "border-indigo-500 text-indigo-600 bg-indigo-50 bg-indigo-500/10 text-indigo-400",
-                else: "border-white/10 text-gray-200 bg-white/[0.03] hover:bg-white/5"
+                else: "bg-gray-600 border border-transparent text-white hover:bg-gray-700"
               )
             ]}
           >
@@ -125,8 +126,8 @@
       
 <!-- Editor Panel (2/3 width) -->
       <div class="lg:col-span-2">
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
-          <div class="border-b border-white/5 px-6 py-4">
+        <div class="bg-gray-800 rounded-lg shadow-sm border border-white/10">
+          <div class="border-b border-white/10 px-6 py-4">
             <div class="flex items-center justify-between">
               <h2 class="text-lg font-medium text-white">PVM Code Editor</h2>
               
@@ -256,7 +257,7 @@ For validation: Enter PVM code with macros"
 
 Example:
 HYGIENE_CHECK → COMPILE → VALIDATE → REPORT"
-                    class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm placeholder-gray-500 bg-white/[0.03] text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-mono text-sm"
+                    class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm placeholder-gray-500 bg-gray-800 text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-mono text-sm"
                     style="resize: vertical; min-height: 300px;"
                   ><%= @editor_content %></textarea>
                   
@@ -334,10 +335,10 @@ HYGIENE_CHECK → COMPILE → VALIDATE → REPORT"
           
 <!-- Compilation Results -->
           <div class={[
-            "bg-white/[0.03] rounded-lg shadow-sm border",
+            "bg-gray-800 rounded-lg shadow-sm border",
             result_panel_class(@compilation_result)
           ]}>
-            <div class="border-b border-white/5 px-4 py-3">
+            <div class="border-b border-white/10 px-4 py-3">
               <div class="flex items-center space-x-2">
                 <.icon name={result_icon(@compilation_result)} class="w-5 h-5" />
                 <h3 class="text-lg font-medium text-white">Results</h3>
@@ -365,7 +366,7 @@ HYGIENE_CHECK → COMPILE → VALIDATE → REPORT"
                       <h4 class="text-sm font-medium text-white mb-2">
                         Tool Output
                       </h4>
-                      <div class="bg-white/[0.03] rounded border p-3">
+                      <div class="bg-gray-800 rounded border p-3">
                         <%= cond do %>
                           <% @selected_tool == "pvm.compile" && is_map(@tool_result) -> %>
                             <!-- Compilation result -->
@@ -471,7 +472,7 @@ HYGIENE_CHECK → COMPILE → VALIDATE → REPORT"
                       <h4 class="text-sm font-medium text-white mb-2">
                         Token Efficiency
                       </h4>
-                      <div class="bg-white/[0.03] rounded border p-3">
+                      <div class="bg-gray-800 rounded border p-3">
                         <div class="text-lg font-bold text-green-400">
                           {format_token_savings(@compilation_result.token_savings)}
                         </div>
@@ -491,7 +492,7 @@ HYGIENE_CHECK → COMPILE → VALIDATE → REPORT"
                         </h4>
                         <div class="space-y-2">
                           <%= for expansion <- @compilation_result.macro_expansions do %>
-                            <div class="bg-white/[0.03] rounded border p-2">
+                            <div class="bg-gray-800 rounded border p-2">
                               <div class="text-xs font-medium text-white">
                                 {expansion.macro}
                               </div>
@@ -514,7 +515,7 @@ HYGIENE_CHECK → COMPILE → VALIDATE → REPORT"
                           type="button"
                           phx-click="export_result"
                           phx-value-format="json"
-                          class="inline-flex items-center px-2 py-1 border border-white/10 text-xs font-medium rounded text-gray-200 bg-white/[0.03] hover:bg-white/5"
+                          class="inline-flex items-center px-2 py-1 border border-white/10 text-xs font-medium rounded text-gray-200 bg-gray-800 hover:bg-white/5"
                         >
                           <.icon name="hero-document-arrow-down" class="w-3 h-3 mr-1" /> JSON
                         </button>
@@ -522,7 +523,7 @@ HYGIENE_CHECK → COMPILE → VALIDATE → REPORT"
                           type="button"
                           phx-click="export_result"
                           phx-value-format="yaml"
-                          class="inline-flex items-center px-2 py-1 border border-white/10 text-xs font-medium rounded text-gray-200 bg-white/[0.03] hover:bg-white/5"
+                          class="inline-flex items-center px-2 py-1 border border-white/10 text-xs font-medium rounded text-gray-200 bg-gray-800 hover:bg-white/5"
                         >
                           <.icon name="hero-document-arrow-down" class="w-3 h-3 mr-1" /> YAML
                         </button>
@@ -612,14 +613,14 @@ HYGIENE_CHECK → COMPILE → VALIDATE → REPORT"
           </div>
           
 <!-- Macro Reference -->
-          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
-            <div class="border-b border-white/5 px-4 py-3">
+          <div class="bg-gray-800 rounded-lg shadow-sm border border-white/10">
+            <div class="border-b border-white/10 px-4 py-3">
               <h3 class="text-lg font-medium text-white">Available Macros</h3>
             </div>
             <div class="p-4 max-h-80 overflow-y-auto">
               <div class="space-y-2">
                 <%= for macro <- Enum.take(@macros, 8) do %>
-                  <div class="border border-white/5 rounded p-2">
+                  <div class="border border-white/10 rounded p-2">
                     <div class="text-sm font-medium text-white">
                       {macro.name}
                     </div>
@@ -648,8 +649,8 @@ HYGIENE_CHECK → COMPILE → VALIDATE → REPORT"
     
 <!-- Logs Panel (Collapsible) -->
     <%= if @show_logs do %>
-      <div class="mt-8 bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
-        <div class="border-b border-white/5 px-6 py-4">
+      <div class="mt-8 bg-gray-800 rounded-lg shadow-sm border border-white/10">
+        <div class="border-b border-white/10 px-6 py-4">
           <div class="flex items-center justify-between">
             <h3 class="text-lg font-medium text-white">Compilation Logs</h3>
             <button
@@ -697,6 +698,7 @@ HYGIENE_CHECK → COMPILE → VALIDATE → REPORT"
         </div>
       </div>
     <% end %>
+  </div>
   </div>
 </div>
 

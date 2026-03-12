@@ -356,7 +356,7 @@ defmodule PrismaticWeb.DD.PipelineLive do
       </div>
 
       <%!-- Summary Strip --%>
-      <div class="grid grid-cols-5 gap-2 mb-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2 mb-4">
         <div class="bg-white/[0.03] border border-white/5 rounded-lg px-3 py-2">
           <div class="text-[10px] uppercase tracking-wider text-gray-500">Entities</div>
           <div class="text-lg font-bold text-white">{format_number(@total_entities)}</div>
@@ -401,7 +401,7 @@ defmodule PrismaticWeb.DD.PipelineLive do
 
       <%!-- Source Group Grid --%>
       <%= if @view_mode == :grid do %>
-        <div class="grid grid-cols-2 lg:grid-cols-3 lg:grid-cols-5 gap-2 mb-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 mb-4">
           <%= for group <- @group_data do %>
             <div
               class={"relative bg-white/[0.03] border rounded-lg p-3 transition-all cursor-pointer hover:bg-white/[0.05] #{if @selected_group == group.key, do: "border-blue-500/40 ring-1 ring-blue-500/20", else: "border-white/5 hover:border-white/10"}"}
@@ -603,7 +603,7 @@ defmodule PrismaticWeb.DD.PipelineLive do
               </div>
             </div>
 
-            <div class="grid grid-cols-4 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
               <div class="bg-black/20 rounded-lg p-3">
                 <div class="text-[10px] uppercase tracking-wider text-gray-500 mb-1">Entities</div>
                 <div class="text-2xl font-bold text-white">{format_number(group.count)}</div>

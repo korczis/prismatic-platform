@@ -18,7 +18,7 @@
                 <h4 class="text-lg font-medium text-yellow-300 mb-2">{approval.title}</h4>
                 <p class="text-yellow-200 mb-3">{approval.description}</p>
 
-                <div class="grid grid-cols-2 gap-4 text-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                   <div>
                     <span class="text-yellow-400">Type:</span>
                     <span class="text-yellow-300 ml-2">{approval.modification_type}</span>
@@ -68,7 +68,7 @@
             <%!-- Safety Assessment --%>
             <div class="border-t border-yellow-500/20 pt-4">
               <h5 class="text-yellow-400 font-medium mb-2">Safety Assessment:</h5>
-              <div class="grid grid-cols-3 gap-4 text-sm">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
                 <div class="flex items-center space-x-2">
                   <div class={"w-2 h-2 bg-#{if approval.safety_checks.reversible, do: "green", else: "red"}-500 rounded-full"}>
                   </div>

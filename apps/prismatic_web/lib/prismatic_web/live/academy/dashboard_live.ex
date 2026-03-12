@@ -316,7 +316,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
             </button>
           </div>
         <% else %>
-          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
             <%= for academy_case <- (assigns[:filtered_cases] || @cases || []) do %>
               <div class="bg-white/[0.03] rounded-lg shadow hover:shadow-lg transition-shadow flex flex-col">
                 <div class="p-6 flex-1">

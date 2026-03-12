@@ -214,7 +214,7 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Stats Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <.manipulation_stat_card
           title="Total Detections"
           value={@detection_count}

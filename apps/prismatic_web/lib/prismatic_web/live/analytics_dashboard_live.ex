@@ -964,7 +964,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
       </div>
       
     <!-- Quick Stats Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <!-- Session Stats -->
         <div class="bg-white/[0.03] shadow rounded-lg p-6">
           <div class="text-sm font-medium text-gray-400">Total Sessions</div>

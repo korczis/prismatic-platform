@@ -64,14 +64,14 @@
   
 <!-- Manual Controls Panel -->
   <%= if @show_manual_controls do %>
-    <div class="bg-blue-50 dark:bg-blue-900 border-b border-blue-200 dark:border-blue-700">
+    <div class="bg-blue-900 border-b border-blue-700">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <h3 class="text-lg font-medium text-blue-900 dark:text-blue-100 mb-4">Manual Operations</h3>
+        <h3 class="text-lg font-medium text-blue-100 mb-4">Manual Operations</h3>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <!-- Intelligence Scan -->
-          <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow">
-            <h4 class="font-medium text-gray-900 dark:text-white mb-3">Intelligence Scan</h4>
+          <div class="bg-gray-800 p-4 rounded-lg shadow">
+            <h4 class="font-medium text-white mb-3">Intelligence Scan</h4>
             <form phx-submit="trigger_intelligence_scan" class="space-y-3">
               <input
                 type="text"
@@ -79,11 +79,11 @@
                 phx-change="update_scan_target"
                 placeholder="Enter target (email, domain, IP, company)"
                 value={@manual_scan_target}
-                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                class="w-full px-3 py-2 border border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-gray-700 text-white"
               />
               <select
                 name="scope"
-                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                class="w-full px-3 py-2 border border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-gray-700 text-white"
               >
                 <option value="standard">Standard Scan</option>
                 <option value="comprehensive">Comprehensive Scan</option>
@@ -100,13 +100,13 @@
           </div>
           
 <!-- Scenario Generation -->
-          <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow">
-            <h4 class="font-medium text-gray-900 dark:text-white mb-3">Generate Scenario</h4>
+          <div class="bg-gray-800 p-4 rounded-lg shadow">
+            <h4 class="font-medium text-white mb-3">Generate Scenario</h4>
             <form phx-submit="generate_scenario" class="space-y-3">
               <select
                 name="crisis_type"
                 phx-change="update_crisis_type"
-                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                class="w-full px-3 py-2 border border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-gray-700 text-white"
               >
                 <option value="cascade_failure">Cascade Failure</option>
                 <option value="cyber_attack">Cyber Attack</option>
@@ -124,12 +124,12 @@
           </div>
           
 <!-- Crisis Response -->
-          <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow">
-            <h4 class="font-medium text-gray-900 dark:text-white mb-3">Initiate Response</h4>
+          <div class="bg-gray-800 p-4 rounded-lg shadow">
+            <h4 class="font-medium text-white mb-3">Initiate Response</h4>
             <form phx-submit="initiate_response" class="space-y-3">
               <select
                 name="crisis_type"
-                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                class="w-full px-3 py-2 border border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-gray-700 text-white"
               >
                 <option value="cascade_failure">Cascade Failure</option>
                 <option value="cyber_attack">Cyber Attack</option>
@@ -149,13 +149,13 @@
         
 <!-- Briefing Generation -->
         <div class="mt-4">
-          <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow">
-            <h4 class="font-medium text-gray-900 dark:text-white mb-3">Generate Executive Briefing</h4>
+          <div class="bg-gray-800 p-4 rounded-lg shadow">
+            <h4 class="font-medium text-white mb-3">Generate Executive Briefing</h4>
             <form phx-submit="request_briefing" class="flex items-end space-x-3">
               <div class="flex-1">
                 <select
                   name="classification"
-                  class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                  class="w-full px-3 py-2 border border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-gray-700 text-white"
                 >
                   <option value="unclassified">Unclassified</option>
                   <option value="restricted" selected>Restricted</option>
@@ -187,7 +187,7 @@
           name="tabs"
           phx-change="change_view"
           phx-value-view={@selected_view}
-          class="block w-full focus:ring-blue-500 focus:border-blue-500 border-gray-300 dark:border-gray-600 rounded-md dark:bg-gray-700 dark:text-white"
+          class="block w-full focus:ring-blue-500 focus:border-blue-500 border-gray-600 rounded-md bg-gray-700 text-white"
         >
           <option value="overview" selected={@selected_view == "overview"}>Overview</option>
           <option value="feeds" selected={@selected_view == "feeds"}>Intelligence Feeds</option>
@@ -245,9 +245,9 @@
     
 <!-- Recent Activity Feed -->
     <div class="mt-8">
-      <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+      <div class="bg-gray-800 overflow-hidden shadow rounded-lg">
         <div class="px-4 py-5 sm:p-6">
-          <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+          <h3 class="text-lg leading-6 font-medium text-white mb-4">
             Recent Activity
           </h3>
 
@@ -257,7 +257,7 @@
               <li class="relative pb-8">
                 <div class="relative flex space-x-3">
                   <div>
-                    <span class="h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center ring-8 ring-white dark:ring-gray-800">
+                    <span class="h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center ring-8 ring-gray-800">
                       <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
                         <path
                           fill-rule="evenodd"
@@ -270,9 +270,9 @@
                   </div>
                   <div class="min-w-0 flex-1">
                     <div>
-                      <p class="text-sm text-gray-500 dark:text-gray-400">
+                      <p class="text-sm text-gray-400">
                         Intelligence Pipeline initialized with
-                        <span class="font-medium text-gray-900 dark:text-white">
+                        <span class="font-medium text-white">
                           {@intelligence_status[:active_sources] || 0}
                         </span>
                         active sources
@@ -351,7 +351,7 @@
         <li class="relative pb-8">
           <div class="relative flex space-x-3">
             <div>
-              <span class="h-8 w-8 rounded-full ${colors[type]} flex items-center justify-center ring-8 ring-white dark:ring-gray-800">
+              <span class="h-8 w-8 rounded-full ${colors[type]} flex items-center justify-center ring-8 ring-gray-800">
                 <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   ${icons[type]}
                 </svg>
@@ -359,7 +359,7 @@
             </div>
             <div class="min-w-0 flex-1">
               <div>
-                <p class="text-sm text-gray-500 dark:text-gray-400">
+                <p class="text-sm text-gray-400">
                   ${message}
                 </p>
                 <p class="mt-0.5 text-xs text-gray-400">

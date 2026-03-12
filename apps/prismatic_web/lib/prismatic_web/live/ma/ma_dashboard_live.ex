@@ -112,7 +112,7 @@ defmodule PrismaticWeb.MA.MADashboardLive do
             </div>
             
     <!-- Dashboard Metrics -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <.metric_card
                 title="Active Deals"
                 value={@dashboard_metrics.active_deals}

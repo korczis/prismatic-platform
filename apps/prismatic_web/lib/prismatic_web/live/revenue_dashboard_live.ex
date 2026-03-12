@@ -191,7 +191,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Key Metrics Cards -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {render_metric_card(%{
           title: "Monthly Recurring Revenue",
           value: "€#{format_currency(@revenue_dashboard.revenue_metrics.mrr)}",
@@ -379,7 +379,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Customer Segments -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {render_segment_card(%{
           title: "High Value",
           count: 34,
@@ -551,7 +551,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
       <!-- Executive Summary -->
       <div class="bg-white/[0.03] shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Executive Summary</h3>
-        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <div class="text-center">
             <p class="text-3xl font-bold text-blue-600">€2.85M</p>
             <p class="text-sm text-gray-500">Current ARR</p>

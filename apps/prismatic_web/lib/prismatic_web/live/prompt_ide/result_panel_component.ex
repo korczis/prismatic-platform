@@ -124,7 +124,7 @@ defmodule PrismaticWeb.PromptIde.ResultPanelComponent do
 
           <%!-- Execution Metrics --%>
           <%= if @execution.metrics do %>
-            <div class="execution-metrics grid grid-cols-2 gap-2 text-sm">
+            <div class="execution-metrics grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
               <div class="metric-item bg-blue-50 bg-blue-500/20 border border-blue-500/20 rounded-lg p-2">
                 <div class="text-gray-400 text-xs">Duration</div>
                 <div class="text-blue-400 font-semibold">

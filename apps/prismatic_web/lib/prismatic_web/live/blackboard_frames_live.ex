@@ -563,7 +563,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
 
   defp frames_grid(assigns) do
     ~H"""
-    <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
       <%= for frame <- @frames do %>
         <.frame_card frame={frame} selected={MapSet.member?(@selected, frame.id)} />
       <% end %>
@@ -853,7 +853,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
             </div>
 
             <div class="space-y-4">
-              <div class="grid grid-cols-2 gap-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label class="block text-sm font-medium text-gray-400">
                     Type

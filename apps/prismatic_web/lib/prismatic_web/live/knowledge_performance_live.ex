@@ -258,7 +258,7 @@ defmodule PrismaticWeb.KnowledgePerformanceLive do
           </div>
           
     <!-- Key Metrics Cards -->
-          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <.metric_card
               title="Total Queries"
               value={@metrics.query_count}

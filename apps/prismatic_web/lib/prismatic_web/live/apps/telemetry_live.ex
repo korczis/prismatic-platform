@@ -107,7 +107,7 @@ defmodule PrismaticWeb.Apps.TelemetryLive do
     ~H"""
     <div class="space-y-6">
       <!-- Real-time Metrics -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <.telemetry_metric_card
           title="Requests/sec"
           value={@real_time_metrics.requests_per_second}

@@ -256,7 +256,7 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
                       <span class="px-3 py-1 bg-green-500 text-white text-sm rounded-full font-medium">Schvaleno</span>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div class="p-3 bg-slate-700/50 rounded-lg">
                         <div class="text-slate-400 text-xs mb-1">Sankce</div>
                         <div class="flex items-center">

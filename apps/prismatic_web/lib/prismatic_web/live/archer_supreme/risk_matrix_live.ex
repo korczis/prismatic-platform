@@ -118,7 +118,7 @@ defmodule PrismaticWeb.ArcherSupreme.RiskMatrixLive do
     <!-- Risk Matrix Visualization -->
       <div class="bg-white/[0.03] p-6 rounded-lg shadow mb-8">
         <h2 class="text-xl font-semibold mb-6 text-white">Risk / Impact Matrix</h2>
-        <div class="grid grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           <!-- Headers -->
           <div></div>
           <div class="text-center font-semibold text-gray-300">No Risk</div>

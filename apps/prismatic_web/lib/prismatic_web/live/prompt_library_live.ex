@@ -358,7 +358,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
                 </p>
               <% end %>
 
-              <div class="grid grid-cols-2 gap-4 mb-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                 <div>
                   <span class="text-sm font-medium text-gray-300">Category:</span>
                   <span class="ml-2 text-sm text-gray-400">
@@ -460,7 +460,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
                   <pre class="bg-gray-950 p-4 rounded-lg overflow-x-auto"><%= @result.content %></pre>
                 </div>
 
-                <div class="mt-4 pt-4 border-t border-white/5 grid grid-cols-2 gap-4 text-sm">
+                <div class="mt-4 pt-4 border-t border-white/5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                   <div>
                     <span class="font-medium text-gray-300">Model:</span>
                     <span class="ml-2 text-gray-400">

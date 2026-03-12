@@ -842,7 +842,7 @@ defmodule PrismaticWeb.CerDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Metrics Cards -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <.metric_card
           title={t(@locale, :total_entities)}
           value={@metrics.total_entities}
@@ -874,7 +874,7 @@ defmodule PrismaticWeb.CerDashboardLive do
         <h3 class="text-lg font-medium text-white mb-4">
           {t(@locale, :risk_distribution)}
         </h3>
-        <div class="grid grid-cols-5 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
           <.risk_bar level={t(@locale, :minimal)} count={@metrics.risk_distribution.minimal} color="green" />
           <.risk_bar level={t(@locale, :low)} count={@metrics.risk_distribution.low} color="blue" />
           <.risk_bar level={t(@locale, :medium)} count={@metrics.risk_distribution.medium} color="yellow" />
@@ -1422,7 +1422,7 @@ defmodule PrismaticWeb.CerDashboardLive do
         <h3 class="text-lg font-medium text-white mb-4">
           {t(@locale, :epistemic_factors)}
         </h3>
-        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <.risk_factor_card
             name={t(@locale, :legal)}
             description={t(@locale, :legal_desc)}
@@ -1463,7 +1463,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           {t(@locale, :continuous_monitoring_title)}
         </h3>
         <form phx-submit="start_monitoring" class="space-y-4">
-          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
               <label class="block text-sm font-medium text-gray-300">
                 {t(@locale, :entity_id_ico)} *
@@ -1600,7 +1600,7 @@ defmodule PrismaticWeb.CerDashboardLive do
         <h3 class="text-lg font-medium text-white mb-4">
           {t(@locale, :monitored_sources)}
         </h3>
-        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <.source_card name="ISIR" description={t(@locale, :isir_desc)} status="active" locale={@locale} />
           <.source_card name="OR" description={t(@locale, :or_desc)} status="active" locale={@locale} />
           <.source_card name="InfoSoud" description={t(@locale, :infosoud_desc)} status="active" locale={@locale} />

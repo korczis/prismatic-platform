@@ -355,7 +355,7 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
     <!-- Stats Bar -->
       <section class="bg-gray-900 border-b border-gray-800">
         <div class="px-4 sm:px-6 lg:px-8 py-4">
-          <div class="grid grid-cols-2 lg:grid-cols-4 lg:grid-cols-8 gap-4">
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-4">
             <div class="bg-gray-800 rounded-lg p-4">
               <div class="text-2xl font-bold text-white">{@stats.events_routed}</div>
               <div class="text-sm text-gray-400">Events Routed</div>
@@ -876,7 +876,7 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
           </div>
         </div>
 
-        <dl class="grid grid-cols-2 gap-4 text-sm">
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
           <div>
             <dt class="text-gray-400">Event ID</dt>
             <dd class="text-white font-mono text-xs">{@selected_event.id}</dd>

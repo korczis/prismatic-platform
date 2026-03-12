@@ -248,7 +248,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
 
   defp active_runs_grid(assigns) do
     ~H"""
-    <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
       <div :for={run <- @runs} class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
         <div class="px-4 py-5 sm:p-6">
           <div class="flex items-center">
@@ -279,7 +279,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
           </div>
           
     <!-- Stats -->
-          <dl class="mt-4 grid grid-cols-2 gap-x-4">
+          <dl class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-4">
             <div>
               <dt class="text-xs text-gray-500">URLs Crawled</dt>
               <dd class="text-sm font-medium text-white">{run.urls_crawled}</dd>
@@ -427,7 +427,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
               {get_in(@performance, [:template_clustering, :duplicate_rate]) || "N/A"}% duplicates
             </span>
           </div>
-          <div class="mt-2 grid grid-cols-2 gap-4 text-sm">
+          <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
             <div>
               <span class="text-gray-500">Templates: </span>
               <span class="font-medium">{get_in(@performance, [:template_clustering, :active_templates]) || 0}</span>
@@ -462,7 +462,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="text-center">
               <div class="text-2xl font-bold text-green-600">
                 {Map.get(@stats, :avg_confidence_score, "0.0")}
@@ -479,7 +479,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
 
           <div class="border-t pt-4">
             <h4 class="text-sm font-medium text-gray-300 mb-2">Evidence Types</h4>
-            <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               <div class="flex justify-between">
                 <span class="text-gray-500">Source:</span>
                 <span class="font-medium">{get_in(@stats, [:evidence_by_type, :source]) || 0}</span>

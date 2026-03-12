@@ -162,7 +162,7 @@
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <!-- Evidence Upload Section -->
     <%= if @investigation_id do %>
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6 mb-6">
+      <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg border border-white/5 mb-6">
         <h3 class="text-lg font-semibold text-white mb-4">Upload Evidence</h3>
         <form phx-submit="save_evidence" phx-change="validate_upload">
           <div
@@ -275,7 +275,7 @@
     <% end %>
     
 <!-- Filters and Search -->
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4 mb-6">
+    <div class="bg-white/[0.03] rounded-lg p-4 shadow-lg border border-white/5 mb-6">
       <div class="flex flex-col md:flex-row gap-4">
         <div class="flex-1">
           <form phx-submit="search_evidence">
@@ -322,7 +322,7 @@
     </div>
     
 <!-- Evidence Table -->
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 overflow-hidden">
+    <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 overflow-hidden">
       <div class="overflow-x-auto">
         <%= if Enum.empty?(@evidence_entries) do %>
           <div class="px-6 py-12 text-center">

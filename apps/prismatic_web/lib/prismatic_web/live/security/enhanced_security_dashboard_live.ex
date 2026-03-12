@@ -285,7 +285,7 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
       <div class="lg:col-span-2">
         <div class="bg-white/[0.03] rounded-lg p-6">
           <h3 class="text-lg font-medium text-white mb-4">Security Metrics (Last 24h)</h3>
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="bg-white/[0.03] rounded-lg p-4">
               <div class="text-2xl font-bold text-red-400">{length(@active_incidents)}</div>
               <div class="text-sm text-gray-400">Active Incidents</div>

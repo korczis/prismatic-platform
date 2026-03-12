@@ -1194,7 +1194,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
     ~H"""
     <div class="space-y-6">
       <%!-- Category Summary Cards --%>
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <%= for category <- [:identity, :legal, :financial, :reputation, :technical, :relationships, :activity] do %>
           <% findings = Map.get(@findings_by_category, category, []) %>
           <% highest_risk =
@@ -1452,7 +1452,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
       <%!-- Agent Cards Grid --%>
       <%= case @available_agents do %>
         <% [_ | _] -> %>
-          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <%= for agent <- @available_agents do %>
               <div class="p-5 bg-white/[0.03] rounded-lg shadow border border-white/5 hover:border-white/10 transition-colors">
                 <%!-- Agent Header --%>

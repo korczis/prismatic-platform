@@ -366,7 +366,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
         </div>
         
     <!-- Health Breakdown -->
-        <div class="grid grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div class="text-center p-4 bg-emerald-50 bg-emerald-500/20 rounded-lg">
             <div class="text-2xl font-bold text-emerald-600 text-emerald-400">
               {@health.healthy}
@@ -516,7 +516,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
         </div>
         
     <!-- Frame Types -->
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="text-center p-4 bg-white/[0.03]/50 rounded-lg">
             <div class="text-xl font-bold text-white">
               {@activity.knowledge_sources}
@@ -606,7 +606,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
 
       <div class="space-y-4">
         <!-- Coordination Stats -->
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="text-center p-6 bg-gradient-to-br from-orange-50 to-orange-100 from-orange-900/20 to-orange-800/20 rounded-lg">
             <div class="text-3xl font-bold text-orange-600 text-orange-400">
               {@coordination.registered_agents}

@@ -404,7 +404,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Key Metrics Cards -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <!-- Total Investigations -->
         <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
           <div class="flex items-center justify-between">
@@ -686,7 +686,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Performance Summary -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
           <p class="text-sm font-medium text-gray-400">Average Duration</p>
           <p class="mt-2 text-2xl font-bold text-white">
@@ -808,7 +808,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Session Summary -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
           <p class="text-sm font-medium text-gray-400">Active Sessions</p>
           <p class="mt-2 text-3xl font-bold text-green-400">

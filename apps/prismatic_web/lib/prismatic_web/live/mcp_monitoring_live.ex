@@ -208,7 +208,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                   <h3 class="text-sm font-semibold text-white">MCP Overview</h3>
                   <.icon name="hero-server-stack" class="w-4 h-4 text-gray-400" />
                 </div>
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div class="text-center p-2 bg-indigo-500/10 rounded">
                     <div class="text-lg font-bold text-indigo-400">{length(@instances)}</div>
                     <div class="text-xs text-gray-400">Instances</div>
@@ -271,7 +271,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
         </div>
         <!-- 4. MCP OVERVIEW CARDS -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
-          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <!-- Active Instances Card -->
             <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
               <div class="flex items-center">
@@ -366,7 +366,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                   />
                 </div>
                 <!-- BI Summary Stats -->
-                <div class="grid grid-cols-3 gap-4 mt-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
                   <div class="text-center">
                     <div class="text-2xl font-bold text-white">
                       {Map.get(@metrics, :executions_per_min, 0)}
@@ -438,7 +438,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                   />
                 </div>
                 <!-- BI Summary Stats -->
-                <div class="grid grid-cols-3 gap-4 mt-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
                   <div class="text-center">
                     <div class="text-2xl font-bold text-white">
                       {Map.get(@metrics, :events_per_sec, 0)}

@@ -481,7 +481,7 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
         </p>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
         <%= for {negotiation_type, negotiation} <- @negotiation_types do %>
           <div class="bg-gray-900 rounded-xl border border-gray-800 hover:border-gray-700 transition-all duration-200 overflow-hidden group">
             <div class={negotiation_header_class(negotiation.color)}>
@@ -555,7 +555,7 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
           Negotiation Techniques You'll Master
         </h3>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <%= for {technique, description} <- @negotiation_techniques do %>
             <div class="bg-gray-950 rounded-lg p-4">
               <h4 class="font-medium text-purple-300 mb-2">
@@ -625,7 +625,7 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
               </svg>
               Communication Styles Available
             </h3>
-            <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               <%= for {style, info} <- @communication_styles do %>
                 <div class={"bg-gray-900 rounded p-3 border-l-4 border-#{info.color}-500"}>
                   <h4 class={"font-medium text-#{info.color}-300 mb-1"}>{info.name}</h4>

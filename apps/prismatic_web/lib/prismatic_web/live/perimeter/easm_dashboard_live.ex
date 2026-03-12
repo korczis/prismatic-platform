@@ -612,7 +612,7 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Assets Summary -->
-      <div class="grid grid-cols-2 lg:grid-cols-3 lg:grid-cols-6 gap-4">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
         <%= for {type, count} <- @assets_summary do %>
           <div class="bg-gray-800 rounded-lg shadow p-4 border border-gray-700">
             <p class="text-gray-400 text-sm mb-1 capitalize">{type |> Atom.to_string() |> String.replace("_", " ")}</p>
@@ -746,7 +746,7 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
           <% end %>
         </div>
 
-        <div class="grid grid-cols-3 gap-4 mb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
           <div class="bg-gray-700/50 rounded-lg p-4">
             <p class="text-gray-400 text-sm mb-1">Compliance Score</p>
             <p class="text-3xl font-bold text-white">{@compliance.nis2.score}%</p>
@@ -790,7 +790,7 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
           <% end %>
         </div>
 
-        <div class="grid grid-cols-3 gap-4 mb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
           <div class="bg-gray-700/50 rounded-lg p-4">
             <p class="text-gray-400 text-sm mb-1">Compliance Score</p>
             <p class="text-3xl font-bold text-white">{@compliance.zkb_264_2025.score}%</p>

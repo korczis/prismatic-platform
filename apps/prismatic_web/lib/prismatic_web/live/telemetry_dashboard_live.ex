@@ -132,7 +132,7 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
             <span class="mr-2">💚</span> System Health
           </h2>
 
-          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
             <SystemStatusComponent.metric_card
               label="System Status"
               value={format_status(@system_health.status)}
@@ -200,7 +200,7 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
             <span class="mr-2">💾</span> Storage Adapters
           </h2>
 
-          <div class="grid grid-cols-1 lg:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-4">
             <div
               :for={adapter <- @storage_adapters}
               class="bg-white/[0.03] rounded-lg shadow p-4"
@@ -231,7 +231,7 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
             <span class="mr-2">🕷️</span> Crawler Ingestion Pipeline
           </h2>
 
-          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
             <SystemStatusComponent.metric_card
               label="Active Jobs"
               value={@crawler_pipeline.active_jobs}

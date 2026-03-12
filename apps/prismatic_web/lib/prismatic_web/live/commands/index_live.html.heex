@@ -192,7 +192,7 @@
 
         <%= if @view_mode == :grid do %>
           <!-- Grid View -->
-          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             <%= for command <- @paginated_commands do %>
               <div
                 phx-click="select_command"

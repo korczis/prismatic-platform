@@ -241,7 +241,7 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
             </div>
             
     <!-- Academy + DD Progress -->
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div class="bg-green-50 p-4 rounded-lg">
                 <h3 class="text-green-900 font-medium mb-2">Academy Progress</h3>
                 <div class="space-y-1 text-sm">
@@ -282,7 +282,7 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
     <!-- Performance Metrics -->
             <div class="bg-gray-50 p-4 rounded-lg">
               <h3 class="text-gray-900 font-medium mb-2">Performance Metrics</h3>
-              <div class="grid grid-cols-2 gap-4 text-sm">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                 <div class="flex justify-between">
                   <span>Learning Velocity:</span>
                   <span class="font-semibold">{Float.round(@unified_progress.learning_velocity, 2)} topics/hour</span>
@@ -431,7 +431,7 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
         <div class="border-t pt-4">
           <h3 class="font-medium text-gray-900 mb-3">Record Cross-System Evidence</h3>
           <form phx-submit="record_cross_evidence" class="space-y-3">
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input
                 type="text"
                 name="evidence[type]"

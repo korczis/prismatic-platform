@@ -139,7 +139,7 @@ defmodule PrismaticWeb.Core.AdaptiveSystemLive do
           <!-- System State Overview -->
           <div class="col-span-4 bg-gray-900/50 rounded-lg p-4 border border-gray-800">
             <h2 class="text-lg font-semibold text-blue-400 mb-3">🏗️ System State</h2>
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div class="space-y-2">
                 <div class="flex justify-between">
                   <span class="text-sm text-gray-400">Load Factor</span>
@@ -264,7 +264,7 @@ defmodule PrismaticWeb.Core.AdaptiveSystemLive do
     <!-- ML Model Status -->
             <div class="border-t border-gray-700 pt-3">
               <div class="text-xs text-gray-400 mb-2">ML Models</div>
-              <div class="grid grid-cols-2 gap-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <%= for model <- @pattern_recognition.ml_models do %>
                   <div class="p-2 bg-gray-800 rounded">
                     <div class="text-xs text-white">{model.name}</div>
@@ -284,7 +284,7 @@ defmodule PrismaticWeb.Core.AdaptiveSystemLive do
           <div class="col-span-6 bg-gray-900/50 rounded-lg p-4 border border-gray-800">
             <h2 class="text-lg font-semibold text-orange-400 mb-3">⚙️ Configuration Controls</h2>
 
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <!-- Adaptation Parameters -->
               <div class="space-y-3">
                 <div class="text-sm text-gray-400 font-semibold">Adaptation Parameters</div>
@@ -339,7 +339,7 @@ defmodule PrismaticWeb.Core.AdaptiveSystemLive do
     <!-- Quick Actions -->
             <div class="mt-4 pt-4 border-t border-gray-700">
               <div class="text-sm text-gray-400 font-semibold mb-2">Quick Actions</div>
-              <div class="grid grid-cols-3 gap-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                 <button
                   phx-click="reset_to_defaults"
                   class="px-3 py-2 bg-gray-700 hover:bg-gray-600 rounded text-xs transition-all"
@@ -393,7 +393,7 @@ defmodule PrismaticWeb.Core.AdaptiveSystemLive do
             
     <!-- Effectiveness Metrics -->
             <div class="border-t border-gray-700 pt-3">
-              <div class="grid grid-cols-3 gap-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div class="text-center">
                   <div class="text-2xl font-bold text-green-400">{@adaptation_history.success_rate}%</div>
                   <div class="text-xs text-gray-400">Success Rate</div>
@@ -417,7 +417,7 @@ defmodule PrismaticWeb.Core.AdaptiveSystemLive do
           <div class="col-span-8 bg-gray-900/50 rounded-lg p-4 border border-gray-800">
             <h2 class="text-lg font-semibold text-indigo-400 mb-3">🔮 Predictive Analytics</h2>
 
-            <div class="grid grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <!-- Load Prediction -->
               <div>
                 <h3 class="text-sm font-semibold text-gray-300 mb-2">Load Prediction (Next 24h)</h3>
@@ -460,7 +460,7 @@ defmodule PrismaticWeb.Core.AdaptiveSystemLive do
     <!-- Quantum Model Predictions -->
             <div class="mt-4 pt-4 border-t border-gray-700">
               <h3 class="text-sm font-semibold text-indigo-300 mb-2">🔬 Quantum Models</h3>
-              <div class="grid grid-cols-4 gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
                 <%= for model <- @predictive_analytics.quantum_models do %>
                   <div class="p-2 bg-gray-800 rounded text-center">
                     <div class="text-xs text-indigo-400">{model.name}</div>

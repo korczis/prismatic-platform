@@ -422,7 +422,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
 
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <!-- Analytics Cards -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           <.visitor_stat_card
             title="Active Visitors"
             value={@analytics.active_visitors}
@@ -1032,7 +1032,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
     <!-- Visitor Info -->
             <div class="space-y-6">
               <!-- Basic Info -->
-              <div class="grid grid-cols-2 gap-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="p-4 bg-white/[0.03] rounded-lg">
                   <p class="text-sm text-gray-400">Session ID</p>
                   <p class="text-sm font-mono text-white">
@@ -1048,7 +1048,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
               </div>
               
     <!-- Scores -->
-              <div class="grid grid-cols-2 gap-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="p-4 bg-blue-50 bg-blue-500/20 rounded-lg">
                   <p class="text-sm text-blue-400">Intent Score</p>
                   <p class="text-2xl font-bold text-blue-300">

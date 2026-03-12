@@ -237,7 +237,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
               </div>
               
     <!-- Key Metrics -->
-              <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                 <div>
                   <div class="text-gray-400">Load Factor</div>
                   <div class="text-blue-400 font-semibold">{@adaptive_system_status.load_factor}%</div>
@@ -316,7 +316,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
               <% end %>
               
     <!-- Key Metrics -->
-              <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                 <div>
                   <div class="text-gray-400">Generation</div>
                   <div class="text-green-400 font-semibold">Gen {format_number(@evolution_system_status.generation)}</div>
@@ -375,7 +375,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
               <% end %>
               
     <!-- Key Metrics -->
-              <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                 <div>
                   <div class="text-gray-400">Coherence</div>
                   <div class="text-purple-400 font-semibold">{@quantum_optimizer_status.coherence}%</div>
@@ -409,7 +409,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
               
     <!-- System Nodes -->
               <div class="relative">
-                <div class="grid grid-cols-3 gap-8">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                   <!-- Adaptive System Node -->
                   <div class="text-center">
                     <div class={[
@@ -477,7 +477,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
 
                   <div class="text-xs text-gray-300 mb-1">{interaction.description}</div>
 
-                  <div class="grid grid-cols-3 gap-3 text-xs">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
                     <div>
                       <span class="text-gray-400">Type:</span>
                       <span class="text-white ml-1">{interaction.type}</span>
@@ -501,7 +501,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
             <h2 class="text-lg font-semibold text-cyan-400 mb-3">📊 Global Performance</h2>
             
     <!-- Performance Metrics -->
-            <div class="grid grid-cols-2 gap-3 mb-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
               <div class="text-center">
                 <div class="text-2xl font-bold text-cyan-400">{@global_performance.overall_improvement}%</div>
                 <div class="text-xs text-gray-400">Overall Improvement</div>
@@ -549,7 +549,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
     <!-- Resource Utilization -->
             <div class="mt-4 pt-4 border-t border-cyan-700/50">
               <div class="text-sm text-gray-300 font-semibold mb-2">Global Resource Utilization</div>
-              <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                 <div class="flex justify-between">
                   <span class="text-gray-400">CPU</span>
                   <span class="text-white">{@global_performance.resource_utilization.cpu}%</span>
@@ -578,7 +578,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
             <h2 class="text-lg font-semibold text-orange-400 mb-3">🏥 System Health Monitoring</h2>
             
     <!-- Health Overview -->
-            <div class="grid grid-cols-4 gap-4 mb-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-4">
               <div class="text-center">
                 <div class={[
                   "text-3xl font-bold mb-1",
@@ -619,7 +619,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
                     </div>
                   </div>
 
-                  <div class="grid grid-cols-4 gap-3 text-xs">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 text-xs">
                     <div>
                       <div class="text-gray-400">CPU Health</div>
                       <div class={[
@@ -681,7 +681,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
     <!-- Quick Actions -->
             <div class="space-y-4">
               <div class="text-sm text-gray-300 font-semibold">Global Actions</div>
-              <div class="grid grid-cols-2 gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
                   phx-click="global_system_restart"
                   class="px-3 py-2 bg-orange-700 hover:bg-orange-600 rounded text-sm transition-all"

@@ -50,7 +50,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
       <%!-- Left sidebar: History --%>
       <div class="lg:col-span-1 space-y-4">
-        <div class="bg-white/[0.03] rounded-lg shadow-md overflow-hidden">
+        <div class="bg-white/[0.03] rounded-lg shadow-lg overflow-hidden">
           <div class="px-4 py-3 border-b border-white/5">
             <h2 class="text-sm font-semibold text-white">Recent Investigations</h2>
           </div>
@@ -110,7 +110,7 @@
 
         <%!-- ═══ FREE TEXT TAB ═══ --%>
         <%= if @status == :idle and @active_tab == :freetext do %>
-          <div class="bg-white/[0.03] rounded-lg shadow-md p-6 space-y-4">
+          <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg space-y-4">
             <h3 class="text-lg font-semibold text-white">Enter text to analyze</h3>
             <p class="text-sm text-gray-400">
               Paste any text containing emails, domains, IPs, Czech ICOs, or names.
@@ -187,7 +187,7 @@
         <%= if @status == :idle and @active_tab == :providers do %>
           <div class="space-y-4">
             <%!-- Query input --%>
-            <div class="bg-white/[0.03] rounded-lg shadow-md p-4">
+            <div class="bg-white/[0.03] rounded-lg p-4 shadow-lg">
               <form phx-submit="start_provider_investigation" class="space-y-3">
                 <label class="block text-sm font-medium text-gray-300">Search Query</label>
                 <div class="flex gap-3">
@@ -215,7 +215,7 @@
             <%= for category <- @categories do %>
               <% cat_tools = Map.get(@tools_by_category, category, []) %>
               <%= if cat_tools != [] do %>
-                <div class="bg-white/[0.03] rounded-lg shadow-md overflow-hidden">
+                <div class="bg-white/[0.03] rounded-lg shadow-lg overflow-hidden">
                   <div class="px-4 py-3 border-b border-white/5 flex items-center justify-between">
                     <h3 class="text-sm font-semibold text-white">
                       {category_label(category)}
@@ -273,7 +273,7 @@
 
         <%!-- ═══ RUNNING STATE ═══ --%>
         <%= if @status == :running do %>
-          <div class="bg-white/[0.03] rounded-lg shadow-md p-6 space-y-4">
+          <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg space-y-4">
             <div class="flex items-center justify-between">
               <h3 class="text-lg font-semibold text-white">Investigation Progress</h3>
               <span class="text-sm text-gray-400">{@progress}%</span>
@@ -324,7 +324,7 @@
 
         <%!-- ═══ RESULTS ═══ --%>
         <%= if @results != [] do %>
-          <div class="bg-white/[0.03] rounded-lg shadow-md overflow-hidden">
+          <div class="bg-white/[0.03] rounded-lg shadow-lg overflow-hidden">
             <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
               <h2 class="text-lg font-semibold text-white">
                 Results
@@ -404,7 +404,7 @@
 
         <%!-- ═══ REPORT SUMMARY ═══ --%>
         <%= if @report do %>
-          <div class="bg-white/[0.03] rounded-lg shadow-md p-6 space-y-4">
+          <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg space-y-4">
             <h3 class="text-lg font-semibold text-white">Investigation Report</h3>
             <p class="text-sm text-gray-300">{@report.summary}</p>
 

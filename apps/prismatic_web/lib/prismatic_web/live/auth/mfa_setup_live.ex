@@ -346,7 +346,7 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
       <div>
         <h3 class="text-lg font-medium text-white mb-4">Your Backup Codes</h3>
         <div class="bg-white/[0.03] p-6 rounded-lg border-2 border-white/5">
-          <div class="grid grid-cols-2 gap-4 font-mono text-lg">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono text-lg">
             <%= for code <- MFA.format_backup_codes(@backup_codes) do %>
               <div class="bg-white px-4 py-3 rounded border border-white/10 text-center">
                 {code}

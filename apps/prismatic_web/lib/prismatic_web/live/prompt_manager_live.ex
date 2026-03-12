@@ -1080,7 +1080,7 @@ defmodule PrismaticWeb.PromptManagerLive do
       <h2 class="text-lg font-semibold text-white">Analytics</h2>
 
       <%= if @analytics do %>
-        <div class="grid grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           <div class="p-4 bg-gray-950 rounded-lg">
             <div class="text-sm text-gray-400">Total Tests</div>
             <div class="text-2xl font-bold text-white">

@@ -295,7 +295,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Status Cards -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <.healing_stat_card
           title="System Status"
           value={health_status_text(@health.status)}

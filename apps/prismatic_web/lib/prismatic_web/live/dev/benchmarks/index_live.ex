@@ -246,7 +246,7 @@ defmodule PrismaticWeb.DevTools.Benchmarks.IndexLive do
     </div>
 
     <!-- Apps with Benchmarks -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
       <%= for {app, app_files} <- Enum.group_by(@files, & &1.app) do %>
         <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
           <div class="flex items-center space-x-4 mb-4">

@@ -637,7 +637,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                   
     <!-- Execution Stats -->
                   <%= if @execution_stats.end_time do %>
-                    <div class="mt-4 grid grid-cols-4 gap-4 pt-4 border-t border-white/5">
+                    <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pt-4 border-t border-white/5">
                       <div>
                         <div class="text-xs text-gray-400">Duration</div>
                         <div class="text-sm font-medium text-white">

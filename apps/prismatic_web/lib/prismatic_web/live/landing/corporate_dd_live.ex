@@ -248,7 +248,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                       </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div class="p-3 bg-slate-700/50 rounded-lg text-center">
                         <div class="text-2xl font-bold text-white">12</div>
                         <div class="text-slate-400 text-sm">Related Entities</div>

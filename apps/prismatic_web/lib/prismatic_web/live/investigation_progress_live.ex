@@ -567,7 +567,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
       <p class="text-sm text-gray-400">Total Artifacts</p>
       
     <!-- Artifact type breakdown -->
-      <div class="mt-4 grid grid-cols-2 gap-2 text-xs">
+      <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
         <div class="p-2 bg-white/[0.03] rounded">
           <span class="block text-lg font-semibold text-white">
             {get_artifact_type_count(@run, :osint_data)}

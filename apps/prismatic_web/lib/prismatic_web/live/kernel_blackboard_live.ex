@@ -220,7 +220,7 @@ defmodule PrismaticWeb.KernelBlackboardLive do
           <h3 class="text-lg font-semibold text-white mb-4">
             Namespace Statistics
           </h3>
-          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div
               :for={{namespace, stats} <- @namespace_stats}
               class="border border-white/5 rounded-lg p-4"

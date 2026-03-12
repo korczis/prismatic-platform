@@ -408,7 +408,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
     ~H"""
     <div class="space-y-8">
       <!-- Key Metrics Cards -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
@@ -524,7 +524,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
     ~H"""
     <div class="space-y-8">
       <!-- Revenue Metrics Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <h4 class="text-sm font-medium text-gray-400">
             Monthly Recurring Revenue
@@ -634,7 +634,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
     ~H"""
     <div class="space-y-8">
       <!-- Cost Metrics -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <h4 class="text-sm font-medium text-gray-400">Total Operating Costs</h4>
           <p class="text-2xl font-bold text-white mt-2">
@@ -714,7 +714,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
     ~H"""
     <div class="space-y-8">
       <!-- Cash Flow Metrics -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <h4 class="text-sm font-medium text-gray-400">Operating Cash Flow</h4>
           <p class="text-2xl font-bold text-white mt-2">
@@ -790,7 +790,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
     ~H"""
     <div class="space-y-8">
       <!-- Financial Ratios Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <h4 class="text-lg font-semibold text-white mb-4">Liquidity Ratios</h4>
           <div class="space-y-3">
@@ -888,7 +888,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
     ~H"""
     <div class="space-y-8">
       <!-- Forecast Summary -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <h4 class="text-sm font-medium text-gray-400">Next Quarter Revenue</h4>
           <p class="text-2xl font-bold text-white mt-2">

@@ -129,7 +129,7 @@ defmodule PrismaticWeb.OsintLive do
       </div>
 
       <%!-- Quick Actions Grid --%>
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <.link
           navigate={~p"/osint/analyze/email"}
           class="group relative bg-white/[0.03] p-6 rounded-lg border border-white/5 hover:bg-white/[0.06] hover:border-indigo-500/30 transition-all duration-200"

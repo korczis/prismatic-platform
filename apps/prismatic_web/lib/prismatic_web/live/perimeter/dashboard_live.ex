@@ -526,7 +526,7 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
         <div class="mt-8">
           <div class="bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-700">
             <h3 class="text-lg font-semibold text-white mb-6">Security Rating Distribution</h3>
-            <div class="grid grid-cols-5 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
               <%= for {grade, count} <- @metrics.security_ratings do %>
                 <div class="text-center">
                   <div class={"inline-flex items-center justify-center w-12 h-12 rounded-lg text-xl font-bold mb-2 #{grade_class(grade)}"}>

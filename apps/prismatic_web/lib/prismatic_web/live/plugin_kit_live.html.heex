@@ -37,7 +37,7 @@
         <p class="text-lg text-gray-400">Everything you need for plugin development</p>
       </div>
 
-      <div class="grid lg:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for cmd <- @cli_commands do %>
           <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
             <div class="flex items-center justify-between mb-4">
@@ -72,7 +72,7 @@
         <p class="text-lg text-gray-400">Pre-built templates for common intelligence sources</p>
       </div>
 
-      <div class="grid lg:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
         <%= for template <- @adapter_templates do %>
           <div
             class={"p-6 rounded-xl border-2 cursor-pointer transition-all duration-200 #{if @selected_template == template.id, do: "border-#{template.color}-500 bg-#{template.color}-500/10", else: "border-gray-700 bg-gray-800/50 hover:border-gray-600"}"}

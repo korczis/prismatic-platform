@@ -1013,7 +1013,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Ultimate Diagnostic Controls
         </h3>
-        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <button
             phx-click="run_ultimate_diagnostics"
             class="inline-flex items-center justify-center px-4 py-3 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700"
@@ -1045,7 +1045,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
       </div>
       
     <!-- Real-time Health Overview -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <.enhanced_metric_card
           title="Overall Health"
           value={"#{@real_time_metrics.health_indicators.overall_health}%"}
@@ -1128,7 +1128,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
         </h3>
         
     <!-- System Load Metrics -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
           <%= for {metric, value} <- @real_time_metrics.system_load do %>
             <div class="bg-white/[0.03] rounded-lg p-4">
               <div class="flex items-center justify-between mb-2">
@@ -1151,7 +1151,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
         </div>
         
     <!-- Application Metrics -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <%= for {metric, value} <- @real_time_metrics.application_metrics do %>
             <div class="text-center p-4 bg-blue-50 bg-blue-500/10 rounded-lg">
               <div class="text-2xl font-bold text-blue-400 mb-1">

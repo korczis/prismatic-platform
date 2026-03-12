@@ -129,7 +129,7 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitor do
           </button>
         </div>
 
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <%!-- Search Depth --%>
           <div>
             <label class="block text-xs text-gray-400 mb-1">Search Depth</label>
@@ -287,7 +287,7 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitor do
           <span class="text-sm font-medium text-gray-300">Execution Context</span>
           <span class="text-xs text-gray-500">{@agent.agent_id}</span>
         </div>
-        <div class="grid grid-cols-2 gap-2 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
           <div>
             <span class="text-gray-500">Target:</span>
             <span class="text-white ml-1">{@case_data[:subject] || "N/A"}</span>
@@ -364,7 +364,7 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitor do
           <.icon name="hero-check-circle" class="w-5 h-5 text-green-400" />
           <span class="text-sm font-medium text-green-300">Execution Complete</span>
         </div>
-        <div class="grid grid-cols-3 gap-4 text-center">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-center">
           <div>
             <div class="text-2xl font-bold text-white">{@results_count}</div>
             <div class="text-xs text-gray-400">Findings</div>

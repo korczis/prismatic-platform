@@ -195,7 +195,7 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
       </div>
       
     <!-- Summary Cards -->
-      <div class="mb-8 grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div class="mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
           <div class="text-sm text-gray-400">Total Operations</div>
           <div class="text-3xl font-bold text-white mt-1">{@summary.total_operations}</div>

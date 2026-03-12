@@ -132,7 +132,7 @@ defmodule PrismaticWeb.DD.IntakeLive do
             Select the type of deal to scope the investigation.
           </p>
 
-          <div class="grid grid-cols-2 gap-4 mb-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
             <%= for dt <- Intake.deal_types() do %>
               <button
                 phx-click="select_deal_type"
@@ -310,7 +310,7 @@ defmodule PrismaticWeb.DD.IntakeLive do
           </p>
 
           <div class="bg-gray-50 border border-gray-200 rounded-lg p-5 mb-6">
-            <div class="grid grid-cols-2 gap-4 text-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div>
                 <span class="font-medium text-gray-500">Deal Type</span>
                 <p class="text-gray-900">{Intake.deal_type_label(String.to_existing_atom(@form_params["deal_type"]))}</p>

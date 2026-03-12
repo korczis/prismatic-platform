@@ -626,7 +626,7 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
                       </div>
                     <% end %>
 
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <h4 class="text-sm font-medium text-gray-900 dark:text-white">Classification</h4>
                         <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">

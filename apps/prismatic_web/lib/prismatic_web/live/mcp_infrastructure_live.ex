@@ -318,7 +318,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
 
   defp overview_cards(assigns) do
     ~H"""
-    <div class="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:grid-cols-4">
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
       <!-- Orchestrator Status -->
       <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
         <div class="p-5">

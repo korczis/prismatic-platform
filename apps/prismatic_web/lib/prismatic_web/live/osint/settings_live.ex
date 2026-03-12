@@ -730,7 +730,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
         </div>
 
         <div class="p-6">
-          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <%= for {id, name, _desc} <- @source_categories do %>
               <% status = Map.get(@circuit_breaker_status, Atom.to_string(id), :closed) %>
               <div class="border border-white/5 rounded-lg p-4">

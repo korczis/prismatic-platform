@@ -310,7 +310,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
     <!-- Ops Categories Display -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <%= if @view_mode == "grid" do %>
-          <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             <%= for ops <- filter_ops(@ops_categories, @search_query, @selected_filter) do %>
               <.ops_card ops={ops} status={@society_statuses[ops.id]} />
             <% end %>

@@ -63,7 +63,7 @@ defmodule PrismaticWeb.ApiDashboardLive do
     <!-- Quick Links -->
       <div class="mb-8">
         <h2 class="text-xl font-semibold text-white mb-4">Quick Access</h2>
-        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <a
             href="/api/swaggerui"
             target="_blank"

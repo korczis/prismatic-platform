@@ -402,7 +402,7 @@ defmodule PrismaticWeb.MycelialDashboardLive do
 
       <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
         <h2 class="text-xl font-bold mb-4 text-white">Performance Metrics</h2>
-        <div class="grid grid-cols-4 gap-4 mb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-6">
           <div>
             <div class="text-sm text-gray-400">Throughput</div>
             <div class="text-2xl font-bold text-blue-400">
@@ -430,7 +430,7 @@ defmodule PrismaticWeb.MycelialDashboardLive do
         </div>
 
         <h2 class="text-xl font-bold mb-4 text-white">System Metrics</h2>
-        <div class="grid grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           <div>
             <div class="text-sm text-gray-400">Uptime</div>
             <div class="text-lg font-semibold text-white">

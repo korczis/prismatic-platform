@@ -878,7 +878,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
     <!-- Risk Heat Map -->
       <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Risk Heat Map</h3>
-        <div class="grid grid-cols-5 gap-1 mb-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-1 mb-4">
           <%= for impact <- 5..1//-1 do %>
             <%= for probability <- 1..5 do %>
               <div class={"w-12 h-12 rounded border border-white/10 flex items-center justify-center text-xs font-medium #{get_risk_cell_color(impact, probability)}"}>
@@ -906,7 +906,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
                 </span>
               </div>
               <p class="text-sm text-gray-400 mb-3">{risk.description}</p>
-              <div class="grid grid-cols-2 gap-4 text-sm">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                 <div>
                   <span class="text-gray-500">Impact:</span>
                   <span class="text-white ml-2">{risk.impact}</span>
@@ -1054,7 +1054,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
       <!-- Quick Reports -->
       <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Quick Reports</h3>
-        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <%= for report <- get_quick_reports() do %>
             <button class="p-4 bg-white/[0.02] rounded-lg border border-white/5 text-left hover:bg-white/[0.05] transition-colors">
               <h4 class="font-medium text-white mb-2">{report.name}</h4>
@@ -1097,7 +1097,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
 
               <div>
                 <label class="block text-sm font-medium text-gray-300 mb-2">Time Period</label>
-                <div class="grid grid-cols-2 gap-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <input type="date" class="bg-white/[0.05] border border-white/10 rounded-lg px-3 py-2 text-white text-sm" />
                   <input type="date" class="bg-white/[0.05] border border-white/10 rounded-lg px-3 py-2 text-white text-sm" />
                 </div>
@@ -1305,7 +1305,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
         <%= case @active_tab do %>
           <% tab when tab in ["consolidation"] -> %>
             <!-- Overview Tab Content -->
-            <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:grid-cols-4">
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
               <!-- Key Metrics Cards -->
               <!-- Enhanced Interactive Metrics Cards -->
               <.metric_card

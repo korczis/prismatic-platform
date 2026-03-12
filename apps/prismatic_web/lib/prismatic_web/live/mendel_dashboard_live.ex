@@ -414,7 +414,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
       <div class="space-y-4">
         <!-- Telemetry Stats -->
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <div class="text-2xl font-bold text-blue-400">
               {@telemetry_data.metric_count}
@@ -531,7 +531,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
       <div class="space-y-4">
         <!-- Queue Status -->
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <div class="text-2xl font-bold text-orange-600 text-orange-400">
               {@mendel_data.queue_size}
@@ -564,7 +564,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
         </div>
         
     <!-- Execution Stats -->
-        <div class="grid grid-cols-2 gap-4 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
           <div>
             <span class="text-gray-400">Success Rate</span>
             <div class="font-medium text-green-400">
@@ -590,7 +590,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
       <div class="space-y-4">
         <!-- Assignment Stats -->
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <div class="text-2xl font-bold text-cyan-600 text-cyan-400">
               {@mendel_data.statistics.total_executions}
@@ -610,7 +610,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
           <div class="text-sm font-medium text-gray-300">
             Executor Distribution
           </div>
-          <div class="grid grid-cols-3 gap-2 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
             <div class="bg-blue-500/10 rounded px-2 py-1 text-center">
               <div class="font-medium text-blue-300">MCP</div>
               <div class="text-blue-400">{@network_data.mcp_tools_count}</div>
@@ -645,7 +645,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
       <div class="space-y-4">
         <!-- Evolution Stats -->
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <div class="text-2xl font-bold text-pink-600 text-pink-400">
               {@mendel_data.learning_engine.bandit_arms}
@@ -702,7 +702,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
       <div class="space-y-4">
         <!-- Tool Summary -->
-        <div class="grid grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div>
             <div class="text-xl font-bold text-blue-400">
               {@network_data.mcp_tools_count}
@@ -755,7 +755,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
       <div class="space-y-4">
         <!-- Adapter Summary -->
-        <div class="grid grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div>
             <div class="text-xl font-bold text-indigo-400">
               {@network_data.llm_adapters_count}
@@ -803,7 +803,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
       <div class="space-y-4">
         <!-- Sampling Status -->
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <div class="text-xl font-bold text-cyan-600 text-cyan-400">
               {@telemetry_data.events_received}
@@ -861,7 +861,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
       <div class="space-y-4">
         <!-- Alert Summary -->
-        <div class="grid grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div>
             <div class="text-xl font-bold text-red-400">
               {count_alerts_by_severity(@telemetry_data.active_alerts, :critical)}

@@ -338,7 +338,7 @@ defmodule PrismaticWeb.DevTools.Docs.IndexLive do
     <% end %>
 
     <!-- Apps Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
       <%= for app <- filtered_sorted_apps(@apps, @filter_status, @sort_by) do %>
         <.link
           navigate={"/dev/docs/#{app.app}"}

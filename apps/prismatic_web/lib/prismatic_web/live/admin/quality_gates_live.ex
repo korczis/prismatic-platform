@@ -297,7 +297,7 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
       </div>
       
     <!-- Category Scores -->
-      <div class="mb-8 grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <%= for {category, score} <- @category_scores do %>
           <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
             <h3 class="text-lg font-semibold text-white capitalize mb-2">

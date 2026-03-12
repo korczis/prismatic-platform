@@ -206,7 +206,7 @@ defmodule PrismaticWeb.UiComponentsLive do
           ];
 
           return (
-            <div className="grid grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <LineChart
                 data={timeSeriesData}
                 xAxis="date"
@@ -229,7 +229,7 @@ defmodule PrismaticWeb.UiComponentsLive do
         """,
         "vue" => """
         <template>
-          <div class="grid grid-cols-2 gap-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <PrismaticLineChart
               :data="timeSeriesData"
               x-axis="date"
@@ -260,7 +260,7 @@ defmodule PrismaticWeb.UiComponentsLive do
         </script>
         """,
         "web-components" => """
-        <div class="grid grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <prismatic-line-chart
             data='[{"date":"2024-01","value":120},{"date":"2024-02","value":98}]'
             x-axis="date"

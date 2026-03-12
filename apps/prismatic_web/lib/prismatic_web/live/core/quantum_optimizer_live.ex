@@ -188,7 +188,7 @@ defmodule PrismaticWeb.Core.QuantumOptimizerLive do
             </div>
             
     <!-- Quantum Metrics -->
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="space-y-2">
                 <div class="text-xs text-gray-400">Coherence</div>
                 <div class="text-lg font-bold text-purple-400">{@quantum_state.coherence}%</div>
@@ -241,7 +241,7 @@ defmodule PrismaticWeb.Core.QuantumOptimizerLive do
     <!-- Quantum Circuit Status -->
             <div class="mt-4 pt-4 border-t border-purple-700/50">
               <div class="text-sm text-gray-300 mb-2">Circuit Topology</div>
-              <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                 <div>
                   <span class="text-gray-400">Qubits:</span>
                   <span class="text-white ml-1">{@quantum_state.qubit_count}</span>
@@ -306,7 +306,7 @@ defmodule PrismaticWeb.Core.QuantumOptimizerLive do
                         </div>
                       </div>
 
-                      <div class="grid grid-cols-2 gap-2 text-xs">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                         <div>
                           <span class="text-gray-400">Algorithm:</span>
                           <span class="text-white ml-1">{opt.algorithm}</span>
@@ -361,7 +361,7 @@ defmodule PrismaticWeb.Core.QuantumOptimizerLive do
             <h2 class="text-lg font-semibold text-cyan-400 mb-3">📊 Algorithm Performance</h2>
             
     <!-- Performance Metrics Grid -->
-            <div class="grid grid-cols-2 gap-3 mb-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
               <div class="text-center">
                 <div class="text-2xl font-bold text-cyan-400">{@algorithm_performance.convergence_rate}%</div>
                 <div class="text-xs text-gray-400">Convergence Rate</div>
@@ -409,7 +409,7 @@ defmodule PrismaticWeb.Core.QuantumOptimizerLive do
     <!-- Real-time Metrics -->
             <div class="mt-4 pt-4 border-t border-cyan-700/50">
               <div class="text-sm text-gray-300 mb-2">Real-time Metrics</div>
-              <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                 <div class="flex justify-between">
                   <span class="text-gray-400">Operations/s</span>
                   <span class="text-white">{@algorithm_performance.operations_per_second}</span>
@@ -438,7 +438,7 @@ defmodule PrismaticWeb.Core.QuantumOptimizerLive do
             <h2 class="text-lg font-semibold text-green-400 mb-3">🗺️ Resource Allocation Map</h2>
             
     <!-- Allocation Overview -->
-            <div class="grid grid-cols-4 gap-4 mb-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-4">
               <div class="text-center">
                 <div class="text-2xl font-bold text-green-400">{@resource_allocation.cpu_usage}%</div>
                 <div class="text-xs text-gray-400">CPU Allocation</div>
@@ -481,7 +481,7 @@ defmodule PrismaticWeb.Core.QuantumOptimizerLive do
                     <span class="text-xs text-green-400">{resource.allocation}%</span>
                   </div>
 
-                  <div class="grid grid-cols-3 gap-3">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     <div>
                       <div class="text-xs text-gray-400">CPU Cores</div>
                       <div class="text-sm text-white">{resource.cpu_cores}</div>
@@ -626,7 +626,7 @@ defmodule PrismaticWeb.Core.QuantumOptimizerLive do
     <!-- Quick Parameter Presets -->
             <div class="mt-4 pt-4 border-t border-purple-700/50">
               <div class="text-sm text-gray-300 font-semibold mb-2">Quick Presets</div>
-              <div class="grid grid-cols-2 gap-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <button
                   phx-click="apply_preset"
                   phx-value-preset="performance"
@@ -667,7 +667,7 @@ defmodule PrismaticWeb.Core.QuantumOptimizerLive do
             <h2 class="text-lg font-semibold text-orange-400 mb-3">⚔️ Classical vs Quantum Analysis</h2>
             
     <!-- Performance Comparison Grid -->
-            <div class="grid grid-cols-4 gap-4 mb-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-4">
               <%= for metric <- @comparative_analysis.metrics do %>
                 <div class="text-center">
                   <div class="text-sm text-gray-300">{metric.name}</div>
@@ -712,7 +712,7 @@ defmodule PrismaticWeb.Core.QuantumOptimizerLive do
                     </span>
                   </div>
 
-                  <div class="grid grid-cols-3 gap-4">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     <div>
                       <div class="text-xs text-gray-400">Execution Time</div>
                       <div class="flex justify-between text-sm">
@@ -753,7 +753,7 @@ defmodule PrismaticWeb.Core.QuantumOptimizerLive do
     <!-- Problem Templates -->
             <div class="mb-4">
               <div class="text-sm text-gray-300 font-semibold mb-2">Quick Templates</div>
-              <div class="grid grid-cols-2 gap-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <%= for template <- @problem_portfolio.templates do %>
                   <button
                     phx-click="load_template"

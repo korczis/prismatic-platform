@@ -265,7 +265,7 @@ defmodule PrismaticWeb.LandingLive do
         </div>
         
     <!-- Feature Cards Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
           <%= for feature <- @features do %>
             <.feature_card feature={feature} />
           <% end %>
@@ -584,7 +584,7 @@ defmodule PrismaticWeb.LandingLive do
         </div>
         
     <!-- Technology Grid -->
-        <div class="grid grid-cols-2 lg:grid-cols-3 lg:grid-cols-4 gap-6">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
           <.tech_badge name="Elixir" description="Concurrent, fault-tolerant" />
           <.tech_badge name="Phoenix" description="Real-time web framework" />
           <.tech_badge name="LiveView" description="Interactive UIs" />
@@ -619,7 +619,7 @@ defmodule PrismaticWeb.LandingLive do
         </div>
         
     <!-- Pricing Cards Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
           <!-- I. Ember - $15 -->
           <div class="bg-gradient-to-br from-slate-50 to-slate-100 from-gray-900 to-gray-950 rounded-3xl p-6 border-2 border-slate-300 border-slate-700 shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300">
             <!-- Badge -->
@@ -1299,7 +1299,7 @@ defmodule PrismaticWeb.LandingLive do
       </div>
       
     <!-- Tier Comparison Header -->
-      <div class="grid grid-cols-2 gap-4 p-6 bg-gray-950">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-6 bg-gray-950">
         <!-- Tier 1 -->
         <div class={"text-center p-4 rounded-xl #{if @highlight1, do: "ring-2 ring-indigo-500 scale-105", else: ""}"}>
           <div class={"inline-block bg-gradient-to-r #{@gradient1} text-white text-xs font-bold px-3 py-1 rounded-full mb-2"}>
@@ -1320,7 +1320,7 @@ defmodule PrismaticWeb.LandingLive do
     <!-- Differences Table -->
       <div class="divide-y divide-white/5">
         <%= for diff <- @differences do %>
-          <div class="grid grid-cols-2 gap-4 px-6 py-4 hover:bg-white/5 transition-colors">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 px-6 py-4 hover:bg-white/5 transition-colors">
             <!-- Feature Label -->
             <div class="col-span-2 text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">
               {diff.feature}
@@ -2207,7 +2207,7 @@ defmodule PrismaticWeb.LandingLive do
                     </p>
                     
     <!-- Features List -->
-                    <div class="grid grid-cols-2 gap-3 mb-8">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
                       <%= for feature <- item.features do %>
                         <div class="flex items-center text-white/90">
                           <.icon name="hero-check-circle" class="w-5 h-5 mr-2 text-green-400" />

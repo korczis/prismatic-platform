@@ -569,7 +569,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
                     <p class="text-xs font-mono text-gray-400 break-all">{@selected_node.id}</p>
                   </div>
 
-                  <div class="grid grid-cols-2 gap-2">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div>
                       <p class="text-xs text-gray-500 mb-0.5">Confidence</p>
                       <p class="text-sm font-medium text-white">

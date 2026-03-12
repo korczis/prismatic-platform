@@ -932,7 +932,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
                 <!-- Entity Type Selection -->
                 <div class="mb-6">
                   <label class="block text-sm font-medium text-gray-300 mb-3">Entity Type</label>
-                  <div class="grid grid-cols-2 gap-2">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <%= for entity_type <- @entity_types do %>
                       <button
                         phx-click="select_entity_type"

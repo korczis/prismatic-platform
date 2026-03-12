@@ -248,7 +248,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
           </div>
           
     <!-- Progress Metrics -->
-          <div class="grid grid-cols-2 gap-4 mb-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
             <div class="text-center p-4 bg-blue-50 bg-blue-500/20 rounded-lg">
               <div class="text-2xl font-bold text-blue-400">
                 {length(@investigation_state.entities)}

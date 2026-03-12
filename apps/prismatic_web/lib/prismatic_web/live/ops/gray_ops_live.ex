@@ -479,7 +479,7 @@ defmodule PrismaticWeb.Ops.GrayOpsLive do
                 
     <!-- Ethics and Risk Assessment -->
                 <div class="px-6 py-4 border-b border-white/5 bg-gray-950">
-                  <div class="grid grid-cols-2 gap-4">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label class="text-xs font-medium text-gray-400">
                         Ethics Score

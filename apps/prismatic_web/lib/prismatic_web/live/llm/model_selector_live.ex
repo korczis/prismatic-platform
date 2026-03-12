@@ -194,7 +194,7 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
           </button>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <%= for model <- @recommended_models do %>
             <div
               phx-click="select_model"

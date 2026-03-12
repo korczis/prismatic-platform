@@ -276,7 +276,7 @@ defmodule PrismaticWeb.MycelialNetworkLive do
             </div>
           </div>
           <!-- Quick Stats -->
-          <div class="mt-4 grid grid-cols-4 gap-4">
+          <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             <div class="bg-gradient-to-br from-blue-50 to-blue-100 from-blue-900 to-blue-800 rounded-lg p-3">
               <div class="text-xs text-blue-300 font-medium">
                 Fungal Nodes
@@ -532,7 +532,7 @@ defmodule PrismaticWeb.MycelialNetworkLive do
           </p>
         </div>
       <% else %>
-        <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <%= for spore <- @spores do %>
             <div class="bg-gradient-to-br from-purple-50 to-purple-100 from-purple-900 to-purple-800 rounded-lg p-4">
               <div class="flex items-start justify-between mb-2">
@@ -646,7 +646,7 @@ defmodule PrismaticWeb.MycelialNetworkLive do
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="bg-gray-950 rounded-lg p-4">
             <div class="text-xs text-gray-400 font-medium mb-1">
               Health Status

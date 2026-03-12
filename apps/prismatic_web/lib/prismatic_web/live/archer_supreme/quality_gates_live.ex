@@ -54,7 +54,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesLive do
         <h2 class="text-2xl font-semibold mb-2 text-gray-300">Quality Score</h2>
         <p class="text-6xl font-bold text-green-600">{@quality_score}%</p>
       </div>
-      <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <%= for gate <- @gates do %>
           <div class="bg-white/[0.03] p-6 rounded-lg shadow border-l-4 border-green-500">
             <div class="flex items-center justify-between mb-2">
