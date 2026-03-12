@@ -144,12 +144,12 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
     total_memory = :erlang.memory(:total)
     process_memory = :erlang.memory(:processes)
     system_memory = :erlang.memory(:system)
-    # Use a reasonable baseline for memory usage calculation (assume 8GB system)
-    # 8GB in bytes
-    estimated_system_memory = 8 * 1024 * 1024 * 1024
-    memory_usage_percent = total_memory / estimated_system_memory * 100
 
-    # Alert if over 80% estimated memory usage
+    # Get actual system memory allocation with fallback logic
+    actual_system_memory = get_actual_system_memory()
+    memory_usage_percent = total_memory / actual_system_memory * 100
+
+    # Alert if over 80% actual memory usage
     healthy = memory_usage_percent < 80
 
     %{
@@ -158,7 +158,9 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
       total_mb: div(total_memory, 1024 * 1024),
       process_mb: div(process_memory, 1024 * 1024),
       system_mb: div(system_memory, 1024 * 1024),
-      usage_percent: Float.round(memory_usage_percent, 2)
+      system_total_mb: div(actual_system_memory, 1024 * 1024),
+      usage_percent: Float.round(memory_usage_percent, 2),
+      detection_method: get_memory_detection_method()
     }
   end
 
@@ -336,5 +338,68 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
     healthy_checks = Enum.count(checks, fn {_key, check} -> check.healthy end)
 
     Float.round(healthy_checks / total_checks * 100, 1)
+  end
+
+  defp get_actual_system_memory do
+    # Try multiple methods to detect actual system memory
+    cond do
+      # Method 1: Check MEMORY_LIMIT_MB environment variable (Fly.io)
+      memory_limit = System.get_env("MEMORY_LIMIT_MB") ->
+        case Integer.parse(memory_limit) do
+          {mb_value, ""} -> mb_value * 1024 * 1024
+          _ -> get_system_memory_fallback()
+        end
+
+      # Method 2: Check MAX_MEMORY_MB environment variable
+      max_memory = System.get_env("MAX_MEMORY_MB") ->
+        case Integer.parse(max_memory) do
+          {mb_value, ""} -> mb_value * 1024 * 1024
+          _ -> get_system_memory_fallback()
+        end
+
+      # Method 3: Parse /proc/meminfo (Linux containers)
+      true ->
+        get_proc_meminfo() || get_system_memory_fallback()
+    end
+  end
+
+  defp get_proc_meminfo do
+    if File.exists?("/proc/meminfo") do
+      case File.read("/proc/meminfo") do
+        {:ok, content} ->
+          case Regex.run(~r/MemTotal:\s+(\d+)\s+kB/, content) do
+            [_, kb_str] ->
+              case Integer.parse(kb_str) do
+                {kb_value, ""} -> kb_value * 1024
+                _ -> nil
+              end
+
+            _ ->
+              nil
+          end
+
+        _ ->
+          nil
+      end
+    else
+      nil
+    end
+  rescue
+    _ -> nil
+  end
+
+  defp get_system_memory_fallback do
+    # Fallback: Use 8GB as reasonable default for production deployment
+    Logger.warning("Could not detect system memory, using 8GB fallback")
+    8 * 1024 * 1024 * 1024
+  end
+
+  defp get_memory_detection_method do
+    cond do
+      System.get_env("MEMORY_LIMIT_MB") -> "MEMORY_LIMIT_MB"
+      System.get_env("MAX_MEMORY_MB") -> "MAX_MEMORY_MB"
+      File.exists?("/proc/meminfo") -> "proc_meminfo"
+      true -> "fallback_8gb"
+    end
   end
 end
