@@ -1,10 +1,67 @@
 {
-  "timestamp": "2026-03-12T18:03:31Z",
+  "timestamp": "2026-03-12T18:53:37Z",
   "metadata": {
     "platform": "Prismatic Platform",
     "scanner_version": "1.0.0"
   },
-  "warnings": [],
+  "warnings": [
+    {
+      "message": "\u001B[0m Prismatic.Transcendence.EmergencyRollback.emergency_shutdown/0 is undefined (module Prismatic.Transcendence.EmergencyRollback is not available or is yet to be defined)",
+      "type": "other",
+      "category": "uncategorized",
+      "severity": "medium",
+      "full_text": "\u001B[33mwarning:\u001B[0m Prismatic.Transcendence.EmergencyRollback.emergency_shutdown/0 is undefined (module Prismatic.Transcendence.EmergencyRollback is not available or is yet to be defined)",
+      "suggestion": "Manual review required"
+    },
+    {
+      "message": "\u001B[0m the following conditional expression will always evaluate to dynamic(true):",
+      "type": "other",
+      "category": "uncategorized",
+      "severity": "medium",
+      "full_text": "\u001B[33mwarning:\u001B[0m the following conditional expression will always evaluate to dynamic(true):",
+      "suggestion": "Manual review required"
+    },
+    {
+      "message": "\u001B[0m this clause in cond will never match:",
+      "type": "other",
+      "category": "uncategorized",
+      "severity": "medium",
+      "full_text": "\u001B[33mwarning:\u001B[0m this clause in cond will never match:",
+      "suggestion": "Manual review required"
+    },
+    {
+      "message": "\u001B[0m this clause in cond will never match:",
+      "type": "other",
+      "category": "uncategorized",
+      "severity": "medium",
+      "full_text": "\u001B[33mwarning:\u001B[0m this clause in cond will never match:",
+      "suggestion": "Manual review required"
+    },
+    {
+      "message": "\u001B[0m this clause in cond will never match:",
+      "type": "other",
+      "category": "uncategorized",
+      "severity": "medium",
+      "full_text": "\u001B[33mwarning:\u001B[0m this clause in cond will never match:",
+      "suggestion": "Manual review required"
+    },
+    {
+      "message": "\u001B[0m the following conditional expression will always evaluate to dynamic(true):",
+      "type": "other",
+      "category": "uncategorized",
+      "severity": "medium",
+      "full_text": "\u001B[33mwarning:\u001B[0m the following conditional expression will always evaluate to dynamic(true):",
+      "suggestion": "Manual review required"
+    },
+    {
+      "message": "\u001B[0m Prismatic.Transcendence.EmergencyRollback.emergency_restore/1 is undefined (module Prismatic.Transcendence.EmergencyRollback is not available or is yet to be defined)",
+      "type": "other",
+      "category": "uncategorized",
+      "severity": "medium",
+      "full_text": "\u001B[33mwarning:\u001B[0m Prismatic.Transcendence.EmergencyRollback.emergency_restore/1 is undefined (module Prismatic.Transcendence.EmergencyRollback is not available or is yet to be defined)",
+      "suggestion": "Manual review required"
+    }
+  ],
   "environment": "dev",
-  "total_warnings": 0
+  "total_warnings": 7
 }

@@ -32,6 +32,11 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
   # 5 seconds
   @check_interval 5_000
 
+  # Memory Safety: Valid performance components for optimization
+  @valid_components MapSet.new([
+    "ets_cache", "database", "redis_sessions", "memory", "osint_tools"
+  ])
+
   ## LiveView Callbacks
 
   @impl true
@@ -152,24 +157,32 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
       socket = put_flash(socket, :error, "Optimization already running")
       {:noreply, socket}
     else
-      # Start optimization in background
-      spawn(fn ->
-        result = perform_component_optimization(String.to_atom(component))
-        send(self(), {:optimization_completed, component, result})
-      end)
+      # MEMORY SAFETY: Validate component against whitelist before atom creation
+      case safe_component_atom(component) do
+        {:ok, component_atom} ->
+          # Start optimization in background
+          spawn(fn ->
+            result = perform_component_optimization(component_atom)
+            send(self(), {:optimization_completed, component, result})
+          end)
 
-      optimization_status = %{
-        running: true,
-        component: component,
-        started_at: DateTime.utc_now()
-      }
+          optimization_status = %{
+            running: true,
+            component: component,
+            started_at: DateTime.utc_now()
+          }
 
-      socket =
-        socket
-        |> assign(:optimization_status, optimization_status)
-        |> put_flash(:info, "🔧 Starting #{component} optimization...")
+          socket =
+            socket
+            |> assign(:optimization_status, optimization_status)
+            |> put_flash(:info, "🔧 Starting #{component} optimization...")
 
-      {:noreply, socket}
+          {:noreply, socket}
+
+        {:error, :invalid_component} ->
+          socket = put_flash(socket, :error, "❌ Invalid component: #{component}")
+          {:noreply, socket}
+      end
     end
   end
 
@@ -244,6 +257,17 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
   end
 
   ## Private Functions
+
+  # Memory Safety: Safe component atom creation to prevent atom table exhaustion
+  defp safe_component_atom(component_str) when is_binary(component_str) do
+    if MapSet.member?(@valid_components, component_str) do
+      {:ok, String.to_atom(component_str)}
+    else
+      require Logger
+      Logger.error("PerformanceDashboard: Invalid component rejected", component: component_str, type: "security_rejection")
+      {:error, :invalid_component}
+    end
+  end
 
   defp get_initial_metrics do
     %{
