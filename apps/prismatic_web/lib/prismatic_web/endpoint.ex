@@ -105,7 +105,8 @@ defmodule PrismaticWeb.Endpoint do
   plug Plug.Telemetry, event_prefix: [:phoenix, :endpoint]
 
   # Promo site - serves Zola-built static site at /promo/
-  plug PrismaticWeb.Plugs.PromoSite
+  # DISABLING: Replaced by Phoenix LiveView ContentLoader and ContentLive
+  # plug PrismaticWeb.Plugs.PromoSite
 
   # Security headers
   plug PrismaticWeb.Plugs.SecurityHeaders

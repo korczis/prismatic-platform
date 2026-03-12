@@ -244,135 +244,142 @@ defmodule PrismaticWeb.Router do
     plug PutApiSpec, module: PrismaticWeb.ApiSpec
   end
 
-  # Public landing page scope - NO authentication required
-  scope "/", PrismaticWeb do
-    pipe_through :browser
+    # Public landing page scope - NO authentication required
+    scope "/", PrismaticWeb do
+      pipe_through :browser
 
-    live_session :landing,
-      root_layout: {PrismaticWeb.Layouts, :landing},
-      on_mount: [PrismaticWeb.SocialMetaHook] do
-      live "/home", HomeLive, :index
+      live_session :landing,
+        root_layout: {PrismaticWeb.Layouts, :landing},
+        on_mount: [PrismaticWeb.SocialMetaHook] do
+        live "/home", HomeLive, :index
 
-      # Interactive Lab Experiments - SEO-friendly individual experiment routes
-      live "/labs/experiments", Labs.ExperimentCatalogLive, :index
-      live "/labs/experiment/ai-governance-simulator", Labs.ExperimentLive, :show, as: :ai_governance_experiment
-      live "/labs/experiment/security-scanner", Labs.ExperimentLive, :show, as: :security_scanner_experiment
-      live "/labs/experiment/osint-intelligence", Labs.ExperimentLive, :show, as: :osint_intelligence_experiment
-      live "/labs/experiment/compliance-simulator", Labs.ExperimentLive, :show, as: :compliance_simulator_experiment
-      live "/labs/experiment/:id", Labs.ExperimentLive, :show
+        # Interactive Lab Experiments - SEO-friendly individual experiment routes
+        live "/labs/experiments", Labs.ExperimentCatalogLive, :index
+        live "/labs/experiment/ai-governance-simulator", Labs.ExperimentLive, :show, as: :ai_governance_experiment
+        live "/labs/experiment/security-scanner", Labs.ExperimentLive, :show, as: :security_scanner_experiment
+        live "/labs/experiment/osint-intelligence", Labs.ExperimentLive, :show, as: :osint_intelligence_experiment
+        live "/labs/experiment/compliance-simulator", Labs.ExperimentLive, :show, as: :compliance_simulator_experiment
+        live "/labs/experiment/:id", Labs.ExperimentLive, :show
 
-      # Advanced Data Analysis Lab - enhanced table features
-      live "/labs/data-analysis", Labs.DataAnalysisLive, :index
-      live "/labs/data-analysis/:preset", Labs.DataAnalysisLive, :index
+        # Advanced Data Analysis Lab - enhanced table features
+        live "/labs/data-analysis", Labs.DataAnalysisLive, :index
+        live "/labs/data-analysis/:preset", Labs.DataAnalysisLive, :index
 
-      # Visitor Intelligence Demo - specific routes MUST come before wildcard /labs/:id
-      live "/labs/visitor-intelligence/demo", Labs.VisitorIntelligenceDemoLive, :index
-      live "/labs/visitor-intelligence/detail/:visitor_id", Labs.VisitorIntelligenceDetailLive, :show
-      live "/labs/glossary", Lab.GlossaryLive, :index
-      live "/labs/glossary/:tab", Lab.GlossaryLive, :tab
-      live "/labs/glossary/:tab/:term_id", Lab.GlossaryLive, :term_detail
-      live "/labs/executor", Labs.ExecutorLive, :index
-      live "/labs/new", Labs.NewLive, :new
-      live "/labs/:id", Labs.ShowLive, :show
-      live "/labs/:id/sessions", Labs.SessionsLive, :sessions
-      live "/labs", Labs.IndexLive, :index
+        # Visitor Intelligence Demo - specific routes MUST come before wildcard /labs/:id
+        live "/labs/visitor-intelligence/demo", Labs.VisitorIntelligenceDemoLive, :index
+        live "/labs/visitor-intelligence/detail/:visitor_id", Labs.VisitorIntelligenceDetailLive, :show
+        live "/labs/glossary", Lab.GlossaryLive, :index
+        live "/labs/glossary/:tab", Lab.GlossaryLive, :tab
+        live "/labs/glossary/:tab/:term_id", Lab.GlossaryLive, :term_detail
+        live "/labs/executor", Labs.ExecutorLive, :index
+        live "/labs/new", Labs.NewLive, :new
+        live "/labs/:id", Labs.ShowLive, :show
+        live "/labs/:id/sessions", Labs.SessionsLive, :sessions
+        live "/labs", Labs.IndexLive, :index
 
-      # NMND Compliance Dashboard (Layer 4 - Real-time Monitoring)
-      live "/nmnd", NmndDashboardLive, :index
-      live "/nmnd/:tab", NmndDashboardLive, :tab
+        # NMND Compliance Dashboard (Layer 4 - Real-time Monitoring)
+        live "/nmnd", NmndDashboardLive, :index
+        live "/nmnd/:tab", NmndDashboardLive, :tab
 
-      live "/catch", CatchLive, :index
-      live "/contact", ContactLive, :index
+        live "/catch", CatchLive, :index
+        live "/contact", ContactLive, :index
 
-      # Executive Command Center - C-level strategic dashboard
-      live "/executive", ExecutiveLive, :index
-      live "/executive/:category", ExecutiveDetailLive, :show
+        # Executive Command Center - C-level strategic dashboard
+        live "/executive", ExecutiveLive, :index
+        live "/executive/:category", ExecutiveDetailLive, :show
 
-      # Enhanced Alpine-Mycelial Framework 2.0 Landing Page (Now serving at root)
-      live "/", LandingLiveEnhanced, :index
-      live "/landing-enhanced", LandingLiveEnhanced, :index
+        # Enhanced Alpine-Mycelial Framework 2.0 Landing Page
+        # DISABLING: Replaced by unified phoenix ContentLive
+        # live "/", LandingLiveEnhanced, :index
+        live "/landing-enhanced", LandingLiveEnhanced, :index
 
-      # Product Landing Pages - Customer Acquisition (Days 6-8)
-      # OSINT Deep Dossier - Private investigators, security firms, law firms
-      live "/osint-dossier", Landing.OsintDossierLive, :index
-      # Corporate DD Engine - PE firms, M&A advisory, investment analysts
-      live "/corporate-dd", Landing.CorporateDdLive, :index
-      # CER-lite HR Screening - HR departments, compliance officers
-      live "/hr-screening", Landing.HrScreeningLive, :index
-    end
+        # Product Landing Pages - Customer Acquisition (Days 6-8)
+        # OSINT Deep Dossier - Private investigators, security firms, law firms
+        live "/osint-dossier", Landing.OsintDossierLive, :index
+        # Corporate DD Engine - PE firms, M&A advisory, investment analysts
+        live "/corporate-dd", Landing.CorporateDdLive, :index
+        # CER-lite HR Screening - HR departments, compliance officers
+        live "/hr-screening", Landing.HrScreeningLive, :index
+      end
 
-    # Platform product pages - with main navbar (root layout)
-    # Developer Portal, SDK, Glossary, and developer tooling pages need full platform navigation context
-    live_session :platform_pages,
-      root_layout: {PrismaticWeb.Layouts, :root},
-      on_mount: [PrismaticWeb.SocialMetaHook] do
-      # Developer Portal - Comprehensive documentation and API access
-      live "/developers", DeveloperPortalLive, :index
-      live "/developers/:tab", DeveloperPortalLive, :tab
+      # Platform product pages - with main navbar (root layout)
+      # Developer Portal, SDK, Glossary, and developer tooling pages need full platform navigation context
+      live_session :platform_pages,
+        root_layout: {PrismaticWeb.Layouts, :root},
+        on_mount: [PrismaticWeb.SocialMetaHook] do
 
-      # SDK - Language-specific client libraries and playground
-      live "/sdk", SdkLive, :index
-      live "/sdk/playground", SdkPlaygroundLive, :index
+        # -----------------------------------------------------------------------
+        # Unified Content Pages (formerly Zola static site)
+        # Serves markdown from sites/promo/content/ with the hub layout.
+        # Landing page and explicit developer routes must come before wildcard :tabs
+        # -----------------------------------------------------------------------
+        live "/", ContentLive, :index
+        live "/developers/community", ContentLive, :show
+        live "/developers/api", ContentLive, :show
+        live "/developers/sdk", ContentLive, :show
+        live "/developers/contributing", ContentLive, :show
+        live "/developers/architecture", ContentLive, :show
 
-      # Developer Tools - Plugin Kit, UI Components, Security Framework
-      live "/plugin-kit", PluginKitLive, :index
-      live "/ui-components", UiComponentsLive, :index
-      live "/security", Security.SecurityDashboardLive, :index
+        # Developer Portal - Comprehensive documentation and API access
+        live "/developers", DeveloperPortalLive, :index
+        live "/developers/:tab", DeveloperPortalLive, :tab
 
-      # Commands - Interactive command browser and execution interface
-      live "/commands", Commands.IndexLive, :index
-      live "/commands/:command_name", Commands.DetailLive, :show
+        # SDK - Language-specific client libraries and playground
+        live "/sdk", SdkLive, :index
+        live "/sdk/playground", SdkPlaygroundLive, :index
 
-      # Blog - Platform articles on evolution, engineering, architecture
-      live "/blog", Blog.IndexLive, :index
-      live "/blog/:slug", Blog.ShowLive, :show
+        # Developer Tools - Plugin Kit, UI Components, Security Framework
+        live "/plugin-kit", PluginKitLive, :index
+        live "/ui-components", UiComponentsLive, :index
+        live "/security", Security.SecurityDashboardLive, :index
 
-      # Glossary - Public-facing terminology browser (also available at /hub/glossary for authenticated users)
-      # Consolidated from /hub/glossary (legacy stub) to public access with main navbar
-      live "/glossary", GlossaryLive, :index
-      live "/glossary/:slug", GlossaryTermLive, :show
-      live "/glossary-demo", GlossaryDemoLive, :index
+        # Commands - Interactive command browser and execution interface
+        live "/commands", Commands.IndexLive, :index
+        live "/commands/:command_name", Commands.DetailLive, :show
 
-      # ARCHER SUPREME FIX: Navigation Route Redirects - NMND + NWB Doctrine
-      # Redirects public navigation targets to authenticated hub routes
-      # Preserves security while fixing all navigation 404 errors
+        # Blog - Platform articles on evolution, engineering, architecture
+        live "/blog", Blog.IndexLive, :index
+        live "/blog/:slug", Blog.ShowLive, :show
 
-      # -----------------------------------------------------------------------
-      # Unified Content Pages (formerly Zola static site)
-      # Serves markdown from sites/promo/content/ with the hub layout.
-      # Must come AFTER all specific routes to avoid path conflicts.
-      # -----------------------------------------------------------------------
-      live "/about", ContentLive, :show
-      live "/about/:slug", ContentLive, :show
-      live "/capabilities", ContentLive, :show
-      live "/capabilities/:slug", ContentLive, :show
-      live "/architecture", ContentLive, :show
-      live "/architecture/:slug", ContentLive, :show
-      live "/apps", ContentLive, :show
-      live "/apps/:slug", ContentLive, :show
-      live "/academy", ContentLive, :show
-      live "/academy/:slug", ContentLive, :show
-      live "/philosophy", ContentLive, :show
-      live "/philosophy/:slug", ContentLive, :show
-      live "/teams", ContentLive, :show
-      live "/teams/:slug", ContentLive, :show
-      live "/technologies", ContentLive, :show
-      live "/technologies/:slug", ContentLive, :show
-      live "/faq", ContentLive, :show
-      live "/faq/:slug", ContentLive, :show
-      live "/agents", ContentLive, :show
-      live "/agents/:slug", ContentLive, :show
-      live "/investigations", ContentLive, :show
-      live "/investigations/:slug", ContentLive, :show
-      live "/mycelial", ContentLive, :show
-      live "/mycelial/:slug", ContentLive, :show
-      # Multi-level content paths (e.g. /developers/community)
-      live "/developers/community", ContentLive, :show
-      live "/developers/api", ContentLive, :show
-      live "/developers/sdk", ContentLive, :show
-      live "/developers/contributing", ContentLive, :show
-      live "/developers/architecture", ContentLive, :show
-    end
+        # Glossary - Public-facing terminology browser (also available at /hub/glossary for authenticated users)
+        # Consolidated from /hub/glossary (legacy stub) to public access with main navbar
+        live "/glossary", GlossaryLive, :index
+        live "/glossary/:slug", GlossaryTermLive, :show
+        live "/glossary-demo", GlossaryDemoLive, :index
+
+        # ARCHER SUPREME FIX: Navigation Route Redirects - NMND + NWB Doctrine
+        # Redirects public navigation targets to authenticated hub routes
+        # Preserves security while fixing all navigation 404 errors
+
+        # -----------------------------------------------------------------------
+        # More Unified Content Pages
+        # Must come AFTER specific routes to avoid path conflicts.
+        # -----------------------------------------------------------------------
+        live "/about", ContentLive, :show
+        live "/about/:slug", ContentLive, :show
+        live "/capabilities", ContentLive, :show
+        live "/capabilities/:slug", ContentLive, :show
+        live "/architecture", ContentLive, :show
+        live "/architecture/:slug", ContentLive, :show
+        live "/apps", ContentLive, :show
+        live "/apps/:slug", ContentLive, :show
+        live "/academy", ContentLive, :show
+        live "/academy/:slug", ContentLive, :show
+        live "/philosophy", ContentLive, :show
+        live "/philosophy/:slug", ContentLive, :show
+        live "/teams", ContentLive, :show
+        live "/teams/:slug", ContentLive, :show
+        live "/technologies", ContentLive, :show
+        live "/technologies/:slug", ContentLive, :show
+        live "/faq", ContentLive, :show
+        live "/faq/:slug", ContentLive, :show
+        live "/agents", ContentLive, :show
+        live "/agents/:slug", ContentLive, :show
+        live "/investigations", ContentLive, :show
+        live "/investigations/:slug", ContentLive, :show
+        live "/mycelial", ContentLive, :show
+        live "/mycelial/:slug", ContentLive, :show
+      end
 
     # Simple landing page controller for UI_PREVIEW mode (no database dependencies)
     get "/legacy-static-landing", LandingController, :index
