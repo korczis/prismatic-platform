@@ -148,9 +148,9 @@ defmodule PrismaticWeb.Components.Flowbite.ToastNotification do
 
   defp type_bg_class(type) do
     case type do
-      :success -> "bg-emerald-100 bg-emerald-800"
+      :success -> "bg-emerald-800"
       :error -> "bg-red-500/10"
-      :warning -> "bg-amber-100 bg-amber-800"
+      :warning -> "bg-amber-800"
       :info -> "bg-blue-500/10"
       _ -> "bg-white/5"
     end
@@ -158,11 +158,11 @@ defmodule PrismaticWeb.Components.Flowbite.ToastNotification do
 
   defp type_text_class(type) do
     case type do
-      :success -> "text-emerald-500 text-emerald-300"
-      :error -> "text-red-500 text-red-300"
-      :warning -> "text-amber-500 text-amber-300"
-      :info -> "text-blue-500 text-blue-300"
-      _ -> "text-gray-500 text-gray-200"
+      :success -> "text-emerald-300"
+      :error -> "text-red-300"
+      :warning -> "text-amber-300"
+      :info -> "text-blue-300"
+      _ -> "text-gray-200"
     end
   end
 

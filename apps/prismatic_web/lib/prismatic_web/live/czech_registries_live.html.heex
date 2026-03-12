@@ -18,8 +18,12 @@
 <!-- Tab Navigation -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
     <div class="border-b border-white/5">
-      <nav class="-mb-px flex space-x-8" aria-label="Registry Tabs">
+      <nav role="tablist" class="-mb-px flex space-x-8" aria-label="Registry Tabs">
         <button
+          type="button"
+          role="tab"
+          aria-selected={@active_tab == "ares"}
+          aria-controls="ares-panel"
           phx-click="switch_tab"
           phx-value-tab="ares"
           class={[
@@ -35,6 +39,10 @@
         </button>
 
         <button
+          type="button"
+          role="tab"
+          aria-selected={@active_tab == "justice"}
+          aria-controls="justice-panel"
           phx-click="switch_tab"
           phx-value-tab="justice"
           class={[
@@ -50,6 +58,10 @@
         </button>
 
         <button
+          type="button"
+          role="tab"
+          aria-selected={@active_tab == "cuzk"}
+          aria-controls="cuzk-panel"
           phx-click="switch_tab"
           phx-value-tab="cuzk"
           class={[
@@ -65,6 +77,10 @@
         </button>
 
         <button
+          type="button"
+          role="tab"
+          aria-selected={@active_tab == "unified"}
+          aria-controls="unified-panel"
           phx-click="switch_tab"
           phx-value-tab="unified"
           class={[

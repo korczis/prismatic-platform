@@ -79,6 +79,7 @@ defmodule PrismaticWeb.Components.Flowbite.CircularProgress do
       aria-valuemin="0"
       aria-valuemax="100"
       aria-label={@aria_label_text}
+      aria-valuetext={"#{@value} percent complete"}
     >
       <div class="relative">
         <svg
@@ -92,7 +93,7 @@ defmodule PrismaticWeb.Components.Flowbite.CircularProgress do
             cy={@dimensions.center}
             r={@radius}
             stroke-width={@stroke}
-            class="fill-none stroke-gray-200 stroke-gray-700"
+            class="fill-none stroke-gray-700"
           />
           <!-- Progress circle -->
           <circle

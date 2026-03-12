@@ -168,6 +168,9 @@
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={@selected_tab == "scalability"}
+          aria-controls="scalability-panel"
           phx-click="switch_tab"
           phx-value-tab="scalability"
           class={[

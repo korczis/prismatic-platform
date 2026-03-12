@@ -24,6 +24,11 @@ defmodule PrismaticWeb.EmailInvestigationLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.Flowbite,
+    except: [status_badge: 1]
+
+  alias PrismaticWeb.Components.Flowbite
+
   alias PrismaticWeb.Contexts.Osint
 
   @impl true

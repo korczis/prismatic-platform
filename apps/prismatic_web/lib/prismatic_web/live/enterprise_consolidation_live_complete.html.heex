@@ -45,7 +45,7 @@
 <!-- Tab Navigation - Clean OSINT Design -->
   <div class="bg-white/[0.03] border-b border-white/5 mb-8">
     <div class="px-6">
-      <nav class="flex gap-x-6 -mb-px" aria-label="Tabs">
+      <nav role="tablist" class="flex gap-x-6 -mb-px" aria-label="Tabs">
         <%= for {tab_id, tab_name} <- [
           {"overview", "Overview"},
           {"active", "Active Consolidations"},
@@ -57,6 +57,9 @@
         ] do %>
           <button
             type="button"
+            role="tab"
+            aria-selected={@active_tab == tab_id}
+            aria-controls={"#{tab_id}-panel"}
             phx-click="switch_tab"
             phx-value-tab={tab_id}
             class={[

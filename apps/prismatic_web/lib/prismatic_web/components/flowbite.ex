@@ -17,6 +17,7 @@ defmodule PrismaticWeb.Components.Flowbite do
   - `toast_item/1` - Individual toast notification
   - `connection_status/1` - Connection status indicator
   - `spinner/1` - Loading spinner
+  - `status_badge/1` - Semantic status badges with pulse animation
 
   ### Overlays
   - `drawer/1` - Slide-in drawer panels
@@ -115,6 +116,7 @@ defmodule PrismaticWeb.Components.Flowbite do
   """
   alias PrismaticWeb.Components.Flowbite.LoadingSkeleton
   alias PrismaticWeb.Components.Flowbite.ModalDrawer
+  alias PrismaticWeb.Components.Flowbite.StatusBadge
   alias PrismaticWeb.Components.Flowbite.ToastNotification
 
   # Re-export all component functions
@@ -135,6 +137,7 @@ defmodule PrismaticWeb.Components.Flowbite do
   defdelegate connection_status(assigns), to: LoadingSkeleton
   defdelegate spinner(assigns), to: LoadingSkeleton
   defdelegate shimmer(assigns), to: LoadingSkeleton
+  defdelegate status_badge(assigns), to: StatusBadge
   defdelegate chart_container(assigns), to: PrismaticWeb.Components.Flowbite.ChartContainer
 
   @doc """

@@ -185,9 +185,12 @@
   <!-- Tab Navigation - Clean OSINT Design -->
   <div class="bg-white/[0.03] border-b border-white/5">
     <div class="px-6">
-      <nav class="flex gap-x-6 -mb-px" aria-label="Tabs">
+      <nav role="tablist" class="flex gap-x-6 -mb-px" aria-label="Tabs">
         <button
           type="button"
+          role="tab"
+          aria-selected={@selected_tab == "overview"}
+          aria-controls="overview-panel"
           phx-click="switch_tab"
           phx-value-tab="overview"
           class={[
@@ -204,6 +207,9 @@
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={@selected_tab == "agents"}
+          aria-controls="agents-panel"
           phx-click="switch_tab"
           phx-value-tab="agents"
           class={[
@@ -220,6 +226,9 @@
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={@selected_tab == "performance"}
+          aria-controls="performance-panel"
           phx-click="switch_tab"
           phx-value-tab="performance"
           class={[
@@ -236,6 +245,9 @@
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={@selected_tab == "details"}
+          aria-controls="details-panel"
           phx-click="switch_tab"
           phx-value-tab="details"
           class={[

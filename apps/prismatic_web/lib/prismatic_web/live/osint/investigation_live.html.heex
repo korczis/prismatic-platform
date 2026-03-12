@@ -12,28 +12,17 @@
 
         <div class="flex items-center gap-3">
           <%!-- Status badge --%>
-          <%= case @status do %>
-            <% :idle -> %>
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-white/5 text-gray-300">
-                <span class="w-2 h-2 bg-gray-400 rounded-full mr-2"></span> Ready
-              </span>
-            <% :running -> %>
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-500/10 text-blue-300">
-                <span class="w-2 h-2 bg-blue-500 rounded-full mr-2 animate-pulse"></span> Running
-              </span>
-            <% :completed -> %>
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-500/10 text-green-300">
-                <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span> Completed
-              </span>
-            <% :viewing -> %>
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-indigo-500/10 text-indigo-300">
-                <span class="w-2 h-2 bg-indigo-500 rounded-full mr-2"></span> Viewing
-              </span>
-            <% _ -> %>
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-white/5 text-gray-300">
-                <span class="w-2 h-2 bg-gray-400 rounded-full mr-2"></span> Ready
-              </span>
-          <% end %>
+          <Flowbite.status_badge
+            status={if @status == :viewing, do: :info, else: (@status || :idle)}
+            label={case @status do
+              :idle -> "Ready"
+              :running -> "Running"
+              :completed -> "Completed"
+              :viewing -> "Viewing"
+              _ -> "Ready"
+            end}
+            pulse={@status == :running}
+          />
 
           <%= if @status in [:completed, :viewing] do %>
             <button
@@ -66,14 +55,11 @@
                 >
                   <div class="text-sm font-medium text-white truncate">{inv.title || inv.identifier}</div>
                   <div class="flex items-center gap-2 mt-1">
-                    <span class={"text-xs px-1.5 py-0.5 rounded #{case inv.status do
-                      :completed -> "bg-green-500/10 text-green-400"
-                      :running -> "bg-blue-500/10 text-blue-400"
-                      :failed -> "bg-red-500/10 text-red-400"
-                      _ -> "bg-white/5 text-gray-400"
-                    end}"}>
-                      {inv.status}
-                    </span>
+                    <Flowbite.status_badge
+                      status={if inv.status == :failed, do: :error, else: (inv.status || :idle)}
+                      label={to_string(inv.status)}
+                      class="text-xs px-1.5 py-0.5"
+                    />
                     <span class="text-xs text-gray-500">{truncate_id(inv.id)}</span>
                   </div>
                   <div class="text-xs text-gray-500 mt-1">{format_datetime(inv.inserted_at)}</div>
@@ -89,8 +75,12 @@
         <%!-- Tab navigation --%>
         <%= if @status == :idle do %>
           <div class="border-b border-white/10">
-            <nav class="flex gap-4" aria-label="Tabs">
+            <nav role="tablist" class="flex gap-4" aria-label="Tabs">
               <button
+                type="button"
+                role="tab"
+                aria-selected={@active_tab == :freetext}
+                aria-controls="freetext-panel"
                 phx-click="switch_tab"
                 phx-value-tab="freetext"
                 class={"px-4 py-2 text-sm font-medium border-b-2 transition #{if @active_tab == :freetext, do: "border-blue-500 text-blue-400", else: "border-transparent text-gray-400 hover:text-gray-300"}"}
@@ -98,6 +88,10 @@
                 Free Text Analysis
               </button>
               <button
+                type="button"
+                role="tab"
+                aria-selected={@active_tab == :providers}
+                aria-controls="providers-panel"
                 phx-click="switch_tab"
                 phx-value-tab="providers"
                 class={"px-4 py-2 text-sm font-medium border-b-2 transition #{if @active_tab == :providers, do: "border-blue-500 text-blue-400", else: "border-transparent text-gray-400 hover:text-gray-300"}"}
@@ -307,15 +301,12 @@
             <%= if map_size(@tool_statuses) > 0 do %>
               <div class="grid grid-cols-2 lg:grid-cols-3 gap-2 mt-4">
                 <%= for {slug, status} <- Enum.sort(@tool_statuses) do %>
-                  <div class={"flex items-center gap-2 px-3 py-2 rounded-lg text-xs #{case status do
-                    :completed -> "bg-green-500/10"
-                    :running -> "bg-blue-500/10"
-                    :failed -> "bg-red-500/10"
-                    _ -> "bg-white/5"
-                  end}"}>
-                    <span class={tool_status_class(status)}>{tool_status_icon(status)}</span>
-                    <span class="text-gray-300 truncate">{slug}</span>
-                  </div>
+                  <Flowbite.status_badge
+                    status={if status == :failed, do: :error, else: (status || :idle)}
+                    label={slug}
+                    pulse={status == :running}
+                    class="text-xs px-3 py-2 w-full justify-start"
+                  />
                 <% end %>
               </div>
             <% end %>
@@ -411,13 +402,15 @@
             <%= if @report.risk_assessment do %>
               <div class="flex items-center gap-2 mt-2">
                 <span class="text-xs text-gray-400">Risk Level:</span>
-                <span class={"text-xs px-2 py-0.5 rounded font-medium #{case Map.get(@report.risk_assessment, "level") do
-                  "high" -> "bg-red-500/10 text-red-400"
-                  "medium" -> "bg-yellow-500/10 text-yellow-400"
-                  _ -> "bg-green-500/10 text-green-400"
-                end}"}>
-                  {Map.get(@report.risk_assessment, "level", "low") |> String.upcase()}
-                </span>
+                <Flowbite.status_badge
+                  status={case Map.get(@report.risk_assessment, "level") do
+                    "high" -> :error
+                    "medium" -> :warning
+                    _ -> :completed
+                  end}
+                  label={Map.get(@report.risk_assessment, "level", "low") |> String.upcase()}
+                  class="text-xs px-2 py-0.5"
+                />
               </div>
             <% end %>
 
