@@ -58,22 +58,22 @@ defmodule Prismatic.QuantumSecurity.QuantumSafeAuth do
 
   @type auth_method :: :post_quantum | :hybrid | :classical_fallback
   @type auth_result :: %{
-    authenticated: boolean(),
-    user_id: String.t(),
-    session_id: String.t(),
-    quantum_safe: boolean(),
-    security_level: integer(),
-    expires_at: DateTime.t()
-  }
+          authenticated: boolean(),
+          user_id: String.t(),
+          session_id: String.t(),
+          quantum_safe: boolean(),
+          security_level: integer(),
+          expires_at: DateTime.t()
+        }
 
   @type quantum_token :: %{
-    token: String.t(),
-    algorithm: atom(),
-    security_level: integer(),
-    quantum_signature: binary(),
-    classical_signature: binary(),
-    expires_at: DateTime.t()
-  }
+          token: String.t(),
+          algorithm: atom(),
+          security_level: integer(),
+          quantum_signature: binary(),
+          classical_signature: binary(),
+          expires_at: DateTime.t()
+        }
 
   # --- Public API ---
 
@@ -294,76 +294,70 @@ defmodule Prismatic.QuantumSecurity.QuantumSafeAuth do
   # --- Private Functions ---
 
   defp initialize_quantum_algorithms(state) do
-    try do
-      # Generate server key pairs for different algorithms
-      {:ok, dilithium_keypair} = PostQuantumCrypto.generate_keypair(:dilithium, 3)
-      {:ok, falcon_keypair} = PostQuantumCrypto.generate_keypair(:falcon, 512)
-      {:ok, kyber_keypair} = PostQuantumCrypto.generate_keypair(:kyber, 768)
+    # Generate server key pairs for different algorithms
+    {:ok, dilithium_keypair} = PostQuantumCrypto.generate_keypair(:dilithium, 3)
+    {:ok, falcon_keypair} = PostQuantumCrypto.generate_keypair(:falcon, 512)
+    {:ok, kyber_keypair} = PostQuantumCrypto.generate_keypair(:kyber, 768)
 
-      algorithms = %{
-        dilithium: %{
-          keypair: dilithium_keypair,
-          security_level: 3,
-          supports_signatures: true,
-          supports_key_exchange: false,
-          initialized_at: DateTime.utc_now()
-        },
-        falcon: %{
-          keypair: falcon_keypair,
-          security_level: 1,
-          supports_signatures: true,
-          supports_key_exchange: false,
-          initialized_at: DateTime.utc_now()
-        },
-        kyber: %{
-          keypair: kyber_keypair,
-          security_level: 3,
-          supports_signatures: false,
-          supports_key_exchange: true,
-          initialized_at: DateTime.utc_now()
-        }
+    algorithms = %{
+      dilithium: %{
+        keypair: dilithium_keypair,
+        security_level: 3,
+        supports_signatures: true,
+        supports_key_exchange: false,
+        initialized_at: DateTime.utc_now()
+      },
+      falcon: %{
+        keypair: falcon_keypair,
+        security_level: 1,
+        supports_signatures: true,
+        supports_key_exchange: false,
+        initialized_at: DateTime.utc_now()
+      },
+      kyber: %{
+        keypair: kyber_keypair,
+        security_level: 3,
+        supports_signatures: false,
+        supports_key_exchange: true,
+        initialized_at: DateTime.utc_now()
       }
+    }
 
-      # Store key pairs in ETS for concurrent access
-      Enum.each(algorithms, fn {alg_name, alg_config} ->
-        :ets.insert(:quantum_auth_keys, {alg_name, alg_config})
-      end)
+    # Store key pairs in ETS for concurrent access
+    Enum.each(algorithms, fn {alg_name, alg_config} ->
+      :ets.insert(:quantum_auth_keys, {alg_name, alg_config})
+    end)
 
-      new_state = %{state | algorithms: algorithms}
+    new_state = %{state | algorithms: algorithms}
 
-      {:ok, new_state}
-
-    rescue
-      error ->
-        {:error, {:algorithm_initialization_failed, error}}
-    end
+    {:ok, new_state}
+  rescue
+    error ->
+      {:error, {:algorithm_initialization_failed, error}}
   end
 
   defp perform_quantum_authentication(user_id, credential_data, opts, state) do
-    try do
-      auth_method = Keyword.get(opts, :method, :post_quantum)
-      algorithm = Keyword.get(opts, :algorithm, state.configuration.default_algorithm)
-      security_level = Keyword.get(opts, :security_level, state.configuration.default_security_level)
+    auth_method = Keyword.get(opts, :method, :post_quantum)
+    algorithm = Keyword.get(opts, :algorithm, state.configuration.default_algorithm)
+    security_level = Keyword.get(opts, :security_level, state.configuration.default_security_level)
 
-      case auth_method do
-        :post_quantum ->
-          perform_pure_quantum_auth(user_id, credential_data, algorithm, security_level, state)
+    case auth_method do
+      :post_quantum ->
+        perform_pure_quantum_auth(user_id, credential_data, algorithm, security_level, state)
 
-        :hybrid ->
-          perform_hybrid_auth(user_id, credential_data, algorithm, security_level, state)
+      :hybrid ->
+        perform_hybrid_auth(user_id, credential_data, algorithm, security_level, state)
 
-        :classical_fallback ->
-          perform_classical_fallback_auth(user_id, credential_data, state)
+      :classical_fallback ->
+        perform_classical_fallback_auth(user_id, credential_data, state)
 
-        _ ->
-          {:error, :unsupported_auth_method}
-      end
-
-    rescue
-      error ->
-        Logger.error("Authentication failed with error: #{inspect(error)}")
-        {:error, {:authentication_failed, error}}
+      _ ->
+        {:error, :unsupported_auth_method}
     end
+  rescue
+    error ->
+      Logger.error("Authentication failed with error: #{inspect(error)}")
+      {:error, {:authentication_failed, error}}
   end
 
   defp perform_pure_quantum_auth(user_id, credential_data, algorithm, security_level, state) do
@@ -371,7 +365,6 @@ defmodule Prismatic.QuantumSecurity.QuantumSafeAuth do
          {:ok, signature} <- extract_signature(credential_data),
          {:ok, challenge} <- extract_challenge(credential_data),
          true <- verify_quantum_signature(challenge, signature, user_public_key, algorithm, security_level) do
-
       # Create authentication result
       auth_result = %{
         authenticated: true,
@@ -386,9 +379,10 @@ defmodule Prismatic.QuantumSecurity.QuantumSafeAuth do
       }
 
       # Update statistics
-      new_stats = %{state.statistics |
-        total_authentications: state.statistics.total_authentications + 1,
-        quantum_safe_authentications: state.statistics.quantum_safe_authentications + 1
+      new_stats = %{
+        state.statistics
+        | total_authentications: state.statistics.total_authentications + 1,
+          quantum_safe_authentications: state.statistics.quantum_safe_authentications + 1
       }
 
       new_state = %{state | statistics: new_stats}
@@ -404,7 +398,6 @@ defmodule Prismatic.QuantumSecurity.QuantumSafeAuth do
       })
 
       {:ok, auth_result, new_state}
-
     else
       false ->
         {:error, :signature_verification_failed}
@@ -416,28 +409,26 @@ defmodule Prismatic.QuantumSecurity.QuantumSafeAuth do
 
   defp perform_hybrid_auth(user_id, credential_data, algorithm, security_level, state) do
     # Perform both quantum and classical authentication
-    with {:ok, quantum_result, updated_state} <- perform_pure_quantum_auth(user_id, credential_data, algorithm, security_level, state),
+    with {:ok, quantum_result, updated_state} <-
+           perform_pure_quantum_auth(user_id, credential_data, algorithm, security_level, state),
          {:ok, classical_result} <- perform_classical_verification(credential_data) do
-
       # Combine results with quantum taking precedence
-      hybrid_result = %{quantum_result |
-        auth_method: :hybrid,
-        classical_verified: classical_result.verified,
-        hybrid_confidence: calculate_hybrid_confidence(quantum_result, classical_result)
+      hybrid_result = %{
+        quantum_result
+        | auth_method: :hybrid,
+          classical_verified: classical_result.verified,
+          hybrid_confidence: calculate_hybrid_confidence(quantum_result, classical_result)
       }
 
       # Update statistics
-      new_stats = %{updated_state.statistics |
-        hybrid_authentications: updated_state.statistics.hybrid_authentications + 1
+      new_stats = %{
+        updated_state.statistics
+        | hybrid_authentications: updated_state.statistics.hybrid_authentications + 1
       }
 
       final_state = %{updated_state | statistics: new_stats}
 
       {:ok, hybrid_result, final_state}
-
-    else
-      {:error, reason} ->
-        {:error, reason}
     end
   end
 
@@ -450,7 +441,8 @@ defmodule Prismatic.QuantumSecurity.QuantumSafeAuth do
             user_id: user_id,
             session_id: generate_session_id(),
             quantum_safe: false,
-            security_level: 0,  # Classical fallback has no quantum resistance
+            # Classical fallback has no quantum resistance
+            security_level: 0,
             algorithm_used: :classical_fallback,
             auth_method: :classical_fallback,
             expires_at: DateTime.add(DateTime.utc_now(), @session_ttl_seconds, :second),
@@ -523,7 +515,6 @@ defmodule Prismatic.QuantumSecurity.QuantumSafeAuth do
               {:error, {:token_signing_failed, reason}}
           end
       end
-
     rescue
       error ->
         {:error, {:token_creation_failed, error}}
@@ -531,147 +522,139 @@ defmodule Prismatic.QuantumSecurity.QuantumSafeAuth do
   end
 
   defp validate_quantum_token(token_string, state) do
-    try do
-      # Parse token
-      case parse_quantum_token(token_string) do
-        {:ok, token_data} ->
-          # Check if token is revoked
-          if MapSet.member?(state.revoked_tokens, token_data.token_id) do
-            {:error, :token_revoked}
-          else
-            # Verify quantum signature
-            payload_binary = Base.url_decode64!(token_data.token)
+    # Parse token
+    case parse_quantum_token(token_string) do
+      {:ok, token_data} ->
+        # Check if token is revoked
+        if MapSet.member?(state.revoked_tokens, token_data.token_id) do
+          {:error, :token_revoked}
+        else
+          # Verify quantum signature
+          payload_binary = Base.url_decode64!(token_data.token)
 
-            case verify_token_signature(payload_binary, token_data, state) do
-              {:ok, _verification_result} ->
-                # Parse payload
-                token_payload = :erlang.binary_to_term(payload_binary)
+          case verify_token_signature(payload_binary, token_data, state) do
+            {:ok, _verification_result} ->
+              # Parse payload
+              token_payload = :erlang.binary_to_term(payload_binary)
 
-                # Check expiration
-                if DateTime.compare(DateTime.utc_now(), token_payload.expires_at) == :lt do
-                  auth_result = %{
-                    authenticated: true,
-                    user_id: token_payload.user_id,
-                    session_id: generate_session_id(),
-                    quantum_safe: true,
-                    security_level: token_payload.security_level,
-                    algorithm_used: token_payload.algorithm,
-                    expires_at: token_payload.expires_at,
-                    token_based: true
-                  }
+              # Check expiration
+              if DateTime.before?(DateTime.utc_now(), token_payload.expires_at) do
+                auth_result = %{
+                  authenticated: true,
+                  user_id: token_payload.user_id,
+                  session_id: generate_session_id(),
+                  quantum_safe: true,
+                  security_level: token_payload.security_level,
+                  algorithm_used: token_payload.algorithm,
+                  expires_at: token_payload.expires_at,
+                  token_based: true
+                }
 
-                  {:ok, auth_result}
-                else
-                  {:error, :token_expired}
-                end
+                {:ok, auth_result}
+              else
+                {:error, :token_expired}
+              end
 
-              {:error, reason} ->
-                {:error, reason}
-            end
+            {:error, reason} ->
+              {:error, reason}
           end
+        end
 
-        {:error, reason} ->
-          {:error, reason}
-      end
-
-    rescue
-      error ->
-        Logger.error("Token validation failed: #{inspect(error)}")
-        {:error, {:token_validation_failed, error}}
+      {:error, reason} ->
+        {:error, reason}
     end
+  rescue
+    error ->
+      Logger.error("Token validation failed: #{inspect(error)}")
+      {:error, {:token_validation_failed, error}}
   end
 
   defp perform_quantum_key_exchange(user_id, client_public_key, state) do
-    try do
-      # Use Kyber for quantum-safe key exchange
-      case Map.get(state.algorithms, :kyber) do
-        nil ->
-          {:error, :kyber_not_available}
+    # Use Kyber for quantum-safe key exchange
+    case Map.get(state.algorithms, :kyber) do
+      nil ->
+        {:error, :kyber_not_available}
 
-        kyber_config ->
-          # Perform key encapsulation
-          case PostQuantumCrypto.encapsulate(client_public_key, kyber_config.security_level) do
-            {:ok, {ciphertext, shared_secret}} ->
-              # Create key exchange result
-              exchange_result = %{
-                user_id: user_id,
-                ciphertext: ciphertext,
-                shared_secret: shared_secret,
-                algorithm: :kyber,
-                security_level: kyber_config.security_level,
-                quantum_safe: true,
-                exchange_id: generate_exchange_id(),
-                created_at: DateTime.utc_now(),
-                expires_at: DateTime.add(DateTime.utc_now(), 3600, :second)  # 1 hour
-              }
+      kyber_config ->
+        # Perform key encapsulation
+        case PostQuantumCrypto.encapsulate(client_public_key, kyber_config.security_level) do
+          {:ok, {ciphertext, shared_secret}} ->
+            # Create key exchange result
+            exchange_result = %{
+              user_id: user_id,
+              ciphertext: ciphertext,
+              shared_secret: shared_secret,
+              algorithm: :kyber,
+              security_level: kyber_config.security_level,
+              quantum_safe: true,
+              exchange_id: generate_exchange_id(),
+              created_at: DateTime.utc_now(),
+              # 1 hour
+              expires_at: DateTime.add(DateTime.utc_now(), 3600, :second)
+            }
 
-              # Store key exchange data
-              store_key_exchange(exchange_result)
+            # Store key exchange data
+            store_key_exchange(exchange_result)
 
-              # Return public data (without shared secret)
-              public_result = Map.drop(exchange_result, [:shared_secret])
+            # Return public data (without shared secret)
+            public_result = Map.delete(exchange_result, :shared_secret)
 
-              {:ok, public_result}
+            {:ok, public_result}
 
-            {:error, reason} ->
-              {:error, {:key_encapsulation_failed, reason}}
-          end
-      end
-
-    rescue
-      error ->
-        {:error, {:key_exchange_failed, error}}
+          {:error, reason} ->
+            {:error, {:key_encapsulation_failed, reason}}
+        end
     end
+  rescue
+    error ->
+      {:error, {:key_exchange_failed, error}}
   end
 
   defp establish_quantum_session(user_id, opts, state) do
-    try do
-      algorithm = Keyword.get(opts, :algorithm, state.configuration.default_algorithm)
-      security_level = Keyword.get(opts, :security_level, state.configuration.default_security_level)
+    algorithm = Keyword.get(opts, :algorithm, state.configuration.default_algorithm)
+    security_level = Keyword.get(opts, :security_level, state.configuration.default_security_level)
 
-      # Generate session keys using quantum-safe methods
-      {:ok, session_keypair} = PostQuantumCrypto.generate_keypair(algorithm, security_level)
+    # Generate session keys using quantum-safe methods
+    {:ok, session_keypair} = PostQuantumCrypto.generate_keypair(algorithm, security_level)
 
-      session = %{
-        session_id: generate_session_id(),
-        user_id: user_id,
-        session_keypair: session_keypair,
-        algorithm: algorithm,
-        security_level: security_level,
-        quantum_safe: true,
-        created_at: DateTime.utc_now(),
-        expires_at: DateTime.add(DateTime.utc_now(), @session_ttl_seconds, :second),
-        last_activity: DateTime.utc_now()
-      }
+    session = %{
+      session_id: generate_session_id(),
+      user_id: user_id,
+      session_keypair: session_keypair,
+      algorithm: algorithm,
+      security_level: security_level,
+      quantum_safe: true,
+      created_at: DateTime.utc_now(),
+      expires_at: DateTime.add(DateTime.utc_now(), @session_ttl_seconds, :second),
+      last_activity: DateTime.utc_now()
+    }
 
-      # Store session
-      store_quantum_session(session)
+    # Store session
+    store_quantum_session(session)
 
-      # Update statistics
-      new_stats = %{state.statistics | sessions_created: state.statistics.sessions_created + 1}
-      new_state = %{state | statistics: new_stats}
+    # Update statistics
+    new_stats = %{state.statistics | sessions_created: state.statistics.sessions_created + 1}
+    new_state = %{state | statistics: new_stats}
 
-      # Return public session data
-      public_session = Map.drop(session, [:session_keypair])
+    # Return public session data
+    public_session = Map.delete(session, :session_keypair)
 
-      {:ok, public_session, new_state}
-
-    rescue
-      error ->
-        {:error, {:session_creation_failed, error}}
-    end
+    {:ok, public_session, new_state}
+  rescue
+    error ->
+      {:error, {:session_creation_failed, error}}
   end
 
   defp verify_quantum_session(session_id, _state) do
     case :ets.lookup(:quantum_auth_sessions, session_id) do
       [{^session_id, session_data}] ->
         # Check if session is expired
-        if DateTime.compare(DateTime.utc_now(), session_data.expires_at) == :lt do
+        if DateTime.before?(DateTime.utc_now(), session_data.expires_at) do
           # Update last activity
           updated_session = %{session_data | last_activity: DateTime.utc_now()}
           :ets.insert(:quantum_auth_sessions, {session_id, updated_session})
 
-          {:ok, Map.drop(updated_session, [:session_keypair])}
+          {:ok, Map.delete(updated_session, :session_keypair)}
         else
           # Session expired, remove it
           :ets.delete(:quantum_auth_sessions, session_id)
@@ -736,11 +719,12 @@ defmodule Prismatic.QuantumSecurity.QuantumSafeAuth do
 
       _classical_sig ->
         # Simulate classical verification
-        {:ok, %{
-          verified: true,
-          algorithm: :ecdsa,
-          confidence: 0.95
-        }}
+        {:ok,
+         %{
+           verified: true,
+           algorithm: :ecdsa,
+           confidence: 0.95
+         }}
     end
   end
 
@@ -754,31 +738,29 @@ defmodule Prismatic.QuantumSecurity.QuantumSafeAuth do
     quantum_confidence * quantum_weight + classical_confidence * classical_weight
   end
 
-  defp create_classical_signature(payload_binary) ->
+  defp create_classical_signature(payload_binary) do
     # Create a classical signature for hybrid mode
     :crypto.mac(:hmac, :sha256, "classical_key", payload_binary)
   end
 
   defp parse_quantum_token(token_string) do
-    try do
-      # Simple parsing - in production this would be more sophisticated
-      case String.split(token_string, ".") do
-        [token_part, signature_part, metadata_part] ->
-          {:ok, %{
-            token: token_part,
-            quantum_signature: Base.url_decode64!(signature_part),
-            metadata: Jason.decode!(Base.url_decode64!(metadata_part)),
-            token_id: :crypto.hash(:sha256, token_string) |> Base.encode16()
-          }}
+    # Simple parsing - in production this would be more sophisticated
+    case String.split(token_string, ".") do
+      [token_part, signature_part, metadata_part] ->
+        {:ok,
+         %{
+           token: token_part,
+           quantum_signature: Base.url_decode64!(signature_part),
+           metadata: Jason.decode!(Base.url_decode64!(metadata_part)),
+           token_id: :sha256 |> :crypto.hash(token_string) |> Base.encode16()
+         }}
 
-        _ ->
-          {:error, :invalid_token_format}
-      end
-
-    rescue
       _ ->
-        {:error, :token_parsing_failed}
+        {:error, :invalid_token_format}
     end
+  rescue
+    _ ->
+      {:error, :token_parsing_failed}
   end
 
   defp verify_token_signature(payload_binary, token_data, state) do
@@ -790,13 +772,14 @@ defmodule Prismatic.QuantumSecurity.QuantumSafeAuth do
         {:error, :algorithm_not_available}
 
       alg_config ->
-        signature_valid = PostQuantumCrypto.verify(
-          payload_binary,
-          token_data.quantum_signature,
-          alg_config.keypair.public_key,
-          algorithm,
-          security_level
-        )
+        signature_valid =
+          PostQuantumCrypto.verify(
+            payload_binary,
+            token_data.quantum_signature,
+            alg_config.keypair.public_key,
+            algorithm,
+            security_level
+          )
 
         if signature_valid do
           {:ok, %{algorithm: algorithm, security_level: security_level}}
@@ -811,7 +794,7 @@ defmodule Prismatic.QuantumSecurity.QuantumSafeAuth do
   end
 
   defp store_quantum_token(token) do
-    token_id = :crypto.hash(:sha256, token.token) |> Base.encode16()
+    token_id = :sha256 |> :crypto.hash(token.token) |> Base.encode16()
     :ets.insert(:quantum_auth_tokens, {token_id, token})
   end
 
@@ -846,26 +829,28 @@ defmodule Prismatic.QuantumSecurity.QuantumSafeAuth do
     now = DateTime.utc_now()
 
     # Clean up expired sessions
-    expired_sessions = :ets.select(:quantum_auth_sessions, [
-      {
-        {:"$1", :"$2"},
-        [{:<, {:map_get, :expires_at, :"$2"}, now}],
-        [:"$1"]
-      }
-    ])
+    expired_sessions =
+      :ets.select(:quantum_auth_sessions, [
+        {
+          {:"$1", :"$2"},
+          [{:<, {:map_get, :expires_at, :"$2"}, now}],
+          [:"$1"]
+        }
+      ])
 
     Enum.each(expired_sessions, fn session_id ->
       :ets.delete(:quantum_auth_sessions, session_id)
     end)
 
     # Clean up expired tokens
-    expired_tokens = :ets.select(:quantum_auth_tokens, [
-      {
-        {:"$1", :"$2"},
-        [{:<, {:map_get, :expires_at, :"$2"}, now}],
-        [:"$1"]
-      }
-    ])
+    expired_tokens =
+      :ets.select(:quantum_auth_tokens, [
+        {
+          {:"$1", :"$2"},
+          [{:<, {:map_get, :expires_at, :"$2"}, now}],
+          [:"$1"]
+        }
+      ])
 
     Enum.each(expired_tokens, fn token_id ->
       :ets.delete(:quantum_auth_tokens, token_id)
@@ -877,18 +862,19 @@ defmodule Prismatic.QuantumSecurity.QuantumSafeAuth do
   end
 
   defp generate_session_id do
-    "qses_" <> (:crypto.strong_rand_bytes(16) |> Base.url_encode64(padding: false))
+    "qses_" <> (16 |> :crypto.strong_rand_bytes() |> Base.url_encode64(padding: false))
   end
 
   defp generate_token_id do
-    "qtok_" <> (:crypto.strong_rand_bytes(16) |> Base.url_encode64(padding: false))
+    "qtok_" <> (16 |> :crypto.strong_rand_bytes() |> Base.url_encode64(padding: false))
   end
 
   defp generate_exchange_id do
-    "qex_" <> (:crypto.strong_rand_bytes(12) |> Base.url_encode64(padding: false))
+    "qex_" <> (12 |> :crypto.strong_rand_bytes() |> Base.url_encode64(padding: false))
   end
 
   defp schedule_cleanup do
-    Process.send_after(self(), :cleanup_expired, 300_000)  # Every 5 minutes
+    # Every 5 minutes
+    Process.send_after(self(), :cleanup_expired, 300_000)
   end
 end

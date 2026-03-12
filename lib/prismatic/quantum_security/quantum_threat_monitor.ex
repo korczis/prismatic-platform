@@ -44,14 +44,17 @@ defmodule Prismatic.QuantumSecurity.QuantumThreatMonitor do
 
   use GenServer
 
-  require Logger
-
   alias Prismatic.Telemetry
 
+  require Logger
+
   # Threat monitoring intervals
-  @threat_check_interval_ms 30_000  # 30 seconds
-  @intelligence_refresh_interval_ms 1_800_000  # 30 minutes
-  @deep_analysis_interval_ms 3_600_000  # 1 hour
+  # 30 seconds
+  @threat_check_interval_ms 30_000
+  # 30 minutes
+  @intelligence_refresh_interval_ms 1_800_000
+  # 1 hour
+  @deep_analysis_interval_ms 3_600_000
 
   # Threat thresholds
   @critical_threat_threshold 9
@@ -72,14 +75,14 @@ defmodule Prismatic.QuantumSecurity.QuantumThreatMonitor do
   @type threat_intelligence :: map()
 
   @type threat_assessment :: %{
-    overall_threat_level: threat_level(),
-    quantum_computing_progress: map(),
-    cryptographic_vulnerabilities: map(),
-    adversary_capabilities: map(),
-    timeline_predictions: map(),
-    confidence_level: float(),
-    last_updated: DateTime.t()
-  }
+          overall_threat_level: threat_level(),
+          quantum_computing_progress: map(),
+          cryptographic_vulnerabilities: map(),
+          adversary_capabilities: map(),
+          timeline_predictions: map(),
+          confidence_level: float(),
+          last_updated: DateTime.t()
+        }
 
   # --- Public API ---
 
@@ -240,7 +243,7 @@ defmodule Prismatic.QuantumSecurity.QuantumThreatMonitor do
 
   @impl true
   def handle_call({:subscribe_to_alerts, subscriber_pid}, _from, state) do
-    new_subscribers = [subscriber_pid | state.subscribers] |> Enum.uniq()
+    new_subscribers = Enum.uniq([subscriber_pid | state.subscribers])
     new_state = %{state | subscribers: new_subscribers}
 
     # Monitor subscriber
@@ -359,42 +362,38 @@ defmodule Prismatic.QuantumSecurity.QuantumThreatMonitor do
   end
 
   defp perform_threat_check(state) do
-    try do
-      # Calculate current composite threat level
-      threat_level = calculate_composite_threat_level(state)
+    # Calculate current composite threat level
+    threat_level = calculate_composite_threat_level(state)
 
-      # Gather key threat indicators
-      threat_data = %{
-        threat_level: threat_level,
-        quantum_threat_level: threat_level,
-        primary_threats: identify_primary_threats(state),
-        confidence: calculate_confidence_level(state),
-        last_updated: DateTime.utc_now()
-      }
+    # Gather key threat indicators
+    threat_data = %{
+      threat_level: threat_level,
+      quantum_threat_level: threat_level,
+      primary_threats: identify_primary_threats(state),
+      confidence: calculate_confidence_level(state),
+      last_updated: DateTime.utc_now()
+    }
 
-      # Update statistics
-      new_stats = %{state.statistics | threat_checks: state.statistics.threat_checks + 1}
-      new_state = %{state | current_threat_level: threat_level, statistics: new_stats}
+    # Update statistics
+    new_stats = %{state.statistics | threat_checks: state.statistics.threat_checks + 1}
+    new_state = %{state | current_threat_level: threat_level, statistics: new_stats}
 
-      # Check for critical threat alerts
-      if threat_level >= @critical_threat_threshold do
-        send_critical_threat_alert(threat_data, state)
-      end
-
-      {:ok, threat_data, new_state}
-
-    rescue
-      error ->
-        Logger.error("Threat check failed: #{inspect(error)}")
-        {:error, {:threat_check_failed, error}}
+    # Check for critical threat alerts
+    if threat_level >= @critical_threat_threshold do
+      send_critical_threat_alert(threat_data, state)
     end
+
+    {:ok, threat_data, new_state}
+  rescue
+    error ->
+      Logger.error("Threat check failed: #{inspect(error)}")
+      {:error, {:threat_check_failed, error}}
   end
 
   defp calculate_composite_threat_level(state) do
     # Get intelligence from all sources
     source_assessments =
-      state.threat_sources
-      |> Enum.map(fn {source_type, source_config} ->
+      Enum.map(state.threat_sources, fn {source_type, source_config} ->
         if source_config.enabled do
           assessment = assess_threat_from_source(source_type, source_config, state)
           weight = Map.get(@source_weights, source_type, 0.1)
@@ -406,16 +405,16 @@ defmodule Prismatic.QuantumSecurity.QuantumThreatMonitor do
 
     # Calculate weighted average
     {total_weighted_score, total_weight} =
-      source_assessments
-      |> Enum.reduce({0, 0}, fn {_source, score, weight}, {acc_score, acc_weight} ->
-        {acc_score + (score * weight), acc_weight + weight}
+      Enum.reduce(source_assessments, {0, 0}, fn {_source, score, weight}, {acc_score, acc_weight} ->
+        {acc_score + score * weight, acc_weight + weight}
       end)
 
     if total_weight > 0 do
       weighted_average = total_weighted_score / total_weight
       round(min(max(weighted_average, 1), 10))
     else
-      3  # Default moderate threat level
+      # Default moderate threat level
+      3
     end
   end
 
@@ -440,7 +439,8 @@ defmodule Prismatic.QuantumSecurity.QuantumThreatMonitor do
         assess_vulnerability_research_threats(cached_intelligence)
 
       _ ->
-        3  # Default moderate assessment
+        # Default moderate assessment
+        3
     end
   end
 
@@ -449,13 +449,15 @@ defmodule Prismatic.QuantumSecurity.QuantumThreatMonitor do
       3
     else
       # Simulate academic threat assessment
-      base_threat = 2  # Academic research typically lower immediate threat
+      # Academic research typically lower immediate threat
+      base_threat = 2
       recent_breakthroughs = Map.get(intelligence, :recent_breakthroughs, 0)
       quantum_algorithms = Map.get(intelligence, :quantum_algorithm_improvements, 0)
 
       threat_increase = recent_breakthroughs * 0.5 + quantum_algorithms * 0.3
 
-      round(min(base_threat + threat_increase, 7))  # Academic max 7
+      # Academic max 7
+      round(min(base_threat + threat_increase, 7))
     end
   end
 
@@ -471,7 +473,8 @@ defmodule Prismatic.QuantumSecurity.QuantumThreatMonitor do
 
       threat_increase = funding_increases * 0.4 + classified_projects * 0.6 + international_competition * 0.3
 
-      round(min(base_threat + threat_increase, 9))  # Government max 9
+      # Government max 9
+      round(min(base_threat + threat_increase, 9))
     end
   end
 
@@ -487,7 +490,8 @@ defmodule Prismatic.QuantumSecurity.QuantumThreatMonitor do
 
       threat_increase = qubit_milestones * 0.4 + error_rate_improvements * 0.5 + coherence_improvements * 0.3
 
-      round(min(base_threat + threat_increase, 8))  # Commercial max 8
+      # Commercial max 8
+      round(min(base_threat + threat_increase, 8))
     end
   end
 
@@ -503,7 +507,8 @@ defmodule Prismatic.QuantumSecurity.QuantumThreatMonitor do
 
       threat_increase = quantum_chatter * 0.3 + adversary_investments * 0.5 + attack_research * 0.7
 
-      round(min(base_threat + threat_increase, 8))  # Threat intel max 8
+      # Threat intel max 8
+      round(min(base_threat + threat_increase, 8))
     end
   end
 
@@ -519,7 +524,8 @@ defmodule Prismatic.QuantumSecurity.QuantumThreatMonitor do
 
       threat_increase = new_vulnerabilities * 0.4 + attack_improvements * 0.2 + quantum_attack_research * 0.8
 
-      round(min(base_threat + threat_increase, 6))  # Vulnerability research max 6
+      # Vulnerability research max 6
+      round(min(base_threat + threat_increase, 6))
     end
   end
 
@@ -611,29 +617,26 @@ defmodule Prismatic.QuantumSecurity.QuantumThreatMonitor do
   end
 
   defp generate_comprehensive_assessment(state) do
-    try do
-      assessment = %{
-        overall_threat_level: state.current_threat_level,
-        quantum_computing_progress: assess_quantum_computing_progress(state),
-        cryptographic_vulnerabilities: assess_cryptographic_vulnerabilities(state),
-        adversary_capabilities: assess_adversary_capabilities(state),
-        timeline_predictions: generate_timeline_predictions(state),
-        confidence_level: calculate_confidence_level(state),
-        intelligence_sources: summarize_intelligence_sources(state),
-        threat_trends: analyze_threat_trends(state),
-        last_updated: DateTime.utc_now()
-      }
+    assessment = %{
+      overall_threat_level: state.current_threat_level,
+      quantum_computing_progress: assess_quantum_computing_progress(state),
+      cryptographic_vulnerabilities: assess_cryptographic_vulnerabilities(state),
+      adversary_capabilities: assess_adversary_capabilities(state),
+      timeline_predictions: generate_timeline_predictions(state),
+      confidence_level: calculate_confidence_level(state),
+      intelligence_sources: summarize_intelligence_sources(state),
+      threat_trends: analyze_threat_trends(state),
+      last_updated: DateTime.utc_now()
+    }
 
-      {:ok, assessment}
-
-    rescue
-      error ->
-        Logger.error("Failed to generate comprehensive assessment: #{inspect(error)}")
-        {:error, {:assessment_failed, error}}
-    end
+    {:ok, assessment}
+  rescue
+    error ->
+      Logger.error("Failed to generate comprehensive assessment: #{inspect(error)}")
+      {:error, {:assessment_failed, error}}
   end
 
-  defp assess_quantum_computing_progress(state) ->
+  defp assess_quantum_computing_progress(state) do
     commercial_intel = Map.get(state.intelligence_cache, :commercial_development, %{})
     academic_intel = Map.get(state.intelligence_cache, :academic_research, %{})
 
@@ -680,24 +683,36 @@ defmodule Prismatic.QuantumSecurity.QuantumThreatMonitor do
     # Analyze current progress and predict timelines
     %{
       quantum_advantage_timeline: %{
-        optimistic: Date.add(Date.utc_today(), 365 * 5),    # 5 years
-        realistic: Date.add(Date.utc_today(), 365 * 8),     # 8 years
-        pessimistic: Date.add(Date.utc_today(), 365 * 12)   # 12 years
+        # 5 years
+        optimistic: Date.add(Date.utc_today(), 365 * 5),
+        # 8 years
+        realistic: Date.add(Date.utc_today(), 365 * 8),
+        # 12 years
+        pessimistic: Date.add(Date.utc_today(), 365 * 12)
       },
       cryptographically_relevant: %{
-        optimistic: Date.add(Date.utc_today(), 365 * 8),    # 8 years
-        realistic: Date.add(Date.utc_today(), 365 * 12),    # 12 years
-        pessimistic: Date.add(Date.utc_today(), 365 * 18)   # 18 years
+        # 8 years
+        optimistic: Date.add(Date.utc_today(), 365 * 8),
+        # 12 years
+        realistic: Date.add(Date.utc_today(), 365 * 12),
+        # 18 years
+        pessimistic: Date.add(Date.utc_today(), 365 * 18)
       },
       rsa_break_timeline: %{
-        rsa_1024: Date.add(Date.utc_today(), 365 * 6),      # 6 years
-        rsa_2048: Date.add(Date.utc_today(), 365 * 10),     # 10 years
-        rsa_4096: Date.add(Date.utc_today(), 365 * 15)      # 15 years
+        # 6 years
+        rsa_1024: Date.add(Date.utc_today(), 365 * 6),
+        # 10 years
+        rsa_2048: Date.add(Date.utc_today(), 365 * 10),
+        # 15 years
+        rsa_4096: Date.add(Date.utc_today(), 365 * 15)
       },
       ecc_break_timeline: %{
-        p_256: Date.add(Date.utc_today(), 365 * 8),         # 8 years
-        p_384: Date.add(Date.utc_today(), 365 * 12),        # 12 years
-        p_521: Date.add(Date.utc_today(), 365 * 16)         # 16 years
+        # 8 years
+        p_256: Date.add(Date.utc_today(), 365 * 8),
+        # 12 years
+        p_384: Date.add(Date.utc_today(), 365 * 12),
+        # 16 years
+        p_521: Date.add(Date.utc_today(), 365 * 16)
       },
       confidence_intervals: %{
         high_confidence: 0.8,
@@ -721,44 +736,39 @@ defmodule Prismatic.QuantumSecurity.QuantumThreatMonitor do
   end
 
   defp refresh_all_intelligence_sources(state) do
-    try do
-      Logger.info("Refreshing all threat intelligence sources")
+    Logger.info("Refreshing all threat intelligence sources")
 
-      # Simulate intelligence gathering from all sources
-      new_intelligence =
-        state.threat_sources
-        |> Enum.filter(fn {_type, config} -> config.enabled end)
-        |> Enum.map(fn {source_type, _config} ->
-          intelligence = gather_intelligence_from_source(source_type)
-          {source_type, intelligence}
-        end)
-        |> Map.new()
+    # Simulate intelligence gathering from all sources
+    new_intelligence =
+      state.threat_sources
+      |> Enum.filter(fn {_type, config} -> config.enabled end)
+      |> Map.new(fn {source_type, _config} ->
+        intelligence = gather_intelligence_from_source(source_type)
+        {source_type, intelligence}
+      end)
 
-      # Update source last_update timestamps
-      updated_sources =
-        state.threat_sources
-        |> Enum.map(fn {source_type, config} ->
-          if config.enabled do
-            {source_type, %{config | last_update: DateTime.utc_now()}}
-          else
-            {source_type, config}
-          end
-        end)
-        |> Map.new()
+    # Update source last_update timestamps
+    updated_sources =
+      Map.new(state.threat_sources, fn {source_type, config} ->
+        if config.enabled do
+          {source_type, %{config | last_update: DateTime.utc_now()}}
+        else
+          {source_type, config}
+        end
+      end)
 
-      new_state = %{state |
-        intelligence_cache: new_intelligence,
+    new_state = %{
+      state
+      | intelligence_cache: new_intelligence,
         threat_sources: updated_sources,
         statistics: %{state.statistics | intelligence_updates: state.statistics.intelligence_updates + 1}
-      }
+    }
 
-      {:ok, new_state}
-
-    rescue
-      error ->
-        Logger.error("Failed to refresh intelligence sources: #{inspect(error)}")
-        {:error, {:refresh_failed, error}}
-    end
+    {:ok, new_state}
+  rescue
+    error ->
+      Logger.error("Failed to refresh intelligence sources: #{inspect(error)}")
+      {:error, {:refresh_failed, error}}
   end
 
   defp gather_intelligence_from_source(source_type) do
@@ -836,74 +846,69 @@ defmodule Prismatic.QuantumSecurity.QuantumThreatMonitor do
 
     try do
       updated_intelligence =
-        selected_sources
-        |> Enum.reduce(state.intelligence_cache, fn source_type, acc ->
+        Enum.reduce(selected_sources, state.intelligence_cache, fn source_type, acc ->
           new_intel = gather_intelligence_from_source(source_type)
           Map.put(acc, source_type, new_intel)
         end)
 
       new_state = %{state | intelligence_cache: updated_intelligence}
       {:ok, new_state}
-
     rescue
       error ->
         {:error, {:partial_refresh_failed, error}}
     end
   end
 
+  # Comprehensive deep analysis every hour
   defp perform_deep_threat_analysis(state) do
-    # Comprehensive deep analysis every hour
-    try do
-      analysis_results = %{
-        trend_analysis: analyze_threat_trends(state),
-        predictive_modeling: run_predictive_threat_models(state),
-        correlation_analysis: analyze_threat_correlations(state),
-        anomaly_detection: detect_threat_anomalies(state)
-      }
+    analysis_results = %{
+      trend_analysis: analyze_threat_trends(state),
+      predictive_modeling: run_predictive_threat_models(state),
+      correlation_analysis: analyze_threat_correlations(state),
+      anomaly_detection: detect_threat_anomalies(state)
+    }
 
-      new_state = %{state |
-        last_deep_analysis: DateTime.utc_now(),
+    new_state = %{
+      state
+      | last_deep_analysis: DateTime.utc_now(),
         intelligence_cache: Map.put(state.intelligence_cache, :deep_analysis, analysis_results)
-      }
+    }
 
-      {:ok, new_state}
-
-    rescue
-      error ->
-        {:error, {:deep_analysis_failed, error}}
-    end
+    {:ok, new_state}
+  rescue
+    error ->
+      {:error, {:deep_analysis_failed, error}}
   end
 
   defp add_custom_intelligence(source, data, state) do
-    try do
-      # Add custom threat intelligence
-      custom_source_name = :"custom_#{source}"
+    # Add custom threat intelligence
+    custom_source_name = :"custom_#{source}"
 
-      new_intelligence = Map.put(state.intelligence_cache, custom_source_name, %{
+    new_intelligence =
+      Map.put(state.intelligence_cache, custom_source_name, %{
         source: custom_source_name,
         custom_data: data,
         added_at: DateTime.utc_now(),
         confidence: Map.get(data, :confidence, 0.7)
       })
 
-      new_state = %{state | intelligence_cache: new_intelligence}
+    new_state = %{state | intelligence_cache: new_intelligence}
 
-      Logger.info("Added custom threat intelligence from source: #{source}")
+    Logger.info("Added custom threat intelligence from source: #{source}")
 
-      {:ok, new_state}
-
-    rescue
-      error ->
-        {:error, {:custom_intelligence_failed, error}}
-    end
+    {:ok, new_state}
+  rescue
+    error ->
+      {:error, {:custom_intelligence_failed, error}}
   end
 
   defp get_historical_threat_data(days_back, _state) do
-    try do
-      # Retrieve historical data from ETS
-      cutoff_timestamp = DateTime.add(DateTime.utc_now(), -days_back, :day)
+    # Retrieve historical data from ETS
+    cutoff_timestamp = DateTime.add(DateTime.utc_now(), -days_back, :day)
 
-      history = :ets.select(:quantum_threat_history, [
+    history =
+      :quantum_threat_history
+      |> :ets.select([
         {
           {:"$1", :"$2"},
           [{:>=, :"$1", DateTime.to_unix(cutoff_timestamp)}],
@@ -918,20 +923,19 @@ defmodule Prismatic.QuantumSecurity.QuantumThreatMonitor do
       end)
       |> Enum.sort_by(& &1.timestamp)
 
-      {:ok, history}
-
-    rescue
-      error ->
-        {:error, {:history_retrieval_failed, error}}
-    end
+    {:ok, history}
+  rescue
+    error ->
+      {:error, {:history_retrieval_failed, error}}
   end
 
   defp record_threat_history(threat_level) do
-    timestamp = DateTime.utc_now() |> DateTime.to_unix()
+    timestamp = DateTime.to_unix(DateTime.utc_now())
     :ets.insert(:quantum_threat_history, {timestamp, threat_level})
 
     # Keep only last 30 days of history
-    cutoff = DateTime.add(DateTime.utc_now(), -30, :day) |> DateTime.to_unix()
+    cutoff = DateTime.utc_now() |> DateTime.add(-30, :day) |> DateTime.to_unix()
+
     :ets.select_delete(:quantum_threat_history, [
       {
         {:"$1", :"$2"},
@@ -942,21 +946,21 @@ defmodule Prismatic.QuantumSecurity.QuantumThreatMonitor do
   end
 
   defp summarize_intelligence_sources(state) do
-    state.threat_sources
-    |> Enum.map(fn {source_type, config} ->
-      {source_type, %{
-        enabled: config.enabled,
-        last_update: config.last_update,
-        confidence: config.confidence,
-        status: if(config.enabled and not is_nil(config.last_update), do: :active, else: :inactive)
-      }}
+    Map.new(state.threat_sources, fn {source_type, config} ->
+      {source_type,
+       %{
+         enabled: config.enabled,
+         last_update: config.last_update,
+         confidence: config.confidence,
+         status: if(config.enabled and not is_nil(config.last_update), do: :active, else: :inactive)
+       }}
     end)
-    |> Map.new()
   end
 
   defp analyze_threat_trends(state) do
     # Analyze threat level trends over time
-    recent_history = get_recent_threat_history(7)  # Last 7 days
+    # Last 7 days
+    recent_history = get_recent_threat_history(7)
 
     if length(recent_history) < 2 do
       %{trend: :insufficient_data, confidence: 0.0}
@@ -968,11 +972,12 @@ defmodule Prismatic.QuantumSecurity.QuantumThreatMonitor do
       first_avg = Enum.sum(first_half) / length(first_half)
       second_avg = Enum.sum(second_half) / length(second_half)
 
-      trend = cond do
-        second_avg > first_avg + 0.5 -> :increasing
-        second_avg < first_avg - 0.5 -> :decreasing
-        true -> :stable
-      end
+      trend =
+        cond do
+          second_avg > first_avg + 0.5 -> :increasing
+          second_avg < first_avg - 0.5 -> :decreasing
+          true -> :stable
+        end
 
       %{
         trend: trend,
@@ -1021,7 +1026,7 @@ defmodule Prismatic.QuantumSecurity.QuantumThreatMonitor do
     recent_history = get_recent_threat_history(14)
 
     if length(recent_history) >= 10 do
-      avg_level = Enum.map(recent_history, & &1.threat_level) |> Enum.sum() |> Kernel./(length(recent_history))
+      avg_level = recent_history |> Enum.map(& &1.threat_level) |> Enum.sum() |> Kernel./(length(recent_history))
 
       anomaly_detected = abs(current_level - avg_level) > 2
 
@@ -1038,9 +1043,10 @@ defmodule Prismatic.QuantumSecurity.QuantumThreatMonitor do
   end
 
   defp get_recent_threat_history(days) do
-    cutoff_timestamp = DateTime.add(DateTime.utc_now(), -days, :day) |> DateTime.to_unix()
+    cutoff_timestamp = DateTime.utc_now() |> DateTime.add(-days, :day) |> DateTime.to_unix()
 
-    :ets.select(:quantum_threat_history, [
+    :quantum_threat_history
+    |> :ets.select([
       {
         {:"$1", :"$2"},
         [{:>=, :"$1", cutoff_timestamp}],
@@ -1057,8 +1063,7 @@ defmodule Prismatic.QuantumSecurity.QuantumThreatMonitor do
   end
 
   defp count_active_sources(sources) do
-    sources
-    |> Enum.count(fn {_type, config} -> config.enabled end)
+    Enum.count(sources, fn {_type, config} -> config.enabled end)
   end
 
   defp get_last_intelligence_update(state) do
@@ -1074,7 +1079,7 @@ defmodule Prismatic.QuantumSecurity.QuantumThreatMonitor do
   end
 
   defp generate_alert_id do
-    "qta_" <> (:crypto.strong_rand_bytes(8) |> Base.url_encode64(padding: false))
+    "qta_" <> (8 |> :crypto.strong_rand_bytes() |> Base.url_encode64(padding: false))
   end
 
   defp schedule_threat_monitoring do

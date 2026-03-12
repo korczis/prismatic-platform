@@ -287,7 +287,7 @@ defmodule PrismaticVisitorIntelligence.CI.CoreEngineCITest do
     test "Different seeds produce different outputs" do
       visitor = %{
         id: "determinism",
-        events: for i <- 1..5, do: %{type: "event", index: i}
+        events: (for i <- 1..5, do: %{type: "event", index: i})
       }
 
       :rand.seed(:exsss, {42, 42, 42})

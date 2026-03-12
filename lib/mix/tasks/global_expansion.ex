@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.GlobalExpansion do
+  @shortdoc "OMEGA ECHO SQUAD - Global market expansion orchestration"
+
   @moduledoc """
   OMEGA ECHO SQUAD - Global Market Expansion Tasks
 
@@ -70,16 +72,12 @@ defmodule Mix.Tasks.GlobalExpansion do
 
   use Mix.Task
 
-  alias PrismaticGlobal.{
-    DeploymentOrchestrator,
-    PartnershipsManager,
-    ComplianceOrchestrator,
-    SupportInfrastructure,
-    MarketIntelligence,
-    StatusDashboard
-  }
-
-  @shortdoc "OMEGA ECHO SQUAD - Global market expansion orchestration"
+  alias PrismaticGlobal.ComplianceOrchestrator
+  alias PrismaticGlobal.DeploymentOrchestrator
+  alias PrismaticGlobal.MarketIntelligence
+  alias PrismaticGlobal.PartnershipsManager
+  alias PrismaticGlobal.StatusDashboard
+  alias PrismaticGlobal.SupportInfrastructure
 
   @switches [
     region: :string,
@@ -172,12 +170,15 @@ defmodule Mix.Tasks.GlobalExpansion do
   defp execute_command("support", args, opts) do
     Mix.shell().info("🛟 OMEGA ECHO SQUAD - Global Support Infrastructure")
 
-    if opts[:zone_status] || Enum.member?(args, "zone-status") do
-      support_zone_status(opts[:zone], opts)
-    elsif opts[:singularity_assistance] || Enum.member?(args, "singularity-assistance") do
-      singularity_assistance(args, opts)
-    else
-      support_operations(args, opts)
+    cond do
+      opts[:zone_status] || Enum.member?(args, "zone-status") ->
+        support_zone_status(opts[:zone], opts)
+
+      opts[:singularity_assistance] || Enum.member?(args, "singularity-assistance") ->
+        singularity_assistance(args, opts)
+
+      true ->
+        support_operations(args, opts)
     end
   end
 
@@ -190,8 +191,10 @@ defmodule Mix.Tasks.GlobalExpansion do
     cond do
       opts[:competitor_analysis] || Enum.member?(args, "competitor-analysis") ->
         competitor_analysis(opts)
+
       market ->
         market_analysis(market, vertical, opts)
+
       true ->
         intelligence_overview(opts)
     end
@@ -250,10 +253,11 @@ defmodule Mix.Tasks.GlobalExpansion do
 
     regions = [:europe, :apac, :americas, :mena]
 
-    results = Enum.map(regions, fn region ->
-      Mix.shell().info("  🌐 Initiating #{region} deployment...")
-      deploy_single_region(region, compliance, opts)
-    end)
+    results =
+      Enum.map(regions, fn region ->
+        Mix.shell().info("  🌐 Initiating #{region} deployment...")
+        deploy_single_region(region, compliance, opts)
+      end)
 
     success_count = Enum.count(results, fn {status, _} -> status == :ok end)
 
@@ -324,20 +328,19 @@ defmodule Mix.Tasks.GlobalExpansion do
   end
 
   defp deploy_single_region(region, compliance, opts) do
-    try do
-      case DeploymentOrchestrator.deploy_region(region, %{compliance: compliance}) do
-        {:ok, result} ->
-          Mix.shell().info("    ✅ #{region} deployment successful")
-          {:ok, result}
-        {:error, reason} ->
-          Mix.shell().error("    ❌ #{region} deployment failed: #{reason}")
-          {:error, reason}
-      end
-    rescue
-      error ->
-        Mix.shell().error("    💥 #{region} deployment crashed: #{Exception.message(error)}")
-        {:error, error}
+    case DeploymentOrchestrator.deploy_region(region, %{compliance: compliance}) do
+      {:ok, result} ->
+        Mix.shell().info("    ✅ #{region} deployment successful")
+        {:ok, result}
+
+      {:error, reason} ->
+        Mix.shell().error("    ❌ #{region} deployment failed: #{reason}")
+        {:error, reason}
     end
+  rescue
+    error ->
+      Mix.shell().error("    💥 #{region} deployment crashed: #{Exception.message(error)}")
+      {:error, error}
   end
 
   defp deploy_with_config(config, opts) do
@@ -379,6 +382,7 @@ defmodule Mix.Tasks.GlobalExpansion do
     }
 
     Mix.shell().info("📊 Evaluation Criteria:")
+
     Enum.each(criteria, fn {criterion, weight} ->
       Mix.shell().info("  • #{format_criterion(criterion)}: #{trunc(weight * 100)}%")
     end)
@@ -414,7 +418,8 @@ defmodule Mix.Tasks.GlobalExpansion do
 
       Mix.shell().info("📋 Partnership Onboarding Phases:")
 
-      Enum.with_index(phases, 1)
+      phases
+      |> Enum.with_index(1)
       |> Enum.each(fn {{phase, description}, index} ->
         Mix.shell().info("  #{index}. #{phase}")
         Mix.shell().info("     #{description}")
@@ -467,12 +472,13 @@ defmodule Mix.Tasks.GlobalExpansion do
     Mix.shell().info("\n📋 Current Partnerships:")
 
     Enum.each(partnerships, fn partnership ->
-      status_icon = case partnership.status do
-        "Active" -> "🟢"
-        "Integration" -> "🟡"
-        "Negotiation" -> "🟠"
-        "Target" -> "⚪"
-      end
+      status_icon =
+        case partnership.status do
+          "Active" -> "🟢"
+          "Integration" -> "🟡"
+          "Negotiation" -> "🟠"
+          "Target" -> "⚪"
+        end
 
       nps_display = if partnership.nps, do: "NPS: #{partnership.nps}", else: "NPS: N/A"
 
@@ -507,7 +513,8 @@ defmodule Mix.Tasks.GlobalExpansion do
   defp assess_compliance(region, framework, opts) do
     Mix.shell().info("⚖️  Comprehensive Compliance Assessment")
 
-    regions = if region == "all" or region == nil, do: [:europe, :apac, :americas, :mena], else: [safe_region_atom(region)]
+    regions =
+      if region == "all" or region == nil, do: [:europe, :apac, :americas, :mena], else: [safe_region_atom(region)]
 
     Enum.each(regions, fn region_atom ->
       Mix.shell().info("\n🌍 Region: #{String.upcase(to_string(region_atom))}")
@@ -522,6 +529,7 @@ defmodule Mix.Tasks.GlobalExpansion do
 
         if score < 90 do
           gaps = identify_compliance_gaps(fw)
+
           Enum.each(gaps, fn gap ->
             Mix.shell().info("    🔸 #{gap}")
           end)
@@ -547,7 +555,8 @@ defmodule Mix.Tasks.GlobalExpansion do
 
     Mix.shell().info("📋 #{String.upcase(framework)} Configuration Steps:")
 
-    Enum.with_index(steps, 1)
+    steps
+    |> Enum.with_index(1)
     |> Enum.each(fn {step, index} ->
       Mix.shell().info("  #{index}. #{step}")
 
@@ -560,11 +569,12 @@ defmodule Mix.Tasks.GlobalExpansion do
   end
 
   defp configure_all_frameworks(region, opts) do
-    frameworks = if region do
-      get_regional_frameworks(safe_region_atom(region))
-    else
-      [:gdpr, :nis2, :ccpa, :pdpa, :sox, :hipaa]
-    end
+    frameworks =
+      if region do
+        get_regional_frameworks(safe_region_atom(region))
+      else
+        [:gdpr, :nis2, :ccpa, :pdpa, :sox, :hipaa]
+      end
 
     Enum.each(frameworks, fn framework ->
       Mix.shell().info("⚖️  Configuring #{String.upcase(to_string(framework))}...")
@@ -632,6 +642,7 @@ defmodule Mix.Tasks.GlobalExpansion do
     ]
 
     Mix.shell().info("\n🔧 Support Operations:")
+
     Enum.each(operations, fn operation ->
       Mix.shell().info("  ✅ #{operation}: Operational")
     end)
@@ -656,11 +667,13 @@ defmodule Mix.Tasks.GlobalExpansion do
     Mix.shell().info("  ⏳ Sales Cycle: #{intelligence.sales_cycle} months")
 
     Mix.shell().info("\n🎪 Opportunities:")
+
     Enum.each(intelligence.opportunities, fn opportunity ->
       Mix.shell().info("  🔸 #{opportunity}")
     end)
 
     Mix.shell().info("\n⚠️  Challenges:")
+
     Enum.each(intelligence.challenges, fn challenge ->
       Mix.shell().info("  🔸 #{challenge}")
     end)
@@ -670,9 +683,24 @@ defmodule Mix.Tasks.GlobalExpansion do
     Mix.shell().info("🥊 Competitive Intelligence Analysis")
 
     competitors = [
-      %{name: "BitSight", market_share: 0.25, strengths: ["Brand recognition", "Market share"], weaknesses: ["NIS2 gap", "Cultural adaptation"]},
-      %{name: "Black Kite", market_share: 0.15, strengths: ["Technical depth", "Automation"], weaknesses: ["Geographic coverage", "Compliance breadth"]},
-      %{name: "SecurityScorecard", market_share: 0.20, strengths: ["Ease of use", "Reporting"], weaknesses: ["OSINT sources", "Regional compliance"]}
+      %{
+        name: "BitSight",
+        market_share: 0.25,
+        strengths: ["Brand recognition", "Market share"],
+        weaknesses: ["NIS2 gap", "Cultural adaptation"]
+      },
+      %{
+        name: "Black Kite",
+        market_share: 0.15,
+        strengths: ["Technical depth", "Automation"],
+        weaknesses: ["Geographic coverage", "Compliance breadth"]
+      },
+      %{
+        name: "SecurityScorecard",
+        market_share: 0.20,
+        strengths: ["Ease of use", "Reporting"],
+        weaknesses: ["OSINT sources", "Regional compliance"]
+      }
     ]
 
     Mix.shell().info("\n🏆 Competitive Landscape:")
@@ -682,11 +710,13 @@ defmodule Mix.Tasks.GlobalExpansion do
       Mix.shell().info("    📊 Market Share: #{trunc(competitor.market_share * 100)}%")
 
       Mix.shell().info("    💪 Strengths:")
+
       Enum.each(competitor.strengths, fn strength ->
         Mix.shell().info("      • #{strength}")
       end)
 
       Mix.shell().info("    🎯 Weaknesses:")
+
       Enum.each(competitor.weaknesses, fn weakness ->
         Mix.shell().info("      • #{weakness}")
       end)
@@ -695,6 +725,7 @@ defmodule Mix.Tasks.GlobalExpansion do
     end)
 
     Mix.shell().info("🚀 Prismatic Competitive Advantages:")
+
     advantages = [
       "NIS2 Directive native compliance",
       "120+ OSINT intelligence sources",
@@ -803,11 +834,12 @@ defmodule Mix.Tasks.GlobalExpansion do
     Mix.shell().info("\n🔍 Health Check Results:")
 
     Enum.each(health_checks, fn {component, health} ->
-      icon = case health.status do
-        :healthy -> "🟢"
-        :warning -> "🟡"
-        :critical -> "🔴"
-      end
+      icon =
+        case health.status do
+          :healthy -> "🟢"
+          :warning -> "🟡"
+          :critical -> "🔴"
+        end
 
       Mix.shell().info("  #{icon} #{component}: #{String.upcase(to_string(health.status))}")
 
@@ -830,11 +862,12 @@ defmodule Mix.Tasks.GlobalExpansion do
     components_healthy = 6
     components_total = 6
 
-    icon = case overall_health do
-      :healthy -> "🟢"
-      :warning -> "🟡"
-      :critical -> "🔴"
-    end
+    icon =
+      case overall_health do
+        :healthy -> "🟢"
+        :warning -> "🟡"
+        :critical -> "🔴"
+      end
 
     Mix.shell().info("\n#{icon} Overall Health: #{String.upcase(to_string(overall_health))}")
     Mix.shell().info("📊 Components: #{components_healthy}/#{components_total} healthy")
@@ -871,7 +904,10 @@ defmodule Mix.Tasks.GlobalExpansion do
 
     Enum.each(metrics.regional_breakdown, fn {region, amount} ->
       percentage = Float.round(amount / total * 100, 1)
-      Mix.shell().info("  #{region_flag(region)} #{String.capitalize(to_string(region))}: $#{format_currency(amount)} (#{percentage}%)")
+
+      Mix.shell().info(
+        "  #{region_flag(region)} #{String.capitalize(to_string(region))}: $#{format_currency(amount)} (#{percentage}%)"
+      )
     end)
   end
 
@@ -968,6 +1004,7 @@ defmodule Mix.Tasks.GlobalExpansion do
   # ============================================================================
 
   defp parse_compliance_frameworks(nil), do: nil
+
   defp parse_compliance_frameworks(frameworks_string) do
     frameworks_string
     |> String.split(",")
@@ -979,7 +1016,7 @@ defmodule Mix.Tasks.GlobalExpansion do
   defp format_criterion(:technical_capability), do: "Technical Capability"
   defp format_criterion(:compliance_expertise), do: "Compliance Expertise"
   defp format_criterion(:cultural_alignment), do: "Cultural Alignment"
-  defp format_criterion(criterion), do: to_string(criterion) |> String.replace("_", " ") |> String.capitalize()
+  defp format_criterion(criterion), do: criterion |> to_string() |> String.replace("_", " ") |> String.capitalize()
 
   defp get_potential_partners("europe") do
     [
@@ -1008,9 +1045,9 @@ defmodule Mix.Tasks.GlobalExpansion do
 
   defp calculate_partnership_score(partner, criteria) do
     criteria.market_penetration * (partner.market_score / 10) +
-    criteria.technical_capability * (partner.technical_score / 10) +
-    criteria.compliance_expertise * (partner.compliance_score / 10) +
-    criteria.cultural_alignment * (partner.cultural_score / 10)
+      criteria.technical_capability * (partner.technical_score / 10) +
+      criteria.compliance_expertise * (partner.compliance_score / 10) +
+      criteria.cultural_alignment * (partner.cultural_score / 10)
   end
 
   # Safe atom conversion with whitelisting for memory safety
@@ -1018,6 +1055,7 @@ defmodule Mix.Tasks.GlobalExpansion do
   defp safe_region_atom("apac"), do: :apac
   defp safe_region_atom("americas"), do: :americas
   defp safe_region_atom("mena"), do: :mena
+
   defp safe_region_atom(region) when is_binary(region) do
     raise ArgumentError, "Invalid region: #{region}. Valid regions: europe, apac, americas, mena"
   end
@@ -1025,6 +1063,7 @@ defmodule Mix.Tasks.GlobalExpansion do
   defp safe_zone_atom("apac"), do: :apac
   defp safe_zone_atom("europe"), do: :europe
   defp safe_zone_atom("americas"), do: :americas
+
   defp safe_zone_atom(zone) when is_binary(zone) do
     raise ArgumentError, "Invalid zone: #{zone}. Valid zones: apac, europe, americas"
   end
@@ -1039,8 +1078,10 @@ defmodule Mix.Tasks.GlobalExpansion do
   defp safe_framework_atom("pipeda"), do: :pipeda
   defp safe_framework_atom("privacy_act"), do: :privacy_act
   defp safe_framework_atom("local_data_laws"), do: :local_data_laws
+
   defp safe_framework_atom(framework) when is_binary(framework) do
-    raise ArgumentError, "Invalid framework: #{framework}. Valid frameworks: gdpr, nis2, ccpa, pdpa, sox, hipaa, dora, pipeda, privacy_act, local_data_laws"
+    raise ArgumentError,
+          "Invalid framework: #{framework}. Valid frameworks: gdpr, nis2, ccpa, pdpa, sox, hipaa, dora, pipeda, privacy_act, local_data_laws"
   end
 
   defp get_regional_frameworks(:europe), do: [:gdpr, :nis2, :dora]
@@ -1060,9 +1101,11 @@ defmodule Mix.Tasks.GlobalExpansion do
   defp identify_compliance_gaps(:ccpa) do
     ["Consumer request automation", "Data inventory completeness", "Third-party data mapping"]
   end
+
   defp identify_compliance_gaps(:pdpa) do
     ["Data portability mechanisms", "Consent withdrawal processes"]
   end
+
   defp identify_compliance_gaps(_) do
     ["Documentation updates", "Staff training completion"]
   end
@@ -1179,7 +1222,11 @@ defmodule Mix.Tasks.GlobalExpansion do
     Mix.shell().info("  🤖 AI Augmentation: #{if status.ai_augmentation, do: "✅ Enabled", else: "❌ Disabled"}")
     Mix.shell().info("  🌍 Real-time Translation: #{if status.real_time_translation, do: "✅ Enabled", else: "❌ Disabled"}")
     Mix.shell().info("  🎭 Cultural Context: #{if status.cultural_context, do: "✅ Enabled", else: "❌ Disabled"}")
-    Mix.shell().info("  🚨 Escalation Intelligence: #{if status.escalation_intelligence, do: "✅ Enabled", else: "❌ Disabled"}")
+
+    Mix.shell().info(
+      "  🚨 Escalation Intelligence: #{if status.escalation_intelligence, do: "✅ Enabled", else: "❌ Disabled"}"
+    )
+
     Mix.shell().info("  🧠 Knowledge Synthesis: #{if status.knowledge_synthesis, do: "✅ Enabled", else: "❌ Disabled"}")
     Mix.shell().info("  📊 Performance Score: #{status.performance_score}%")
   end
@@ -1226,6 +1273,7 @@ defmodule Mix.Tasks.GlobalExpansion do
           opportunities: ["Digital transformation initiatives", "Government cybersecurity mandates"],
           challenges: ["Cultural relationship building", "Local compliance requirements"]
         }
+
       "americas" ->
         %{
           market_size: 67_000_000_000,
@@ -1236,6 +1284,7 @@ defmodule Mix.Tasks.GlobalExpansion do
           opportunities: ["Zero trust adoption", "Supply chain security focus"],
           challenges: ["Vendor fatigue", "Fast decision cycles"]
         }
+
       _ ->
         %{
           market_size: 12_000_000_000,
@@ -1255,7 +1304,11 @@ defmodule Mix.Tasks.GlobalExpansion do
   end
 
   defp check_partnership_health do
-    %{status: :warning, details: "2 partnerships in integration phase", recommendations: ["Accelerate Accenture integration"]}
+    %{
+      status: :warning,
+      details: "2 partnerships in integration phase",
+      recommendations: ["Accelerate Accenture integration"]
+    }
   end
 
   defp check_compliance_health do
@@ -1286,12 +1339,15 @@ defmodule Mix.Tasks.GlobalExpansion do
   defp format_currency(amount) when amount >= 1_000_000_000 do
     "#{Float.round(amount / 1_000_000_000, 1)}B"
   end
+
   defp format_currency(amount) when amount >= 1_000_000 do
     "#{Float.round(amount / 1_000_000, 1)}M"
   end
+
   defp format_currency(amount) when amount >= 1_000 do
     "#{Float.round(amount / 1_000, 1)}K"
   end
+
   defp format_currency(amount) do
     "#{amount}"
   end
@@ -1299,7 +1355,7 @@ defmodule Mix.Tasks.GlobalExpansion do
   defp format_segment(:fortune_500), do: "Fortune 500"
   defp format_segment(:government), do: "Government"
   defp format_segment(:enterprise), do: "Enterprise"
-  defp format_segment(segment), do: to_string(segment) |> String.capitalize()
+  defp format_segment(segment), do: segment |> to_string() |> String.capitalize()
 
   defp region_flag(:europe), do: "🇪🇺"
   defp region_flag(:americas), do: "🇺🇸"
@@ -1325,22 +1381,28 @@ defmodule Mix.Tasks.GlobalExpansion do
     case format do
       "json" ->
         Mix.shell().info(Jason.encode!(status, pretty: true))
+
       "yaml" ->
         # Mock YAML output since we don't have yaml library
         Mix.shell().info("deployment:")
+
         Enum.each(status.deployment, fn {region, state} ->
           Mix.shell().info("  #{region}: #{state}")
         end)
+
       _ ->
         # Default table format
         Mix.shell().info("\n🚀 Deployment Status:")
+
         Enum.each(status.deployment, fn {region, state} ->
-          icon = case state do
-            :operational -> "🟢"
-            :deploying -> "🟡"
-            :planning -> "🟠"
-            :evaluation -> "⚪"
-          end
+          icon =
+            case state do
+              :operational -> "🟢"
+              :deploying -> "🟡"
+              :planning -> "🟠"
+              :evaluation -> "⚪"
+            end
+
           Mix.shell().info("  #{icon} #{String.capitalize(to_string(region))}: #{String.upcase(to_string(state))}")
         end)
 
@@ -1350,6 +1412,7 @@ defmodule Mix.Tasks.GlobalExpansion do
         Mix.shell().info("  Pipeline: #{status.partnerships.pipeline}")
 
         Mix.shell().info("\n⚖️  Compliance Scores:")
+
         Enum.each(status.compliance, fn {framework, score} ->
           icon = if score >= 90, do: "✅", else: "⚠️ "
           Mix.shell().info("  #{icon} #{String.upcase(to_string(framework))}: #{score}%")

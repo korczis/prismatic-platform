@@ -87,36 +87,39 @@ defmodule Mix.Tasks.Coverage.Enforce do
   """
 
   use Mix.Task
-  require Logger
+
   alias Prismatic.Autoevolve.CoverageEnforcement
+
+  require Logger
 
   @requirements ["app.start"]
 
   @impl Mix.Task
   def run(args) do
-    {opts, _args, _invalid} = OptionParser.parse(args,
-      switches: [
-        check_only: :boolean,
-        create_baseline: :boolean,
-        threshold: :float,
-        publish_gitlab: :boolean,
-        analyze_trends: :boolean,
-        emergency_override: :boolean,
-        reason: :string,
-        branch: :string,
-        verbose: :boolean
-      ],
-      aliases: [
-        c: :check_only,
-        b: :create_baseline,
-        t: :threshold,
-        g: :publish_gitlab,
-        a: :analyze_trends,
-        e: :emergency_override,
-        r: :reason,
-        v: :verbose
-      ]
-    )
+    {opts, _args, _invalid} =
+      OptionParser.parse(args,
+        switches: [
+          check_only: :boolean,
+          create_baseline: :boolean,
+          threshold: :float,
+          publish_gitlab: :boolean,
+          analyze_trends: :boolean,
+          emergency_override: :boolean,
+          reason: :string,
+          branch: :string,
+          verbose: :boolean
+        ],
+        aliases: [
+          c: :check_only,
+          b: :create_baseline,
+          t: :threshold,
+          g: :publish_gitlab,
+          a: :analyze_trends,
+          e: :emergency_override,
+          r: :reason,
+          v: :verbose
+        ]
+      )
 
     # Configure logging level
     if opts[:verbose] do
@@ -151,7 +154,9 @@ defmodule Mix.Tasks.Coverage.Enforce do
     # Step 1: Handle baseline creation if requested
     if opts[:create_baseline] do
       case create_baseline_workflow(branch) do
-        :ok -> success("✅ Baseline created successfully")
+        :ok ->
+          success("✅ Baseline created successfully")
+
         {:error, reason} ->
           error("❌ Failed to create baseline: #{inspect(reason)}")
           exit_with_code(2)
@@ -224,6 +229,7 @@ defmodule Mix.Tasks.Coverage.Enforce do
     case CoverageEnforcement.measure_current_coverage() do
       {:ok, coverage} ->
         {:ok, coverage}
+
       {:error, reason} ->
         {:error, reason}
     end
@@ -253,7 +259,8 @@ defmodule Mix.Tasks.Coverage.Enforce do
       change: change,
       enforcement_rule: :emergency_override,
       message: "⚠️ Emergency override: #{reason}",
-      artifact: nil  # NOTE(PLAT-19012): Create artifact for override
+      # NOTE(PLAT-19012): Create artifact for override
+      artifact: nil
     }
 
     # Log override to GitLab
@@ -329,6 +336,7 @@ defmodule Mix.Tasks.Coverage.Enforce do
     case CoverageEnforcement.publish_to_gitlab(current_coverage, enforcement_result) do
       {:ok, result} ->
         success("✅ Published to GitLab")
+
         if result.artifact_url do
           info("📊 Artifact: #{result.artifact_url}")
         end
@@ -341,7 +349,7 @@ defmodule Mix.Tasks.Coverage.Enforce do
 
   defp log_emergency_override(current_coverage, baseline_coverage, reason) do
     override_data = %{
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       commit: current_coverage.commit_sha,
       branch: current_coverage.branch,
       current_coverage: current_coverage.percentage,
@@ -361,7 +369,9 @@ defmodule Mix.Tasks.Coverage.Enforce do
 
   defp print_header do
     Mix.shell().info([
-      :bright, :blue, """
+      :bright,
+      :blue,
+      """
       ============================================================
       🏆 ARCHER SUPREME - Coverage Enforcement
       ============================================================
@@ -373,7 +383,8 @@ defmodule Mix.Tasks.Coverage.Enforce do
     percentage_color = if coverage.percentage >= 80.0, do: :green, else: :yellow
 
     Mix.shell().info([
-      :bright, percentage_color,
+      :bright,
+      percentage_color,
       "📊 Current Coverage: #{Float.round(coverage.percentage, 2)}%"
     ])
 
@@ -387,21 +398,23 @@ defmodule Mix.Tasks.Coverage.Enforce do
   end
 
   defp print_trend_analysis(trend) do
-    direction_emoji = case trend.direction do
-      :improving -> "📈"
-      :stable -> "➡️"
-      :degrading -> "📉"
-    end
+    direction_emoji =
+      case trend.direction do
+        :improving -> "📈"
+        :stable -> "➡️"
+        :degrading -> "📉"
+      end
 
-    direction_color = case trend.direction do
-      :improving -> :green
-      :stable -> :yellow
-      :degrading -> :red
-    end
+    direction_color =
+      case trend.direction do
+        :improving -> :green
+        :stable -> :yellow
+        :degrading -> :red
+      end
 
     Mix.shell().info([
       direction_color,
-      "#{direction_emoji} Trend: #{trend.direction} (#{trend.percentage_change:+.1f}% over #{trend.commits_analyzed} commits)"
+      "#{direction_emoji} Trend: #{trend.direction} (#{Float.round(trend.percentage_change, 1)}% over #{trend.commits_analyzed} commits)"
     ])
   end
 

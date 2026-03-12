@@ -67,12 +67,12 @@ defmodule Prismatic.QuantumSecurity.PostQuantumCrypto do
       name: "SPHINCS+",
       type: :digital_signature,
       variants: %{
-        128s => %{security_level: 1, public_key_bytes: 32, private_key_bytes: 64, signature_bytes: 7856},
-        128f => %{security_level: 1, public_key_bytes: 32, private_key_bytes: 64, signature_bytes: 17088},
-        192s => %{security_level: 3, public_key_bytes: 48, private_key_bytes: 96, signature_bytes: 16224},
-        192f => %{security_level: 3, public_key_bytes: 48, private_key_bytes: 96, signature_bytes: 35664},
-        256s => %{security_level: 5, public_key_bytes: 64, private_key_bytes: 128, signature_bytes: 29792},
-        256f => %{security_level: 5, public_key_bytes: 64, private_key_bytes: 128, signature_bytes: 49856}
+        "128s" => %{security_level: 1, public_key_bytes: 32, private_key_bytes: 64, signature_bytes: 7856},
+        "128f" => %{security_level: 1, public_key_bytes: 32, private_key_bytes: 64, signature_bytes: 17_088},
+        "192s" => %{security_level: 3, public_key_bytes: 48, private_key_bytes: 96, signature_bytes: 16_224},
+        "192f" => %{security_level: 3, public_key_bytes: 48, private_key_bytes: 96, signature_bytes: 35_664},
+        "256s" => %{security_level: 5, public_key_bytes: 64, private_key_bytes: 128, signature_bytes: 29_792},
+        "256f" => %{security_level: 5, public_key_bytes: 64, private_key_bytes: 128, signature_bytes: 49_856}
       }
     }
   }
@@ -89,12 +89,12 @@ defmodule Prismatic.QuantumSecurity.PostQuantumCrypto do
   @type shared_secret :: binary()
 
   @type algorithm_config :: %{
-    algorithm: algorithm_name(),
-    variant: atom(),
-    security_level: security_level(),
-    performance_score: float(),
-    quantum_resistance_proof: map()
-  }
+          algorithm: algorithm_name(),
+          variant: atom(),
+          security_level: security_level(),
+          performance_score: float(),
+          quantum_resistance_proof: map()
+        }
 
   # --- Public API ---
 
@@ -227,11 +227,12 @@ defmodule Prismatic.QuantumSecurity.PostQuantumCrypto do
 
   @impl true
   def handle_call(:get_available_algorithms, _from, state) do
-    algorithms = if state.initialized do
-      state.algorithms
-    else
-      @nist_algorithms
-    end
+    algorithms =
+      if state.initialized do
+        state.algorithms
+      else
+        @nist_algorithms
+      end
 
     {:reply, algorithms, state}
   end
@@ -241,6 +242,7 @@ defmodule Prismatic.QuantumSecurity.PostQuantumCrypto do
     case generate_algorithm_keypair(algorithm, security_level, state) do
       {:ok, keypair} ->
         {:reply, {:ok, keypair}, state}
+
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
@@ -251,6 +253,7 @@ defmodule Prismatic.QuantumSecurity.PostQuantumCrypto do
     case perform_quantum_signing(data, private_key, algorithm, security_level, state) do
       {:ok, signature} ->
         {:reply, {:ok, signature}, state}
+
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
@@ -267,6 +270,7 @@ defmodule Prismatic.QuantumSecurity.PostQuantumCrypto do
     case perform_quantum_encapsulation(public_key, security_level, state) do
       {:ok, {ciphertext, shared_secret}} ->
         {:reply, {:ok, {ciphertext, shared_secret}}, state}
+
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
@@ -277,6 +281,7 @@ defmodule Prismatic.QuantumSecurity.PostQuantumCrypto do
     case perform_quantum_decapsulation(ciphertext, private_key, security_level, state) do
       {:ok, shared_secret} ->
         {:reply, {:ok, shared_secret}, state}
+
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
@@ -310,6 +315,7 @@ defmodule Prismatic.QuantumSecurity.PostQuantumCrypto do
       {:ok, benchmarks} ->
         new_state = %{state | performance_cache: benchmarks}
         {:reply, {:ok, benchmarks}, new_state}
+
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
@@ -318,40 +324,34 @@ defmodule Prismatic.QuantumSecurity.PostQuantumCrypto do
   # --- Private Implementation ---
 
   defp perform_algorithm_initialization do
-    try do
-      algorithms =
-        @nist_algorithms
-        |> Enum.map(fn {alg_name, config} ->
-          initialized_config = initialize_algorithm_variants(alg_name, config)
-          {alg_name, initialized_config}
-        end)
-        |> Map.new()
+    algorithms =
+      Map.new(@nist_algorithms, fn {alg_name, config} ->
+        initialized_config = initialize_algorithm_variants(alg_name, config)
+        {alg_name, initialized_config}
+      end)
 
-      Logger.info("Successfully initialized #{map_size(algorithms)} post-quantum algorithms")
+    Logger.info("Successfully initialized #{map_size(algorithms)} post-quantum algorithms")
 
-      {:ok, algorithms}
-    rescue
-      error ->
-        Logger.error("Failed to initialize algorithms: #{inspect(error)}")
-        {:error, {:initialization_failed, error}}
-    end
+    {:ok, algorithms}
+  rescue
+    error ->
+      Logger.error("Failed to initialize algorithms: #{inspect(error)}")
+      {:error, {:initialization_failed, error}}
   end
 
   defp initialize_algorithm_variants(alg_name, config) do
     variants =
-      config.variants
-      |> Enum.map(fn {variant_key, variant_config} ->
+      Map.new(config.variants, fn {variant_key, variant_config} ->
         # Simulate algorithm initialization and parameter generation
         initialized_variant = %{
-          variant_config |
-          initialized: true,
-          parameters: generate_algorithm_parameters(alg_name, variant_key),
-          quantum_resistance_proof: generate_quantum_proof(alg_name, variant_key, variant_config.security_level)
+          variant_config
+          | initialized: true,
+            parameters: generate_algorithm_parameters(alg_name, variant_key),
+            quantum_resistance_proof: generate_quantum_proof(alg_name, variant_key, variant_config.security_level)
         }
 
         {variant_key, initialized_variant}
       end)
-      |> Map.new()
 
     %{config | variants: variants, initialized: true}
   end
@@ -420,9 +420,7 @@ defmodule Prismatic.QuantumSecurity.PostQuantumCrypto do
   end
 
   defp generate_algorithm_keypair(algorithm, security_level, state) do
-    if not state.initialized do
-      {:error, :not_initialized}
-    else
+    if state.initialized do
       case get_algorithm_variant(algorithm, security_level, state) do
         {:ok, variant_config} ->
           # Simulate keypair generation
@@ -432,6 +430,8 @@ defmodule Prismatic.QuantumSecurity.PostQuantumCrypto do
         {:error, reason} ->
           {:error, reason}
       end
+    else
+      {:error, :not_initialized}
     end
   end
 
@@ -443,8 +443,7 @@ defmodule Prismatic.QuantumSecurity.PostQuantumCrypto do
       alg_config ->
         # Find variant with matching security level
         matching_variant =
-          alg_config.variants
-          |> Enum.find(fn {_key, variant} ->
+          Enum.find(alg_config.variants, fn {_key, variant} ->
             variant.security_level == security_level
           end)
 
@@ -596,26 +595,23 @@ defmodule Prismatic.QuantumSecurity.PostQuantumCrypto do
   end
 
   defp verify_all_algorithm_proofs(algorithms) do
-    algorithms
-    |> Enum.map(fn {alg_name, config} ->
+    Map.new(algorithms, fn {alg_name, config} ->
       proof_results =
-        config.variants
-        |> Enum.map(fn {variant, variant_config} ->
+        Map.new(config.variants, fn {variant, variant_config} ->
           proof = variant_config.quantum_resistance_proof
           validation = validate_quantum_proof(proof)
           {variant, validation}
         end)
-        |> Map.new()
 
-      {alg_name, %{
-        algorithm: alg_name,
-        variants_verified: map_size(proof_results),
-        all_valid: Enum.all?(proof_results, fn {_var, result} -> result.valid end),
-        results: proof_results,
-        verified_at: DateTime.utc_now()
-      }}
+      {alg_name,
+       %{
+         algorithm: alg_name,
+         variants_verified: map_size(proof_results),
+         all_valid: Enum.all?(proof_results, fn {_var, result} -> result.valid end),
+         results: proof_results,
+         verified_at: DateTime.utc_now()
+       }}
     end)
-    |> Map.new()
   end
 
   defp validate_quantum_proof(proof) do
@@ -638,17 +634,16 @@ defmodule Prismatic.QuantumSecurity.PostQuantumCrypto do
   defp perform_algorithm_health_check(state) do
     if state.initialized do
       algorithm_health =
-        state.algorithms
-        |> Enum.map(fn {alg_name, config} ->
+        Map.new(state.algorithms, fn {alg_name, config} ->
           health = %{
             algorithm: alg_name,
             status: if(config.initialized, do: :healthy, else: :unhealthy),
             variants_available: map_size(config.variants),
             last_checked: DateTime.utc_now()
           }
+
           {alg_name, health}
         end)
-        |> Map.new()
 
       %{
         overall_status: :healthy,
@@ -669,45 +664,43 @@ defmodule Prismatic.QuantumSecurity.PostQuantumCrypto do
   end
 
   defp perform_algorithm_benchmarks(state) do
-    if not state.initialized do
-      {:error, :not_initialized}
-    else
+    if state.initialized do
       try do
         benchmarks =
-          state.algorithms
-          |> Enum.map(fn {alg_name, _config} ->
+          Map.new(state.algorithms, fn {alg_name, _config} ->
             benchmark_result = benchmark_algorithm(alg_name, state)
             {alg_name, benchmark_result}
           end)
-          |> Map.new()
 
         {:ok, benchmarks}
       rescue
         error ->
           {:error, {:benchmark_failed, error}}
       end
+    else
+      {:error, :not_initialized}
     end
   end
 
   defp benchmark_algorithm(alg_name, state) do
     # Simulate algorithm benchmarking
-    base_performance = case alg_name do
-      :kyber -> %{keygen: 0.5, encap: 0.3, decap: 0.4}
-      :dilithium -> %{keygen: 1.2, sign: 0.8, verify: 0.6}
-      :falcon -> %{keygen: 150.0, sign: 1.5, verify: 0.2}
-      :sphincs_plus -> %{keygen: 0.1, sign: 45.0, verify: 0.8}
-    end
+    base_performance =
+      case alg_name do
+        :kyber -> %{keygen: 0.5, encap: 0.3, decap: 0.4}
+        :dilithium -> %{keygen: 1.2, sign: 0.8, verify: 0.6}
+        :falcon -> %{keygen: 150.0, sign: 1.5, verify: 0.2}
+        :sphincs_plus -> %{keygen: 0.1, sign: 45.0, verify: 0.8}
+      end
 
     # Add some realistic variation
-    variation = :rand.uniform() * 0.2 - 0.1  # ±10% variation
+    # ±10% variation
+    variation = :rand.uniform() * 0.2 - 0.1
 
     performance =
-      base_performance
-      |> Enum.map(fn {op, time} ->
+      Map.new(base_performance, fn {op, time} ->
         adjusted_time = time * (1 + variation)
         {op, Float.round(adjusted_time, 3)}
       end)
-      |> Map.new()
 
     %{
       algorithm: alg_name,
@@ -719,6 +712,6 @@ defmodule Prismatic.QuantumSecurity.PostQuantumCrypto do
   end
 
   defp generate_operation_id do
-    "qop_" <> (:crypto.strong_rand_bytes(8) |> Base.url_encode64(padding: false))
+    "qop_" <> (8 |> :crypto.strong_rand_bytes() |> Base.url_encode64(padding: false))
   end
 end

@@ -1,4 +1,6 @@
-defmodule Mix.Tasks."3nl.L2.Analyze" do
+defmodule Mix.Tasks."3nl.L2.Analyze"() do
+  @shortdoc "3NL L2 Learning Analysis - Pattern recognition and adaptive learning"
+
   @moduledoc """
   **3NL L2 Learning Layer - Pattern Recognition & Adaptive Analysis**
 
@@ -50,9 +52,8 @@ defmodule Mix.Tasks."3nl.L2.Analyze" do
   """
 
   use Mix.Task
-  require Logger
 
-  @shortdoc "3NL L2 Learning Analysis - Pattern recognition and adaptive learning"
+  require Logger
 
   @analysis_modules [
     {:coverage_patterns, "Test coverage patterns and trends"},
@@ -64,17 +65,15 @@ defmodule Mix.Tasks."3nl.L2.Analyze" do
     {:resource_patterns, "Resource usage pattern analysis"}
   ]
 
-  defstruct [
-    format: :text,
-    only: nil,
-    verbose: false,
-    fast: false,
-    report: false,
-    start_time: nil,
-    analyses: [],
-    results: %{},
-    overall_score: 0.0
-  ]
+  defstruct format: :text,
+            only: nil,
+            verbose: false,
+            fast: false,
+            report: false,
+            start_time: nil,
+            analyses: [],
+            results: %{},
+            overall_score: 0.0
 
   @impl Mix.Task
   def run(args) do
@@ -96,50 +95,63 @@ defmodule Mix.Tasks."3nl.L2.Analyze" do
   # Argument Parsing
 
   defp parse_args(state, args) do
-    {opts, _remaining, _invalid} = OptionParser.parse(args,
-      strict: [
-        only: :string,
-        format: :string,
-        verbose: :boolean,
-        fast: :boolean,
-        report: :boolean,
-        help: :boolean
-      ]
-    )
+    {opts, _remaining, _invalid} =
+      OptionParser.parse(args,
+        strict: [
+          only: :string,
+          format: :string,
+          verbose: :boolean,
+          fast: :boolean,
+          report: :boolean,
+          help: :boolean
+        ]
+      )
 
     if opts[:help] do
       show_help()
       System.halt(0)
     end
 
-    format = case opts[:format] do
-      "json" -> :json
-      "text" -> :text
-      nil -> :text
-      other ->
-        Mix.shell().error("Invalid format: #{other}. Use: text, json")
-        System.halt(1)
-    end
+    format =
+      case opts[:format] do
+        "json" ->
+          :json
 
-    only_analysis = case opts[:only] do
-      nil -> nil
-      only_str ->
-        only_atom = String.to_existing_atom(only_str)
-        if Keyword.has_key?(@analysis_modules, only_atom) do
-          only_atom
-        else
-          valid_options = @analysis_modules |> Keyword.keys() |> Enum.join(", ")
-          Mix.shell().error("Invalid --only option: #{only_str}. Valid options: #{valid_options}")
+        "text" ->
+          :text
+
+        nil ->
+          :text
+
+        other ->
+          Mix.shell().error("Invalid format: #{other}. Use: text, json")
           System.halt(1)
-        end
-    end
+      end
 
-    %{state |
-      format: format,
-      only: only_analysis,
-      verbose: !!opts[:verbose],
-      fast: !!opts[:fast],
-      report: !!opts[:report]
+    only_analysis =
+      case opts[:only] do
+        nil ->
+          nil
+
+        only_str ->
+          only_atom = String.to_existing_atom(only_str)
+
+          if Keyword.has_key?(@analysis_modules, only_atom) do
+            only_atom
+          else
+            valid_options = @analysis_modules |> Keyword.keys() |> Enum.join(", ")
+            Mix.shell().error("Invalid --only option: #{only_str}. Valid options: #{valid_options}")
+            System.halt(1)
+          end
+      end
+
+    %{
+      state
+      | format: format,
+        only: only_analysis,
+        verbose: !!opts[:verbose],
+        fast: !!opts[:fast],
+        report: !!opts[:report]
     }
   end
 
@@ -148,27 +160,30 @@ defmodule Mix.Tasks."3nl.L2.Analyze" do
   defp execute_analyses(state) do
     log_header(state)
 
-    analyses_to_run = case state.only do
-      nil -> state.analyses
-      only -> Keyword.take(state.analyses, [only])
-    end
-
-    results = Enum.reduce(analyses_to_run, %{}, fn {analysis, description}, acc ->
-      log_analysis_start(analysis, description, state)
-
-      result = case analysis do
-        :coverage_patterns -> analyze_coverage_patterns(state)
-        :performance_regression -> analyze_performance_regression(state)
-        :code_complexity -> analyze_code_complexity(state)
-        :dependency_impact -> analyze_dependency_impact(state)
-        :error_patterns -> analyze_error_patterns(state)
-        :build_optimization -> analyze_build_optimization(state)
-        :resource_patterns -> analyze_resource_patterns(state)
+    analyses_to_run =
+      case state.only do
+        nil -> state.analyses
+        only -> Keyword.take(state.analyses, [only])
       end
 
-      log_analysis_result(analysis, result, state)
-      Map.put(acc, analysis, result)
-    end)
+    results =
+      Enum.reduce(analyses_to_run, %{}, fn {analysis, description}, acc ->
+        log_analysis_start(analysis, description, state)
+
+        result =
+          case analysis do
+            :coverage_patterns -> analyze_coverage_patterns(state)
+            :performance_regression -> analyze_performance_regression(state)
+            :code_complexity -> analyze_code_complexity(state)
+            :dependency_impact -> analyze_dependency_impact(state)
+            :error_patterns -> analyze_error_patterns(state)
+            :build_optimization -> analyze_build_optimization(state)
+            :resource_patterns -> analyze_resource_patterns(state)
+          end
+
+        log_analysis_result(analysis, result, state)
+        Map.put(acc, analysis, result)
+      end)
 
     %{state | results: results}
   end
@@ -199,12 +214,12 @@ defmodule Mix.Tasks."3nl.L2.Analyze" do
 
         {output, exit_code} ->
           log_step("❌ Coverage analysis failed", state)
+
           error_result("Coverage analysis failed", %{
             exit_code: exit_code,
             output: output
           })
       end
-
     rescue
       error ->
         error_result("Coverage analysis error", %{error: inspect(error)})
@@ -239,16 +254,17 @@ defmodule Mix.Tasks."3nl.L2.Analyze" do
 
           {output, exit_code} ->
             log_step("❌ Performance analysis failed", state)
+
             error_result("Performance analysis failed", %{
               exit_code: exit_code,
               output: output
             })
         end
-
       rescue
         error ->
           # Performance analysis is optional
           log_step("⚠️  Performance analysis unavailable", state)
+
           success_result("Performance analysis unavailable", %{
             warning: inspect(error),
             score: 0.7
@@ -293,7 +309,6 @@ defmodule Mix.Tasks."3nl.L2.Analyze" do
             warnings: "Some complexity checks failed"
           })
       end
-
     rescue
       error ->
         error_result("Code complexity analysis error", %{error: inspect(error)})
@@ -324,12 +339,12 @@ defmodule Mix.Tasks."3nl.L2.Analyze" do
 
         {output, exit_code} ->
           log_step("❌ Dependency analysis failed", state)
+
           error_result("Dependency analysis failed", %{
             exit_code: exit_code,
             output: output
           })
       end
-
     rescue
       error ->
         error_result("Dependency impact analysis error", %{error: inspect(error)})
@@ -345,11 +360,12 @@ defmodule Mix.Tasks."3nl.L2.Analyze" do
       test_failures = analyze_test_failure_patterns()
       runtime_errors = analyze_runtime_error_patterns()
 
-      patterns = identify_common_error_patterns([
-        compilation_errors,
-        test_failures,
-        runtime_errors
-      ])
+      patterns =
+        identify_common_error_patterns([
+          compilation_errors,
+          test_failures,
+          runtime_errors
+        ])
 
       solutions = suggest_error_solutions(patterns)
 
@@ -360,7 +376,6 @@ defmodule Mix.Tasks."3nl.L2.Analyze" do
         common_patterns: patterns,
         suggested_solutions: solutions
       })
-
     rescue
       error ->
         error_result("Error pattern analysis error", %{error: inspect(error)})
@@ -388,7 +403,6 @@ defmodule Mix.Tasks."3nl.L2.Analyze" do
           bottlenecks: bottlenecks,
           optimization_suggestions: optimizations
         })
-
       rescue
         error ->
           error_result("Build optimization analysis error", %{error: inspect(error)})
@@ -409,11 +423,12 @@ defmodule Mix.Tasks."3nl.L2.Analyze" do
         cpu_usage = analyze_cpu_patterns()
         io_patterns = analyze_io_patterns()
 
-        optimization_opportunities = identify_resource_optimizations([
-          memory_usage,
-          cpu_usage,
-          io_patterns
-        ])
+        optimization_opportunities =
+          identify_resource_optimizations([
+            memory_usage,
+            cpu_usage,
+            io_patterns
+          ])
 
         success_result("Resource pattern analysis completed", %{
           memory_patterns: memory_usage,
@@ -422,11 +437,11 @@ defmodule Mix.Tasks."3nl.L2.Analyze" do
           optimization_opportunities: optimization_opportunities,
           resource_efficiency_score: calculate_resource_efficiency(memory_usage, cpu_usage)
         })
-
       rescue
         error ->
           # Resource analysis is optional
           log_step("⚠️  Resource analysis unavailable", state)
+
           success_result("Resource analysis unavailable", %{
             warning: inspect(error),
             score: 0.7
@@ -438,20 +453,22 @@ defmodule Mix.Tasks."3nl.L2.Analyze" do
   # Score Calculation
 
   defp calculate_overall_score(state) do
-    scores = state.results
-             |> Enum.map(fn {_analysis, result} ->
-               case result do
-                 %{status: :success, details: %{score: score}} -> score
-                 %{status: :success} -> 0.8  # Default good score
-                 %{status: :error} -> 0.0
-                 _ -> 0.5
-               end
-             end)
+    scores =
+      Enum.map(state.results, fn {_analysis, result} ->
+        case result do
+          %{status: :success, details: %{score: score}} -> score
+          %{status: :success} -> 0.8
+          # Default good score
+          %{status: :error} -> 0.0
+          _ -> 0.5
+        end
+      end)
 
-    overall_score = case scores do
-      [] -> 0.0
-      _ -> Enum.sum(scores) / length(scores)
-    end
+    overall_score =
+      case scores do
+        [] -> 0.0
+        _ -> Enum.sum(scores) / length(scores)
+      end
 
     %{state | overall_score: overall_score}
   end
@@ -503,10 +520,13 @@ defmodule Mix.Tasks."3nl.L2.Analyze" do
 
     Enum.each(state.results, fn {analysis, result} ->
       status_emoji = if result.status == :success, do: "✅", else: "❌"
-      score = case result do
-        %{details: %{score: s}} -> " (#{Float.round(s * 100, 1)}%)"
-        _ -> ""
-      end
+
+      score =
+        case result do
+          %{details: %{score: s}} -> " (#{Float.round(s * 100, 1)}%)"
+          _ -> ""
+        end
+
       Mix.shell().info("  #{status_emoji} #{String.pad_trailing(to_string(analysis), 25)} - #{result.message}#{score}")
 
       if state.verbose and result.status == :success and result.details do
@@ -514,12 +534,15 @@ defmodule Mix.Tasks."3nl.L2.Analyze" do
       end
     end)
 
-    if state.overall_score >= 0.8 do
-      Mix.shell().info("\n✅ L2 LEARNING ANALYSIS EXCELLENT - High optimization potential")
-    elsif state.overall_score >= 0.6 do
-      Mix.shell().info("\n⚠️  L2 LEARNING ANALYSIS GOOD - Some optimization opportunities")
-    else
-      Mix.shell().info("\n❌ L2 LEARNING ANALYSIS NEEDS ATTENTION - Multiple optimization areas")
+    cond do
+      state.overall_score >= 0.8 ->
+        Mix.shell().info("\n✅ L2 LEARNING ANALYSIS EXCELLENT - High optimization potential")
+
+      state.overall_score >= 0.6 ->
+        Mix.shell().info("\n⚠️  L2 LEARNING ANALYSIS GOOD - Some optimization opportunities")
+
+      true ->
+        Mix.shell().info("\n❌ L2 LEARNING ANALYSIS NEEDS ATTENTION - Multiple optimization areas")
     end
   end
 
@@ -622,9 +645,11 @@ defmodule Mix.Tasks."3nl.L2.Analyze" do
               percentage: Map.get(data, "coverage", 0.0),
               files: Map.get(data, "source_files", [])
             }
+
           {:error, _} ->
             %{percentage: 0.0, files: []}
         end
+
       {:error, _} ->
         %{percentage: 0.0, files: []}
     end
@@ -675,10 +700,14 @@ defmodule Mix.Tasks."3nl.L2.Analyze" do
     case Jason.decode(output) do
       {:ok, data} ->
         issues = Map.get(data, "issues", [])
-        complexity_issues = Enum.filter(issues, fn issue ->
-          String.contains?(Map.get(issue, "check", ""), "Complexity")
-        end)
+
+        complexity_issues =
+          Enum.filter(issues, fn issue ->
+            String.contains?(Map.get(issue, "check", ""), "Complexity")
+          end)
+
         %{complexity_issues: complexity_issues}
+
       {:error, _} ->
         %{complexity_issues: []}
     end
@@ -886,8 +915,7 @@ defmodule Mix.Tasks."3nl.L2.Analyze" do
   end
 
   defp extract_all_recommendations(results) do
-    results
-    |> Enum.flat_map(fn {_analysis, result} ->
+    Enum.flat_map(results, fn {_analysis, result} ->
       case result do
         %{details: %{recommendations: recs}} -> recs
         %{details: %{optimization_suggestions: opts}} -> opts

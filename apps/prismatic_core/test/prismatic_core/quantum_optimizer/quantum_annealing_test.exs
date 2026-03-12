@@ -651,8 +651,8 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumAnnealingTest do
             values = Map.values(solution)
             # Quadratic with coupling terms
             quadratic = values |> Enum.map(&(&1 * &1)) |> Enum.sum()
-            coupling = for i <- 0..(var_count-2), j <- (i+1)..(var_count-1),
-                       do: Enum.at(values, i) * Enum.at(values, j)
+            coupling = (for i <- 0..(var_count-2), j <- (i+1)..(var_count-1),
+                       do: Enum.at(values, i) * Enum.at(values, j))
                        |> Enum.sum()
             quadratic + 0.1 * coupling
           end,

@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Deployment.Gate do
+  @shortdoc "Zero-downtime deployment health gates"
+
   @moduledoc """
   Zero-downtime deployment health gate operations.
 
@@ -55,8 +57,6 @@ defmodule Mix.Tasks.Deployment.Gate do
 
   require Logger
 
-  @shortdoc "Zero-downtime deployment health gates"
-
   @switches [
     check: :boolean,
     evaluate: :boolean,
@@ -109,37 +109,48 @@ defmodule Mix.Tasks.Deployment.Gate do
   ## Command Implementations
 
   defp run_health_check(json, verbose, quiet) do
-    case DeploymentGate.ready_for_traffic?() do
-      true ->
-        output_result(%{
+    if DeploymentGate.ready_for_traffic?() do
+      output_result(
+        %{
           status: "ready",
           message: "Platform ready for traffic",
           timestamp: DateTime.utc_now()
-        }, json, verbose, quiet)
-        System.halt(0)
+        },
+        json,
+        verbose,
+        quiet
+      )
 
-      false ->
-        output_result(%{
+      System.halt(0)
+    else
+      output_result(
+        %{
           status: "not_ready",
           message: "Platform not ready for traffic",
           timestamp: DateTime.utc_now()
-        }, json, verbose, quiet)
-        System.halt(2)
+        },
+        json,
+        verbose,
+        quiet
+      )
+
+      System.halt(2)
     end
   end
 
   defp run_deployment_evaluation(json, verbose, quiet) do
-    unless quiet, do: Mix.shell().info("🔍 Evaluating deployment readiness...")
+    if !quiet, do: Mix.shell().info("🔍 Evaluating deployment readiness...")
 
     case DeploymentGate.evaluate_deployment() do
       {:ok, evaluation} ->
-        exit_code = case evaluation.decision do
-          :pass -> 0
-          :caution -> 1
-          :block -> 2
-        end
+        exit_code =
+          case evaluation.decision do
+            :pass -> 0
+            :caution -> 1
+            :block -> 2
+          end
 
-        unless json do
+        if !json do
           display_evaluation_summary(evaluation, verbose)
         end
 
@@ -160,18 +171,19 @@ defmodule Mix.Tasks.Deployment.Gate do
   end
 
   defp run_deployment_validation(deployment_id, json, verbose, quiet) do
-    unless quiet, do: Mix.shell().info("🔬 Validating deployment: #{deployment_id}")
+    if !quiet, do: Mix.shell().info("🔬 Validating deployment: #{deployment_id}")
 
     case DeploymentGate.validate_deployment(deployment_id) do
       {:ok, result} ->
-        exit_code = case result.status do
-          :passed -> 0
-          :degraded -> 1
-          :failed -> 2
-          :unknown -> 3
-        end
+        exit_code =
+          case result.status do
+            :passed -> 0
+            :degraded -> 1
+            :failed -> 2
+            :unknown -> 3
+          end
 
-        unless json do
+        if !json do
           display_validation_summary(result, verbose)
         end
 
@@ -197,7 +209,7 @@ defmodule Mix.Tasks.Deployment.Gate do
       {:ok, routing} ->
         exit_code = if routing.can_accept_traffic, do: 0, else: 2
 
-        unless json do
+        if !json do
           display_routing_summary(routing, verbose)
         end
 
@@ -220,7 +232,7 @@ defmodule Mix.Tasks.Deployment.Gate do
   defp run_config_display(json, verbose, quiet) do
     config = DeploymentGate.get_gate_config()
 
-    unless json do
+    if !json do
       display_config(config, verbose)
     end
 
@@ -229,7 +241,7 @@ defmodule Mix.Tasks.Deployment.Gate do
   end
 
   defp run_continuous_monitoring(deployment_id, duration_seconds, json, verbose, quiet) do
-    unless quiet, do: Mix.shell().info("📊 Monitoring deployment: #{deployment_id} for #{duration_seconds}s")
+    if !quiet, do: Mix.shell().info("📊 Monitoring deployment: #{deployment_id} for #{duration_seconds}s")
 
     start_time = System.monotonic_time(:second)
     end_time = start_time + duration_seconds
@@ -244,11 +256,12 @@ defmodule Mix.Tasks.Deployment.Gate do
     Mix.shell().info("═══════════════════════════════")
 
     # Overall decision
-    decision_icon = case evaluation.decision do
-      :pass -> "✅"
-      :caution -> "⚠️"
-      :block -> "❌"
-    end
+    decision_icon =
+      case evaluation.decision do
+        :pass -> "✅"
+        :caution -> "⚠️"
+        :block -> "❌"
+      end
 
     Mix.shell().info("#{decision_icon} Decision: #{String.upcase(to_string(evaluation.decision))}")
     Mix.shell().info("Score: #{:erlang.float_to_binary(evaluation.overall_score * 100, decimals: 1)}%")
@@ -256,6 +269,7 @@ defmodule Mix.Tasks.Deployment.Gate do
     # Tier breakdown
     if verbose and map_size(evaluation.tier_scores) > 0 do
       Mix.shell().info("\nTier Scores:")
+
       for {tier, score} <- evaluation.tier_scores do
         Mix.shell().info("  #{tier}: #{:erlang.float_to_binary(score * 100, decimals: 1)}%")
       end
@@ -264,13 +278,17 @@ defmodule Mix.Tasks.Deployment.Gate do
     # Blocking issues
     if evaluation.blocking_issues != [] do
       Mix.shell().info("\n🚫 Blocking Issues:")
+
       for issue <- evaluation.blocking_issues do
-        severity_icon = case issue.severity do
-          :blocking -> "🛑"
-          :warning -> "⚠️"
-          _ -> "ℹ️"
-        end
+        severity_icon =
+          case issue.severity do
+            :blocking -> "🛑"
+            :warning -> "⚠️"
+            _ -> "ℹ️"
+          end
+
         Mix.shell().info("  #{severity_icon} #{issue.message}")
+
         if verbose and Map.has_key?(issue, :action) do
           Mix.shell().info("    Action: #{issue.action}")
         end
@@ -280,6 +298,7 @@ defmodule Mix.Tasks.Deployment.Gate do
     # Recommendations
     if evaluation.recommendations != [] do
       Mix.shell().info("\n💡 Recommendations:")
+
       for rec <- evaluation.recommendations do
         Mix.shell().info("  • #{rec}")
       end
@@ -292,12 +311,13 @@ defmodule Mix.Tasks.Deployment.Gate do
     Mix.shell().info("🔬 Deployment Validation Results")
     Mix.shell().info("═══════════════════════════════")
 
-    status_icon = case result.status do
-      :passed -> "✅"
-      :degraded -> "⚠️"
-      :failed -> "❌"
-      :unknown -> "❓"
-    end
+    status_icon =
+      case result.status do
+        :passed -> "✅"
+        :degraded -> "⚠️"
+        :failed -> "❌"
+        :unknown -> "❓"
+      end
 
     Mix.shell().info("#{status_icon} Status: #{String.upcase(to_string(result.status))}")
     Mix.shell().info("Average Score: #{:erlang.float_to_binary(result.average_score * 100, decimals: 1)}%")
@@ -333,10 +353,21 @@ defmodule Mix.Tasks.Deployment.Gate do
     Mix.shell().info("⚙️ Deployment Gate Configuration")
     Mix.shell().info("═══════════════════════════════")
 
-    Mix.shell().info("Tier 1 Block Threshold: #{:erlang.float_to_binary(config.tier1_block_threshold * 100, decimals: 1)}%")
-    Mix.shell().info("Tier 1 Caution Threshold: #{:erlang.float_to_binary(config.tier1_caution_threshold * 100, decimals: 1)}%")
-    Mix.shell().info("Tier 2 Caution Threshold: #{:erlang.float_to_binary(config.tier2_caution_threshold * 100, decimals: 1)}%")
-    Mix.shell().info("Overall Pass Threshold: #{:erlang.float_to_binary(config.overall_pass_threshold * 100, decimals: 1)}%")
+    Mix.shell().info(
+      "Tier 1 Block Threshold: #{:erlang.float_to_binary(config.tier1_block_threshold * 100, decimals: 1)}%"
+    )
+
+    Mix.shell().info(
+      "Tier 1 Caution Threshold: #{:erlang.float_to_binary(config.tier1_caution_threshold * 100, decimals: 1)}%"
+    )
+
+    Mix.shell().info(
+      "Tier 2 Caution Threshold: #{:erlang.float_to_binary(config.tier2_caution_threshold * 100, decimals: 1)}%"
+    )
+
+    Mix.shell().info(
+      "Overall Pass Threshold: #{:erlang.float_to_binary(config.overall_pass_threshold * 100, decimals: 1)}%"
+    )
 
     if verbose do
       Mix.shell().info("Validation Duration: #{div(config.validation_duration_ms, 1000)}s")
@@ -351,7 +382,7 @@ defmodule Mix.Tasks.Deployment.Gate do
 
     if current_time >= end_time do
       # Monitoring complete
-      unless quiet, do: Mix.shell().info("📊 Monitoring complete for #{deployment_id}")
+      if !quiet, do: Mix.shell().info("📊 Monitoring complete for #{deployment_id}")
 
       summary = %{
         deployment_id: deployment_id,
@@ -373,13 +404,17 @@ defmodule Mix.Tasks.Deployment.Gate do
             elapsed_seconds: current_time - (end_time - (length(history) + 1) * 30)
           }
 
-          unless quiet or json do
-            decision_icon = case evaluation.decision do
-              :pass -> "✅"
-              :caution -> "⚠️"
-              :block -> "❌"
-            end
-            Mix.shell().info("#{decision_icon} #{DateTime.to_string(check_entry.timestamp)} - #{evaluation.decision} (#{Float.round(evaluation.overall_score * 100, 1)}%)")
+          if !(quiet or json) do
+            decision_icon =
+              case evaluation.decision do
+                :pass -> "✅"
+                :caution -> "⚠️"
+                :block -> "❌"
+              end
+
+            Mix.shell().info(
+              "#{decision_icon} #{DateTime.to_string(check_entry.timestamp)} - #{evaluation.decision} (#{Float.round(evaluation.overall_score * 100, 1)}%)"
+            )
           end
 
           # Non-blocking wait for 30 seconds between checks
@@ -387,26 +422,33 @@ defmodule Mix.Tasks.Deployment.Gate do
           after
             30_000 -> :continue
           end
+
           monitoring_loop(deployment_id, end_time, json, verbose, quiet, [check_entry | history])
 
         {:error, reason} ->
-          unless quiet, do: Mix.shell().error("Health check failed: #{inspect(reason)}")
+          if !quiet, do: Mix.shell().error("Health check failed: #{inspect(reason)}")
           # Non-blocking wait after error
           receive do
           after
             30_000 -> :continue
           end
+
           monitoring_loop(deployment_id, end_time, json, verbose, quiet, history)
       end
     end
   end
 
   defp output_result(result, json, _verbose, quiet) do
-    if json do
-      Mix.shell().info(Jason.encode!(result, pretty: true))
-    elsif not quiet do
-      # Result already displayed in non-JSON mode
-      :ok
+    cond do
+      json ->
+        Mix.shell().info(Jason.encode!(result, pretty: true))
+
+      not quiet ->
+        # Result already displayed in non-JSON mode
+        :ok
+
+      true ->
+        :ok
     end
   end
 

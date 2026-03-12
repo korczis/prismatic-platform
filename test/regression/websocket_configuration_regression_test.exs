@@ -24,14 +24,14 @@ defmodule PrismaticWeb.Regression.WebSocketConfigurationTest do
       # Simulate missing LIVE_VIEW_SIGNING_SALT environment variable
       original_salt = System.get_env("LIVE_VIEW_SIGNING_SALT")
 
-      try
+      try do
         System.delete_env("LIVE_VIEW_SIGNING_SALT")
 
         # Verify fallback to config.exs salt
         endpoint_config = Application.get_env(:prismatic_web, PrismaticWeb.Endpoint)
         live_view_config = endpoint_config[:live_view]
 
-        assert live_view_config[:signing_salt] != nil
+        assert live_view_config[:signing_salt]
         assert String.length(live_view_config[:signing_salt]) >= 8
       after
         if original_salt do
@@ -54,6 +54,7 @@ defmodule PrismaticWeb.Regression.WebSocketConfigurationTest do
 
       # Test that runtime configuration would work with production domains
       host = "prismatic-reality.com"
+
       expected_patterns = [
         "https://#{host}",
         "//#{host}",
@@ -148,9 +149,9 @@ defmodule PrismaticWeb.Regression.WebSocketConfigurationTest do
 
       # Simulate the error handling logic from the fix
       updated_element = %{
-        mock_element |
-        textContent: "Charts unavailable - Chart.js not loaded",
-        className: "text-center p-4 text-gray-400"
+        mock_element
+        | textContent: "Charts unavailable - Chart.js not loaded",
+          className: "text-center p-4 text-gray-400"
       }
 
       assert updated_element.textContent == "Charts unavailable - Chart.js not loaded"
@@ -195,7 +196,8 @@ defmodule PrismaticWeb.Regression.WebSocketConfigurationTest do
       # Test the fallback logic for missing secrets
 
       # Test LIVE_VIEW_SIGNING_SALT fallback
-      fallback_salt = "ilo7Cqhy"  # The fallback value from config.exs
+      # The fallback value from config.exs
+      fallback_salt = "ilo7Cqhy"
       assert String.length(fallback_salt) >= 8
 
       # Test that fallback provides sufficient entropy

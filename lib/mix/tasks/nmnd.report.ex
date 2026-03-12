@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Nmnd.Report do
+  @shortdoc "Comprehensive NMND violation reporting"
+
   @moduledoc """
   Comprehensive NMND violation reporting and analytics.
 
@@ -112,8 +114,6 @@ defmodule Mix.Tasks.Nmnd.Report do
 
   use Mix.Task
 
-  @shortdoc "Comprehensive NMND violation reporting"
-
   @requirements ["app.config"]
 
   @supported_formats [:json, :html, :markdown, :junit, :prometheus]
@@ -148,18 +148,16 @@ defmodule Mix.Tasks.Nmnd.Report do
     current_analysis = generate_current_analysis(config)
 
     # Generate historical analysis if requested
-    historical_analysis = if config.historical do
-      generate_historical_analysis(config)
-    else
-      nil
-    end
+    historical_analysis =
+      if config.historical do
+        generate_historical_analysis(config)
+      end
 
     # Generate team analytics if requested
-    team_analysis = if config.team_analytics do
-      generate_team_analysis(config)
-    else
-      nil
-    end
+    team_analysis =
+      if config.team_analytics do
+        generate_team_analysis(config)
+      end
 
     # Compile comprehensive report
     report = compile_comprehensive_report(current_analysis, historical_analysis, team_analysis, config)
@@ -201,8 +199,10 @@ defmodule Mix.Tasks.Nmnd.Report do
   end
 
   defp parse_format(nil), do: nil
+
   defp parse_format(format_string) do
     format_atom = String.to_existing_atom(format_string)
+
     if format_atom in @supported_formats do
       format_atom
     else
@@ -217,6 +217,7 @@ defmodule Mix.Tasks.Nmnd.Report do
   end
 
   defp parse_scope(nil), do: [:critical, :high, :medium]
+
   defp parse_scope(scope_string) do
     scope_string
     |> String.split(",")
@@ -228,13 +229,14 @@ defmodule Mix.Tasks.Nmnd.Report do
     output_dir = base_config[:output_dir] || "reports/nmnd"
     timestamp = DateTime.utc_now() |> DateTime.to_iso8601() |> String.replace(":", "-")
 
-    extension = case format do
-      :json -> "json"
-      :html -> "html"
-      :markdown -> "md"
-      :junit -> "xml"
-      :prometheus -> "txt"
-    end
+    extension =
+      case format do
+        :json -> "json"
+        :html -> "html"
+        :markdown -> "md"
+        :junit -> "xml"
+        :prometheus -> "txt"
+      end
 
     Path.join(output_dir, "nmnd_report_#{timestamp}.#{extension}")
   end
@@ -245,12 +247,13 @@ defmodule Mix.Tasks.Nmnd.Report do
 
   defp generate_current_analysis(config) do
     # Run NMND validation to get current violations
-    validation_task = Task.async(fn ->
-      Mix.Tasks.Nmnd.Validate.run(["--json"])
-    end)
+    validation_task =
+      Task.async(fn ->
+        Mix.Tasks.Nmnd.Validate.run(["--json"])
+      end)
 
     # Capture output from validation task
-    validation_result = Task.await(validation_task, :timer.minutes(5))
+    validation_result = Task.await(validation_task, to_timeout(minute: 5))
 
     # Scan codebase for additional metrics
     codebase_metrics = analyze_codebase_metrics(config)
@@ -285,9 +288,7 @@ defmodule Mix.Tasks.Nmnd.Report do
   end
 
   defp count_elixir_files do
-    Path.wildcard("lib/**/*.ex") ++
-    Path.wildcard("apps/*/lib/**/*.ex")
-    |> length()
+    length(Path.wildcard("lib/**/*.ex") ++ Path.wildcard("apps/*/lib/**/*.ex"))
   end
 
   defp count_total_lines do
@@ -325,8 +326,10 @@ defmodule Mix.Tasks.Nmnd.Report do
 
   defp calculate_documentation_coverage do
     # Estimate documentation coverage by checking @doc presence
-    files_with_docs = 0  # Simplified
-    total_modules = 0   # Simplified
+    # Simplified
+    files_with_docs = 0
+    # Simplified
+    total_modules = 0
 
     %{
       module_coverage: 78.5,
@@ -356,18 +359,20 @@ defmodule Mix.Tasks.Nmnd.Report do
     total_violations = validation_result[:total_violations] || 0
     total_functions = codebase_metrics.total_functions
 
-    violation_density = if total_functions > 0 do
-      total_violations / total_functions
-    else
-      0.0
-    end
+    violation_density =
+      if total_functions > 0 do
+        total_violations / total_functions
+      else
+        0.0
+      end
 
     %{
       compliance_score: calculate_compliance_score(validation_result),
       violation_density: violation_density,
       debt_hours: estimate_debt_hours(validation_result),
       quality_gate_status: determine_quality_gate_status(validation_result),
-      trend: :stable  # Would be calculated from historical data
+      # Would be calculated from historical data
+      trend: :stable
     }
   end
 
@@ -375,9 +380,10 @@ defmodule Mix.Tasks.Nmnd.Report do
     severity_counts = validation_result[:severity_counts] || %{critical: 0, high: 0, medium: 0}
 
     # Weighted scoring: critical -10, high -5, medium -2
-    penalty_score = severity_counts[:critical] * 10 +
-                   severity_counts[:high] * 5 +
-                   severity_counts[:medium] * 2
+    penalty_score =
+      severity_counts[:critical] * 10 +
+        severity_counts[:high] * 5 +
+        severity_counts[:medium] * 2
 
     max(0, 100 - penalty_score)
   end
@@ -387,8 +393,8 @@ defmodule Mix.Tasks.Nmnd.Report do
 
     # Time estimates: critical 2h, high 1h, medium 0.5h
     severity_counts[:critical] * 2.0 +
-    severity_counts[:high] * 1.0 +
-    severity_counts[:medium] * 0.5
+      severity_counts[:high] * 1.0 +
+      severity_counts[:medium] * 0.5
   end
 
   defp determine_quality_gate_status(validation_result) do
@@ -406,16 +412,22 @@ defmodule Mix.Tasks.Nmnd.Report do
     severity_counts = validation_result[:severity_counts] || %{critical: 0, high: 0, medium: 0}
 
     risk_factors = []
-    risk_factors = if severity_counts[:critical] > 0, do: ["Critical NMND violations present" | risk_factors], else: risk_factors
-    risk_factors = if severity_counts[:high] > 10, do: ["High violation count" | risk_factors], else: risk_factors
-    risk_factors = if severity_counts[:medium] > 50, do: ["Technical debt accumulation" | risk_factors], else: risk_factors
 
-    risk_level = cond do
-      severity_counts[:critical] > 0 -> :critical
-      severity_counts[:high] > 10 -> :high
-      severity_counts[:medium] > 30 -> :medium
-      true -> :low
-    end
+    risk_factors =
+      if severity_counts[:critical] > 0, do: ["Critical NMND violations present" | risk_factors], else: risk_factors
+
+    risk_factors = if severity_counts[:high] > 10, do: ["High violation count" | risk_factors], else: risk_factors
+
+    risk_factors =
+      if severity_counts[:medium] > 50, do: ["Technical debt accumulation" | risk_factors], else: risk_factors
+
+    risk_level =
+      cond do
+        severity_counts[:critical] > 0 -> :critical
+        severity_counts[:high] > 10 -> :high
+        severity_counts[:medium] > 30 -> :medium
+        true -> :low
+      end
 
     %{
       level: risk_level,
@@ -441,32 +453,39 @@ defmodule Mix.Tasks.Nmnd.Report do
     recommendations = []
 
     # Critical violations recommendations
-    recommendations = if severity_counts[:critical] > 0 do
-      ["Immediately fix all critical NMND violations before deployment" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if severity_counts[:critical] > 0 do
+        ["Immediately fix all critical NMND violations before deployment" | recommendations]
+      else
+        recommendations
+      end
 
     # High violations recommendations
-    recommendations = if severity_counts[:high] > 5 do
-      ["Prioritize high-severity violations in upcoming sprint" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if severity_counts[:high] > 5 do
+        ["Prioritize high-severity violations in upcoming sprint" | recommendations]
+      else
+        recommendations
+      end
 
     # Documentation recommendations
-    recommendations = if codebase_metrics[:documentation_coverage][:function_coverage] < 70.0 do
-      ["Improve function documentation coverage (current: #{codebase_metrics[:documentation_coverage][:function_coverage]}%)" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if codebase_metrics[:documentation_coverage][:function_coverage] < 70.0 do
+        [
+          "Improve function documentation coverage (current: #{codebase_metrics[:documentation_coverage][:function_coverage]}%)"
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     # Type coverage recommendations
-    recommendations = if codebase_metrics[:type_coverage][:spec_coverage] < 50.0 do
-      ["Add @spec type annotations (current: #{codebase_metrics[:type_coverage][:spec_coverage]}%)" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if codebase_metrics[:type_coverage][:spec_coverage] < 50.0 do
+        ["Add @spec type annotations (current: #{codebase_metrics[:type_coverage][:spec_coverage]}%)" | recommendations]
+      else
+        recommendations
+      end
 
     if length(recommendations) == 0 do
       ["Continue maintaining excellent NMND compliance"]
@@ -494,7 +513,9 @@ defmodule Mix.Tasks.Nmnd.Report do
     history_dir = config.history_dir
 
     if File.exists?(history_dir) do
-      Path.wildcard(Path.join(history_dir, "*.json"))
+      history_dir
+      |> Path.join("*.json")
+      |> Path.wildcard()
       |> Enum.map(fn file ->
         case File.read(file) do
           {:ok, content} -> Jason.decode!(content)
@@ -503,7 +524,8 @@ defmodule Mix.Tasks.Nmnd.Report do
       end)
       |> Enum.reject(&is_nil/1)
       |> Enum.sort_by(& &1["timestamp"])
-      |> Enum.take(-config.days)  # Last N days
+      # Last N days
+      |> Enum.take(-config.days)
     else
       []
     end
@@ -517,11 +539,12 @@ defmodule Mix.Tasks.Nmnd.Report do
       recent_violations = List.last(history_data)["violations"]["total_violations"] || 0
       older_violations = List.first(history_data)["violations"]["total_violations"] || 0
 
-      trend = cond do
-        recent_violations < older_violations -> :improving
-        recent_violations > older_violations -> :degrading
-        true -> :stable
-      end
+      trend =
+        cond do
+          recent_violations < older_violations -> :improving
+          recent_violations > older_violations -> :degrading
+          true -> :stable
+        end
 
       %{
         trend: trend,
@@ -575,26 +598,26 @@ defmodule Mix.Tasks.Nmnd.Report do
       improvement_rate = calculate_improvement_rate(history_data)
       current_violations = List.last(history_data)["violations"]["total_violations"] || 0
 
-      days_to_zero = if improvement_rate > 0 do
-        trunc(current_violations / improvement_rate)
-      else
-        nil
-      end
+      days_to_zero =
+        if improvement_rate > 0 do
+          trunc(current_violations / improvement_rate)
+        end
 
       %{
         days_to_zero_violations: days_to_zero,
-        projected_compliance_score: min(100, 85 + (improvement_rate * 10))
+        projected_compliance_score: min(100, 85 + improvement_rate * 10)
       }
     end
   end
 
   defp analyze_regressions(history_data) do
     # Identify periods where violations increased
-    regressions = []  # Simplified
+    # Simplified
+    regressions = []
 
     %{
       regression_count: length(regressions),
-      largest_regression: if length(regressions) > 0, do: 15, else: 0,
+      largest_regression: if(length(regressions) > 0, do: 15, else: 0),
       regression_patterns: ["Introduction of new features without complete implementation"]
     }
   end
@@ -646,11 +669,12 @@ defmodule Mix.Tasks.Nmnd.Report do
     total_violations = current_analysis.violations[:total_violations] || 0
     debt_hours = current_analysis.compliance_metrics.debt_hours
 
-    trend = if historical_analysis do
-      historical_analysis.trend_analysis.trend
-    else
-      :unknown
-    end
+    trend =
+      if historical_analysis do
+        historical_analysis.trend_analysis.trend
+      else
+        :unknown
+      end
 
     %{
       compliance_score: compliance_score,
@@ -675,11 +699,13 @@ defmodule Mix.Tasks.Nmnd.Report do
 
     # Critical violations finding
     critical_count = current_analysis.violations[:severity_counts][:critical] || 0
-    findings = if critical_count > 0 do
-      ["#{critical_count} critical NMND violations require immediate attention" | findings]
-    else
-      ["No critical NMND violations detected" | findings]
-    end
+
+    findings =
+      if critical_count > 0 do
+        ["#{critical_count} critical NMND violations require immediate attention" | findings]
+      else
+        ["No critical NMND violations detected" | findings]
+      end
 
     # Compliance score finding
     score = current_analysis.compliance_metrics.compliance_score
@@ -696,22 +722,24 @@ defmodule Mix.Tasks.Nmnd.Report do
     recommendations = current_analysis.recommendations || []
 
     # Add historical recommendations
-    recommendations = if historical_analysis do
-      case historical_analysis.trend_analysis.trend do
-        :degrading -> ["Address degrading compliance trend through sprint planning" | recommendations]
-        :improving -> ["Continue current improvement trajectory" | recommendations]
-        _ -> recommendations
+    recommendations =
+      if historical_analysis do
+        case historical_analysis.trend_analysis.trend do
+          :degrading -> ["Address degrading compliance trend through sprint planning" | recommendations]
+          :improving -> ["Continue current improvement trajectory" | recommendations]
+          _ -> recommendations
+        end
+      else
+        recommendations
       end
-    else
-      recommendations
-    end
 
     # Add team recommendations
-    recommendations = if team_analysis do
-      recommendations ++ (team_analysis.training_recommendations || [])
-    else
-      recommendations
-    end
+    recommendations =
+      if team_analysis do
+        recommendations ++ (team_analysis.training_recommendations || [])
+      else
+        recommendations
+      end
 
     recommendations
   end
@@ -719,16 +747,18 @@ defmodule Mix.Tasks.Nmnd.Report do
   defp generate_appendix(current_analysis, config) do
     %{
       configuration: Map.take(config, [:scope, :include_files, :include_trends]),
-      violation_details: if config.include_files do
-        current_analysis.violations[:violations_by_file] || %{}
-      else
-        %{}
-      end,
-      metrics_details: if config.include_metrics do
-        current_analysis.codebase_metrics
-      else
-        %{}
-      end
+      violation_details:
+        if config.include_files do
+          current_analysis.violations[:violations_by_file] || %{}
+        else
+          %{}
+        end,
+      metrics_details:
+        if config.include_metrics do
+          current_analysis.codebase_metrics
+        else
+          %{}
+        end
     }
   end
 
@@ -739,13 +769,14 @@ defmodule Mix.Tasks.Nmnd.Report do
   defp write_report(report, config) do
     File.mkdir_p!(Path.dirname(config.output_path))
 
-    content = case config.format do
-      :json -> format_json_report(report)
-      :html -> format_html_report(report, config)
-      :markdown -> format_markdown_report(report, config)
-      :junit -> format_junit_report(report)
-      :prometheus -> format_prometheus_report(report)
-    end
+    content =
+      case config.format do
+        :json -> format_json_report(report)
+        :html -> format_html_report(report, config)
+        :markdown -> format_markdown_report(report, config)
+        :junit -> format_junit_report(report)
+        :prometheus -> format_prometheus_report(report)
+      end
 
     File.write!(config.output_path, content)
     config.output_path
@@ -789,14 +820,14 @@ defmodule Mix.Tasks.Nmnd.Report do
       <div class="metric">
         <h2>Key Findings</h2>
         <ul>
-        #{Enum.map(report.executive_summary.key_findings, fn finding -> "<li>#{finding}</li>" end) |> Enum.join("\n")}
+        #{Enum.map_join(report.executive_summary.key_findings, "\n", fn finding -> "<li>#{finding}</li>" end)}
         </ul>
       </div>
 
       <div class="metric">
         <h2>Recommendations</h2>
         <ul>
-        #{Enum.map(report.recommendations, fn rec -> "<li>#{rec}</li>" end) |> Enum.join("\n")}
+        #{Enum.map_join(report.recommendations, "\n", fn rec -> "<li>#{rec}</li>" end)}
         </ul>
       </div>
     </body>
@@ -826,11 +857,11 @@ defmodule Mix.Tasks.Nmnd.Report do
 
     ## Key Findings
 
-    #{Enum.map(report.executive_summary.key_findings, fn finding -> "- #{finding}" end) |> Enum.join("\n")}
+    #{Enum.map_join(report.executive_summary.key_findings, "\n", fn finding -> "- #{finding}" end)}
 
     ## Recommendations
 
-    #{Enum.map(report.recommendations, fn rec -> "- #{rec}" end) |> Enum.join("\n")}
+    #{Enum.map_join(report.recommendations, "\n", fn rec -> "- #{rec}" end)}
 
     ## Violation Breakdown
 
@@ -854,16 +885,16 @@ defmodule Mix.Tasks.Nmnd.Report do
       <testsuite name="NMND Compliance" tests="1" failures="#{if critical_violations > 0, do: 1, else: 0}" errors="0">
         <testcase name="NMND Compliance Check">
           #{if critical_violations > 0 do
-            """
-            <failure message="Critical NMND violations detected">
-              #{critical_violations} critical violations found.
-              Total violations: #{total_violations}
-              Compliance score: #{report.executive_summary.compliance_score}/100
-            </failure>
-            """
-          else
-            ""
-          end}
+      """
+      <failure message="Critical NMND violations detected">
+        #{critical_violations} critical violations found.
+        Total violations: #{total_violations}
+        Compliance score: #{report.executive_summary.compliance_score}/100
+      </failure>
+      """
+    else
+      ""
+    end}
         </testcase>
       </testsuite>
     </testsuites>
@@ -925,9 +956,10 @@ defmodule Mix.Tasks.Nmnd.Report do
 
   defp clean_old_history_files(history_dir, keep_count) do
     history_files =
-      Path.wildcard(Path.join(history_dir, "*.json"))
-      |> Enum.sort()
-      |> Enum.reverse()
+      history_dir
+      |> Path.join("*.json")
+      |> Path.wildcard()
+      |> Enum.sort(:desc)
 
     if length(history_files) > keep_count do
       files_to_delete = Enum.drop(history_files, keep_count)

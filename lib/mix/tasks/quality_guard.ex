@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Quality.Guard do
+  @shortdoc "Start quality guard for continuous monitoring"
+
   @moduledoc """
   REVOLUTIONARY QUALITY GUARD SYSTEM
 
@@ -13,9 +15,8 @@ defmodule Mix.Tasks.Quality.Guard do
   """
 
   use Mix.Task
-  require Logger
 
-  @shortdoc "Start quality guard for continuous monitoring"
+  require Logger
 
   @switches [
     mode: :string,
@@ -38,10 +39,13 @@ defmodule Mix.Tasks.Quality.Guard do
   # Default configuration
   @default_config %{
     mode: "monitor",
-    interval: 30_000,      # 30 seconds
-    threshold: 85,         # Quality score threshold
+    # 30 seconds
+    interval: 30_000,
+    # Quality score threshold
+    threshold: 85,
     alerts: true,
-    auto_fix: false,       # Conservative default
+    # Conservative default
+    auto_fix: false,
     verbose: false
   }
 
@@ -79,7 +83,7 @@ defmodule Mix.Tasks.Quality.Guard do
     cycle = cycle + 1
 
     if config.verbose do
-      timestamp = DateTime.utc_now() |> DateTime.to_string()
+      timestamp = DateTime.to_string(DateTime.utc_now())
       Mix.shell().info("[#{timestamp}] Quality Guard Cycle ##{cycle}")
     end
 
@@ -113,20 +117,17 @@ defmodule Mix.Tasks.Quality.Guard do
   # ===== QUALITY SCANNING =====
 
   defp perform_quality_scan(config) do
-    try do
-      # Run quality gates
-      {output, exit_code} = System.cmd("mix", ["quality.gates"],
-        stderr_to_stdout: true, cd: ".")
+    # Run quality gates
+    {output, exit_code} = System.cmd("mix", ["quality.gates"], stderr_to_stdout: true, cd: ".")
 
-      # Extract score and details
-      score = extract_quality_score(output)
-      details = parse_quality_details(output)
+    # Extract score and details
+    score = extract_quality_score(output)
+    details = parse_quality_details(output)
 
-      {:ok, score, details}
-    rescue
-      e ->
-        {:error, e}
-    end
+    {:ok, score, details}
+  rescue
+    e ->
+      {:error, e}
   end
 
   defp extract_quality_score(output) do
@@ -158,7 +159,7 @@ defmodule Mix.Tasks.Quality.Guard do
   # ===== QUALITY DEGRADATION HANDLING =====
 
   defp handle_quality_degradation(score, details, config) do
-    timestamp = DateTime.utc_now() |> DateTime.to_string()
+    timestamp = DateTime.to_string(DateTime.utc_now())
 
     Mix.shell().error("🚨 QUALITY DEGRADATION DETECTED!")
     Mix.shell().error("Time: #{timestamp}")
@@ -209,7 +210,7 @@ defmodule Mix.Tasks.Quality.Guard do
     Quality degradation detected:
     - Score: #{score}/100 (threshold: #{config.threshold}/100)
     - Violations: #{format_violations_summary(details)}
-    - Time: #{DateTime.utc_now() |> DateTime.to_string()}
+    - Time: #{DateTime.to_string(DateTime.utc_now())}
 
     Action required to restore quality compliance.
     """
@@ -220,8 +221,7 @@ defmodule Mix.Tasks.Quality.Guard do
   defp format_violations_summary(details) do
     details
     |> Enum.filter(fn {_domain, count} -> count > 0 end)
-    |> Enum.map(fn {domain, count} -> "#{format_domain_name(domain)}: #{count}" end)
-    |> Enum.join(", ")
+    |> Enum.map_join(", ", fn {domain, count} -> "#{format_domain_name(domain)}: #{count}" end)
   end
 
   defp send_alert(title, message) do
@@ -261,7 +261,7 @@ defmodule Mix.Tasks.Quality.Guard do
     end
 
     # Report auto-fix results
-    successful_fixes = Enum.count(fix_results, & &1 == :ok)
+    successful_fixes = Enum.count(fix_results, &(&1 == :ok))
     total_fixes = length(fix_results)
 
     Mix.shell().info("🔧 Auto-fix completed: #{successful_fixes}/#{total_fixes} successful")
@@ -272,6 +272,7 @@ defmodule Mix.Tasks.Quality.Guard do
       case perform_quality_scan(config) do
         {:ok, new_score, _new_details} ->
           Mix.shell().info("✅ Post-fix Quality Score: #{new_score}/100")
+
         {:error, reason} ->
           Mix.shell().error("❌ Post-fix scan failed: #{inspect(reason)}")
       end
@@ -295,6 +296,7 @@ defmodule Mix.Tasks.Quality.Guard do
       0 ->
         Mix.shell().info("✅ Code formatting applied")
         :ok
+
       _ ->
         Mix.shell().warning("⚠️ Compilation errors require manual intervention")
         :manual_required
@@ -347,6 +349,7 @@ defmodule Mix.Tasks.Quality.Guard do
           case System.cmd("chmod", ["+x", hook_target]) do
             {_, 0} ->
               Mix.shell().info("✅ Pre-commit hook installed and activated")
+
             {output, exit_code} ->
               Mix.shell().error("❌ Failed to make hook executable: #{output} (#{exit_code})")
           end
@@ -360,6 +363,7 @@ defmodule Mix.Tasks.Quality.Guard do
 
     # Install regression test
     test_file = "test/quality_regression_test.exs"
+
     if File.exists?(test_file) do
       Mix.shell().info("✅ Quality regression test already installed")
     else
@@ -386,14 +390,18 @@ defmodule Mix.Tasks.Quality.Guard do
       {:ok, score, details} ->
         Mix.shell().info("Quality Score: #{score}/100")
 
-        if score >= 90 do
-          Mix.shell().info("Status: ✅ EXCELLENT")
-        elsif score >= 85 do
-          Mix.shell().info("Status: ✅ GOOD")
-        elsif score >= 75 do
-          Mix.shell().info("Status: ⚠️ ACCEPTABLE")
-        else
-          Mix.shell().info("Status: ❌ DEGRADED")
+        cond do
+          score >= 90 ->
+            Mix.shell().info("Status: ✅ EXCELLENT")
+
+          score >= 85 ->
+            Mix.shell().info("Status: ✅ GOOD")
+
+          score >= 75 ->
+            Mix.shell().info("Status: ⚠️ ACCEPTABLE")
+
+          true ->
+            Mix.shell().info("Status: ❌ DEGRADED")
         end
 
         Mix.shell().info("")
@@ -421,6 +429,7 @@ defmodule Mix.Tasks.Quality.Guard do
 
   defp print_usage do
     Mix.shell().info(@moduledoc)
+
     Mix.shell().info("""
 
     Usage:

@@ -154,12 +154,12 @@ defmodule PrismaticCore.AdaptiveSupervisorAiMlTest do
     test "detects linear trends with high accuracy" do
       # Test various linear trends
       trend_scenarios = [
-        {slope: 0.01, intercept: 0.3, expected: :increasing},
-        {slope: -0.008, intercept: 0.7, expected: :decreasing},
-        {slope: 0.0, intercept: 0.5, expected: :stable}
+        {0.01, 0.3, :increasing},
+        {-0.008, 0.7, :decreasing},
+        {0.0, 0.5, :stable}
       ]
 
-      for {slope: slope, intercept: intercept, expected: expected_trend} <- trend_scenarios do
+      for {slope, intercept, expected_trend} <- trend_scenarios do
         trend_data = generate_linear_trend_data(slope, intercept, 50, 0.02)  # Low noise
 
         patterns = AdaptiveSupervisor.detect_patterns(trend_data)
