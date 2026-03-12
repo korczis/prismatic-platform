@@ -93,16 +93,20 @@ COPY apps/prismatic_web/lib apps/prismatic_web/lib
 RUN cd apps/prismatic_web/assets && npm run deploy
 
 # =============================================================================
-# STAGE 2b: Build Promo Site with Zola
+# STAGE 2b: Download Pre-built Promo Site from GitHub Pages
 # =============================================================================
+# Zola build of 2695 pages exceeds Depot builder memory limits (~12min, 2GB+).
+# Instead, download the already-deployed promo site from GitHub Pages.
 FROM debian:trixie-slim AS promo
 
-RUN apt-get update -y && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
-RUN curl -sL https://github.com/getzola/zola/releases/download/v0.19.2/zola-v0.19.2-x86_64-unknown-linux-gnu.tar.gz | tar xz -C /usr/local/bin
+RUN apt-get update -y && apt-get install -y curl wget && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /app
-COPY sites/promo .
-RUN zola build --output-dir /app/promo-output
+WORKDIR /app/promo-output
+
+# Download key promo pages from GitHub Pages (pre-built by local Zola + deployed)
+# We fetch the full site archive from the gh-pages branch
+RUN curl -sL https://github.com/korczis/prismatic-promo/archive/refs/heads/gh-pages.tar.gz | \
+    tar xz --strip-components=1 -C /app/promo-output
 
 # =============================================================================
 # STAGE 3: Compile + Release (single stage with _build cache)

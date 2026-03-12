@@ -268,29 +268,9 @@ apps/prismatic_web/assets/node_modules/**
 !escript/
 !escript/**
 
-# Promo site source - included for Zola build stage in Dockerfile
-!sites/promo/content/
-!sites/promo/content/**
-!sites/promo/templates/
-!sites/promo/templates/**
-!sites/promo/static/
-!sites/promo/static/**
-!sites/promo/config.toml
-!sites/promo/package.json
-!sites/promo/package-lock.json
-!sites/promo/tailwind.config.js
-!sites/promo/postcss.config.js
-# Re-include promo .md content files (overrides *.md exclusion)
-!sites/promo/**/*.md
-# Explicitly exclude promo build outputs (Docker does NOT respect .gitignore)
-sites/promo/public/
-sites/promo/public/**
-sites/promo/public-test/
-sites/promo/public-test/**
-sites/promo/node_modules/
-sites/promo/node_modules/**
-sites/promo/playwright-report/
-sites/promo/test-results/
+# Promo site - no longer built in Docker (downloaded from GitHub Pages instead)
+# All promo source and build outputs excluded from Docker context
+sites/promo/
 
 # ==============================================================================
 # FINAL SAFEGUARDS (Override all previous inclusions)
