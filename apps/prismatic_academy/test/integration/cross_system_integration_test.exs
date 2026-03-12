@@ -1013,7 +1013,9 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
 
             InterconnectionEngine.get_content_based_recommendations(
               :topic,
-              "api-security-analysis", limit: 5)
+              "api-security-analysis",
+              limit: 5
+            )
           end)
         end)
 

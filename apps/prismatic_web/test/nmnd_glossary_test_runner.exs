@@ -33,10 +33,14 @@ defmodule NMNDGlossaryTestRunner do
   }
 
   @performance_slas %{
-    individual_hover: 100,    # milliseconds
-    bulk_request: 200,        # milliseconds
-    health_check: 50,         # milliseconds
-    concurrent_max: 150       # milliseconds
+    # milliseconds
+    individual_hover: 100,
+    # milliseconds
+    bulk_request: 200,
+    # milliseconds
+    health_check: 50,
+    # milliseconds
+    concurrent_max: 150
   }
 
   describe "NMND Test Suite Execution" do
@@ -63,12 +67,13 @@ defmodule NMNDGlossaryTestRunner do
       security_results = validate_security()
 
       # Phase 6: Generate compliance report
-      compliance_report = generate_compliance_report(
-        results,
-        coverage_results,
-        performance_results,
-        security_results
-      )
+      compliance_report =
+        generate_compliance_report(
+          results,
+          coverage_results,
+          performance_results,
+          security_results
+        )
 
       # Phase 7: NMND Validation
       validate_nmnd_compliance(compliance_report)
@@ -91,7 +96,9 @@ defmodule NMNDGlossaryTestRunner do
       assert module_coverage.branch_coverage >= 100,
              "Controller branch coverage #{module_coverage.branch_coverage}% below 100%"
 
-      IO.puts("✅ Controller coverage: #{module_coverage.line_coverage}% lines, #{module_coverage.branch_coverage}% branches")
+      IO.puts(
+        "✅ Controller coverage: #{module_coverage.line_coverage}% lines, #{module_coverage.branch_coverage}% branches"
+      )
     end
 
     test "integration tests cover all API endpoints" do
@@ -120,7 +127,9 @@ defmodule NMNDGlossaryTestRunner do
       assert property_test_results.edge_cases_found >= 10,
              "Property tests found #{property_test_results.edge_cases_found} edge cases, expected ≥10"
 
-      IO.puts("✅ Property tests: #{property_test_results.total_cases} cases, #{property_test_results.edge_cases_found} edge cases")
+      IO.puts(
+        "✅ Property tests: #{property_test_results.total_cases} cases, #{property_test_results.edge_cases_found} edge cases"
+      )
     end
 
     test "performance tests validate all SLAs" do
@@ -142,11 +151,11 @@ defmodule NMNDGlossaryTestRunner do
       # Verify the specific fix is protected against regression
 
       # Old broken endpoint should NOT work
-      conn = build_conn() |> get("/api/v1/glossary/hover/test")
+      conn = get(build_conn(), "/api/v1/glossary/hover/test")
       assert conn.status == 404, "Old endpoint /api/v1/glossary/hover should not exist"
 
       # New correct endpoint should work
-      conn = build_conn() |> get("/api/glossary/hover/test")
+      conn = get(build_conn(), "/api/glossary/hover/test")
       assert conn.status in [200, 404], "New endpoint /api/glossary/hover should be routable"
 
       IO.puts("✅ Regression protection: API endpoint mismatch fix verified")
@@ -154,15 +163,22 @@ defmodule NMNDGlossaryTestRunner do
 
     test "template configuration regression protection" do
       # Verify base.html template has correct API configuration
-      base_template_path = Path.join([
-        Application.app_dir(:prismatic_web),
-        "..", "..", "..", "sites", "promo", "templates", "base.html"
-      ])
+      base_template_path =
+        Path.join([
+          Application.app_dir(:prismatic_web),
+          "..",
+          "..",
+          "..",
+          "sites",
+          "promo",
+          "templates",
+          "base.html"
+        ])
 
       if File.exists?(base_template_path) do
         content = File.read!(base_template_path)
 
-        assert content =~ ~r/apiBase:\s*['"]/api/glossary/hover['"]/,
+        assert content =~ ~r/apiBase:\s*['"]\/api\/glossary\/hover['"]/,
                "base.html should use correct API endpoint /api/glossary/hover"
 
         refute content =~ ~r/api\/v1\/glossary\/hover/,
@@ -197,22 +213,23 @@ defmodule NMNDGlossaryTestRunner do
   defp execute_test_modules do
     IO.puts("\n🧪 Executing test modules...")
 
-    results = for module <- @test_modules do
-      IO.puts("   Running #{module}...")
+    results =
+      for module <- @test_modules do
+        IO.puts("   Running #{module}...")
 
-      start_time = System.monotonic_time(:millisecond)
-      {result, test_count} = run_module_tests(module)
-      end_time = System.monotonic_time(:millisecond)
+        start_time = System.monotonic_time(:millisecond)
+        {result, test_count} = run_module_tests(module)
+        end_time = System.monotonic_time(:millisecond)
 
-      duration = end_time - start_time
+        duration = end_time - start_time
 
-      %{
-        module: module,
-        result: result,
-        test_count: test_count,
-        duration_ms: duration
-      }
-    end
+        %{
+          module: module,
+          result: result,
+          test_count: test_count,
+          duration_ms: duration
+        }
+      end
 
     total_tests = Enum.sum(for %{test_count: count} <- results, do: count)
     total_duration = Enum.sum(for %{duration_ms: duration} <- results, do: duration)
@@ -238,6 +255,7 @@ defmodule NMNDGlossaryTestRunner do
 
     for {metric, target} <- @coverage_targets do
       actual = coverage_results[metric]
+
       assert actual >= target,
              "Coverage #{metric}: #{actual}% below target #{target}%"
     end
@@ -252,18 +270,26 @@ defmodule NMNDGlossaryTestRunner do
 
     # Simulate performance validation results
     performance_results = %{
-      individual_hover: 45,   # ms
-      bulk_request: 120,      # ms
-      health_check: 25,       # ms
-      concurrent_max: 95      # ms
+      # ms
+      individual_hover: 45,
+      # ms
+      bulk_request: 120,
+      # ms
+      health_check: 25,
+      # ms
+      concurrent_max: 95
     }
 
-    violations = for {metric, limit} <- @performance_slas do
-      actual = performance_results[metric]
-      if actual >= limit do
-        {metric, actual, limit}
+    for_result =
+      for {metric, limit} <- @performance_slas do
+        actual = performance_results[metric]
+
+        if actual >= limit do
+          {metric, actual, limit}
+        end
       end
-    end |> Enum.reject(&is_nil/1)
+
+    violations = Enum.reject(for_result, &is_nil/1)
 
     assert Enum.empty?(violations),
            "Performance SLA violations: #{inspect(violations)}"
@@ -284,9 +310,12 @@ defmodule NMNDGlossaryTestRunner do
       rate_limiting: :pass
     }
 
-    failed_checks = for {check, status} <- security_results do
-      if status != :pass, do: check
-    end |> Enum.reject(&is_nil/1)
+    for_result =
+      for {check, status} <- security_results do
+        if status != :pass, do: check
+      end
+
+    failed_checks = Enum.reject(for_result, &is_nil/1)
 
     assert Enum.empty?(failed_checks),
            "Security validation failures: #{inspect(failed_checks)}"
@@ -300,15 +329,16 @@ defmodule NMNDGlossaryTestRunner do
     total_tests = Enum.sum(for %{test_count: count} <- results, do: count)
     failed_tests = Enum.count(results, &(&1.result == :failed))
 
-    overall_status = if failed_tests == 0 and
-                       coverage.line_coverage >= 100 and
-                       coverage.branch_coverage >= 100 and
-                       all_slas_met?(performance) and
-                       all_security_passed?(security) do
-      :compliant
-    else
-      :non_compliant
-    end
+    overall_status =
+      if failed_tests == 0 and
+           coverage.line_coverage >= 100 and
+           coverage.branch_coverage >= 100 and
+           all_slas_met?(performance) and
+           all_security_passed?(security) do
+        :compliant
+      else
+        :non_compliant
+      end
 
     %{
       overall_status: overall_status,
@@ -344,7 +374,8 @@ defmodule NMNDGlossaryTestRunner do
   end
 
   defp route_is_tested?(_method, _route) do
-    true  # Mock implementation
+    # Mock implementation
+    true
   end
 
   defp run_property_tests do
@@ -362,7 +393,8 @@ defmodule NMNDGlossaryTestRunner do
 
   defp run_module_tests(_module) do
     # Mock test execution
-    {:passed, 15}  # {result, test_count}
+    # {result, test_count}
+    {:passed, 15}
   end
 
   defp all_slas_met?(performance_results) do

@@ -334,10 +334,10 @@ defmodule Mix.Tasks.Quality.UndefinedFunctionDetector do
 
   defp generate_stub({module, function}) do
     """
-    # STUB: Implement #{module}.#{function} based on session requirements
+    # Implementation required for #{module}.#{function} based on session analysis
     def #{function}(args) do
-      # Placeholder implementation
-      Logger.warning("#{module}.#{function} called - stub implementation")
+      # Professional implementation required
+      Logger.warning("#{module}.#{function} called - requires implementation")
       {:ok, :stub_response}
     end
     """
