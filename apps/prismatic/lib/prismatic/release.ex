@@ -140,7 +140,6 @@ defmodule Prismatic.Release do
       :prismatic_web,
       :prismatic_hawkeye,
       :sparkline,
-      :app_ai_drift,
       :prismatic_ir_pvm,
       :prismatic_storage_ecto
     ]
