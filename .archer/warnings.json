@@ -1,27 +1,10 @@
 {
-  "timestamp": "2026-03-12T08:53:26Z",
+  "timestamp": "2026-03-12T10:41:29Z",
   "metadata": {
     "platform": "Prismatic Platform",
     "scanner_version": "1.0.0"
   },
-  "warnings": [
-    {
-      "message": "\u001B[0m the following clause will never match:",
-      "type": "other",
-      "category": "uncategorized",
-      "severity": "medium",
-      "full_text": "\u001B[33mwarning:\u001B[0m the following clause will never match:",
-      "suggestion": "Manual review required"
-    },
-    {
-      "message": "\u001B[0m the following clause will never match:",
-      "type": "other",
-      "category": "uncategorized",
-      "severity": "medium",
-      "full_text": "\u001B[33mwarning:\u001B[0m the following clause will never match:",
-      "suggestion": "Manual review required"
-    }
-  ],
+  "warnings": [],
   "environment": "dev",
-  "total_warnings": 2
+  "total_warnings": 0
 }
