@@ -438,6 +438,7 @@ defmodule PrismaticOsintCore.RealTimeExecutorIntegration do
   @spec enabled?() :: boolean()
   def enabled? do
     Application.get_env(:prismatic_osint_core, :real_time_integration, %{})
+    |> ensure_map()
     |> Map.get(:enabled, true)
   end
 
@@ -447,6 +448,7 @@ defmodule PrismaticOsintCore.RealTimeExecutorIntegration do
   @spec broadcast_progress?() :: boolean()
   def broadcast_progress? do
     Application.get_env(:prismatic_osint_core, :real_time_integration, %{})
+    |> ensure_map()
     |> Map.get(:broadcast_progress, true)
   end
 
@@ -456,10 +458,15 @@ defmodule PrismaticOsintCore.RealTimeExecutorIntegration do
   @spec broadcast_performance?() :: boolean()
   def broadcast_performance? do
     Application.get_env(:prismatic_osint_core, :real_time_integration, %{})
+    |> ensure_map()
     |> Map.get(:broadcast_performance, true)
   end
 
   ## Private Functions
+
+  # Ensure config is a map (convert keyword list if needed)
+  defp ensure_map(config) when is_list(config), do: Enum.into(config, %{})
+  defp ensure_map(config) when is_map(config), do: config
 
   defp broadcast_execution_event(tool_slug, event) do
     topics = [
