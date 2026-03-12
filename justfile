@@ -1192,6 +1192,27 @@ clean:
 
     # Temporary files
     find . -name "erl_crash.dump" -delete 2>/dev/null || true
+
+# 🧹 Repository hygiene - Apple metadata elimination (NO MERCY)
+[group('hygiene')]
+hygiene-scan:
+    @echo -e "{{CYAN}}🔍 Scanning for Apple metadata contamination...{{NC}}"
+    @./scripts/hygiene/emergency_cleanup.sh --scan
+
+[group('hygiene')]
+hygiene-clean:
+    @echo -e "{{YELLOW}}🚨 Emergency hygiene cleanup - NO MERCY MODE{{NC}}"
+    @./scripts/hygiene/emergency_cleanup.sh --all --force
+
+[group('hygiene')]
+hygiene-check:
+    @echo -e "{{BLUE}}🔍 Complete hygiene validation...{{NC}}"
+    @./scripts/ci/validate_hygiene.sh
+
+[group('hygiene')]
+hygiene-emergency:
+    @echo -e "{{RED}}🚨 EMERGENCY: Complete hygiene operation{{NC}}"
+    @./scripts/hygiene/emergency_cleanup.sh --all
     find . -name "*.tmp" -delete 2>/dev/null || true
     find . -path "*/.cache" -type d -exec rm -rf {} + 2>/dev/null || true
 

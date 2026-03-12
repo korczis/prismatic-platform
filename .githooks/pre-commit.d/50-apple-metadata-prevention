@@ -1,0 +1,380 @@
+#!/usr/bin/env bash
+
+# ==============================================================================
+# PRISMATIC PLATFORM - APPLE METADATA PREVENTION PRE-COMMIT HOOK
+# ==============================================================================
+#
+# Purpose: Prevent Apple metadata contamination at commit time
+# Doctrine: NO MERCY, NO DOUBTS, NO WAY BACK
+# Author: Claude Code + Tomáš Korcak
+# Version: 1.0.0
+# Created: 2026-03-12
+#
+# This hook implements ABSOLUTE PREVENTION of Apple metadata commits
+# - Zero tolerance for any form of Apple metadata
+# - Immediate rejection of contaminated commits
+# - Comprehensive pattern detection and blocking
+#
+# ==============================================================================
+
+set -euo pipefail
+
+# Color codes for output
+readonly RED='\033[0;31m'
+readonly GREEN='\033[0;32m'
+readonly YELLOW='\033[1;33m'
+readonly BLUE='\033[0;34m'
+readonly CYAN='\033[0;36m'
+readonly NC='\033[0m'
+
+# Hook configuration
+readonly HOOK_NAME="Apple Metadata Prevention"
+readonly HOOK_VERSION="1.0.0"
+readonly HOOK_PHASE="pre-commit"
+
+# ==============================================================================
+# CONTAMINATION PATTERNS
+# ==============================================================================
+
+# Apple metadata file patterns
+declare -ra APPLE_PATTERNS=(
+    "._*"                    # AppleDouble resource fork files
+    ".DS_Store"             # Finder metadata
+    ".DS_Store?"            # Finder metadata variants
+    ".AppleDouble"          # AppleDouble directory
+    ".LSOverride"           # Launch Services override
+    "Icon"                  # Custom folder icons (exact match)
+    "Icon?"                 # Icon variants
+    ".VolumeIcon.icns"      # Volume icons
+    ".Spotlight-V100"       # Spotlight metadata
+    ".Spotlight-*"          # Spotlight variants
+    ".fseventsd"           # File system events
+    ".Trashes"             # Trash metadata
+    ".apdisk"              # Network disk images
+    ".com.apple.timemachine.donotpresent"  # Time Machine
+    ".DocumentRevisions-V100"              # Document versions
+    ".FBCIndex"            # Folder attributes
+    ".FBCLockFolder"       # Folder lock
+    ".localized"           # Localization markers
+)
+
+# Windows metadata patterns (for cross-platform prevention)
+declare -ra WINDOWS_PATTERNS=(
+    "Thumbs.db"
+    "ehthumbs.db"
+    "desktop.ini"
+    "Desktop.ini"
+    "thumbcache*.db"
+)
+
+# IDE/Editor metadata patterns
+declare -ra IDE_PATTERNS=(
+    ".directory"           # KDE folder metadata
+    "*~"                   # Backup files
+    "*.swp"                # Vim swap files
+    "*.swo"                # Vim swap files
+    ".*.sw?"               # Vim swap variants
+    "*.tmp"                # Temporary files
+    ".vscode/settings.json" # VS Code settings (if not in .gitignore)
+)
+
+# ==============================================================================
+# LOGGING AND OUTPUT FUNCTIONS
+# ==============================================================================
+
+log_hook() {
+    local level="$1"
+    shift
+    local message="$*"
+    echo -e "[${HOOK_NAME}] [${level}] ${message}" >&2
+}
+
+log_info() {
+    log_hook "INFO" "${BLUE}$*${NC}"
+}
+
+log_success() {
+    log_hook "SUCCESS" "${GREEN}$*${NC}"
+}
+
+log_warning() {
+    log_hook "WARNING" "${YELLOW}$*${NC}"
+}
+
+log_error() {
+    log_hook "ERROR" "${RED}$*${NC}"
+}
+
+log_critical() {
+    log_hook "CRITICAL" "${RED}🚨 $*${NC}"
+}
+
+# ==============================================================================
+# CONTAMINATION DETECTION FUNCTIONS
+# ==============================================================================
+
+check_pattern_against_staged() {
+    local pattern="$1"
+    local category="$2"
+    local contaminated_files=()
+
+    # Get list of staged files
+    while IFS= read -r -d '' file; do
+        if [[ -n "${file}" ]]; then
+            # Check if file matches the pattern
+            local basename
+            basename=$(basename "${file}")
+
+            # Handle different pattern types
+            case "${pattern}" in
+                # Exact matches
+                ".DS_Store"|".AppleDouble"|".LSOverride"|"Icon"|".VolumeIcon.icns"|".Spotlight-V100"|".fseventsd"|".Trashes"|".apdisk"|".localized"|"Thumbs.db"|"ehthumbs.db"|"desktop.ini"|"Desktop.ini"|".directory")
+                    if [[ "${basename}" == "${pattern}" ]]; then
+                        contaminated_files+=("${file}")
+                    fi
+                    ;;
+                # Wildcard patterns
+                "._*")
+                    if [[ "${basename}" == ._ ]]; then
+                        contaminated_files+=("${file}")
+                    fi
+                    ;;
+                ".DS_Store?")
+                    if [[ "${basename}" =~ ^\.DS_Store.?$ ]]; then
+                        contaminated_files+=("${file}")
+                    fi
+                    ;;
+                "Icon?")
+                    if [[ "${basename}" =~ ^Icon.?$ ]]; then
+                        contaminated_files+=("${file}")
+                    fi
+                    ;;
+                ".Spotlight-*")
+                    if [[ "${basename}" =~ ^\.Spotlight-.* ]]; then
+                        contaminated_files+=("${file}")
+                    fi
+                    ;;
+                ".com.apple.timemachine.donotpresent"|".DocumentRevisions-V100"|".FBCIndex"|".FBCLockFolder")
+                    if [[ "${basename}" == "${pattern}" ]]; then
+                        contaminated_files+=("${file}")
+                    fi
+                    ;;
+                "*~")
+                    if [[ "${basename}" =~ .*~$ ]]; then
+                        contaminated_files+=("${file}")
+                    fi
+                    ;;
+                "*.swp"|"*.swo")
+                    if [[ "${basename}" =~ \.(swp|swo)$ ]]; then
+                        contaminated_files+=("${file}")
+                    fi
+                    ;;
+                ".*.sw?")
+                    if [[ "${basename}" =~ ^\..*.sw.$ ]]; then
+                        contaminated_files+=("${file}")
+                    fi
+                    ;;
+                "*.tmp")
+                    if [[ "${basename}" =~ \.tmp$ ]]; then
+                        contaminated_files+=("${file}")
+                    fi
+                    ;;
+                "thumbcache*.db")
+                    if [[ "${basename}" =~ ^thumbcache.*\.db$ ]]; then
+                        contaminated_files+=("${file}")
+                    fi
+                    ;;
+                ".vscode/settings.json")
+                    if [[ "${file}" =~ \.vscode/settings\.json$ ]]; then
+                        contaminated_files+=("${file}")
+                    fi
+                    ;;
+            esac
+        fi
+    done < <(git diff --cached --name-only -z)
+
+    if [[ ${#contaminated_files[@]} -gt 0 ]]; then
+        log_critical "${category} CONTAMINATION DETECTED!"
+        for file in "${contaminated_files[@]}"; do
+            log_error "  BLOCKED: ${file} (matches pattern: ${pattern})"
+        done
+        return 1
+    fi
+
+    return 0
+}
+
+detect_appledouble_files() {
+    local contaminated_files=()
+
+    # Special handling for AppleDouble files (._* pattern)
+    while IFS= read -r -d '' file; do
+        if [[ -n "${file}" ]]; then
+            local basename
+            basename=$(basename "${file}")
+
+            # Check for AppleDouble pattern
+            if [[ "${basename}" =~ ^\._.*$ ]]; then
+                contaminated_files+=("${file}")
+            fi
+
+            # Check for AppleDouble in path
+            if [[ "${file}" =~ /\._[^/]*$ ]]; then
+                contaminated_files+=("${file}")
+            fi
+        fi
+    done < <(git diff --cached --name-only -z)
+
+    if [[ ${#contaminated_files[@]} -gt 0 ]]; then
+        log_critical "APPLEDOUBLE CONTAMINATION DETECTED!"
+        for file in "${contaminated_files[@]}"; do
+            log_error "  BLOCKED: ${file} (AppleDouble resource fork file)"
+        done
+        return 1
+    fi
+
+    return 0
+}
+
+# ==============================================================================
+# MAIN CONTAMINATION CHECK
+# ==============================================================================
+
+check_staged_files() {
+    log_info "🔍 Scanning staged files for Apple metadata contamination..."
+
+    local contamination_detected=false
+
+    # Check for AppleDouble files first (special handling)
+    if ! detect_appledouble_files; then
+        contamination_detected=true
+    fi
+
+    # Check Apple metadata patterns
+    for pattern in "${APPLE_PATTERNS[@]}"; do
+        if ! check_pattern_against_staged "${pattern}" "APPLE"; then
+            contamination_detected=true
+        fi
+    done
+
+    # Check Windows metadata patterns
+    for pattern in "${WINDOWS_PATTERNS[@]}"; do
+        if ! check_pattern_against_staged "${pattern}" "WINDOWS"; then
+            contamination_detected=true
+        fi
+    done
+
+    # Check IDE metadata patterns
+    for pattern in "${IDE_PATTERNS[@]}"; do
+        if ! check_pattern_against_staged "${pattern}" "IDE"; then
+            contamination_detected=true
+        fi
+    done
+
+    return $([[ "${contamination_detected}" == "false" ]])
+}
+
+show_remediation_instructions() {
+    cat <<EOF
+
+${RED}╔══════════════════════════════════════════════════════════════════════════════╗
+║                         🚨 COMMIT BLOCKED - CONTAMINATION DETECTED 🚨        ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║                                                                              ║
+║  Apple metadata files detected in staged changes!                           ║
+║  NO MERCY, NO DOUBTS doctrine prevents contaminated commits.                ║
+║                                                                              ║
+║  IMMEDIATE ACTIONS REQUIRED:                                                ║
+║                                                                              ║
+║  1. Remove contaminated files from staging:                                 ║
+║     git reset HEAD <contaminated_file>                                      ║
+║                                                                              ║
+║  2. Delete contaminated files from filesystem:                              ║
+║     rm <contaminated_file>                                                  ║
+║                                                                              ║
+║  3. Run emergency cleanup (if many files):                                  ║
+║     ./scripts/hygiene/emergency_cleanup.sh --clean                          ║
+║                                                                              ║
+║  4. Verify your .gitignore includes Apple metadata patterns                 ║
+║                                                                              ║
+║  5. Configure git to prevent Apple metadata:                                ║
+║     git config --global core.excludesfile ~/.gitignore_global               ║
+║                                                                              ║
+║  PREVENTION (macOS):                                                         ║
+║    echo 'export COPYFILE_DISABLE=1' >> ~/.zshrc                            ║
+║    echo 'export COPY_EXTENDED_ATTRIBUTES_DISABLE=1' >> ~/.zshrc            ║
+║    defaults write com.apple.desktopservices DSDontWriteNetworkStores true   ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝${NC}
+
+EOF
+}
+
+show_gitignore_check() {
+    local gitignore_file="$(git rev-parse --show-toplevel)/.gitignore"
+
+    if [[ -f "${gitignore_file}" ]]; then
+        log_info "Checking .gitignore for Apple metadata patterns..."
+
+        local missing_patterns=()
+        local essential_patterns=(
+            "._*"
+            ".DS_Store"
+            "Thumbs.db"
+            ".AppleDouble"
+        )
+
+        for pattern in "${essential_patterns[@]}"; do
+            if ! grep -q "^${pattern}$" "${gitignore_file}" 2>/dev/null; then
+                missing_patterns+=("${pattern}")
+            fi
+        done
+
+        if [[ ${#missing_patterns[@]} -gt 0 ]]; then
+            log_warning "Missing patterns in .gitignore:"
+            for pattern in "${missing_patterns[@]}"; do
+                log_warning "  ADD: ${pattern}"
+            done
+        else
+            log_success "✅ .gitignore has proper Apple metadata coverage"
+        fi
+    else
+        log_error ".gitignore file not found"
+    fi
+}
+
+# ==============================================================================
+# MAIN EXECUTION
+# ==============================================================================
+
+main() {
+    log_info "🚀 ${HOOK_NAME} v${HOOK_VERSION} activated"
+
+    # Check if there are any staged changes
+    if ! git diff --cached --quiet; then
+        # Check for contamination in staged files
+        if check_staged_files; then
+            log_success "✅ No Apple metadata contamination detected in staged files"
+            log_success "✅ Commit approved - proceeding with clean files"
+            exit 0
+        else
+            # Contamination detected - block the commit
+            log_critical "COMMIT BLOCKED - Apple metadata contamination detected"
+
+            # Show remediation instructions
+            show_remediation_instructions
+
+            # Check .gitignore
+            show_gitignore_check
+
+            # Exit with error to block commit
+            exit 1
+        fi
+    else
+        log_info "No staged changes detected"
+        exit 0
+    fi
+}
+
+# Execute main function
+main "$@"
