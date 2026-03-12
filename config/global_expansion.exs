@@ -441,13 +441,13 @@ config :prismatic, :global_monitoring,
 
     support_degradation: %{
       threshold: 0.90,
-      escalation: :15_minutes,
+      escalation: :fifteen_minutes,
       recipients: ["support_director", "ops_manager"]
     },
 
     partnership_issues: %{
       threshold: 0.70,
-      escalation: :1_hour,
+      escalation: :one_hour,
       recipients: ["partnerships_director", "account_managers"]
     }
   }
@@ -552,7 +552,7 @@ config :prismatic, :crisis_management,
       severity: :high,
       response_team: [:ceo, :pr, :legal, :marketing],
       response_time: :immediate,
-      monitoring: :24_7,
+      monitoring: :twentyfour_seven,
       response_strategy: :proactive
     }
   },
