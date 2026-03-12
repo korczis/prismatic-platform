@@ -228,6 +228,9 @@ scripts/
 !config/hawkeye_circuit_breakers.exs
 !config/phases.exs
 !config/hardcoded_extraction/
+!config/api_transcendence.exs
+!config/database_performance_revolution.exs
+!config/memory_transcendence.exs
 
 # Build essentials
 !mix.exs
