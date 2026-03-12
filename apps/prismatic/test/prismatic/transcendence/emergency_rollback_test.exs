@@ -415,6 +415,7 @@ defmodule Prismatic.Transcendence.EmergencyRollbackTest do
 
       # Simulate detection logic (loading checkpoint)
       checkpoint_id = checkpoint.id
+
       _loaded =
         case :ets.lookup(:emergency_checkpoints, checkpoint_id) do
           [{^checkpoint_id, cp}] -> cp
@@ -468,6 +469,7 @@ defmodule Prismatic.Transcendence.EmergencyRollbackTest do
       decision_time_ms = decision_time_us / 1000
 
       assert decision_result == :proceed
+
       assert decision_time_ms <= @decision_time_limit,
              "Decision phase took #{decision_time_ms}ms, exceeds #{@decision_time_limit}ms limit"
     end
