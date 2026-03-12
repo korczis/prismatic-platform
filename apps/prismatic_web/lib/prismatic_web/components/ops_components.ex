@@ -75,12 +75,12 @@ defmodule PrismaticWeb.Components.OpsComponents do
         <%= if @operation.tags && @operation.tags != [] do %>
           <div class="flex flex-wrap gap-1 mt-3">
             <%= for tag <- Enum.take(@operation.tags, 3) do %>
-              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300">
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-white/5 text-gray-300">
                 {tag}
               </span>
             <% end %>
             <%= if length(@operation.tags) > 3 do %>
-              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300">
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-white/5 text-gray-300">
                 +{length(@operation.tags) - 3}
               </span>
             <% end %>
@@ -503,7 +503,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
         <div class="mt-6">
           <button
             phx-click="create_operation"
-            class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+            class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
           >
             <.icon name="hero-plus" class="w-4 h-4 mr-2" /> Create Operation
           </button>
@@ -515,43 +515,43 @@ defmodule PrismaticWeb.Components.OpsComponents do
 
   # Private helper functions
 
-  defp taxonomy_badge_classes(:white), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
-  defp taxonomy_badge_classes(:gray), do: "bg-slate-100 text-slate-800 bg-slate-700 text-slate-300"
-  defp taxonomy_badge_classes(:tactical), do: "bg-green-100 text-green-800 bg-green-700 text-green-300"
-  defp taxonomy_badge_classes(:strategic), do: "bg-blue-100 text-blue-800 bg-blue-700 text-blue-300"
+  defp taxonomy_badge_classes(:white), do: "bg-white/5 text-gray-300"
+  defp taxonomy_badge_classes(:gray), do: "bg-slate-700 text-slate-300"
+  defp taxonomy_badge_classes(:tactical), do: "bg-green-700 text-green-300"
+  defp taxonomy_badge_classes(:strategic), do: "bg-blue-700 text-blue-300"
 
-  defp taxonomy_badge_classes(:psychological), do: "bg-purple-100 text-purple-800 bg-purple-700 text-purple-300"
+  defp taxonomy_badge_classes(:psychological), do: "bg-purple-700 text-purple-300"
 
-  defp taxonomy_badge_classes(:cognitive), do: "bg-indigo-100 text-indigo-800 bg-indigo-700 text-indigo-300"
-  defp taxonomy_badge_classes(:black), do: "bg-red-100 text-red-800 bg-red-700 text-red-300"
+  defp taxonomy_badge_classes(:cognitive), do: "bg-indigo-700 text-indigo-300"
+  defp taxonomy_badge_classes(:black), do: "bg-red-700 text-red-300"
 
   defp classification_badge_classes(:public),
-    do: "bg-green-50 text-green-700 border-green-200 bg-green-500/20 text-green-300 border-green-500/20"
+    do: "bg-green-500/20 text-green-300 border-green-500/20"
 
   defp classification_badge_classes(:internal),
-    do: "bg-blue-50 text-blue-700 border-blue-200 bg-blue-500/20 text-blue-300 border-blue-500/20"
+    do: "bg-blue-500/20 text-blue-300 border-blue-500/20"
 
   defp classification_badge_classes(:confidential),
-    do: "bg-yellow-50 text-yellow-700 border-yellow-200 bg-yellow-500/20 text-yellow-300 border-yellow-500/20"
+    do: "bg-yellow-500/20 text-yellow-300 border-yellow-500/20"
 
   defp classification_badge_classes(:secret),
     do: "bg-orange-50 text-orange-700 border-orange-200 bg-orange-500/20 text-orange-300 border-orange-800"
 
   defp classification_badge_classes(:top_secret),
-    do: "bg-red-50 text-red-700 border-red-200 bg-red-500/20 text-red-300 border-red-500/20"
+    do: "bg-red-500/20 text-red-300 border-red-500/20"
 
-  defp status_badge_classes(:pending), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
-  defp status_badge_classes(:in_progress), do: "bg-blue-100 text-blue-800 bg-blue-700 text-blue-300"
-  defp status_badge_classes(:completed), do: "bg-green-100 text-green-800 bg-green-700 text-green-300"
-  defp status_badge_classes(:failed), do: "bg-red-100 text-red-800 bg-red-700 text-red-300"
-  defp status_badge_classes(:cancelled), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
-  defp status_badge_classes(:on_hold), do: "bg-yellow-100 text-yellow-800 bg-yellow-700 text-yellow-300"
+  defp status_badge_classes(:pending), do: "bg-white/5 text-gray-300"
+  defp status_badge_classes(:in_progress), do: "bg-blue-700 text-blue-300"
+  defp status_badge_classes(:completed), do: "bg-green-700 text-green-300"
+  defp status_badge_classes(:failed), do: "bg-red-700 text-red-300"
+  defp status_badge_classes(:cancelled), do: "bg-white/5 text-gray-300"
+  defp status_badge_classes(:on_hold), do: "bg-yellow-700 text-yellow-300"
 
-  defp priority_badge_classes(:low), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
-  defp priority_badge_classes(:medium), do: "bg-blue-100 text-blue-800 bg-blue-700 text-blue-300"
-  defp priority_badge_classes(:high), do: "bg-orange-100 text-orange-800 bg-orange-700 text-orange-300"
-  defp priority_badge_classes(:critical), do: "bg-red-100 text-red-800 bg-red-700 text-red-300"
-  defp priority_badge_classes(:emergency), do: "bg-red-100 text-red-800 bg-red-700 text-red-300"
+  defp priority_badge_classes(:low), do: "bg-white/5 text-gray-300"
+  defp priority_badge_classes(:medium), do: "bg-blue-700 text-blue-300"
+  defp priority_badge_classes(:high), do: "bg-orange-700 text-orange-300"
+  defp priority_badge_classes(:critical), do: "bg-red-700 text-red-300"
+  defp priority_badge_classes(:emergency), do: "bg-red-700 text-red-300"
 
   defp stat_icon_bg_classes("gray"), do: "bg-white/5"
   defp stat_icon_bg_classes("blue"), do: "bg-blue-100 bg-blue-700"

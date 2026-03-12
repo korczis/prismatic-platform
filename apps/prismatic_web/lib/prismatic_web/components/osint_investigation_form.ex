@@ -190,14 +190,14 @@ defmodule PrismaticWeb.Components.OsintInvestigationForm do
           <button
             type="button"
             phx-click="close"
-            class="text-gray-300 bg-white hover:bg-white/5 focus:ring-4 focus:outline-none focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center bg-white/5 text-white hover:bg-white/5 focus:ring-white/10"
+            class="text-gray-300 bg-white hover:bg-white/5 focus:ring-4 focus:outline-none focus:ring-gray-500/50 font-medium rounded-lg text-sm px-5 py-2.5 text-center bg-white/5 text-white hover:bg-white/5 focus:ring-white/10"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={!@changeset.valid?}
-            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center disabled:bg-gray-400 disabled:cursor-not-allowed bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
+            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-500/50 font-medium rounded-lg text-sm px-5 py-2.5 text-center disabled:bg-gray-400 disabled:cursor-not-allowed bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
           >
             Create Investigation
           </button>

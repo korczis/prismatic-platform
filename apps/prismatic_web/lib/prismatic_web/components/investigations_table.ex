@@ -105,7 +105,7 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
                 name="query"
                 value={@search_query}
                 placeholder="Search investigations..."
-                class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] border-white/5 text-sm text-white placeholder-gray-500 focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] border-white/5 text-sm text-white placeholder-gray-500 focus:ring-4 focus:ring-indigo-500 focus:border-transparent"
               />
             </div>
             
@@ -116,7 +116,7 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
                   type="button"
                   phx-click={@on_bulk_action}
                   phx-value-action="export_selected"
-                  class="inline-flex items-center px-4 py-2 border border-white/10 rounded-lg text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:ring-2 focus:ring-indigo-500"
+                  class="inline-flex items-center px-4 py-2 border border-white/10 rounded-lg text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:ring-4 focus:ring-indigo-500"
                 >
                   <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path
@@ -132,7 +132,7 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
                   type="button"
                   phx-click={@on_bulk_action}
                   phx-value-action="delete_selected"
-                  class="inline-flex items-center px-4 py-2 border border-red-300 border-red-600 rounded-lg text-sm font-medium text-red-700 text-red-400 bg-white/[0.03] hover:bg-red-50 hover:bg-red-900/20 focus:ring-2 focus:ring-red-500"
+                  class="inline-flex items-center px-4 py-2 border border-red-300 border-red-600 rounded-lg text-sm font-medium text-red-700 text-red-400 bg-white/[0.03] hover:bg-red-50 hover:bg-red-900/20 focus:ring-4 focus:ring-red-500"
                 >
                   <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path
@@ -152,7 +152,7 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
               <button
                 type="button"
                 phx-click={JS.toggle(to: "#export-dropdown")}
-                class="inline-flex items-center px-4 py-2 border border-white/10 rounded-lg text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:ring-2 focus:ring-indigo-500"
+                class="inline-flex items-center px-4 py-2 border border-white/10 rounded-lg text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:ring-4 focus:ring-indigo-500"
               >
                 <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path
@@ -207,7 +207,7 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
             <select
               phx-change="filter_by_status"
               name="status"
-              class="block px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-sm text-white focus:ring-2 focus:ring-indigo-500"
+              class="block px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-sm text-white focus:ring-4 focus:ring-indigo-500"
             >
               <option value="all" selected={is_nil(@filter_status)}>All</option>
               <option value="created" selected={@filter_status == :created}>Created</option>
@@ -227,7 +227,7 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
             <select
               phx-change="filter_by_type"
               name="type"
-              class="block px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-sm text-white focus:ring-2 focus:ring-indigo-500"
+              class="block px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-sm text-white focus:ring-4 focus:ring-indigo-500"
             >
               <option value="all" selected={is_nil(@filter_type)}>All Types</option>
               <option value="email" selected={@filter_type == :email}>Email</option>
@@ -252,7 +252,7 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
             <button
               type="button"
               phx-click="clear_filters"
-              class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-indigo-500/10 text-indigo-800 text-indigo-300 hover:bg-indigo-200 hover:bg-indigo-800"
+              class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-indigo-500/10 text-indigo-800 text-indigo-300 hover:bg-indigo-800 hover:bg-indigo-800"
             >
               Clear filters
               <svg class="w-3 h-3 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -279,7 +279,7 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
                   type="checkbox"
                   phx-click={@on_select_all}
                   checked={length(@selected_ids) == length(@investigations) && @investigations != []}
-                  class="w-4 h-4 text-indigo-600 bg-white/5 border-white/10 rounded focus:ring-indigo-500 focus:ring-indigo-600 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
+                  class="w-4 h-4 text-indigo-600 bg-white/5 border-white/10 rounded focus:ring-indigo-500 focus:ring-indigo-600 ring-offset-gray-950 focus:ring-4 bg-white/5 border-white/5"
                 />
               </th>
               
@@ -411,7 +411,7 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
                 <select
                   phx-change="change_per_page"
                   name="per_page"
-                  class="block px-3 py-1.5 border border-white/10 rounded-lg bg-white/[0.03] text-sm text-white focus:ring-2 focus:ring-indigo-500"
+                  class="block px-3 py-1.5 border border-white/10 rounded-lg bg-white/[0.03] text-sm text-white focus:ring-4 focus:ring-indigo-500"
                 >
                   <option value="10" selected={@per_page == 10}>10</option>
                   <option value="25" selected={@per_page == 25}>25</option>
@@ -562,7 +562,7 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
           phx-click={@on_select}
           phx-value-id={@investigation.id}
           checked={@selected}
-          class="w-4 h-4 text-indigo-600 bg-white/5 border-white/10 rounded focus:ring-indigo-500 focus:ring-indigo-600 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
+          class="w-4 h-4 text-indigo-600 bg-white/5 border-white/10 rounded focus:ring-indigo-500 focus:ring-indigo-600 ring-offset-gray-950 focus:ring-4 bg-white/5 border-white/5"
         />
       </td>
       

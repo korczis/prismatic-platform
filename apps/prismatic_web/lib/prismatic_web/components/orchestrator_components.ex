@@ -309,25 +309,25 @@ defmodule PrismaticWeb.OrchestratorComponents do
   defp progress_color_class(progress) when progress >= 25, do: "bg-yellow-500 bg-yellow-400"
   defp progress_color_class(_), do: "bg-gray-400 bg-gray-500"
 
-  defp status_class(:pending), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp status_class(:pending), do: "bg-white/5 text-gray-300"
 
-  defp status_class(:running), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp status_class(:running), do: "bg-blue-500/10 text-blue-300"
 
-  defp status_class(:paused), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp status_class(:paused), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp status_class(:completed), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp status_class(:completed), do: "bg-green-500/10 text-green-300"
 
-  defp status_class(:failed), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp status_class(:failed), do: "bg-red-500/10 text-red-300"
 
-  defp status_class(:cancelled), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
+  defp status_class(:cancelled), do: "bg-orange-500/10 text-orange-300"
 
-  defp status_class(:healthy), do: "bg-emerald-100 text-emerald-800 bg-emerald-500/10 text-emerald-300"
+  defp status_class(:healthy), do: "bg-emerald-500/10 text-emerald-300"
 
-  defp status_class(:degraded), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp status_class(:degraded), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp status_class(:critical), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp status_class(:critical), do: "bg-red-500/10 text-red-300"
 
-  defp status_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp status_class(_), do: "bg-white/5 text-gray-300"
 
   defp status_icon_path(:pending),
     do:

@@ -342,7 +342,7 @@ defmodule PrismaticWeb.Components.PlatformManagementComponents do
           name={@name}
           id={@name}
           value={@value}
-          class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent sm:text-sm"
+          class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-500 focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-transparent sm:text-sm"
           placeholder={@placeholder}
         />
       </div>
@@ -393,7 +393,7 @@ defmodule PrismaticWeb.Components.PlatformManagementComponents do
         class="sr-only peer"
         {@rest}
       />
-      <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 peer-focus:ring-blue-800 rounded-full peer bg-white/5 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-white/10 after:border after:rounded-full after:h-5 after:w-5 after:transition-all border-white/5 peer-checked:bg-blue-600 peer-disabled:opacity-50 peer-disabled:cursor-not-allowed">
+      <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-500/50 peer-focus:ring-blue-800 rounded-full peer bg-white/5 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-white/10 after:border after:rounded-full after:h-5 after:w-5 after:transition-all border-white/5 peer-checked:bg-blue-600 peer-disabled:opacity-50 peer-disabled:cursor-not-allowed">
       </div>
       <%= if @label do %>
         <span class="ml-3 text-sm font-medium text-gray-300">{@label}</span>
@@ -406,15 +406,15 @@ defmodule PrismaticWeb.Components.PlatformManagementComponents do
   # Private Helper Functions
   # ============================================================================
 
-  defp health_badge_class(:healthy), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp health_badge_class(:healthy), do: "bg-green-500/10 text-green-300"
 
-  defp health_badge_class(:degraded), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp health_badge_class(:degraded), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp health_badge_class(:unhealthy), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp health_badge_class(:unhealthy), do: "bg-red-500/10 text-red-300"
 
-  defp health_badge_class(:not_loaded), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+  defp health_badge_class(:not_loaded), do: "bg-white/5 text-gray-300"
 
-  defp health_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+  defp health_badge_class(_), do: "bg-white/5 text-gray-300"
 
   defp health_dot_class(:healthy), do: "bg-green-500 animate-pulse"
   defp health_dot_class(:degraded), do: "bg-yellow-500"

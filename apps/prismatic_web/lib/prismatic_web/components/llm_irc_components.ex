@@ -118,7 +118,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
           aria-current={if @current_provider == provider, do: "true", else: "false"}
           class={[
             "px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200",
-            "focus:outline-none focus:ring-2 focus:ring-offset-2",
+            "focus:outline-none focus:ring-4 focus:ring-offset-2",
             provider_button_classes(provider, @current_provider == provider)
           ]}
         >
@@ -249,7 +249,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
               class={[
                 "w-full text-left p-3 rounded-lg transition-all duration-200",
                 "hover:bg-white/5",
-                "focus:outline-none focus:ring-2 focus:ring-blue-500",
+                "focus:outline-none focus:ring-4 focus:ring-blue-500",
                 society_item_classes(society, @current_society)
               ]}
             >
@@ -259,7 +259,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
                     <h4 class="text-sm font-semibold text-white truncate">
                       {society.name}
                     </h4>
-                    <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
+                    <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full bg-blue-500/10 text-blue-300">
                       {society.channel_count || 0}
                     </span>
                   </div>
@@ -365,7 +365,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
               class={[
                 "w-full flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-200",
                 "hover:bg-white/5",
-                "focus:outline-none focus:ring-2 focus:ring-blue-500",
+                "focus:outline-none focus:ring-4 focus:ring-blue-500",
                 channel_item_classes(channel, @current_channel)
               ]}
             >
@@ -503,7 +503,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
 
   defp message_bubble_classes(:user), do: "bg-blue-500 text-white bg-blue-600"
 
-  defp message_bubble_classes(:system), do: "bg-yellow-100 text-yellow-900 bg-yellow-500/10 text-yellow-300"
+  defp message_bubble_classes(:system), do: "bg-yellow-500/10 text-yellow-300"
 
   defp message_bubble_classes(:assistant), do: "bg-gray-100 text-white bg-white/5 text-white"
 
@@ -678,7 +678,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
   defp submit_button_classes(false, value) when value == "", do: "bg-gray-400 cursor-not-allowed"
 
   defp submit_button_classes(false, _),
-    do: "bg-blue-700 hover:bg-blue-800 focus:ring-blue-300 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
+    do: "bg-blue-700 hover:bg-blue-800 focus:ring-blue-500/50 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
 
   # ============================================================================
   # MESSAGE STREAM
@@ -821,7 +821,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
       <button
         type="button"
         phx-click={@cta_action}
-        class="inline-flex items-center px-5 py-2.5 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
+        class="inline-flex items-center px-5 py-2.5 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-500/50 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
       >
         <.icon name="hero-plus" class="w-4 h-4 mr-2" />
         {@cta_label}

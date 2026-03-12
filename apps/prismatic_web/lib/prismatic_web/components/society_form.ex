@@ -226,7 +226,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
                 phx-click="toggle_irc"
                 class="sr-only peer"
               />
-              <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 peer-focus:ring-blue-800 rounded-full peer bg-white/5 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-white/10 after:border after:rounded-full after:h-5 after:w-5 after:transition-all border-white/5 peer-checked:bg-blue-600">
+              <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-500/50 peer-focus:ring-blue-800 rounded-full peer bg-white/5 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-white/10 after:border after:rounded-full after:h-5 after:w-5 after:transition-all border-white/5 peer-checked:bg-blue-600">
               </div>
             </label>
           </div>
@@ -244,7 +244,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
                 phx-click="toggle_mcp"
                 class="sr-only peer"
               />
-              <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 peer-focus:ring-blue-800 rounded-full peer bg-white/5 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-white/10 after:border after:rounded-full after:h-5 after:w-5 after:transition-all border-white/5 peer-checked:bg-blue-600">
+              <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-500/50 peer-focus:ring-blue-800 rounded-full peer bg-white/5 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-white/10 after:border after:rounded-full after:h-5 after:w-5 after:transition-all border-white/5 peer-checked:bg-blue-600">
               </div>
             </label>
           </div>
@@ -320,7 +320,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
                 name="launch_mode"
                 value="dry"
                 checked={@launch_mode == "dry"}
-                class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
+                class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-4 bg-white/5 border-white/5"
               />
               <label for="mode_dry" class="text-sm font-medium text-white text-gray-300">
                 Dry Run
@@ -333,7 +333,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
                 name="launch_mode"
                 value="real"
                 checked={@launch_mode == "real"}
-                class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
+                class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-4 bg-white/5 border-white/5"
               />
               <label for="mode_real" class="text-sm font-medium text-white text-gray-300">
                 Real Mode
@@ -346,7 +346,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
               <button
                 type="button"
                 phx-click="cancel_launch"
-                class="px-4 py-2 text-sm font-medium text-red-700 bg-red-100 border border-red-300 rounded-lg hover:bg-red-200 focus:ring-4 focus:outline-none focus:ring-red-300 bg-red-500/10 text-red-300 border-red-500/20 hover:bg-red-800 focus:ring-red-800"
+                class="px-4 py-2 text-sm font-medium text-red-700 bg-red-100 border border-red-300 rounded-lg hover:bg-red-200 focus:ring-4 focus:outline-none focus:ring-red-500/50 bg-red-500/10 text-red-300 border-red-500/20 hover:bg-red-800 focus:ring-red-800"
               >
                 Cancel
               </button>
@@ -372,12 +372,12 @@ defmodule PrismaticWeb.Components.SocietyForm do
 
   # Helper functions for dynamic classes and status
 
-  defp society_status_class(%{"status" => "active"}), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp society_status_class(%{"status" => "active"}), do: "bg-green-500/10 text-green-300"
 
-  defp society_status_class(%{"status" => "launching"}), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp society_status_class(%{"status" => "launching"}), do: "bg-blue-500/10 text-blue-300"
 
-  defp society_status_class(%{"status" => "error"}), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp society_status_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp society_status_class(%{"status" => "error"}), do: "bg-red-500/10 text-red-300"
+  defp society_status_class(_), do: "bg-white/5 text-gray-300"
 
   defp society_status_text(%{"status" => "active"}), do: "Active"
   defp society_status_text(%{"status" => "launching"}), do: "Launching"
@@ -385,7 +385,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
   defp society_status_text(_), do: "Ready"
 
   defp launch_button_class(selected_agents) when is_list(selected_agents) and selected_agents != [] do
-    "bg-blue-700 hover:bg-blue-800 focus:ring-blue-300 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
+    "bg-blue-700 hover:bg-blue-800 focus:ring-blue-500/50 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
   end
 
   defp launch_button_class(_) do

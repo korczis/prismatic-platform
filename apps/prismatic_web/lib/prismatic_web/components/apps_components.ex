@@ -68,7 +68,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
               <.capability_badge capability={capability} size="sm" />
             <% end %>
             <%= if length(@app.capabilities) > 3 do %>
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-white/5 text-gray-300">
                 +{length(@app.capabilities) - 3}
               </span>
             <% end %>
@@ -106,12 +106,12 @@ defmodule PrismaticWeb.Components.AppsComponents do
           <div class="mb-4">
             <div class="flex flex-wrap gap-1">
               <%= for tag <- Enum.take(@app.tags, 3) do %>
-                <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300">
+                <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-white/5 text-gray-300">
                   {tag}
                 </span>
               <% end %>
               <%= if length(@app.tags) > 3 do %>
-                <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300">
+                <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-white/5 text-gray-300">
                   +{length(@app.tags) - 3}
                 </span>
               <% end %>
@@ -124,12 +124,12 @@ defmodule PrismaticWeb.Components.AppsComponents do
           <div class="flex flex-wrap items-center gap-2">
             <.classification_badge classification={@app.classification_level} size="sm" />
             <%= if @app.is_featured do %>
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-500/10 text-yellow-300">
                 ⭐ Featured
               </span>
             <% end %>
             <%= if @app.is_beta do %>
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-orange-500/10 text-orange-300">
                 🚧 Beta
               </span>
             <% end %>
@@ -156,7 +156,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
             <button
               phx-click="launch_app"
               phx-value-app_id={@app.id}
-              class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200 shadow-sm hover:shadow-md"
+              class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200 shadow-sm hover:shadow-md"
             >
               <.icon name="hero-rocket-launch" class="w-4 h-4 mr-2" /> Launch
             </button>
@@ -237,7 +237,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
                     <.capability_badge capability={capability} size="sm" />
                   <% end %>
                   <%= if length(app.capabilities) > 2 do %>
-                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-white/5 text-gray-300">
                       +{length(app.capabilities) - 2}
                     </span>
                   <% end %>
@@ -275,7 +275,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
                   <button
                     phx-click="launch_app"
                     phx-value-app_id={app.id}
-                    class="inline-flex items-center px-2 py-1 border border-transparent text-xs font-medium rounded text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    class="inline-flex items-center px-2 py-1 border border-transparent text-xs font-medium rounded text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
                   >
                     Launch
                   </button>
@@ -677,8 +677,8 @@ defmodule PrismaticWeb.Components.AppsComponents do
                 <span class={[
                   "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium",
                   if(value,
-                    do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300",
-                    else: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+                    do: "bg-green-500/10 text-green-300",
+                    else: "bg-red-500/10 text-red-300"
                   )
                 ]}>
                   {if value, do: "Enabled", else: "Disabled"}
@@ -697,50 +697,50 @@ defmodule PrismaticWeb.Components.AppsComponents do
 
   # Private helper functions
 
-  defp capability_badge_classes("ops"), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
-  defp capability_badge_classes("osint"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp capability_badge_classes("lean"), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-  defp capability_badge_classes("smalltalk"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp capability_badge_classes("ops"), do: "bg-purple-500/10 text-purple-300"
+  defp capability_badge_classes("osint"), do: "bg-red-500/10 text-red-300"
+  defp capability_badge_classes("lean"), do: "bg-blue-500/10 text-blue-300"
+  defp capability_badge_classes("smalltalk"), do: "bg-green-500/10 text-green-300"
 
-  defp capability_badge_classes("analytics"), do: "bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300"
+  defp capability_badge_classes("analytics"), do: "bg-indigo-500/10 text-indigo-300"
 
-  defp capability_badge_classes("monitoring"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp capability_badge_classes("monitoring"), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp capability_badge_classes("coordination"), do: "bg-cyan-100 text-cyan-800 bg-cyan-900 text-cyan-300"
-  defp capability_badge_classes("intelligence"), do: "bg-pink-100 text-pink-800 bg-pink-500/10 text-pink-300"
-  defp capability_badge_classes(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp capability_badge_classes("coordination"), do: "bg-cyan-900 text-cyan-300"
+  defp capability_badge_classes("intelligence"), do: "bg-pink-500/10 text-pink-300"
+  defp capability_badge_classes(_), do: "bg-white/5 text-gray-300"
 
-  defp app_status_badge_classes("active"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp app_status_badge_classes("active"), do: "bg-green-500/10 text-green-300"
 
-  defp app_status_badge_classes("maintenance"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp app_status_badge_classes("maintenance"), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp app_status_badge_classes("deprecated"), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
+  defp app_status_badge_classes("deprecated"), do: "bg-orange-500/10 text-orange-300"
 
-  defp app_status_badge_classes("disabled"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp app_status_badge_classes(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp app_status_badge_classes("disabled"), do: "bg-red-500/10 text-red-300"
+  defp app_status_badge_classes(_), do: "bg-white/5 text-gray-300"
 
-  defp health_status_badge_classes("healthy"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp health_status_badge_classes("healthy"), do: "bg-green-500/10 text-green-300"
 
-  defp health_status_badge_classes("degraded"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp health_status_badge_classes("degraded"), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp health_status_badge_classes("unhealthy"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-  defp health_status_badge_classes("unknown"), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
-  defp health_status_badge_classes(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp health_status_badge_classes("unhealthy"), do: "bg-red-500/10 text-red-300"
+  defp health_status_badge_classes("unknown"), do: "bg-white/5 text-gray-300"
+  defp health_status_badge_classes(_), do: "bg-white/5 text-gray-300"
 
   defp classification_badge_classes("public"),
-    do: "bg-green-50 text-green-700 border-green-200 bg-green-500/20 text-green-300 border-green-500/20"
+    do: "bg-green-500/20 text-green-300 border-green-500/20"
 
   defp classification_badge_classes("internal"),
-    do: "bg-blue-50 text-blue-700 border-blue-200 bg-blue-500/20 text-blue-300 border-blue-500/20"
+    do: "bg-blue-500/20 text-blue-300 border-blue-500/20"
 
   defp classification_badge_classes("confidential"),
-    do: "bg-yellow-50 text-yellow-700 border-yellow-200 bg-yellow-500/20 text-yellow-300 border-yellow-500/20"
+    do: "bg-yellow-500/20 text-yellow-300 border-yellow-500/20"
 
   defp classification_badge_classes("secret"),
     do: "bg-orange-50 text-orange-700 border-orange-200 bg-orange-500/20 text-orange-300 border-orange-800"
 
   defp classification_badge_classes("top_secret"),
-    do: "bg-red-50 text-red-700 border-red-200 bg-red-500/20 text-red-300 border-red-500/20"
+    do: "bg-red-500/20 text-red-300 border-red-500/20"
 
   defp classification_badge_classes(_),
     do: "bg-gray-50 text-gray-300 border-white/5 bg-gray-950/20 text-gray-300 border-white/5"

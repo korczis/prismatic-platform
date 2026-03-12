@@ -69,7 +69,7 @@ defmodule PrismaticWeb.Components.Navigation do
               data-drawer-toggle="sidebar-navigation"
               aria-controls="sidebar-navigation"
               type="button"
-              class="inline-flex items-center p-2 text-gray-400 rounded-lg sm:hidden hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-white/10"
+              class="inline-flex items-center p-2 text-gray-400 rounded-lg sm:hidden hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-white/10"
             >
               <span class="sr-only">Open sidebar</span>
               <svg class="w-5 h-5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
@@ -150,7 +150,7 @@ defmodule PrismaticWeb.Components.Navigation do
           <button
             data-collapse-toggle="navbar-menu"
             type="button"
-            class="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-400 rounded-lg lg:hidden hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-white/10"
+            class="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-400 rounded-lg lg:hidden hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-white/10"
           >
             <span class="sr-only">Open main menu</span>
             <svg class="w-5 h-5" fill="none" viewBox="0 0 17 14">
@@ -1446,7 +1446,7 @@ defmodule PrismaticWeb.Components.Navigation do
 
   # Drawer button base classes
   defp drawer_button_base_classes do
-    "inline-flex items-center justify-center font-medium rounded-lg text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2"
+    "inline-flex items-center justify-center font-medium rounded-lg text-sm transition-colors focus:outline-none focus:ring-4 focus:ring-offset-2"
   end
 
   # Drawer button variant classes
@@ -1721,7 +1721,7 @@ defmodule PrismaticWeb.Components.Navigation do
   # Tab button styling based on style variant and state
   defp tab_button_classes(:underline, size, active, disabled) do
     base =
-      "inline-flex items-center justify-center whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+      "inline-flex items-center justify-center whitespace-nowrap transition-colors focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-offset-2"
 
     padding = tab_padding(size)
 
@@ -1742,7 +1742,7 @@ defmodule PrismaticWeb.Components.Navigation do
 
   defp tab_button_classes(:pills, size, active, disabled) do
     base =
-      "inline-flex items-center justify-center whitespace-nowrap rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
+      "inline-flex items-center justify-center whitespace-nowrap rounded-md transition-colors focus:outline-none focus:ring-4 focus:ring-blue-500"
 
     padding = tab_padding(size)
 
@@ -1763,7 +1763,7 @@ defmodule PrismaticWeb.Components.Navigation do
 
   defp tab_button_classes(:cards, size, active, disabled) do
     base =
-      "inline-flex items-center justify-center whitespace-nowrap border-t border-l border-r rounded-t-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
+      "inline-flex items-center justify-center whitespace-nowrap border-t border-l border-r rounded-t-lg transition-colors focus:outline-none focus:ring-4 focus:ring-blue-500"
 
     padding = tab_padding(size)
 

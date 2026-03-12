@@ -126,7 +126,7 @@ defmodule PrismaticWeb.Components.ParameterControl do
       name={@name}
       phx-change="update_parameter"
       phx-value-parameter={@name}
-      class="w-full px-3 py-2 bg-gray-800 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+      class="w-full px-3 py-2 bg-gray-800 border border-gray-600 rounded-lg text-white focus:ring-4 focus:ring-blue-500 focus:border-transparent"
     >
       <%= for option <- @spec.options do %>
         <option value={option} selected={option == @value}>{option}</option>
@@ -148,7 +148,7 @@ defmodule PrismaticWeb.Components.ParameterControl do
             phx-click="toggle_multi_select"
             phx-value-parameter={@name}
             phx-value-option={option}
-            class="w-4 h-4 text-blue-600 bg-gray-800 border-gray-600 rounded focus:ring-blue-500 focus:ring-2"
+            class="w-4 h-4 text-blue-600 bg-gray-800 border-gray-600 rounded focus:ring-blue-500 focus:ring-4"
           />
           <span class="ml-2 text-sm text-gray-300">{option}</span>
         </label>
@@ -168,7 +168,7 @@ defmodule PrismaticWeb.Components.ParameterControl do
       phx-change="update_parameter"
       phx-value-parameter={@name}
       phx-debounce="300"
-      class="w-full px-3 py-2 bg-gray-800 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+      class="w-full px-3 py-2 bg-gray-800 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:ring-4 focus:ring-blue-500 focus:border-transparent"
       placeholder={Map.get(@spec, :placeholder, "")}
     />
     """

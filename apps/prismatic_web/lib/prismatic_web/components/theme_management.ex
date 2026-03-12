@@ -432,7 +432,7 @@ defmodule PrismaticWeb.Components.ThemeManagement do
         type="checkbox"
         id={@id}
         checked={@checked}
-        class="mt-0.5 w-4 h-4 text-indigo-600 bg-white/5 border-white/10 rounded focus:ring-indigo-500 focus:ring-indigo-600 focus:ring-2"
+        class="mt-0.5 w-4 h-4 text-indigo-600 bg-white/5 border-white/10 rounded focus:ring-indigo-500 focus:ring-indigo-600 focus:ring-4"
       />
       <div class="flex-1">
         <span class="text-sm font-medium text-gray-300">{@label}</span>

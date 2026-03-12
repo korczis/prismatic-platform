@@ -290,7 +290,7 @@ defmodule PrismaticWeb.OSINTComponents do
   @spec category_chip(term()) :: term()
   def category_chip(assigns) do
     ~H"""
-    <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
+    <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-blue-500/10 text-blue-300">
       {@category}
     </span>
     """

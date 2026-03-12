@@ -170,7 +170,7 @@ defmodule PrismaticWeb.Components.Telemetry.ViolationMetricsComponent do
     Calendar.strftime(datetime, "%Y-%m-%d %H:%M:%S UTC")
   end
 
-  defp channel_badge_class(:irc), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
-  defp channel_badge_class(:mcp), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-  defp channel_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp channel_badge_class(:irc), do: "bg-orange-500/10 text-orange-300"
+  defp channel_badge_class(:mcp), do: "bg-yellow-500/10 text-yellow-300"
+  defp channel_badge_class(_), do: "bg-white/5 text-gray-300"
 end

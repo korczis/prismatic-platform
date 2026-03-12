@@ -61,7 +61,7 @@ defmodule PrismaticWeb.Components.Telemetry.ConnectionHeartbeatComponent do
       
     <!-- Connection Quality Badge (if degraded) -->
       <%= if @connection_status.quality == :degraded do %>
-        <span class="px-2 py-0.5 text-xs font-medium rounded bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300">
+        <span class="px-2 py-0.5 text-xs font-medium rounded bg-yellow-500/10 text-yellow-300">
           Slow Connection
         </span>
       <% end %>

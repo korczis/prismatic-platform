@@ -473,7 +473,7 @@ defmodule PrismaticWeb.AcademyComponents do
                 name="search[query]"
                 x-model="filters.search"
                 placeholder="Search topics, tags, or content..."
-                class="w-full pl-10 pr-4 py-2.5 bg-white/[0.05] border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                class="w-full pl-10 pr-4 py-2.5 bg-white/[0.05] border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:ring-4 focus:ring-blue-500 focus:border-transparent transition-colors"
               />
               <div class="absolute inset-y-0 left-0 flex items-center pl-3">
                 <.icon name="hero-magnifying-glass" class="h-4 w-4 text-gray-400" />
@@ -543,7 +543,7 @@ defmodule PrismaticWeb.AcademyComponents do
               phx-change="filter_category"
               name="category"
               x-model="filters.category"
-              class="w-full appearance-none bg-white/[0.05] border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:ring-2 focus:ring-blue-500"
+              class="w-full appearance-none bg-white/[0.05] border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:ring-4 focus:ring-blue-500"
             >
               <option value="all">All categories</option>
               <%= for category <- @filter_options.categories || [] do %>
@@ -561,7 +561,7 @@ defmodule PrismaticWeb.AcademyComponents do
               phx-change="filter_difficulty"
               name="difficulty"
               x-model="filters.difficulty"
-              class="w-full appearance-none bg-white/[0.05] border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:ring-2 focus:ring-blue-500"
+              class="w-full appearance-none bg-white/[0.05] border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:ring-4 focus:ring-blue-500"
             >
               <option value="all">All levels</option>
               <%= for difficulty <- @filter_options.difficulties || [] do %>
@@ -579,7 +579,7 @@ defmodule PrismaticWeb.AcademyComponents do
               phx-change="filter_duration"
               name="duration_range"
               x-model="filters.duration"
-              class="w-full appearance-none bg-white/[0.05] border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:ring-2 focus:ring-blue-500"
+              class="w-full appearance-none bg-white/[0.05] border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:ring-4 focus:ring-blue-500"
             >
               <option value="all">All durations</option>
               <%= for range <- @filter_options.duration_ranges || [] do %>
@@ -596,7 +596,7 @@ defmodule PrismaticWeb.AcademyComponents do
             <select
               phx-change="sort"
               name="field"
-              class="w-full appearance-none bg-white/[0.05] border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:ring-2 focus:ring-blue-500"
+              class="w-full appearance-none bg-white/[0.05] border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:ring-4 focus:ring-blue-500"
             >
               <option value="">Default order</option>
               <option value="title" selected={Map.get(assigns, :sort_by) == "title"}>Title</option>

@@ -132,7 +132,7 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
         <div class="space-y-3">
           <h4 class="text-sm font-medium text-white flex items-center">
             <.icon name="hero-arrow-top-right-on-square" class="h-4 w-4 mr-2" /> External Side Effects
-            <span class="ml-2 inline-flex items-center px-2 py-1 text-xs font-medium bg-gray-100 text-gray-200 rounded-full">
+            <span class="ml-2 inline-flex items-center px-2 py-1 text-xs font-medium bg-gray-500/10 text-gray-300 rounded-full">
               {length(@external_effects)}
             </span>
           </h4>
@@ -290,11 +290,11 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
   def idempotent_badge(assigns) do
     ~H"""
     <%= if @idempotent do %>
-      <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-green-100 text-green-800 rounded">
+      <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-green-500/10 text-green-300 rounded">
         <.icon name="hero-check-circle" class="w-3 h-3 mr-1" /> Idempotent
       </span>
     <% else %>
-      <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-orange-100 text-orange-800 rounded">
+      <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-orange-500/10 text-orange-300 rounded">
         <.icon name="hero-exclamation-triangle" class="w-3 h-3 mr-1" /> Side Effect
       </span>
     <% end %>
@@ -311,11 +311,11 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
     <span class={[
       "inline-flex items-center px-2 py-0.5 text-xs font-medium rounded",
       case @status do
-        :completed -> "bg-green-100 text-green-800"
-        :skipped -> "bg-blue-100 text-blue-800"
-        :pending -> "bg-yellow-100 text-yellow-800"
-        :failed -> "bg-red-100 text-red-800"
-        _ -> "bg-gray-100 text-gray-200"
+        :completed -> "bg-green-500/10 text-green-300"
+        :skipped -> "bg-blue-500/10 text-blue-300"
+        :pending -> "bg-yellow-500/10 text-yellow-300"
+        :failed -> "bg-red-500/10 text-red-300"
+        _ -> "bg-gray-500/10 text-gray-300"
       end
     ]}>
       <%= case @status do %>

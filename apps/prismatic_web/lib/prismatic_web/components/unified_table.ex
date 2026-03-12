@@ -324,7 +324,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
               <th scope="col" class="p-4 w-4">
                 <input
                   type="checkbox"
-                  class="w-4 h-4 text-indigo-600 bg-white/5 border-white/10 rounded focus:ring-indigo-500 ring-offset-gray-950 focus:ring-2"
+                  class="w-4 h-4 text-indigo-600 bg-white/5 border-white/10 rounded focus:ring-indigo-500 ring-offset-gray-950 focus:ring-4"
                 />
               </th>
             <% end %>

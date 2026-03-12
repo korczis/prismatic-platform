@@ -100,7 +100,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
         <button
           type="button"
           phx-click={@on_new_conversation}
-          class="inline-flex items-center px-3 py-2 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
+          class="inline-flex items-center px-3 py-2 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-500/50 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
         >
           <.icon name="hero-plus" class="w-4 h-4 mr-2" /> New Chat
         </button>
@@ -664,13 +664,13 @@ defmodule PrismaticWeb.Components.LlmComponents do
 
   # Helper functions for component styling and logic
 
-  defp status_classes(:idle), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp status_classes(:idle), do: "bg-white/5 text-gray-300"
 
-  defp status_classes(:thinking), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp status_classes(:thinking), do: "bg-yellow-500/10 text-yellow-300"
 
-  defp status_classes(:responding), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp status_classes(:responding), do: "bg-blue-500/10 text-blue-300"
 
-  defp status_classes(:error), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp status_classes(:error), do: "bg-red-500/10 text-red-300"
 
   defp status_dot_classes(:idle), do: "bg-gray-400"
   defp status_dot_classes(:thinking), do: "bg-yellow-400 animate-pulse"
@@ -684,7 +684,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
 
   defp society_button_classes(society, current_society) do
     if current_society && society.id == current_society.id do
-      "bg-blue-100 text-blue-900 bg-blue-500/10 text-blue-300"
+      "bg-blue-500/10 text-blue-300"
     else
       "text-gray-300 hover:bg-white/5 text-gray-300 hover:bg-white/5"
     end
@@ -692,7 +692,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
 
   defp agent_button_classes(agent, current_agent) do
     if current_agent && agent.id == current_agent.id do
-      "bg-blue-100 text-blue-900 bg-blue-500/10 text-blue-300"
+      "bg-blue-500/10 text-blue-300"
     else
       "text-gray-300 hover:bg-white/5 text-gray-300 hover:bg-white/5"
     end
@@ -700,21 +700,21 @@ defmodule PrismaticWeb.Components.LlmComponents do
 
   defp conversation_button_classes(conversation, current_conversation) do
     if current_conversation && conversation.id == current_conversation.id do
-      "bg-blue-100 text-blue-900 bg-blue-500/10 text-blue-300"
+      "bg-blue-500/10 text-blue-300"
     else
       "text-gray-300 hover:bg-white/5 text-gray-300 hover:bg-white/5"
     end
   end
 
-  defp provider_badge_classes(:openai), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp provider_badge_classes(:openai), do: "bg-green-500/10 text-green-300"
 
-  defp provider_badge_classes(:anthropic), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
+  defp provider_badge_classes(:anthropic), do: "bg-orange-500/10 text-orange-300"
 
-  defp provider_badge_classes(:ollama), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp provider_badge_classes(:ollama), do: "bg-blue-500/10 text-blue-300"
 
-  defp provider_badge_classes(:lm_studio), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
+  defp provider_badge_classes(:lm_studio), do: "bg-purple-500/10 text-purple-300"
 
-  defp provider_badge_classes(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp provider_badge_classes(_), do: "bg-gray-950 text-gray-300"
 
   defp message_classes("user"), do: "bg-blue-600 text-white"
   defp message_classes(_), do: "bg-white/5 text-white"
@@ -830,7 +830,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
               </div>
             </div>
             <%= if Map.get(provider, :name) == @active_provider do %>
-              <span class="px-1.5 py-0.5 text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300 rounded">
+              <span class="px-1.5 py-0.5 text-xs font-medium bg-green-500/10 text-green-300 rounded">
                 IN USE
               </span>
             <% end %>
@@ -911,7 +911,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
     <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-lg font-semibold text-white">Credits Conservation</h3>
-        <span class="px-2 py-1 text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300 rounded-full">
+        <span class="px-2 py-1 text-xs font-medium bg-green-500/10 text-green-300 rounded-full">
           Active
         </span>
       </div>

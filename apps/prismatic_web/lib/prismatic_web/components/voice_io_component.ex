@@ -81,7 +81,7 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
         <button
           type="button"
           data-voice-ptt
-          class="flex-shrink-0 p-4 rounded-full bg-blue-600 hover:bg-blue-700 text-white transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-blue-300 active:scale-95 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
+          class="flex-shrink-0 p-4 rounded-full bg-blue-600 hover:bg-blue-700 text-white transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-blue-500/50 active:scale-95 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
           title="Hold to record"
           aria-label="Press and hold to record audio"
         >
@@ -142,7 +142,7 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
             type="checkbox"
             data-voice-auto-send
             checked={@auto_send}
-            class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
+            class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-4 bg-white/5 border-white/5"
           />
           <span class="text-sm text-gray-300 group-hover:text-white group-hover:text-white transition-colors">
             Auto-send to {@current_channel || "current channel"}
@@ -205,9 +205,9 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
         disabled={@disabled}
         class={[
           "p-2 rounded-lg transition-all duration-200",
-          "bg-gray-100 text-gray-600 hover:bg-gray-200",
+          "bg-gray-500/10 text-gray-300 hover:bg-gray-200",
           "bg-white/5 text-gray-300 hover:bg-white/5",
-          "focus:outline-none focus:ring-2 focus:ring-blue-500",
+          "focus:outline-none focus:ring-4 focus:ring-blue-500",
           "active:scale-95",
           @disabled && "opacity-50 cursor-not-allowed"
         ]}

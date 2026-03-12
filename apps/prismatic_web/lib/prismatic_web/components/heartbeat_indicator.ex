@@ -225,10 +225,10 @@ defmodule PrismaticWeb.Components.HeartbeatIndicator do
 
   defp badge_classes(heartbeat) do
     case determine_status(heartbeat) do
-      :active -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-      :idle -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
-      :degraded -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-      :critical -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+      :active -> "bg-green-500/10 text-green-300"
+      :idle -> "bg-white/5 text-gray-300"
+      :degraded -> "bg-yellow-500/10 text-yellow-300"
+      :critical -> "bg-red-500/10 text-red-300"
     end
   end
 

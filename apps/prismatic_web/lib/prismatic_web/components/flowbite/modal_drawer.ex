@@ -397,7 +397,7 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
 
   defp confirmation_button_class(type) do
     case type do
-      :danger -> "bg-red-600 hover:bg-red-700 focus:ring-red-300 focus:ring-red-800"
+      :danger -> "bg-red-600 hover:bg-red-700 focus:ring-red-500/50 focus:ring-red-800"
       :warning -> "bg-amber-600 hover:bg-amber-700 focus:ring-amber-300 focus:ring-amber-800"
       :info -> "bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
       _ -> "bg-indigo-600 hover:bg-indigo-700 focus:ring-indigo-300 focus:ring-indigo-800"

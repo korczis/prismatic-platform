@@ -103,7 +103,7 @@ defmodule PrismaticWeb.Components.Flowbite.ToastNotification do
           type="button"
           phx-click={@action.event}
           phx-value-id={Map.get(@action, :value)}
-          class="ml-3 -mx-1.5 -my-1.5 text-indigo-600 hover:text-indigo-700 rounded-lg focus:ring-2 focus:ring-indigo-300 p-1.5 hover:bg-indigo-100 inline-flex h-8 w-8 text-indigo-400 hover:text-indigo-300 hover:bg-white/5"
+          class="ml-3 -mx-1.5 -my-1.5 text-indigo-600 hover:text-indigo-700 rounded-lg focus:ring-4 focus:ring-indigo-300 p-1.5 hover:bg-indigo-100 inline-flex h-8 w-8 text-indigo-400 hover:text-indigo-300 hover:bg-white/5"
         >
           <span class="sr-only">{@action.label}</span>
           <span class="text-xs font-medium">{@action.label}</span>
@@ -115,7 +115,7 @@ defmodule PrismaticWeb.Components.Flowbite.ToastNotification do
         <button
           type="button"
           phx-click={dismiss_toast(@id)}
-          class="ml-auto -mx-1.5 -my-1.5 bg-white text-gray-400 hover:text-white rounded-lg focus:ring-2 focus:ring-gray-300 p-1.5 hover:bg-white/5 inline-flex h-8 w-8 text-gray-500 hover:text-white bg-white/[0.03] hover:bg-white/5"
+          class="ml-auto -mx-1.5 -my-1.5 bg-white text-gray-400 hover:text-white rounded-lg focus:ring-4 focus:ring-gray-500/50 p-1.5 hover:bg-white/5 inline-flex h-8 w-8 text-gray-500 hover:text-white bg-white/[0.03] hover:bg-white/5"
           aria-label="Close"
         >
           <span class="sr-only">Close</span>

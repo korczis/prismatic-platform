@@ -111,7 +111,7 @@ defmodule PrismaticWeb.Components.VoiceInput do
     <!-- Recording Timer Badge -->
       <%= if @state == :recording do %>
         <div class="absolute -top-10 left-1/2 transform -translate-x-1/2">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-red-100 text-red-800 text-xs font-medium rounded-full border border-red-200 shadow-sm">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-red-500/10 text-red-300 text-xs font-medium rounded-full border border-red-200 shadow-sm">
             <span class="flex h-2 w-2">
               <span class="animate-ping absolute inline-flex h-2 w-2 rounded-full bg-red-400 opacity-75"></span>
               <span class="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
@@ -124,7 +124,7 @@ defmodule PrismaticWeb.Components.VoiceInput do
     <!-- Processing Badge -->
       <%= if @state == :processing do %>
         <div class="absolute -top-10 left-1/2 transform -translate-x-1/2">
-          <span class="inline-flex items-center gap-2 px-3 py-1 bg-indigo-100 text-indigo-800 text-xs font-medium rounded-full border border-indigo-200 shadow-sm">
+          <span class="inline-flex items-center gap-2 px-3 py-1 bg-indigo-500/10 text-indigo-300 text-xs font-medium rounded-full border border-indigo-200 shadow-sm">
             <.icon name="hero-arrow-path" class="w-3 h-3 animate-spin" />
             <span>Processing...</span>
           </span>
@@ -458,7 +458,7 @@ defmodule PrismaticWeb.Components.VoiceInput do
   defp ptt_button_classes(:idle, size) do
     [
       base_button_class(size),
-      "bg-gray-100 text-gray-600 hover:bg-gray-200",
+      "bg-gray-500/10 text-gray-300 hover:bg-gray-200",
       "bg-white/5 text-gray-300 hover:bg-white/5",
       "focus:ring-white/10"
     ]
@@ -467,16 +467,16 @@ defmodule PrismaticWeb.Components.VoiceInput do
   defp ptt_button_classes(:recording, size) do
     [
       base_button_class(size),
-      "bg-red-100 text-red-600 hover:bg-red-200",
+      "bg-red-500/10 text-red-300 hover:bg-red-200",
       "bg-red-500/10 text-red-300 hover:bg-red-800",
-      "focus:ring-red-300 focus:ring-red-800"
+      "focus:ring-red-500/50 focus:ring-red-800"
     ]
   end
 
   defp ptt_button_classes(:processing, size) do
     [
       base_button_class(size),
-      "bg-indigo-100 text-indigo-600",
+      "bg-indigo-500/10 text-indigo-300",
       "bg-indigo-500/10 text-indigo-300",
       "focus:ring-indigo-300 focus:ring-indigo-800",
       "cursor-wait"
@@ -486,9 +486,9 @@ defmodule PrismaticWeb.Components.VoiceInput do
   defp ptt_button_classes(:error, size) do
     [
       base_button_class(size),
-      "bg-red-100 text-red-600 hover:bg-red-200",
+      "bg-red-500/10 text-red-300 hover:bg-red-200",
       "bg-red-500/10 text-red-300 hover:bg-red-800",
-      "focus:ring-red-300 focus:ring-red-800"
+      "focus:ring-red-500/50 focus:ring-red-800"
     ]
   end
 

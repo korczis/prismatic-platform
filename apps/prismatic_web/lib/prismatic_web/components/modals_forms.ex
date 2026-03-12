@@ -217,9 +217,9 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
           class={[
             "px-4 py-2 text-sm font-medium rounded-lg focus:ring-4 transition-colors duration-200",
             if @danger do
-              "text-white bg-red-600 hover:bg-red-700 focus:ring-red-300 bg-red-600 hover:bg-red-700 focus:ring-red-800"
+              "text-white bg-red-600 hover:bg-red-700 focus:ring-red-500/50 bg-red-600 hover:bg-red-700 focus:ring-red-800"
             else
-              "text-white bg-blue-600 hover:bg-blue-700 focus:ring-blue-300 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
+              "text-white bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/50 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
             end
           ]}
         >
@@ -308,7 +308,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
           required={@required}
           disabled={@disabled}
           readonly={@readonly}
-          class="w-4 h-4 text-indigo-600 bg-white/5 border-white/10 rounded focus:ring-indigo-500 focus:ring-indigo-600 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
+          class="w-4 h-4 text-indigo-600 bg-white/5 border-white/10 rounded focus:ring-indigo-500 focus:ring-indigo-600 ring-offset-gray-950 focus:ring-4 bg-white/5 border-white/5"
           {@rest}
         />
         <%= if @label do %>
@@ -480,7 +480,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
         <button
           type="button"
           phx-click={hide_toast(@id)}
-          class="ml-auto -mx-1.5 -my-1.5 bg-white text-gray-400 hover:text-white rounded-lg focus:ring-2 focus:ring-gray-300 p-1.5 hover:bg-white/5 inline-flex h-8 w-8 text-gray-500 hover:text-white bg-white/[0.03] hover:bg-white/5"
+          class="ml-auto -mx-1.5 -my-1.5 bg-white text-gray-400 hover:text-white rounded-lg focus:ring-4 focus:ring-gray-500/50 p-1.5 hover:bg-white/5 inline-flex h-8 w-8 text-gray-500 hover:text-white bg-white/[0.03] hover:bg-white/5"
         >
           <span class="sr-only">Close</span>
           <svg class="w-3 h-3" fill="none" viewBox="0 0 14 14">

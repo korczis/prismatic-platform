@@ -55,10 +55,10 @@ defmodule PrismaticWeb.Components.Ops.StatsCard do
     """
   end
 
-  defp status_color("improving"), do: "bg-green-100 text-green-800"
-  defp status_color("stable"), do: "bg-gray-100 text-gray-200"
-  defp status_color("degrading"), do: "bg-red-100 text-red-800"
-  defp status_color(_), do: "bg-gray-100 text-gray-200"
+  defp status_color("improving"), do: "bg-green-500/10 text-green-300"
+  defp status_color("stable"), do: "bg-gray-500/10 text-gray-300"
+  defp status_color("degrading"), do: "bg-red-500/10 text-red-300"
+  defp status_color(_), do: "bg-gray-500/10 text-gray-300"
 
   defp trend_color(trend) when trend > 0, do: "text-green-600"
   defp trend_color(trend) when trend < 0, do: "text-red-600"

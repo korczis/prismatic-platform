@@ -111,7 +111,7 @@ defmodule PrismaticWeb.Components.DataTables do
                     placeholder="Search..."
                     phx-hook="TableSearch"
                     data-table-id={@id}
-                    class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-lg leading-5 bg-white/[0.03] text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-lg leading-5 bg-white/[0.03] text-white placeholder-gray-500 focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                   />
                 </div>
               <% end %>
@@ -142,7 +142,7 @@ defmodule PrismaticWeb.Components.DataTables do
                       type="checkbox"
                       phx-hook="TableSelectAll"
                       data-table-id={@id}
-                      class="w-4 h-4 text-indigo-600 bg-white/5 border-white/10 rounded focus:ring-indigo-500 focus:ring-indigo-600 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
+                      class="w-4 h-4 text-indigo-600 bg-white/5 border-white/10 rounded focus:ring-indigo-500 focus:ring-indigo-600 ring-offset-gray-950 focus:ring-4 bg-white/5 border-white/5"
                     />
                     <label for={"#{@id}-select-all"} class="sr-only">Select all</label>
                   </div>
@@ -195,7 +195,7 @@ defmodule PrismaticWeb.Components.DataTables do
                         phx-hook="TableRowSelect"
                         data-table-id={@id}
                         data-row-index={index}
-                        class="w-4 h-4 text-indigo-600 bg-white/5 border-white/10 rounded focus:ring-indigo-500 focus:ring-indigo-600 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
+                        class="w-4 h-4 text-indigo-600 bg-white/5 border-white/10 rounded focus:ring-indigo-500 focus:ring-indigo-600 ring-offset-gray-950 focus:ring-4 bg-white/5 border-white/5"
                       />
                       <label for={"#{@id}-checkbox-#{index}"} class="sr-only">Select row</label>
                     </div>
@@ -402,13 +402,13 @@ defmodule PrismaticWeb.Components.DataTables do
     <span class={[
       "inline-flex px-2 py-1 text-xs font-medium rounded-full",
       case String.downcase(to_string(@status)) do
-        "active" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-        "inactive" -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
-        "pending" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-        "error" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-        "success" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-        "warning" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-        _ -> "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+        "active" -> "bg-green-500/10 text-green-300"
+        "inactive" -> "bg-white/5 text-gray-300"
+        "pending" -> "bg-yellow-500/10 text-yellow-300"
+        "error" -> "bg-red-500/10 text-red-300"
+        "success" -> "bg-green-500/10 text-green-300"
+        "warning" -> "bg-yellow-500/10 text-yellow-300"
+        _ -> "bg-blue-500/10 text-blue-300"
       end
     ]}>
       {String.capitalize(to_string(@status))}
@@ -421,9 +421,9 @@ defmodule PrismaticWeb.Components.DataTables do
     <div class={[
       "flex items-center space-x-1 px-2 py-1 rounded-full text-xs font-medium",
       case @trend do
-        "up" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-        "down" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-        _ -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+        "up" -> "bg-green-500/10 text-green-300"
+        "down" -> "bg-red-500/10 text-red-300"
+        _ -> "bg-white/5 text-gray-300"
       end
     ]}>
       <%= case @trend do %>

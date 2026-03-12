@@ -112,7 +112,7 @@ defmodule PrismaticWeb.Components.Telemetry.RefreshControlComponent do
   end
 
   defp interval_button_classes(interval, current_interval) do
-    base_classes = "focus:ring-2 focus:ring-blue-500 focus:outline-none transition-colors duration-150"
+    base_classes = "focus:ring-4 focus:ring-blue-500 focus:outline-none transition-colors duration-150"
 
     if interval.value == current_interval do
       # Active interval - primary color

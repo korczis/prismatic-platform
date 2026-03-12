@@ -183,7 +183,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
                     id={"#{@id}-checkbox-all"}
                     type="checkbox"
                     phx-click="toggle_all_rows"
-                    class="w-4 h-4 text-indigo-600 bg-white/5 border-white/10 rounded focus:ring-indigo-500 ring-offset-gray-950 focus:ring-2"
+                    class="w-4 h-4 text-indigo-600 bg-white/5 border-white/10 rounded focus:ring-indigo-500 ring-offset-gray-950 focus:ring-4"
                   />
                   <label for={"#{@id}-checkbox-all"} class="sr-only">Select all</label>
                 </div>
@@ -248,7 +248,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
                     type="checkbox"
                     phx-click="toggle_row"
                     phx-value-id={row.id}
-                    class="w-4 h-4 text-indigo-600 bg-white/5 border-white/10 rounded focus:ring-indigo-500 focus:ring-indigo-600 ring-offset-gray-950 focus:ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
+                    class="w-4 h-4 text-indigo-600 bg-white/5 border-white/10 rounded focus:ring-indigo-500 focus:ring-indigo-600 ring-offset-gray-950 focus:ring-offset-gray-950 focus:ring-4 bg-white/5 border-white/5"
                   />
                   <label for={"#{@id}-checkbox-#{row.id}"} class="sr-only">Select row</label>
                 </div>

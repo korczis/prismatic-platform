@@ -119,7 +119,7 @@ defmodule PrismaticWeb.Components.Accessibility do
       class={[
         "sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4",
         "focus:z-50 focus:px-4 focus:py-2 focus:bg-indigo-600 focus:text-white",
-        "focus:rounded-md focus:shadow-lg focus:outline-none focus:ring-2",
+        "focus:rounded-md focus:shadow-lg focus:outline-none focus:ring-4",
         "focus:ring-indigo-500 focus:ring-offset-2",
         "transition-all duration-200",
         @class
@@ -386,7 +386,7 @@ defmodule PrismaticWeb.Components.Accessibility do
       role="region"
       aria-label={@caption}
       tabindex="0"
-      class={["overflow-x-auto focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-lg", @class]}
+      class={["overflow-x-auto focus:outline-none focus:ring-4 focus:ring-indigo-500 rounded-lg", @class]}
     >
       <table class="min-w-full divide-y divide-white/5">
         <caption class="sr-only">{@caption}</caption>
