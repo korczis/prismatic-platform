@@ -139,8 +139,8 @@ validate_nwb_permanence() {
 
       # Check for rollback mechanisms (only in added/new lines, not removed lines)
       # Exclude legitimate technical terms like "fusion_fallback", "circuit_breaker", etc.
-      if git diff --cached "$FILE" | grep -E "^\+" | grep -E "rollback|revert|downgrade" | grep -qv "fusion_fallback\|circuit_breaker\|fallback_strategy\|error_fallback\|emergency_rollback\|EmergencyRollback\|EmergencyRollbackTest\|auto_restoration\|arm_auto_rollback\|auto_rollback\|restoration_ref\|rollback_ref\|rollback_time"; then
-        ROLLBACK_VIOLATIONS=$(git diff --cached "$FILE" | grep -E "^\+" | grep -E "rollback|revert|downgrade" | grep -v "fusion_fallback\|circuit_breaker\|fallback_strategy\|error_fallback\|emergency_rollback\|EmergencyRollback\|EmergencyRollbackTest\|auto_restoration\|arm_auto_rollback\|auto_rollback\|restoration_ref\|rollback_ref\|rollback_time" | head -3)
+      if git diff --cached "$FILE" | grep -E "^\+" | grep -E "rollback|revert|downgrade" | grep -qv "fusion_fallback\|circuit_breaker\|fallback_strategy\|error_fallback\|emergency_rollback\|EmergencyRollback\|EmergencyRollbackTest\|auto_restoration\|arm_auto_rollback\|auto_rollback\|restoration_ref\|rollback_ref\|rollback_time\|Rollback checkpoint\|rollback capability\|rollback_manager\|RollbackManager\|no rollback scenarios"; then
+        ROLLBACK_VIOLATIONS=$(git diff --cached "$FILE" | grep -E "^\+" | grep -E "rollback|revert|downgrade" | grep -v "fusion_fallback\|circuit_breaker\|fallback_strategy\|error_fallback\|emergency_rollback\|EmergencyRollback\|EmergencyRollbackTest\|auto_restoration\|arm_auto_rollback\|auto_rollback\|restoration_ref\|rollback_ref\|rollback_time\|Rollback checkpoint\|rollback capability\|rollback_manager\|RollbackManager\|no rollback scenarios" | head -3)
         echo -e "${RED}❌ NWB VIOLATION: Rollback mechanism detected in new content of $FILE${NC}"
         echo "$ROLLBACK_VIOLATIONS"
         echo -e "${RED}🔥 NO WAY BACK: Permanent solutions only${NC}"

@@ -48,36 +48,37 @@ defmodule Mix.Tasks.AgentDoctrine.Propagate do
 
   @enforcement_block """
 
-## 3NL+NMND+NWB Universal Doctrine Enforcement
+  ## 3NL+NMND+NWB Universal Doctrine Enforcement
 
-**MANDATORY SESSION PROTOCOLS:**
-- **3NL (Three-Nested-Loops)**: L1 Logic + L2 Neural + L3 Linguistic integration required
-- **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
-- **NWB (No Way Back)**: Permanent solutions only, no rollback scenarios
+  **MANDATORY SESSION PROTOCOLS:**
+  - **3NL (Three-Nested-Loops)**: L1 Logic + L2 Neural + L3 Linguistic integration required
+  - **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
+  - **NWB (No Way Back)**: Permanent solutions only, no rollback scenarios
 
-**Enforcement Level:** COSMIC CLEARANCE - Universal Application
-**Compliance:** Mandatory for ALL sessions without exception
+  **Enforcement Level:** COSMIC CLEARANCE - Universal Application
+  **Compliance:** Mandatory for ALL sessions without exception
 
----
+  ---
 
-"""
+  """
 
   @impl Mix.Task
   def run(args) do
-    {parsed_opts, _, _} = OptionParser.parse(args,
-      strict: [
-        dry_run: :boolean,
-        remove: :boolean,
-        count: :boolean,
-        help: :boolean
-      ],
-      aliases: [
-        n: :dry_run,
-        r: :remove,
-        c: :count,
-        h: :help
-      ]
-    )
+    {parsed_opts, _, _} =
+      OptionParser.parse(args,
+        strict: [
+          dry_run: :boolean,
+          remove: :boolean,
+          count: :boolean,
+          help: :boolean
+        ],
+        aliases: [
+          n: :dry_run,
+          r: :remove,
+          c: :count,
+          h: :help
+        ]
+      )
 
     opts = Map.new(parsed_opts)
 
@@ -117,6 +118,7 @@ defmodule Mix.Tasks.AgentDoctrine.Propagate do
 
     if length(without_enforcement) > 0 do
       Mix.shell().info("Agents needing updates:")
+
       for file <- without_enforcement |> Enum.take(10) do
         filename = Path.basename(file)
         Mix.shell().info("  • #{filename}")
@@ -146,33 +148,39 @@ defmodule Mix.Tasks.AgentDoctrine.Propagate do
         create_backup_dir()
       end
 
-      removed_count = if dry_run do
-        for file <- files_with_enforcement do
-          filename = Path.basename(file)
-          Mix.shell().info("📋 Would remove enforcement from: #{filename}")
-        end
-        length(files_with_enforcement)
-      else
-        Enum.reduce(files_with_enforcement, 0, fn file, acc ->
-          filename = Path.basename(file)
-          backup_file(file)
-
-          case remove_enforcement_block(file) do
-            :ok ->
-              Mix.shell().info("✅ Removed enforcement from: #{filename}")
-              acc + 1
-
-            {:error, reason} ->
-              Mix.shell().error("❌ Failed to remove enforcement from #{filename}: #{reason}")
-              acc
+      removed_count =
+        if dry_run do
+          for file <- files_with_enforcement do
+            filename = Path.basename(file)
+            Mix.shell().info("📋 Would remove enforcement from: #{filename}")
           end
-        end)
-      end
+
+          length(files_with_enforcement)
+        else
+          Enum.reduce(files_with_enforcement, 0, fn file, acc ->
+            filename = Path.basename(file)
+            backup_file(file)
+
+            case remove_enforcement_block(file) do
+              :ok ->
+                Mix.shell().info("✅ Removed enforcement from: #{filename}")
+                acc + 1
+
+              {:error, reason} ->
+                Mix.shell().error("❌ Failed to remove enforcement from #{filename}: #{reason}")
+                acc
+            end
+          end)
+        end
 
       if dry_run do
-        Mix.shell().info("\n📋 DRY RUN COMPLETE - #{length(files_with_enforcement)} agents would be updated")
+        Mix.shell().info(
+          "\n📋 DRY RUN COMPLETE - #{length(files_with_enforcement)} agents would be updated"
+        )
       else
-        Mix.shell().info("\n✅ REMOVAL COMPLETE - #{removed_count}/#{length(files_with_enforcement)} agents updated")
+        Mix.shell().info(
+          "\n✅ REMOVAL COMPLETE - #{removed_count}/#{length(files_with_enforcement)} agents updated"
+        )
       end
     end
   end
@@ -189,40 +197,48 @@ defmodule Mix.Tasks.AgentDoctrine.Propagate do
     if length(files_needing_update) == 0 do
       Mix.shell().info("✅ All agents already have doctrine enforcement blocks.")
     else
-
-      Mix.shell().info("Found #{length(files_needing_update)} agents needing doctrine enforcement")
+      Mix.shell().info(
+        "Found #{length(files_needing_update)} agents needing doctrine enforcement"
+      )
 
       unless dry_run do
         create_backup_dir()
       end
 
-      updated_count = if dry_run do
-        for file <- files_needing_update do
-          filename = Path.basename(file)
-          Mix.shell().info("📋 Would add enforcement to: #{filename}")
-        end
-        length(files_needing_update)
-      else
-        Enum.reduce(files_needing_update, 0, fn file, acc ->
-          filename = Path.basename(file)
-          backup_file(file)
-
-          case add_enforcement_block(file) do
-            :ok ->
-              Mix.shell().info("✅ Added enforcement to: #{filename}")
-              acc + 1
-
-            {:error, reason} ->
-              Mix.shell().error("❌ Failed to update #{filename}: #{reason}")
-              acc
+      updated_count =
+        if dry_run do
+          for file <- files_needing_update do
+            filename = Path.basename(file)
+            Mix.shell().info("📋 Would add enforcement to: #{filename}")
           end
-        end)
-      end
+
+          length(files_needing_update)
+        else
+          Enum.reduce(files_needing_update, 0, fn file, acc ->
+            filename = Path.basename(file)
+            backup_file(file)
+
+            case add_enforcement_block(file) do
+              :ok ->
+                Mix.shell().info("✅ Added enforcement to: #{filename}")
+                acc + 1
+
+              {:error, reason} ->
+                Mix.shell().error("❌ Failed to update #{filename}: #{reason}")
+                acc
+            end
+          end)
+        end
 
       if dry_run do
-        Mix.shell().info("\n📋 DRY RUN COMPLETE - #{length(files_needing_update)} agents would be updated")
+        Mix.shell().info(
+          "\n📋 DRY RUN COMPLETE - #{length(files_needing_update)} agents would be updated"
+        )
       else
-        Mix.shell().info("\n🎯 PROPAGATION COMPLETE - #{updated_count}/#{length(files_needing_update)} agents updated")
+        Mix.shell().info(
+          "\n🎯 PROPAGATION COMPLETE - #{updated_count}/#{length(files_needing_update)} agents updated"
+        )
+
         Mix.shell().info("\n🛡️ ARCHER SUPREME MISSION STATUS:")
         Mix.shell().info("   • 3NL+NMND+NWB doctrine enforcement: UNIVERSAL")
         Mix.shell().info("   • Session compliance: MANDATORY")
@@ -250,6 +266,7 @@ defmodule Mix.Tasks.AgentDoctrine.Propagate do
     case File.read(file) do
       {:ok, content} ->
         String.contains?(content, @enforcement_marker)
+
       {:error, _reason} ->
         false
     end
@@ -327,7 +344,7 @@ defmodule Mix.Tasks.AgentDoctrine.Propagate do
 
   defp skip_enforcement_content([line | rest], acc) do
     if String.starts_with?(String.trim(line), "## ") and
-       not String.contains?(line, @enforcement_marker) do
+         not String.contains?(line, @enforcement_marker) do
       # Found next section - keep this line and continue processing
       remove_enforcement_section([line | rest], acc)
     else

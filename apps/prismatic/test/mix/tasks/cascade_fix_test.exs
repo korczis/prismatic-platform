@@ -12,7 +12,8 @@ defmodule Mix.Tasks.Cascade.FixTest do
       switches = [
         interactive: :boolean,
         dry_run: :boolean,
-        domain: :keep,  # :keep allows multiple values
+        # :keep allows multiple values
+        domain: :keep,
         min_confidence: :float,
         no_backup: :boolean,
         no_validate: :boolean,
@@ -39,7 +40,8 @@ defmodule Mix.Tasks.Cascade.FixTest do
 
       # Verify old buggy approach would fail
       broken_opts = Map.new(parsed_opts)
-      refute broken_opts[:domain] == ["memory_safety", "security"]  # Would only be "security"
+      # Would only be "security"
+      refute broken_opts[:domain] == ["memory_safety", "security"]
     end
 
     test "single domain value works correctly" do
@@ -113,17 +115,21 @@ defmodule Mix.Tasks.Cascade.FixTest do
       opts_without_domains = %{}
 
       # Test with domains
-      domains = case Map.get(opts_with_domains, :domain, []) do
-        [] -> :all_domains_fallback
-        domains -> domains
-      end
+      domains =
+        case Map.get(opts_with_domains, :domain, []) do
+          [] -> :all_domains_fallback
+          domains -> domains
+        end
+
       assert domains == ["memory_safety", "security"]
 
       # Test without domains
-      domains = case Map.get(opts_without_domains, :domain, []) do
-        [] -> :all_domains_fallback
-        domains -> domains
-      end
+      domains =
+        case Map.get(opts_without_domains, :domain, []) do
+          [] -> :all_domains_fallback
+          domains -> domains
+        end
+
       assert domains == :all_domains_fallback
     end
   end
