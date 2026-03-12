@@ -9,6 +9,7 @@ defmodule Prismatic.Adapters do
   import Ecto.Query, warn: false
   alias Prismatic.Repo
   alias Prismatic.Adapters.Adapter
+  require Logger
 
   # Type definitions
   @type adapter_attrs :: map()
@@ -69,8 +70,33 @@ defmodule Prismatic.Adapters do
         |> Enum.sort_by(& &1.name)
 
       _pid ->
-        # Use cached version
-        Prismatic.Adapters.DashboardCache.get_adapter_list()
+        # Use cached version with defensive fallback
+        try do
+          Prismatic.Adapters.DashboardCache.get_adapter_list()
+        rescue
+          # GenServer may be crashed/unresponsive - fallback to direct query
+          error ->
+            Logger.warn("DashboardCache.get_adapter_list() failed, falling back to direct query",
+              error: inspect(error))
+
+            Repo.all(Adapter)
+            |> Enum.map(fn adapter ->
+              %{
+                id: adapter.id,
+                name: adapter.name,
+                type: adapter.type,
+                healthy: adapter.healthy,
+                operations: adapter.operations_per_second,
+                latency: adapter.average_latency_ms,
+                status: adapter.status,
+                description: adapter.description,
+                total_operations: adapter.total_operations,
+                error_count: adapter.error_count,
+                last_health_check: adapter.last_health_check
+              }
+            end)
+            |> Enum.sort_by(& &1.name)
+        end
     end
   end
 
@@ -367,8 +393,16 @@ defmodule Prismatic.Adapters do
         get_dashboard_stats_uncached()
 
       _pid ->
-        # Use cached version
-        Prismatic.Adapters.DashboardCache.get_dashboard_stats()
+        # Use cached version with defensive fallback
+        try do
+          Prismatic.Adapters.DashboardCache.get_dashboard_stats()
+        rescue
+          # GenServer may be crashed/unresponsive - fallback to uncached
+          error ->
+            Logger.warn("DashboardCache call failed, falling back to uncached query",
+              error: inspect(error))
+            get_dashboard_stats_uncached()
+        end
     end
   end
 
