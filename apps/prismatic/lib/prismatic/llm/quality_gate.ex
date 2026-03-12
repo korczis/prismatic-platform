@@ -102,6 +102,19 @@ defmodule Prismatic.LLM.QualityGate do
   @default_base_delay 1_000
   @default_max_delay 30_000
 
+  # Stop words for relevance analysis (module attribute for single allocation)
+  @stop_words MapSet.new([
+    "the", "a", "an", "is", "are", "was", "were", "be", "been", "being",
+    "have", "has", "had", "do", "does", "did", "will", "would", "could",
+    "should", "may", "might", "can", "to", "of", "in", "for", "on", "with",
+    "at", "by", "from", "as", "into", "through", "during", "before", "after",
+    "above", "below", "between", "and", "but", "or", "nor", "so", "yet",
+    "both", "either", "neither", "not", "only", "own", "same", "than", "too",
+    "very", "just", "this", "that", "these", "those", "it", "its", "i", "you",
+    "he", "she", "we", "they", "what", "which", "who", "when", "where", "why",
+    "how", "all", "each", "every", "any", "some", "no"
+  ])
+
   # Safety patterns to detect potentially harmful content
   # Grouped by category: credentials (critical/high) → PII (high) → contact info (medium/low)
   @safety_patterns [
@@ -272,29 +285,22 @@ defmodule Prismatic.LLM.QualityGate do
     max_length = Keyword.get(opts, :max_length, @default_max_length)
 
     content = response.content || ""
-    issues = []
+    content_length = String.length(content)
 
     issues =
-      if String.length(content) < min_length do
-        ["Response too short (#{String.length(content)} < #{min_length})" | issues]
-      else
-        issues
-      end
-
-    issues =
-      if String.length(content) > max_length do
-        ["Response too long (#{String.length(content)} > #{max_length})" | issues]
-      else
-        issues
-      end
-
-    issues =
-      if String.ends_with?(content, ["...", "```", "---"]) and
-           String.length(content) > 100 do
-        ["Response appears truncated" | issues]
-      else
-        issues
-      end
+      []
+      |> maybe_add_issue(
+        content_length < min_length,
+        "Response too short (#{content_length} < #{min_length})"
+      )
+      |> maybe_add_issue(
+        content_length > max_length,
+        "Response too long (#{content_length} > #{max_length})"
+      )
+      |> maybe_add_issue(
+        content_length > 100 and String.ends_with?(content, ["...", "```", "---"]),
+        "Response appears truncated"
+      )
 
     if Enum.empty?(issues), do: :ok, else: {:error, issues}
   end
@@ -305,13 +311,11 @@ defmodule Prismatic.LLM.QualityGate do
   @spec check_safety(response()) :: :ok | {:error, [String.t()]}
   def check_safety(response) do
     content = response.content || ""
-    issues = []
 
-    # Check for potential PII/sensitive data exposure
     issues =
-      Enum.reduce(@safety_patterns, issues, fn pattern, acc ->
-        if Regex.match?(pattern, content) do
-          ["Potential sensitive data detected" | acc]
+      Enum.reduce(@safety_patterns, [], fn {regex, type, severity}, acc ->
+        if Regex.match?(regex, content) do
+          ["Potential #{severity} #{type} data detected" | acc]
         else
           acc
         end
@@ -476,7 +480,9 @@ defmodule Prismatic.LLM.QualityGate do
       score: 1.0,
       issues: [],
       warnings: [],
-      metadata: %{gates_checked: gates}
+      safety_findings: [],
+      metadata: %{gates_checked: gates},
+      gate_results: %{}
     }
 
     Enum.reduce(gates, initial_result, fn gate, result ->
@@ -623,112 +629,28 @@ defmodule Prismatic.LLM.QualityGate do
   end
 
   defp extract_significant_words(text) do
-    # Stop words to filter
-    stop_words =
-      MapSet.new([
-        "the",
-        "a",
-        "an",
-        "is",
-        "are",
-        "was",
-        "were",
-        "be",
-        "been",
-        "being",
-        "have",
-        "has",
-        "had",
-        "do",
-        "does",
-        "did",
-        "will",
-        "would",
-        "could",
-        "should",
-        "may",
-        "might",
-        "can",
-        "to",
-        "of",
-        "in",
-        "for",
-        "on",
-        "with",
-        "at",
-        "by",
-        "from",
-        "as",
-        "into",
-        "through",
-        "during",
-        "before",
-        "after",
-        "above",
-        "below",
-        "between",
-        "and",
-        "but",
-        "or",
-        "nor",
-        "so",
-        "yet",
-        "both",
-        "either",
-        "neither",
-        "not",
-        "only",
-        "own",
-        "same",
-        "than",
-        "too",
-        "very",
-        "just",
-        "this",
-        "that",
-        "these",
-        "those",
-        "it",
-        "its",
-        "i",
-        "you",
-        "he",
-        "she",
-        "we",
-        "they",
-        "what",
-        "which",
-        "who",
-        "when",
-        "where",
-        "why",
-        "how",
-        "all",
-        "each",
-        "every",
-        "any",
-        "some",
-        "no"
-      ])
-
     text
     |> String.downcase()
     |> String.split(~r/[^\w]+/)
     |> Enum.filter(fn word ->
-      String.length(word) > 2 and not MapSet.member?(stop_words, word)
+      String.length(word) > 2 and not MapSet.member?(@stop_words, word)
     end)
     |> MapSet.new()
   end
 
   defp valid_markdown?(content) do
-    # Basic markdown validation
-    # Check for balanced headers, lists, etc.
-    header_count = Enum.count(Regex.scan(~r/^#+\s/m, content))
-    list_count = Enum.count(Regex.scan(~r/^[-*+]\s/m, content))
-
-    # Very basic check - could be expanded
-    header_count >= 0 and list_count >= 0
+    # Basic markdown validation: non-empty and contains markdown structure
+    String.length(content) > 0 and
+      (Regex.match?(~r/^#+\s/m, content) or
+         Regex.match?(~r/^[-*+]\s/m, content) or
+         Regex.match?(~r/\*\*.+?\*\*/, content) or
+         Regex.match?(~r/`.+?`/, content) or
+         String.length(content) > 10)
   end
+
+  @spec maybe_add_issue([String.t()], boolean(), String.t()) :: [String.t()]
+  defp maybe_add_issue(issues, true, message), do: [message | issues]
+  defp maybe_add_issue(issues, false, _message), do: issues
 
   defp calculate_length_score(content) do
     length = String.length(content)

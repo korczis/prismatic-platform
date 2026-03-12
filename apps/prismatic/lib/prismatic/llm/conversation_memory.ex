@@ -940,6 +940,27 @@ defmodule Prismatic.LLM.ConversationMemory do
     div(content_length, 4) + role_overhead
   end
 
+  # Caches messages in ETS and updates the session index.
+  # Used by both database restoration and archive restoration paths.
+  @spec cache_session_in_ets(session_id(), [message()], %__MODULE__{}) :: :ok
+  defp cache_session_in_ets(session_id, messages, state) do
+    :ets.insert(state.ets_table, {session_id, Enum.reverse(messages)})
+
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+    session_index = %{
+      session_id: session_id,
+      storage_type: :ets,
+      is_active: true,
+      message_count: length(messages),
+      total_tokens: estimate_tokens(messages),
+      last_accessed_at: now
+    }
+
+    :ets.insert(state.ets_session_index, {session_id, session_index})
+    :ok
+  end
+
   defp emit_telemetry(event, measurements, metadata) do
     :telemetry.execute(
       [:prismatic, :llm, :conversation_memory, event],
@@ -1004,23 +1025,7 @@ defmodule Prismatic.LLM.ConversationMemory do
               }
             end)
 
-          # Cache in ETS
-          :ets.insert(state.ets_table, {session_id, Enum.reverse(messages)})
-
-          # Update session index
-          now = DateTime.utc_now() |> DateTime.truncate(:second)
-
-          session_index = %{
-            session_id: session_id,
-            storage_type: :ets,
-            is_active: true,
-            message_count: length(messages),
-            total_tokens: estimate_tokens(messages),
-            last_accessed_at: now
-          }
-
-          :ets.insert(state.ets_session_index, {session_id, session_index})
-
+          cache_session_in_ets(session_id, messages, state)
           {:ok, messages}
       end
     rescue
@@ -1046,29 +1051,13 @@ defmodule Prismatic.LLM.ConversationMemory do
           {:error, :not_found}
 
         archive ->
-          # Decompress data
           messages =
             decompress_messages(
               Map.get(archive, :compressed_data),
               Map.get(archive, :compression_type)
             )
 
-          # Cache in ETS
-          :ets.insert(state.ets_table, {session_id, Enum.reverse(messages)})
-
-          # Update session index
-          now = DateTime.utc_now() |> DateTime.truncate(:second)
-
-          session_index = %{
-            session_id: session_id,
-            storage_type: :ets,
-            is_active: true,
-            message_count: length(messages),
-            total_tokens: estimate_tokens(messages),
-            last_accessed_at: now
-          }
-
-          :ets.insert(state.ets_session_index, {session_id, session_index})
+          cache_session_in_ets(session_id, messages, state)
 
           emit_telemetry(:session_restored, %{message_count: length(messages)}, %{
             session_id: session_id,
@@ -1371,23 +1360,31 @@ defmodule Prismatic.LLM.ConversationMemory do
     end
   end
 
-  # Memory Safety: Storage type whitelist for safe conversion
-  @known_storage_types MapSet.new([:database, :memory, :ets, :hybrid, :archive])
-
   defp safe_to_storage_type(type_str) when is_binary(type_str) do
-    type_atom = String.to_atom(type_str)
-    if MapSet.member?(@known_storage_types, type_atom) do
-      type_atom
-    else
-      require Logger
+    case String.to_existing_atom(type_str) do
+      type_atom when type_atom in [:database, :memory, :ets, :hybrid, :archive] ->
+        type_atom
+
+      _other ->
+        Logger.error("Conversation Memory: Unknown storage type rejected",
+          storage_type: type_str,
+          error_id: "CONV_UNKNOWN_STORAGE_TYPE",
+          fallback: :database,
+          action: "Add storage type to @known_storage_types whitelist if legitimate"
+        )
+
+        :database
+    end
+  rescue
+    ArgumentError ->
       Logger.error("Conversation Memory: Unknown storage type rejected",
         storage_type: type_str,
         error_id: "CONV_UNKNOWN_STORAGE_TYPE",
         fallback: :database,
         action: "Add storage type to @known_storage_types whitelist if legitimate"
       )
-      :database  # Safe fallback
-    end
+
+      :database
   end
 
   defp safe_to_storage_type(type) when is_atom(type), do: type

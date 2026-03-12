@@ -185,12 +185,9 @@ defmodule Prismatic.LLM.MemoryManager do
 
   @spec update_memory_in_database(Memory.t(), float()) :: {:ok, Memory.t()} | {:error, term()}
   defp update_memory_in_database(memory, new_score) do
-    changeset = Memory.score_changeset(memory, new_score)
-
-    case Repo.update(changeset) do
-      {:ok, updated_memory} -> {:ok, updated_memory}
-      {:error, changeset} -> {:error, changeset}
-    end
+    memory
+    |> Memory.score_changeset(new_score)
+    |> Repo.update()
   end
 
   @spec trigger_consolidation_if_needed(Memory.t()) :: :ok

@@ -296,8 +296,7 @@ defmodule Prismatic.LLM.ProviderProfiles do
 
   @impl true
   def handle_call({:provider_available?, provider_type}, _from, state) do
-    available = check_provider_health(provider_type, state)
-    {:reply, available, state}
+    {:reply, provider_healthy?(provider_type), state}
   end
 
   @impl true
@@ -437,9 +436,14 @@ defmodule Prismatic.LLM.ProviderProfiles do
     end
   end
 
-  defp check_ollama_health do
-    url = "http://localhost:11434/api/tags"
+  defp check_ollama_health, do: check_http_health("http://localhost:11434/api/tags")
+  defp check_lmstudio_health, do: check_http_health("http://localhost:1234/v1/models")
+  defp check_openrouter_health, do: has_env_key?("OPENROUTER_API_KEY")
+  defp check_anthropic_health, do: has_env_key?("ANTHROPIC_API_KEY")
+  defp check_openai_health, do: has_env_key?("OPENAI_API_KEY")
 
+  @spec check_http_health(String.t()) :: boolean()
+  defp check_http_health(url) do
     case Finch.build(:get, url) |> Finch.request(PrismaticWeb.Finch, receive_timeout: 2_000) do
       {:ok, %Finch.Response{status: 200}} -> true
       _ -> false
@@ -448,29 +452,8 @@ defmodule Prismatic.LLM.ProviderProfiles do
     _ -> false
   end
 
-  defp check_lmstudio_health do
-    url = "http://localhost:1234/v1/models"
-
-    case Finch.build(:get, url) |> Finch.request(PrismaticWeb.Finch, receive_timeout: 2_000) do
-      {:ok, %Finch.Response{status: 200}} -> true
-      _ -> false
-    end
-  rescue
-    _ -> false
-  end
-
-  defp check_openrouter_health do
-    # OpenRouter is always available if API key is set
-    System.get_env("OPENROUTER_API_KEY") != nil
-  end
-
-  defp check_anthropic_health do
-    System.get_env("ANTHROPIC_API_KEY") != nil
-  end
-
-  defp check_openai_health do
-    System.get_env("OPENAI_API_KEY") != nil
-  end
+  @spec has_env_key?(String.t()) :: boolean()
+  defp has_env_key?(key), do: System.get_env(key) != nil
 
   # Dynamic module references to avoid cross-app compile dependency
   defp get_adapter(:ollama), do: Module.concat([PrismaticWeb, LLM, Providers, OllamaAdapter])
@@ -483,10 +466,6 @@ defmodule Prismatic.LLM.ProviderProfiles do
     do: Module.concat([PrismaticWeb, LLM, Providers, AnthropicAdapter])
 
   defp get_adapter(:openai), do: Module.concat([PrismaticWeb, LLM, Providers, OpenAIAdapter])
-
-  defp check_provider_health(provider_type, _state) do
-    provider_healthy?(provider_type)
-  end
 
   defp check_all_providers(_state) do
     %{
@@ -538,14 +517,17 @@ defmodule Prismatic.LLM.ProviderProfiles do
       error: if(match?({:error, _}, result), do: elem(result, 1), else: nil)
     }
 
-    # Use MCP blackboard via safe wrapper
     case PrismaticKernel.MCPSafe.blackboard_put("llm_runs", run_id, entry) do
       {:ok, _} -> :ok
       {:error, :mcp_disabled} -> :ok
       {:error, :blackboard_not_running} -> :ok
-      {:error, _reason} -> :ok
+      {:error, reason} ->
+        Logger.debug("[ProviderProfiles] Blackboard logging failed: #{inspect(reason)}")
+        :ok
     end
   rescue
-    _ -> :ok
+    e ->
+      Logger.debug("[ProviderProfiles] Blackboard logging error: #{inspect(e)}")
+      :ok
   end
 end
