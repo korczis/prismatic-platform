@@ -2140,6 +2140,8 @@ defmodule PrismaticWeb.DashboardLive do
           expires_at = :erlang.system_time(:second) + 30
           :ets.insert(:dashboard_cache, {cache_key, value, expires_at})
           value
+        rescue
+          _ -> get_fallback_metric(key, 0)
         catch
           :error, :badarg ->
             # ETS table doesn't exist, create it
@@ -2148,8 +2150,6 @@ defmodule PrismaticWeb.DashboardLive do
             expires_at = :erlang.system_time(:second) + 30
             :ets.insert(:dashboard_cache, {cache_key, value, expires_at})
             value
-        rescue
-          _ -> get_fallback_metric(key, 0)
         end
     end
   end

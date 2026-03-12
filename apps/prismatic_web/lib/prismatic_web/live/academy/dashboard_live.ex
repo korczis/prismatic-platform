@@ -12,6 +12,8 @@ defmodule PrismaticWeb.Academy.DashboardLive do
 
   use PrismaticWeb, :live_view
 
+  require Logger
+
   import PrismaticWeb.AcademyComponents
 
   @impl true
