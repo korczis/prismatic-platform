@@ -1563,16 +1563,20 @@ defmodule PrismaticWeb.Router do
     get "/health", VisitorIntelligenceApiController, :health
   end
 
-  scope "/api/v1", PrismaticWeb.API do
+  # API v1 health endpoints (outside PrismaticWeb.API scope to avoid namespace conflicts)
+  scope "/api/v1" do
     pipe_through :api
 
-    # Comprehensive health API endpoints
-    get "/health", HealthController, :index
-    get "/health/live", HealthController, :liveness
-    get "/health/ready", HealthController, :readiness
-    get "/health/components", HealthController, :components
-    get "/health/history", HealthController, :history
-    get "/health/metrics", HealthController, :metrics
+    get "/health", PrismaticWeb.HealthController, :index
+    get "/health/live", PrismaticWeb.HealthController, :liveness
+    get "/health/ready", PrismaticWeb.HealthController, :readiness
+    get "/health/components", PrismaticWeb.HealthController, :components
+    get "/health/history", PrismaticWeb.HealthController, :history
+    get "/health/metrics", PrismaticWeb.HealthController, :metrics
+  end
+
+  scope "/api/v1", PrismaticWeb.API do
+    pipe_through :api
 
     # Customer-facing visitor endpoints with epistemic metadata
     # List recent visitors

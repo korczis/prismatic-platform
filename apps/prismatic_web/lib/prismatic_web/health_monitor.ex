@@ -454,7 +454,7 @@ defmodule PrismaticWeb.HealthMonitor do
     Enum.all?(results, fn result -> result.status == :ok end)
   end
 
-  defp determine_overall_status(critical, essential, optional) do
+  defp determine_overall_status(critical, essential, _optional) do
     critical_healthy = all_components_healthy?(critical)
     essential_healthy = all_components_healthy?(essential)
 
@@ -466,14 +466,12 @@ defmodule PrismaticWeb.HealthMonitor do
     end
   end
 
-  defp generate_health_summary(status, critical, essential, optional) do
+  defp generate_health_summary(status, critical, essential, _optional) do
     critical_count = length(critical)
     essential_count = length(essential)
-    optional_count = length(optional)
 
     critical_ok = count_status(critical, :ok)
     essential_ok = count_status(essential, :ok)
-    optional_ok = count_status(optional, :ok)
 
     summary = case status do
       :healthy ->
@@ -495,7 +493,7 @@ defmodule PrismaticWeb.HealthMonitor do
     Enum.count(components, fn comp -> comp.status == target_status end)
   end
 
-  defp generate_recommendations(status, critical, essential, optional) do
+  defp generate_recommendations(status, critical, essential, _optional) do
     case status do
       :healthy ->
         ["System operating normally", "Continue monitoring"]
