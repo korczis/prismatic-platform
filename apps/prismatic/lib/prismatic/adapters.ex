@@ -76,7 +76,7 @@ defmodule Prismatic.Adapters do
         rescue
           # GenServer may be crashed/unresponsive - fallback to direct query
           error ->
-            Logger.warn("DashboardCache.get_adapter_list() failed, falling back to direct query",
+            Logger.warning("DashboardCache.get_adapter_list() failed, falling back to direct query",
               error: inspect(error))
 
             Repo.all(Adapter)
@@ -399,7 +399,7 @@ defmodule Prismatic.Adapters do
         rescue
           # GenServer may be crashed/unresponsive - fallback to uncached
           error ->
-            Logger.warn("DashboardCache call failed, falling back to uncached query",
+            Logger.warning("DashboardCache call failed, falling back to uncached query",
               error: inspect(error))
             get_dashboard_stats_uncached()
         end
